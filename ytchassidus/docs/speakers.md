@@ -32,6 +32,12 @@ A row has `speaker_id` or `new_speaker` or neither, never both.
      זיכרונות מ…, קווים לדמותו, לע"נ, ראיון עם, Shloshim, Zicronos of, Memories, Interview) → none.
    - 4c. A panel (פאנל, Panel) → none.
 
+5. **Names in another spelling, and the description (2026-12-22).** A video these rules leave with nobody is read once more by `scripts/ingest_rules.py` `TitleSpeakers`: a known speaker's name in another spelling, in the title (`title_name_*`, `title_speaker_name`, `title_surname_*`), and where the title credits nobody, in the video's own description (`desc_*`). Rule, counts and names left: [archive-ingest.md](archive-ingest.md) "Data gaps of the mini-site replan" 4.
+6. **The playlist** ("Playlists" below) comes last: a teacher the video's own words name beats it.
+7. **A person's decision** comes before all of them: one video (`ingest_rules.VIDEO_SPEAKERS`, method `video_map`), or whom the channel means by a name two men have (`OWNER_NAMES`, method `title_name_owner`, or `desc_name_owner` when the description names him).
+
+`speaker_method` / `new_speaker_method` say which step gave the speaker, in this order: `video_map`, `title_rule`, `title_*`, `desc_*`, `playlist`, and last `title_surname_channel` (a bare surname as the channel uses it, where no playlist names him in full).
+
 ## Before and after
 
 | | before | after |
@@ -94,8 +100,7 @@ Each was checked against titles on the channel and against namesakes in `unified
   (34) and the channel's Rabbi Mordechai Farkash (new 29) and Rabbi Zalman Farkash all appear. Most likely Asher, but
   the title cannot say.
 - "הרב גורארי" alone (16 videos, 23 h, farbrengens 5774–5775): six Gurarys are unified speakers.
-- Ephraim Piekarski (24 videos, 44 h): unified has three rows for him (14, 70 "Morristown", 1884), so the rule drops
-  the shared variant. That is a unified-data question (one person or two?), not a spelling.
+- Ephraim Piekarski (25 videos, 46.4 h): two men of one name. **Owner, 2026-12-22:** the channel means the younger, of Morristown (70), by the bare name; y-dh (b98rtyQQMKs) is the older one, of Crown Heights (14). `OWNER_NAMES`, method `title_name_owner`; a later video with the name gets the same, and its method marks it for a look.
 - יצחק גולדברג (new 10, 14 videos, 44 h) may be unified 120 Reb Yitzchok Goldberg (9 HM items) and אהרן גינסבורג
   (new 34) may be unified 118 Reb Aron Ginsberg (1 HM item; one English title "Rabbi Aron Ginsberg" does match 118).
   Both are kept as new speakers with `maybe_unified` set, until someone confirms.
@@ -135,11 +140,15 @@ The largest (all under the 250-hour mini-site line):
 
 ## Playlists (after the title rule)
 
-`rules.playlist_speaker`, applied in `build.py` once every playlist is captured. A playlist's teacher is the one unified speaker its title names (method `title`, 300 playlists) or, failing that, the speaker of at least 90% of at least 3 of its videos whose own titles name one (`members`, 70). A video whose title names nobody, and not two people, takes its playlists' teacher when they agree on one: `speaker_method` / `new_speaker_method` **`playlist`**.
+`rules.playlist_speaker`, applied in `build.py` once every playlist is captured. A playlist's teacher is the one unified speaker its title names (method `title`, 300 playlists) or, failing that, the speaker of at least 90% of at least 3 of its videos whose own words name one, when those are at least half of all its videos (`members`). A video whose title names nobody, and not two people, takes its playlists' teacher when they agree on one: `speaker_method` / `new_speaker_method` **`playlist`**.
 
 - **Check:** on videos whose own title names a teacher, the playlist's teacher agrees on 5,862 and disagrees on 12.
 - **Filled:** 305 videos with a unified speaker and 18 with a new teacher (323 videos, 219 h).
-- **After it:** unified speaker 9,540 videos (7,855 h), new teacher 2,139 (1,331 h), **no speaker 1,113 (1,298 h)**. The table above and "What is left" are from before this step.
+- **Silence counts (2026-12-22).** The `members` rule used to ask only the videos that name somebody. Playlist 498 (מאמרים של ראש השנה) holds 13 maamarim of four teachers; three named one teacher and the ten silent ones were given to him too, all 13 wrong: R' Kaplan 7, R' Gopin 3, R' Wechter 2 and R' Wilhelm 1 (their descriptions name them; the owner confirmed n 993). Tested on the rows whose title or description names somebody: in the 1 playlist where the teacher is named by less than half of the videos, 0 of 13 credits were right; in the 16 where he is named by 55% or more, 24 of 24. So the line is half. The videos that rest on `members` with nothing in their own words (14) are all in playlists whose title carries his surname, and stay.
+- **The video's own words win (2026-12-22).** A playlist's teacher is not given to a video that credits somebody else (`TitleSpeakers.other_than`): another speaker, or a full name no speaker has that shares no word with his. y-1v3 ('התוועדות יב תמוז עם הרה״ח ר׳ הלל זלצמן') was credited to R' Mendel Wechter by its playlist and has no speaker now; 7wz, 7xk and 7y5 are R' Shlomo Zarchi, not R' Leibel Schapiro. A bare or misspelt name is not somebody else ('הרב מענדל', 'הרב משה גןרארי').
+- **Decided one by one**, title and description disagreeing: n 5904 is R' Manis Friedman (the description quotes him in full; the title's name is his subject); n 1346 names two men and has none; n 1582 stays R' Wechter's (part 5 of his series, 1571–1575); n 4774 stays R' Zushe Alperovitz's (its description only quotes another).
+- **chasidut.net** has no such rule: its teacher comes from the site's own teacher list or from the text, never from what other items of a list say, and a name in the title already beat the list. A description that credits another teacher did not, when his name was in a spelling the first text rule does not know: 3 rows of R' Deitch's list, now fixed (`chasidut/scripts/archive_ids.py`, review kind `speaker_title_over_list`): c-7bs is R' Nochum Greenwald, c-7bt R' Dovid Dubov, c-7q2 R' Wechter.
+- **After it (first run):** unified speaker 9,540 videos (7,855 h), new teacher 2,139 (1,331 h), **no speaker 1,113 (1,298 h)**. The table above and "What is left" are from before this step.
 
 ## Joint titles (2+ people named)
 
@@ -159,7 +168,6 @@ pattern (one name with ע"ה, the speaker without) is handled by rule 4.
 | "הרב פרקש" alone | 156 | 97 | namesakes, above |
 | Two or more teachers (joint) | 71 + ~30 | 170 + ~75 | above |
 | Panels (rule 4c) | 29 | 50 | several speakers |
-| Piekarski | 24 | 44 | three unified rows, above |
 | Memorial subject only (rule 4b) | 34 | 24 | the speaker is someone the tables do not know |
 | English title with no name | 32 | 31 | panels, "Thought for the Week" parts without a name |
 | "הרב גורארי" alone | 16 | 23 | namesakes, above |

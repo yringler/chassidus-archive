@@ -10,7 +10,9 @@
   "passes": "0 bake-off done 2026-12-21; 1 language: 30,208 recordings read by 2026-12-22 (channel, chasidut, otzer, gurari, baras, mgourarie, zichronos), HM running; 2 openings if quota remains; 3 full transcripts left to paid GPUs (runbook)",
   "owner_decision": "2026-12-21: audio wins over catalog language tags; the catalog value is kept beside it (spoken_lang_catalog)",
   "transcript_storage": "full transcripts in R2 (bucket chassidus, transcripts/<src>/<id>/<model>-<revision>-<settings>.json.gz), publicly readable, not in git, not linked from any site (owner 2026-12-22); the list is data/files/",
-  "lid_rule": "ECAPA + Whisper turbo windows (audio_lid), he/yi transcript tie-break (audio_tiebreak), Whisper large-v3 as a third vote (audio_lid_v3); on 409 calibration rows 395 agree with the catalog, 6 differ, 8 open"
+  "lid_rule": "ECAPA + Whisper turbo windows (audio_lid), he/yi transcript tie-break (audio_tiebreak), Whisper large-v3 as a third vote (audio_lid_v3); on 409 calibration rows 395 agree with the catalog, 6 differ, 8 open",
+  "full_transcripts": "measured on Vast.ai 2026-12-22 (docs/vast.md): RTX 5070 Ti 240x sustained, $1.00 per 1,000 audio hours all in; the archive (31,462 h counted once) about $27-35 [E]; settings fp16-beam5-b16-vad2-words-repair, a time for every word (median error 0.10 s); nothing in bulk yet",
+  "bulk_run": "prepared, not started (owner 2026-12-22: from a Claude Code cloud session, docs/run-from-cloud.md); r1 = everything but HM, 19,059 h, about $16-21 [E]; hm = HM, 12,403 h, after its language run; state, lease and scratch in R2 under transcripts/_run, public status at transcripts/_public/status.json"
  },
  "files": {
   "docs/bakeoff.md": "pass 0: speed, session facts, LID per classifier and the combined rule, ASR task accuracy per model, Yiddish samples",
@@ -41,13 +43,35 @@
   "scripts/rule_day.py": "day of the month or named day",
   "scripts/rule_speaker.py": "speaker named in an introduction",
   "scripts/backup.py": "the owner's backup: download, check, bundle, restore; standard library only except --restore",
-  "scripts/store.py": "pack raw transcripts, upload to R2 (dry run unless --confirm), verify, measure",
+  "scripts/store.py": "pack raw transcripts, upload to R2 (dry run unless --confirm), verify, measure; `adopt` lists what a bulk run published",
   "scripts/raw_reader.py": "the only reader of the transcription runner's file format",
   "scripts/fake_r2.py": "local stand-in for R2 and its public address",
   "scripts/test_storage.py": "tests of backup.py, store.py and raw_reader.py",
   "scripts/test_rules.py": "tests of every rule",
   "scripts/bakeoff_eval.py": "pass 0 scores",
   "scripts/apply_counts.py": "counts for docs/apply.md and docs/language.md: per source labelled, open, overrides, hours",
-  "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run"
+  "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run",
+  "docs/vast.md": "full transcripts on rented GPUs: measured speeds, prices, settings, quality, word-time checks, archive cost and time, ledger, bulk-run runbook, the 102 held rows",
+  "data/held_language.jsonl": "the 102 held otzer rows: the language the teacher speaks, from full transcripts by the Hebrew and the Yiddish model, with shares and a quote",
+  "scripts/vast/run.py": "Vast.ai runner: spending cap, ledger, results home continuously and checked, guaranteed teardown",
+  "scripts/vast/worker.py": "runs on the instance: download, CPU preparation, batched transcription, loop repair, word times",
+  "scripts/vast/plan.py": "pure logic: cost, cap, offers by measured value, resume, teardown, self-destroy timer",
+  "scripts/vast/api.py": "Vast.ai REST client; the only reader of the key (a file outside the repo)",
+  "scripts/vast/records.py": "the transcript file format (format 2), writing and checking",
+  "scripts/vast/bulk_queue.py": "the queue: every recording once in its longest version, by priority; `named` writes a bulk run's queue",
+  "scripts/vast/compare.py": "word difference and loops of one setting against another",
+  "scripts/vast/speeds.py": "table of measured speeds from the runs",
+  "scripts/vast/time_check.py": "are the times true: browser seek, speech onsets, re-transcribed clips",
+  "scripts/vast/overlap.py": "which minutes of one recording's words are found in another's",
+  "scripts/vast/settle_lang.py": "Yiddish teaching or Hebrew teaching, from both models' transcripts",
+  "scripts/vast/test_vast.py": "tests of the runner's logic, record format, queue and word times",
+  "docs/run-from-cloud.md": "the bulk run from a Claude Code cloud session: owner's steps, prompt, the session's instructions and limits, safety, credentials, costs of sleeping",
+  "scripts/vast/cloud.py": "the bulk run's one command: status, check, go, stop, cleanup",
+  "scripts/vast/controller.py": "the bulk run's controller: lease, state in R2, renting under a money limit, checking and publishing",
+  "scripts/vast/agent.py": "runs on the instance: fetches work, sends results, ends the instance when it has nothing left",
+  "scripts/vast/bundle.py": "makes the run's credentials on the owner's PC (clipboard)",
+  "scripts/vast/r2temp.py": "temporary R2 credentials limited to a folder and to actions",
+  "scripts/vast/test_controller.py": "tests of the controller and the agent in simulated time: kills, lost answers, bad hosts, money limits, sleeping sessions",
+  "scripts/vast/test_network.py": "tests behind a proxy that blocks what is not listed or shows its own certificate"
  }
 }

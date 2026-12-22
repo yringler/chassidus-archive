@@ -1,9 +1,9 @@
 {
  "datasets":{
-  "class_matches":472,
+  "class_matches":477,
   "classes":6046,
-  "clusters":3757,
-  "courses":3981,
+  "clusters":3790,
+  "courses":3975,
   "ext_maamarim":2679,
   "flags":104,
   "hemshech_maamarim":1508,
@@ -13,22 +13,22 @@
   "recording_dates":35126,
   "recording_facts":24330,
   "recordings":35149,
-  "review":862,
+  "review":855,
   "series":869,
   "series_links":142,
-  "speakers":294,
+  "speakers":293,
   "subject_sources":16018,
   "subjects":4631,
   "tanya_yomi":744,
-  "transcript_priority":8841
+  "transcript_priority":8839
  },
  "tiers":{
   "class_matches":{
-   "A":403,
+   "A":408,
    "B":69
   },
   "clusters":{
-   "A":3691,
+   "A":3724,
    "B":27,
    "C":39
   },
@@ -37,11 +37,11 @@
    "C":15
   },
   "matches":{
-   "A":2589,
+   "A":2623,
    "B":419,
    "C":980,
    "X":578,
-   "none":4405
+   "none":4371
   },
   "series_links":{
    "A":15,
@@ -49,7 +49,7 @@
   },
   "speakers":{
    "A":286,
-   "B":8
+   "B":7
   },
   "subject_sources":{
    "A":12688,
@@ -58,21 +58,20 @@
   }
  },
  "speakers":{
-  "ambiguous":1,
   "exact":28,
-  "hm_only":148,
+  "hm_only":147,
   "otzer_only":15,
-  "override":1,
+  "override":2,
   "source_teacher":87,
   "strong":14
  },
  "clusters":{
-  "cross_site":2549,
+  "cross_site":2583,
   "hm_near":4,
   "hm_near_weak":39,
   "hm_same_md5":254,
   "hm_same_name":45,
-  "hm_same_url":838,
+  "hm_same_url":837,
   "otzer_near":23,
   "otzer_same_md5":5
  },
@@ -81,15 +80,15 @@
   "hm_credit_only":56,
   "hm_long_offset":17,
   "multi_hit":8,
-  "no_candidate":3447,
+  "no_candidate":3448,
   "override":10,
   "part_sum":63,
   "rejected_by_seq":40,
-  "score":2042,
-  "seq":1760,
+  "score":2043,
+  "seq":1793,
   "title_part":194,
   "title_part_edit":148,
-  "unmapped":958
+  "unmapped":923
  },
  "recordings":{
   "hm":{
@@ -133,7 +132,7 @@
  "recordings_spoken_lang":{
   "en":6204,
   "he":5058,
-  "yi":6423
+  "yi":6457
  },
  "series":{
   "hm":655,
@@ -141,8 +140,8 @@
  },
  "review":{
   "attribution":{
-   "rows":86,
-   "open":49,
+   "rows":79,
+   "open":42,
    "priority":1
   },
   "cluster_near":{
@@ -195,14 +194,9 @@
    "open":11,
    "priority":3
   },
-  "speaker_ambiguous":{
-   "rows":1,
-   "open":1,
-   "priority":1
-  },
   "speaker_hm_duplicate":{
    "rows":1,
-   "open":1,
+   "open":0,
    "priority":1
   },
   "speaker_no_match":{
@@ -216,7 +210,7 @@
    "priority":3
   },
   "stale_override":{
-   "rows":1,
+   "rows":2,
    "open":0,
    "priority":2
   },
@@ -232,8 +226,8 @@
    "hours":144.2
   },
   "hm_credit_no_match":{
-   "rows":53,
-   "hours":37.3
+   "rows":50,
+   "hours":35.9
   },
   "lang_suspect":{
    "rows":38,
@@ -277,7 +271,7 @@
   }
  },
  "transcripts_need":{
-  "first_2min":8573,
+  "first_2min":8571,
   "first_2min_both":257,
   "full":11
  },
@@ -299,8 +293,8 @@
  ],
  "facts":{
   "cal_adar_i_from_topic":6,
-  "class_matches_accepted":356,
-  "class_matches_files":1766,
+  "class_matches_accepted":361,
+  "class_matches_files":1799,
   "classes_chelek_run":97,
   "classes_chelek_run_recordings":478,
   "classes_hm_category":4577,
@@ -310,7 +304,7 @@
   "classes_run_introduction":1,
   "classes_speaker_parent":86,
   "classes_with_runs":240,
-  "clusters_cross_site":2549,
+  "clusters_cross_site":2583,
   "clusters_hm_near_pairs":6,
   "clusters_hm_near_weak_pairs":47,
   "clusters_hm_same_md5_groups":255,
@@ -328,24 +322,24 @@
   "clusters_within_hm_same_url":845,
   "clusters_within_otzer_near":25,
   "clusters_within_otzer_same_md5":5,
-  "courses":3981,
+  "courses":3975,
   "courses_class":19,
   "courses_name_en_subject_label":351,
   "courses_name_en_work_year_label":156,
-  "courses_piece":1950,
+  "courses_piece":1944,
   "courses_section":58,
   "courses_series":8,
   "courses_stem":324,
   "courses_unit":1464,
   "courses_with_missing_parts":308,
   "courses_work_year":158,
-  "dates_ceiling_hm_file_modified":23521,
+  "dates_ceiling_hm_file_modified":23486,
   "dates_ceiling_id3_date":492,
   "dates_ceiling_id3_year":43,
   "dates_ceiling_none":100,
-  "dates_ceiling_otzer_upload":10993,
+  "dates_ceiling_otzer_upload":11028,
   "dates_day":7775,
-  "dates_method_cluster":332,
+  "dates_method_cluster":333,
   "dates_method_filename_date":431,
   "dates_method_filename_year":88,
   "dates_method_hm_filename_date":5958,
@@ -355,7 +349,7 @@
   "dates_method_title_date":63,
   "dates_method_title_year":8,
   "dates_rejected_after_ceiling":0,
-  "dates_taught_year":11007,
+  "dates_taught_year":11008,
   "ext_entries":2679,
   "ext_entries_chabadlibrary_ayin_beis":141,
   "ext_entries_chabadlibrary_kuntres_umaayan":29,
@@ -414,6 +408,9 @@
   "flags_otzer_same_bytes_different_title":1,
   "flags_possible_mislabel":11,
   "flags_same_bytes_different_author":19,
+  "hayom_yom_adar_none":0,
+  "hayom_yom_adar_regular":29,
+  "hayom_yom_adar_second":29,
   "hemshech_ayin_beis_opening":410,
   "hemshech_ayin_beis_opening_other_year":21,
   "hemshech_samach_vav_opening":995,
@@ -424,7 +421,7 @@
   "hm_event_month_parent":594,
   "hm_event_named":19668,
   "hm_event_parent_tail":2752,
-  "matches_A":2589,
+  "matches_A":2623,
   "matches_B":419,
   "matches_C":980,
   "matches_X":578,
@@ -433,14 +430,14 @@
   "matches_multi_hit_held":8,
   "matches_part_sum_classes":8,
   "matches_part_sum_files":63,
-  "matches_pre_A":1879,
-  "matches_pre_B":563,
+  "matches_pre_A":1909,
+  "matches_pre_B":567,
   "matches_pre_C":1455,
   "matches_pre_X":587,
   "matches_pre_hm_credit_C":306,
-  "matches_pre_no_candidate":3529,
+  "matches_pre_no_candidate":3530,
   "matches_pre_no_duration":0,
-  "matches_pre_unmapped":958,
+  "matches_pre_unmapped":923,
   "matches_title_part_edit_files":148,
   "matches_title_part_files":194,
   "piece_method_dibur_only":460,
@@ -547,12 +544,12 @@
   "recordings_mitzvos":333,
   "recordings_otzer":8971,
   "recordings_otzer_hours":6024.7,
-  "recordings_series_ids_cluster":2730,
-  "recordings_series_ids_cluster_no_own":581,
+  "recordings_series_ids_cluster":2764,
+  "recordings_series_ids_cluster_no_own":590,
   "recordings_talk":16,
   "recordings_title_part_chelek":7513,
   "recordings_with_work":21199,
-  "review_attribution":86,
+  "review_attribution":79,
   "review_cluster_near":30,
   "review_cluster_near_weak":37,
   "review_hemshech_source_diff":189,
@@ -562,13 +559,12 @@
   "review_match_class":189,
   "review_match_file":1,
   "review_match_multi_hit":111,
-  "review_open":820,
+  "review_open":811,
   "review_possible_mislabel":11,
-  "review_speaker_ambiguous":1,
   "review_speaker_hm_duplicate":1,
   "review_speaker_no_match":7,
   "review_speaker_strong_check":14,
-  "review_stale_override":1,
+  "review_stale_override":2,
   "review_unmapped_label":1,
   "section_method_file_range":10,
   "section_method_hemshech":1508,
@@ -601,17 +597,17 @@
   "series_span_members":690,
   "series_span_none":147,
   "series_span_scope":32,
-  "speakers":294,
-  "speakers_hm_only":149,
+  "speakers":293,
+  "speakers_hm_only":148,
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
-  "speakers_name_en_hm_author":190,
-  "speakers_name_en_id3_artist":14,
+  "speakers_name_en_hm_author":189,
+  "speakers_name_en_id3_artist":13,
   "speakers_name_en_null":0,
-  "speakers_name_en_override":3,
+  "speakers_name_en_override":4,
   "speakers_name_en_source":21,
   "speakers_name_en_transliteration":66,
-  "speakers_otzer_only":16,
+  "speakers_otzer_only":15,
   "speakers_source_held":7,
   "speakers_source_merged":8,
   "speakers_source_teacher":87,
@@ -624,9 +620,9 @@
   "spoken_lang_audio_otzer_held":102,
   "spoken_lang_audio_otzer_open":701,
   "spoken_lang_hm_library_en":6180,
-  "spoken_lang_null":17626,
+  "spoken_lang_null":17592,
   "spoken_lang_otzer_lang":8796,
-  "spoken_lang_otzer_match":2547,
+  "spoken_lang_otzer_match":2581,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
   "subjects.concepts":4460,
@@ -663,7 +659,7 @@
   "title_part_hash":7006,
   "title_part_part_word":122,
   "transcripts_dup_ambiguous":190,
-  "transcripts_hm_credit_no_match":53,
+  "transcripts_hm_credit_no_match":50,
   "transcripts_lang_suspect":38,
   "transcripts_near_dup_within":66,
   "transcripts_no_section":2554,
@@ -671,7 +667,7 @@
   "transcripts_piece_dibur_only":244,
   "transcripts_piece_unmatched":165,
   "transcripts_possible_mislabel":11,
-  "transcripts_rows":8841,
+  "transcripts_rows":8839,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":24,
   "transcripts_speaker_conflict":64,

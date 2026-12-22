@@ -66,7 +66,9 @@ One good copy of a transcript in the folder, separate or in a zip file, counts a
 
 ## The order that keeps them safe
 
-A transcript exists only on a rented machine, then only on this computer, until these steps are done:
+**The bulk run** ([run-from-cloud.md](run-from-cloud.md)) does steps 1 to 3 by itself, without this computer: each result goes from the rented machine to a scratch folder in R2 (`transcripts/_run/…`), is checked and packed with the same rules, added under a free name, and its size and checksum are read back. Then `python transcripts/scripts/store.py adopt --run r1` writes the list in `data/files/` from what the run published; it needs no credentials. Steps 4 and 5 stay the same.
+
+**A run from this computer** (tests). A transcript exists only on a rented machine, then only on this computer, until these steps are done:
 
 1. The runner copies its output to `C:\Users\ybrin\vast-transcripts\recordings\`. **Do not delete that folder** until step 6.
 2. `python transcripts/scripts/store.py pack`: checks each transcript and packs it into `~/transcripts-packed/`. Refused files are named; the rest go on.
@@ -78,6 +80,8 @@ A transcript exists only on a rented machine, then only on this computer, until 
 `pack` and `upload` can be repeated after any stop; `store.py verify` compares the list with R2 at any time and only reads.
 
 ## In R2
+
+Names under `transcripts/` that begin with an underscore are not transcripts: `_public/` is the bulk run's status and lists, `_run/` its scratch folder. `store.py` and `backup.py` ignore them.
 
 Bucket `chassidus` (the audio's), public at `https://chassidus.torahlearningtools.com/`:
 
@@ -97,19 +101,19 @@ Gzipped UTF-8 JSON, one segment a line. Everything the runner wrote is kept, wit
 
 ```
 {"note": "Machine transcript by mobiuslabsgmbh/faster-whisper-large-v3-turbo, 2026-12-22. Not corrected by a person: words, names and quotations can be wrong.",
- "format": 1, "qid": "gu:447174166919", "src": "gu", "id": 447174166919,
+ "format": 2, "qid": "gu:447174166919", "src": "gu", "id": 447174166919,
  "audio": {"url": "https://…/Shiur%209.mp3", "bytes": …, "sha256": "…", "duration_s": 1200.0},
  "language": "en", "model": {"name": "en", "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo", "revision": "0a363e91…"},
  "settings": {"id": "fp16-beam5-b16-vad-first1200s", "compute": "float16", "beam": 5, …},
  "date": "2026-12-22T14:00:00Z", "speech_s": 1129.7, "chunks": 43, "loops": 0, "loops_fixed": 0, "words": 3704, "avg_logprob": -0.1556,
- "segment_fields": ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "repaired"],
+ "segment_fields": ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "flags", "word_times"],
  "coverage": {"from_s": 0, "to_s": 1200.0, "partial": true}, "segments": [
-[0.0, 28.19, "So anyway, so yeah, so we said, we're in the middle of essay, right? …", -0.181, 0.0, 1.87],
+[0.0, 28.19, "So anyway, so yeah, so we said, we're in the middle of essay, right? …", -0.181, 0.0, 1.87, 0, [0,21,98,21,30,95, …]],
 …
 ]}
 ```
 
-(The head is one line in the file.) `audio` names the exact file that was heard. **A full transcript is refused without the audio's size and SHA-256.** A run over the first minutes only (`first<n>s` in its settings) is packed only with `--include-partial`, is marked `partial` in the file, in the list and in R2's metadata, and has the stretch in its name, so it cannot pass for the finished transcript.
+(The head is one line in the file.) **Every word has a time** (format 2, 2026-12-22): `word_times` holds three integers for each space-separated word of the text, in order: start after the phrase's start and length, both in hundredths of a second, and probability (0–100). `flags` is a sum: 1 decoded again after a loop, 2 no word times (alignment failed), 4 an unlikely number of words for its length. `audio` names the exact file that was heard. **A full transcript is refused without the audio's size and SHA-256.** A run over the first minutes only (`first<n>s` in its settings) is packed only with `--include-partial`, is marked `partial` in the file, in the list and in R2's metadata, and has the stretch in its name, so it cannot pass for the finished transcript.
 
 ### Served byte for byte
 
@@ -125,7 +129,7 @@ Cloudflare's [list of types it compresses](https://developers.cloudflare.com/spe
 - `Content-Type: application/gzip`, and **no** `Content-Encoding`;
 - `Cache-Control: public, max-age=31536000, immutable, no-transform` (`no-transform` tells Cloudflare to leave the body alone; a file never changes, so it may be cached for good).
 
-`backup.py` asks with `Accept-Encoding: identity` and its own `User-Agent` (Cloudflare answers 403 to Python's default). The first real upload is the first real test of a `.json.gz`: `store.py upload` fetches 3 files both ways and says so if the bytes differ.
+`backup.py` asks with `Accept-Encoding: identity` and its own `User-Agent` (Cloudflare answers 403 to Python's default). Tested on 2026-12-22 with the first real files: a `.json.gz` is served byte for byte, with and without `Accept-Encoding: gzip, br, zstd`, and `backup.py` with `--bundle` and `--check` passed on all of them. `store.py` still fetches a few files both ways every time and says so if the bytes differ.
 
 ### Same content, same bytes
 
@@ -153,7 +157,7 @@ Measured with `store.py measure` on the 30 real samples (10 per language, the fi
 | Yiddish | 75.1 | 21.7 |
 | All | 64.9 | 21.3 |
 
-For the 31,403 hours to be transcribed, one transcript each (estimate): **2.0 GB raw, 0.67 GB packed**. Each further model over everything adds as much again.
+That is without word times. With them, the first 14 files came to 135 KB raw and 48 KB gzipped an hour, about 4.2 GB and 1.5 GB for the archive. Without them, for the 31,403 hours to be transcribed, one transcript each (estimate): **2.0 GB raw, 0.67 GB packed**. Each further model over everything adds as much again.
 
 R2 costs $0.015 per GB a month, $0.0185 from 2027-03-15 ([pricing](https://developers.cloudflare.com/r2/pricing/), read 2026-12-22): about **one cent a month**. Downloads are free. Uploading about 56,000 files is 56,000 write operations plus as many checks: about $0.27, or nothing if the month's free allowance is not used up.
 

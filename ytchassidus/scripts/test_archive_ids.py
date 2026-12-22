@@ -171,6 +171,110 @@ def test_gap_rules():
     eq(nls('Maamar B\'Yom Ashtei Asar 5731, Rabbi Yossi Paltiel', 66), '', 'another teacher: nothing cut')
 
 
+def test_replan_gaps():
+    """The rules of 2026-12-22 (docs/archive-ingest.md "Data gaps of the mini-site replan"): right and wrong examples."""
+    # course: the numbered run and the playlist
+    eq(IR.part_stem("לימוד התורה -  לא לבטל תורה חלק ג' שנת תש\"פ"), 'לימוד התורה לא לבטל תורה', 'stem: he')
+    eq(IR.part_stem('Kapital 121 ,  Class Four By Rabbi Yossi Paltiel, 5782'), 'kapital 121', 'stem: en')
+    eq(IR.part_stem('Part 2, The Baal Shem Tov'), '', 'stem: nothing before the part')
+    eq(IR.part_name('מאמר לפורים ד"ה ליהודים תשי"ב - חלק א\', הרב אשר פרקש'), 'מאמר לפורים ד"ה ליהודים תשי"ב', 'run name')
+    row = lambda k, n, day, spk=1: {'key': k, 'part_no': n, 'date_ceiling': day, 'unified_speaker_id': spk}  # noqa: E731
+    t = {1: 'הלכות יחוד חלק א', 2: 'הלכות יחוד חלק ב', 3: 'הלכות יחוד חלק א', 4: 'הלכות יחוד חלק ב', 5: 'הלכות יחוד חלק ב'}
+    eq(IR.stem_runs([row(1, 1, '2024-01-01'), row(2, 2, '2024-01-08'), row(3, 1, '2025-01-01'), row(4, 2, '2025-01-08')], t),
+       {1: ('הלכות יחוד', 1), 2: ('הלכות יחוד', 1), 3: ('הלכות יחוד', 2), 4: ('הלכות יחוד', 2)}, 'taught again a year later')
+    eq(IR.stem_runs([row(2, 2, '2024-01-08'), row(5, 2, '2024-01-09')], t), {}, 'one part number is no run')
+    base = {'pass_key': '', 'unified_speaker_id': 58, 'genre': [], 'work': ['work:tanya/likkutei_amarim', 'work:tanya'],
+            'section': [], 'series_key': 'pl:1:58', 'series_method': 'playlist_own_speaker'}
+    course = {'shape': 'course', 'sids': []}
+    ck = lambda r, s, st=None, b=('', ''): IR.course_key(dict(base, **r), s, st, b)  # noqa: E731
+    eq(ck({}, course), ('w:work:tanya/likkutei_amarim:', 'series_work'), 'course: a sefer')
+    eq(ck({}, course, None, ('p:piece:x', 'piece')), ('p:piece:x', 'piece'), 'course: chasidut\'s rule first')
+    eq(ck({'pass_key': 'yt:w:58:5784'}, course), ('pass:yt:w:58:5784', 'pass'), 'course: a pass')
+    eq(ck({'work': ['work:hayom_yom']}, course, None, ('w:work:hayom_yom:year:5672', 'work_year')), ('', ''), 'no course: a daily class')
+    eq(ck({'work': ['work:likkutei_sichos'], 'series_method': 'playlist_speaker'}, course), ('', ''),
+       'no course: a loose sicha in the channel\'s general playlist')
+    eq(ck({'work': ['work:likkutei_sichos']}, course, ('לקוטי שיחות יתרו', 1)), ('t:לקוטי שיחות יתרו', 'stem'), 'course: a sicha in parts')
+    eq(ck({'work': []}, {'shape': 'recurring', 'sids': []}, ('יש לך', 2)), ('t:יש לך|2', 'stem'), 'course: the second run')
+    eq(ck({'section': ['sec:tehillim:121'], 'work': ['work:tehillim']}, {'shape': 'section', 'sids': ['sec:tehillim:121']}),
+       ('c:sec:tehillim:121', 'series_section'), 'course: a section')
+    eq(ck({'unified_speaker_id': None}, course), ('', ''), 'no course: no speaker')
+    # the sefer
+    ww = IR.title_work_wins
+    eq(ww({'tanya/likkutei_amarim'}, {'tanya/igeres_hakodesh'}, 'אגרת הקודש סימן י"ג חלק א\''), 'tanya/igeres_hakodesh', 'a part of the Tanya')
+    eq(ww({'likkutei_sichos'}, {'sefer_hasichos'}, 'ספר השיחות פרשת שלח כ"ח סיון תשמ"ט'), 'sefer_hasichos', 'Sefer HaSichos')
+    eq(ww({'hemshech_samach_vav'}, {'sefer_hamaamarim'}, 'ספר המאמרים המשך תרס"ו מאמר א\''), None, 'the hemshech stays')
+    eq(ww({'hayom_yom'}, {'tanya/igeres_hateshuva'}, 'היום יום י"א תמוז'), None, 'Hayom Yom stays')
+    eq(IR.sefer_year('ספר המאמרים עת"ר ד"ה לך אמר לבי חלק א\' הרב זלמן גופין שנת תשפ"ד'), 5670, 'the sefer\'s year')
+    eq(IR.sefer_year('המשך ספר המאמרים תרנ"ט מאמר ד״ה יו״ט של ר״ה'), 5659, 'the sefer\'s year after המשך')
+    eq(IR.sefer_year('מאמר שנת תשפ"ד'), None, 'the class year is not the sefer\'s')
+    eq(IR.hadran('הדרן על הרמב"ם תשל"ה חלק א\'', [5735]), True, 'a hadran of the Rebbe')
+    eq(IR.hadran('Hadran on Mesechta Eiruvin   Part 1 ,Rabbi YY Jacobson 5781', []), False, 'a speaker\'s own hadran')
+    eq(IR.ls_volume_sicha('לקוטי שיחות פורים - פרשת צו חלק ז\' שיעור א\', הרב שמואל שור'), (7, None), 'volume before שיעור')
+    eq(IR.ls_volume_sicha('ח"י אלול והבעש"ט חלק כ"ד חלק א\'', is_ls=True)[0], 24, 'volume with no alias')
+    eq(IR.ls_volume_sicha('איך אפשר להגיע לדרגת בינוני חלק ב', is_ls=True)[0], None, 'a part is no volume')
+    # the parsha
+    eq(IR.he_parsha('שיעור מיוחד לפרשת וישב בנושא ביקש יעקב לישב בשלוה'), ['vayeshev'], 'לפרשת')
+    eq(IR.he_parsha('חיזוי הבעיה |פרשת מטות מסעי הרב יחזקאל סופר'), ['matos', 'masei'], 'a double parsha')
+    eq(IR.he_parsha('מאמר לפרשת פרה ד"ה זאת חוקת התורה'), [], 'Parshas Parah is no parsha of the week')
+    eq(IR.he_parsha('שבת הגדול'), [], 'a named Shabbos')
+    eq(IR.he_parsha('מאמר ד"ה ויהיו חיי שרה תשי"ב'), [], 'a bare name only in a weekly-parsha playlist')
+    eq(IR.he_parsha('מאמר ד"ה ויהיו חיי שרה תשי"ב', bare=True), ['chayei_sarah'], 'a bare name')
+    eq(IR.he_parsha('ס\'איז א הינדל צו א קאטשקע?', bare=True), [], 'צו, a common word')
+    eq(IR.he_parsha('ויקם משה וילך, אהבת ישראל', bare=True), [], 'וילך, a common word')
+    eq(IR.bare_parsha('Thought for the Week Tzav - The Gratitude Attitude'), ['tzav'], 'Thought for the Week')
+    # Hayom Yom and an unclear match
+    hy, day = ['work:hayom_yom'], ['cal:03', 'cal:03-18']
+    eq(IR.hayom_yom_apart(hy, day, {'work': ['work:tanya'], 'cal': []}), True, 'another work')
+    eq(IR.hayom_yom_apart(hy, day, {'work': hy, 'cal': ['cal:02-19']}), True, 'another day')
+    eq(IR.hayom_yom_apart(hy, day, {'work': hy, 'cal': ['cal:03-18']}), False, 'the same day stays')
+    eq(IR.hayom_yom_apart(hy, day, {'work': hy, 'cal': ['cal:03']}), False, 'no day: stays')
+    eq(IR.hayom_yom_apart(['work:tanya'], day, {'work': [], 'cal': []}), False, 'not a Hayom Yom class')
+
+
+def test_title_speakers():
+    """Speakers named in a spelling rules.py does not read (ingest_rules.TitleSpeakers)."""
+    sp = shards.read_shards(os.path.join(MONO, 'unified', 'data', 'speakers'))
+    ts = IR.TitleSpeakers(sp, [], [('שיעור הרב פרקש', 85)] * 20)
+    f = lambda t, d='': ts.find(t, d)[:2]  # noqa: E731
+    eq(f('The Essence of Purim Rabbi Nossen Gurary 5779'), (47, 'title_name_en'), 'English spelling')
+    eq(f('התוועדות כ"ח סיון הרב הירשל ראסקין שנת תשע"ט')[1], 'title_first_name_alias', 'a short first name')
+    eq(f('שיעור מיוחד ע״י הרב לימא שיחי׳ וילהעלם שנת תשפ"א'), (13, 'title_name_normalised'), 'an honorific inside the name')
+    eq(f('תורה אור פרשת לך לך דה אנכי מגן לך שנת תשע"ז', 'תורה אור פרשת לך לך הרב שלמה קפלן אידיש'), (59, 'desc_speaker_name'), 'the description')
+    eq(f('חודש אלול עיר מקלט, הרב פרקש שנת תשפ"ד'), (85, 'title_surname_channel'), 'a surname the channel uses for one teacher')
+    eq(f('ליקוטי תורה ד"ה והיה מדי חודש הרב הבר'), (None, ''), 'another bare surname')
+    eq(f('התוועדות י"ט כסלו הרב לייבל אלטיין, הרב פישל אסטער'), (None, ''), 'two speakers')
+    eq(f('Zicronos Of Reb Yoel Kahn, By Rabbi Leibel Shapiro 5781'), (12, 'title_name_en'), 'the subject is not the speaker')
+    eq(f('התוועדות סיום השלושים של הרב פנחס קארף ע"ה שנת תשפ"א'), (None, ''), 'only the subject')
+    eq(f('התוועדות כ"ד טבת, הרב אפרים פיקארסקי שנת תשפ"ב'), (70, 'title_name_owner'), 'two men of one name: the owner says whose the channel means')
+    eq(f('פרשת בשלח שיעור של הרב לייבל אלטיין'), f('פרשת בשלח הרב לייבל אלטיין'), 'a class of his credits him')
+    eq(f('Farbrengen 11 Nissan Rabbi Yosef Lew, 5780'), (None, ''), 'a name no speaker has')
+    eq(f('פאנל שמיני עצרת, הרב נחום קפלן'), (None, ''), 'a panel')
+    # does the video credit somebody else than its playlist's teacher (82 Wechter, 64 Friedman, 73 M.E. Gourarie)?
+    o = ts.other_than
+    eq(o('התוועדות יב תמוז עם הרה״ח ר׳ הלל זלצמן שנת תש״פ', 82), True, 'a full name no speaker has')
+    eq(o('מאמר ד"ה ששת ימים\nהרב שלמה קפלן אידיש', 40), True, 'the description names a speaker')
+    eq(o('איך לשמוח, הרב מענדל', 82), False, 'his own first name')
+    eq(o("A Moment With R' Mendel Futerfas | Told by Rabbi Leibel Shapiro", 12), False, 'he tells it, another is the subject')
+    eq(o('תניא הרב משה גןרארי', 73), False, 'his name misspelt')
+    eq(o('שיעור בתניא פרק ה', 82), False, 'nobody named')
+
+
+def test_text_rules_2026_12_22():
+    eq(IR.ls_part('השגחת פרטית בתורת החסידות חלק ב - לקוטי שיחות פרשת וישלח חלק ל', 30), 2, 'the part before the volume')
+    eq(IR.ls_part('לקוטי שיחות חלק ט"ז פרשת בשלח', 16), None, 'the volume alone')
+    eq(IR.ls_part("לקוטי שיחות חלק ו' פרשת יתרו שיחה ב' חלק ו", 6), 6, 'the same number for both')
+    pieces = {5722: [('p:22', ['באתי', 'לגני'])], 5721: [('p:21', ['באתי', 'לגני'])], 5739: [('p:39', ['פדה', 'בשלום', 'נפשי', 'מקרב'])],
+              5729: [('p:29a', ['זאת', 'חוקת']), ('p:29b', ['בחודש', 'השלישי'])]}
+    w = IR.maamar_by_words
+    eq(w('מאמר באתי לגני תשכ״ב  חלק ב׳ הרב אשר פרקש', [5722], pieces), 'p:22', 'no ד"ה before it')
+    eq(w('מאמר לפרשת פרה ד״ה וידבר וגו׳ זאת חוקת התורה תשכ״ט', [5729], pieces), 'p:29a', 'words before it')
+    eq(w('מאמר פדה בשלום תשל"ט', [5739], pieces), None, 'three words of a longer opening, or nothing')
+    eq(w('באתי לגני השי״ת סעיף י״ב', [5722], pieces), None, 'the title gives 5710')
+    eq(w('באתי לגני', [5721, 5722], pieces), None, 'two years fit')
+    eq([d for d in IR.hayom_yom_days('היום יום יו"ד שבט, הרב לייבל אלטיין שנת תשפ"ג')], IR.hayom_yom_days("היום יום י' שבט, הרב לייבל אלטיין"), 'yud written out')
+    eq(bool(IR.hayom_yom_days('היום יום י"ז איייר, הרב לייבל אלטיין')), True, 'a yud too many')
+
+
 if __name__ == '__main__':
     for name, f in sorted(globals().items()):
         if name.startswith('test_') and callable(f):

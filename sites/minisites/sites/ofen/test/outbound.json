@@ -1116,6 +1116,13 @@
    "pages": 3
   },
   {
+   "href": "/maamarim/m/893e15f9fa/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/9157a7269c/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
@@ -1594,7 +1601,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 779,
+  "distinct": 775,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002207",
    "https://archive.shiurim.torahlearningtools.com/r/1002208",
@@ -1606,7 +1613,7 @@
  "source_links": {
   "chassidus-content.com": 137,
   "otzerhachassidus.com": 86,
-  "video.chasidut.net": 48,
-  "www.youtube.com": 22
+  "video.chasidut.net": 45,
+  "www.youtube.com": 21
  }
 }

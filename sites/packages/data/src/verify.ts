@@ -10,8 +10,8 @@ import * as C from './check';
 import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
-  DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type TanyaYomi,
+  DATA_FILES, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
+  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
@@ -114,6 +114,13 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     check(C.arr(C.RetiredSeriesC), ret, DATA_FILES.seriesRetired);
     const ids = new Set(series.map((s) => s.id));
     for (const x of ret) if (ids.has(x.id) || !ids.has(x.to)) bad(`${DATA_FILES.seriesRetired}: ${x.id} -> ${x.to} is not retired -> live`);
+  }
+  // 2026-12-22: speakers-retired.json, each `to` a live speaker page and no `path` one
+  if (manifest.files.some((f) => f.path === SPEAKERS_RETIRED_FILE)) {
+    const ret = read<RetiredSpeaker[]>(SPEAKERS_RETIRED_FILE);
+    check(C.arr(C.RetiredSpeakerC), ret, SPEAKERS_RETIRED_FILE);
+    const paths = new Set(speakers.map((s) => s.path));
+    for (const x of ret) if (paths.has(x.path) || !paths.has(x.to)) bad(`${SPEAKERS_RETIRED_FILE}: ${x.path} -> ${x.to} is not retired -> live`);
   }
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);

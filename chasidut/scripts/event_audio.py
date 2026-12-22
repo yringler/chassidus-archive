@@ -5,7 +5,9 @@ unified/docs/pairing.md "event_audio").
     python -E chasidut/scripts/event_audio.py groups        # the groups and their files (committed data; no network)
     python -E chasidut/scripts/event_audio.py fetch [-j 4]  # every file's loudness envelope -> raw/event_audio/
     python -E chasidut/scripts/event_audio.py calibrate     # known-same and known-different pairs -> thresholds
-    python -E chasidut/scripts/event_audio.py build         # envelopes -> data/event_audio/ (no network)
+    python -E chasidut/scripts/event_audio.py calibrate-elastic   # the same for the elastic pass, on cached envelopes
+    python -E chasidut/scripts/event_audio.py build [--new]       # envelopes -> data/event_audio/ (no network); --new
+                                                                  # compares only the groups the data does not have yet
 
 (`-E`, not `-I`: numpy may be in the user site.) Needs numpy and ffmpeg.
 
@@ -34,6 +36,40 @@ missed. The group's verdict, by file coverage (COVERED, ABSENT):
              recorded on another device: only a transcript would say)
   unclear    anything else
 For partial, `copies_covered` lists the copy-side files the other side covers; `fuller` says which side holds more.
+
+The longer version (`longer`; owner, 2026-12-22: "pair them and make the longer version the main one"): a copy-side file
+that is not covered (state part) while every target it met is covered, and by it alone, is read again closely
+(`timeline`: DENSE_WIN_S windows every DENSE_STEP_S s, their best place in those targets). Hits that agree with their
+neighbours (within ANCHOR_S) lay each target on the file's own time line; what no target covers is the file's `extra`
+audio, [start, end] in s, so a transcript run can go straight to it. It holds only when the targets lack nothing the
+file has and the file lacks nothing the targets have: no stretch of EXTRA_MIN_S or more of a target outside the file or
+cut from it, and no stretch of UNMATCHED_S or more where the two are laid side by side and do not match. `longer`:
+{file: {'targets', 'extra', 'extra_s', 'cuts_s' (what the targets' own small cuts remove), 'target_extra_s'}}.
+
+A hole in the parts (`gap_targets`): HM numbers one evening's parts across its speakers, so a file that holds more than
+its speaker's parts may hold another speaker's (R' Yitzchok Goldberg's 3 Tammuz 5781, parts 3, 4 and 6: part 5 is R'
+Leibel Altein's). `groups` therefore adds, for a checked group with an uncovered copy, the group with the HM farbrengen
+rows of the same day and year whose part number falls in a hole of its targets' numbers.
+
+The elastic pass (`search` `elastic`; 2026-12-22). Heichal Menachem plays some of its recordings faster and trims their
+pauses (HM 4582-4589 hold in 64 minutes what the video y-2y3 plays in 73), and then no 120-s window keeps its shape or its
+offset. A group the windows do not settle (different, unclear, or a copy left uncovered) is read again, file against file:
+EL_WIN_S windows of the shorter file every EL_STEP_S s, searched across the other played at EL_SPEEDS (0.80 to 1.24 times),
+and the longest chain of windows (`chains`) whose places run forward in both files at between 0.75 and 1.4 times each
+other's pace. Chance gives short chains only (1,200 pairs of files of other speakers or years: at most 12 windows), so a
+chain counts from EL_MIN windows, or in a short file from EL_MIN_SHORT when it takes in EL_SHARE of the file; a weaker one
+(EL_WEAK) counts only right beside a chain already found in the same longer file, as the next part of an evening. What the
+chains span is covered; states and verdicts are then judged as above, and the elastic result stands when it settles more.
+`speed`: seconds of the other file per second of this one.
+
+Class pairs (kind `class`; 2026-12-22): a channel class and a class of HM, otzer or chasidut.net in one course (`course`:
+one teacher on one maamar, sefer or run), one language, one part number (or one of them without), no other class year and
+lengths within CLASS_TOL, that the channel's audio pass never compared, because it chose its candidates before the rows had
+a course (`class_groups`). Also a channel class against a class HM has in parts (one `class_uid` of the same course) whose
+lengths add up to CLASS_PARTS of it, two uploads of one class on the channel (`reuploads`: one teacher, lengths within
+REUP_S, one day or titles that share REUP_WORDS of the words he does not use often, and no other part, section, parsha,
+maamar or day), and the pairs a person found (HAND_PAIRS). archive_ids pairs what they confirm
+(`class_audio`).
 
 Calibration (`calibrate`): known-same pairs (chasidut hm_pass `same` and ytchassidus audio_pass `same` with a
 score >= 0.9, of at least CAL_MIN_S s, one file each side) and known-different pairs (the event groups' own files
@@ -67,6 +103,17 @@ COVERED, ABSENT = 0.5, 0.1       # a file's coverage: enough to be full / not me
 GAP_S = 900                      # an unmatched stretch this long (s, first missed window's start to the last's end)
                                  # is a missing stretch, the scale of a part; shorter ones are edits or damage
 CAL_MIN_S = 1800
+DENSE_WIN_S, DENSE_STEP_S = 60, 30      # timeline(): the close reading
+EL_SPEEDS = tuple(round(0.8 + 0.04 * i, 2) for i in range(12))      # how fast the longer file is played
+EL_WIN_S, EL_STEP_S, EL_R, EL_GAP = 30, 20, 0.45, 8      # window, step (s), least r of a link, most windows a link skips
+EL_SLOPE = (0.75, 1.4, 3.0)      # a link's pace: least, most, and slack (s)
+EL_MIN = 18                      # windows on a chain (calibrate-elastic: chance gives 12 at most)
+EL_MIN_SHORT, EL_SHARE = 6, 0.7  # in a short file: fewer, but most of it
+EL_WEAK, EL_WEAK_SHARE, EL_NEAR_S = 4, 0.5, 120          # beside a chain already found in the same longer file
+EL_LOST_S = 120                  # the elastic pass places an edge within this: a target may miss that much of a copy
+CLASS_TOL, CLASS_TOL_SPED = 0.02, 0.2                    # class pairs: lengths; and with one known class year on both
+EXTRA_MIN_S = 60                 # a stretch this long that only one side has is extra audio, not a trimmed edge or pause
+UNMATCHED_S = 300                # side by side and not matching for this long: not plainly the same audio there
 CHUNK = 8 << 20
 RATE_S = 0.5
 UA = 'Mozilla/5.0 (compatible; archive-catalog/1.0)'
@@ -154,8 +201,12 @@ def groups(F=None):
     'target_src', 'targets', 'state'} with file ids as fid() writes them."""
     out = []
     for proj, csrc in (('chasidut', 'chasidut'), ('ytchassidus', 'yt')):
+        if not os.path.exists(os.path.join(ROOT, proj, 'data', 'archive_ids.json')):
+            continue
         s = json.load(open(os.path.join(ROOT, proj, 'data', 'archive_ids.json'), encoding='utf-8'))
         for t in s['event_parts']['to_settle']:
+            if t['why'] == 'extra_audio':       # settled: only what the extra stretch is stays open
+                continue
             out.append({'kind': 'open', 'origin': f'{proj} to_settle {t["why"]}', 'event': t['event'],
                         'copy_src': csrc, 'copies': t['copies'], 'target_src': t['target_src'],
                         'targets': [x if isinstance(x, str) else str(x) for x in t['targets']]})
@@ -171,15 +222,154 @@ def groups(F=None):
         out.append({'kind': 'paired', 'origin': f'{csrc} event_parts', 'event': rows[0]['event_key'],
                     'copy_src': csrc, 'copies': [fid(csrc, r['key']) for r in sorted(rows, key=lambda r: r['key'])],
                     'target_src': tsrc, 'targets': [fid(tsrc, t) for t in ts]})
+    out += gap_groups()
+    out += class_groups()
     out += extra_groups()
     for g in out:
         g['gid'] = '+'.join(g['copies']) + '=' + '+'.join(g['targets'])
     seen, uniq = set(), []
-    for g in sorted(out, key=lambda g: ({'paired': 0, 'open': 1, 'extra': 2}[g['kind']], g['gid'])):
+    for g in sorted(out, key=lambda g: ({'paired': 0, 'open': 1, 'extra': 2, 'class': 3}[g['kind']], g['gid'])):
         if g['gid'] not in seen:
             seen.add(g['gid'])
             uniq.append(g)
     return uniq
+
+
+def class_groups():
+    """The class pairs to compare (module docstring "Class pairs"), one copy against one target each, from the committed
+    courses: unified placements for HM and otzer, `course` / `pass_course` for chasidut.net, `course` for the channel."""
+    canon, taught = {}, {}
+    for c in rd('unified', 'data', 'clusters'):
+        if c['tier'] == 'A':
+            canon.update((m, c['canonical_rid']) for m in c['member_rids'])
+    for r in rd('unified', 'data', 'recording_dates'):
+        taught[r['rid']] = r.get('taught_year')
+    course, whole = {}, collections.defaultdict(list)
+    for r in rd('unified', 'data', 'placements'):
+        if r['course_id'] is not None:
+            course[r['rid']] = r['course_id']
+            if r['class_uid'] is not None:
+                whole[(r['course_id'], r['class_uid'])].append((r['class_ord'] or 0, r['rid']))
+    durs = {r['rid']: (r['duration_s'], r['spoken_lang'], r['src']) for r in rd('unified', 'data', 'recordings')}
+    parts_of = collections.defaultdict(list)            # course -> [(rids in order, their length, language)]
+    for (c, _uid), ps in whole.items():
+        rids = [i for _o, i in sorted(ps)]
+        if len(rids) > 1 and all(durs[i][0] and durs[i][2] == 'hm' and canon.get(i, i) == i for i in rids):
+            parts_of[c].append((rids, sum(durs[i][0] for i in rids), durs[rids[0]][1],
+                                next((taught[i] for i in rids if taught.get(i)), None)))
+    by = collections.defaultdict(list)
+    for r in rd('unified', 'data', 'recordings'):
+        i = r['rid']
+        if course.get(i) and canon.get(i, i) == i and r['duration_s']:
+            by[course[i]].append((r['src'], i, r['duration_s'], r['title_part'] or r['part_no'], r['spoken_lang'], taught.get(i)))
+    for r in rd('chasidut', 'data', 'archive_ids'):
+        c = r['course'] if r['course'] is not None else r['pass_course']
+        if c is not None and (r['same_as_tier'] != 'A' or r['main_method']) and r['duration_s'] and not r['quality']:
+            by[c].append(('chasidut', r['key'], r['duration_s'], r['part_no'], r['spoken_lang'], r['taught_year']))
+    compared = {r['n']: {(c[0], c[1]) for c in r['cands'] or []} for r in rd('ytchassidus', 'data', 'audio_pass')}
+    out = [{'kind': 'class', 'origin': why, 'event': '', 'copy_src': parse_fid(q[0])[0], 'copies': q,
+            'target_src': parse_fid(t[0])[0], 'targets': t} for q, t, why in HAND_PAIRS]
+    out += [{'kind': 'class', 'origin': 'two uploads', 'event': '', 'copy_src': 'yt', 'copies': [fid('yt', a)],
+             'target_src': 'yt', 'targets': [fid('yt', b)]} for a, b in reuploads()]
+    for r in rd('ytchassidus', 'data', 'archive_ids'):
+        if r['course'] is None or r['course_method'] == 'event' or r['audio_status'] != 'ok' or r['quality'] or \
+                r['same_as_tier'] == 'A' and r['same_as_method'] != 'class_audio':
+            continue
+        for rids, dur, lang, year in parts_of[r['course']]:
+            if CLASS_PARTS[0] <= dur / r['duration_s'] <= CLASS_PARTS[1] and not (lang and r['spoken_lang'] and lang != r['spoken_lang']) \
+                    and not (year and r['taught_year'] and year != r['taught_year']):
+                out.append({'kind': 'class', 'origin': 'class in parts', 'event': f'course:{r["course"]}', 'copy_src': 'yt',
+                            'copies': [fid('yt', r['key'])], 'target_src': 'hm', 'targets': [str(i) for i in rids]})
+        near = []
+        for src, i, dur, part, lang, year in by[r['course']]:
+            if (src, i) in compared[r['key']] or lang and r['spoken_lang'] and lang != r['spoken_lang'] or \
+                    year and r['taught_year'] and year != r['taught_year']:
+                continue
+            rel = abs(dur - r['duration_s']) / max(dur, r['duration_s'])
+            same_part = part is not None and part == r['part_no']
+            if same_part and (rel <= CLASS_TOL or rel <= CLASS_TOL_SPED and year and r['taught_year']) or \
+                    (part is None or r['part_no'] is None) and rel <= CLASS_TOL:
+                near.append((not same_part, rel, src, i))
+        for miss, rel, src, i in sorted(near)[:CLASS_MOST]:
+            out.append({'kind': 'class', 'origin': 'class pair' + (', one without a part number' if miss else ''),
+                        'event': f'course:{r["course"]}', 'copy_src': 'yt', 'copies': [fid('yt', r['key'])],
+                        'target_src': src, 'targets': [fid(src, i)]})
+    return out
+
+
+def reuploads():
+    """[(later video, earlier video)] of the channel to compare as two uploads of one class (module docstring)."""
+    import re
+    title = {i['n']: i['title'] for i in rd('ytchassidus', 'data', 'items')}
+    words = {n: set(re.findall(r'[א-ת]{2,}|[a-z]{3,}|\d+', re.sub('["\'`׳״”“’]', '', t.lower()))) for n, t in title.items()}
+    by, out = collections.defaultdict(list), []
+    for r in rd('ytchassidus', 'data', 'archive_ids'):
+        who = r['unified_speaker_id'] or (r['new_speaker'] and f'n{r["new_speaker"]}')
+        if who and r['same_as_tier'] != 'A' and r['audio_status'] == 'ok' and (r['duration_s'] or 0) >= 60:
+            by[who].append(r)
+    for rows in by.values():
+        rows.sort(key=lambda r: (r['duration_s'], r['key']))
+        freq = collections.Counter(w for r in rows for w in words[r['key']])
+        rare = {r['key']: {w for w in words[r['key']] if freq[w] <= max(4, len(rows) * 0.05)} for r in rows}
+        for i, x in enumerate(rows):
+            for y in rows[i + 1:]:
+                if y['duration_s'] - x['duration_s'] > REUP_S:
+                    break
+                a, b = rare[x['key']], rare[y['key']]
+                days = [set(c for c in r['cal'] if len(c) == 9) for r in (x, y)]
+                if any(x[f] and y[f] and set(x[f]).isdisjoint(y[f]) for f in ('section', 'parsha', 'piece')) or \
+                        x['part_no'] != y['part_no'] or days[0] and days[1] and days[0].isdisjoint(days[1]):
+                    continue
+                if a and b and len(a & b) >= REUP_WORDS * min(len(a), len(b)) or days[0] and days[0] == days[1]:
+                    out.append((max(x, y, key=lambda r: (r['date_ceiling'], r['key']))['key'],
+                                min(x, y, key=lambda r: (r['date_ceiling'], r['key']))['key']))
+    return sorted(out)
+
+
+REUP_S, REUP_WORDS = 6, 0.6
+CLASS_PARTS = (0.75, 1.03)  # a class in parts: the parts' length over the video's
+HAND_PAIRS = [              # pairs a person found, compared like the rest: (copies, targets, who)
+    (['c-7mf'], ['3565'], 'owner (2026-12-22): R\' Ephraim Piekarski of Crown Heights'),
+    (['y-2y3'], [str(i) for i in range(4582, 4590)], 'owner (2026-12-22): R\' Ephraim Piekarski of Morristown'),
+]
+CLASS_MOST = 4              # the nearest in length a class is compared with
+
+
+def others_parts(g, recs):
+    """`gap_targets`: the HM targets of a group that are not its event's speaker's (they fill a hole in his parts)."""
+    spk = g['event'].split('|')[0].replace('yt:', '', 1).split(':')[0]
+    if g['target_src'] != 'hm' or g['kind'] == 'class' or not spk.isdigit() or spk == '0':
+        return []
+    return [t for t in g['targets'] if int(t) in recs and recs[int(t)]['speaker_id'] != int(spk)]
+
+
+def gap_groups():
+    """The groups with a hole in their HM part numbers filled (module docstring, `gap_targets`), for each checked group
+    one of whose copies is not covered."""
+    if not os.path.exists(os.path.join(OUT_DIR, 'manifest.json')):
+        return []
+    checked = [r for r in shards.read_shards(OUT_DIR) if r['target_src'] == 'hm' and r['kind'] != 'extra'
+               and not r.get('gap_targets') and (r['verdict'] == 'unclear' or r['fuller'] == 'copy')]
+    if not checked:
+        return []
+    taught = {r['rid']: r['taught_year'] for r in rd('unified', 'data', 'recording_dates') if r.get('taught_year')}
+    recs = {r['rid']: r for r in rd('unified', 'data', 'recordings') if r['src'] == 'hm' and 'genre:farbrengen' in r['genre']}
+    out = []
+    for g in checked:
+        ts = [recs[int(t)] for t in g['targets'] if int(t) in recs]
+        nums = [t['part_no'] for t in ts if t['part_no']]
+        if len(nums) < 2:
+            continue
+        days = set.intersection(*[{c for c in t['cal'] if len(c) == 9} for t in ts])
+        years = {taught.get(t['rid']) for t in ts}
+        gap = sorted(r['rid'] for r in recs.values() if r['part_no'] and min(nums) < r['part_no'] < max(nums)
+                     and r['part_no'] not in nums and days & set(r['cal']) and taught.get(r['rid']) in years
+                     and r['speaker_id'] not in {t['speaker_id'] for t in ts})
+        if gap and days and len(years) == 1:
+            out.append({'kind': 'open', 'origin': 'hole in the parts of ' + g['gid'], 'event': g['event'],
+                        'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': 'hm',
+                        'targets': sorted(g['targets'] + [str(x) for x in gap], key=int)})
+    return out
 
 
 def extra_groups():
@@ -477,7 +667,8 @@ def compare(g, F, hit):
     ep, mp = envs(F, g['targets'])
     missing = sorted(mq + mp)
     row = {'gid': g['gid'], 'kind': g['kind'], 'origin': g['origin'], 'event': g['event'] or '',
-           'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': g['target_src'], 'targets': g['targets']}
+           'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': g['target_src'], 'targets': g['targets'],
+           'gap_targets': g['gap_targets']}
     if missing:
         row.update({'verdict': 'not_checked', 'why': 'no audio to fetch for ' + ', '.join(missing)})
         return row, None
@@ -499,7 +690,16 @@ def compare(g, F, hit):
                         'offset_s': {o: sorted(v)[len(v) // 2] for o, v in sorted(offs.items())},
                         'r_med': med([w['r'] for w in live if id(w) in an]),
                         'r_max_miss': max([w['r'] for w in live if id(w) not in an], default=None)}
-    v = judge(cq, cp)
+    v, how, spans = judge(cq, cp), 'windows', {}
+    longer = longer_of(cq, cp, files, eq, ep) if v in ('partial', 'unclear') else {}
+    left = v in ('different', 'unclear') or v == 'partial' and any(
+        x == 'part' for f, x in cq.items())     # also a longer copy: is its extra audio another part, played faster?
+    if left and g['kind'] != 'extra':
+        f2, q2, p2, s2 = elastic(eq, ep)
+        v2 = judge(q2, p2)
+        if settled(v2, q2, p2) > settled(v, cq, cp) and not still_extra(longer, s2):
+            v, how, files, cq, cp, cons, spans = v2, 'elastic', f2, q2, p2, [], s2
+            longer = elastic_longer(cq, cp, files, spans) if v in ('partial', 'unclear') else {}
     fuller = ''
     if v == 'partial':
         fuller = 'target' if all(x == 'full' for x in cq.values() if x) else 'copy'
@@ -511,8 +711,251 @@ def compare(g, F, hit):
                 'copies_covered': sorted(f for f, x in cq.items() if x == 'full'),
                 'targets_met': sorted(f for f, x in cp.items() if x in ('full', 'part')), 'target_of': tof,
                 'copy_met': {f: sorted(x['met']) for f, x in files.items() if x['side'] == 'copy' and x['met']},
-                'consistent': min(cons) if cons else None, 'files': files})
+                'consistent': min(cons) if cons else None, 'files': files, 'longer': longer, 'search': how})
     return row, (sq, sp)
+
+
+def settled(v, cq, cp):
+    """How much a judgement settles: the verdict, then how many files it covers."""
+    return ('not_checked', 'different', 'unclear', 'partial', 'same').index(v), sum(x == 'full' for x in [*cq.values(), *cp.values()])
+
+
+def still_extra(longer, spans):
+    """Whether a copy the windows found to hold more than its targets (`longer`) still does by the elastic pass: no
+    chain covers half of its extra audio. Then the close reading stands, and with it the main row. (c-5pq: the 55 minutes
+    HM 12511-12513 lack are HM 12510 and 12514, played faster.)"""
+    return any(x['ok'] and 2 * sum(max(0, min(b, d) - max(a, c)) for a, b in x['extra'] for c, d in spans[f]) < x['extra_s']
+               for f, x in longer.items())
+
+
+def played(e):
+    """The envelope e played at each EL_SPEEDS, ready to search: [(speed, fft size, spectrum, running std, frames)]."""
+    import numpy as np
+    n, out = int(EL_WIN_S / FRAME_S), []
+    for s in EL_SPEEDS:
+        y = np.interp(np.arange(int(len(e) / s)) * s, np.arange(len(e)), e)
+        if len(y) <= n:
+            continue
+        y = y - y.mean()
+        size = 1 << int(np.ceil(np.log2(len(y) + n)))
+        cs, cs2 = np.cumsum(np.r_[0, y]), np.cumsum(np.r_[0, y * y])
+        sd = np.sqrt(np.maximum((cs2[n:] - cs2[:-n]) / n - ((cs[n:] - cs[:-n]) / n) ** 2, 1e-9))
+        out.append((s, size, np.fft.rfft(y, size), sd, len(y)))
+    return out
+
+
+def chains(q, tracks):
+    """The chains (module docstring "The elastic pass") of the file with envelope q in the one `tracks` (played) is of:
+    ([[(t, place, speed), ...], ...] the longest first, and the number of windows looked at)."""
+    import numpy as np
+    n, wins, t = int(EL_WIN_S / FRAME_S), [], 5.0
+    while t + EL_WIN_S <= len(q) * FRAME_S:
+        w = q[int(t / FRAME_S): int(t / FRAME_S) + n]
+        if w.std() >= FLAT_DB:
+            a, c = (w - w.mean()) / w.std(), []
+            for s, size, spec, sd, m in tracks:
+                r = np.fft.irfft(spec * np.conj(np.fft.rfft(a, size)), size)[: m - n + 1] / (n * sd)
+                r[sd < 0.3] = 0
+                for _ in range(2):
+                    i = int(np.argmax(r))
+                    c.append((float(r[i]), i * FRAME_S * s, s))
+                    r[max(0, i - 40): i + 40] = -1
+            wins.append((t, sorted(c, reverse=True)[:4]))
+        t += EL_STEP_S
+    out, used, low, high, slack = [], set(), *EL_SLOPE
+    while len(out) < 5:
+        nodes = [(t, p, s, k) for k, (t, c) in enumerate(wins) if k not in used for r, p, s in c if r >= EL_R]
+        best, prev = [1] * len(nodes), [-1] * len(nodes)
+        for i, (t, p, _s, k) in enumerate(nodes):
+            for j in range(i - 1, -1, -1):
+                t0, p0, _s0, k0 = nodes[j]
+                if k - k0 > EL_GAP:
+                    break
+                if k0 < k and low * (t - t0) - slack <= p - p0 <= high * (t - t0) + slack and best[j] + 1 > best[i]:
+                    best[i], prev[i] = best[j] + 1, j
+        if not nodes or max(best) < EL_WEAK:
+            break
+        i, ch = best.index(max(best)), []
+        while i >= 0:
+            ch.append(nodes[i])
+            i = prev[i]
+        ch.reverse()
+        out.append([(t, p, s) for t, p, s, _k in ch])
+        used |= set(range(ch[0][3], ch[-1][3] + 1))
+        if len(ch) < EL_MIN:            # shorter ones follow: nothing more to find
+            break
+    return out, len(wins)
+
+
+def elastic(eq, ep):
+    """The files read by the elastic pass: ({file: row as compare writes it}, {copy: state}, {target: state},
+    {file: covered [start, end] s})."""
+    side = {**{f: 'copy' for f in eq}, **{f: 'target' for f in ep}}
+    env = {**eq, **ep}
+    met = {f: collections.defaultdict(list) for f in env}       # file -> other file -> [(start, end) here, there, windows]
+    looked, tracks = {}, {}
+    pairs = []
+    for a in eq:
+        for b in ep:
+            s, x = (a, b) if len(env[a]) <= len(env[b]) else (b, a)
+            if x not in tracks:
+                tracks[x] = played(env[x])
+            cs, looked[s] = chains(env[s], tracks[x])
+            for c in cs:
+                here = (c[0][0], c[-1][0] + EL_WIN_S)
+                there = (c[0][1], c[-1][1] + EL_WIN_S * c[-1][2])
+                pairs.append((len(c), len(c) / max(1, looked[s]), s, x, here, there))
+    strong = [p for p in pairs if p[0] >= EL_MIN or p[0] >= EL_MIN_SHORT and p[1] >= EL_SHARE]
+    taken = list(strong)
+    for p in sorted(pairs, key=lambda p: -p[0]):
+        if p not in taken and p[0] >= EL_WEAK and p[1] >= EL_WEAK_SHARE:
+            on = [q[5] for q in taken if q[3] == p[3]] + [q[4] for q in taken if q[2] == p[3]]
+            a, b = p[5]
+            if on and all(b <= c + 30 or a >= d - 30 for c, d in on) and any(
+                    abs(a - d) <= EL_NEAR_S or abs(c - b) <= EL_NEAR_S for c, d in on):
+                taken.append(p)
+    for n, _share, s, x, here, there in taken:
+        met[s][x].append((here, there, n))
+        met[x][s].append((there, here, n))
+    files, states, spans = {}, {}, {}
+    for f, e in env.items():
+        dur, iv = len(e) * FRAME_S, []
+        for a, b in sorted(h for v in met[f].values() for h, _t, _n in v):
+            a, b = max(0.0, a), min(dur, b)
+            if iv and a <= iv[-1][1] + 2 * EL_STEP_S:
+                iv[-1][1] = max(iv[-1][1], b)
+            else:
+                iv.append([a, b])
+        spans[f] = iv
+        cover = round(sum(b - a for a, b in iv) / dur, 3) if dur else None
+        edges = [0.0] + [x for ab in iv for x in ab] + [dur]
+        miss = [[a, b] for a, b in zip(edges[::2], edges[1::2]) if b - a > 2 * EL_STEP_S]
+        states[f] = state(cover, max((b - a for a, b in miss), default=0))
+        files[f] = {'side': side[f], 'dur_s': round(dur), 'windows': looked.get(f), 'cover': cover, 'state': states[f],
+                    'missing': [[round(a), round(b)] for a, b in miss],
+                    'met': {o: [round(min(t[0] for _h, t, _n in v)), round(max(t[1] for _h, t, _n in v))]
+                            for o, v in sorted(met[f].items())},
+                    'offset_s': {o: round(v[0][1][0] - v[0][0][0], 1) for o, v in sorted(met[f].items())},
+                    'speed': {o: round(sum(t[1] - t[0] for _h, t, _n in v) / sum(h[1] - h[0] for h, _t, _n in v), 3)
+                              for o, v in sorted(met[f].items())},
+                    'r_med': None, 'r_max_miss': None}
+    return files, {f: states[f] for f in eq}, {f: states[f] for f in ep}, spans
+
+
+def elastic_longer(cq, cp, files, spans):
+    """longer_of for the elastic pass: a copy that holds whole every target it met (none misses EL_LOST_S or more) and has
+    stretches of EXTRA_MIN_S or more that no target covers."""
+    out = {}
+    for f, st in cq.items():
+        ts = sorted(files[f]['met'])
+        if st != 'part' or not ts or not all(cp.get(t) == 'full' and list(files[t]['met']) == [f] for t in ts):
+            continue
+        lost = max((b - a for t in ts for a, b in files[t]['missing']), default=0)
+        extra = [m for m in files[f]['missing'] if m[1] - m[0] >= EXTRA_MIN_S]
+        out[f] = {'targets': ts, 'extra': extra, 'extra_s': sum(b - a for a, b in extra), 'cuts_s': 0,
+                  'target_extra_s': round(lost), 'ok': bool(extra) and lost < EL_LOST_S,
+                  'why': f'the shorter side holds {lost:.0f} s the longer one lacks' if lost >= EL_LOST_S else
+                         '' if extra else 'no extra audio'}
+    return out
+
+
+def dense(x, others):
+    """[(t, file, offset)] of the DENSE_WIN_S windows of envelope x, every DENSE_STEP_S s, that match one of `others`
+    ({file: envelope}) at r >= HIT and agree with a neighbour: another such window within 4 steps, in the same file, at
+    an offset within ANCHOR_S."""
+    n, hits = int(DENSE_WIN_S / FRAME_S), []
+    t = 0.0
+    while t + DENSE_WIN_S <= len(x) * FRAME_S:
+        w = x[int(t / FRAME_S): int(t / FRAME_S) + n]
+        if w.std() >= FLAT_DB:
+            best = None
+            for f, e in others.items():
+                b = best_lag(w, e)
+                if b and (best is None or b[0] > best[0]):
+                    best = (b[0], f, b[1] * FRAME_S - t)
+            if best and best[0] >= HIT:
+                hits.append((t, best[1], best[2]))
+        t += DENSE_STEP_S
+    return [h for h in hits if any(g is not h and g[1] == h[1] and abs(g[0] - h[0]) <= 4 * DENSE_STEP_S
+                                   and abs(g[2] - h[2]) <= ANCHOR_S for g in hits)]
+
+
+def in_order(hits):
+    """The hits of one file that run in order: runs of neighbours whose offsets agree within ANCHOR_S, of RUN_MIN hits or
+    more (a chance run is one or two windows), and of those the chain with the most hits whose places rise on both
+    sides (a copy plays its original in order)."""
+    runs = []
+    for h in hits:
+        if runs and abs(runs[-1][-1][2] - h[2]) <= ANCHOR_S:
+            runs[-1].append(h)
+        else:
+            runs.append([h])
+    runs = [r for r in runs if len(r) >= RUN_MIN]
+    best = []                       # best chain ending in each run: (hits, runs)
+    for i, r in enumerate(runs):
+        c = max([b for j, b in enumerate(best) if runs[j][-1][0] + runs[j][-1][2] <= r[0][0] + r[0][2]],
+                key=lambda b: b[0], default=(0, []))
+        best.append((c[0] + len(r), c[1] + [r]))
+    return [h for r in (max(best, key=lambda b: b[0])[1] if best else []) for h in r]
+
+
+RUN_MIN = 3
+
+
+def timeline(x, others):
+    """How the files `others` lie on the time line of the longer file x (module docstring "The longer version"):
+    {'targets', 'extra', 'extra_s', 'cuts_s', 'target_extra_s', 'ok', 'why'}. `ok`: every file of `others` lies whole on
+    x's line, in one run, and x has extra audio."""
+    T = len(x) * FRAME_S
+    hits = dense(x, others)
+    hits = sorted(h for f in others for h in in_order([h for h in hits if h[1] == f]))
+    spans, cuts, lost, why = [], 0.0, 0.0, ''
+    for f, e in others.items():
+        hs = [h for h in hits if h[1] == f]
+        if not hs:
+            why = why or f'{f}: no place on the longer file'
+            continue
+        D = len(e) * FRAME_S
+        a, b = -hs[0][2], D - hs[-1][2]                 # where f starts and ends on x's line
+        head, tail = max(0.0, -a), max(0.0, b - T)      # what f holds before x starts, after x ends
+        inner = 0.0
+        for (t1, _f, o1), (t2, _g, o2) in zip(hs, hs[1:]):
+            cuts += max(0.0, o1 - o2)                   # x goes on where f was cut
+            inner = max(inner, o2 - o1)                 # f holds what x lacks
+            if t2 - t1 - DENSE_WIN_S >= UNMATCHED_S and abs(o1 - o2) < t2 - t1 - DENSE_WIN_S - UNMATCHED_S:
+                why = why or f'{f}: no match for {t2 - t1 - DENSE_WIN_S:.0f} s from {t1 + DENSE_WIN_S:.0f} s'
+        for gap, name in ((hs[0][0] - max(a, 0.0), 'start'), (min(b, T) - hs[-1][0] - DENSE_WIN_S, 'end')):
+            if gap >= UNMATCHED_S:
+                why = why or f'{f}: no match for {gap:.0f} s at its {name}'
+        lost = max(lost, head, tail, inner)
+        spans.append((max(a, 0.0), min(b, T)))
+    if lost >= EXTRA_MIN_S:
+        why = why or f'the shorter side holds {lost:.0f} s the longer one lacks'
+    extra, at = [], 0.0
+    for a, b in sorted(spans) + [(T, T)]:
+        if a - at >= EXTRA_MIN_S:
+            extra.append([round(at), round(a)])
+        at = max(at, b)
+    # a long cut inside one file: x's own stretch there
+    for (t1, f1, o1), (t2, f2, o2) in zip(hits, hits[1:]):
+        if f1 == f2 and o1 - o2 >= EXTRA_MIN_S:
+            m = t1 + DENSE_WIN_S
+            extra.append([round(m), round(m + o1 - o2)])
+            cuts -= o1 - o2
+    extra.sort()
+    return {'targets': sorted(others), 'extra': extra, 'extra_s': sum(b - a for a, b in extra), 'cuts_s': round(cuts),
+            'target_extra_s': round(lost), 'ok': not why and bool(extra), 'why': why or ('' if extra else 'no extra audio')}
+
+
+def longer_of(cq, cp, files, eq, ep):
+    """{copy file: timeline} of the copies that hold the targets they met and more: state part, and each target it met
+    is full and met in no other copy."""
+    out = {}
+    for f, st in cq.items():
+        ts = list(files[f]['met'])
+        if st == 'part' and ts and all(cp.get(t) == 'full' and list(files[t]['met']) == [f] for t in ts):
+            out[f] = timeline(eq[f], {t: ep[t] for t in ts})
+    return out
 
 
 def med(v):
@@ -561,6 +1004,45 @@ def cal_pairs(F, gs):
                     diff.append((a, b))         # another year: another evening
     diff.sort(key=lambda ab: (ab[0]['gid'], ab[1]['gid']))
     return pick, diff[::max(1, len(diff) // 40)][:40]
+
+
+def calibrate_elastic(F, gs, jobs):
+    """The longest chain of known-same pairs (cal_pairs) and of 1,200 pairs of files of event groups in other years (seed
+    7, every second one led by a file under 10 minutes), by the envelopes already fetched. EL_MIN is above the longest
+    known-different chain."""
+    import random
+    same, _diff = cal_pairs(F, gs)
+    of = {}
+    for g in sorted(gs, key=lambda g: g['gid']):
+        if g['kind'] in ('paired', 'open') and g['event']:
+            for f in g['copies'] + g['targets']:
+                a = F.get(*parse_fid(f))
+                if a and os.path.exists(env_path(a['url'])):
+                    of[f] = (year(g), a['dur'] or 0)
+    names = sorted(of)
+    short = [f for f in names if 0 < of[f][1] < 600]
+    rng, diff = random.Random(7), []
+    while len(diff) < 1200:
+        x, y = rng.choice(short if len(diff) % 2 else names), rng.choice(names)
+        if x != y and of[x][0] != of[y][0]:
+            diff.append((x, y))
+    work = [(fid(*x), fid(*y)) for x, y in same] + diff
+    with concurrent.futures.ProcessPoolExecutor(jobs, initializer=_worker) as ex:
+        got = list(ex.map(_chain, work, chunksize=8))
+    s, d = got[: len(same)], got[len(same):]
+    return {'date': today(), 'same_pairs': len(s), 'same_share_min': min(round(c / n, 3) for c, n in s),
+            'diff_pairs': len(d), 'diff_chain_max': max(c for c, _n in d),
+            'diff_chains': {str(k): v for k, v in sorted(collections.Counter(c for c, _n in d).items())},
+            'diff_short_rule': sum(1 for c, n in d if c >= EL_MIN_SHORT and c / max(1, n) >= EL_SHARE),
+            'diff_weak_rule': sum(1 for c, n in d if c >= EL_WEAK and c / max(1, n) >= EL_WEAK_SHARE)}
+
+
+def _chain(pair):
+    a, b = (load_env(_F.get(*parse_fid(f))['url']) for f in pair)
+    if len(a) > len(b):
+        a, b = b, a
+    cs, n = chains(a, played(b))
+    return (len(cs[0]) if cs else 0), n
 
 
 def year(g):
@@ -644,10 +1126,23 @@ def all_urls(F, gs):
     return urls, nofile
 
 
+_F = None
+
+
+def _worker():
+    global _F
+    _F = Files()
+
+
+def _compare(job):
+    return compare(job[0], _F, job[1])[0]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('groups', 'fetch', 'calibrate', 'build'))
+    ap.add_argument('cmd', choices=('groups', 'fetch', 'calibrate', 'calibrate-elastic', 'build'))
     ap.add_argument('-j', type=int, default=4)
+    ap.add_argument('--new', action='store_true')
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
@@ -673,6 +1168,12 @@ def main(argv=None):
         shards.write_small_json(OUT_JSON, prev)
         print(json.dumps(cal, indent=1, ensure_ascii=False))
         return
+    if a.cmd == 'calibrate-elastic':
+        prev = json.load(open(OUT_JSON, encoding='utf-8'))
+        prev['calibration_elastic'] = calibrate_elastic(F, gs, a.j)
+        shards.write_small_json(OUT_JSON, prev)
+        print(json.dumps(prev['calibration_elastic'], indent=1))
+        return
     summ = json.load(open(OUT_JSON, encoding='utf-8'))
     hit = HIT
     old = {r['gid']: r for r in shards.read_shards(OUT_DIR)} if os.path.exists(os.path.join(OUT_DIR, 'manifest.json')) else {}
@@ -680,14 +1181,27 @@ def main(argv=None):
     for gid, r in old.items():     # a group checked before keeps its row as first listed (`kind`: paired or open
         by_gid[gid] = {k: r[k] for k in ('gid', 'kind', 'origin', 'event', 'copy_src', 'copies', 'target_src',
                                          'targets')}     # before the audio), whatever the pairing made of it since
+    for g in by_gid.values():
+        g['gap_targets'] = others_parts(g, F.recs)
     nums = {gid: r['n'] for gid, r in old.items()}
     nxt = max(nums.values(), default=0)
     rows = []
-    for gid in sorted(by_gid, key=lambda x: (nums.get(x, 10 ** 9), x)):
+    order = sorted(by_gid, key=lambda x: (nums.get(x, 10 ** 9), x))
+    kept = {}
+    if a.new:
+        fs = collections.defaultdict(dict)
+        for x in shards.read_shards(FILES_DIR):
+            fs[x['n']][x['file']] = {k: v for k, v in x.items() if k not in ('k', 'n', 'file')}
+        kept = {gid: dict({k: v for k, v in r.items() if k not in ('n', 'method', 'checked')}, files=fs[r['n']])
+                for gid, r in old.items() if r['verdict'] != 'not_checked'}
+    todo = [gid for gid in order if gid not in kept]
+    with concurrent.futures.ProcessPoolExecutor(a.j, initializer=_worker) as ex:
+        kept.update(zip(todo, ex.map(_compare, [(by_gid[gid], hit) for gid in todo], chunksize=2)))
+    for gid in order:
+        row = kept[gid]
         if gid not in nums:
             nxt += 1
             nums[gid] = nxt
-        row, _ = compare(by_gid[gid], F, hit)
         rows.append(dict({'n': nums[gid]}, **row, method='event_audio', checked=summ.get('checked') or today()))
         print(nums[gid], row['verdict'], gid, flush=True)
     rows.sort(key=lambda r: r['n'])
@@ -696,12 +1210,14 @@ def main(argv=None):
 
 def write(rows, summ, hit):
     fields = ('n', 'gid', 'kind', 'origin', 'event', 'copy_src', 'copies', 'target_src', 'targets', 'verdict', 'why',
-              'fuller', 'copies_covered', 'targets_met', 'target_of', 'copy_met', 'consistent', 'method', 'checked')
-    dflt = {'why': '', 'fuller': '', 'copies_covered': [], 'targets_met': [], 'target_of': {}, 'copy_met': {}}
+              'search', 'fuller', 'copies_covered', 'targets_met', 'target_of', 'copy_met', 'gap_targets', 'longer', 'consistent',
+              'method', 'checked')
+    dflt = {'why': '', 'fuller': '', 'copies_covered': [], 'targets_met': [], 'target_of': {}, 'copy_met': {},
+            'gap_targets': [], 'longer': {}, 'search': ''}
     out = [{k: r.get(k, dflt.get(k)) for k in fields} for r in rows]
     shards.write_shards(OUT_DIR, out, 'n', shard_rows=50, built_by='chasidut/scripts/event_audio.py')
-    ffields = ('k', 'n', 'file', 'side', 'dur_s', 'windows', 'cover', 'state', 'missing', 'met', 'offset_s', 'r_med',
-               'r_max_miss')
+    ffields = ('k', 'n', 'file', 'side', 'dur_s', 'windows', 'cover', 'state', 'missing', 'met', 'offset_s', 'speed',
+               'r_med', 'r_max_miss')
     frows = []
     for r in rows:
         for i, f in enumerate(r.get('copies', []) + r.get('targets', [])):
@@ -714,9 +1230,15 @@ def write(rows, summ, hit):
     summ['thresholds'] = {'hit': hit, 'anchor_s': ANCHOR_S, 'covered': COVERED, 'absent': ABSENT, 'gap_s': GAP_S,
                           'win_s': WIN_S,
                           'start_s': START_S, 'step_s': STEP_S, 'min_win': MIN_WIN, 'frame_s': FRAME_S,
-                          'flat_db': FLAT_DB}
+                          'flat_db': FLAT_DB, 'dense_win_s': DENSE_WIN_S, 'dense_step_s': DENSE_STEP_S,
+                          'extra_min_s': EXTRA_MIN_S, 'unmatched_s': UNMATCHED_S,
+                          'elastic': {'speeds': list(EL_SPEEDS), 'win_s': EL_WIN_S, 'step_s': EL_STEP_S, 'r': EL_R,
+                                      'gap': EL_GAP, 'slope': list(EL_SLOPE), 'min': EL_MIN, 'min_short': EL_MIN_SHORT,
+                                      'share': EL_SHARE, 'weak': EL_WEAK, 'weak_share': EL_WEAK_SHARE, 'near_s': EL_NEAR_S},
+                          'class_tol': CLASS_TOL, 'class_tol_sped': CLASS_TOL_SPED}
     summ['verdicts'] = {k: dict(sorted(collections.Counter(r['verdict'] for r in rows if r['kind'] == k).items()))
-                        for k in ('paired', 'open', 'extra')}
+                        for k in ('paired', 'open', 'extra', 'class')}
+    summ['elastic'] = dict(sorted(collections.Counter(r['verdict'] for r in rows if r.get('search') == 'elastic').items()))
     shards.write_small_json(OUT_JSON, summ)
 
 

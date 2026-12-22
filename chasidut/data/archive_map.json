@@ -34,6 +34,7 @@
  },
  "subcategories": {
   "688": {"sids": ["cal:06-14"], "note": "ויהי אומן את הדסה, a Purim maamar"},
+  "1000534": {"sids": ["work:sefer_hamaamarim", "rebbe:rashab", "year:5680", "genre:maamar", "cal:06-14"], "note": "מאמר לפורים זכור תר\"פ: said in Adar 5680, before the Rebbe Rashab passed away (2 Nisan 5680): his, where the rule by year gives the Rebbe Rayatz"},
   "1000116": {"sids": ["cal:03-25"]},
   "1000479": {"sids": ["cal:03-25"]},
   "1000307": {"sids": ["cal:08-18"]},

@@ -8,7 +8,9 @@
  *   `/samach-vav/:maamar/`   one maamar: the Yiddish and the Hebrew classes side by side, a subheading
  *                            per course in a column, with links to the maamar across teachers on the
  *                            hemshechim site.
- * A row's maamar is `RecordingDetail.hemshech.maamar` (the data places it; nothing is read from titles).
+ * A row's maamar is `RecordingDetail.hemshech.maamar` (the data places it; nothing is read from titles). A row the data
+ * gives no `hemshech` (the @chassidus channel's) but a maamar's `section` is at the maamar every other row of the archive
+ * on that section names (`sectionMaamar`).
  * params: hemshech: "samach-vav"
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,6 +23,16 @@ import { legend } from './tanya';
 
 interface Placed { h: Hemshech; by: RecordingDetail[][]; other: RecordingDetail[]; rows: RecordingDetail[] }
 
+/** Section sid → maamar key, from the rows that carry both; a section whose rows name two maamarim gives none. */
+export function sectionMaamar(rows: RecordingDetail[], key: string): Map<string, string> {
+  const m = new Map<string, string | null>();
+  for (const r of rows) {
+    const k = r.hemshech?.hemshech === key ? r.hemshech.maamar : null;
+    if (k && r.section.length === 1) for (const s of r.section) m.set(s, m.has(s) && m.get(s) !== k ? null : k);
+  }
+  return new Map([...m].filter((x): x is [string, string] => x[1] !== null));
+}
+
 export function placed(ctx: SiteCtx, key: string): Placed | null {
   return ctx.cache(`gp:hm:${key}`, () => {
     const p = join(ctx.model.dir, DATA_FILES.hemshechim);
@@ -31,8 +43,10 @@ export function placed(ctx: SiteCtx, key: string): Placed | null {
     const at = new Map(h.maamarim.map((m, i) => [m.key, i]));
     const by: RecordingDetail[][] = h.maamarim.map(() => []);
     const other: RecordingDetail[] = [];
+    const bySection = sectionMaamar(ctx.model.rows.filter((r) => r.work.includes(h.work)), key);
     for (const r of rows) {
-      const i = r.hemshech?.hemshech === key && r.hemshech.maamar ? at.get(r.hemshech.maamar) : undefined;
+      const k = r.hemshech?.hemshech === key && r.hemshech.maamar ? r.hemshech.maamar : r.section.map((s) => bySection.get(s)).find((x) => x);
+      const i = k ? at.get(k) : undefined;
       if (i === undefined) other.push(r);
       else (by[i] as RecordingDetail[]).push(r);
     }

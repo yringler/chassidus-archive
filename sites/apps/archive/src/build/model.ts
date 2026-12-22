@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  DATA_FILES,
+  DATA_FILES, SPEAKERS_RETIRED_FILE,
   SCHEMA_VERSION,
   type AudioPolicy,
   type CalendarCounts,
@@ -30,6 +30,7 @@ import {
   type TanyaYomiPortion,
   type Unit,
   type RetiredSeries,
+  type RetiredSpeaker,
   type ZichronosSubject,
 } from '@tlt/data/types';
 import type { MiniSpeakerPage, Model } from './contract';
@@ -98,6 +99,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
   const zichronosSubjects = manifest.files.some((x) => x.path === DATA_FILES.zichronosSubjects) ? f<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : [];
   // Row 26: absent in older builds and the fixture.
   const seriesRetired = manifest.files.some((x) => x.path === DATA_FILES.seriesRetired) ? f<RetiredSeries[]>(DATA_FILES.seriesRetired) : [];
+  const speakersRetired = manifest.files.some((x) => x.path === SPEAKERS_RETIRED_FILE) ? f<RetiredSpeaker[]>(SPEAKERS_RETIRED_FILE) : [];
   const portionByTyid = new Map<number, TanyaYomiPortion>((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p]));
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
@@ -162,6 +164,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
     tanyaYomi,
     zichronosSubjects,
     seriesRetired,
+    speakersRetired,
     miniPages: (id) => mini.get(id) ?? EMPTY,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),

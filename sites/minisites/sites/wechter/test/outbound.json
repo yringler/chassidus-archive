@@ -194,14 +194,6 @@
    "pages": 2
   },
   {
-   "href": "/likkutei-torah/lt/vayikra/",
-   "from": [
-    "/wechter/likkutei-torah/",
-    "/wechter/parsha/ki-savo/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/likkutei-torah/teachers/82/",
    "from": [
     "/wechter/likkutei-torah/",
@@ -1032,7 +1024,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2150,
+  "distinct": 2152,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005266",
    "https://archive.shiurim.torahlearningtools.com/r/1005270",
@@ -1044,7 +1036,7 @@
  "source_links": {
   "chassidus-content.com": 163,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 802,
-  "www.youtube.com": 528
+  "video.chasidut.net": 803,
+  "www.youtube.com": 529
  }
 }

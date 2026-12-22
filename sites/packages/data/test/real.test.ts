@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
+import { DATA_FILES, SPEAKERS_RETIRED_FILE, detailChunkPath, workSlicePath, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]', [SPEAKERS_RETIRED_FILE]: 'RetiredSpeaker[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -141,6 +141,10 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(series.find((s) => s.id === '35234')?.mirror_of).toBe('32259');
     const retired = j<{ id: string; to: string }[]>(DATA_FILES.seriesRetired);
     expect(retired.find((x) => x.id === '51178')?.to).toBe('51185');
+    // 2026-12-22: a merged speaker's page leads to the one who has him now, a renamed one's to his new address
+    const gone = j<{ id: number; path: string; to: string }[]>(SPEAKERS_RETIRED_FILE);
+    expect(gone.find((x) => x.id === 1884)).toMatchObject({ path: '/speakers/1884-rabbi-efraim-piekarski', to: '/speakers/14-reb-ephraim-piekarski-crown-heights' });
+    expect(gone.find((x) => x.id === 14)?.path).toBe('/speakers/14-reb-ephraim-piekarski');
     const pieces = j<Piece[]>(DATA_FILES.pieces);
     expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
     // pipeline d1-6: a speaker's series label no longer mints a piece upstream (unified/docs/maamarim.md)
@@ -275,6 +279,57 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(own.every((s) => s.path.startsWith('/teachers/mgourarie/'))).toBe(true);
     const sp = j<Speaker[]>(DATA_FILES.speakers).find((s) => s.id === 73) as Speaker;
     expect(sp.by_src.mgourarie).toBe(10);
+  }, 60_000);
+
+  it('2026-12-22: the channel\'s courses, as chasidut\'s: carried onto the rows and into courses.json', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rowOf = (o: number) => j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    const at = (id: string) => rowOf(idx.id.indexOf(id))!;
+    const courses = j<Course[]>(DATA_FILES.courses);
+    const byId = new Map(courses.map((c) => [c.id, c]));
+    expect(byId.size).toBe(courses.length);
+    // R' Shlomo Kaplan's Samach-Vav classes (החודש הזה לכם, ויולך): the hemshech, and one course of that year
+    const ks = ['y-63k', 'y-64l', 'y-697', 'y-6g6'].map(at);
+    expect(ks.every((r) => r.work.includes('work:hemshech_samach_vav') && r.course !== undefined)).toBe(true);
+    // his Hadranim join the course HM's recordings of them are in (unified's id for the speaker and key)
+    const had = byId.get(at('y-5fl').course!.id)!;
+    expect(had).toMatchObject({ speaker_id: 59, key: 'w:work:hadranim:year:5735' });
+    expect(new Set(had.r.map((o) => idx.src[o])).has('hm')).toBe(true);
+    expect(had.r).toContain(idx.id.indexOf('y-5fl'));
+    // a course only the channel has: a numbered run of titles
+    const run = byId.get(at('y-1rw').course!.id)!;
+    expect(run).toMatchObject({ method: 'stem', name: 'Bitachon & Emunah', speaker_id: 12 });
+    expect(run.r.every((o) => idx.src[o] === 'ytchassidus')).toBe(true);
+    // a daily Hayom Yom class is in no course
+    expect(at('y-9if').course).toBeUndefined();
+  }, 60_000);
+
+  it('2026-12-22: the longer version of a recording is the canonical row, and the copy stays linked', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rowOf = (o: number) => j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    const at = (id: string) => rowOf(idx.id.indexOf(id))!;
+    // c-4on is HM 12464 and 20 minutes more; HM 12462 and 12463 (c-4oh's evening) stay the main rows of their own
+    const main = at('c-4on');
+    const copy = at('12464');
+    expect([main.canonical, copy.canonical]).toEqual([true, false]);
+    expect(copy.cluster).toEqual(main.cluster);
+    // (with y-2zf, the channel's whole evening, which plays most of its length in 12464)
+    expect(main.cluster).toMatchObject({ canonical: 'c-4on', members: ['12464', 'c-4on', 'y-2zf'] });
+    expect(j<Cluster[]>(DATA_FILES.clusters).find((c) => c.canonical === 'c-4on')?.canonical_method).toBe('event_audio_longer');
+    expect([at('12462').canonical, at('12463').canonical]).toEqual([true, true]);
+    // counted once, by the longer one; it plays its own file and offers the copy's
+    expect(idx.c[idx.id.indexOf('12464')]).toBe(idx.id.indexOf('c-4on'));
+    expect(idx.c[idx.id.indexOf('c-4on')]).toBeNull();
+    expect(main.duration_s).toBeGreaterThan(copy.duration_s as number);
+    expect(main.play?.src).toBe('r2');
+    expect(main.alts.some((x) => x.src === 'hm')).toBe(true);
+    // y-it keeps the day HM 12164 states (it has only the year)
+    expect(at('y-it').class_date).toMatchObject({ recorded_date: '2012-06-23', method: 'from_contained_copy' });
+    // several recordings inside one: all in its cluster
+    expect(at('y-v7').cluster?.members).toEqual(expect.arrayContaining(['c-3xn', 'c-3xr', 'c-3xt', 'y-v7']));
+    expect(at('y-v7').cluster?.canonical).toBe('y-v7');
   }, 60_000);
 
   it('with hm and otzer in link mode no file names their audio hosts', () => {

@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 605
+   "pages": 599
   },
   {
    "href": "/maamarim/",
@@ -103,6 +103,22 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/khg1b438/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0d65e29ed4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4g5ftsmz/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0deb1d092e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbsmla5vl/"
    ],
    "pages": 2
   },
@@ -359,14 +375,6 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/kaiiaptrb/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/3722eb12e7/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/kc63zaw2c/"
    ],
    "pages": 2
   },
@@ -683,18 +691,18 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/859d125eff/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/k69jjrj9y/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/86002823e8/",
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/kag4i9sc7/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/87617063d2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbl8i7tcy/"
    ],
    "pages": 2
   },
@@ -939,14 +947,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/b3beac72e3/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/k9aomrp07/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/b541f903f6/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1119,14 +1119,6 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/k3vibcy0b/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/d2f8009706/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/k6b8fe7au/"
    ],
    "pages": 2
   },
@@ -1369,12 +1361,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 605
+   "pages": 599
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5231,
+  "distinct": 5195,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1384,9 +1376,9 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3682,
+  "chassidus-content.com": 3681,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 482,
-  "www.youtube.com": 187
+  "video.chasidut.net": 475,
+  "www.youtube.com": 159
  }
 }

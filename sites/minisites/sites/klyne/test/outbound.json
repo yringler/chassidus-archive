@@ -9,7 +9,7 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 24
+   "pages": 25
   },
   {
    "href": "/maamarim/m/274a65f1c6/",
@@ -40,9 +40,30 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/b67f48b5dd/",
+   "from": [
+    "/klyne/maamarim/m-b67f48b5dd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ce118278e7/",
+   "from": [
+    "/klyne/maamarim/m-ce118278e7/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/d891a75a70/",
    "from": [
     "/klyne/maamarim/m-d891a75a70/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/klyne/maamarim/m-e7182210e6/"
    ],
    "pages": 1
   },
@@ -67,12 +88,12 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 24
+   "pages": 25
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 197,
+  "distinct": 199,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11717",
    "https://archive.shiurim.torahlearningtools.com/r/11945",
@@ -84,6 +105,6 @@
  "source_links": {
   "chassidus-content.com": 21,
   "video.chasidut.net": 19,
-  "www.youtube.com": 157
+  "www.youtube.com": 159
  }
 }

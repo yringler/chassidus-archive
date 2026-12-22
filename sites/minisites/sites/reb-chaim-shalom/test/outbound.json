@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 888
+   "pages": 887
   },
   {
    "href": "/maamarim/",
@@ -63,6 +63,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k9g33fmcr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/10cd848d8c/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k49bzerm9/"
    ],
    "pages": 2
   },
@@ -447,6 +455,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k1r8rrgul/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8038d14c31/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k55e9l2bx/"
    ],
    "pages": 2
   },
@@ -929,12 +945,12 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 888
+   "pages": 887
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8709,
+  "distinct": 8695,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002211",
    "https://archive.shiurim.torahlearningtools.com/r/1002212",
@@ -946,7 +962,7 @@
  "source_links": {
   "chassidus-content.com": 303,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 6767,
-  "www.youtube.com": 387
+  "video.chasidut.net": 6763,
+  "www.youtube.com": 377
  }
 }

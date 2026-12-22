@@ -18,7 +18,7 @@ raw capture is missing. Rules (merge(), tests in scripts/test_build.py):
     are not channel videos (playlist_extra) from it; any other playlist keeps its committed ones. A committed
     playlist missing from the Playlists tab: status removed, no membership. pn is stable (new playlists get the next
     numbers in tab order); tab_order is the order on this capture's tab.
-  Speakers are derived again for every row (rules.py): an edited title or a playlist change can move the speaker.
+  Speakers are derived again for every row (derive()): an edited title or a playlist change can move the speaker.
   Watch page (C4, raw/yt_meta/<id>.json.gz, from the audio pass or meta_pass.py): upload_date (method watch_page),
     upload_ts, likes, comments, live_status, yt_language, caption_langs, chapters, the description (rules.strip_donation)
     and meta_seen; a video with no file keeps its committed values. A video with no watch-page file but an exact
@@ -34,6 +34,7 @@ UPDATE = os.path.join(RAW, 'update')
 META_DIR = os.path.join(RAW, 'yt_meta')
 sys.path.insert(0, HERE)
 import shards, rules  # noqa: E402
+import ingest_rules  # noqa: E402  (TitleSpeakers: names in a spelling rules.py does not know, and in descriptions)
 
 BUILT_BY = 'ytchassidus/scripts/build.py'
 CHANNEL = 'https://www.youtube.com/@chassidus'
@@ -256,8 +257,14 @@ def apply_meta(rows, base_desc, base_chap, pass_dates):
     return out_d, out_c, applied
 
 
-def derive(rows, playlists, variants):
-    """Speakers: the title rule for every row, then a playlist's teacher for rows whose title names nobody."""
+def derive(rows, playlists, variants, desc_text=None, names=None, unified_of=None):
+    """Speakers, in this order (docs/speakers.md): a video a person decided (ingest_rules.VIDEO_SPEAKERS, `video_map`);
+    the title rule; then, for a video it leaves with nobody, a name in the title in another spelling (`title_name_*`,
+    ingest_rules.TitleSpeakers) and, where the title credits nobody, in the video's own description (`desc_*`); last the
+    teacher its playlists agree on (`playlist`), unless the title or description credits somebody else
+    (TitleSpeakers.other_than) or it is a panel. `desc_text`: {n: text}; `names`: a TitleSpeakers, or a function of the
+    credited pairs that makes one; `unified_of`: {unified id: new_speaker} of the channel's own teachers."""
+    desc_text, unified_of = desc_text or {}, unified_of or {}
     for r in rows:
         sid, named = rules.speaker_from_text(r['title'] or '', variants)
         nsid = rules.new_speaker_from_text(r['title'] or '', variants)
@@ -269,6 +276,29 @@ def derive(rows, playlists, variants):
         if r['speaker_id']:
             return ('u', r['speaker_id'])
         return ('n', r['new_speaker']) if r['new_speaker'] else None
+    if callable(names):       # a bare surname as the channel uses it: the videos of playlists named for one teacher
+        titled = {p['playlist_id']: rules.playlist_speaker(p['title'], [], variants)[0] for p in playlists}
+        names = names([(r['title'] or '', titled[pid][1]) for r in rows if not own_key(r) and not r['speakers_named']
+                       for pid, _ in (r['playlists'] or [])[:1] if (titled.get(pid) or ('',))[0] == 'u'])
+    by_video = ingest_rules.VIDEO_SPEAKERS if names else {}
+
+    def credit(r, sid, method):
+        if sid in unified_of:
+            r.update(speaker_id=None, speaker_method=None, new_speaker=unified_of[sid], new_speaker_method=method)
+        else:
+            r.update(speaker_id=sid, speaker_method=method if sid is not None else None, new_speaker=None,
+                     new_speaker_method=None)
+    why, later = {}, {}
+    for r in rows:
+        if r['video_id'] in by_video:
+            credit(r, by_video[r['video_id']][0], 'video_map')
+            r['speakers_named'] = None
+        elif names and not own_key(r) and not r['speakers_named']:
+            sid, how, _left, why[r['n']] = names.find(r['title'] or '', desc_text.get(r['n'], ''))
+            if how == 'title_surname_channel':
+                later[r['n']] = sid             # after the playlists, which name him in full
+            elif sid is not None:
+                credit(r, sid, how)
     by_pl = collections.defaultdict(list)
     for r in rows:
         for pid, _ in r['playlists'] or []:
@@ -276,15 +306,21 @@ def derive(rows, playlists, variants):
     verdict = {p['playlist_id']: rules.playlist_speaker(p['title'], by_pl[p['playlist_id']], variants)
                for p in playlists}
     for r in rows:
-        if own_key(r) or r['speakers_named']:
+        if own_key(r) or r['speakers_named'] or r['video_id'] in by_video:
             continue
         ks = {verdict[pid][0] for pid, _ in r['playlists'] or [] if verdict.get(pid, (None,))[0]}
         if len(ks) == 1:
             kind, val = ks.pop()
+            sid = val if kind == 'u' else next((u for u, n in unified_of.items() if n == val), None)
+            if names and (why.get(r['n']) == 'panel' or names.other_than(f"{r['title']} | {desc_text.get(r['n'], '')}", sid)):
+                continue
             if kind == 'u':
                 r['speaker_id'], r['speaker_method'] = val, 'playlist'
             else:
                 r['new_speaker'], r['new_speaker_method'] = val, 'playlist'
+    for r in rows:
+        if r['n'] in later and not own_key(r):
+            credit(r, later[r['n']], 'title_surname_channel')
     return verdict
 
 
@@ -405,11 +441,20 @@ def build(mode='full'):
         if os.path.exists(os.path.join(UPDATE, 'built.json')):
             sys.exit('raw/update/ is already built into data/; the next fetch.py update starts a new one')
     cap = load_capture(RAW, 'full') if mode == 'full' else load_capture(UPDATE, 'update') if mode == 'update' else None
-    variants = rules.speaker_variants(read_jsonl_dir(os.path.join(MONO, 'unified', 'data', 'speakers')))
+    speakers = read_jsonl_dir(os.path.join(MONO, 'unified', 'data', 'speakers'))
+    variants = rules.speaker_variants(speakers)
     rows, playlists, extras, sync = merge(committed('items'), committed('playlists'), committed('playlist_extra'), cap)
     pass_dates = {r['n']: r['yt_upload_date'] for r in committed('audio_pass') if r.get('yt_upload_date')}
     desc, chap, applied = apply_meta(rows, committed('descriptions'), committed('chapters'), pass_dates)
-    verdict = derive(rows, playlists, variants)
+    text = collections.defaultdict(str)
+    for d in sorted(desc, key=lambda d: (d['n'], d['part'])):
+        text[d['n']] += d['text'] + '\n'
+    corpus = [r['title'] or '' for r in rows] + [t for it in read_jsonl_dir(os.path.join(MONO, 'chasidut', 'data', 'items'))
+                                                 for t in (it['title_he'], it['description'])]
+    unified_of = {s['speaker_id']: int(x.split(':', 1)[1]) for s in speakers if s['method'] == 'source_teacher'
+                  for x in s.get('source_ids') or [] if x.startswith('ytchassidus:')}
+    verdict = derive(rows, playlists, variants, text,
+                     lambda credited: ingest_rules.TitleSpeakers(speakers, corpus, credited), unified_of)
     write_all(rows, playlists, extras, verdict, desc, chap, sync, applied)
     if mode == 'update':
         with open(os.path.join(UPDATE, 'built.json'), 'w', encoding='utf-8', newline='\n') as f:

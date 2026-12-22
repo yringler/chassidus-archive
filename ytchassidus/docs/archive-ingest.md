@@ -31,7 +31,7 @@ The audio pass (`data/audio_pass/`, [overlap.md](overlap.md)) compared every vid
 - **Unclear (tier B):** verdict `unclear` (score between 0.4 and 0.7) against hm 183, chasidut 149, otzer 99, baras 11 and gurari 5. These are recorded in `same_as_*` with tier B and stay new recordings, not clustered. Each one is in the review queue (`probable_same`).
 - **No lost targets:** every `skipped_copy` target is a chasidut item that is in the build (`copy_target_lost` 0).
 - **Copies never play:** a copy carries no `audio_url`, so the chasidut or archive recording plays.
-- **One evening in parts and whole (2026-12-21):** a farbrengen whose videos and the counted rows of HM, otzer or chasidut.net of one speaker, day and class year add up to the same length within 5% is the same recording (owner, 2026-12-21; unified `pairing.event_pairs`, applied by `archive_ids.event_parts`; [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_parts"). Each video becomes a tier-A copy of the part it overlaps most (`same_as_method` `event_parts`, every part in the new column `same_as_ids`): 33 videos, 29 evenings (HM 15, chasidut.net 14), 76.1 h, 13 of them one video against one part (owner: those count too). A pair the audio pass found different blocks its group; a video that fits evenings in two sources is left (`event_parts_ambiguous`). Groups 5–10% apart (11) and the owner-open events (y-3xb, Reb Yoel Kahn's Lag BaOmer 5773; y-433 + y-434, Reb Yosef Klyne's Yud-Beis Tammuz 5781; y-hw, Reb Noson's Lag BaOmer 5777) stay unpaired, listed in `archive_ids.json` `event_parts.to_settle` to settle later with transcripts. The counts in the table above are from before this rule. **Checked by audio (2026-12-22;** `../../chasidut/scripts/event_audio.py`, [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_audio"**):** 44 videos, 38 evenings (HM 21, chasidut.net 17), 100.1 h are now `event_audio`: the 32 old pairs but y-47r confirmed, 12 newly paired (y-3xb, y-hw = HM's third part of Reb Noson's Lag BaOmer 5777, Klyne's y-433 + y-434, and 8 videos of 7 near groups); y-47r is not HM's audio and is counted again.
+- **One evening in parts and whole (2026-12-21):** a farbrengen whose videos and the counted rows of HM, otzer or chasidut.net of one speaker, day and class year add up to the same length within 5% is the same recording (owner, 2026-12-21; unified `pairing.event_pairs`, applied by `archive_ids.event_parts`; [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_parts"). Each video becomes a tier-A copy of the part it overlaps most (`same_as_method` `event_parts`, every part in the new column `same_as_ids`): 33 videos, 29 evenings (HM 15, chasidut.net 14), 76.1 h, 13 of them one video against one part (owner: those count too). A pair the audio pass found different blocks its group; a video that fits evenings in two sources is left (`event_parts_ambiguous`). Groups 5–10% apart (11) and the owner-open events (y-3xb, Reb Yoel Kahn's Lag BaOmer 5773; y-433 + y-434, Reb Yosef Klyne's Yud-Beis Tammuz 5781; y-hw, Reb Noson's Lag BaOmer 5777) stay unpaired, listed in `archive_ids.json` `event_parts.to_settle` to settle later with transcripts. The counts in the table above are from before this rule. **Checked by audio (2026-12-22;** `../../chasidut/scripts/event_audio.py`, [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_audio"**):** 44 videos, 38 evenings (HM 21, chasidut.net 17), 100.1 h are now `event_audio`: the 32 old pairs but y-47r confirmed, 12 newly paired (y-3xb, y-hw = HM's third part of Reb Noson's Lag BaOmer 5777, Klyne's y-433 + y-434, and 8 videos of 7 near groups); y-47r is not HM's audio and is counted again. **Every shared day checked, and the longer version (2026-12-22, later):** 68 videos `event_audio` (140.0 h) and 2 `event_audio_longer` (3.9 h, the video is the main row); see "Data gaps of the mini-site replan" 6.
 
 ## The fields
 
@@ -200,6 +200,129 @@ Events: 1,751 → 1,748, with `occasion_year_part_split` 17 → 71 rows, because
 - **Parsha Insights rows naming no parsha** (9): y-4ii (Yitzchok … in the field: Chayei Sarah), y-4rz (Levi: Vayetzei), y-4uw (Yisaschar), y-4xg, y-56a (Likkutei Sichos vol. 16, Para Aduma: Chukas), y-5b4 (Shmos 1:16–22), y-5il ('Bamibar', a spelling the skeleton misses), y-5qx (Shabbos Chazon: Devarim), y-6zd (the Mishkan's vessels).
 - **Doubtful values to check:** volume 3 for 'ליקוטי שיחות לפורים חלק ג''; `rebbe:rayatz` for Zachor פר"ת; Torah Or for 'מאמר לפסח ד"ה קחו מאתכם'.
 - **Mini-site follow-up (not data):** Klyne's home page now weighs 2,414 against the R1 line of 2,400 (`npm run check:consumable`). Its year calendar gained a 3 Tishrei row (the Tzom Gedalia farbrengens).
+
+## Data gaps of the mini-site replan (2026-12-22)
+
+The replan of the pinned sites ([../../sites/docs/minisites/ytchassidus-default.md](../../sites/docs/minisites/ytchassidus-default.md) "Replan of the pinned sites", G1–G8) listed what these rows still lacked. Rules: `scripts/ingest_rules.py`, applied in `scripts/archive_ids.py` (`fill_gaps`, `courses_of`, `event_parts`); tests: `test_replan_gaps`, `test_title_speakers`. Not done: G5 (maamar pieces) and G7 (persons in stories), where no clean rule was found.
+
+### Counts, before → after
+
+"Canonical" is a row the sites count as a recording: not a tier-A copy, or the longer version that is its cluster's main row. 9,478 → 9,454 rows (24 more videos turned out to be copies), 7,421.5 → 7,381.6 h.
+
+| Gap | All rows (12,792) | Canonical rows |
+|---|---|---|
+| G1 rows with a `course` | 0 → 5,145 | 0 → 3,425 (4,487 h) |
+| G2 Sefer HaMaamarim rows with no section | 52 of 132 → 3 of 111 | 35 of 89 → 2 of 80 |
+| G2 Hemshech Samach-Vav or Ayin-Beis maamarim filed under Sefer HaMaamarim | 21 → 0 | 9 → 0 |
+| G2 the Rebbe's Hadranim with no `work:hadranim` | 50 → 0 | 33 → 0 |
+| G2 Igeres HaKodesh classes filed under Likkutei Amarim | 24 → 0 | 24 → 0 |
+| G2 Likkutei Sichos rows with no volume | 144 → 134 | 74 → 64 |
+| G3 rows of the 20 weekly-parsha playlists with no parsha | 605 of 1,619 → 456 | 500 of 1,251 → 365 |
+| G3 … of the 13 playlists of one class a week (nearest to the replan's 328 of 1,065) | | 313 of 1,035 → 227 |
+| G4 rows with no speaker | 1,086 (1,290 h) → 626 (839 h) | 686 (864 h) → 538 (711 h) |
+| G8 Hayom Yom rows with an unclear (tier B) match | 279 → 0 | 279 → 0 |
+
+### The rules
+
+1. **Course** (`course`, `course_key`, `course_method`, `course_join`, `course_name`; `ingest_rules.course_key`). chasidut's own rule comes first, by the same function (`archive_ids.course_key_of`, over unified `courses.py`'s keys), so a row joins the speaker's HM, otzer or chasidut.net course of the same key: 1,026 rows join one unified already has.
+
+   | `course_method` | Key | Rows | What it is |
+   |---|---|---:|---|
+   | `pass` | `pass:<pass_key>` | 203 | one pass through a sefer (chasidut's `pass_course`) |
+   | `piece` | `p:` | 1,171 | a maamar or sicha |
+   | `section` | `c:` | 171 | a mitzva of Derech Mitzvosecha |
+   | `event` | `e:` | 1,874 | a farbrengen |
+   | `work_year` | `w:<work>:<year>` | 131 | a sefer in one year (a kuntres, a hadran, a year of a hemshech) |
+   | `series_section` | `c:` | 17 | the playlist is on one section ('Kapital 122'; `Series.shape` `section`) |
+   | `series_work` | `w:<work>:` | 645 | the playlist is a course (`shape` `course`: a teacher on a sefer); unified's key for a speaker's undated classes of it |
+   | `stem` | `t:<title before the part>` | 933 | two or more part numbers of one title ('Bitachon & Emunah - Part 19'); a part number that comes again more than 120 days later starts the next run (`\|2`) |
+
+   The last three are the channel's: it has no HM classes, but it has playlists and part numbers. In a sefer of separate sichos or maamarim (Likkutei Sichos, Torah Or, Likkutei Torah …) the numbered run comes first, and a loose class is in a course only when the playlist is the teacher's own, because the channel's general 'לקוטי שיחות' playlist holds every teacher's. A daily Hayom Yom class is in no course. By speaker (canonical rows with a course): Kaplan 128 of 153, Farkash 244 of 650, Wechter 238 of 573, Altein 44 of 894 (850 of his are Hayom Yom and clips), Gopin 67 of 103. Right: y-5fl (הדרן תשל"ה) joins HM's course of R' Shlomo Kaplan's Hadranim; y-63k … y-6ia are his Samach-Vav of 5666. Doubtful: y-6ad 'Zichronos of Bosi Legani 5724' (memories) is in his course on the maamar. Left empty: 13 of Kaplan's classes on a sefer, each a single class on a parsha.
+2. **The sefer.**
+   - `title_work_over_playlist` (26): the title names another part of the same sefer than its playlist ('אגרת הקודש סימן י"ג' in the playlist 'לקוטי אמרים תניא': R' Deitsch, 24), or opens with ספר השיחות in a Likkutei Sichos playlist (2). The title wins. Any other pair keeps the playlist's and stays in review (`title_work_differs`).
+   - `hemshech_work` (21): a Sefer HaMaamarim row whose ד"ה is a maamar of a hemshech in that year (unified's `hemshechim.json`) is the hemshech's. All 16 of R' Shlomo Kaplan's החודש, ויולך and זאת חוקת 5666 (9 of them canonical) are Hemshech Samach-Vav, and R' Zarchi's ובראשי חדשיכם 5672 is Ayin-Beis.
+   - `title_sefer_year` (14) and `sefer_year_section` (28): the year right after 'ספר המאמרים' or 'המשך' (R' Farkash's 5659, R' Gopin's 5670), and the section of the sefer of that year. Left: two rows of 5696, a year unified has no section for.
+   - `title_hadran` (50): 'הדרן על הרמב"ם' / 'על הש"ס' with the hadran's year, or 'Hadran by the … Rebbe'. It replaces `work:rambam`. Left: R' Jacobson's own hadranim on tractates (4 titles that do not say whose).
+   - Likkutei Sichos: a 'חלק n' right before 'שיעור m' is the volume, a second 'חלק' is read where only the playlist names the sefer (`ls_title`), and the playlist's own volume (`ls_playlist`, 4). 8 of the 64 left name **volume 22**, which unified has no section for (it lacks 22, 35 and 38). Most of the rest name no volume.
+3. **Parsha** (`title_parsha_word` 51 → 128, `title_parsha_bare` 36 → 144; `he_parsha`, `bare_parsha`). After 'פרשת' in any form ('לפרשת', 'ש"פ', 'שבת בראשית') anywhere in a title, which unified's classifier reads only in its own forms. In the 20 weekly-parsha playlists (`title_parsha` in `archive_map.json`; it was one) also a parsha's name standing alone, in English ('Thought for the Week Tzav') or Hebrew ('ד"ה ויהיו חיי שרה'), unless it is also a common word (צו, שלח, ראה, וילך …). y-3co is Va'era. **Tried and dropped:** the parsha of the week the video was uploaded. Against 1,014 rows whose title names the parsha it is right 95% of the time for R' Farkash and 63–89% for the other large playlists, because many are uploaded the week after. Of the 227 left, 122 name a day (Purim, 3 Tammuz), and the rest a theme with no parsha.
+4. **Speaker** (`unified_speaker_method` `name_rule`, 460 rows, 451 h; canonical 143, 139 h; `TitleSpeakers`). For a video `rules.py` leaves with nobody: a known speaker's name in another spelling, in Hebrew by chasidut's matcher and in English by sound ('Nussen Gurary', 'Shmuel Shorr'), in the title or, when the title names nobody, the description (341 rows: R' Shlomo Kaplan's Torah Or of 5775–5777 names him only there). Every name counts, known or not, so an evening of two speakers has none. The one the title is about ('השלושים של הרב יואל כהן') is left out. A bare surname is matched only as the channel uses it (`title_surname_channel`, 21, 14 h): 'הרב פרקש' stands alone in 136 videos of R' Asher Farkash's own playlists and in nobody else's, although the archive has two more Farkashes. No speaker was created.
+5. **Hayom Yom copies** (`hayom_yom_apart`; review kind `probable_cleared`, 279). Checked: none of the 279 unclear matches is to a Hayom Yom class of the same day (271 are to a class of something else, 8 to another day's Hayom Yom), so each is cleared. A same-day or undated Hayom Yom match would stay.
+6. **Double listings.** Every speaker, day and class year two sources both have (`event_day` in `event_parts.to_settle`) was compared by audio, never decided from its date: [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_day and the longer version". 68 videos (140.0 h) are now `event_audio`, 2 (3.9 h) `event_audio_longer`.
+
+### Spot checks
+
+| Rule | Checked | Wrong |
+|---|---|---|
+| course (not events) | 86 random canonical rows against their titles | 0 wrong, 1 doubtful (y-6ad) |
+| sefer and section | all 139 changed rows | 0; y-4em is the end of siman 25 and the start of 26 and has only 25 |
+| parsha | all 183 filled in the first run | 2 wrong (צו and וילך read as words), both fixed; the double parshiyos of 'Chukas Balak' get only the first |
+| speaker, by title | all 104 canonical rows | 0 wrong; doubtful: y-4bi and y-5nv 'אברהם יצחק שמטוב' as Rabbi Avrohom Shemtov (the only Shemtov in the archive) |
+| speaker, against the recording a video is an audio copy of | 305 rows where that recording has a speaker | 1 differs (y-e6: its description says R' Mendel Wechter, chasidut.net credits R' Deitsch; in review `same_speaker_differs`) |
+| Hayom Yom copies | all 279 by rule, 40 by title | 0 |
+
+### Names that are not archive speakers
+
+Every name is a row of `data/archive_review/` (kind `speaker_name_unmatched`, 376 rows with the copies; `speaker_name_ambiguous`, 25). Canonical rows, largest first:
+
+- **One name, two men:** אפרים פיקארסקי / Ephraim Piekarski, 25 videos, 46.4 h. **Answered (owner, 2026-12-22):** the younger, of Morristown (70). See "Second round" 1.
+- **Several videos:** שלמה סגל 8 (6.3 h), מנחם ברוד 3 (4.6 h), ישראל אלפנביין 2 (4.6 h), מענדל שארף 2 (3.8 h), שלמה משה עמאר 3 (3.3 h), יוסף גערליצקי 2 (3.0 h) and perhaps יוסף (שמואל) גרליצקי 2 (4.3 h), Tuvia Kasimov 2 (2.3 h), נפתלי לוונטל 2 (2.3 h), ברוך בועז יורקוביץ 2 (2.2 h).
+- **One video of 3 hours or more:** יהושע רבינוביץ 6.4 h, Mendy Shopiro 4.9 h, ישראל סגל 4.7 h, פנחס וישצקי 4.3 h (and 2.8 h as פינחס), שלום בער כהן 4.1 h, שלמה טייכטל 4.1 h (and ישכר שלמה טייכטל 3.0 h), מנחם מענדל זילברשטרום 4.0 h, יהונתן רייניץ 3.9 h, יוסף יצחק כץ 3.9 h, יצחק אקסלרוד 3.7 h, שמואל ליפשיץ 3.5 h, זושא גורליק 3.4 h, מרדכי קליין 3.4 h, יוסף יצחק בוקיעט 3.3 h, משה זלמן סלבטיצקי 3.3 h, שמחה יצחק זאיאנץ 3.3 h, מנחם מענדל איידלמאן 3.1 h, מנחם מענדל גורביץ 3.1 h, מרדכי שיין 3.0 h.
+- **Still with nobody:** 538 rows (711 h): a name no speaker has 276, two or more speakers 126, no name at all 53, a panel 29, a name three speakers have 25, a surname alone 19, only the person the title is about 5, a teacher held for review 5.
+
+### Left
+
+- **Unified has no section for Likkutei Sichos volumes 22, 35 and 38** nor for Sefer HaMaamarim 5696; adding them there places 10 rows here with no other change.
+- **G5 and G7** as before.
+
+## Second round (2026-12-22)
+
+The replanned sites were rebuilt on the fields above and listed what was still wrong ([../../sites/docs/minisites/ytchassidus-default.md](../../sites/docs/minisites/ytchassidus-default.md), G9–G24); the owner named the two Rabbis Ephraim Piekarski and one playlist's wrong teacher.
+
+### Counts, before → after
+
+Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 31,459.4 → 31,303.5 h, with otzer's copies of R' Piekarski. 92 more videos turned out to be copies of another source and 47 second uploads of the channel's own classes.
+
+| Gap | Before → after (rows, all 12,792) |
+|---|---|
+| G17 classes paired with a recording in their course (`class_audio`) | 0 → 88 (88.9 h): HM 79, chasidut.net 7, otzer 2 |
+| G24 second uploads of one class (`reupload`) | 0 → 47 (29.6 h) |
+| G18 Likkutei Sichos rows whose `part_no` is the volume | 166 → 2 (two that say the number twice) |
+| G19 hemshech rows with a hemshech place (`hemshech_maamarim/`) | 0 → 77 of 77; 70 name the maamar, 7 say only "maamar 1" of 5666 |
+| G20 R' Kaplan's 16 classes of 5666 | one course → three: החודש הזה לכם 6, ויולך 9, זאת חוקת 1 |
+| G21 maamar rows with no `piece` | 752 → 641 of 1,789; rows in a `stem` course 933 → 896 |
+| G10 Hayom Yom rows with no day | 13 → 5, whose titles name none (a preface, two misprints) |
+| G12 Hilchos Beis HaBechira (playlists 216, 9) with a work and section | 0 → 40 |
+| G13, and two playlists like it: maamarim of Adar 5680 | the Rebbe Rayatz → the Rebbe Rashab, with the work: 13, and 4 on chasidut.net |
+| G14 class maamarim filed under the playlist's year, not their title's | 23 → 0 |
+| G23 farbrengen courses named only by a year (with chasidut.net's) | 186 → 0 ('התוועדות תשסט') |
+| rows with no speaker | 621 → 593 (canonical 538 → 514, 710.5 → 665.8 h); 19 more had a wrong one |
+
+### The rules
+
+1. **Speakers**: the owner's decisions, the playlist rule that lets silence count, the description before the playlist: [speakers.md](speakers.md) "Playlists" and rule 5–7. 25 videos to R' Ephraim Piekarski of Morristown, 13 out of Reb Yoel Kahn's list. The audio agrees: of those 13, 10 are now copies of recordings that HM or chasidut.net credits to the same teacher.
+2. **Copies** (`class_pairs`, `event_parts`): only by audio; what is compared, the elastic reading for copies HM plays faster, and the verdicts: [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "class_audio" and "The elastic reading".
+3. **Hemshech** (`hemshech_place`): unified's own placing rule on the title, or on it from its ד"ה on. A table of its own, `data/hemshech_maamarim/`, as unified has one. Left: 'מאמר א'' of 5666 (7 rows of R' M.E. Gourarie): the title gives a number, not a name.
+4. **The title's year over the playlist's** (`title_year_over_playlist`, 23): the channel files a class on Basi Legani 5710 in the playlist of the maamar the Rebbe said on it that year. y-4yh ('Basi Legani 5710 Chapter Thirteen' in the playlist of 5723) is on the Rebbe Rayatz's maamar. Only for maamarim, and only a year the title's own words give.
+5. **The maamar by its opening words** (`dibur_words_year`, 75; `maamar_by_words`): a title with no ד"ה ('מאמר באתי לגני תשכ"ב') or with more words before the opening ('ד"ה וידבר וגו' זאת חוקת התורה תשכ"ט'), when exactly one maamar of the row's own year opens with those words. All were read: 74 right; doubtful y-6dz ('באתי לגני תש"י - תשכ"ד', an overview of both, has the first). Still split between a numbered run and a maamar: Reb Yoel Kahn's גדול יהיה 5722 (6 and 5) and אני לדודי (2 and 2), R' Wechter's ארבעה ראשי שנים (10 and 8), R' M.E. Gourarie's מים רבים (2 and 1).
+6. **The part of a Likkutei Sichos class** (`ls_part`): not the volume. 'חלק א - לקוטי שיחות פרשת וישלח חלק ל' is part 1 of volume 30.
+7. **Small ones**: 'יו"ד שבט' and 'איייר' are read as days; 'בחיי היום יום' (daily life) is not the sefer Hayom Yom (4 rows, among them y-wv); the playlists of G12 and G13 are in `archive_map.json`. The maamarim of Adar 5680 are the Rebbe Rashab's: he passed away on 2 Nisan of that year, and the rule by year gives the whole of 5680 to the Rebbe Rayatz.
+
+### Spot checks
+
+| Rule | Checked | Wrong |
+|---|---|---|
+| Speaker, every row that changed or was filled | all 51 | 0 |
+| `class_audio` | the 9 in parts or by the elastic reading, and 28 random, against both titles | 0 |
+| `reupload` | all 47, against both titles | 0 |
+| `dibur_words_year` | all 75 | 0 wrong, 1 doubtful |
+| `title_year_over_playlist` | all 23 | 0 |
+| hemshech | all 77 by title | 0 |
+| `ls_part` | the 2 that keep the number and 30 random of the others | 0 |
+
+### Left
+
+- **G9** is in unified now (`recordings.hm_event.adar`: 29 rows for a regular year, 29 for Adar II). **G11** (memories), **G22** (chasidut.net classes on a sefer with no course: single classes, not a run) and **G15** (two farbrengens with no language) have no clean rule here. G5's and G7's remainder as before.
+- `class_audio_open` in review: a pair that shares part of its audio.
 
 ## Owner decisions
 

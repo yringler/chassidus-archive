@@ -60,6 +60,12 @@ export const DATA_FILES = {
 } as const;
 
 /**
+ * Speaker page addresses a decision retired and where the speaker is now (`RetiredSpeaker[]`, 2026-12-22); absent in older builds
+ * and the fixture. Not in `DATA_FILES`: browser bundles carry that whole object, and only the site builds read this file.
+ */
+export const SPEAKERS_RETIRED_FILE = 'speakers-retired.json';
+
+/**
  * Most rows per slice part. A slice with more rows (or more than `SLICE_PART_BYTES` of them) is
  * paged: parts are numbered from 1, each holds at most this many rows in ordinal order, and every
  * part carries `part` and `parts`.
@@ -602,7 +608,9 @@ export type StatedDateMethod =
   // a ytchassidus row: the class year its playlist's title names (../ytchassidus/scripts/ingest_rules.py playlist_class_year)
   | 'playlist_year'
   // a ytchassidus row: a year the title or description states, older than the upload window (ingest_rules.reupload_year)
-  | 'title_year_reupload' | 'desc_year_reupload';
+  | 'title_year_reupload' | 'desc_year_reupload'
+  // the longer version of a recording (Cluster.canonical_method), given the day a copy it holds states (chasidut archive_ids carry_contained, 2026-12-22)
+  | 'from_contained_copy';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -1365,6 +1373,8 @@ export interface HmEvent {
   name: string | null;
   /** The leaf category the label was taken from. */
   hm_category_id: number;
+  /** Only on Hayom Yom rows on a day of Adar (2026-12-22): the Adar of a regular year, or Adar II, as the HM category titles say; the calendar day is one for both. */
+  adar?: 'regular' | 'second';
 }
 
 /** `Subject.cal_kind`. */
@@ -1462,6 +1472,14 @@ export interface RetiredSeries {
   to: SeriesId;
   since: string;
   rule: string;
+}
+
+/** A speaker page address no build makes any more (unified `speakers_retired.json`, 2026-12-22): `path` was his page, `to` is the page of the speaker who has him now (`merged`) or his own under a new name (`renamed`). */
+export interface RetiredSpeaker {
+  id: SpeakerId;
+  path: string;
+  to: string;
+  reason: 'merged' | 'renamed';
 }
 
 export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 'hm_shelf' | 'otzer_group' | 'otzer_subject';
@@ -1675,6 +1693,12 @@ export interface Cluster {
    * pieces of the canonical recording, not whole copies. Absent otherwise.
    */
   parts?: true;
+  /**
+   * Why a chasidut item or a channel video is the canonical row (2026-12-22): `event_audio_longer`, it holds the whole of
+   * every other member and more (its archive_ids `main_method`; owner's rule: the longer version is the main one). Absent
+   * otherwise: the archive's recording is canonical.
+   */
+  canonical_method?: 'event_audio_longer';
 }
 
 // ---------------------------------------------------------------------------
@@ -1741,7 +1765,9 @@ export interface Course {
   /** unified `courses.key`. */
   id: number;
   speaker_id: SpeakerId;
-  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it); `pass` (2026-12-17): one
+  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it); `event` (a farbrengen,
+   * chasidut and channel rows); `series_section`, `series_work` (2026-12-22, channel rows: a playlist on one section or
+   * one sefer, ../ytchassidus archive_ids `course_method`); `pass` (2026-12-17): one
    * pass of a speaker through a work in one year (chasidut archive_ids `pass_*`), `id` its `pass_course`, `key` `pass:<pass key>`,
    * `r` in pass order (`pass.pos`), `cycle` the speaker × work key its passes share. A row with a pass has the pass as its
    * `RecordingDetail.course` (`method` `pass`). */

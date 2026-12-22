@@ -13,7 +13,7 @@ import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
-  DATA_FILES,
+  DATA_FILES, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
   FACETS,
   SCHEMA_VERSION,
@@ -29,6 +29,7 @@ import {
   type Cluster,
   type Course,
   type RetiredSeries,
+  type RetiredSpeaker,
   type SeriesMethod,
   type SeriesOrderMethod,
   type SeriesShape,
@@ -107,7 +108,15 @@ export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 export const YOUTUBE_WATCH = 'https://www.youtube.com/watch?v=';
 /** A ytchassidus row's RecordingDetail.speaker_method from its archive_ids `speaker_method`: the title names the
  * speaker (`text_name`), or the channel's own playlist does (`source`). */
-const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = { title_rule: 'text_name', playlist: 'source' };
+const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
+  title_rule: 'text_name', playlist: 'source',
+  // 2026-12-22: a spelling of an archive speaker (ytchassidus/scripts/ingest_rules.py TitleSpeakers), in the title or (`desc_`) the description
+  // a person's decision (`title_name_owner`, `video_map`) or another spelling of his surname (`*_surname_alias`)
+  title_name_owner: 'text_name', video_map: 'override', title_surname_alias: 'title_surname_unique', desc_surname_alias: 'title_surname_unique',
+  title_name_en: 'text_name', desc_name_en: 'text_name', title_surname_channel: 'text_name', title_name_hand: 'title_name_hand', desc_name_hand: 'title_name_hand',
+  title_speaker_name: 'title_full_name', desc_speaker_name: 'title_full_name', title_name_normalised: 'title_name_normalised',
+  desc_name_normalised: 'title_name_normalised', title_first_name_alias: 'title_first_name_alias', desc_first_name_alias: 'title_first_name_alias',
+};
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -585,12 +594,15 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // by the whole-file audio check): they join
   // that recording's cluster, or make one with it (kind `ytchassidus_match`); the recording they join stays canonical.
   // A new cluster's id is the rid (otzer, HM), 4e6 + the chasidut key, or 5e6 + the video's key (gurari, zichronos).
+  // A second upload of the channel's own class (`reupload`, src `yt`, 2026-12-22) joins the first, after the first has its own cluster.
   const ZKEY = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
-  for (const x of rows) {
+  const again = (x: Row): number => (x.y?.arch.same_as_src === 'yt' ? 1 : 0);
+  for (const x of [...rows].sort((a, b) => again(a) - again(b))) {
     const a = x.y?.arch;
     if (!a || a.same_as_tier !== 'A' || a.same_as_id === null) continue;
     const target = a.same_as_src === 'hm' || a.same_as_src === 'otzer' ? String(a.same_as_id)
       : a.same_as_src === 'chasidut' ? `c-${b36(a.same_as_id)}`
+      : a.same_as_src === 'yt' ? `y-${b36(a.same_as_id)}`
       : a.same_as_src === 'gurari' ? `g-${b36(a.same_as_id)}`
       : a.same_as_src === 'zichronos' && ZKEY.has(a.same_as_id) ? `z-${ZKEY.get(a.same_as_id)}` : null;
     if (target === null || !ROW.has(target)) {
@@ -607,6 +619,28 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       memberCluster.set(target, nid);
     }
     memberCluster.set(x.id, cid ?? nid);
+  }
+  // the longer version is the main one (archive_ids `main_method` `event_audio_longer`, owner 2026-12-22): a chasidut item or
+  // a video that holds the whole of every recording it is the same as (`same_as_rids` / `same_as_ids`) and more. All of
+  // them join its cluster and it is the canonical row; the pipeline decided it, this only reads the field.
+  for (const x of rows) {
+    const a = x.c?.arch ?? x.y?.arch;
+    const cl = a?.main_method ? clusters.get(memberCluster.get(x.id) ?? -1) : undefined;
+    if (!a || !cl) continue;
+    const ids = x.c ? x.c.arch.same_as_rids.map(String)
+      : (x.y?.arch.same_as_ids ?? []).map((i) => (x.y?.arch.same_as_src === 'chasidut' ? `c-${b36(i)}` : String(i)));
+    for (const id of ids) {
+      const other = memberCluster.get(id);
+      if (!ROW.has(id) || other === cl.id) continue;
+      const more = other === undefined ? [id] : (clusters.get(other) as Cluster).members;
+      if (other !== undefined) clusters.delete(other);
+      for (const m of more) {
+        cl.members.push(m);
+        memberCluster.set(m, cl.id);
+      }
+    }
+    cl.canonical = x.id;
+    cl.canonical_method = 'event_audio_longer';
   }
   for (const c of clusters.values()) c.members.sort((a, b) => (ROW.get(a)?.o ?? 0) - (ROW.get(b)?.o ?? 0));
   const canonicalOf = (id: string): string => {
@@ -633,7 +667,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // a ytchassidus row's pass (chasidut's rule on the channel's rows; key `yt:<work>:<speaker>:<year>`)
   const ytPassOf = (a: YArchiveIds): { pass?: PassFields } =>
     a.pass_key && a.pass_year != null && a.pass_pos != null && a.pass_method
-      ? { pass: { key: a.pass_key, year: a.pass_year, pos: a.pass_pos, method: a.pass_method as PassFields['method'], ...(a.pass_work ? { work: a.pass_work } : {}) } } : {};
+      ? { pass: { key: a.pass_key, year: a.pass_year, pos: a.pass_pos, method: a.pass_method as PassFields['method'], ...(a.pass_work ? { work: a.pass_work } : {}), ...(a.pass_cycle ? { cycle: a.pass_cycle } : {}) } } : {};
   const eventOf = (a: Pick<CArchiveIds, 'event_key' | 'event_method'> | undefined): { event?: EventFields } =>
     a && a.event_key && a.event_method ? { event: { key: a.event_key, method: a.event_method as EventFields['method'] } } : {};
 
@@ -883,12 +917,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const HEM_G = new Map<string, HemshechPlace>(
     inp.gurariHemshech.files.map((h) => [h.drive_id, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]),
   );
+  // a ytchassidus row: by the same rule in ../ytchassidus/scripts/archive_ids.py (its table hemshech_maamarim, 2026-12-22)
+  const HEM_Y = new Map(inp.ytchassidus.hemshechMaamarim.rows.map((h) => [h.n, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]));
   // a chasidut row: placed by the same rule in ../chasidut/scripts/archive_place.py (`hemshech_*` columns)
   const hemshechOf = (x: Row): HemshechPlace | undefined =>
     x.teacher ? (x.teacher.t.name === 'gurari' ? HEM_G.get(x.teacher.file.drive_id) : undefined)
       : x.c ? (x.c.arch.hemshech_key && x.c.arch.hemshech_method
         ? { hemshech: x.c.arch.hemshech_key, maamar: x.c.arch.hemshech_maamar || null, method: x.c.arch.hemshech_method as HemshechPlace['method'] } : undefined)
-        : HEM.get(x.id);
+        : x.y ? HEM_Y.get(x.y.arch.key) : HEM.get(x.id);
   const HEM_WORKS = new Set(inp.hemshechim.hemshechim.map((h) => h.work));
   const hemshechField = (x: Row): { hemshech?: HemshechPlace } => {
     const h = hemshechOf(x);
@@ -986,6 +1022,20 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(f.rebbe_method ? { rebbe_method: f.rebbe_method } : {}),
     };
   };
+  // the longer version of a cluster (canonical_method) lists the series of the recordings it holds, method `cluster`, as
+  // unified's placements do for the canonical row of its own clusters
+  const heldSeries = (x: Row): Pick<RecordingDetail, 'series_ids'> => {
+    const cl = clusters.get(memberCluster.get(x.id) ?? -1);
+    if (!cl?.canonical_method || cl.canonical !== x.id) return {};
+    const own = x.folder;
+    const held = new Set<string>();
+    for (const m of cl.members) {
+      const y = ROW.get(m);
+      const s = y === undefined || m === x.id ? null : y.kind === 'u' ? (y.r.series_id === null ? null : String(y.r.series_id)) : y.folder;
+      if (s !== null && s !== own) held.add(s);
+    }
+    return held.size === 0 ? {} : { series_ids: [...(own === null ? [] : [{ id: own, method: 'own' as const }]), ...[...held].sort(cmp).map((id) => ({ id, method: 'cluster' as const }))] };
+  };
   const details: RecordingDetail[] = rows.map((x) => {
     const r = x.r;
     const sids: Sid[] = [];
@@ -1038,9 +1088,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ],
       units: rowUnits.get(x.id) ?? [],
       ...placementFields(x.kind === 'u' && r.rid !== null ? PL.get(r.rid) : undefined),
+      ...heldSeries(x),
       // a chasidut row's course by unified's key rule (../chasidut archive_ids `course_*`): the speaker's HM/otzer course
       // with the same key, or a new one (courses.json below); a row with a pass takes the pass instead (below)
-      ...(x.c && x.c.arch.course != null && x.c.arch.course_method ? { course: { id: x.c.arch.course, method: x.c.arch.course_method } } : {}),
+      // a ytchassidus row's course likewise (2026-12-22; ../ytchassidus archive_ids `course_*`, a pass among them)
+      ...((a) => (a && a.course != null && a.course_method ? { course: { id: a.course, method: a.course_method } } : {}))(x.c?.arch ?? x.y?.arch),
       ids: {
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
         hm_category_ids: r.hm_category_ids ?? [],
@@ -1442,26 +1494,31 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   }));
   // chasidut courses no HM/otzer recording is in (archive_ids `course_join` new): their key, name and subject from the data
   const UCOURSE = new Set(courses.map((c) => c.id));
-  const NEWC = new Map<number, CArchiveIds>();
-  for (const a of [...inp.chasidut.archiveIds.rows].sort((x, y) => x.key - y.key)) if (a.course != null && !UCOURSE.has(a.course) && !NEWC.has(a.course)) NEWC.set(a.course, a);
+  // and the channel's (ytchassidus archive_ids, the same columns), after chasidut's
+  const NEWC = new Map<number, CArchiveIds | YArchiveIds>();
+  const byKey = (x: { key: number }, y: { key: number }): number => x.key - y.key;
+  for (const a of [...[...inp.chasidut.archiveIds.rows].sort(byKey), ...[...inp.ytchassidus.archiveIds.rows].sort(byKey)]) if (a.course != null && !UCOURSE.has(a.course) && !NEWC.has(a.course)) NEWC.set(a.course, a);
   const topWork = (sid: Sid | null): Sid | null => {
     let w: Sid | null = null;
     for (let p: Sid | null = sid, i = 0; p !== null && i < 12; p = ALL.get(p)?.parent_sid ?? null, i++) if (p.startsWith('work:')) w = p;
     return w;
   };
+  const posOfPass = new Map(details.filter((d) => d.pass).map((d) => [d.o, (d.pass as PassFields).pos]));
   let cOrd = courses.reduce((m, c) => Math.max(m, c.ord), 0);
   for (const [id, a] of [...NEWC].sort((x, y) => cmp(String(x[1].course_key), String(y[1].course_key)) || x[0] - y[0])) {
     const ck = a.course_key ?? '';
-    const subject = a.course_method === 'piece' || a.course_method === 'section' ? ck.slice(2) : a.course_method === 'work_year' ? (a.work.find((w) => ck === `w:${w}:${a.year[0] ?? ''}`) ?? null) : null;
+    const subject = a.course_method === 'piece' || a.course_method === 'section' || a.course_method === 'series_section' ? ck.slice(2)
+      : a.course_method === 'series_work' ? (a.work.find((w) => ck === `w:${w}:`) ?? null)
+      : a.course_method === 'pass' ? nz(a.pass_work) : a.course_method === 'work_year' ? (a.work.find((w) => ck === `w:${w}:${a.year[0] ?? ''}`) ?? null) : null;
     const rs = byCourse.get(id) ?? [];
     if (rs.length === 0) continue;
     courses.push({
       id, speaker_id: a.unified_speaker_id as number, method: a.course_method as string, name: nz(a.course_name), work: topWork(subject),
-      r: rs.sort((x, y) => x - y), missing_parts: null, ord: ++cOrd, key: ck, subject,
-      year: a.course_method === 'work_year' ? (a.year[0] ?? null) : null, name_en: null, name_en_method: null,
+      r: rs.sort((x, y) => (a.course_method === 'pass' ? (posOfPass.get(x) ?? 0) - (posOfPass.get(y) ?? 0) : 0) || x - y), missing_parts: null, ord: ++cOrd, key: ck, subject,
+      year: a.course_method === 'work_year' ? (a.year[0] ?? null) : a.course_method === 'pass' && a.pass_year != null ? `year:${a.pass_year}` : null,
+      name_en: null, name_en_method: null, ...(a.course_method === 'pass' && a.pass_cycle ? { cycle: a.pass_cycle } : {}),
     });
   }
-  const posOfPass = new Map(details.filter((d) => d.pass).map((d) => [d.o, (d.pass as PassFields).pos]));
   let passOrd = courses.reduce((m, c) => Math.max(m, c.ord), 0);
   for (const [pk, a] of [...PASS].sort((x, y) => cmp(x[0], y[0]))) {
     const id = a.pass_course as number;
@@ -1659,6 +1716,16 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     .filter((x) => x.to !== null && liveSeries.has(String(x.to)) && !liveSeries.has(String(x.ser_id)))
     .map((x) => ({ id: String(x.ser_id), to: String(x.to), since: x.since, rule: x.rule }));
   if (retired.length) files.set(DATA_FILES.seriesRetired, retired);
+  // retired speaker addresses (2026-12-22): the page his old id or name had, by the rule that makes the live ones
+  const speakerPath = new Map(m.speakers.map((s) => [s.id, s.path]));
+  const livePaths = new Set(speakerPath.values());
+  const gone = inp.speakersRetired.flatMap((x): RetiredSpeaker[] => {
+    const slug = latinSlug(x.name_en);
+    const path = slug ? `/speakers/${x.speaker_id}-${slug}` : `/speakers/${x.speaker_id}`;
+    const to = speakerPath.get(x.to);
+    return to === undefined || livePaths.has(path) ? [] : [{ id: x.speaker_id, path, to, reason: x.reason }];
+  });
+  if (gone.length) files.set(SPEAKERS_RETIRED_FILE, gone);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
   // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.

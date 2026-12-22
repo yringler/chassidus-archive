@@ -1,0 +1,9 @@
+{
+ "about":"speaker ids and English names (the page address) a decision in overrides/speakers.json retired, with the speaker who has them now (`to`), so old links can follow him. `reason`: merged (the id is gone) or renamed (docs/speakers.md)",
+ "retired":[
+  {"speaker_id":14,"name_en":"Reb Ephraim Piekarski","to":14,"reason":"renamed","decision":"name_en:14","by":"owner (2026-12-22)"},
+  {"speaker_id":58,"name_en":"Reb Chaim Shalom Deutch","to":58,"reason":"renamed","decision":"name_en:58","by":"owner (2026-12-15)"},
+  {"speaker_id":218,"name_en":"Reb Chaim Wolosow","to":217,"reason":"merged","decision":"hm_authors:217,218","by":"data-gaps team 1 (2026-12-14)"},
+  {"speaker_id":1884,"name_en":"Rabbi Efraim Piekarski","to":14,"reason":"merged","decision":"otzer_term:884","by":"owner (2026-12-22)"}
+ ]
+}
