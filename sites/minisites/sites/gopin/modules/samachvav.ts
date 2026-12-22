@@ -95,6 +95,8 @@ const mod: ModuleDef = {
       }).join('');
       const gauge = gr.map((g) => {
         const taught = pl.h.maamarim.filter((_m, i) => (pl.by[i] ?? []).some((r) => g.rows.includes(r))).length;
+        // Classes placed at no maamar are listed below; a row of empty cells says nothing.
+        if (!taught) return '';
         return `<div class="gp-gauge-row" data-l="${g.l ?? ''}"><p class="gp-gauge-h">${g.l ? langChip(ctx, g.l) : noLangChip()} ${g.label}${SEP}${num(taught)} ${bi(`of ${n} maamarim`, `מתוך ${n} מאמרים`)}${SEP}${ctx.statsHtml(g.rows)}</p><ol class="gp-gauge" data-sec-index data-grid style="--n:${n}">${rowsFor(g)}</ol></div>`;
       }).join('');
       const scale = `<p class="gp-gauge-scale" aria-hidden="true"><span>1</span><span>${n}</span></p>`;
@@ -104,7 +106,7 @@ const mod: ModuleDef = {
         const per = langsLine(ctx, rs);
         return `<li><a href="${esc(mHref(ctx, base, m.key))}"><span class="gp-no">${i + 1}</span> <span lang="he" dir="rtl">${esc(m.he)}</span></a> <span class="ms-n">${per}${SEP}${num(hoursOf(rs))} ${ctx.t('hours')}</span>${m.when ? ` <span class="gp-when">${ctx.b(m.when)}</span>` : ''}</li>`;
       }).join('');
-      const other = pl.other.length ? `<section class="gp-loose"><h2>${bi('Classes on the hemshech not placed at one maamar', 'שיעורים בהמשך שלא שויכו למאמר אחד')} <span class="ms-n">${num(pl.other.length)}</span></h2>${runsHtml(ctx, pl.other)}</section>` : '';
+      const other = pl.other.length ? `<section class="gp-loose"><h2>${bi('Classes on the hemshech not yet placed at a maamar', 'שיעורים בהמשך שעוד לא שויכו למאמר')} <span class="ms-n">${num(pl.other.length)}</span></h2>${runsHtml(ctx, pl.other, { flat: true })}</section>` : '';
       const out = `<p class="gp-links"><a href="/hemshechim/${esc(key)}/">${bi('The hemshech with every teacher: the hemshechim collection', 'ההמשך אצל כל מגידי השיעור: אוסף ההמשכים')} →</a></p>`;
       const sub = `${ctx.b(pl.h.years)}${SEP}${ctx.statsHtml(pl.rows)}`;
       return `${pageHead(ctx, ctx.b(page.title), sub)}<p class="gp-intro">${bi(`The ${n} maamarim of the hemshech in order, as the data places them (a draft order, for owner review). One row per course he gave: a filled cell is a maamar he taught in it; its number is the parts. The chasidut.net classes are one row: the data does not yet divide them into his two Yiddish passes (5773–5778 and from 5779), so a cell names the years its classes state.`, `${n} מאמרי ההמשך לפי הסדר, כפי שהם מסודרים בנתונים (סדר טיוטה, לבדיקת הבעלים). שורה לכל קורס שנתן: משבצת מלאה היא מאמר שלימד בו; המספר בה הוא מספר החלקים. השיעורים מאתר chasidut.net הם שורה אחת: הנתונים עוד לא מחלקים אותם לשני המחזורים שלו באידיש (תשע"ג–תשע"ח ומתשע"ט), ולכן כל משבצת מציינת את השנים שבשיעוריה.`)}</p>${legend(ctx, ['maamar', 'מאמר'])}<div class="gp-gauges">${gauge}${scale}</div><h2>${bi('The maamarim he taught', 'המאמרים שלימד')}</h2><ol class="gp-mlist">${list}</ol>${other}${out}`;

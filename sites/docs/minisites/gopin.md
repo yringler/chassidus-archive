@@ -269,9 +269,9 @@ Built 2026-12-18 on data build `e4dc99608d5bf9ba` (`sites/dist/data/v1`), after 
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 102 rows (+21% hours), 78 with no language, and the site is built on its language tracks. Take it after the audio language check.
+**Taken on 2026-12-22: see "Built 2026-12-22" at the end.** The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site was **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 102 rows (+21% hours), 78 with no language, and the site is built on its language tracks. Take it after the audio language check.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
@@ -289,3 +289,22 @@ All 102 rows are on a page, y-3nf included. Two pages fail `check:consumable` an
 **Data gaps:** ten rows (44 h) with no language; no `course` on the channel's Samach-Vav and Tanya classes (G1).
 
 **Acceptance:** 1,278 rows / 1,226 h, all on a page; no failure in `mini/gopin`; about 180 files. **Effort:** small, about 15 minutes of agent time.
+
+## Built 2026-12-22
+
+Data build `ecb833bca9a7d81a` (commit ca069ac6).
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 1,176 / 1,012 | 1,278 / 1,226 |
+| Pages / files | 149 / 170 | 159 / 180 |
+
+- The pin and its `sources_note` are gone.
+- **`/farbrengens/`** (92 rows): each year is a closed group. In it a farbrengen of one recording is its row, labelled with its occasion; one of several parts has a heading over its parts. Before, every farbrengen was a closed group, so the page would have been mostly one-row groups.
+- **`/samach-vav/`:** the 11 channel classes with no maamar in the data are one list, not eleven groups.
+- **`/yi/` and `/he/`:** the farbrengens are a line each (occasion, year, count), linking to their place on `/farbrengens/`. This was not in the plan: `/he/` came to 452 KB (limit 450) with every row on it, and is 402 KB now.
+- A channel playlist says it is the channel's; the labels said chasidut.net for every series that has a `shape`. The notes on rows with no language no longer name chasidut.net alone.
+
+**Acceptance (measured):** 1,278 rows / 1,226 h, all on a page; 0 failures in `mini/gopin`; 180 files.
+
+**Data gaps:** 10 rows with no language; no `course` on the channel's Tanya classes (G1); **11 Samach-Vav classes (החודש הזה לכם and ויולך, 5666) have no `hemshech` maamar**, so they are not on their maamar's page.
