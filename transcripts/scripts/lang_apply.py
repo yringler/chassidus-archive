@@ -11,6 +11,8 @@ The rule (docs/apply.md, owner 2026-12-21: audio wins over catalog language tags
    language term; an HM item's matched otzer term; a Drive folder named for the language; zichronos' `lang`) and the
    audio says Hebrew, the catalog's value stays and the row is flagged held, until a longer transcript settles
    whether the teacher explains in Yiddish between passages read in Lashon Kodesh (docs/language.md "Held").
+   A full transcript's verdict (`transcript_lang` in data/lang/, method transcript_he_yi, from
+   data/held_language.jsonl) settles it: it is the row's label, never held, over the windows' label.
 4. Otherwise (the audio left the row open, or there is no audio row) the catalog's value stays.
 
 The catalog's value and method are kept beside the result, so every override can be traced.
@@ -28,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LANG_DIR = os.path.join(ROOT, "transcripts", "data", "lang")
 
-AUDIO_METHODS = ("audio_lid", "audio_tiebreak", "audio_lid_v3")
+TRANSCRIPT_METHODS = ("transcript_he_yi",)
+AUDIO_METHODS = ("audio_lid", "audio_tiebreak", "audio_lid_v3") + TRANSCRIPT_METHODS
 OWNER = {"override", "owner_override"}        # unified overrides/language.json (rid), chasidut spoken_lang.json
 SOURCE_OWN = {"otzer_lang", "otzer_match", "folder_name", "source"}
 
@@ -50,10 +53,18 @@ def audio_labels(src):
     return _cache[src]
 
 
+def label_of(r):
+    """A data/lang/ row's label: the full transcript's verdict where there is one, else the windows'; or None."""
+    if r.get("transcript_lang"):
+        return r["transcript_lang"], r["transcript_lang_method"]
+    if r.get("spoken_lang"):
+        return r["spoken_lang"], r["spoken_lang_method"]
+    return None
+
+
 def labels_of(lang_rows, src):
     """{src_id: (lang, method)} from rows of data/lang/ already read (unified reads them as an input)."""
-    return {r["src_id"]: (r["spoken_lang"], r["spoken_lang_method"])
-            for r in lang_rows if r["src"] == src and r["spoken_lang"]}
+    return {r["src_id"]: lab for r in lang_rows if r["src"] == src and (lab := label_of(r))}
 
 
 def decide(audio, cat_lang, cat_method):
@@ -61,7 +72,7 @@ def decide(audio, cat_lang, cat_method):
     if cat_method in OWNER or not audio or not audio[0]:
         return cat_lang, cat_method, False
     a_lang, a_method = audio
-    if cat_lang == "yi" and a_lang == "he" and cat_method in SOURCE_OWN:
+    if cat_lang == "yi" and a_lang == "he" and cat_method in SOURCE_OWN and a_method not in TRANSCRIPT_METHODS:
         return cat_lang, cat_method, True
     return a_lang, a_method, False
 

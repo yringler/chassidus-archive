@@ -130,6 +130,14 @@ def test_lang_apply():
     # held: the source's own Yiddish against audio Hebrew
     assert D(("he", "audio_lid"), "yi", "otzer_lang") == ("yi", "otzer_lang", True)
     assert D(("he", "audio_lid_v3"), "yi", "otzer_match") == ("yi", "otzer_match", True)
+    # a full transcript's verdict settles a held row either way
+    assert D(("yi", "transcript_he_yi"), "yi", "otzer_lang") == ("yi", "transcript_he_yi", False)
+    assert D(("he", "transcript_he_yi"), "yi", "otzer_lang") == ("he", "transcript_he_yi", False)
+    L = lang_apply.label_of
+    assert L({"spoken_lang": "he", "spoken_lang_method": "audio_lid", "transcript_lang": "yi",
+              "transcript_lang_method": "transcript_he_yi"}) == ("yi", "transcript_he_yi")
+    assert L({"spoken_lang": "he", "spoken_lang_method": "audio_lid", "transcript_lang": None}) == ("he", "audio_lid")
+    assert L({"spoken_lang": None, "spoken_lang_method": None}) is None
     # ... but not the other way, and not a rule's Yiddish
     assert D(("yi", "audio_lid"), "he", "otzer_lang") == ("yi", "audio_lid", False)
     assert D(("he", "audio_lid"), "yi", "series_majority") == ("he", "audio_lid", False)
