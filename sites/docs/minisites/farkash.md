@@ -152,3 +152,13 @@ New rows by genre: maamar 231 (171 h), no genre 229 (111 h), daily 133 (8 h), fa
 **Acceptance:** 1,182 rows, all on a page; the nine doors count as above and add up to 1,182; no page over 450 KB; `/more/` under 60 rows; no failure in `mini/farkash`.
 
 **Effort:** medium, about 35 minutes of agent time.
+
+## The channel's courses (2026-12-22)
+
+Data build `e4fa01167fe5ab9f`: 244 of his 650 channel rows now have a `course`.
+
+- **`/maamarim/rebbe/`**: in a playlist of many maamarim, classes that are one course are a maamar with its own heading, in the order of their parts. 12 maamarim came out of "Single classes" this way, most of them from 5711 to 5713 (29 headings, from 17). A playlist that is one maamar stays whole, even where the data splits it into two courses (באתי לגני 5722: three of its rows have no `piece_sid`).
+- **`/more/`**: two courses in no playlist (שיעורים בדברי ימי ישראל, and parts of a farbrengen of 15 Elul, 3 each) have groups of their own.
+- Tanya, Sefer HaMaamarim and Melukat already group by chapter and by maamar, so `course` adds nothing there.
+
+1,204 recordings / 683 h, 139 pages, 201 files: the same rows, pages and files as before the change. **Data gap:** y-2ow and y-3x0 (and y-2ox, y-3x1) look like one maamar uploaded twice.

@@ -1,8 +1,10 @@
 /**
  * `/maamarim/rebbe/`: the Rebbe's maamarim he taught that are in no volume of Sefer HaMaamarim or Melukat here, by the year
  * each was said (`year`): a group per year, and in it a heading per maamar. A maamar's classes are a playlist all of whose
- * rows are of one year; a playlist of many maamarim (the parshiyos and the year) gives single classes, listed after them.
- * The heading is the maamar's ד"ה (`pieces.json` `label_he`) where its rows share a `piece_sid`, else the playlist's name.
+ * rows are of one year; in a playlist of many maamarim (the parshiyos and the year) they are a course of the data
+ * (`RecordingDetail.course`) with two or more classes here, and what is left are single classes, listed after them.
+ * The heading is the maamar's ד"ה (`pieces.json` `label_he`) where its rows share a `piece_sid`, else the playlist's name,
+ * else the course's (`courses.json`).
  * params: door, others? (as `site:book`), intro?: {he,en}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
@@ -11,7 +13,7 @@ import { hebYear, secId, sections, yearNum, type Sec } from '../../../framework/
 import { num } from '../../../framework/shared/format';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
 import { doorRows, resolved } from './doors';
-import { params, placeTag, taughtTag } from './lib';
+import { courseIdOf, courseKey, courseName, params, placeTag, taughtTag } from './lib';
 
 interface M { label: string | null; piece: string | null; rows: RecordingDetail[] }
 
@@ -20,15 +22,18 @@ const listOrder = (a: RecordingDetail, b: RecordingDetail) => (a.series_id ?? ''
 /** One year's classes by maamar, longest first; the single classes together at the end. */
 function maamarimOf(ctx: SiteCtx, rows: RecordingDetail[], courses: Set<string>): M[] {
   const m = new Map<string, RecordingDetail[]>();
+  const own = (r: RecordingDetail) => !!r.series_id && courses.has(r.series_id);
+  const inCourse = (r: RecordingDetail) => !!r.course && rows.filter((x) => !own(x) && x.course?.id === r.course?.id).length > 1;
   for (const r of rows) {
-    const k = r.series_id && courses.has(r.series_id) ? r.series_id : '';
+    const k = own(r) ? (r.series_id as string) : inCourse(r) ? (courseKey(r) as string) : '';
     m.set(k, [...(m.get(k) ?? []), r]);
   }
   return [...m].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length).map(([id, rs]) => {
+    const cid = courseIdOf(id);
     const first = rs[0]?.piece_sid ?? null;
     const piece = id && first && rs.every((r) => r.piece_sid === first) ? first : null;
-    const label = piece ? (ctx.model.pieces.get(piece)?.label_he ?? null) : id ? (ctx.model.series.get(id)?.name ?? null) : null;
-    return { label, piece, rows: [...rs].sort(listOrder) };
+    const label = piece ? (ctx.model.pieces.get(piece)?.label_he ?? null) : cid !== null ? courseName(ctx, cid) : id ? (ctx.model.series.get(id)?.name ?? null) : null;
+    return { label, piece, rows: [...rs].sort(cid !== null ? (a, b) => (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || listOrder(a, b) : listOrder) };
   });
 }
 

@@ -12,9 +12,13 @@
  *   the subjects' `ord`) and `cal` (a named day's month is its parent subject, see `calPos`);
  *   maamarim on one parsha or day follow the piece subject's `ord`;
  * - a book's Rebbe is its rows' `rebbe` (one per row: `rebbe_method` `piece_owner`), and "N of M"
- *   counts the pieces whose subject hangs under the book's year section.
+ *   counts the pieces whose subject hangs under the book's year section;
+ * - classes on one text in a playlist of many are a course of the data (`RecordingDetail.course`),
+ *   named by `courses.json` `name`.
  */
-import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_FILES, type Bilingual, type Course, type RecordingDetail, type Sid } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { orderIn } from '../../../build/derive';
@@ -28,6 +32,21 @@ export const SEP = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 export const MELUKAT_WORK = 'work:sefer_hamaamarim_melukat';
 const SECTION_PREFIX = 'sec:sefer_hamaamarim:';
 const MELUKAT_PREFIX = 'sec:sefer_hamaamarim_melukat:';
+
+/** A course's name in the data (`courses.json` `name`), or null. */
+export function courseName(ctx: SiteCtx, id: number): string | null {
+  const names = ctx.cache('fk:courses', () => {
+    const f = join(ctx.model.dir, DATA_FILES.courses);
+    if (!existsSync(f)) throw new Error(`farkash: ${DATA_FILES.courses} is missing from the data build`);
+    return new Map((JSON.parse(readFileSync(f, 'utf8')) as Course[]).map((c) => [c.id, c.name]));
+  });
+  return names.get(id) ?? null;
+}
+
+/** Prefix of a group key that is a course (`c-<id>`), beside the playlists' own ids. */
+const COURSE = 'c-course-';
+export const courseKey = (r: RecordingDetail): string | null => (r.course ? `${COURSE}${r.course.id}` : null);
+export const courseIdOf = (key: string): number | null => (key.startsWith(COURSE) ? Number(key.slice(COURSE.length)) : null);
 
 /** Rows in class order: grouped by their first class (units[0]), parts by `units[].ord`. */
 export function inClassOrder(rows: RecordingDetail[]): RecordingDetail[] {

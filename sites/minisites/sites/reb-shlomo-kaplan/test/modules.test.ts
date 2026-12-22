@@ -1,6 +1,6 @@
 /**
- * reb-shlomo-kaplan helpers (replan 2026-12): track labels by the year taught, rows in no course
- * (talks with no work; a sefer's loose rows), and the farbrengen grid (occasion × year). Synthetic
+ * reb-shlomo-kaplan helpers (replans 2026-12): tracks and their labels, the sefer a course sits on, rows in
+ * no course (talks with no work; a sefer's loose rows), and the farbrengen grid (occasion × year). Synthetic
  * rows over the fixture: the fixture has none of his courses.
  */
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import type { RouteConfig } from '../../../build/config';
 import { SiteCtx } from '../../../build/context';
 import { loadModel, type Model } from '../../../build/data';
 import { FIXTURE_DATA } from '../../../build/paths';
-import { farbDay, farbYear, loose, talks, trackLabel, yearSpan, type Course, type Row } from '../modules/lib';
+import { farbDay, farbYear, loose, talks, trackLabel, trackRows, workOfRows, works, yearSpan, type Course, type Row } from '../modules/lib';
 import { farbGrid } from '../modules/farbrengens';
 
 const base = loadModel(FIXTURE_DATA);
@@ -52,6 +52,42 @@ describe('trackLabel', () => {
     const b = [row(2, { l: 'en', series_id: 's2' })];
     const all = new Map([['ss1', a], ['ss2', b]]);
     expect(trackLabel(ctx, 'ss1', a, all).en).toBe('English, another run');
+  });
+});
+
+describe('tracks', () => {
+  const many = (o: number, n: number, x: Partial<RecordingDetail>) => Array.from({ length: n }, (_, i) => row(o + i, { part_no: i + 1, series_pos: i + 1, ...x }));
+  it('names two runs of one year by their source', () => {
+    const a = [row(1, { l: 'yi', src: 'hm', series_id: 's1', class_date: date(5782) })];
+    const b = [row(2, { l: 'yi', src: 'ytchassidus', series_id: 's2', class_date: date(5782) })];
+    const all = new Map([['ss1', a], ['ss2', b]]);
+    expect(trackLabel(ctxOf([]), 'ss1', a, all).en).toBe('Yiddish, 5782, Heichal Menachem');
+    expect(trackLabel(ctxOf([]), 'ss2', b, all).en).toBe('Yiddish, 5782, YouTube');
+  });
+  it('splits a language by series only when it has more than four recordings', () => {
+    const few = [...many(1, 2, { l: 'yi', series_id: 's1' }), ...many(5, 2, { l: 'yi', series_id: 's2' })];
+    expect([...trackRows(few).keys()]).toEqual(['lyi']);
+    const more = [...many(1, 3, { l: 'yi', series_id: 's1' }), ...many(5, 2, { l: 'yi', series_id: 's2' })];
+    expect([...trackRows(more).keys()]).toEqual(['ss1', 'ss2']);
+  });
+  it('makes a series in two languages a track in each', () => {
+    const rs = [...many(1, 5, { l: 'en', series_id: 's1' }), ...many(10, 5, { l: 'yi', series_id: 's1' })];
+    expect([...trackRows(rs).keys()]).toEqual(['ss1-en', 'ss1-yi']);
+  });
+  it('keeps the playlist order when session numbers repeat (two texts in one playlist)', () => {
+    const rs = [1, 1, 2, 2, 3].map((p, i) => row(i, { l: 'en', series_id: 's1', part_no: p, series_pos: [1, 4, 2, 5, 3][i] as number }));
+    expect(trackRows(rs).get('ss1')?.map((r) => r.id)).toEqual(['k0', 'k2', 'k4', 'k1', 'k3']);
+  });
+});
+
+describe('the sefer of a course with no work in courses.json', () => {
+  const route = { ...sefRoute, params: { works: [...(sefRoute.params as { works: object[] }).works, { work: 'more:maamarim', key: 'more', genre: 'genre:maamar', title: { en: 'More', he: 'עוד' } }] } } as unknown as RouteConfig;
+  const ws = works(new SiteCtx({ slug: 'reb-shlomo-kaplan' } as never, base, [], { cycle: new Map() }, [], [route], { contentDir: '.' }));
+  it('is the one all its rows name, else the entry for their genre, else none', () => {
+    expect(workOfRows(ws, [row(1, { work: ['work:torah_or'] }), row(2, { work: ['work:torah_or'] })])).toBe('work:torah_or');
+    expect(workOfRows(ws, [row(1, { genre: ['genre:maamar'] })])).toBe('more:maamarim');
+    expect(workOfRows(ws, [row(1, { genre: ['genre:maamar'], work: ['work:rambam'] })])).toBeNull();
+    expect(workOfRows(ws, [row(1, {})])).toBeNull();
   });
 });
 

@@ -310,9 +310,9 @@ No list has a second page (`find dist/mini/reb-shlomo-kaplan -type d -name page`
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 138 rows (+30%), and the build fails on 16 of them (Sefer HaMaamarim and Rambam classes in no course and on no listed sefer). Replan first.
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22 ("Built 2026-12-22", at the end). The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
@@ -340,3 +340,45 @@ New rows by genre: maamar 80 (81 h), no genre 30, farbrengen 15 (40 h), sicha 12
 **Acceptance:** 609 rows / 642 h; no sefer class listed as a talk; fewer than 25 rows "Not in a course"; every farbrengen on the grid; the 29 sessions joined to their existing courses.
 
 **Effort:** the site is small, about 20 minutes of agent time after the data step.
+
+## Built 2026-12-22
+
+Data build `e4fa01167fe5ab9f` (commit fc71af7a), after the data step: channel rows have a `course` (128 of his 153), and his nine classes of 5666 are on Hemshech Samach-Vav.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 472 / 480 | 625 / 657 |
+| Language | yi 315, en 155, he 2 | yi 369, en 213, he 43 |
+| Pages / files | 184 / 189 | 230 / 235 |
+| Courses / farbrengens | 91 / 18 at the 2026-12-18 build | 116 / 33 |
+
+It is 16 recordings more than the plan measured, because the channel's rows grew from 137 to 153 in between.
+
+**What changed**
+
+- The pin and its `sources_note` are gone.
+- **`/hebrew/`**: the same module as `/english/` and `/yiddish/`. The home page has three language doors side by side, with two Hebrew courses under "Start here" (both picks are editorial, in `site.json`: גדול יהיה כבוד הבית 5722 and בחודש השלישי 5729). Each language page links the other two.
+- **Which sefer a course sits on** (`lib.ts` `workOfRows`): `courses.json` `work`; where that is null, the listed sefer all the course's rows name (`RecordingDetail.work`: four courses, 6 rows).
+- **More maamarim** (`/sefarim/more-maamarim/`, not in the plan): four courses and two single classes, 19 recordings, that are maamarim (`genre`) with no `work` at all: באתי לגני 5721 and 5723, גדול יהיה כבוד הבית 5722, פדה בשלום 5726 in English. The plan would have left them among the talks. It is an entry of `works` with a `genre` and a `title` in place of a work.
+- **Sefer HaMaamarim** is a sefer (the hemshech of Tishrei 5725, 3 sessions). A course of a sefer and a year that is all one course playlist takes the playlist's name (המשך תשרי תשכ"ה, המשך החודש תרס"ו).
+- **Two courses of talks** (on Rosh Hashana, 5749, and Likkutei Sichos vol. 13, Korach) have no sefer. They are lines on `/year/` and on their language page, each with its course page.
+- **Tracks.** Two runs in one language and one year are told apart by the source ("Yiddish, 5782, YouTube"). A language with four recordings or fewer in a course is one track. A playlist in two languages is a track in each. When a playlist's session numbers repeat, the playlist's order is kept (his English course on two maamarim of 5666 numbers each from 1). The longest track starts open.
+- **`/farbrengens/`** runs from 5775 to 5787 and holds all 33. One has no day in the data: it has a "No day given" row and the name "Farbrengen, 5783", since the data's name for it is only the year. On a phone the years scroll under the occasion.
+- The long courses on the home page show their languages only.
+
+**Acceptance (measured on the built HTML, a `data-id` per row)**
+
+- 625 recordings / 657 h, every one on a page: 562 on a course page, 32 on a sefer's page, 31 on `/year/`.
+- 53 channel sessions are in 15 courses the site already had. The plan said 29, before the data step.
+- 32 rows are "Not in a course". The plan hoped for under 25. 19 of them are chasidut.net's (gap below), 13 the channel's: single classes on a parsha in Torah Or and Likkutei Torah, two sichos and two maamarim.
+- No class on a sefer or a maamar the data names is listed as a talk.
+- No list has a second page; 0 failures in `mini/reb-shlomo-kaplan`.
+
+**Data gaps** (numbers as in [ytchassidus-default.md](ytchassidus-default.md#data-gaps-for-the-pipeline-never-a-site))
+
+- **G17: 18 sessions (18.3 h) may be listed twice.** Each is in one course with a Heichal Menachem recording of the same session number (or none stated), language and year, within 2% of its length: the hadran of 5749 (3 of its 5 sessions), Kuntres Inyana, Basi Legani 5722 and others; y-836 and HM 48881 are the same length to the second. The audio pass compared none of these pairs: it chose its candidates before the rows had a course. Until that is checked, the site shows both, as two tracks. y-gw and y-oq (ויקהל משה, 5775, 8 seconds apart) are a pair inside the channel.
+- **G18**: six Likkutei Sichos sessions have the volume as their session number (y-343 "session 10").
+- **G20**: the nine classes of 5666 name neither of the two maamarim, so they are one course after the eight the site has.
+- **G21**: פדה בשלום 5726 in English (y-7qu, y-7ro, y-7rz, y-7sn) has no `piece_sid`, so it is a course of its own under More maamarim, apart from his other two English runs of it under Melukat.
+- **G22**: 19 chasidut.net rows have no course: Kuntres Inyana parts 5, 8, 9 and 10 (the channel has 4, 11 and 12 of the same run), Likkutei Torah Tzav 3, Tanya 8, Likkutei Sichos 4.
+- y-1rr and y-1s6 (Likkutei Sichos vol. 13) have no `work`; y-8a6 is filed under volume 5 where the title gives volume 19, part 5; y-37t states 5772 and is probably 5782; y-5sf has no day.

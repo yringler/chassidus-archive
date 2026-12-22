@@ -12,7 +12,8 @@ import { loadModel, type Model } from '../../../build/data';
 import { FIXTURE_DATA } from '../../../build/paths';
 import farbrengens, { farbYears } from '../modules/farbrengens';
 import { inyanRows } from '../modules/inyanim';
-import { columnsHtml, courses, farbAnchor, runs } from '../modules/lib';
+import { byClass, columnsHtml, courses, farbAnchor, partX, runs } from '../modules/lib';
+import { sectionMaamar } from '../modules/samachvav';
 
 const base = loadModel(FIXTURE_DATA);
 const proto = base.rows[0] as RecordingDetail;
@@ -99,5 +100,22 @@ describe('gopin /farbrengens/', () => {
   });
   it('leaves farbrengens out of the topics', () => {
     expect(inyanRows(ctx).some((r) => r.genre.includes('genre:farbrengen'))).toBe(false);
+  });
+});
+
+describe('gopin: the channel classes on a maamar of the hemshech', () => {
+  const S = 'sec:hemshech_samach_vav:hachodesh';
+  const at = (maamar: string | null) => ({ hemshech: { hemshech: 'samach-vav', maamar, method: 'section' } }) as unknown as Partial<RecordingDetail>;
+  it('a section names the maamar its other rows are placed at, unless they name two', () => {
+    const rows = [row(20, { section: [S], ...at('hachodesh') }), row(21, { section: [S] }), row(22, { section: ['sec:x'], ...at('a') }), row(23, { section: ['sec:x'], ...at('b') })];
+    expect([...sectionMaamar(rows, 'samach-vav')]).toEqual([[S, 'hachodesh']]);
+  });
+  it('rows in no class and no series on one maamar are a class, per language, in part order with the source part numbers', () => {
+    const c = { course: { id: 5, method: 'piece' } } as Partial<RecordingDetail>;
+    const rows = [row(30, { l: 'yi', part_no: 7, series_id: null, ...c }), row(31, { l: 'yi', part_no: 5, series_id: null, ...c }), row(32, { l: 'he', part_no: 6, series_id: null, ...c })];
+    const cx = new SiteCtx({ slug: 'gopin' } as never, { ...base, rows: [...base.rows, ...rows] }, rows, { cycle: new Map() }, [], [], { contentDir: '.' });
+    const got = byClass(cx, rows);
+    expect(got.map((g) => [g.k.key, g.rows.map((r) => r.id)])).toEqual([['d5-yi', ['g31', 'g30']], ['rg32', ['g32']]]);
+    expect(partX(got[0]!.k, rows[0]!)?.[0]).toBe('Part 7');
   });
 });

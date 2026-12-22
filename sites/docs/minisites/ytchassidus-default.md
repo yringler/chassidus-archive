@@ -70,7 +70,7 @@ The footer credits come from the rows each site shows, and `framework/shared/i18
 
 ## Pinned: need a replan or a field
 
-**farbrengen, moadim, wechter and gopin took the channel on 2026-12-22** ([below](#replan-of-the-pinned-sites-2026-12-22)); their lines here are kept as the record.
+**All eleven replanned sites took the channel on 2026-12-22** ([below](#replan-of-the-pinned-sites-2026-12-22)); their lines here are kept as the record. Only **series** is still pinned (a fresh look at what a course is on the channel, not part of the replan), and gurari and baras name their own sources.
 
 Each of these has `"sources": ["hm", "otzer", "chasidut"]` (jacobson stays on `["hm", "otzer"]`) and a `sources_note`. Lean: **keep**, **extend** (add routes or groups for the new material) or **fresh** (rethink the site around it).
 
@@ -107,7 +107,7 @@ The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules)
 
 ## Replan of the pinned sites (2026-12-22)
 
-The plan was written before anything was built. **Built since (2026-12-22, marked in the table): farbrengen, moadim, wechter and gopin; then yomi, sippurim, english, jacobson, reb-leibel and farkash ([what came out](#built-2026-12-22-six-sites)). Only reb-shlomo-kaplan is still a plan.** The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
+The plan was written before anything was built. **Built since (2026-12-22, marked in the table): farbrengen, moadim, wechter and gopin; then yomi, sippurim, english, jacobson, reb-leibel and farkash ([what came out](#built-2026-12-22-six-sites)), and last reb-shlomo-kaplan, after its data step ([what came out](#built-2026-12-22-reb-shlomo-kaplan-and-the-new-courses)).** The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
 
 | Site | Recordings before → after | Hours before → after | Files before → planned | Change | Waits for |
 |---|---|---|---|---|---|
@@ -115,7 +115,7 @@ The plan was written before anything was built. **Built since (2026-12-22, marke
 | [moadim](moadim.md#built-2026-12-22) | 10,979 → 13,857 | 8,030 → 12,099 | 378 → 491 | small | **built** |
 | [wechter](wechter.md#built-2026-12-22) | 1,622 → 2,150 | 831 → 1,090 | 398 → 433 | small | **built** |
 | [gopin](gopin.md#built-2026-12-22) | 1,176 → 1,278 | 1,012 → 1,226 | 170 → 180 | small | **built** |
-| [reb-shlomo-kaplan](reb-shlomo-kaplan.md) | 472 → 609 | 480 → 642 | 189 → 220 | small | data step G1, G2 |
+| [reb-shlomo-kaplan](reb-shlomo-kaplan.md#built-2026-12-22) | 472 → 625 | 480 → 657 | 189 → 235 | small | **built** (after G1, G2) |
 | [reb-leibel](reb-leibel.md) | 741 → 1,618 | 562 → 670 | 165 → 182 | small | **built** (Q1) |
 | [farkash](farkash.md) | 554 → 1,182 | 341 → 669 | 154 → 199 | medium | **built** (Q1) |
 | [yomi](yomi.md) | 5,651 → 7,554 | 1,503 → 1,721 | 459 → 506 | small to medium | **built** (Q2) |
@@ -204,10 +204,36 @@ Data gaps found while building, beside G1–G8 and G16:
 | G14 | y-80v, Basi Legani 5725 class 6, is in the playlist of 5745 and has its year | 1 | jacobson |
 | G15 | Farbrengens with no language: c-awl, y-4ny | 2 | jacobson |
 
+### Built (2026-12-22): reb-shlomo-kaplan, and the new courses
+
+On data build `e4fa01167fe5ab9f`, where 5,145 channel rows have a `course`. reb-shlomo-kaplan is in [its spec](reb-shlomo-kaplan.md#built-2026-12-22). The four sites rebuilt before the channel had courses were checked against them:
+
+| Site | Channel rows in a course | What was done |
+|---|---:|---|
+| gopin | 67 of 103 (45 are farbrengens) | **Changed.** His 11 Samach-Vav classes of 5783 moved from the "not yet placed" list to their maamarim: 6 on החודש, 5 on a new page for ויולך. Each run is one class with its own part numbers |
+| farkash | 244 of 650 | **Changed.** On the Rebbe's maamarim by year, 12 more maamarim have a heading of their own (29, from 17); under More classes, two courses came out of "In no series" |
+| wechter | 79 of 224 | No change. The rows on a maamar, a sicha or a mitzva already sit together on its page, and its course board is for series of 5 hours or more: no new course reaches that outside a series it already lists. Among the talks there are 4 short courses (13 rows) |
+| reb-leibel | 44 of 877 | No change. 30 are Tanya, chapters 2–37 with gaps, and are in their chapters. Their missing classes are the ones matched to the Heichal Menachem course, which the curriculum plays, so a second Tanya course would be one with holes |
+
+No other site's pages changed, only the collection index (counts). Files: 14,291 → 14,338, under the 15,000 cap.
+
+Data gaps found:
+
+| # | Gap | Rows | Hurts |
+|---|---|---:|---|
+| G17 | **Probable copies the audio pass never compared.** It chose each video's candidates before the rows had a `course`. In 81 cases a channel class and a recording from another source are in one course, with the same language and session number, no conflicting year, and lengths within 2%, and the pair is not among the pass's candidates (76 against HM or otzer; 5 against chasidut.net, where the check by id is less sure). For R' Kaplan, counting pairs where one has no session number, it is 18 (18.3 h). Now that rows have a course, a rule can pick these pairs for the audio check | 81 (73 h) | reb-shlomo-kaplan, reb-leibel, every site and the totals |
+| G18 | Likkutei Sichos rows whose `part_no` is the volume number (a title that says volume 16 gives part 16) | 85 | reb-shlomo-kaplan 6, wechter 6: the wrong session number and order |
+| G19 | G16 widened: 23 channel rows on Hemshech Samach-Vav have the maamar as `section`, but no `hemshech`. gopin reads the section until they do | 23 | hemshechim; R' Gopin 11, speaker 73 12 |
+| G20 | R' Kaplan's nine classes of 5666 have no `section`, `piece_sid` or `hemshech`, so his two maamarim are one course | 9 | reb-shlomo-kaplan, hemshechim |
+| G21 | Maamarim whose rows are split between a `piece` course and a `stem` course, because some have no `piece_sid`: R' Kaplan's פדה בשלום 5726 (4), R' Farkash's באתי לגני 5722 (3) and others | | reb-shlomo-kaplan, farkash |
+| G22 | chasidut.net rows on a sefer with no `course`, for R' Kaplan: Tanya 8, Kuntres Inyana 4, Likkutei Sichos 4, Likkutei Torah 3 | 19 | reb-shlomo-kaplan |
+| G23 | A farbrengen on no day of the calendar has only its year as its name in `courses.json` (R' Kaplan's of 5783: "תשפג") | | any course list |
+| G24 | Two uploads of one class inside the channel: R' Farkash's וספרתם לכם 5711 (y-2ow and y-3x0, 2,007 s each; y-2ox and y-3x1, 5 s apart) | 2 | farkash |
+
 ### Order of work
 
 1. ~~**farbrengen** (frees about 420 files), then **moadim**, **wechter** and **gopin**. No answers needed.~~ **Built 2026-12-22.**
-2. G1 and G2 in the ytchassidus pipeline, then **reb-shlomo-kaplan**. G3 to G8 at any time: a rebuild picks most of them up.
+2. ~~G1 and G2 in the ytchassidus pipeline, then **reb-shlomo-kaplan**.~~ **Built 2026-12-22.** G3 to G8 at any time: a rebuild picks most of them up.
 3. **yomi**, **sippurim**, **english**, **jacobson**, **reb-leibel** and **farkash**: built 2026-12-22.
 
 **Removed pages.** A site that stops building a page can write `_/data/moved.json` (`ctx.shard('moved', {exact, patterns})`): the Worker reads it on a miss and redirects (`minisites/src/worker.ts`; [farbrengen.md](farbrengen.md#built-2026-12-22) is the first user).
