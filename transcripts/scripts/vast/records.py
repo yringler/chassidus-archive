@@ -10,11 +10,13 @@
   settings        {id, compute, beam, batch, vad, timestamps, words, repair, engine}; `id` is the one in the file name
   date            when it was transcribed (UTC)
   speech_s, chunks, loops, loops_fixed, chunks_no_times, words, avg_logprob
+  hum             share of the sound's energy below 60 Hz; above 0.3 the low end was filtered out before anything else
   segment_fields  names of the columns of `segments`
   segments        one a phrase: [start, end, text, avg_logprob, no_speech_prob, compression_ratio, flags, word_times]
                   Times are seconds in the file. The confidences and the ratio are those of the 30 s chunk it came from.
                   flags      1 decoded again after a loop; 2 no word times (alignment failed: the segment is a whole chunk);
-                             4 too many or too few words for its length (singing, noise, invented text)
+                             4 too many or too few words for its length (singing, noise, invented text);
+                             8 heard where the speech finder found no speech (only in files where it accepts under 60%)
                   word_times flat integers, three for each space-separated word of `text`, in order: start (hundredths of a
                              second after the segment's start), length (hundredths), probability (0-100). [] with flag 2.
 
@@ -30,8 +32,9 @@ SHORT = {"float16": "fp16", "int8_float16": "int8fp16", "int8": "int8"}
 
 
 def settings_id(cfg):
-    """Everything that can change the text, in a file name: fp16-beam5-b16-vad-repair."""
-    s = [SHORT.get(cfg["compute"], cfg["compute"]), f"beam{cfg['beam']}", f"b{cfg['batch']}", "vad" if cfg["vad"] else "novad"]
+    """Everything that can change the text, in a file name: fp16-beam5-b16-vad2-words-repair.
+    vad2: since 2026-12-22 evening, hum is filtered out first and low-speech files are heard past the speech finder."""
+    s = [SHORT.get(cfg["compute"], cfg["compute"]), f"beam{cfg['beam']}", f"b{cfg['batch']}", "vad2" if cfg["vad"] else "novad"]
     s += ["ts"] if cfg.get("ts") else []
     s += ["words"] if cfg.get("align") else []
     s += ["repair"] if cfg.get("repair") else []
@@ -61,7 +64,7 @@ def record(row, cfg, versions, urls):
                          "engine": f"faster-whisper {versions.get('faster-whisper')}, ctranslate2 {versions.get('ctranslate2')}"},
             "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row.get("at") or time.time())),
             "speech_s": row["speech"], "chunks": row["chunks"], "loops": row["loops"], "loops_fixed": row["fixed"],
-            "chunks_no_times": row.get("no_times", 0),
+            "chunks_no_times": row.get("no_times", 0), "hum": row.get("hum", 0.0),
             "words": row["words"], "avg_logprob": row["avg_logprob"], "segment_fields": FIELDS, "segments": row["segs"]}
 
 

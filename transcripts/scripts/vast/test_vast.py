@@ -183,6 +183,14 @@ class BulkQueue(unittest.TestCase):
             self.assertEqual(r["models"], [r["lang"]] if r["lang"] and r["why"] != "held" else ["he", "yi"])
             self.assertTrue(r["url"].startswith("https://"))
 
+    def test_split(self):
+        parts = self.B.split(self.B.sort_queue(self.rows), 5)
+        self.assertEqual(sorted(r["qid"] for p, _ in parts for r in p), sorted(r["qid"] for r in self.rows))
+        h = [sum((r["dur"] or 1800) * len(r["models"]) for r in p) for p, _ in parts]
+        self.assertLess(max(h) - min(h), 0.02 * max(h))
+        for host, limit in self.B.HOST_LIMIT.items():       # together the machines keep the server's limit
+            self.assertLessEqual(sum(pl["host_rate"][host] for _, pl in parts), limit + 0.01)
+
     def test_order(self):
         s = self.B.sort_queue(self.rows)
         why = [r["why"] for r in s]
@@ -237,6 +245,27 @@ class Worker(unittest.TestCase):
         self.assertFalse(W.odd_rate(12, 4))
         self.assertFalse(W.odd_rate(1, 0.1))
 
+    def test_hum(self):
+        import numpy as np
+        import worker as W
+        t = np.arange(16000 * 90) / 16000
+        voice = (0.05 * np.sin(2 * np.pi * 300 * t)).astype(np.float32)
+        hum = voice + (0.3 * np.sin(2 * np.pi * 50 * t) - 0.06).astype(np.float32)
+        self.assertLess(W.hum_share(voice), 0.01)
+        self.assertGreater(W.hum_share(hum), 0.9)
+        self.assertLess(float(np.abs(W.high_pass(hum) - voice)[16000: -16000].max()), 0.03)   # the voice is untouched
+
+    def test_dropped(self):
+        import numpy as np
+        import worker as W
+        sr = 16000
+        a = np.full(100 * sr, 0.1, np.float32)
+        a[60 * sr: 80 * sr] = 0.0001                   # quiet: stays dropped
+        clips = [{"start": 40 * sr, "end": 60 * sr}, {"start": 80 * sr, "end": 95 * sr}]
+        self.assertEqual([(c["start"] // sr, c["end"] // sr) for c in W.dropped(a, clips)], [(0, 30), (30, 40)])
+        chunks, meta = W.glue(a, sorted([*clips, *W.dropped(a, clips)], key=lambda c: c["start"]))
+        self.assertEqual([m["gap"] for m in meta], [True, True, False, False])
+
     def test_loops(self):
         import worker as W
         self.assertTrue(W.is_loop("\u05e8\u05e2\u05d3\u05df " * 60))
@@ -275,7 +304,7 @@ class Records(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rec = R.record(self.ROW, self.CFG, {"models": {"yi": ["x/y", "abc"]}}, {"rid:1005799": "https://x.org/a.mp3"})
             p = R.save(d, rec)
-            self.assertTrue(p.replace("\\", "/").endswith("recordings/rid/1005799/yi-fp16-beam5-b16-vad-words-repair.json"))
+            self.assertTrue(p.replace("\\", "/").endswith("recordings/rid/1005799/yi-fp16-beam5-b16-vad2-words-repair.json"))
             self.assertEqual(R.check(p), rec)
             R.save(d, {**rec, "words": 99})
             self.assertEqual(R.check(p)["words"], 3)
@@ -347,7 +376,7 @@ class Home(unittest.TestCase):
         ok = self.run.bring_home(box, rdir, {"mode": "bulk", "configs": [{"name": "bulk", **Records.CFG}]}, 5, {},
                                  self.run.time.time() + 60, {})
         recs = [f for _, _, fs in os.walk(os.path.join(self.tmp.name, "recordings")) for f in fs]
-        self.assertEqual(recs, ["yi-fp16-beam5-b16-vad-words-repair.json"])
+        self.assertEqual(recs, ["yi-fp16-beam5-b16-vad2-words-repair.json"])
         with open(loc, "rb") as f:
             self.assertEqual([J.loads(x)["qid"] for x in f], ["rid:1005799"])
         return ok

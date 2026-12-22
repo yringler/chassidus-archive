@@ -1,6 +1,6 @@
 """Which language does the teacher speak: the evidence from full transcripts by the Hebrew AND the Yiddish model.
 
-    python -P transcripts/scripts/vast/settle_lang.py QUEUE.jsonl [--write transcripts/data/vast/held_language.json]
+    python -P transcripts/scripts/vast/settle_lang.py QUEUE.jsonl [--write transcripts/data/held_language.jsonl]
 
 QUEUE rows carry `why`: `held` (to settle) or `cal:he` / `cal:yi` (known classes, for the thresholds). Reads the kept
 transcripts (records.py). Both models hear the same 30 s chunks, so each chunk is judged on its own:
@@ -105,7 +105,7 @@ def load(home, qid, sid):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("queue")
-    ap.add_argument("--settings", default="fp16-beam5-b16-vad-words-repair")
+    ap.add_argument("--settings", default="fp16-beam5-b16-vad2-words-repair")
     ap.add_argument("--write")
     ap.add_argument("--show", help="print one recording's chunks")
     a = ap.parse_args()
@@ -139,9 +139,12 @@ def main():
             c = [s for s in r["seq"] if s["lab"] == w] or r["seq"]
             s = max(c, key=lambda s: s["ry"] if w == "yi" else s["rh"])
             return {"at_s": round(s["t"]), "model": w, "text": " ".join(s[w].split()[:22])}
-        out = [{**{k: r[k] for k in r if k not in ("seq", "why")}, "quote": quote(r)} for r in rows if r["why"] == "held"]
+        out = [{"key": 10 ** 13 + int(r["qid"].split(":")[1]), "qid": r["qid"], "spoken_lang": r["verdict"] if r["verdict"] != "unclear" else None,
+                "spoken_lang_method": "transcript_he_yi", "spoken_lang_conf": r["conf"], "dur_s": round(r["dur_s"]), "chunks": r["chunks"],
+                "share_yi": r["yi"], "share_he": r["he"], "share_text": r["text"], "share_yi_by_third": r["yi_by_third"],
+                "lp_he_minus_yi": r["lp_he_minus_yi"], "quote": quote(r)} for r in sorted(rows, key=lambda r: r["qid"]) if r["why"] == "held"]
         with open(a.write, "w", encoding="utf-8", newline="\n") as f:
-            f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in out) + "\n]\n")
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in out)
 
 
 if __name__ == "__main__":

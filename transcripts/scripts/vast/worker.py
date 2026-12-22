@@ -47,7 +47,9 @@ EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei S
 DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "compute": "float16", "vad": True, "ts": False, "align": False,
                "repair": False, "limit_s": None, "models": None, "max_new": None}
 LOOP_CR = 2.4     # comp_ratio above this, or
-FIXED, NO_TIMES, ODD_RATE = 1, 2, 4    # flags of a segment
+FIXED, NO_TIMES, ODD_RATE, NO_VAD = 1, 2, 4, 8    # flags of a segment
+LOW_SPEECH = 0.6  # the speech finder accepts less than this share of a file: hear what it dropped too
+GAP_LP = -0.8     # ... and keep that text only from this confidence on
 LOOP_REP = 0.3    # repeats above this: a decoding loop
 T0 = time.time()
 
@@ -221,6 +223,56 @@ def odd_rate(n_words, seconds):
     return n_words > 7 * max(seconds, 0.3) + 2 or (seconds > 6 and n_words < 0.35 * seconds)
 
 
+def hum_share(audio, sr=16000):
+    """Share of the sound's energy below 60 Hz (mains hum, a constant offset), the median of up to nine 30 s windows."""
+    import numpy as np
+    n = 30 * sr
+    if len(audio) < n:
+        return 0.0
+    out = []
+    for k in range(min(9, len(audio) // n)):
+        a = int(k * (len(audio) - n) / max(1, min(9, len(audio) // n) - 1))
+        f = np.abs(np.fft.rfft(audio[a: a + n])) ** 2
+        out.append(float(f[: 60 * 30].sum() / max(f.sum(), 1e-12)))
+    return sorted(out)[len(out) // 2]
+
+
+def high_pass(audio, hz=100.0, sr=16000, block=60):
+    """The sound without what lies below `hz`, a minute at a time with a second of overlap on each side."""
+    import numpy as np
+    out = np.empty_like(audio)
+    n = block * sr
+    for i in range(0, len(audio), n):
+        a, b = max(0, i - sr), min(len(audio), i + n + sr)
+        f = np.fft.rfft(audio[a: b])
+        w = np.fft.rfftfreq(b - a, 1 / sr)
+        f *= 1 / np.sqrt(1 + (hz / np.maximum(w, 1e-3)) ** 8)
+        x = np.fft.irfft(f, b - a)
+        out[i: i + n] = x[i - a: i - a + min(n, len(audio) - i)]
+    return out
+
+
+def dropped(audio, clips, sr=16000, least=10, piece=30):
+    """Stretches of at least `least` s between the speech finder's clips that are not quiet, in pieces of up to 30 s, as clips
+    marked `gap`. Quiet = 20 dB or more under the file's loud seconds."""
+    import numpy as np
+    sec = audio[: len(audio) // sr * sr].reshape(-1, sr)
+    if not len(sec):
+        return []
+    db = 20 * np.log10(np.sqrt((sec ** 2).mean(1)) + 1e-6)
+    floor = np.percentile(db, 90) - 20
+    out, at = [], 0
+    for c in [*clips, {"start": len(audio), "end": len(audio)}]:
+        if c["start"] - at >= least * sr:
+            for a in range(at, c["start"], piece * sr):
+                b = min(a + piece * sr, c["start"])
+                loud = db[a // sr: max(a // sr + 1, b // sr)]
+                if b - a >= 2 * sr and len(loud) and (loud > floor).mean() > 0.3:
+                    out.append({"start": a, "end": b, "gap": True})
+        at = c["end"]
+    return out
+
+
 def glue(audio, clips, sr=16000, longest=30):
     """Join consecutive speech clips into chunks of at most 30 s, silence left out: what faster-whisper's
     collect_chunks does, except that its metadata drops the first clip of every chunk after the first (1.2.1),
@@ -229,7 +281,7 @@ def glue(audio, clips, sr=16000, longest=30):
     groups, n = [], 0
     for c in clips:
         d = c["end"] - c["start"]
-        if not groups or n + d > longest * sr:
+        if not groups or n + d > longest * sr or c.get("gap") or groups[-1][-1].get("gap"):
             groups.append([])
             n = 0
         groups[-1].append(c)
@@ -238,7 +290,7 @@ def glue(audio, clips, sr=16000, longest=30):
     for g in groups:
         chunks.append(np.concatenate([audio[c["start"]: c["end"]] for c in g]))
         d = len(chunks[-1])
-        meta.append({"offset": total / sr, "duration": d / sr, "segments": g})
+        meta.append({"offset": total / sr, "duration": d / sr, "segments": g, "gap": bool(g[0].get("gap"))})
         total += d
     return chunks, meta
 
@@ -270,10 +322,15 @@ class Engine:
         self.st["decode"] += time.time() - t
         t = time.time()
         dur = len(audio) / 16000
+        self.hum = round(hum_share(audio), 2)
+        if self.hum > 0.3:
+            audio = high_pass(audio)
         if self.cfg["vad"]:
             clips = get_speech_timestamps(audio, VadOptions(max_speech_duration_s=30, min_silence_duration_ms=160))
-            chunks, meta = glue(audio, clips)
             speech = sum(c["end"] - c["start"] for c in clips) / 16000
+            if speech < LOW_SPEECH * dur:
+                clips = sorted([*clips, *dropped(audio, clips)], key=lambda c: c["start"])
+            chunks, meta = glue(audio, clips)
         else:
             n = 30 * 16000
             chunks = [audio[i: i + n] for i in range(0, len(audio), n) if len(audio[i: i + n]) > 1600]
@@ -281,7 +338,7 @@ class Engine:
                      "segments": [{"start": i * n, "end": i * n + len(c)}]} for i, c in enumerate(chunks)]
             speech = dur
         self.st["vad"] += time.time() - t
-        return audio, dur, speech, chunks, meta, {}
+        return audio, dur, speech, chunks, meta, {"hum": self.hum}
 
     def mel(self, prep, fe):
         import numpy as np
@@ -361,10 +418,13 @@ class Engine:
             self.st["repair"] += time.time() - t
         segs, no_times = [], 0
         for k, group in enumerate(out):
+            gap = meta[k].get("gap")
+            if gap and (is_loop(whole(group)) or min((s["avg_logprob"] for s in group), default=-9) < GAP_LP):
+                continue
             for s in group:
                 if not s["text"].strip():
                     continue
-                flag = FIXED if s.get("fixed") else 0
+                flag = (FIXED if s.get("fixed") else 0) | (NO_VAD if gap else 0)
                 conf = [round(s["avg_logprob"], 3), round(s["no_speech_prob"], 3), round(comp_ratio(s["text"]), 2)]
                 if s.get("words"):
                     for ph in phrases(tokens(to_file_times(s["words"], meta[k]))):
@@ -380,7 +440,7 @@ class Engine:
                                  flag | NO_TIMES, []])
         w = [max(0.01, s[1] - s[0]) for s in segs]
         return {"dur": round(dur, 1), "speech": round(speech, 1), "chunks": len(chunks), "loops": len(loops),
-                "fixed": fixed, "no_times": no_times, "words": sum(len(s[2].split()) for s in segs),
+                "fixed": fixed, "no_times": no_times, "hum": prep[-1].get("hum", 0.0), "words": sum(len(s[2].split()) for s in segs),
                 "avg_logprob": round(sum(s[3] * x for s, x in zip(segs, w)) / sum(w), 4) if segs else None,
                 "segs": segs}
 
@@ -400,7 +460,7 @@ def prep_main(idx, cfg, base, files, jobs, results):
             f = eng.mel((None, dur, speech, chunks, meta, cache), fe)
             job["mel"] = os.path.join(base, "audio", f"mel{idx}_{job['qid'].replace(':', '_')}.npy")
             np.save(job["mel"], np.asarray(f, dtype=np.float32))
-            job["prep"] = (dur, speech, len(chunks), meta)
+            job["prep"] = (dur, speech, len(chunks), meta, eng.hum)
         except Exception as e:  # noqa: BLE001
             job["prep_err"] = f"prep: {e!r}"[:300]
         if job.get("rm"):
@@ -429,8 +489,8 @@ def proc_main(idx, cfg, base, jobs, results, barrier):
                     raise RuntimeError(job["prep_err"])
                 if "prep" in job:
                     import numpy as np
-                    dur, speech, n, meta = job["prep"]
-                    prep = (None, dur, speech, range(n), meta, {None: np.load(job["mel"])})
+                    dur, speech, n, meta, hum = job["prep"]
+                    prep = (None, dur, speech, range(n), meta, {None: np.load(job["mel"]), "hum": hum})
                     os.remove(job["mel"])
                 else:
                     prep = eng.prepare(path)
