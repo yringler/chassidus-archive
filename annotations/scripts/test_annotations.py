@@ -291,6 +291,8 @@ class WholeRun(unittest.TestCase):
                 g("add", ".", cwd=c)
                 g("commit", "-q", "-m", "start", cwd=c)
                 g("push", "-q", "origin", "main", cwd=c)
+        g("config", "--unset-all", "remote.origin.fetch", cwd=clones[1])       # as a shallow clone of an empty repository
+        g("update-ref", "-d", "refs/remotes/origin/main", cwd=clones[1])
         for i, c in enumerate(clones):
             R.save(c, f"yt:{i}", "a" * 16 + ".v1.0-text.opus", {"made": {}}, {"made": {}})
             R.record(c, f"s{i}", {"job": str(i), "status": "done", "at": "1"})

@@ -256,7 +256,7 @@ def push(a):
     if git(repo, "diff", "--cached", "--quiet", ok=(0, 1)).returncode:
         git(repo, "commit", "-q", "-m", f"results: {a.session}")
     for attempt in range(6):            # another session may have pushed first; the files never overlap
-        git(repo, "fetch", "-q", "origin", "main")
+        git(repo, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")   # a shallow clone may not track it
         git(repo, "rebase", "-q", "origin/main")
         r = git(repo, "push", "-q", "origin", "HEAD:main", ok=(0, 1, 128))
         if r.returncode == 0:
