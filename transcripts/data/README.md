@@ -34,15 +34,16 @@ One row per recording that has LID windows. Rules, thresholds and their measured
 | `windows` | per window `[start_s, lang, p, ecapa_top, ecapa_p, whisper_top, whisper_p]`: the window's vote (null when it abstains) and the probability that decided it, then each classifier's top label and probability (ECAPA's Hebrew is `iw`) |
 | `lid_models` | `ecapa-voxlingua107+whisper-large-v3-turbo` (GPU lane) or `ecapa-voxlingua107+whisper-small` (CPU lane) |
 | `tiebreak` | when the tie-break ran: `lp_he_minus_yi` (mean log-prob of the Hebrew model minus the Yiddish model's), `yi_rate` (Yiddish function words per 100 in the Yiddish transcript), `en_rate` (English function words per 100); else null |
-| `spoken_lang_catalog`, `spoken_lang_catalog_method` | the language the source's data already gives, and its method (unified `spoken_lang_method`; archive_ids `spoken_lang_method`; gurari/baras `folder_name`; mgourarie `language_method`; zichronos `lang_method`), null when none |
+| `spoken_lang_catalog`, `spoken_lang_catalog_method` | the language the source's data gives before the audio, and its method (unified and archive_ids `spoken_lang_catalog*`; gurari/baras/mgourarie `language_catalog*`; zichronos archive_ids `lang_catalog*`; the plain columns before a project applied the audio), null when none |
 | `agrees` | `spoken_lang == spoken_lang_catalog` when both are set, else null |
-| `applied_lang`, `applied_lang_method` | the value the source should carry (owner's decision 2026-12-21: **audio wins**): `spoken_lang` and its method when the audio labelled the row, else the catalog's value and method |
-| `override` | true when the audio's label replaces a different catalog value (the catalog value stays in `spoken_lang_catalog`) |
+| `applied_lang`, `applied_lang_method` | the value the source carries (`scripts/lang_apply.py` `decide`, [../docs/apply.md](../docs/apply.md)): an owner's decision; else, held, the catalog's; else `spoken_lang` and its method when the audio labelled the row (**audio wins**, owner 2026-12-21); else the catalog's value and method |
+| `override` | true when the applied audio label replaces a different catalog value (the catalog value stays in `spoken_lang_catalog`) |
+| `held` | true when the source's own Yiddish (`otzer_lang`, `otzer_match`, `folder_name`, `source`) meets audio Hebrew: the catalog's value is kept until a transcript settles it ([../docs/language.md](../docs/language.md#held-the-sources-own-yiddish-against-audio-hebrew)); 102 otzer rows on 2026-12-22 |
 | `run` | the kernel run that read the windows |
 
 ## lang_summary.json
 
-Rows by source and language, by method and confidence, `mixed` count, and `agreement`: for each source and data method, how many rows agree and how many the audio puts in another language (`he->yi` = the data says Hebrew, the audio Yiddish).
+Rows by source and language, by method and confidence, `mixed` count, `override` and `held` counts, and `agreement`: for each source and data method, how many rows agree and how many the audio puts in another language (`he->yi` = the data says Hebrew, the audio Yiddish).
 
 ## openings/ (key `key`): facts from the first 2 minutes (pass 2)
 

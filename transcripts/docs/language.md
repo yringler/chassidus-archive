@@ -2,7 +2,7 @@
 
 The owner's first priority (2026-12-21): the spoken language of every recording in every source, recorded next to the language the source already gives, with the places they disagree. Table: [../data/lang/](../data/README.md#lang-key-key-the-spoken-language-of-each-recording-pass-1); summary: [../data/lang_summary.json](../data/lang_summary.json); rule: `scripts/rule_lang.py` (`decide`), tests in `scripts/test_rules.py`.
 
-**Owner's decision, 2026-12-21: audio wins.** When the audio labels a recording, its label is the recording's language, even where the catalog's tag (`otzer_lang`, `hm_library_en`, `otzer_match`, `speaker_majority`, `text_language_word`, a folder name …) says otherwise. The overridden value and its method stay beside it (`spoken_lang_catalog`, `spoken_lang_catalog_method`; the row is flagged `override`). Rows the audio leaves open keep the catalog's value. The overrides below apply without waiting for review; they are listed so the owner can see them. In the owner's words, catalog language tags are "the biggest weak point of the metadata".
+**Owner's decision, 2026-12-21: audio wins.** When the audio labels a recording, its label is the recording's language, even where the catalog's tag (`otzer_lang`, `hm_library_en`, `otzer_match`, `speaker_majority`, `text_language_word`, a folder name …) says otherwise. The overridden value and its method stay beside it (`spoken_lang_catalog`, `spoken_lang_catalog_method`; the row is flagged `override`). Applied to every project on 2026-12-22 ([apply.md](apply.md)); an owner's decision for one recording still wins, and the source's own Yiddish against audio Hebrew is held. Rows the audio leaves open keep the catalog's value. The overrides below apply without waiting for review; they are listed so the owner can see them. In the owner's words, catalog language tags are "the biggest weak point of the metadata".
 
 ## Method
 
@@ -46,13 +46,13 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 |---|---|---|---|---|---|
 | `hm` | 164 (93) | 150 (88) | 0 / 40 / 110 | 14 (6) | 3 (1) |
 | `otzer` | 8,955 (6,015) | 8,270 (5,531) | 4,907 / 3,339 / 24 | 685 (484) | 120 (86) |
-| `yt` | 9,038 (7,363) | 8,769 (6,811) | 2,909 / 4,005 / 1,855 | 269 (552) | 366 (262) |
+| `yt` | 9,038 (7,363) | 8,769 (6,811) | 2,909 / 4,005 / 1,855 | 269 (552) | 355 (257) |
 | `cn` | 10,683 (6,762) | 10,074 (6,287) | 7,984 / 1,938 / 152 | 609 (475) | 264 (227) |
 | `gu` | 669 (487) | 666 (485) | 0 / 236 / 430 | 3 (2) | 7 (6) |
 | `ba` | 199 (103) | 198 (103) | 0 / 4 / 194 | 1 (0) | 4 (2) |
 | `mg` | 10 (5) | 9 (5) | 0 / 0 / 9 | 1 (0) | 0 (0) |
 | `zi` | 490 (175) | 488 (175) | 29 / 10 / 449 | 2 (0) | 11 (2) |
-| **all** | 30,208 (21,004) | 28,624 (19,484) | 15,829 / 9,572 / 3,223 | 1,584 (1,519) | 775 (585) |
+| **all** | 30,208 (21,004) | 28,624 (19,484) | 15,829 / 9,572 / 3,223 | 1,584 (1,519) | 764 (580) |
 
 As of 2026-12-22, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02` (and `lid-b01` on CPU). **HM is not read yet** apart from the bake-off's 164: run `lid-g03` (the 17,451 HM recordings with no language) was started on 2026-12-22 at 12:40 UTC; the 8,546 HM recordings that already have a language follow in the next session ([runbook.md](runbook.md)). The channel and chasidut counts are of the rows that are recordings of their own on today's main (`same_as_*` empty); the 50 rows read earlier that main now marks as copies are dropped.
 
@@ -60,25 +60,29 @@ By method: `audio_lid` the large majority, `audio_tiebreak` and `audio_lid_v3` f
 
 ## Where the audio overrides the catalog
 
-775 recordings (585 hours) where the audio labels a recording differently from its catalog, per source and catalog method (catalog → audio):
+764 recordings (580 hours) where the audio labels a recording differently from its catalog, per source and catalog method (catalog → audio). 662 of them are applied; the 102 otzer `otzer_lang` yi→he are **held** ([below](#held-the-sources-own-yiddish-against-audio-hebrew)). (Before the audio was applied the count was 775: 11 channel rows now take the audio's language from their series, so their catalog value already agrees.)
 
 | Source | Overrides |
 |---|---|
 | HM (bake-off rows only so far) | `otzer_match` he→yi 3 |
 | otzer | `otzer_lang` yi→he 102, he→yi 15, he→en 1, yi→en 1, en→he 1 |
-| channel | `series_majority` yi→he 130, en→he 3, yi→en 3, en→yi 3; `speaker_majority` en→yi 86, he→yi 40, en→he 32; `youtube_de_nl` yi→en 16, yi→he 15; `text_language_word` yi→he 12, yi→en 5; `youtube_en_latin_title` en→yi 10; and 11 more in pairs of 1–2 |
+| channel | `series_majority` yi→he 119, en→he 3, yi→en 3, en→yi 3; `speaker_majority` en→yi 86, he→yi 40, en→he 32; `youtube_de_nl` yi→en 16, yi→he 15; `text_language_word` yi→he 12, yi→en 5; `youtube_en_latin_title` en→yi 10; and 11 more in pairs of 1–2 |
 | chasidut | `speaker_majority` he→yi 82, yi→he 7, en→he 5, he→en 4, en→yi 2; `text_language_word` yi→he 61, yi→en 5; `series_majority` yi→he 53; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4 |
 | gurari | `folder_name` en→yi 6, yi→en 1 |
-| baras | `folder_name` en→yi 4 |
+| baras | `inferred` en→yi 4 |
 | zichronos | `default_en` en→yi 9; `source` he→yi 1, he→en 1 |
 
-All sources by pair: yi→he 396, he→yi 159, en→yi 124, en→he 44, yi→en 38, he→en 14. By method: `audio_lid` 573, `audio_tiebreak` 154, `audio_lid_v3` 48. Every override row is in `data/lang/` with `override: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
+All sources by pair: yi→he 385, he→yi 159, en→yi 124, en→he 44, yi→en 38, he→en 14. By method: `audio_lid` 562, `audio_tiebreak` 154, `audio_lid_v3` 48. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
 
 What they look like:
 - **Rules that spread a language over a speaker or a series** (`speaker_majority`, `series_majority`) account for most: a speaker who teaches in two languages gets one. Channel speaker 73 and 12 (labelled English by majority) have Yiddish classes: on 195 of the 202 channel en→yi rows checked on 2026-12-22, the Yiddish model's transcript of the middle minute had 20–50 Yiddish function words per 100 and no English (`yt:12273`, `yt:5429`, `yt:8742`).
 - **Title words** (`text_language_word`, `youtube_de_nl`): a Yiddish word in a title of a Hebrew class (yi→he, `cn` 61, `yt` 27).
-- **otzer's own language term** (`otzer_lang`): 102 classes otzer files under אידיש are Hebrew at all three windows, 63 of them by speaker 8 and 30 by speaker 77, mostly maamarim (המשך תרס"ו, ספר המאמרים מלוקט) where the teacher may read long passages in Lashon Kodesh; and the bake-off's `rid:2412`–`2414` (מחיית עמלק, filed לשון הקודש, Yiddish throughout).
+- **otzer's own language term** (`otzer_lang`): the audio labels 102 classes Hebrew that otzer files under אידיש, 63 of them by speaker 8 and 30 by speaker 77, mostly maamarim (המשך תרס"ו, ספר המאמרים מלוקט) where the teacher may read long passages in Lashon Kodesh. The evidence is thinner than a clean override (corrected 2026-12-22; an earlier version said "Hebrew at all three windows", which the data does not show): 74 were labelled by the windows (`audio_lid`), 14 by the tie-break, 14 by large-v3 alone; only 21 have three Hebrew window votes, only 9 of those also have large-v3 hearing Hebrew in all three, large-v3 heard Yiddish in at least one window of 48 (`rid:1000254`: windows Hebrew, Hebrew, none; large-v3 Yiddish, Hebrew, Yiddish), and 73 never had the tie-break. These are **held** (below). And the bake-off's `rid:2412`–`2414` (מחיית עמלק, filed לשון הקודש, Yiddish throughout).
 - **The earlier audio check** (`audio_check`, chasidut's own 3-window check with large-v3-turbo and ECAPA): 42 differ, both ways; these are the rows where two audio methods disagree, the weakest overrides.
+
+## Held: the source's own Yiddish against audio Hebrew
+
+Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is the source's own statement (otzer's language term `otzer_lang`; an HM item's `otzer_match`; a Drive folder name; zichronos' `source`) and the audio says Hebrew, the catalog's value stays and the row is flagged `held` (`data/lang/` `held`; in the projects `spoken_lang_held`, `language_held`, `lang_held`), until a transcript of several stretches of the recording shows whether the teacher explains in Yiddish between passages read in Lashon Kodesh (then the class is Yiddish). The rule is `scripts/lang_apply.py` `decide`. As of 2026-12-22: **102 rows, all otzer** (`otzer_lang` yi, audio he). HM rows join automatically as HM's runs are built.
 
 ## Doubts
 

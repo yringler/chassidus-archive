@@ -23,6 +23,7 @@
     {"path": "data/README.md", "about": "shard format, column definitions for catalog, crosswalk, audio"},
     {"path": "data/catalog/files/manifest.json", "about": "one row per catalogued message; sharded JSONL", "key": "key = hash_key(source_id); join on source_id"},
     {"path": "data/catalog/series/manifest.json", "about": "one row per series; sharded JSONL", "key": "key = hash_key(series_key)"},
+    {"path": "data/catalog/language/manifest.json", "about": "one row per catalogued message: language before and after the audio (transcripts/scripts/lang_apply.py); sharded JSONL", "key": "key = hash_key(source_id)"},
     {"path": "data/catalog/gurari_place/manifest.json", "about": "one row per catalogued message: the gurari folder its series continues and its part number there; sharded JSONL", "key": "key = hash_key(source_id)"},
     {"path": "data/crosswalk/archive/manifest.json", "about": "per message: matched gurari file, chassidus.com item, unified recording, tier, method, evidence", "key": "key = hash_key(source_id); join on source_id"},
     {"path": "data/crosswalk/summary.json", "about": "crosswalk counts by tier and category, chance runs, audio checks"},

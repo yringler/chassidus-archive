@@ -52,7 +52,7 @@ Columns that gurari's `catalog/files` also has mean the same thing there (subjec
 | `category` | The owner's top level: `Maamarim`, `Tanya`, `Sichos`, `Moadim`, `Halacha` |
 | `layout_path` | The owner's English layout (`Tanya/Perek 09/Perek 09 - Part B`), without extension. The R2 key is `mgourarie/audio/` + this + `.mp3` |
 | `collection` | The channel's title |
-| `language`, `language_method` | `en` from the matched gurari row (`gurari_row`), or the language every matched row of the same series has (`series_siblings`, also listed in `inferred_fields`); empty when neither (no row in the series is in the archive) |
+| `language`, `language_method` | `en` from the matched gurari row (`gurari_row`), or the language every matched row of the same series has (`series_siblings`, also listed in `inferred_fields`); empty when neither (no row in the series is in the archive). Since 2026-12-22 the audio's language wins where it heard one (`audio_lid`, `audio_tiebreak`, `audio_lid_v3`, `../../transcripts/scripts/lang_apply.py`); the value before it is in `catalog/language/` |
 | `venue` | Empty: the channel's name (Bais Levi Yitzchok of Pomona) is the publisher; where each class was given is not stated |
 | `subject`, `book`, `series` | gurari's Hebrew vocabulary (`מאמרים` / `באתי לגני תשי"ט` / `ד"ה באתי לגני תשי"ט`; `תניא` / `לקוטי אמרים` / `Likkutei Amorim`), from `structure.json` |
 | `series_en` | The owner's English series name |
@@ -72,6 +72,10 @@ Columns that gurari's `catalog/files` also has mean the same thing there (subjec
 ## catalog/series/ — one row per series (28 rows)
 
 `series_key`, `category`, `layout_folder`, `collection`, `language` (the languages of its rows), `subject`, `book`, `series`, `series_en`, gurari's derived series columns (`series_name` … `series_is_book`, `drive-sync/scripts/derived_fields.py`), `u_*` (from the labels only), `file_count`, `audio_count` (rows with an R2 key), `in_archive_count`, `to_upload_count`, `part_min`, `part_max`, `first_posted`, `last_posted`, `flags` (union of its rows' flags).
+
+## catalog/language/ — the language before the audio (186 rows)
+
+Key `hash_key(source_id)`. A table of its own because `catalog/files/` lines are at the 2,000-character cap. `source_id`, `language`, `language_method` (as in files), `language_catalog`, `language_catalog_method` (the value from `gurari_row` / `series_siblings` before the audio, equal to `language` where the audio did not change it), `language_held` (true where a source's own Yiddish met audio Hebrew: never here). 2026-12-22: 7 rows got a language from the audio, 2 agree, 177 not heard (only the 10 rows the archive did not already hold were read).
 
 ## catalog/gurari_place/ — where each message sits in gurari's tree (186 rows)
 

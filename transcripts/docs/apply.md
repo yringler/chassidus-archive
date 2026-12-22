@@ -1,29 +1,36 @@
 # Applying the results to the other projects
 
-This project writes only `transcripts/data/`. Each result below is for another project's build to read; none of those builds reads it yet. Counts are from `python -P transcripts/scripts/apply_counts.py` on 2026-12-22 (HM not yet read apart from 164 bake-off rows).
+This project writes `transcripts/data/`. The spoken language is **applied** (2026-12-22): every build below reads `data/lang/` through one rule, [`../scripts/lang_apply.py`](../scripts/lang_apply.py) (tests: `test_rules.py` `test_lang_apply`). The facts from the openings are not applied yet.
 
-## Spoken language (`data/lang/`)
+## Spoken language (`data/lang/`): applied
 
-**Owner's decision, 2026-12-21: audio wins.** Use `applied_lang` / `applied_lang_method` from `data/lang/`: the audio's label (`audio_lid`, `audio_tiebreak` or `audio_lid_v3`) wherever the audio labelled the row, even over a different catalog value; the catalog's value where the audio left the row open. Keep the catalog's value beside it as `spoken_lang_catalog` / `spoken_lang_catalog_method` (already in `data/lang/`, to copy across), so every override can be traced. Overrides apply without waiting for review; [language.md](language.md#where-the-audio-overrides-the-catalog) lists them.
+**Owner's decision, 2026-12-21: audio wins.** `lang_apply.decide(audio, catalog, catalog_method)`:
 
-| Source | Join `data/lang/` on | Fills | Rows read | New (no language before): high / medium | Agree | Override | Open (catalog stays) |
-|---|---|---|---|---|---|---|---|
-| HM | `src` `hm`, `src_id` = `rid` | `unified/data/recordings` `spoken_lang`, `spoken_lang_method` (+ `spoken_lang_catalog`, `spoken_lang_catalog_method`) | 164 | 0 / 0 | 147 | 3 | 14 |
-| otzer | `src` `otzer`, `src_id` = `rid` | the same | 8,955 | 117 / 45 | 7,988 | 120 | 685 |
-| channel | `src` `yt`, `src_id` = `key` | `ytchassidus/data/archive_ids` `spoken_lang`, `spoken_lang_method` | 9,038 | 1,915 / 463 | 6,025 | 366 | 269 |
-| chasidut | `src` `cn`, `src_id` = `key` | `chasidut/data/archive_ids` `spoken_lang`, `spoken_lang_method` | 10,683 | 381 / 270 | 9,159 | 264 | 609 |
-| gurari | `src` `gu`, `src_id` = `key` | `gurari/data/catalog/files` `language` (add `language_method`) | 669 | 13 / 0 | 646 | 7 | 3 |
-| baras | `src` `ba`, `src_id` = `key` | `baras/data/catalog/files` `language` (add `language_method`; drop `language` from `inferred_fields` where the audio set it) | 199 | 10 / 0 | 184 | 4 | 1 |
-| mgourarie | `src` `mg`, `src_id` = `key` | `mgourarie/data/catalog/files` `language`, `language_method` | 10 | 7 / 0 | 2 | 0 | 1 |
-| zichronos | `src` `zi`, `src_id` = `key` | `zichronos/data/recordings` `lang`, `lang_method` | 490 | 0 / 0 | 477 | 11 | 2 |
+1. an owner's decision for the recording (method `override` in unified, `owner_override` elsewhere) wins over the audio;
+2. **held** (decided 2026-12-22): the catalog says Yiddish in the source's own words (`otzer_lang`, `otzer_match`, `folder_name`, `source`) and the audio says Hebrew: the catalog's value stays and the row is flagged held, until transcripts of several stretches settle whether the teacher explains in Yiddish between passages read in Lashon Kodesh ([language.md](language.md#held-the-sources-own-yiddish-against-audio-hebrew));
+3. otherwise the audio's label (`audio_lid`, `audio_tiebreak`, `audio_lid_v3`) wins wherever the audio labelled the row, over every label and rule (including chasidut's earlier `audio_check`, a whisper-small sample per series, which is a rule here, not an owner's decision);
+4. where the audio left the row open, the catalog's value stays.
 
-Run `apply_counts.py` for the exact current figures after each rebuild; the table above is a snapshot.
+Every build keeps the value before the audio beside the new one, so each override can be traced: `<field>_catalog`, `<field>_catalog_method`, `<field>_held`. `transcripts/scripts/sources.py` reads those `_catalog` columns once a project has them, so `data/lang/` always compares the audio with the value before the audio (no circle).
 
-Notes for each build:
-- **unified** (`scripts/spoken_lang.py`): read `transcripts/data/lang/` (shards, `unified/scripts/shards.py read_shards`), take the rows with `src` in (`hm`, `otzer`) and set `spoken_lang` = `applied_lang`, `spoken_lang_method` = `applied_lang_method` before the series rules, so `audio_*` wins over `otzer_lang`, `hm_library_en` and `otzer_match`. Whether an owner decision in `overrides/language.json` should still win over audio is the owner's call (it is a hand decision; the default here: it wins).
-- **ytchassidus / chasidut** (`scripts/archive_ids.py`): the same, over `text_language_word`, `playlist_map`, `speaker_majority`, `series_majority`, `youtube_*`, `audio_check`; keep `owner_override` above it. Their series-level `lang` (`rows_majority`) then follows from the rows.
-- **gurari, baras, mgourarie, zichronos**: they have no method column for the language; add one (`folder_name` / `source` / `default_en` / … for the current values, `audio_*` for the new).
-- Rows of `data/lang/` whose `src_id` no longer exists in the source (a row that has since become a `same_as` copy) are to be ignored.
+| Source | Join `data/lang/` on | Build (step) | Field | Trace columns | New | Same | Override | Held | Open (catalog stays) |
+|---|---|---|---|---|---|---|---|---|---|
+| HM | `hm`, `src_id` = `rid` | `unified/scripts/spoken_lang.py` `apply_audio` (after `overrides/language.json`) | `unified/data/recordings` `spoken_lang`, `spoken_lang_method` | same table | 0 | 147 | 3 | 0 | 26,028 (unread) |
+| otzer | `otzer`, `src_id` = `rid` | the same | the same | same table | 162 | 7,988 | 18 | 102 | 701 |
+| chasidut | `cn`, `src_id` = `key` | `chasidut/scripts/archive_ids.py` `apply_audio_lang` (after the rules and overrides; series `lang` follows from the rows) | `chasidut/data/archive_ids` `spoken_lang`, `spoken_lang_method` | same table | 651 | 9,159 | 264 | 0 | 2,030 |
+| channel | `yt`, `src_id` = `key` | `ytchassidus/scripts/archive_ids.py` (the same function) | `ytchassidus/data/archive_ids` | same table | 2,380 | 6,034 | 355 | 0 | 4,023 |
+| gurari | `gu`, `src_id` = `hash_key(drive_id)` | `gurari/scripts/build_catalog.py` `apply_drive_language` | `catalog/files` `language`, new `language_method` (`folder_name`) | same table | 13 | 646 | 7 | 0 | 13 |
+| baras | `ba`, `src_id` = `hash_key(drive_id)` | `baras/scripts/build_catalog.py` (the same; `language` leaves `inferred_fields` where the audio set it) | `catalog/files` `language`, new `language_method` (`inferred`) | same table | 10 | 184 | 4 | 0 | 1 |
+| mgourarie | `mg`, `src_id` = `hash_key(source_id)` | `mgourarie/scripts/build_catalog.py` | `catalog/files` `language`, `language_method` | `catalog/language/` (files rows are at the line cap) | 7 | 2 | 0 | 0 | 177 |
+| zichronos | `zi`, `src_id` = `key` | `zichronos/scripts/build.py` | `recordings` `lang`, `lang_method` | `archive_ids` `lang_catalog`, `lang_catalog_method`, `lang_held` (recordings rows are at the cap) | 0 | 477 | 11 | 0 | 428 |
+
+Counts of the 2026-12-22 build (the build's summary: unified `summary.json` facts `spoken_lang_audio_*`, archive_ids.json `spoken_lang_audio`); "open" includes rows the audio has not read. A row the audio held is not counted as an override in `data/lang/` (`override` false, `held` true).
+
+**The next round is a rebuild.** unified reads `data/lang/` as its input `tr_lang` (`unified/scripts/inputs.py`), so when HM's runs (`lid-g03`, `lid-g04`) are collected and `transcripts/scripts/build.py` rebuilt, run `unified/scripts/build.py --accept-inputs`, then chasidut and ytchassidus `archive_ids.py` (they read unified's languages for `archive_match` and each other's for `chasidut_match`), then the four small builds. HM rows are held by the same rule (an item's `otzer_match` Yiddish against audio Hebrew).
+
+The gurari, baras and mgourarie builds need their raw captures (`raw/`, not committed); where a checkout lacks them, the same step was applied to the committed tables directly (2026-12-22), and the next full build reproduces it.
+
+Side effect to know: `archive_match`, `chasidut_match`, `speaker_majority` and `series_majority` in the channel and chasidut now carry the applied (audio) language of the rows they copy from, so 25 channel rows with no language before got one from a series whose rows the audio labelled. Their `spoken_lang_catalog` is that value, not the pre-audio one.
 
 ## Facts from the openings (`data/openings/`, pass 2)
 
