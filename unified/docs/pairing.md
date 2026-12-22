@@ -25,7 +25,7 @@ The sites count a recording once when it is a non-canonical member of a **tier-A
 | `title_part` | class_matches | A | One otzer file and one HM item of its speaker agree on everything the titles state: opening words (`dibur_match`; for a title with no ד"ה, all of at least 2 content words in the HM title or path), part number (both state one, equal), chapters not contradicted, year when both state one; hm − otzer ∈ [−15, +6.5] s. The HM item is the only such candidate within that window, no tier-A file of another recording claims it, and the class has one timed file or at least 2 of its files (this rule or tier A) in one HM category |
 | `title_part_edit` | class_matches | **B** | The same title test with the otzer file longer by more than 15 s and at most 6% (and no candidate within 15 s). Most likely the same lecture edited differently, possibly a different recording: not the same audio by any measure the data has. Out of clusters, not counted as a duplicate, until a person confirms it |
 | `hm_credit_offset` (2026-12-18) | class_matches | A | An otzer file that credits HM, below A by the score: of its candidates with otzer − HM in [−4.5, −1.5] s, the only one whose facets or opening words agree, numbers not contradicted, its class supporting it, no other claimant. Section below |
-| `hm_long_offset` (2026-12-21) | class_matches | A | An otzer file below A whose titles agree with one HM recording of its speaker (title_part's title test) that is 9.5–14.5 s longer, no other recording agreeing in the whole search window, its class supporting it, no other claimant. Section below |
+| `hm_long_offset` (2026-12-21) | class_matches | A | An otzer file below A whose titles agree with one HM recording of its speaker (title_part's title test) that is 4.5–15.5 s longer, no other recording agreeing in the whole search window, its class supporting it, no other claimant. Section below |
 | `event_parts` (2026-12-21) | chasidut and ytchassidus `archive_ids` (`same_as_method`) | A | One farbrengen in parts in one source and whole, or cut differently, in another: the same speaker, day and class year, and the two sums of lengths within 5%. Section below |
 
 Every rule skips tier-A rows and override rows. `part_sum` runs before `title_part`, both after the multi-hit hold. A `part_sum` class is one claimant in `matches.multi_hit`.
@@ -145,29 +145,29 @@ Counted hours after this pass and the attribution fixes of [speakers.md](speaker
 
 **Left.** 56 credited files stay `hm_credit_only` at B and 29 `score` at B: several candidates agree, none does, or the class does not support the pick. `matches_hm_credit_offset_files` in `summary.json` counts the rule's pairs. Tests: `test_pairing.py` `CreditOffset`; anchors: `verify.py` `CREDIT_A`, `CREDIT_NOT_A`.
 
-## hm_long_offset: HM copies about 12 s longer (2026-12-21)
+## hm_long_offset: HM copies 5–15 s longer (2026-12-21)
 
-Found on the Reb Noson Gurary mini-site ([../../sites/docs/minisites/reb-noson.md](../../sites/docs/minisites/reb-noson.md), data gap 2): otzer 1009312–1009314, Tanya chapter 1 parts 2–4, are 11–12 s shorter than HM 5959–5961, while part 1 (1009311 / 5958, 3 s) was already clustered. The owner (2026-12-21): "yeah, same". Some uploaders' HM files run about 12 s longer than otzer's copy, outside every window the rules above use (title_part allows HM at most 6.5 s longer).
+Found on the Reb Noson Gurary mini-site ([../../sites/docs/minisites/reb-noson.md](../../sites/docs/minisites/reb-noson.md), data gap 2): otzer 1009312–1009314, Tanya chapter 1 parts 2–4, are 11–12 s shorter than HM 5959–5961, while part 1 (1009311 / 5958, 3 s) was already clustered. The owner (2026-12-21): "yeah, same". Some uploaders' HM files run about 12 s longer than otzer's copy, outside every window the rules above use (title_part allows HM at most 6.5 s longer). The band was first 9.5–14.5 s; the same day the owner looked at the pairs just outside it (Gopin's חייב אינש part 1 at +15 s, R' Yaakov Landau's Tanya at +5 to +7 s, listed below) and said "outside of the 9.5 whatever second range, I would say pair them", so it is now **4.5–15.5 s**.
 
-**The rule** (`pairing.hm_long_offset`, after `hm_credit_offset`; method `hm_long_offset`, tier A). An otzer file below A (not an override, a `multi_hit` hold or a `title_part_edit` pair), whose class no alignment accepted, of a speaker with HM authors. Its titles must agree with an HM recording of the speaker by title_part's test without the lengths (`pairing.titles_agree`: the maamar's opening words or every content word, the same part number, chapters not contradicted, the same year when both state one). That recording must be HM **9.5–14.5 s longer** (`LONG_WINDOW`, 12 s ± 2.5), and no other recording of the speaker may agree anywhere from title_part_edit's floor (otzer up to 6% longer) to the top of the band, so a file with a nearer or a farther agreeing copy gets nothing. Then, as for `hm_credit_offset`: the class supports the pick (one timed file, or two of its files in one HM category), no tier-A file of another recording claims the HM recording, and no two files pick it.
+**The rule** (`pairing.hm_long_offset`, after `hm_credit_offset`; method `hm_long_offset`, tier A). An otzer file below A (not an override, a `multi_hit` hold or a `title_part_edit` pair), whose class no alignment accepted, of a speaker with HM authors. Its titles must agree with an HM recording of the speaker by title_part's test without the lengths (`pairing.titles_agree`: the maamar's opening words or every content word, the same part number, chapters not contradicted, the same year when both state one). That recording must be HM **4.5–15.5 s longer** (`LONG_WINDOW`), and no other recording of the speaker may agree anywhere from title_part_edit's floor (otzer up to 6% longer) to the top of the band, so a file with a nearer or a farther agreeing copy gets nothing. Then, as for `hm_credit_offset`: the class supports the pick (one timed file, or two of its files in one HM category), no tier-A file of another recording claims the HM recording, and no two files pick it.
 
-**Why the band.** Over every otzer file below A, the title-agreeing HM candidates by hm − otzer (whole seconds; `python3 -I` over the build before the rule, a throwaway script): 0–4 per second from −40 to +40 s, and a peak of 13 at +11 to +14 s (11: 1, 12: 5, 13: 5, 14: 2), two courses: Reb Noson's Tanya chapter 1 and Reb Zalman Gopin's חייב אינש (Torah Or, Megillas Esther, otzer class 7498 / HM 6528–6537, +12 to +15 s).
+**Why the band.** Over every otzer file below A, the title-agreeing HM candidates by hm − otzer (whole seconds; `python3 -I` over the build before the rule, a throwaway script): 0–4 per second from −40 to +40 s, and a peak of 13 at +11 to +14 s (11: 1, 12: 5, 13: 5, 14: 2), two courses: Reb Noson's Tanya chapter 1 and Reb Zalman Gopin's חייב אינש (Torah Or, Megillas Esther, otzer class 7498 / HM 6528–6537, +12 to +15 s). The band runs from just below Landau's +5 s to just above Gopin's +15 s, the offsets the owner named.
 
-**Control.** The same rule with the band moved, 5 s wide each: [14.5, 19.5], [19.5, 24.5], [24.5, 29.5], [29.5, 34.5] and [−24.5, −19.5] pair nothing; [−29.5, −24.5] pairs 1 (Reb Meilich's ויולך part 2, otzer 25 s longer, his usual edit); [4.5, 9.5] pairs 4, all R' Yaakov Landau's Tanya classes at +5 to +7 s (listed below, not adopted). The title test and the uniqueness do the work; the band only says which offset the owner accepted.
+**Why widen rather than list the pairs by hand.** The owner's word covers the offsets next to the band, not five particular files, and a band with a control says what else it would take. The control with the wide band: the same rule with the band moved by its own width, 11 s each, pairs nothing in [26.5, 37.5] or [−37.5, −26.5]; 2 in [15.5, 26.5] (Reb Meilich's זאת חוקת תשכ"ט מסלול אחרת parts 2–3, otzer 1012801 / HM 5404 at +20 s and 1012802 / 5405 at +17 s, his edited versions) and 1 in [−26.5, −15.5] (his ויולך part 2, 1005740 / 5354, otzer 25 s longer). Inside [4.5, 15.5] it takes exactly the 12 pairs of the first band and the 5 the owner named, nothing else. So the rule finds about one chance pair per 11 s band away from the copies, and all three it found are one speaker's edited versions, 2–10 s past the band's ends. (With the first band, 5 s wide: [14.5, 19.5], [19.5, 24.5], [24.5, 29.5], [29.5, 34.5] and [−24.5, −19.5] paired nothing, [−29.5, −24.5] 1, [4.5, 9.5] 4, all Landau's.) The title test and the uniqueness do the work; the band only says which offset the owner accepted.
 
-**Counts.** 12 files, 8.3 h of otzer audio (`matches_hm_long_offset_files` in `summary.json`; `verify.py` anchors `LONG_A`, `LONG_NOT_A`; tests `test_pairing.py` `LongPick`):
+**Counts.** 17 files, 10.9 h of otzer audio (`matches_hm_long_offset_files` in `summary.json`; `verify.py` anchors `LONG_A`, `LONG_NOT_A`; tests `test_pairing.py` `LongPick`):
 
 | Speaker | Files | Hours | Pairs |
 |---|---|---|---|
-| Reb Zalman Gopin (40) | 9 | 5.1 | חייב אינש parts 2–10: otzer 1007499–1007507 = HM 6529–6537, +12 to +14 s |
+| Reb Zalman Gopin (40) | 10 | 5.9 | חייב אינש parts 1–10: otzer 1007498–1007507 = HM 6528–6537, +12 to +15 s |
 | Reb Noson Gurary (47) | 3 | 3.1 | Tanya ch. 1 parts 2–4: 1009312 = 5959 (+12), 1009313 = 5960 (+11), 1009314 = 5961 (+12) |
+| R' Yaakov Landau (80) | 4 | 1.9 | Tanya: 1006229 = 6238 (ch. 1 part 1, +7), 1006230 = 6239 (ch. 1 part 2, +5), 1006237 = 6246 (ch. 4 part 2, +7), 1006255 = 6263 (ch. 32 part 1, +7) |
 
-**Right** (by titles, part numbers and lengths; no audio was played): all 12 name the same maamar or chapter and the same part as their HM item, in order, at one steady offset per course.
+**Right** (by titles, part numbers and lengths; no audio was played): all 17 name the same maamar or chapter and the same part as their HM item, at one steady offset per course.
 
-**Not taken, for the owner:**
-- Reb Gopin's חייב אינש part 1 (otzer 1007498 / HM 6528) is +15.0 s, just outside the band; its 9 siblings are paired.
-- Reb Yoel Kahn's Shaar HaYichud ch. 8 part 1 (1004863 / HM 712, +14 s) agrees with another of his recordings in the search window too, so it is ambiguous.
-- R' Yaakov Landau's Tanya (1006229 / 6238, 1006237 / 6246, 1006255 / 6263 at +7 s; 1006230 / 6239 at +5 s): the same titles at an offset between title_part's and this band. Probably the same recordings; a wider band, or the owner's word, would pair them.
+**Hours** (sites `speakers.json` `total.hours`, widening the band on the data of the event_parts rebuild): Reb Zalman Gopin 1,226.4 → 1,225.7 (1,279 → 1,278 recordings), R' Yaakov Landau 14.1 → 12.2 (33 → 29). No one else changes.
+
+**Not taken:** Reb Yoel Kahn's Shaar HaYichud ch. 8 part 1 (1004863 / HM 712, +14 s) agrees with another of his recordings in the search window too, so it is ambiguous and stays unpaired (owner: unless the rule can tell which one it is; it cannot: `verify.py` `LONG_NOT_A`).
 
 ## event_parts: one evening in parts and whole (2026-12-21)
 
@@ -176,8 +176,8 @@ Found on the Reb Noson Gurary mini-site (data gap 1): six farbrengens are on HM 
 **The rule** (`pairing.event_pairs`, called by `../../chasidut/scripts/archive_ids.py` and `../../ytchassidus/scripts/archive_ids.py`; not a unified stage, because no farbrengen is in parts on one of otzer and HM and whole on the other: the survey found none).
 - **The event** (`pairing.event_keys`): the speaker, the day (`cal:MM-DD`, read from the title or HM's category title by each pipeline's rules) and the class year (`taught_year`; unified `recording_dates` for otzer and HM). The title and the occasion are the same fact here: a farbrengen's title names its occasion and year, and that is where the day and year come from. A row with two days (12–13 Tammuz; y-47r, 18 Elul and Rosh Hashana) is in both events.
 - **The rows**: farbrengens only (`genre:farbrengen`; dated classes never share a day across sources: 0 groups). Copies are the lower source's rows (chasidut.net below otzer and HM; YouTube below all three) that the sites count and that are not yet a tier-A copy. Targets are the higher source's counted rows (a unified cluster's canonical row; chasidut rows not a tier-A copy, not a stub, deleted, duplicate or lost) less those a tier-A copy of the copy's source already joins (directly, or a YouTube video through its chasidut item). One source at a time: HM, otzer, then (for YouTube) chasidut.net.
-- **The test**: under one event the copies and the targets met there are one evening when their **sums of lengths are within 5% of the larger** (`EVENT_TOL`). Either side may be one row or several (1:1 included: one part against one part of the same event and length).
-- **Guards**: a row met under two events with different company is ambiguous, and none of its groups is taken; a group holding a pair an audio check found different is not taken (chasidut `hm_pass` verdict `different`, `overrides/duplicates.json` `checked_different`, a YouTube `audio_pass` candidate scoring below 0.4); a YouTube video that fits evenings in two sources (which are therefore not one recording) is left, review kind `event_parts_ambiguous`.
+- **The test**: under one event the copies and the targets met there are one evening when their **sums of lengths are within 5% of the larger** (`EVENT_TOL`). Either side may be one row or several. **1:1 included** (owner, 2026-12-21, asked about the 1:1 pairs below: "one part against one part is [a] part"): one part against one part of the same event and length is the same recording too.
+- **Guards**: a row met under two events with different company is ambiguous, and none of its groups is taken; a group holding a pair an audio check found different is not taken (chasidut `hm_pass` verdict `different`, `overrides/duplicates.json` `checked_different`, a YouTube `audio_pass` candidate scoring below 0.4); a YouTube video that fits evenings in two sources (which are therefore not one recording) is left, review kind `event_parts_ambiguous`; an event the owner left open (`EVENT_OPEN`, below) is never paired.
 - **The join**: each copy row becomes a tier-A copy of the target its span overlaps most (both sides laid end to end in part order and scaled to one total: `pairing.assign_parts`), so the sites cluster it as they cluster any tier-A copy (`chasidut_match`, `ytchassidus_match`) and count the evening once, as the target source's rows. Every part of the evening is listed: chasidut `same_as_rids`, YouTube `same_as_ids` (new column). Method `event_parts`; review kind `event_parts` gives both sums and the difference.
 
 **Why 5%.** Copies of one evening that an audio check confirmed differ in total length by 0.1% to 3% when both cover the whole evening (R' Kaplan's Chof Av 5775, Chanukah 5779, Tes-Yud Kislev 5781; Gopin's 2 Iyar 5773: `../../chasidut/docs/archive-ingest.md` "Audio checks"), and the owner's own examples run to 4.1% (24 Teves 5781). A shifted-year control (the same comparison with the copy's year moved by ±1, ±2, +3: 284 comparisons of different evenings of one speaker and occasion) passes 2.5% of them at 1%, 3.5% at 2% and at 3%, 8.1% at 5%. Over the real events, 25 of 139 comparisons pass at 1%, 42 at 3% and 58 at 5% (before the guards). Most of a group's evidence is the event; the length guards against one copy lacking a part, or a second farbrengen the same day.
@@ -187,7 +187,7 @@ Found on the Reb Noson Gurary mini-site (data gap 1): six farbrengens are on HM 
 | Copies | Targets | Groups | Rows | Hours de-duplicated | Shapes (copies:targets) | Largest difference |
 |---|---|---|---|---|---|---|
 | chasidut.net | HM | 23 | 31 | 60.1 | 1:2 7, 1:3 6, 1:4 2, 2:2 2, 2:3 5, 2:4 1 | 528 s (4.9%) |
-| YouTube | HM 14, chasidut.net 13 | 27 | 31 | 70.8 | 1:1 12, 1:2 6, 1:3 6, 1:4 1, 2:2 1, 4:4 1 | 491 s (4.1%) |
+| YouTube | HM 15, chasidut.net 14 | 29 | 33 | 76.1 | 1:1 13, 1:2 6, 1:3 6, 1:4 2, 2:2 1, 4:4 1 | 491 s (4.1%) |
 
 Both together, with `hm_long_offset`, take 139.2 h off the speakers' counted totals (sites data build, `speakers.json` `total.hours`). Every speaker that changed:
 
@@ -233,14 +233,46 @@ No speaker crosses the 300-hour mini-site line (Reb Meilich stays above it at 30
 
 **Wrong or doubtful:**
 - The audio guard blocked two groups that the lengths alone would have taken: Reb Yoel Kahn's Lag BaOmer 5773 (chasidut c-4az + c-4b0 against HM 12056–12057, 4.1%: c-4b0 was compared with both HM parts, of nearly its length, and found different) and R' Nachman Yosef Twersky's 24 Teves 5776 (c-72a + c-74p against HM 13368–13370, 3.8%). So one speaker can have two different recordings of one occasion and year: the event is strong evidence, not proof.
-- The same Lag BaOmer 5773: the YouTube video y-3xb fits both HM's parts (+118 s) and chasidut's (−250 s), which the audio says differ, so it is left (`event_parts_ambiguous`).
-- The 1:1 pairs (12, all YouTube against chasidut.net or HM) are the owner's rule with one part on each side. Six are within 0.6% (1–54 s: copies the audio pass did not compare); six differ by 0.9–3.2% (y-fl, y-ms, y-vd, y-36t, y-lb, y-1wa) and rest on the event and title alone. If the owner meant the rule for parts against a whole only, these 12 (31.0 h) are the ones to drop.
+- The same Lag BaOmer 5773: the YouTube video y-3xb fits both HM's parts (+118 s) and chasidut's (−250 s), which the audio says differ. It was left as `event_parts_ambiguous`; now the event is owner-open (below).
+- The 1:1 pairs (13 since the gap-rules rebuild, 31.5 h, all YouTube against chasidut.net or HM) rest on the event and the length alone; several differ by 0.9–3.2% (y-fl, y-ms, y-vd, y-36t, y-lb, y-1wa) where the others are within 0.6%. The owner kept them (2026-12-21: one part against one part is a part).
 - The test reads lengths, so a copy that lacks a part, or holds an extra one, stays out even when it is the same evening (Kaplan's c-a3z holds 1,871 s more than HM's parts by audio).
 
-**Not taken, for the owner:**
-- Lag BaOmer 5777, Reb Noson: c-89l (7,780 s) against HM 12029–12031 (11,763 s): 34% apart. HM #1 + #2 (7,937 s) is 2% from it, so the chasidut copy may be the first two parts only: an audio check would say.
-- Yud-Beis Tammuz 5781, Reb Yosef Klyne (66): HM 12259–12263 (5 parts, 15,417 s) against y-433 + y-434 (2 parts, 13,773 s): 10.7% apart. A candidate for an audio check.
-- 19 more groups between 5% and 10% (the nearest: Reb Yoel Kahn's 24 Teves 5775, chasidut 2 parts against HM 3, 5.04%; R' Shlomo Zarchi's 12–13 Tammuz 5775, 5.1%; R' Avraham Sternberg's 20 Cheshvan 5782, 5.4%; Reb Shalom Charitonov's 6 Tishrei 5781, 5.4%). A wider tolerance would take them; at 10% the shifted control passes about 1 in 7 different evenings (37 of 240, measured on the data after this rule).
-- Within one source (one evening uploaded both whole and in parts on chasidut.net, or on YouTube) is not looked at.
+**To settle later, e.g. with transcripts** (owner, 2026-12-21). The 5% tolerance stays ("I'll leave it 5 for now ... might eventually sort through or fix up with transcripts"), and the owner will not listen to the three audio checks this rule raised. Every group in either list stays unpaired and is listed in the data: `archive_ids.json` `event_parts.to_settle` in [chasidut](../../chasidut/data/archive_ids.json) and [ytchassidus](../../ytchassidus/data/archive_ids.json) (`why` `near` or `owner_open`, `event` speaker:day:year, `copies`, `copy_s`, `target_src`, `targets`, `target_s`, `diff_s` = targets − copies, `pct`, `note`), written by `pairing.event_pairs(notes=…)` on every build, so a group that changes or gets paired leaves the list by itself.
 
-Tests: `test_pairing.py` `EventParts` (the Reb Noson examples, the tolerance's edge, other speaker, day or year, two days, one group under two keys, ambiguity, the audio guard, part order).
+*Owner-open* (`pairing.EVENT_OPEN`: never paired, always listed):
+
+| Event | Copies | Targets | Lengths (s) | Why open |
+|---|---|---|---|---|
+| Reb Noson Gurary (47), Lag BaOmer 5777 | chasidut c-89l | HM 12029, 12030, 12031 | 7,780 / 11,763 (34%) | HM #1 + #2 (7,937 s) is within 2% of c-89l: it may be the first two parts only. Also the YouTube video y-hw (3,883 s) of the same evening |
+| Reb Yosef Klyne (66), Yud-Beis Tammuz 5781 | YouTube y-433, y-434 | HM 12259–12263 | 13,773 / 15,417 (10.7%) | Two videos against five HM parts, 1,644 s apart: one side may lack a part |
+| Reb Yoel Kahn (8), Lag BaOmer 5773 | YouTube y-3xb | HM 12056, 12057; chasidut c-4az, c-4b0 | 8,879 / 8,997 (1.3%); / 8,629 (2.8%) | It fits both, and an audio check found chasidut's c-4b0 different from both HM parts, so it is one of them at most |
+
+*Near* (`why` `near`: sums 5–10% apart, `EVENT_NEAR`), 19 groups:
+
+| Event (speaker:day:year) | Copies | Targets | Copies s | Targets s | Diff s | % |
+|---|---|---|---|---|---|---|
+| 8:cal:04-24:5775 | c-60u, c-60v | HM 13385–13387 | 7,784 | 8,197 | +413 | 5.0 |
+| 86:cal:10-12/13:5775 | c-6jc, c-6je | HM 12240–12242 | 10,027 | 10,564 | +537 | 5.1 |
+| 173:cal:02-20:5782 | y-32u | HM 12553, 12554 | 7,569 | 8,004 | +435 | 5.4 |
+| 25:cal:01-06:5781 | y-233, y-234 | HM 12374–12376 | 10,830 | 11,454 | +624 | 5.5 |
+| 120:cal:10-03:5781 | y-2ud | HM 12193, 12194, 12196 | 8,130 | 7,660 | −470 | 5.8 |
+| 8:cal:01-15:5774 | y-2zf | HM 12462–12464 | 10,919 | 10,249 | −670 | 6.1 |
+| 58:cal:10-03:5773 | y-1rs, y-1ru | c-4fm, c-4fu, c-4fv, c-4fz | 17,233 | 18,373 | +1,140 | 6.2 |
+| 77:cal:12-18:5776 | y-dm | c-7mn | 6,882 | 7,343 | +461 | 6.3 |
+| 8:cal:02-20:5777 | y-ep | c-7t1 | 6,452 | 5,920 | −532 | 8.2 |
+| 8:cal:01-15:5775 | c-5qn, c-5qp | HM 12465–12468 | 9,120 | 8,367 | −753 | 8.3 |
+| 86:cal:04-05:5782 | y-3a0 | HM 13297–13299 | 9,288 | 10,166 | +878 | 8.6 |
+| 141:cal:04-24:5773 | c-3xn, c-3xr, c-3xt | HM 13341–13343 | 10,893 | 9,945 | −948 | 8.7 |
+| 36:cal:01-15:5771 | c-19j, c-19k, c-19l, c-19m | HM 12498–12501 | 17,095 | 15,559 | −1,536 | 9.0 |
+| 58:cal:10-03:5770 | y-8jo | c-zk, c-zp, c-zw, c-100, c-103 | 15,800 | 17,400 | +1,600 | 9.2 |
+| 9:cal:10-03:5772 | y-it | HM 12164 | 1,840 | 1,670 | −170 | 9.2 |
+| 36:cal:01-15:5787 | y-9no | HM 48970–48972 | 12,273 | 11,129 | −1,144 | 9.3 |
+| 8:cal:01-15:5773 | c-3o3, c-3o6 | HM 12454–12461 | 10,316 | 11,408 | +1,092 | 9.6 |
+| 13:cal:05-10:5780 | c-aj5, c-ajg | HM 13436–13438 | 10,751 | 11,901 | +1,150 | 9.7 |
+| 86:cal:08-18:5779 | c-9zn | HM 12032–12034 | 10,357 | 9,342 | −1,015 | 9.8 |
+
+A wider tolerance would take them; at 10% the shifted control passes about 1 in 7 different evenings (37 of 240), so some of these are surely two evenings. A transcript of each side's opening and closing minutes would settle each one.
+
+**Not looked at:** one evening uploaded both whole and in parts within one source (chasidut.net, or YouTube).
+
+Tests: `test_pairing.py` `EventParts` (the Reb Noson examples, the tolerance's edge and the near list, the owner-open events, other speaker, day or year, two days, one group under two keys, ambiguity, the audio guard, part order).

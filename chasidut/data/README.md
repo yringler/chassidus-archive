@@ -34,7 +34,7 @@ data/archive_ids/manifest.json    one row per item: its archive ids, each derive
 data/series/manifest.json         one row per series (the site's subcategory, else category, per speaker; 1,726), key `key`
 data/pieces/manifest.json         one row per maamar or sicha an item names that unified has no piece for (101), key `key`
 data/archive_review/manifest.json the ingest's review queue (one row per item and question), key `key`
-data/archive_ids.json             the ingest's counts by method; `speaker_names`: the title names' matches, ambiguous names and groups of spellings, by name
+data/archive_ids.json             the ingest's counts by method; `speaker_names`: the title names' matches, ambiguous names and groups of spellings, by name; `event_parts`: the event rule's counts and `to_settle` (below the review kinds)
 data/archive_map.json             hand map: the 29 categories and 212 subcategories (by id) to unified sids, areas, category flags (`title_day`, `short_ok`, `maamarim`, `genre`, `shape`), series shapes by subcategory (`series_shapes`), with the vocabulary gaps
 data/overrides/                   read by archive_ids.py: spoken_lang/ (shards: `key` item key, `lang`, `method` audio_check, `series`), spoken_lang.json (the owner's hand decisions, method owner_override, `items` {key: {lang, method, note}}; wins over spoken_lang/), spoken_lang_series/ (shards, `key` a rank: undecided series first, then by hours; per series: decided lang or owner review, the sampled rows, per-clip labels, model, conf), duplicates.json (item key -> rid of the archive recording, r, offset_s, windows, parts; checked_different, unclear, decoys); written by scripts/audio_overrides.py (docs/archive-ingest.md "Audio checks") or by hand
 data/r2_layout/manifest.json      one row per item: its readable R2 key (speaker / work / section / series / file) and how each part was named (12,104), key `key` as items
@@ -223,6 +223,8 @@ Built by `scripts/archive_ids.py` (`scripts/archive_place.py` `Placer.minted_row
 ## archive_review/: the ingest's review queue
 
 `key`, `kind` (`no_subject`, `speaker_list_differs`, `speaker_several`, `speaker_name_match` (a speaker set from a title's name by the 2026-12-18 rules, or on a row that is not a farbrengen: `<name> -> speaker <id> (<method>)`), `speaker_name_ambiguous` (a title's name that fits two speakers, another first name, or a surname the texts credit with another first name: `<name>: <why> <candidates>`), `probable_same`, `title_work_differs`, `hemshech_unplaced`, `quality_stub`, `quality_deleted`, `quality_no_audio`, `speaker_title` (a title-derived speaker name to check), `speaker_title_several`, `speaker_title_none`, `duplicate_override`, `event_parts` (an item paired by the event rule: both sums of lengths and the difference)), `item_key`, `detail`, `rids`.
+
+`archive_ids.json` `event_parts`: the event rule's counts, and `to_settle`, the groups it leaves for later, e.g. with transcripts (owner, 2026-12-21): `why` (`near`: sums 5–10% apart; `owner_open`: an event the owner left open, unified `pairing.EVENT_OPEN`), `event` (speaker:day:year, `|` between two days), `copies` (ids here), `copy_s`, `target_src`, `targets` (HM or otzer rids, or c- keys), `target_s`, `diff_s` (targets − copies), `pct`, `note`. Never paired; rebuilt every run ([../../unified/docs/pairing.md](../../unified/docs/pairing.md) "To settle later").
 
 ## r2_layout/: the readable R2 key of each item
 

@@ -103,7 +103,7 @@ What the owner may want to check: `kind` (`no_subject`, `probable_same`, `speake
 
 ## archive_map.json, archive_ids.json
 
-`archive_map.json`: the hand map from playlists (`pn`) to subjects, shape, language, `short_ok` and `series: false`, plus vocabulary `gaps`; its `about` says how each key is used. `archive_ids.json`: counts of the build, by method, with `coverage_new_recordings` by speaker.
+`archive_map.json`: the hand map from playlists (`pn`) to subjects, shape, language, `short_ok` and `series: false`, plus vocabulary `gaps`; its `about` says how each key is used. `archive_ids.json`: counts of the build, by method, with `coverage_new_recordings` by speaker. `event_parts`: the event rule's counts, and `to_settle`, the groups it leaves for later, e.g. with transcripts (owner, 2026-12-21): `why` (`near`: sums 5–10% apart; `owner_open`: an event the owner left open, unified `pairing.EVENT_OPEN`), `event` (speaker:day:year, `|` between two days), `copies` (ids here), `copy_s`, `target_src`, `targets` (HM or otzer rids, or c- keys), `target_s`, `diff_s` (targets − copies), `pct`, `note`. Never paired; rebuilt every run ([../../unified/docs/pairing.md](../../unified/docs/pairing.md) "To settle later").
 
 ## summary.json
 
