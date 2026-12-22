@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":100,
  "rows":186,
- "bytes":316066,
+ "bytes":316131,
  "fields":[
   "key","source_id","source_url","message_id","posted_at","date_ceiling","caption","caption_method","original_name","telegram_media_type","ext","size_bytes","sha256","source_codec","source_duration_s","category","layout_path","collection","language","language_method",
   "venue","subject","book","series","series_en","perek","part_number","part_suffix","part_ref","part_method","recorded_date","recorded_date_method","hebrew_date","taught_year","class_date","class_time","class_date_method","title","artist","unified_speaker_id",
@@ -13,7 +13,7 @@
  ],
  "built_by":"mgourarie/scripts/build_catalog.py",
  "shards":[
-  {"file":"ids-9216686254-614163425868.jsonl","rows":100,"key_min":9216686254,"key_max":614163425868,"bytes":169784,"sha256":"7948a6c0ff6cbde38566047591ecc0ee3099528f091624faa4c93b538441c332"},
-  {"file":"ids-630105855146-1095691090099.jsonl","rows":86,"key_min":630105855146,"key_max":1095691090099,"bytes":146282,"sha256":"11d2aaad0df57f1293236098a15f46ff5f635d65ca973287b5f8443022c93c31"}
+  {"file":"ids-9216686254-614163425868.jsonl","rows":100,"key_min":9216686254,"key_max":614163425868,"bytes":169783,"sha256":"48837fcfe997c0416574f85d7f503be660fd47595dc6b31f8318cfeb79daefc6"},
+  {"file":"ids-630105855146-1095691090099.jsonl","rows":86,"key_min":630105855146,"key_max":1095691090099,"bytes":146348,"sha256":"86ee5e858a4755b1f9de5064058c58a3226f48142c2fbce724b95db6be929f13"}
  ]
 }

@@ -5,20 +5,20 @@
  "sorted_by":"key",
  "shard_rows":100,
  "rows":679,
- "bytes":1099053,
+ "bytes":1177814,
  "fields":[
-  "key","drive_id","drive_url","drive_download_url","drive_path","folder_path","filename","ext","drive_icon_type","drive_modified_raw","drive_modified","size_bytes","served_content_type","collection","language","language_label","audience","track","venue","subject",
-  "book","series","perek","part_number","part_ref","recorded_date","hebrew_date","taught_year","class_date","class_time","class_date_method","title","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year","u_genre","u_piece",
-  "r2_audio_key","inferred_fields","flags","notes","excluded","acked_flags","overridden_fields","override_note"
+  "key","drive_id","drive_url","drive_download_url","drive_path","folder_path","filename","ext","drive_icon_type","drive_modified_raw","drive_modified","size_bytes","served_content_type","collection","language","language_method","language_catalog","language_catalog_method","language_held","language_label",
+  "audience","track","venue","subject","book","series","perek","part_number","part_ref","recorded_date","hebrew_date","taught_year","class_date","class_time","class_date_method","title","u_rebbe","u_work","u_section","u_parsha",
+  "u_cal","u_year","u_genre","u_piece","r2_audio_key","inferred_fields","flags","notes","excluded","acked_flags","overridden_fields","override_note"
  ],
  "built_by":"scripts/build_catalog.py",
  "shards":[
-  {"file":"ids-297671316-149382373804.jsonl","rows":100,"key_min":297671316,"key_max":149382373804,"bytes":162757,"sha256":"49d6eff821e9f9979274fdaec89193d5b1b18be34487642802071181497f4f6c"},
-  {"file":"ids-149682242454-306558625565.jsonl","rows":100,"key_min":149682242454,"key_max":306558625565,"bytes":163392,"sha256":"6791b86aba1f31fefa80edbbead3dc5246291eb44f6f34648abd259b106ea7c2"},
-  {"file":"ids-308449695955-481809815121.jsonl","rows":100,"key_min":308449695955,"key_max":481809815121,"bytes":161071,"sha256":"b4a87d120d8ff97afd5af531452abc9be9e05936567f17014de1b6270ec3e94c"},
-  {"file":"ids-482084696507-636330446717.jsonl","rows":100,"key_min":482084696507,"key_max":636330446717,"bytes":162696,"sha256":"dac07110fdf5cea5cd2c52a83aae644d2857c92697040c547e1c75a44e7960f9"},
-  {"file":"ids-640212385621-792473435202.jsonl","rows":100,"key_min":640212385621,"key_max":792473435202,"bytes":161750,"sha256":"e5a5a06803a8ee407f5057e0db7a4e9fa641c5eb3d08db5f3581b57a95dcb828"},
-  {"file":"ids-796725413010-979827996175.jsonl","rows":100,"key_min":796725413010,"key_max":979827996175,"bytes":161395,"sha256":"02097eb21d313f40d984b8b5363d2db93ad20664a804fdb54346c380e2ed29f6"},
-  {"file":"ids-980133651738-1097912899992.jsonl","rows":79,"key_min":980133651738,"key_max":1097912899992,"bytes":125992,"sha256":"b6aa8fadfe15f6d0d36999f54148ce8a380f784ffb219050df639e49d7f129db"}
+  {"file":"ids-297671316-149382373804.jsonl","rows":100,"key_min":297671316,"key_max":149382373804,"bytes":174376,"sha256":"a966f5ed9a9793472fffcdd2fe9457e189f4a81039c823739763bc26829302b3"},
+  {"file":"ids-149682242454-306558625565.jsonl","rows":100,"key_min":149682242454,"key_max":306558625565,"bytes":175001,"sha256":"a3ca2e42da410bdb44c973c7f4a82e1029f2ecb6e6c85e48061c77db52af2409"},
+  {"file":"ids-308449695955-481809815121.jsonl","rows":100,"key_min":308449695955,"key_max":481809815121,"bytes":172668,"sha256":"7b51c08bb536c017f603fa3bf60410bf7e113b12f04bb15c457e564242fa3a2d"},
+  {"file":"ids-482084696507-636330446717.jsonl","rows":100,"key_min":482084696507,"key_max":636330446717,"bytes":174295,"sha256":"a12861ee890dcd1083960248bf62caba06e09717f1665327450f0f77d874ebd3"},
+  {"file":"ids-640212385621-792473435202.jsonl","rows":100,"key_min":640212385621,"key_max":792473435202,"bytes":173338,"sha256":"8a0647d5a6586498f44ef6bd06922c2ab11ca0cbcba41ef49421bb6c4f60b3dc"},
+  {"file":"ids-796725413010-979827996175.jsonl","rows":100,"key_min":796725413010,"key_max":979827996175,"bytes":172990,"sha256":"90ba7901cc12dedc181558557d17f1680915f5882fe93d7ea47b33dc5aeaafd5"},
+  {"file":"ids-980133651738-1097912899992.jsonl","rows":79,"key_min":980133651738,"key_max":1097912899992,"bytes":135146,"sha256":"c388d14d2a33c6535f588dfcda8bd4f6354d77c1f57cb5ee024faf0251fcd282"}
  ]
 }

@@ -46,7 +46,7 @@
   }
  },
  "agreement":{
-  "ba|folder_name":{
+  "ba|inferred":{
    "agree":184,
    "en->yi":4
   },
@@ -105,8 +105,8 @@
    "en->yi":2
   },
   "yt|series_majority":{
-   "agree":755,
-   "yi->he":130,
+   "agree":764,
+   "yi->he":119,
    "en->he":3,
    "yi->en":3,
    "en->yi":3
@@ -158,5 +158,7 @@
   "none":1584,
   "medium":7141
  },
- "mixed":2468
+ "mixed":2468,
+ "override":662,
+ "held":102
 }
