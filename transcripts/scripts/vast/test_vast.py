@@ -90,6 +90,19 @@ class Money(unittest.TestCase):
         self.assertAlmostEqual(P.worst_case(OFFER, 100, 2, 10, 1), 0.4 + 0.02 + 0.01)
         self.assertAlmostEqual(P.per_1000h(OFFER, 200, 100, 0.03), 1.0 + 0.06 + 0.002)
 
+    def test_value(self):
+        self.assertAlmostEqual(P.blended((100, 100, 100)), 100)
+        self.assertAlmostEqual(P.blended((200, 100, 1), (0.5, 0.5, 0)), 400 / 3)
+        self.assertIsNone(P.value({**OFFER, "gpu_name": "GTX 1"}, 20))
+        self.assertLess(P.value({**OFFER, "gpu_name": "RTX 5090"}, 20), P.value({**OFFER, "gpu_name": "RTX 4060"}, 20))
+
+    def test_too_dear(self):
+        self.assertFalse(P.too_dear(0.2, 0, 100, 1.0))                  # still warming up
+        self.assertFalse(P.too_dear(0.2, 250 * 600, 600, 1.0))          # 250x at $0.20 = $0.80
+        self.assertTrue(P.too_dear(0.2, 150 * 600, 600, 1.0))           # 150x = $1.33
+        self.assertTrue(P.too_dear(0.2, 0, 600, 1.0))                   # nothing came at all
+        self.assertFalse(P.too_dear(0.2, 1, 600, None))
+
     def test_cap(self):
         led = P.ledger_state([
             {"event": "open", "id": 1, "t_open": 1, "worst": 2.0}, {"event": "close", "id": 1, "cost": 0.5},
@@ -161,6 +174,19 @@ class Worker(unittest.TestCase):
         self.assertTrue(all(len(c) <= 30 * sr for c in chunks))
         self.assertEqual(chunks[1][0], 30 * sr)
         self.assertEqual(W.glue(audio, []), ([], []))
+
+    def test_phrases(self):
+        import worker as W
+        ws = [{"word": w, "start": i * 0.5, "end": i * 0.5 + 0.5} for i, w in enumerate(
+            " So, now we begin. The Rebbe says here, in the name of the Baal Shem Tov, that every thing".split(" ")[1:])]
+        for w in ws:
+            w["word"] = " " + w["word"]
+        p = W.phrases(ws)
+        self.assertEqual("".join(x[2] for x in p), "".join(w["word"] for w in ws))
+        self.assertEqual(p[0], (0.0, 2.0, " So, now we begin."))
+        self.assertTrue(all(b > a for a, b, _ in p))
+        self.assertTrue(all(b - a <= 12.5 for a, b, _ in W.phrases([dict(w, word=" x") for w in ws] * 1)))
+        self.assertEqual(W.phrases([]), [])
 
     def test_loops(self):
         import worker as W

@@ -5,7 +5,7 @@
     python -P transcripts/scripts/vast/run.py go --run NAME --cap 5 --gpu "RTX 3060" --minutes 60 \\
            --queue q.jsonl --plan plan.json [--offer ID] [--bid PRICE]
     python -P transcripts/scripts/vast/run.py ls            # what is running, by the API
-    python -P transcripts/scripts/vast/run.py down          # destroy everything
+    python -P transcripts/scripts/vast/run.py down [ID ...]  # destroy everything, or these
     python -P transcripts/scripts/vast/run.py ledger
 
 State lives outside the repository, in VAST_HOME (default ~/vast-transcripts): ledger.jsonl, runs/<run>/
@@ -191,10 +191,20 @@ def watchdog(iid, until):
 
 
 def pick(gpu, disk, minutes, bid=None, rule=None):
-    os_ = api.offers(gpu=gpu, num_gpus={"eq": 1}, disk_gb=disk, kind="bid" if bid else "on-demand")
-    os_ = [o for o in os_ if (o.get("geolocation") or "")[-2:] not in NO_HF and P.usable(o, min_hours=max(3, minutes / 60 + 1), min_disk=disk, **(rule or {}))]
-    return sorted(os_, key=lambda o: P.hourly(o, disk) + 10 * float(o.get("inet_down_cost") or 0) +
-                  (0.03 if o["inet_down"] < 600 else 0))
+    """Usable offers, best first: by measured dollars per 1,000 audio hours when every GPU asked for is measured,
+    else by price. `bid`: interruptible offers, at the machine's present minimum plus `bid` (0.1 = 10%)."""
+    gpu = list(P.SPEED) if gpu in (None, ["any"]) else gpu
+    os_ = api.offers(gpu=gpu, num_gpus={"eq": 1}, disk_gb=disk, kind="bid" if bid is not None else "on-demand")
+    os_ = [o for o in os_ if (o.get("geolocation") or "")[-2:] not in NO_HF and
+           P.usable(o, min_hours=max(3, minutes / 60 + 1), min_disk=disk, **(rule or {}))]
+    if bid is not None:
+        os_ = [dict(o, dph_base=round(o["min_bid"] * (1 + bid), 4)) for o in os_ if o.get("min_bid")]
+
+    def key(o):
+        v = P.value(o, disk)
+        slow = 0.03 if o["inet_down"] < 600 else 0
+        return v + slow if v is not None else 99 + P.hourly(o, disk) + 10 * float(o.get("inet_down_cost") or 0) + slow
+    return sorted(os_, key=key)
 
 
 def go(a):
@@ -212,14 +222,12 @@ def go(a):
     disk = a.disk or int(min(40, 14 + 1.7 * len(models) + (down_gb if pl["mode"] == "bench" else 3)))
     b = budget(a.cap)
     offers = [o for o in api.offers(num_gpus={"eq": 1}, disk_gb=disk) if o["id"] == a.offer] if a.offer else \
-        pick(a.gpu.split(","), disk, a.minutes, a.bid, {"min_vram_mb": a.vram, "min_cores": a.cores})
+        pick((a.gpu or "any").split(","), disk, a.minutes, a.bid, {"min_vram_mb": a.vram, "min_cores": a.cores})
     bad = {e.get("machine") for e in read_jsonl(LEDGER) if e.get("event") == "badhost"}
     offers = [o for o in offers if o["machine_id"] not in bad]
     if not offers:
         sys.exit("no usable offer")
     offer = offers[0]
-    if a.bid:
-        offer = dict(offer, dph_base=a.bid)
     limit_s = a.minutes * 60
     worst = P.worst_case(offer, disk, a.minutes / 60, down_gb)
     b.check(worst, api.balance())
@@ -239,12 +247,12 @@ def go(a):
     body = {"client_id": "me", "image": a.image, "env": {}, "disk": disk, "label": "job",
             "onstart": P.onstart(limit_s - 300 if a.test_limit else limit_s, setup_script(models)), "runtype": "ssh_direc ssh_proxy",
             "python_utf8": True, "lang_utf8": True, "cancel_unavail": True, "force": False}
-    if a.bid:
-        body["price"] = a.bid
+    if a.bid is not None:
+        body["price"] = offer["dph_base"]
     tm = {"offer": {k: offer.get(k) for k in ("id", "machine_id", "gpu_name", "gpu_ram", "dph_base", "dph_total",
           "storage_cost", "inet_down_cost", "inet_up_cost", "inet_down", "cpu_name", "cpu_cores_effective", "cpu_ghz",
           "geolocation", "reliability2", "min_bid", "pcie_bw", "driver_version", "cuda_max_good", "disk_bw")},
-          "hourly": hourly, "disk": disk, "bid": a.bid, "created": time.time()}
+          "hourly": hourly, "disk": disk, "bid": offer["dph_base"] if a.bid is not None else None, "created": time.time()}
     opened = {}
 
     def on_open(iid):
@@ -331,7 +339,8 @@ def drive(iid, rdir, pl, tm, pub, until, a):
            "print(list(a.__path__)[0] + ':' + list(b.__path__)[0])\")")
     box.ssh(f"cd /w && {env} && (setsid nohup python3 -u worker.py > worker.log 2>&1 < /dev/null &)", timeout=40)
     names = [c["name"] for c in pl["configs"]]
-    shown, fails, done = 0, 0, False
+    shown, fails, done, said, lg, ver, lost = 0, 0, False, 0.0, "", {}, False
+    tm["work"] = time.time()
     urls = {r["qid"]: r["url"] for r in read_jsonl(os.path.join(rdir, "queue.jsonl"))}
     try:
         while True:
@@ -344,11 +353,20 @@ def drive(iid, rdir, pl, tm, pub, until, a):
                 alive = box.text("pgrep -f '[w]orker.py' || true").strip()
                 if box.ssh("true", timeout=30).returncode:
                     raise OSError("ssh does not answer")
+                ver = ver or json.loads(box.text("cat /w/out/versions.json") or "{}")
+                if ver:
+                    keep(rdir, pl, iid, urls, ver)
                 fails = 0
             except (subprocess.TimeoutExpired, OSError) as e:
                 fails += 1
                 say("poll failed", repr(e)[:100])
-                if fails > 10 or time.time() > until or iid not in [i["id"] for i in api.instances()]:
+                i = next((x for x in api.instances() if x["id"] == iid), None)
+                if i is None or i.get("intended_status") == "stopped" or i.get("actual_status") in ("exited", "offline"):
+                    say("the host stopped this instance" + (" (outbid)" if a.bid is not None else ""))
+                    note({"event": "interrupted", "id": iid, "after_s": round(time.time() - tm["work"]), "bid": tm["bid"]})
+                    lost = True
+                    return False
+                if fails > 10 or time.time() > until:
                     return False
                 continue
             if lg[shown:].strip():
@@ -356,9 +374,23 @@ def drive(iid, rdir, pl, tm, pub, until, a):
                 shown = len(lg)
             if done or (not alive and lg) or time.time() > until - 120:
                 break
+            if pl["mode"] == "bulk":
+                got = [r for n in names for r in read_jsonl(os.path.join(rdir, "out", f"{n}.{iid}.jsonl")) if "err" not in r]
+                heard, wall = sum(r["dur"] for r in got), time.time() - tm["work"]
+                if time.time() - said > 120:
+                    said = time.time()
+                    say(f"{len(got)} transcripts, {heard / 3600:.1f} audio h, {heard / wall:.0f}x, "
+                        f"${tm['hourly'] * 1000 * wall / max(heard, 1):.2f} per 1,000 h")
+                if P.too_dear(tm["hourly"], heard, wall, a.max_1000h):
+                    say("this host is too slow for its price: leaving it")
+                    note({"event": "badhost", "machine": tm["offer"]["machine_id"], "id": iid, "why": f"{heard / wall:.0f}x"})
+                    break
     finally:   # also on Ctrl-C or a bug here: the finished work comes home before the instance goes
-        home = bring_home(box, rdir, pl, iid, urls, until, tm)
+        home = False if lost else bring_home(box, rdir, pl, iid, urls, until, tm)
         say("all finished work is on this PC and checked" if home else "NOT ALL WORK CONFIRMED HOME")
+    done = "ok" in box.text("cat /w/DONE 2>/dev/null")   # it may have finished between two looks
+    lg = box.text("cat /w/worker.log") or lg
+    print(lg[shown:].rstrip(), flush=True)
     with open(os.path.join(rdir, f"worker.{iid}.log"), "w", encoding="utf-8") as f:
         f.write(lg)
     tm["finished"] = time.time()
@@ -382,6 +414,20 @@ def sha256(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def keep(rdir, pl, iid, urls, ver):
+    """One file per recording from the lines that are here so far (bulk runs), each read back. Returns how many rows
+    the instance has answered. A lost instance costs only what came after the last look."""
+    n = 0
+    for c in pl["configs"]:
+        for row in read_jsonl(os.path.join(rdir, "out", f"{c['name']}.{iid}.jsonl")):
+            n += 1
+            if "err" not in row and pl["mode"] == "bulk":
+                p = R.path(HOME, row["qid"], row["model"], R.settings_id({**DEFAULTS, **c}))
+                if not os.path.exists(p):
+                    R.check(R.save(HOME, R.record(row, {**DEFAULTS, **c}, ver, urls)))
+    return n
+
+
 def bring_home(box, rdir, pl, iid, urls, until, tm):
     """Fetch what is still missing, compare checksums with the instance's own files, write one file per
     recording (bulk runs) and read each back. Retries until shortly before the hard limit."""
@@ -400,10 +446,6 @@ def bring_home(box, rdir, pl, iid, urls, until, tm):
                     if there and here and os.path.getsize(loc) >= int(box.text(f"stat -c %s /w/out/{n}.jsonl") or 0):
                         os.replace(loc, loc + ".bad")   # our copy is damaged: fetch it whole again
                     continue
-                if pl["mode"] == "bulk":
-                    for row in read_jsonl(loc):
-                        if "err" not in row:
-                            R.check(R.save(HOME, R.record(row, {**DEFAULTS, **c}, ver, urls)))
                 m = box.text(f"cat /w/out/{n}.meta.json 2>/dev/null")
                 if m:
                     meta = json.loads(m)
@@ -412,6 +454,7 @@ def bring_home(box, rdir, pl, iid, urls, until, tm):
                     with open(os.path.join(rdir, "out", f"{n}.{iid}.meta.json"), "w", encoding="utf-8") as f:
                         json.dump(meta, f, indent=0)
             if ok:
+                keep(rdir, pl, iid, urls, ver)
                 return True
         except (subprocess.TimeoutExpired, OSError, ValueError, KeyError) as e:
             say("bringing results home:", repr(e)[:160])
@@ -421,17 +464,22 @@ def bring_home(box, rdir, pl, iid, urls, until, tm):
         time.sleep(5)
 
 
-def down():
+def down(ids=()):
     for i in api.instances():
+        if ids and i["id"] not in ids:
+            continue
         say("destroying", i["id"], i.get("gpu_name"), P.destroy_until_gone(api, i["id"]))
+        note({"event": "close", "id": i["id"], "t_close": time.time(), "gone": True, "note": "by hand",
+              "cost": round((i.get("dph_total") or 0) * (time.time() - (i.get("start_date") or time.time())) / 3600 + 0.02, 4)})
     say("instances left:", [i["id"] for i in api.instances()])
 
 
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("balance", "ls", "down", "ledger"):
+    for c in ("balance", "ls", "ledger"):
         sub.add_parser(c)
+    sub.add_parser("down").add_argument("ids", type=int, nargs="*")
     o = sub.add_parser("offers")
     o.add_argument("--gpu")
     o.add_argument("--xrt", type=float)
@@ -444,7 +492,8 @@ def main():
     g.add_argument("--cap", type=float, required=True, help="total dollars this ledger may ever reach")
     g.add_argument("--gpu")
     g.add_argument("--offer", type=int)
-    g.add_argument("--bid", type=float, help="interruptible, at this price an hour")
+    g.add_argument("--bid", type=float, help="interruptible, at the minimum bid plus this share (0.1 = 10%%)")
+    g.add_argument("--max-1000h", type=float, help="leave a host that costs more than this per 1,000 audio hours")
     g.add_argument("--minutes", type=float, default=30, help="hard life limit of the instance")
     g.add_argument("--boot-minutes", type=float, default=7)
     g.add_argument("--setup-minutes", type=float, default=6)
@@ -465,7 +514,7 @@ def main():
             print(i["id"], i.get("gpu_name"), i.get("actual_status"), f"${i.get('dph_total') or 0:.3f}/h")
         print("total", len(api.instances()))
     elif a.cmd == "down":
-        down()
+        down(a.ids)
     elif a.cmd == "ledger":
         for r in P.ledger_state([e for e in read_jsonl(LEDGER) if e.get("event") in ("open", "close")]):
             print(json.dumps(r))
@@ -473,10 +522,10 @@ def main():
     elif a.cmd == "watchdog":
         watchdog(a.iid, a.until)
     elif a.cmd == "offers":
-        for x in pick(a.gpu, a.disk, 60):
+        for x in pick(a.gpu.split(",") if a.gpu else None, a.disk, 60):
             print(x["id"], x["gpu_name"], f"${P.hourly(x, a.disk):.3f}/h", f"${x.get('inet_down_cost') or 0:.4f}/GB",
                   f"{x['inet_down']:.0f}Mb/s", f"{x['cpu_cores_effective']:.0f}c", x.get("cpu_name"), x.get("geolocation"),
-                  f"${P.per_1000h(x, a.xrt, a.disk):.3f}/1000h" if a.xrt else "")
+                  f"${P.per_1000h(x, a.xrt, a.disk):.2f}/1000h" if a.xrt else f"${P.value(x, a.disk) or 0:.2f}/1000h")
     else:
         sys.exit(0 if go(a) else 1)
 

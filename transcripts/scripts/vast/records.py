@@ -7,11 +7,12 @@
   audio           {url, bytes, sha256, duration_s}: the exact file that was heard
   language        he | yi | en: the language token the model was given
   model           {name, repo, revision}
-  settings        {id, compute, beam, batch, vad, timestamps, repair, engine, ...}; `id` is the one in the file name
+  settings        {id, compute, beam, batch, vad, timestamps, align, repair, engine}; `id` is the one in the file name
   date            when it was transcribed (UTC)
   speech_s, chunks, loops, loops_fixed, words, avg_logprob
   segment_fields  names of the columns of `segments`
-  segments        [start, end, text, avg_logprob, no_speech_prob, compression_ratio(, 1 if decoded again)]
+  segments        one a phrase (align) or one a 30 s chunk; confidences and ratio are the chunk's:
+                  [start, end, text, avg_logprob, no_speech_prob, compression_ratio(, 1 if decoded again)]
 
 A file is written once and never overwritten: another model or setting is another file.
 """
@@ -28,6 +29,7 @@ def settings_id(cfg):
     """Everything that can change the text, in a file name: fp16-beam5-b16-vad-repair."""
     s = [SHORT.get(cfg["compute"], cfg["compute"]), f"beam{cfg['beam']}", f"b{cfg['batch']}", "vad" if cfg["vad"] else "novad"]
     s += ["ts"] if cfg.get("ts") else []
+    s += ["align"] if cfg.get("align") else []
     s += ["repair"] if cfg.get("repair") else []
     s += [f"first{int(cfg['limit_s'])}s"] if cfg.get("limit_s") else []
     return "-".join(s)
@@ -50,7 +52,8 @@ def record(row, cfg, versions, urls):
                       "duration_s": row["dur"]},
             "language": row["model"][:2], "model": {"name": row["model"], "repo": repo, "revision": rev},
             "settings": {"id": settings_id(cfg), "compute": cfg["compute"], "beam": cfg["beam"], "batch": cfg["batch"],
-                         "vad": cfg["vad"], "timestamps": bool(cfg.get("ts")), "repair": bool(cfg.get("repair")),
+                         "vad": cfg["vad"], "timestamps": bool(cfg.get("ts")), "align": bool(cfg.get("align")),
+                         "repair": bool(cfg.get("repair")),
                          "engine": f"faster-whisper {versions.get('faster-whisper')}, ctranslate2 {versions.get('ctranslate2')}"},
             "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row.get("at") or time.time())),
             "speech_s": row["speech"], "chunks": row["chunks"], "loops": row["loops"], "loops_fixed": row["fixed"],

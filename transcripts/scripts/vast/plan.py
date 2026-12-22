@@ -92,6 +92,30 @@ def usable(o, *, min_rel=0.98, min_cores=4, min_down=200, max_down_cost=0.01, mi
             and int(o.get("gpu_ram") or 0) >= min_vram_mb)
 
 
+# Measured 2026-12-22 (docs/vast.md): x real time for he, yi, en; one GPU process, 4 CPU prep processes, fp16, batch 16, beam 5
+SPEED = {"RTX 5090": (545, 461, 507), "RTX 4090": (358, 307, 337), "RTX 5070 Ti": (296, 245, 264),
+         "RTX 3090": (227, 185, 205), "RTX 5070": (175, 176, 198), "RTX 3080": (177, 155, 165),
+         "RTX 4060 Ti": (130, 104, 115), "RTX 4060": (108, 87, 95)}
+MIX = (0.50, 0.35, 0.15)     # the archive's hours by language, he / yi / en (docs/vast.md)
+
+
+def blended(speeds, mix=MIX):
+    """x real time over the mix: hours add up, so the mean is harmonic."""
+    return 1.0 / sum(m / s for m, s in zip(mix, speeds))
+
+
+def value(offer, disk_gb):
+    """Expected dollars per 1,000 audio hours on this offer, bandwidth included; None for a GPU never measured."""
+    s = SPEED.get(offer["gpu_name"])
+    return per_1000h(offer, blended(s), disk_gb) if s else None
+
+
+def too_dear(hourly_usd, audio_s, wall_s, limit, warm_s=300):
+    """After `warm_s` of work: does this host cost more than `limit` dollars per 1,000 audio hours? Hosts with the same
+    card differ by 40%, so a bulk run measures each one and leaves the slow ones."""
+    return bool(limit) and wall_s >= warm_s and hourly_usd * 1000.0 * wall_s / 3600 > limit * audio_s / 3600
+
+
 # ---------- queue and resume ----------
 
 def done_keys(rows):

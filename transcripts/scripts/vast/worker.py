@@ -12,7 +12,8 @@ writes text. Everything lives under --dir (default /w):
 
 One config = one set of settings: procs (processes on the GPU, each with its own model copy), prep (CPU
 processes that decode, find speech and compute mel ahead of them; 0 = each GPU process does its own), batch, beam, compute
-(float16 | int8_float16 | int8), vad (true/false), ts (timestamp tokens inside a 30 s chunk),
+(float16 | int8_float16 | int8), vad (true/false), ts (timestamp tokens inside a 30 s chunk), align
+(times of each phrase, by aligning the finished text to the audio; the text is not changed),
 repair (decode looping chunks again), models (only these), limit_s (first seconds of each file).
 
 The decoding is faster-whisper's BatchedInferencePipeline taken apart (same VAD defaults, same chunks,
@@ -43,7 +44,7 @@ MODELS = {
 EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei Sichos, Hayom Yom, Alter Rebbe, "
              "Mitteler Rebbe, Tzemach Tzedek, Rebbe Maharash, Rebbe Rashab, Frierdiker Rebbe, Torah Ohr, "
              "Likkutei Torah, Hashem, Moshiach.")
-DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "compute": "float16", "vad": True, "ts": False,
+DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "compute": "float16", "vad": True, "ts": False, "align": False,
                "repair": False, "limit_s": None, "models": None, "max_new": None}
 LOOP_CR = 2.4     # comp_ratio above this, or
 LOOP_REP = 0.3    # repeats above this: a decoding loop
@@ -170,6 +171,23 @@ def decode(path, limit_s=None):
     return a[: int(limit_s * 16000)] if limit_s else a
 
 
+def phrases(words, least=3.0, most=12.0):
+    """[{word, start, end}] of one chunk -> [(start, end, text)]: cut after . ? ! once a phrase is a second long, after a
+    comma or a pause of half a second once it is `least` seconds long, and anywhere at `most`. The texts joined are
+    the chunk's text."""
+    out, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        n = w["end"] - cur[0]["start"]
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        t = w["word"].rstrip()
+        if nxt is None or n >= most or (n >= 1 and t[-1:] in ".?!") or \
+                (n >= least and (t[-1:] in ",;:" or nxt["start"] - w["end"] > 0.5)):
+            out.append((cur[0]["start"], w["end"], "".join(x["word"] for x in cur)))
+            cur = []
+    return out
+
+
 def glue(audio, clips, sr=16000, longest=30):
     """Join consecutive speech clips into chunks of at most 30 s, silence left out: what faster-whisper's
     collect_chunks does, except that its metadata drops the first clip of every chunk after the first (1.2.1),
@@ -253,7 +271,8 @@ class Engine:
                   prompt_reset_on_temperature=0.5, temperatures=[0.0],
                   initial_prompt=EN_PROMPT if lang == "en" else None, prefix=None, suppress_blank=True,
                   suppress_tokens=get_suppressed_tokens(tok, [-1]), without_timestamps=not self.cfg["ts"],
-                  max_initial_timestamp=0.0, word_timestamps=False, prepend_punctuations="", append_punctuations="",
+                  max_initial_timestamp=0.0, word_timestamps=self.cfg["align"], prepend_punctuations="\"'“¿([{-",
+                  append_punctuations="\"'.。,，!！?？:：”)]}、",
                   multilingual=False, max_new_tokens=self.cfg["max_new"], clip_timestamps=[],
                   hallucination_silence_threshold=None, hotwords=None)
         kw.update(over)
@@ -270,8 +289,21 @@ class Engine:
         opt = self.options(tok, lang)
         t = time.time()
         out = []
+
+        def forward(f, m, o):
+            pipe.last_speech_timestamp = 0.0
+            try:
+                return pipe.forward(f, tok, m, o)
+            except (IndexError, ValueError):     # alignment can fail on an odd chunk: keep the text, lose its phrase times
+                if not self.cfg["align"]:
+                    raise
+                o.word_timestamps = False
+                try:
+                    return pipe.forward(f, tok, m, o)
+                finally:
+                    o.word_timestamps = True
         for i in range(0, len(chunks), self.cfg["batch"]):
-            out += pipe.forward(feats[i: i + self.cfg["batch"]], tok, meta[i: i + self.cfg["batch"]], opt)
+            out += forward(feats[i: i + self.cfg["batch"]], meta[i: i + self.cfg["batch"]], opt)
         self.st["gpu"] += time.time() - t
         whole = lambda g: "".join(s["text"] for s in g)  # noqa: E731
         loops = [i for i, segs in enumerate(out) if is_loop(whole(segs))]
@@ -286,7 +318,7 @@ class Engine:
                 o2 = self.options(tok, lang, **over)
                 for j in range(0, len(left), self.cfg["batch"]):
                     ix = left[j: j + self.cfg["batch"]]
-                    for i, segs in zip(ix, pipe.forward(feats[ix], tok, [meta[i] for i in ix], o2)):
+                    for i, segs in zip(ix, forward(feats[ix], [meta[i] for i in ix], o2)):
                         if comp_ratio(whole(segs)) < comp_ratio(whole(out[i])):
                             out[i] = segs
                             for s in segs:
@@ -306,11 +338,12 @@ class Engine:
                 j = min(max(f(ends, x) - 1, 0), len(ends) - 2)
                 return round(meta[k]["segments"][j]["start"] / 16000 + (x - ends[j]), 2)
             for s in group:
-                txt = s["text"].strip()
-                if txt:
-                    e = [at(s["start"], False), at(s["end"], True), txt, round(s["avg_logprob"], 3),
-                         round(s["no_speech_prob"], 3), round(comp_ratio(s["text"]), 2)]
-                    segs.append(e + [1] if s.get("fixed") else e)
+                cr = round(comp_ratio(s["text"]), 2)       # of the whole chunk, on each of its phrases
+                for a, b, txt in phrases(s["words"]) if s.get("words") else [(s["start"], s["end"], s["text"])]:
+                    if txt.strip():
+                        e = [at(a, False), at(b, True), txt.strip(), round(s["avg_logprob"], 3),
+                             round(s["no_speech_prob"], 3), cr]
+                        segs.append(e + [1] if s.get("fixed") else e)
         w = [max(0.01, s[1] - s[0]) for s in segs]
         return {"dur": round(dur, 1), "speech": round(speech, 1), "chunks": len(chunks), "loops": len(loops),
                 "fixed": fixed, "words": sum(len(s[2].split()) for s in segs),
