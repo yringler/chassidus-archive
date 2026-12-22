@@ -109,7 +109,7 @@
   },
   {
    "path": "docs/pairing.md",
-   "about": "duplicate pairing (gap 10): why duplicates stayed unpaired, rules title_part, part_sum, hm_same_name and the md5 title conflict (scripts/pairing.py), counts, speaker hours before and after, hand decisions, examples, what is left open; hm_credit_offset (2026-12-18); hm_long_offset (HM copies 5–15 s longer) and event_parts (one farbrengen in parts and whole across sources, used by chasidut and ytchassidus archive_ids), with controls and every speaker's hours before and after, and the groups left to settle later with transcripts (2026-12-21)"
+   "about": "duplicate pairing (gap 10): why duplicates stayed unpaired, rules title_part, part_sum, hm_same_name and the md5 title conflict (scripts/pairing.py), counts, speaker hours before and after, hand decisions, examples, what is left open; hm_credit_offset (2026-12-18); hm_long_offset (HM copies 5–15 s longer) and event_parts (one farbrengen in parts and whole across sources, used by chasidut and ytchassidus archive_ids), with controls and every speaker's hours before and after, and the groups left to settle later with transcripts (2026-12-21); event_audio: every event group checked by audio, whole files against whole files, calibration, changes and what is still open (2026-12-22)"
   },
   {
    "path": "docs/method.md",
