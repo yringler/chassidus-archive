@@ -164,3 +164,10 @@ New rows: 798 daily Hayom Yom classes (56 h, most under 5 minutes, class years 5
 **Acceptance:** 1,635 rows less the stubs; `/hayom-yom/` counts his Hayom Yom rows (798 less stubs) and its months cover every row with a day; `/more/` has a Beis HaBechira group; no `page/` folder; the home doors still add up to the total.
 
 **Effort:** small, about 20 minutes of agent time.
+
+## The channel's courses (2026-12-22): checked, no change
+
+Data build `e4fa01167fe5ab9f`: 44 of his 877 channel rows now have a `course` (most of the others are daily Hayom Yom classes, which are no course).
+
+- **Tanya, 30 rows** (5781–5783, playlist `y-3m3qwlgq`) are in the data's course with the Heichal Menachem ones, but not in the curriculum, which names series 736. They stop at chapter 37, so they do not continue it past chapter 49. As a course of their own they would have holes (no chapters 1, 3, 4, 7–10, 15–17 or 28–31), because the matching classes of that run are counted as the Heichal Menachem recordings. They stay in their chapters. If the owner wants the run shown, it is one more item in `params.curriculum`.
+- The others are farbrengens (6), single maamarim that already sit in their maamar's group (6), and two classes on Hilchos Beis HaBechira, already in their group.
