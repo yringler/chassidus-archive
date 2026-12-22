@@ -103,6 +103,82 @@ Over the 2,745 channel rows (2,242 h) on the sites that took it:
 
 The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules), not in any site.
 
+## Replan of the pinned sites (2026-12-22)
+
+Planning only: nothing here is built. The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
+
+| Site | Recordings before → after | Hours before → after | Files before → planned | Change | Waits for |
+|---|---|---|---|---|---|
+| [farbrengen](farbrengen.md) | 2,975 → 4,505 | 2,918 → 6,198 | 1,674 → 1,250 | medium | nothing (**build first**) |
+| [moadim](moadim.md) | 10,989 → 13,878 | 8,042 → 12,135 | 387 → 491 | small | nothing |
+| [wechter](wechter.md) | 1,622 → 2,150 | 831 → 1,090 | 398 → 444 | small | nothing |
+| [gopin](gopin.md) | 1,176 → 1,278 | 1,012 → 1,226 | 170 → 180 | small | nothing |
+| [reb-shlomo-kaplan](reb-shlomo-kaplan.md) | 472 → 609 | 480 → 642 | 189 → 220 | small | data step G1, G2 |
+| [reb-leibel](reb-leibel.md) | 741 → 1,635 | 562 → 670 | 165 → 192 | small | Q1 |
+| [farkash](farkash.md) | 554 → 1,182 | 341 → 669 | 154 → 215 | medium | Q1 |
+| [yomi](yomi.md) | 5,651 → 7,572 | 1,503 → 1,722 | 459 → 493 | small to medium | Q2 |
+| [sippurim](sippurim.md) | 748 → 1,075 | 255 → 421 | 54 → 88 | medium | Q3 |
+| [english](english.md) | 5,836 → 7,744 | 2,691 → 4,313 | 89 → 178 | large | Q4, Q5 |
+| [jacobson](jacobson.md) | 437 → 712 | 345 → 686 | 139 → 165 | medium | Q6 |
+
+"Before", "after" and the unpinned counts in each spec are measured; planned files are estimates from the unpinned builds. Effort in the specs is agent time, estimated from this session's run times (one site 2 to 8 seconds, the whole collection 54, `check:consumable` 35).
+
+### File budget
+
+The collection has 14,338 files and its cap is 15,000.
+
+| | Files |
+|---|---:|
+| Now | 14,338 |
+| All eleven only unpinned | about 16,100 |
+| All eleven as planned | about 14,376 |
+| As planned, but keeping a page for each one-recording farbrengen | about 16,197 |
+
+- **One change pays for everything:** farbrengen stops building pages for farbrengens of one recording (1,821 of 2,641). Such a page repeats the archive's page of the same recording. farbrengen must therefore be built **first**; the other ten together add about 462.
+- **The cap is our own, not Cloudflare's.** It is `MAX_FILES` in `minisites/build/cli.ts` (and a check in `minisites/test/collection.ts`), 75% of the free plan's 20,000. The owner chose Workers Paid (decision 8), where the limit is 100,000 files per Worker. If a later site needs room, the cap can be raised. Not needed now.
+- Next places to save if wanted: series keeps 494 small data files for 321 pages.
+
+### Owner questions
+
+None of these blocks farbrengen, moadim, wechter, gopin or reb-shlomo-kaplan.
+
+- **Q1 (reb-leibel, farkash).** R' Leibel Altein gave 798 short daily Hayom Yom classes, and R' Asher Farkash 133. Should each teacher's own site list them by date, or only link to the daily-study site, where all the teachers' Hayom Yom classes are? *Example: on R' Altein's site you tap "Hayom Yom", then Kislev, then the 19th, and hear his classes for that day.* **Recommended: list them on his own site too,** behind their own door so they don't crowd his Tanya and maamarim.
+- **Q2 (yomi).** Seven teachers now have Hayom Yom classes, about five of them on a typical date. On the daily page, whose plays first for someone who has not chosen? *Example: you open today's page and press "Play all"; after Tanya comes one Hayom Yom.* **Recommended: R' Michoel Seligson,** whose classes the site already plays and who has all but one day of the year. A visitor can pick another teacher, and the site remembers it.
+- **Q3 (sippurim).** About 155 recordings are people's memories, not stories of the earlier Rebbeim. *Example: an hour of R' Leibel Schapiro's "Zichronos", or an evening in memory of Reb Yoel Kahn.* Do they belong on the stories site? **Recommended: yes, in a section of their own called "Memories",** kept out of the "Tell me a story" button.
+- **Q4 (english).** R' Yossi Paltiel has 710 English classes and now a site of his own. Should the English site list them all again on his teacher page, or show his subjects and send people to his site? *Example: tapping "Farbrengens" on his English page opens the farbrengens on his own site.* **Recommended: send them to his site.** His classes still come up under the holidays and topics.
+- **Q5 (english).** The English site is meant for newcomers. Should it get a "Farbrengens" door? *Example: a two-hour English farbrengen for 19 Kislev, one of 392 farbrengen recordings.* **Recommended: yes,** with a few lines explaining what a farbrengen is.
+- **Q6 (jacobson).** R' Yossi Jacobson's site is his English Tanya course, with a Yiddish section. The channel adds 331 hours: long English maamarim and farbrengens, and Hebrew talks on the weekly parsha. Should the site grow to show all of it? **Recommended: yes, with the Tanya course still first.** Otherwise the site stays as it is and these stay in the archive and on the topic sites.
+
+### Settled without asking
+
+- Teachers' sites show everything he taught, including clips (wechter's short talks stay, grouped by playlist).
+- A farbrengen stays on both moadim and farbrengen (both sites' accepted 2026-12 replans).
+- farkash's maamarim of the Rebbe go by the year they were said, as the rest of his maamarim do, not by the week he taught them.
+- Playlists count as courses only where the data says so (`Series.shape` `course`). **series** stays pinned: it was not part of this replan.
+
+### Data gaps (for the pipeline, never a site)
+
+Counts are canonical channel rows.
+
+| # | Gap | Rows | Hurts |
+|---|---|---:|---|
+| G1 | **No channel row has a `course`** (5,074 chasidut.net rows do). `ytchassidus/scripts/archive_ids.py` should use the chasidut pipeline's rule | 9,489 | reb-shlomo-kaplan (**blocking**), farkash 244, wechter 219, reb-leibel 39, gopin |
+| G2 | Sefer HaMaamarim rows with no `section` (35 of 89, among them farkash's ten on 5659, which also have no year); Likkutei Sichos rows with no volume (74 of 344); nine Kaplan sessions of Hemshech Samach-Vav (החודש, ויולך 5666) tagged Sefer HaMaamarim; 39 rows with Hadran in the title and no `work:hadranim` | about 150 | reb-shlomo-kaplan (**blocking**), farkash, wechter |
+| G3 | Weekly parsha playlists with no `parsha` (y-3co names Va'era in its title and has only 24 Teves) | 328 of 1,065 | farkash, jacobson |
+| G4 | No speaker, though many titles name one; only 5 of these rows have a `speaker_name` | 686 (864 h) | farbrengen 293, moadim 383, english 168, sippurim 64 |
+| G5 | Maamarim with no `piece_sid` (581), and with no `work` (475), of 1,285 | 581 | farkash, reb-shlomo-kaplan |
+| G6 | One speaker, one day, one year from the channel and another source: 53 cases, 114 events. Some may be one evening listed twice (R' Yoel Kahn, Lag BaOmer 5773: 2.5, 2.4 and 2.5 h from three sources) | | farbrengen, moadim |
+| G7 | No channel story has a `persons` value, not even the Baal Shem Tov playlist | 327 | sippurim |
+| G8 | Hayom Yom rows marked as possible copies (tier B): none is matched to a Hayom Yom class of the same day, so a rule can clear them. Of all 446 tier-B rows, at least 267 are matched to a different speaker | 279 | the review queue; it was yomi's reason for the pin |
+
+### Order of work
+
+1. **farbrengen** (frees about 420 files), then **moadim**, **wechter** and **gopin**. No answers needed.
+2. G1 and G2 in the ytchassidus pipeline, then **reb-shlomo-kaplan**. G3 to G8 at any time: a rebuild picks most of them up.
+3. After the answers: **yomi**, **reb-leibel** and **farkash** together (one shared Hayom Yom module), then **sippurim**, **english** and **jacobson**.
+
+Each rebuild also removes the site's `sources_note` and updates its `README.md`, its about page (`check:sources`) and `test/outbound.json`.
+
 ## Checks
 
 2026-12-21, data build `595614dc9215e87c`:

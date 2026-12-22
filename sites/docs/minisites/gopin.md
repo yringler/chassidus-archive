@@ -270,3 +270,22 @@ Built 2026-12-18 on data build `e4dc99608d5bf9ba` (`sites/dist/data/v1`), after 
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 102 rows (+21% hours), 78 with no language, and the site is built on its language tracks. Take it after the audio language check.
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**It can take the channel now, with two small layout fixes.** The reason for the pin is gone: 92 of the 102 rows now have a language (he 47, yi 45). Nine of the other ten are farbrengens, which have a page of their own whatever the language. **No owner question.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 1,176 / 1,012 | 1,278 / 1,226 | 102 / 213 |
+| Files | 170 | 180 | 10 |
+
+All 102 rows are on a page, y-3nf included. Two pages fail `check:consumable` and must be fixed in the same change:
+1. `/farbrengens/` (now 92 rows) weighs 3,694 (R1 and R2): close the year groups.
+2. `/samach-vav/` weighs 2,446 (R1) and has 12 groups, nearly all of one row (R5): list the new classes that are in no course as one group.
+
+**Data gaps:** ten rows (44 h) with no language; no `course` on the channel's Samach-Vav and Tanya classes (G1).
+
+**Acceptance:** 1,278 rows / 1,226 h, all on a page; no failure in `mini/gopin`; about 180 files. **Effort:** small, about 15 minutes of agent time.

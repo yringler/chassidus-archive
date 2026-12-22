@@ -103,3 +103,41 @@ Switched to the new fields of pipeline d1-13 (`../integration-todo.md` "Data gap
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,785 rows (+31% rows, +54% hours; R' Paltiel 615), and 1,777 of them would land in `/short/`. Replan first (lean: a fresh look).
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: the largest change, still an extend.** Unpin, two new doors, one hand-off. **Needs Q4 and Q5.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 5,836 / 2,691 | 7,744 / 4,313 | 1,908 / 1,622 |
+| Teachers | 45 | 84 | 39 |
+| Pages / files | 78 / 89 | unpinned 149 / 166, planned about 161 / 178 | |
+
+All English but 3 of the older rows. New rows by genre: no genre 915 (552 h), maamar 421 (443 h), farbrengen 365 (459 h), story 109, sicha 102. Class years: 5783 275, 5784 258, 5780 240, 5785 234, 5782 214. Teachers: R' Yossi Paltiel 705 (572 h), R' Yaakov Winner 227 (mostly his weekly "Thought for the Week"), R' Leibel Schapiro 195, R' Yossi Jacobson 115 (220 h), R' Yitzchok Minkowicz 74, R' Shlomo Kaplan 58. 168 rows (167 h) have no speaker. 438 have a parsha and 704 a day of the year.
+
+**What happens if it is only unpinned.** The old fear (1,777 rows in `/short/`) was wrong: 221 of the new rows are under 10 minutes, and `/short/` splits by teacher. The site builds. But:
+- **121 rows (151 h) reach no page.** They have no speaker and no topic, and the site has only teacher, book and topic pages.
+- R' Paltiel's teacher page grows to 17 files that repeat his own site.
+- `/teachers/` goes from 45 names to 84 in one list; 34 have three classes or fewer.
+- 392 English farbrengens (508 h) and 948 classes on the parsha are reachable here only teacher by teacher, and a newcomer does not know the names.
+- R5 fails on two teacher pages (R' Wallberg, R' Klyne).
+
+**What changes.** The front door stays: start-here paths, teachers, books, topics, short, words to know.
+1. **New door "This time of year" (`/year/`)**: the months, each with its days and seasons by name. About 25 days have 10 classes or more and get a page (the largest 82); smaller ones are listed under their month.
+2. **New door "Farbrengens" (`/farbrengens/`)**, if Q5 is yes: a few lines on what one is, then by occasion in closed groups (392 rows, two pages), each group linking the same day on the farbrengen site.
+3. **The parsha** stays a link to `/parsha/english/`, which already took the channel.
+4. **R' Paltiel** (Q4): his teacher page is a short outline of his subjects, each count opening that page of his own site. His rows still appear under the time of year, farbrengens and topics.
+5. `/teachers/`: open for teachers with 20 classes or more (about 27), the others in two closed groups. A "Speaker not named" page holds the 168, by occasion and playlist, so nothing is lost.
+6. A teacher page whose playlists mostly hold one class joins them in one list.
+7. `/topics/` gains Halacha (70).
+
+**Fields:** `spoken_lang`, `speaker_id`, `cal`, `cal_role`, `genre`, `topics`, `event.key`, `series_id`, `duration_s`.
+
+**Data gaps:** G4 (168 with no speaker); 1,827 of the new rows have no topic.
+
+**Acceptance:** 7,744 rows / 4,313 h in the selection; every channel row on a page of this site or, for R' Paltiel's, on his; no list over 2 pages; no failure in `mini/english`; about 178 files.
+
+**Effort:** large, about 60 minutes of agent time.

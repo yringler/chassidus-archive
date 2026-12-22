@@ -116,3 +116,34 @@ Still open:
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 895 rows (+121%), 798 of them daily Hayom Yom classes. Replan first (lean: a Hayom Yom door, or a hand-off to yomi).
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: small extend.** Unpin, one new door (Hayom Yom), one new group. **Needs Q1.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 741 / 562 | 1,635 / 670 | 894 / 108 |
+| Language | yi 719, en 22 | yi 1,612, en 23 | yi 893, en 1 |
+| Pages / files | 134 / 165 | unpinned 154 / 185, planned about 161 / 192 | |
+
+New rows: 798 daily Hayom Yom classes (56 h, most under 5 minutes, class years 5782–5787), Tanya 31 (31 h), Rambam Hilchos Beis HaBechira 37 (3 h), farbrengens 8, Torah Or and Likkutei Torah 6, the rest 14.
+
+**What happens if it is only unpinned.** It builds, no check fails and every new row is on a page, but three things are wrong:
+- `/sefarim/hayom-yom/` is outlined by YouTube playlist, one per year, with 110 rows under "Not in any of these". Nobody looks for a Hayom Yom that way.
+- `/more/` holds 48 rows in one group, 37 of them one course (Hilchos Beis HaBechira).
+- 17 rows are stubs, which this site's `select` does not leave out.
+
+**What changes.**
+1. Drop the pin. Add the stub filter the other sites use (`chasidut_stub`, `ytchassidus_stub`, `chasidut_deleted`).
+2. New door `/hayom-yom/` and `/hayom-yom/:month/` (13 months, 28 to 94 rows each): the month grid, then a heading per day with the class years under it. It is yomi's `site:daily` with `outline: ["month"]`, moved to `sites/_lib` so both sites use one module. Each month links the same month on `/yomi/hayom-yom/`. `/sefarim/` links here in place of the playlist outline. If Q1 is answered "link only", the door is one line that opens yomi.
+3. `/more/`: a "Rambam: Hilchos Beis HaBechira" group from playlists `y-1k02l3hc` and `y-2otcmg4y`, named by id in `site.json`.
+4. The 31 Tanya classes go to their chapters with no change. They are not in the curriculum's Tanya course, because no channel row has a `course` (G1); a rebuild adds them once the data has one.
+
+**Fields:** `work`, `cal`, `class_date.taught_year`, `section`, `series_id`, `genre`, `flags`. **Data gaps:** G1 (39 of his rows).
+
+**Acceptance:** 1,635 rows less the stubs; `/hayom-yom/` counts his Hayom Yom rows (798 less stubs) and its months cover every row with a day; `/more/` has a Beis HaBechira group; no `page/` folder; the home doors still add up to the total.
+
+**Effort:** small, about 20 minutes of agent time.
