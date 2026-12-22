@@ -148,6 +148,13 @@ class Checker(unittest.TestCase):
         self.assertEqual((items["citations"][0]["conf"], items["citations"][0]["guess"]), ("medium", None))
         self.assertEqual(C.check(doc(), core, items)[0], [])
 
+    def test_words_quoted_from_a_garbled_last_line_show_it_was_read(self):
+        core, items = result()
+        items["citations"] = []
+        self.assertIn("nothing was copied", "\n".join(C.check(doc(), core, items)[0]))
+        core["quality"]["garbled"] = [{"s": 1180, "e": 1180, "note": '"the soul number118" is unclear'}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+
     def test_every_shown_text_is_in_both_languages(self):
         core, items = result()
         items["moments"][0]["teaches_en"] = "a lesson"

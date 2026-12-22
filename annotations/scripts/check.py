@@ -215,6 +215,8 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for i, r in enumerate(rows):
             if end < r["e"] <= end + 60:        # rounded up past the end
                 r["e"] = end
+            if where == "garbled" and r["e"] == r["s"]:         # one line
+                r["s"], r["e"] = max(lo, r["s"] - 1), min(end, r["s"] + 5)
             if not lo - 1 <= r["s"] < r["e"] <= end + 5:
                 err.append(f"{where}[{i}]: {r['s']}-{r['e']} is not a stretch inside {lo:.0f}-{end:.0f}")
     for where, rows in (("citations", items["citations"]), ("mentions", items["mentions"]),
@@ -252,6 +254,11 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         at = words.nearest(m["heard"], m["s"])
         if at is not None and abs(at - m["s"]) <= NEAR:
             last = max(last, at)
+    for g in core["quality"]["garbled"]:        # so do the words it quotes from a garbled line
+        for q in re.findall(r'"([^"]+)"', g["note"]):
+            at = words.nearest(q, g["s"]) if len(T.norm(q)) > 1 else None
+            if at is not None and abs(at - g["s"]) <= NEAR:
+                last = max(last, at)
     for i, c in enumerate(core["covers"]):
         for k in ("first_words", "last_words"):
             if c[k] and not words.find(c[k]):
