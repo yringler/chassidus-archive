@@ -6,7 +6,7 @@ What still needs a person, or is parked for later: open questions for the owner 
 
 1. **כי ביום הזה in Likkutei Torah Acharei** (parked 2026-12-18). Likkutei Torah has more than one maamar with this opening: `כי ביום הזה יכפר (א)` (25b), a second one (an HM title reads `כי ביום הזה (הב')`), and `ביאור הדברים ע"פ כי ביום הזה`. Unified has one piece, `piece:likkutei_torah:0:כי_ביום_הזה`, labelled (א), so every recording with this opening sits on it, the HM (הב') class included.
    - R' Shlomo Kaplan's c-8814 (filed under Yom Kippur) and c-9577 (Acharei) name neither (א) nor (ב), and both are on (א) (`dibur_title_other_section` and `dibur_title`). Left there because (א) is the main maamar and a learner finds them beside the other classes on it.
-   - To do: add unified pieces for the second maamar and the ביאור (which moves the HM (הב') class to its own piece), then settle the two Kaplan classes by their opening words (listening or the audio check), and check whether either is a copy of one of his HM classes.
+   - 2026-12-22: unified has the second maamar as its own piece, `כי_ביום_הזה_ב`. Left: the two Kaplan classes, which wait for their transcripts ([../annotations/TODO.md](../annotations/TODO.md), item 1), and whether either is a copy of one of his HM classes.
 
 ## Known gaps (see the docs for counts)
 
