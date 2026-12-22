@@ -28,19 +28,25 @@ python -P transcripts/scripts/test_rules.py
 - **Logs.** `raw/out/<run>/chassidus-asr-<lane>.log` (JSON lines of stdout/stderr) and `raw/out/<run>/out/<run>.summary.json` (rows done, errors, HTTP requests and bytes, GPU seconds per model, versions, model revisions). `raw/kaggle/runs.jsonl` is the history of every push and collect.
 - **Quota.** The API does not report it. Read it on kaggle.com → Settings → Quotas; record each week's figure in the table below. GPU time counts by session wall clock, T4 ×2 as one GPU.
 
-## Where it stands
+## Where it stands (2026-12-22)
 
-| Pass | Run | Lane | Rows | State |
-|---|---|---|---|---|
-| 0 bake-off | `bakeoff` | gpu | 390 | done 2026-12-21 (15 min) |
-| 1 language | `lid-b01` | cpu | 21,607 rows with no language (channel, chasidut, otzer, HM) | see `raw/kaggle/runs.jsonl` |
-| 1 language | `lid-g01` | gpu | 21,159: every channel, chasidut, gurari, baras, mgourarie, zichronos row, with the tie-break | see `raw/kaggle/runs.jsonl` |
-| 1 language | next | cpu | HM and otzer rows not yet read (the ones with a language too) | `queue_build.py lid --run lid-b02 --srcs hm,otzer` |
-| 1 tie-break | next | gpu | CPU-lane rows the windows left open: `queue_build.py tiebreak` | |
-| 2 openings | next | gpu | `queue_build.py open --run open-g01` (12,803 rows when written) | only with quota left after pass 1 |
-| 3 full | — | — | not on Kaggle (owner 2026-12-21): see below | |
+| Pass | Run | Lane | Rows | Session | State |
+|---|---|---|---|---|---|
+| smoke | `smoke` | gpu, cpu | 6 | ~0.1 h | done |
+| 0 bake-off | `bakeoff` | gpu | 390 | 0.24 h | done 2026-12-21 |
+| 1 language | `lid-b01` | cpu | 2,275 of 21,607 (CPU too slow: ECAPA + Whisper small ~17 s a row) | 11.1 h CPU | stopped at its deadline; superseded by the GPU runs |
+| 1 language | `lid-g01` | gpu | 21,159: every channel, chasidut, gurari, baras, mgourarie, zichronos row, tie-break inline | 7.12 h | done |
+| 1 calibration | `cal2` | gpu | 409 rows with a stated language: large-v3, turbo, ECAPA, tie-break | 0.42 h | done |
+| 1 third vote | `third-g01` | gpu | 5,759 open, overriding or turbo-heard-English rows: large-v3 + tie-break | 2.92 h | done |
+| 1 language | `lid-g02` | gpu | 8,971 otzer rows, large-v3 as an extra vote | 4.53 h | done (16 fetch errors) |
+| 1 language | `lid-g03` | gpu | 17,451 HM rows with no language; multi-range fetch, large-v3 extra | started 2026-12-22 12:40 UTC, deadline 10.5 h | running |
+| 1 language | next | gpu | the 8,546 HM rows with a language: `queue_build.py lid --run lid-g04 --srcs hm` | ~5 h (estimate) | |
+| 2 openings | later | gpu | `queue_build.py open --run open-g01` | | only with quota left after pass 1 |
+| 3 full | — | — | not on Kaggle (owner 2026-12-21): see below | | |
 
-Quota used: see [../README.md](../README.md) and the final report of each week.
+**GPU quota used this week**: 15.3 hours to `lid-g02` (sum of the sessions' `elapsed_s`, which is what Kaggle counts), plus `lid-g03` (up to 11 h). The weekly allowance is shown on kaggle.com → Settings; the API does not report it.
+
+To pick up after `lid-g03`: `python -P transcripts/scripts/run.py collect --run lid-g03 --lane gpu` (if the waiter did not), `build.py`, `apply_counts.py`, then queue `lid-g04` as above.
 
 ## Full transcripts on paid GPUs (pass 3, ~31,700 h)
 

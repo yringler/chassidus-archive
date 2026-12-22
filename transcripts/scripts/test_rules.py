@@ -63,6 +63,11 @@ def test_lang():
     # open windows, no tie-break: large-v3 alone
     d = rule_lang.decide({"lid": mx, "lid3": v3({"en": 0.9}, {"en": 0.8}, {"yi": 0.3}), "asr": []})
     assert (d["spoken_lang"], d["spoken_lang_method"], d["spoken_lang_conf"]) == ("en", "audio_lid_v3", "medium")
+    # large-v3 says he, the tie-break is open but its Yiddish transcript is Yiddish: open
+    yi_t3 = {"model": "yi-turbo", "text": "דער רבי איז געווען אין " * 20, "avg_logprob": -0.20}
+    he_t3 = {"model": "he-turbo", "text": "דמיימר זאת אומרת " * 30, "avg_logprob": -0.19}
+    d = rule_lang.decide({"lid": mx, "lid3": v3({"he": 0.9}, {"he": 0.8}), "asr": [he_t3, yi_t3]})
+    assert d["spoken_lang"] is None
     # tie-break and large-v3 disagree: open
     d = rule_lang.decide({"lid": mx, "lid3": v3({"en": 0.9}, {"en": 0.8}), "asr": [he_t, yi_t]})
     assert d["spoken_lang"] is None

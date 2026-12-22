@@ -5,7 +5,7 @@ Speech models over the archive's audio, to settle what a recording's sound can s
 | File | What |
 |---|---|
 | [docs/bakeoff.md](docs/bakeoff.md) | Pass 0: speed on a T4 (turbo 46–50× real time), Kaggle session facts, LID accuracy per classifier and the combined rule (85% labelled, 1.4% disagreeing with the catalog on 360 rows), ASR task accuracy per model, Yiddish samples |
-| [docs/language.md](docs/language.md) | Pass 1: the primary spoken language of every recording: method, counts by source, agreement with the languages the data already had, the disagreements |
+| [docs/language.md](docs/language.md) | Pass 1: the primary spoken language of every recording: method (ECAPA + Whisper turbo windows, a he/yi transcript tie-break, Whisper large-v3 as a third vote), its calibration on 409 rows, counts and hours by source, the 775 recordings where the audio overrides the catalog (owner: audio wins) |
 | [docs/openings.md](docs/openings.md) | Pass 2: the rules that read the first 2 minutes (piece, Likkutei Sichos, parsha, day, speaker), with right and wrong examples |
 | [docs/apply.md](docs/apply.md) | Which field of which project each result should fill, with counts: for the main session to wire in |
 | [docs/runbook.md](docs/runbook.md) | How to run and resume the passes; the state of each; full transcripts on paid GPUs (cost and time for ~31,700 h) |

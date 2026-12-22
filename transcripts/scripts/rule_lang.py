@@ -167,7 +167,8 @@ def decide(rec):
        tie-break's label if it equals large-v3's, else open.
     2. Otherwise the tie-break (asr_text on the he and yi transcripts), unless large-v3 labels
        the row otherwise (then open).
-    3. Otherwise large-v3 alone (`audio_lid_v3`).
+    3. Otherwise large-v3 alone (`audio_lid_v3`), except a Hebrew label when the tie-break's
+       Yiddish transcript has >= YI_RATE Yiddish function words per 100.
     Rule chosen on the 409 rows of the cal2 run (docs/language.md)."""
     lang, conf, wins, mixed = audio_lid(rec.get("lid"))
     v3, v3conf, wins3 = v3_lid(rec.get("lid3"))
@@ -183,5 +184,9 @@ def decide(rec):
     if tb:
         return res(None, None, None) if (v3 and v3 != tb) else res(tb, "audio_tiebreak", tbconf)
     if v3:
+        # large-v3 hears the Lashon Kodesh a Yiddish class quotes as Hebrew: not when the Yiddish
+        # model's tie-break transcript is Yiddish by its function words
+        if v3 == "he" and (ev.get("yi_rate") or 0) >= YI_RATE:
+            return res(None, None, None)
         return res(v3, "audio_lid_v3", v3conf)
     return res(None, None, None)

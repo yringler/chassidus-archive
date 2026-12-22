@@ -42,12 +42,48 @@ The CPU lane (ECAPA + Whisper `small`, no GPU quota) was tried in run `lid-b01`:
 
 Written by `scripts/apply_counts.py` after the last run (counts are recordings, hours in brackets):
 
-@@RESULTS@@
+| Source | Recordings read (h) | Labelled (h) | he / yi / en | Open (h) | Audio overrides catalog (h) |
+|---|---|---|---|---|---|
+| `hm` | 164 (93) | 150 (88) | 0 / 40 / 110 | 14 (6) | 3 (1) |
+| `otzer` | 8,955 (6,015) | 8,270 (5,531) | 4,907 / 3,339 / 24 | 685 (484) | 120 (86) |
+| `yt` | 9,038 (7,363) | 8,769 (6,811) | 2,909 / 4,005 / 1,855 | 269 (552) | 366 (262) |
+| `cn` | 10,683 (6,762) | 10,074 (6,287) | 7,984 / 1,938 / 152 | 609 (475) | 264 (227) |
+| `gu` | 669 (487) | 666 (485) | 0 / 236 / 430 | 3 (2) | 7 (6) |
+| `ba` | 199 (103) | 198 (103) | 0 / 4 / 194 | 1 (0) | 4 (2) |
+| `mg` | 10 (5) | 9 (5) | 0 / 0 / 9 | 1 (0) | 0 (0) |
+| `zi` | 490 (175) | 488 (175) | 29 / 10 / 449 | 2 (0) | 11 (2) |
+| **all** | 30,208 (21,004) | 28,624 (19,484) | 15,829 / 9,572 / 3,223 | 1,584 (1,519) | 775 (585) |
+
+As of 2026-12-22, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02` (and `lid-b01` on CPU). **HM is not read yet** apart from the bake-off's 164: run `lid-g03` (the 17,451 HM recordings with no language) was started on 2026-12-22 at 12:40 UTC; the 8,546 HM recordings that already have a language follow in the next session ([runbook.md](runbook.md)). The channel and chasidut counts are of the rows that are recordings of their own on today's main (`same_as_*` empty); the 50 rows read earlier that main now marks as copies are dropped.
+
+By method: `audio_lid` the large majority, `audio_tiebreak` and `audio_lid_v3` for the rest ([../data/lang_summary.json](../data/lang_summary.json) `methods`, `confs`). 2,468 rows are `mixed` (two windows heard different languages); most of them were then labelled by the tie-break or large-v3, the rest are open.
 
 ## Where the audio overrides the catalog
 
-@@OVERRIDES@@
+775 recordings (585 hours) where the audio labels a recording differently from its catalog, per source and catalog method (catalog → audio):
+
+| Source | Overrides |
+|---|---|
+| HM (bake-off rows only so far) | `otzer_match` he→yi 3 |
+| otzer | `otzer_lang` yi→he 102, he→yi 15, he→en 1, yi→en 1, en→he 1 |
+| channel | `series_majority` yi→he 130, en→he 3, yi→en 3, en→yi 3; `speaker_majority` en→yi 86, he→yi 40, en→he 32; `youtube_de_nl` yi→en 16, yi→he 15; `text_language_word` yi→he 12, yi→en 5; `youtube_en_latin_title` en→yi 10; and 11 more in pairs of 1–2 |
+| chasidut | `speaker_majority` he→yi 82, yi→he 7, en→he 5, he→en 4, en→yi 2; `text_language_word` yi→he 61, yi→en 5; `series_majority` yi→he 53; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4 |
+| gurari | `folder_name` en→yi 6, yi→en 1 |
+| baras | `folder_name` en→yi 4 |
+| zichronos | `default_en` en→yi 9; `source` he→yi 1, he→en 1 |
+
+All sources by pair: yi→he 396, he→yi 159, en→yi 124, en→he 44, yi→en 38, he→en 14. By method: `audio_lid` 573, `audio_tiebreak` 154, `audio_lid_v3` 48. Every override row is in `data/lang/` with `override: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
+
+What they look like:
+- **Rules that spread a language over a speaker or a series** (`speaker_majority`, `series_majority`) account for most: a speaker who teaches in two languages gets one. Channel speaker 73 and 12 (labelled English by majority) have Yiddish classes: on 195 of the 202 channel en→yi rows checked on 2026-12-22, the Yiddish model's transcript of the middle minute had 20–50 Yiddish function words per 100 and no English (`yt:12273`, `yt:5429`, `yt:8742`).
+- **Title words** (`text_language_word`, `youtube_de_nl`): a Yiddish word in a title of a Hebrew class (yi→he, `cn` 61, `yt` 27).
+- **otzer's own language term** (`otzer_lang`): 102 classes otzer files under אידיש are Hebrew at all three windows, 63 of them by speaker 8 and 30 by speaker 77, mostly maamarim (המשך תרס"ו, ספר המאמרים מלוקט) where the teacher may read long passages in Lashon Kodesh; and the bake-off's `rid:2412`–`2414` (מחיית עמלק, filed לשון הקודש, Yiddish throughout).
+- **The earlier audio check** (`audio_check`, chasidut's own 3-window check with large-v3-turbo and ECAPA): 42 differ, both ways; these are the rows where two audio methods disagree, the weakest overrides.
 
 ## Doubts
 
-@@DOUBTS@@
+- **Mixed-language classes.** "Primary language" is the language of most of three 30-second windows. A Yiddish class that reads a maamar in Lashon Kodesh can be heard as Hebrew if the windows land in the reading (the otzer speaker 8 rows above). Large-v3 alone is not allowed to call such a row Hebrew when the tie-break's Yiddish transcript reads as Yiddish (≥ 20 Yiddish function words per 100); that leaves 546 rows open that large-v3 alone would have called Hebrew (catalog: 343 he, 160 yi, 43 none), and they keep the catalog's value.
+- **The Yiddish function-word rate is not clean**: the Yiddish model writes Yiddish-looking text for some Hebrew audio, so it backs a label but does not decide one by itself.
+- **Catalog errors or model errors?** On the 409 calibration rows the rule differs from the catalog on 6 (1.5%); of the 5 bake-off disagreements, the tie-break later sided with the catalog on `rid:1008706` (Likkutei Torah, filed Yiddish; the windows and large-v3 say Hebrew, the transcripts Yiddish). The owner decided that audio wins.
+- **Not yet read**: HM (26,014 recordings, ~12,700 hours) and 16 otzer files that failed to download; the open rows (1,584) keep their catalog value.
+- **Candidates for later**: transcribing a longer stretch (pass 2's first 2 minutes, or a full transcript) settles the open and mixed rows better than any detector.

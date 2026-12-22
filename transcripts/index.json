@@ -7,7 +7,9 @@
   "models": "ivrit-ai whisper-large-v3-turbo-ct2 (he), ivrit-ai yi-whisper-large-v3-turbo-ct2 (yi), Whisper large-v3-turbo (en and LID on GPU), Whisper small (LID on CPU), SpeechBrain lang-id-voxlingua107-ecapa",
   "speed": "turbo 46-50x real time per T4 (fp16, batch 16, beam 5); ECAPA 422x; Whisper LID 0.34 s per 30 s window",
   "lid_bakeoff": "360 rows with a stated language: 305 labelled as stated, 5 otherwise (likely catalog errors), 50 left to the tie-break",
-  "passes": "0 bake-off done 2026-12-21; 1 language archive-wide; 2 openings if quota remains; 3 full transcripts left to paid GPUs (runbook)"
+  "passes": "0 bake-off done 2026-12-21; 1 language: 30,208 recordings read by 2026-12-22 (channel, chasidut, otzer, gurari, baras, mgourarie, zichronos), HM running; 2 openings if quota remains; 3 full transcripts left to paid GPUs (runbook)",
+  "owner_decision": "2026-12-21: audio wins over catalog language tags; the catalog value is kept beside it (spoken_lang_catalog)",
+  "lid_rule": "ECAPA + Whisper turbo windows (audio_lid), he/yi transcript tie-break (audio_tiebreak), Whisper large-v3 as a third vote (audio_lid_v3); on 409 calibration rows 395 agree with the catalog, 6 differ, 8 open"
  },
  "files": {
   "docs/bakeoff.md": "pass 0: speed, session facts, LID per classifier and the combined rule, ASR task accuracy per model, Yiddish samples",
@@ -35,6 +37,8 @@
   "scripts/rule_day.py": "day of the month or named day",
   "scripts/rule_speaker.py": "speaker named in an introduction",
   "scripts/test_rules.py": "tests of every rule",
-  "scripts/bakeoff_eval.py": "pass 0 scores"
+  "scripts/bakeoff_eval.py": "pass 0 scores",
+  "scripts/apply_counts.py": "counts for docs/apply.md and docs/language.md: per source labelled, open, overrides, hours",
+  "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run"
  }
 }
