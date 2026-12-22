@@ -6,8 +6,8 @@
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
 gurari files that are an HM row, chasidut and channel stubs, deleted items and copies are left out (the sites'
-headline rule, sites/packages/data/src/build.ts). Copies of an archive recording never enter
-(../sources.py). Language: what the project applied (data/lang applied_lang), else the catalog's; a row with none
+headline rule, sites/packages/data/src/build.ts), and so is a recording inside a longer version (`copy_of`): each is heard
+once, in its longest version. The possible copies (tier B) are in: with them the hours are the archive's counted total. Copies of an archive recording never enter (../sources.py). Language: what the project applied (data/lang applied_lang), else the catalog's; a row with none
 gets both the Hebrew and the Yiddish model ("he","yi").
 """
 import argparse
@@ -59,6 +59,20 @@ def settle_qids():
     return out
 
 
+def maybe_copies():
+    """Chasidut and channel rows that may be a copy of an archive recording (tier B): sources.targets() leaves them out, the
+    archive's total counts them, and a transcript of both sides is what settles them."""
+    r2 = {r["key"]: r for r in sources.jsonl("chasidut/data/r2/*.jsonl")}
+    for src, proj in (("cn", "chasidut"), ("yt", "ytchassidus")):
+        for r in sources.jsonl(f"{proj}/data/archive_ids/*.jsonl"):
+            if r["audio_status"] != "ok" or r.get("same_as_tier") != "B" or r.get("main_method"):
+                continue
+            x = r2.get(r["key"]) or {}
+            url, size = (x.get("public_url"), x.get("bytes")) if src == "cn" else (r.get("audio_url"), r.get("audio_bytes"))
+            if url:
+                yield sources._side(src, r, url, size)
+
+
 def rows():
     drop, lang = not_counted(), {}
     for r in sources.jsonl("transcripts/data/lang/*.jsonl"):
@@ -66,14 +80,16 @@ def rows():
     settle = settle_qids()
     rank = {f"rid:{r['rid']}": r["rank"] for r in sources.jsonl("unified/data/transcript_priority/*.jsonl")}
     out = []
-    for t in sources.targets():
-        if t["qid"] in drop:
+    maybe = {t["qid"]: t for t in maybe_copies()}
+    seen = {t["qid"] for t in sources.targets()}
+    for t in [*sources.targets(), *(t for q, t in maybe.items() if q not in seen)]:
+        if t["qid"] in drop or t.get("copy_of"):
             continue
         g = lang.get(t["qid"]) or {}
         lg = g.get("spoken_lang") or t["lang"]
         held = bool(g.get("held"))
         ms = ["he", "yi"] if held or lg not in ("he", "yi", "en") else [lg]
-        pr = "held" if held else "settle" if t["qid"] in settle else "priority" if t["qid"] in rank else \
+        pr = "held" if held else "settle" if t["qid"] in settle or t["qid"] in maybe else "priority" if t["qid"] in rank else \
             "open_lang" if len(ms) > 1 else ms[0]
         out.append({"qid": t["qid"], "url": t["url"], "ext": t["ext"], "dur": t["dur"], "bytes": t["bytes"], "models": ms,
                     "src": t["src"], "lang": lg, "why": pr, "rank": rank.get(t["qid"], 10 ** 6)})

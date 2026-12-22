@@ -161,6 +161,34 @@ class Queue(unittest.TestCase):
         self.assertEqual([r["qid"] for r in h[None]], ["a", "c"])
 
 
+class BulkQueue(unittest.TestCase):
+    """On the committed data: each recording once, in its longest version."""
+    @classmethod
+    def setUpClass(cls):
+        import bulk_queue as B
+        cls.B, cls.rows = B, B.rows()
+
+    def test_once(self):
+        q = [r["qid"] for r in self.rows]
+        self.assertEqual(len(q), len(set(q)))
+        import sources
+        by = sources.by_qid()
+        self.assertFalse([x for x in q if (by.get(x) or {}).get("copy_of")])
+        self.assertIn("cn:6071", q)           # the longer version
+        self.assertNotIn("rid:12464", q)      # what it holds
+        self.assertFalse(set(q) & self.B.not_counted())
+
+    def test_models(self):
+        for r in self.rows:
+            self.assertEqual(r["models"], [r["lang"]] if r["lang"] and r["why"] != "held" else ["he", "yi"])
+            self.assertTrue(r["url"].startswith("https://"))
+
+    def test_order(self):
+        s = self.B.sort_queue(self.rows)
+        why = [r["why"] for r in s]
+        self.assertEqual(why, sorted(why, key=self.B.ORDER.index))
+
+
 class Worker(unittest.TestCase):
     def test_glue_keeps_every_clip(self):
         import numpy as np

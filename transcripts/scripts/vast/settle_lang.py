@@ -105,7 +105,7 @@ def load(home, qid, sid):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("queue")
-    ap.add_argument("--settings", default="fp16-beam5-b16-vad-align-repair")
+    ap.add_argument("--settings", default="fp16-beam5-b16-vad-words-repair")
     ap.add_argument("--write")
     ap.add_argument("--show", help="print one recording's chunks")
     a = ap.parse_args()
