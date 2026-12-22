@@ -599,7 +599,9 @@ export type StatedDateMethod =
   // a ytchassidus row: the class year its playlist's title names (../ytchassidus/scripts/ingest_rules.py playlist_class_year)
   | 'playlist_year'
   // a ytchassidus row: a year the title or description states, older than the upload window (ingest_rules.reupload_year)
-  | 'title_year_reupload' | 'desc_year_reupload';
+  | 'title_year_reupload' | 'desc_year_reupload'
+  // the longer version of a recording (Cluster.canonical_method), given the day a copy it holds states (chasidut archive_ids carry_contained, 2026-12-22)
+  | 'from_contained_copy';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -1672,6 +1674,12 @@ export interface Cluster {
    * pieces of the canonical recording, not whole copies. Absent otherwise.
    */
   parts?: true;
+  /**
+   * Why a chasidut item or a channel video is the canonical row (2026-12-22): `event_audio_longer`, it holds the whole of
+   * every other member and more (its archive_ids `main_method`; owner's rule: the longer version is the main one). Absent
+   * otherwise: the archive's recording is canonical.
+   */
+  canonical_method?: 'event_audio_longer';
 }
 
 // ---------------------------------------------------------------------------
@@ -1738,7 +1746,9 @@ export interface Course {
   /** unified `courses.key`. */
   id: number;
   speaker_id: SpeakerId;
-  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it); `pass` (2026-12-17): one
+  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it); `event` (a farbrengen,
+   * chasidut and channel rows); `series_section`, `series_work` (2026-12-22, channel rows: a playlist on one section or
+   * one sefer, ../ytchassidus archive_ids `course_method`); `pass` (2026-12-17): one
    * pass of a speaker through a work in one year (chasidut archive_ids `pass_*`), `id` its `pass_course`, `key` `pass:<pass key>`,
    * `r` in pass order (`pass.pos`), `cycle` the speaker × work key its passes share. A row with a pass has the pass as its
    * `RecordingDetail.course` (`method` `pass`). */
