@@ -4,7 +4,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { SiteCtx, type PageSpec } from '../../build/context';
 import { loadModel } from '../../build/data';
 import { FIXTURE_DATA } from '../../build/paths';
-import { firstLetter, groupInPlace, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
+import { firstLetter, groupInPlace, inlineHtml, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
 import { bySeries, chunkGroups, LIST_MAX, PAGE_SIZE, seriesOrder } from './util';
 
 const model = loadModel(FIXTURE_DATA);
@@ -223,6 +223,22 @@ describe('outline', () => {
     }
     expect(level(ctx, 'book').keys(r)).toEqual(['work:tanya/likkutei_amarim']);
     expect(level(ctx, 'decade').keys(r)).toEqual(['5730']);
+  });
+});
+
+describe('inlineHtml', () => {
+  const ids = [...model.series.keys()].slice(0, 9);
+  const groups = (rows: RecordingDetail[]) => (inlineHtml(ctx, [{ group: { key: null, label: 'x', count: rows.length }, rows, start: 0, cont: false }]).match(/<summary/g) ?? []).length;
+  it('a long group: eight or more series of one row share one group, no row lost', () => {
+    expect(ids.length).toBe(9);
+    const rows = [...ids.slice(0, 8).flatMap((id) => many(1, { series_id: id })), ...many(5, { series_id: ids[8] as string }), ...many(40, {})];
+    const html = inlineHtml(ctx, [{ group: { key: null, label: 'x', count: rows.length }, rows, start: 0, cont: false }]);
+    expect(html).toContain('One recording each');
+    for (const r of rows) expect(html).toContain(r.id);
+    expect(groups(rows)).toBe(4); // the group itself, the series of five, the singles, the rest
+  });
+  it('fewer keep a group each', () => {
+    expect(groups([...ids.slice(0, 7).flatMap((id) => many(1, { series_id: id })), ...many(40, {})])).toBe(9);
   });
 });
 

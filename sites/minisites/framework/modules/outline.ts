@@ -503,20 +503,31 @@ export function trailHtml(ctx: SiteCtx, trail: Crumb[], unsplit = false): string
   return unsplit ? `<p class="ms-sub ms-unsplit" data-paged-why>${ctx.t('unsplitNote')}</p>` : '';
 }
 
+/** Series of one row on a long page that share one group from this many. */
+const SINGLES_MIN = 8;
+/** The folded group's id in place of a series id. */
+const SINGLES = '~one';
+
 /**
  * Inline rows under their headings; rows of two or more series get series subheadings. The page's
- * only group, when long (over TRIGGER_ROWS), is closed into parts: its series as closed groups, or
- * runs of 20 when it is one series.
+ * only group, when long (over TRIGGER_ROWS), is closed into parts: its series as closed groups
+ * (series of one row here share one group, "One recording each", when there are SINGLES_MIN or
+ * more: a closed group per row is only noise), or runs of 20 when it is one series.
  */
 export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
   return chunks
     .map((c) => {
-      const ser = bySeries(c.rows, ctx);
+      const all = bySeries(c.rows, ctx);
       const long = chunks.length === 1 && c.rows.length > TRIGGER_ROWS;
+      const lone = long ? all.filter(([id, rs]) => id && rs.length === 1) : [];
+      const fold = lone.length >= SINGLES_MIN;
+      const ser: [string | null, RecordingDetail[]][] = fold
+        ? [...all.filter(([id, rs]) => id && rs.length > 1), [SINGLES, lone.flatMap(([, rs]) => rs)], ...all.filter(([id]) => !id)]
+        : all;
       const body = ser.length > 1
         ? ser.map(([id, rs], k) => {
           const s = id ? ctx.model.series.get(id) : undefined;
-          const head = s ? seriesTitle(ctx, s) : ctx.t('other');
+          const head = s ? seriesTitle(ctx, s) : ctx.t(id === SINGLES ? 'oneEach' : 'other');
           return long
             ? group(head, ctx.list(rs, { toolbar: false }), { open: false, count: rs.length, id: secId('s-', `${c.group.key ?? 'x'}-${k + 1}`), level: 3 })
             : `<div class="ms-sub"><h4 class="ms-subhead">${head}</h4>${ctx.list(rs, { toolbar: false })}</div>`;
