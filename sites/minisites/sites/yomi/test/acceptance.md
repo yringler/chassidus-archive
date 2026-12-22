@@ -56,3 +56,9 @@ Build `npm run build:mini -- --site yomi`: 450 pages. Checks (`npm test` runs `b
 - All 385 day pages have `#card-tanya`. "In the list" links: Tanya 385/385, Hayom Yom 384/384, Sicha 368/368, Rambam one chapter 385/385, three chapters 377/385 (the 8 days of the Rambam's introduction, which the book list holds under "Other"); 1,899 links, every one landing on an existing anchor.
 - `/sefer-hamitzvos/`: no hero; a note under the title ("Today's portion isn't in this site's calendar yet: browse by mitzvah") linking to `/yomi/`.
 - The rambam site (same `_lib/day.ts`) builds byte-identical apart from the shared CSS and bundle hashes.
+
+## The @chassidus channel (2026-12-22, data build `ecb833bca9a7d81a`)
+
+- Selection 7,554 recordings, 1,721 h: 7,572 less 18 channel stubs. Hayom Yom 2,698 (was 796), by seven teachers with ten recordings or more and a few strays.
+- On each of the 385 day pages the Hayom Yom card has one class in front, R' Seligson's on 384; 30 Cheshvan falls to R' Katzman (`build/test/today-hero.test.ts`). `check:yomi-today` presses Play all and reads the player's queue: one Hayom Yom, before and after choosing R' Altein; the choice survives a reload; a day the chosen teacher lacks says so and plays the next.
+- `/hayom-yom/teachers/`: each count opens exactly those recordings, here or on the teacher's own site (`build/test/hayom-yom.test.ts`).

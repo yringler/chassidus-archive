@@ -31,7 +31,7 @@
 
 /* Lists and the calendar need room. The day pages are the phone column on a phone; on a desk the
    column widens so a row's title and meta sit on one line (DESIGN C9: 127 px rows at 480 px). */
-main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"], main[data-module="site:daily"] { --ms-column: 52rem; }
+main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"], main[data-module="site:daily"], main[data-module="site:teachers"] { --ms-column: 52rem; }
 @media (min-width: 900px) { main[data-module="today"], main[data-module="site:day"] { --ms-column: 48rem; } }
 /* On a desk a day's cycles flow down two columns, so a short card leaves no hole; Play all is a
    button, not a bar (check:heights, 2026-12-14). */
@@ -114,3 +114,14 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
 .ms-today-hero .ms-playall { inline-size: 100%; min-block-size: 3rem; font-weight: 700; border-radius: 999px; background: var(--cycle-color, var(--wa-color-brand-fill-loud)); color: #fff; }
 .ms-today-hero :is(.ms-card[data-card="hayomyom"], .ms-card[data-card="tanya"]) .ms-playall { color: #10221b; }
 .ms-today-links .ms-whole .ms-pn-k { color: var(--wa-color-text-link); font-size: inherit; }
+
+/* Hayom Yom, one teacher in front (_lib/hayomyom.ts): a class and its "Make him my teacher" on one line; in front
+   the button shows only once he is chosen, as the way to undo it. */
+.hy-t { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--wa-space-s); }
+.hy-t > .ms-listwrap { flex: 1 1 16rem; }
+.hy-mine.ms-chip { min-block-size: 2rem; padding-block: 0.15rem; font-size: var(--wa-font-size-s); box-shadow: none; }
+.hy-t > .hy-more { flex: 1 1 100%; margin-block: var(--wa-space-2xs); }
+[data-pick-on] .hy-mine:not([aria-pressed="true"]) { display: none; }
+.hy-others { margin-block-start: var(--wa-space-xs); }
+.hy-who td, .hy-who th { vertical-align: middle; }
+.hy-who .ms-c-y { white-space: nowrap; }
