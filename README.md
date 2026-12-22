@@ -19,5 +19,6 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [drive-sync/](drive-sync/README.md) | Tooling, not an archive: the re-runnable Drive → R2 sync and audio normalizer used by gurari/ and baras/ |
 | [sites/](sites/README.md) | Design for four public websites on Cloudflare Workers over the data above: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, with one shared data layer. Design docs and build plan only; no site code yet |
 | [downloader/](downloader/README.md) | Tooling, not an archive: a desktop app (Windows, Mac, Linux; .NET 10 + Avalonia) for finding shiurim in the archive by sefer, topic, day, speaker, series or search, and downloading the chosen ones. Reads the archive site's open data (`/data/v1/`); no download-everything button |
+| [transcripts/](transcripts/README.md) | Speech models over the archive's audio on Kaggle (ivrit.ai Whisper turbo for Hebrew and Yiddish, Whisper turbo for English, VoxLingua107 language ID): the primary spoken language of every recording in every source, compared with the languages the data had, and the piece, parsha, sicha, day and speaker that the first 2 minutes settle. Derived fields only; a runner, runbook and apply list |
 
 Adding a new source: [INGESTING.md](INGESTING.md).
