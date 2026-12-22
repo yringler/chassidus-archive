@@ -35,6 +35,20 @@ missed. The group's verdict, by file coverage (COVERED, ABSENT):
   unclear    anything else
 For partial, `copies_covered` lists the copy-side files the other side covers; `fuller` says which side holds more.
 
+The longer version (`longer`; owner, 2026-12-22: "pair them and make the longer version the main one"): a copy-side file
+that is not covered (state part) while every target it met is covered, and by it alone, is read again closely
+(`timeline`: DENSE_WIN_S windows every DENSE_STEP_S s, their best place in those targets). Hits that agree with their
+neighbours (within ANCHOR_S) lay each target on the file's own time line; what no target covers is the file's `extra`
+audio, [start, end] in s, so a transcript run can go straight to it. It holds only when the targets lack nothing the
+file has and the file lacks nothing the targets have: no stretch of EXTRA_MIN_S or more of a target outside the file or
+cut from it, and no stretch of UNMATCHED_S or more where the two are laid side by side and do not match. `longer`:
+{file: {'targets', 'extra', 'extra_s', 'cuts_s' (what the targets' own small cuts remove), 'target_extra_s'}}.
+
+A hole in the parts (`gap_targets`): HM numbers one evening's parts across its speakers, so a file that holds more than
+its speaker's parts may hold another speaker's (R' Yitzchok Goldberg's 3 Tammuz 5781, parts 3, 4 and 6: part 5 is R'
+Leibel Altein's). `groups` therefore adds, for a checked group with an uncovered copy, the group with the HM farbrengen
+rows of the same day and year whose part number falls in a hole of its targets' numbers.
+
 Calibration (`calibrate`): known-same pairs (chasidut hm_pass `same` and ytchassidus audio_pass `same` with a
 score >= 0.9, of at least CAL_MIN_S s, one file each side) and known-different pairs (the event groups' own files
 against another evening of the same speaker: a group's copies against another group's targets). Every window of
@@ -67,6 +81,9 @@ COVERED, ABSENT = 0.5, 0.1       # a file's coverage: enough to be full / not me
 GAP_S = 900                      # an unmatched stretch this long (s, first missed window's start to the last's end)
                                  # is a missing stretch, the scale of a part; shorter ones are edits or damage
 CAL_MIN_S = 1800
+DENSE_WIN_S, DENSE_STEP_S = 60, 30      # timeline(): the close reading
+EXTRA_MIN_S = 60                 # a stretch this long that only one side has is extra audio, not a trimmed edge or pause
+UNMATCHED_S = 300                # side by side and not matching for this long: not plainly the same audio there
 CHUNK = 8 << 20
 RATE_S = 0.5
 UA = 'Mozilla/5.0 (compatible; archive-catalog/1.0)'
@@ -154,8 +171,12 @@ def groups(F=None):
     'target_src', 'targets', 'state'} with file ids as fid() writes them."""
     out = []
     for proj, csrc in (('chasidut', 'chasidut'), ('ytchassidus', 'yt')):
+        if not os.path.exists(os.path.join(ROOT, proj, 'data', 'archive_ids.json')):
+            continue
         s = json.load(open(os.path.join(ROOT, proj, 'data', 'archive_ids.json'), encoding='utf-8'))
         for t in s['event_parts']['to_settle']:
+            if t['why'] == 'extra_audio':       # settled: only what the extra stretch is stays open
+                continue
             out.append({'kind': 'open', 'origin': f'{proj} to_settle {t["why"]}', 'event': t['event'],
                         'copy_src': csrc, 'copies': t['copies'], 'target_src': t['target_src'],
                         'targets': [x if isinstance(x, str) else str(x) for x in t['targets']]})
@@ -171,6 +192,7 @@ def groups(F=None):
         out.append({'kind': 'paired', 'origin': f'{csrc} event_parts', 'event': rows[0]['event_key'],
                     'copy_src': csrc, 'copies': [fid(csrc, r['key']) for r in sorted(rows, key=lambda r: r['key'])],
                     'target_src': tsrc, 'targets': [fid(tsrc, t) for t in ts]})
+    out += gap_groups()
     out += extra_groups()
     for g in out:
         g['gid'] = '+'.join(g['copies']) + '=' + '+'.join(g['targets'])
@@ -180,6 +202,43 @@ def groups(F=None):
             seen.add(g['gid'])
             uniq.append(g)
     return uniq
+
+
+def others_parts(g, recs):
+    """`gap_targets`: the HM targets of a group that are not its event's speaker's (they fill a hole in his parts)."""
+    spk = g['event'].split('|')[0].replace('yt:', '', 1).split(':')[0]
+    if g['target_src'] != 'hm' or not spk.isdigit() or spk == '0':
+        return []
+    return [t for t in g['targets'] if int(t) in recs and recs[int(t)]['speaker_id'] != int(spk)]
+
+
+def gap_groups():
+    """The groups with a hole in their HM part numbers filled (module docstring, `gap_targets`), for each checked group
+    one of whose copies is not covered."""
+    if not os.path.exists(os.path.join(OUT_DIR, 'manifest.json')):
+        return []
+    checked = [r for r in shards.read_shards(OUT_DIR) if r['target_src'] == 'hm' and r['kind'] != 'extra'
+               and not r.get('gap_targets') and (r['verdict'] == 'unclear' or r['fuller'] == 'copy')]
+    if not checked:
+        return []
+    taught = {r['rid']: r['taught_year'] for r in rd('unified', 'data', 'recording_dates') if r.get('taught_year')}
+    recs = {r['rid']: r for r in rd('unified', 'data', 'recordings') if r['src'] == 'hm' and 'genre:farbrengen' in r['genre']}
+    out = []
+    for g in checked:
+        ts = [recs[int(t)] for t in g['targets'] if int(t) in recs]
+        nums = [t['part_no'] for t in ts if t['part_no']]
+        if len(nums) < 2:
+            continue
+        days = set.intersection(*[{c for c in t['cal'] if len(c) == 9} for t in ts])
+        years = {taught.get(t['rid']) for t in ts}
+        gap = sorted(r['rid'] for r in recs.values() if r['part_no'] and min(nums) < r['part_no'] < max(nums)
+                     and r['part_no'] not in nums and days & set(r['cal']) and taught.get(r['rid']) in years
+                     and r['speaker_id'] not in {t['speaker_id'] for t in ts})
+        if gap and days and len(years) == 1:
+            out.append({'kind': 'open', 'origin': 'hole in the parts of ' + g['gid'], 'event': g['event'],
+                        'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': 'hm',
+                        'targets': sorted(g['targets'] + [str(x) for x in gap], key=int)})
+    return out
 
 
 def extra_groups():
@@ -477,7 +536,8 @@ def compare(g, F, hit):
     ep, mp = envs(F, g['targets'])
     missing = sorted(mq + mp)
     row = {'gid': g['gid'], 'kind': g['kind'], 'origin': g['origin'], 'event': g['event'] or '',
-           'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': g['target_src'], 'targets': g['targets']}
+           'copy_src': g['copy_src'], 'copies': g['copies'], 'target_src': g['target_src'], 'targets': g['targets'],
+           'gap_targets': g['gap_targets']}
     if missing:
         row.update({'verdict': 'not_checked', 'why': 'no audio to fetch for ' + ', '.join(missing)})
         return row, None
@@ -511,8 +571,108 @@ def compare(g, F, hit):
                 'copies_covered': sorted(f for f, x in cq.items() if x == 'full'),
                 'targets_met': sorted(f for f, x in cp.items() if x in ('full', 'part')), 'target_of': tof,
                 'copy_met': {f: sorted(x['met']) for f, x in files.items() if x['side'] == 'copy' and x['met']},
-                'consistent': min(cons) if cons else None, 'files': files})
+                'consistent': min(cons) if cons else None, 'files': files,
+                'longer': longer_of(cq, cp, files, eq, ep) if v in ('partial', 'unclear') else {}})
     return row, (sq, sp)
+
+
+def dense(x, others):
+    """[(t, file, offset)] of the DENSE_WIN_S windows of envelope x, every DENSE_STEP_S s, that match one of `others`
+    ({file: envelope}) at r >= HIT and agree with a neighbour: another such window within 4 steps, in the same file, at
+    an offset within ANCHOR_S."""
+    n, hits = int(DENSE_WIN_S / FRAME_S), []
+    t = 0.0
+    while t + DENSE_WIN_S <= len(x) * FRAME_S:
+        w = x[int(t / FRAME_S): int(t / FRAME_S) + n]
+        if w.std() >= FLAT_DB:
+            best = None
+            for f, e in others.items():
+                b = best_lag(w, e)
+                if b and (best is None or b[0] > best[0]):
+                    best = (b[0], f, b[1] * FRAME_S - t)
+            if best and best[0] >= HIT:
+                hits.append((t, best[1], best[2]))
+        t += DENSE_STEP_S
+    return [h for h in hits if any(g is not h and g[1] == h[1] and abs(g[0] - h[0]) <= 4 * DENSE_STEP_S
+                                   and abs(g[2] - h[2]) <= ANCHOR_S for g in hits)]
+
+
+def in_order(hits):
+    """The hits of one file that run in order: runs of neighbours whose offsets agree within ANCHOR_S, of RUN_MIN hits or
+    more (a chance run is one or two windows), and of those the chain with the most hits whose places rise on both
+    sides (a copy plays its original in order)."""
+    runs = []
+    for h in hits:
+        if runs and abs(runs[-1][-1][2] - h[2]) <= ANCHOR_S:
+            runs[-1].append(h)
+        else:
+            runs.append([h])
+    runs = [r for r in runs if len(r) >= RUN_MIN]
+    best = []                       # best chain ending in each run: (hits, runs)
+    for i, r in enumerate(runs):
+        c = max([b for j, b in enumerate(best) if runs[j][-1][0] + runs[j][-1][2] <= r[0][0] + r[0][2]],
+                key=lambda b: b[0], default=(0, []))
+        best.append((c[0] + len(r), c[1] + [r]))
+    return [h for r in (max(best, key=lambda b: b[0])[1] if best else []) for h in r]
+
+
+RUN_MIN = 3
+
+
+def timeline(x, others):
+    """How the files `others` lie on the time line of the longer file x (module docstring "The longer version"):
+    {'targets', 'extra', 'extra_s', 'cuts_s', 'target_extra_s', 'ok', 'why'}. `ok`: every file of `others` lies whole on
+    x's line, in one run, and x has extra audio."""
+    T = len(x) * FRAME_S
+    hits = dense(x, others)
+    hits = sorted(h for f in others for h in in_order([h for h in hits if h[1] == f]))
+    spans, cuts, lost, why = [], 0.0, 0.0, ''
+    for f, e in others.items():
+        hs = [h for h in hits if h[1] == f]
+        if not hs:
+            why = why or f'{f}: no place on the longer file'
+            continue
+        D = len(e) * FRAME_S
+        a, b = -hs[0][2], D - hs[-1][2]                 # where f starts and ends on x's line
+        head, tail = max(0.0, -a), max(0.0, b - T)      # what f holds before x starts, after x ends
+        inner = 0.0
+        for (t1, _f, o1), (t2, _g, o2) in zip(hs, hs[1:]):
+            cuts += max(0.0, o1 - o2)                   # x goes on where f was cut
+            inner = max(inner, o2 - o1)                 # f holds what x lacks
+            if t2 - t1 - DENSE_WIN_S >= UNMATCHED_S and abs(o1 - o2) < t2 - t1 - DENSE_WIN_S - UNMATCHED_S:
+                why = why or f'{f}: no match for {t2 - t1 - DENSE_WIN_S:.0f} s from {t1 + DENSE_WIN_S:.0f} s'
+        for gap, name in ((hs[0][0] - max(a, 0.0), 'start'), (min(b, T) - hs[-1][0] - DENSE_WIN_S, 'end')):
+            if gap >= UNMATCHED_S:
+                why = why or f'{f}: no match for {gap:.0f} s at its {name}'
+        lost = max(lost, head, tail, inner)
+        spans.append((max(a, 0.0), min(b, T)))
+    if lost >= EXTRA_MIN_S:
+        why = why or f'the shorter side holds {lost:.0f} s the longer one lacks'
+    extra, at = [], 0.0
+    for a, b in sorted(spans) + [(T, T)]:
+        if a - at >= EXTRA_MIN_S:
+            extra.append([round(at), round(a)])
+        at = max(at, b)
+    # a long cut inside one file: x's own stretch there
+    for (t1, f1, o1), (t2, f2, o2) in zip(hits, hits[1:]):
+        if f1 == f2 and o1 - o2 >= EXTRA_MIN_S:
+            m = t1 + DENSE_WIN_S
+            extra.append([round(m), round(m + o1 - o2)])
+            cuts -= o1 - o2
+    extra.sort()
+    return {'targets': sorted(others), 'extra': extra, 'extra_s': sum(b - a for a, b in extra), 'cuts_s': round(cuts),
+            'target_extra_s': round(lost), 'ok': not why and bool(extra), 'why': why or ('' if extra else 'no extra audio')}
+
+
+def longer_of(cq, cp, files, eq, ep):
+    """{copy file: timeline} of the copies that hold the targets they met and more: state part, and each target it met
+    is full and met in no other copy."""
+    out = {}
+    for f, st in cq.items():
+        ts = list(files[f]['met'])
+        if st == 'part' and ts and all(cp.get(t) == 'full' and list(files[t]['met']) == [f] for t in ts):
+            out[f] = timeline(eq[f], {t: ep[t] for t in ts})
+    return out
 
 
 def med(v):
@@ -644,6 +804,18 @@ def all_urls(F, gs):
     return urls, nofile
 
 
+_F = None
+
+
+def _worker():
+    global _F
+    _F = Files()
+
+
+def _compare(job):
+    return compare(job[0], _F, job[1])[0]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=('groups', 'fetch', 'calibrate', 'build'))
@@ -680,14 +852,18 @@ def main(argv=None):
     for gid, r in old.items():     # a group checked before keeps its row as first listed (`kind`: paired or open
         by_gid[gid] = {k: r[k] for k in ('gid', 'kind', 'origin', 'event', 'copy_src', 'copies', 'target_src',
                                          'targets')}     # before the audio), whatever the pairing made of it since
+    for g in by_gid.values():
+        g['gap_targets'] = others_parts(g, F.recs)
     nums = {gid: r['n'] for gid, r in old.items()}
     nxt = max(nums.values(), default=0)
     rows = []
-    for gid in sorted(by_gid, key=lambda x: (nums.get(x, 10 ** 9), x)):
+    order = sorted(by_gid, key=lambda x: (nums.get(x, 10 ** 9), x))
+    with concurrent.futures.ProcessPoolExecutor(a.j, initializer=_worker) as ex:
+        got = list(ex.map(_compare, [(by_gid[gid], hit) for gid in order], chunksize=4))
+    for gid, row in zip(order, got):
         if gid not in nums:
             nxt += 1
             nums[gid] = nxt
-        row, _ = compare(by_gid[gid], F, hit)
         rows.append(dict({'n': nums[gid]}, **row, method='event_audio', checked=summ.get('checked') or today()))
         print(nums[gid], row['verdict'], gid, flush=True)
     rows.sort(key=lambda r: r['n'])
@@ -696,8 +872,10 @@ def main(argv=None):
 
 def write(rows, summ, hit):
     fields = ('n', 'gid', 'kind', 'origin', 'event', 'copy_src', 'copies', 'target_src', 'targets', 'verdict', 'why',
-              'fuller', 'copies_covered', 'targets_met', 'target_of', 'copy_met', 'consistent', 'method', 'checked')
-    dflt = {'why': '', 'fuller': '', 'copies_covered': [], 'targets_met': [], 'target_of': {}, 'copy_met': {}}
+              'fuller', 'copies_covered', 'targets_met', 'target_of', 'copy_met', 'gap_targets', 'longer', 'consistent',
+              'method', 'checked')
+    dflt = {'why': '', 'fuller': '', 'copies_covered': [], 'targets_met': [], 'target_of': {}, 'copy_met': {},
+            'gap_targets': [], 'longer': {}}
     out = [{k: r.get(k, dflt.get(k)) for k in fields} for r in rows]
     shards.write_shards(OUT_DIR, out, 'n', shard_rows=50, built_by='chasidut/scripts/event_audio.py')
     ffields = ('k', 'n', 'file', 'side', 'dur_s', 'windows', 'cover', 'state', 'missing', 'met', 'offset_s', 'r_med',
@@ -714,7 +892,8 @@ def write(rows, summ, hit):
     summ['thresholds'] = {'hit': hit, 'anchor_s': ANCHOR_S, 'covered': COVERED, 'absent': ABSENT, 'gap_s': GAP_S,
                           'win_s': WIN_S,
                           'start_s': START_S, 'step_s': STEP_S, 'min_win': MIN_WIN, 'frame_s': FRAME_S,
-                          'flat_db': FLAT_DB}
+                          'flat_db': FLAT_DB, 'dense_win_s': DENSE_WIN_S, 'dense_step_s': DENSE_STEP_S,
+                          'extra_min_s': EXTRA_MIN_S, 'unmatched_s': UNMATCHED_S}
     summ['verdicts'] = {k: dict(sorted(collections.Counter(r['verdict'] for r in rows if r['kind'] == k).items()))
                         for k in ('paired', 'open', 'extra')}
     shards.write_small_json(OUT_JSON, summ)

@@ -116,7 +116,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 611,
+  "distinct": 606,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11713",
    "https://archive.shiurim.torahlearningtools.com/r/11714",
@@ -127,7 +127,7 @@
  },
  "source_links": {
   "chassidus-content.com": 541,
-  "video.chasidut.net": 15,
-  "www.youtube.com": 55
+  "video.chasidut.net": 13,
+  "www.youtube.com": 52
  }
 }

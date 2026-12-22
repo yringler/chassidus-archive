@@ -147,19 +147,23 @@
   "step_s":300,
   "min_win":6,
   "frame_s":0.25,
-  "flat_db":1.0
+  "flat_db":1.0,
+  "dense_win_s":60,
+  "dense_step_s":30,
+  "extra_min_s":60,
+  "unmatched_s":300
  },
  "verdicts":{
   "paired":{
    "different":2,
-   "partial":3,
-   "same":52
+   "partial":7,
+   "same":71
   },
   "open":{
-   "different":4,
-   "partial":7,
-   "same":13,
-   "unclear":3
+   "different":29,
+   "partial":35,
+   "same":23,
+   "unclear":13
   },
   "extra":{
    "different":4,

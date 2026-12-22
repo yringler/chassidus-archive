@@ -36,6 +36,19 @@ Data gaps closed 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites fo
   story_words(text)                  memories of a person (זכרונות, Memories) as genre:story (`title_genre_word`)
   name_less_speaker(title, ...)      a playlist title without the segment that names its teacher
                                      (`playlist_title_less_speaker`)
+
+Data gaps closed 2026-12-22 (docs/archive-ingest.md "Data gaps of the mini-site replan"):
+  course_key(r, series, stems)       the row's course: chasidut's key rule (archive_ids.course_key_of), then the series
+                                     and the numbered run (`course_method` series_section, series_work, series, stem)
+  part_stem(title)                   what a numbered class is part of: the title before its part number
+  title_work_wins(own, title_works)  the work a title names over its playlist's (`title_work_over_playlist`)
+  sefer_year(title)                  the year right after 'ספר המאמרים' / 'המשך' (`title_sefer_year`)
+  hadran(title, year)                the Rebbe's hadran on the Rambam or Shas (`title_hadran`)
+  he_parsha(title, bare)             a parsha a title names in Hebrew after 'פרשת', or alone in a weekly-parsha playlist
+                                     (`title_parsha_word`, `title_parsha_bare`)
+  TitleSpeakers                      the archive speaker a title or description names in a spelling rules.py lacks
+                                     (`speaker_method` title_name_*)
+  hayom_yom_apart(r, target)         a probable match that cannot be: a Hayom Yom class against another work or day
 """
 from __future__ import annotations
 
@@ -362,8 +375,8 @@ def title_day_windows(title):
     return out
 
 
-PARSHA_LEAD = re.compile(r'^(?:parsh[ao]s|parshat|parashat|parsha|insights|on)$', re.I)
-PARSHA_NAMED = re.compile(r'^(?:parsh[ao]s|parshat|parashat|parsha)$', re.I)
+PARSHA_LEAD = re.compile(r'^(?:parsh[aeo]s|parshat|parashat|parshah?|insights|on|week|ma?a?m[ae]r)$', re.I)
+PARSHA_NAMED = re.compile(r'^(?:parsh[aeo]s|parshat|parashat|parshah?)$', re.I)
 _PSKEL = {}
 
 
@@ -428,15 +441,29 @@ LS_SICHA_EN = re.compile(r'\bsicha\s*#?\s*(\d{1,2})(?!\d)', re.I)
 LS_WORDS_BEFORE_VOL = 3
 
 
-def ls_volume_sicha(title, parsha_names=()):
+LS_SHIUR = re.compile(r'^\s*,?\s*(?:שיעור)\s+[א-ת]{1,2}(?![א-ת])')
+
+
+def ls_volume_sicha(title, parsha_names=(), is_ls=False):
     """(volume, sicha number) of a Likkutei Sichos class, either None. Hebrew: chasidut's ls_title (the first 'חלק n'
     after the alias is the volume, 'שיחה n' the sicha), kept only when the volume is plainly one: a sicha number is
     given, a second 'חלק' follows (the class's part), or at most LS_WORDS_BEFORE_VOL words stand between the alias
     and the volume ('לקוטי שיחות פרשת אחרי חלק ג'); 'ליקוטי שיחות שבועות בנושא הקשר בין משה רבינו ... חלק ב'' is the
     class's part 2, not volume 2. English: 'Chelek 14', 'Vol 10', 'Likkutei Sichos 16 …' (also the channel's typo
     'check 10') is the volume, 'Sicha 1' or the row's parsha followed by a number ('Nitzavim 2', "Va'eira 2": one of
-    `parsha_names` by its consonant skeleton, en_skel) the sicha. Method `ls_title`."""
+    `parsha_names` by its consonant skeleton, en_skel) the sicha. Since 2026-12-22 a 'חלק n' right before the class's own
+    'שיעור m' is the volume ('… פורים חלק ז' שיעור א''), and with `is_ls` (a row its playlist files under Likkutei Sichos)
+    a title that names no work is read the same way where it gives a second 'חלק', a sicha or a שיעור ('ח"י אלול … חלק
+    כ"ד חלק א''). Method `ls_title`."""
     u = CR.unified()
+    if is_ls and HEBREW_LETTER.search(title or '') and not CR.LS_ALIAS.search(u.N.unify_quotes(title)) \
+            and not any(x.startswith('work:') for x in CR.title_sids(title)):
+        t2 = 'לקוטי שיחות ' + title
+        v2, n2, p2 = CR.ls_title(t2)
+        t3 = u.N.unify_quotes(u.N.strip_marks(t2)).replace('"', '').replace("'", '')
+        c2 = CR.LS_CHELEK.search(t3)
+        if v2 and (n2 or p2 or LS_SHIUR.match(t3[c2.end():])):
+            title = t2
     vol, num, part = CR.ls_title(title)
     if vol:
         t = u.N.unify_quotes(u.N.strip_marks(title or '')).replace('"', '').replace("'", '')
@@ -445,7 +472,7 @@ def ls_volume_sicha(title, parsha_names=()):
         a = CR.LS_ALIAS.match(rest)
         c = CR.LS_CHELEK.search(rest)
         between = len(rest[a.end() if a else 0:c.start()].split()) if c else 99
-        if num or part or between <= LS_WORDS_BEFORE_VOL:
+        if num or part or between <= LS_WORDS_BEFORE_VOL or c and LS_SHIUR.match(rest[c.end():]):
             return vol, num
         return None, None
     m = LS_VOL_EN.search(title or '')
@@ -613,3 +640,450 @@ def name_less_speaker(title, person, variants, matches):
     if not out or out == t.strip() or matches(out, variants)[1]:
         return ''       # nothing cut, nothing left, or another teacher still named ('היום יום - הרב לייבל אלטיין - …')
     return out
+
+
+# ---------------------------------------------------------------- data gaps of the mini-site replan (2026-12-22)
+
+# ---- course
+
+# the class's own part marker: the last 'חלק n' (chasidut's chelek_part), else PART_WORD / PART_HASH / PART_SHIUR
+STEM_TAIL = re.compile(r'[\s,|\-\u2013\u2014.:(#]+$')
+
+
+def _part_head(title):
+    """(the title with its quotes and marks gone, where its part marker starts there, the head as written) or None."""
+    u = CR.unified()
+    raw = u.N.unify_quotes(u.N.strip_marks(title or ''))
+    keep = [i for i, c in enumerate(raw) if c not in '"\'\u2019']
+    t = ''.join(raw[i] for i in keep)
+    at = None
+    for m in CR.CHELEK.finditer(t):
+        if not CR.NOT_PART_BEFORE.search(t[:m.start()]):
+            at = m.start()
+    if at is None:
+        at = min((m.start() for rx in (PART_WORD, PART_HASH, PART_SHIUR) for m in rx.finditer(t)), default=None)
+    return None if at is None else (t[:at], STEM_TAIL.sub('', re.sub(r'\s+', ' ', raw[:keep[at]])).strip())
+
+
+def part_name(title):
+    """A numbered run's name: the title before the part marker, as written."""
+    got = _part_head(title)
+    return got[1] if got else ''
+
+
+def part_stem(title):
+    """What a numbered class is a part of: the title's words before its part marker ('לימוד התורה -  לא לבטל תורה חלק
+    ג' שנת תש"פ' -> 'לימוד התורה לא לבטל תורה'; 'Kapital 121, Class Two By …' -> 'kapital 121'), quotes, marks and
+    separators removed, lower case; '' when there is no marker or fewer than two words stand before it."""
+    got = _part_head(title)
+    if not got:
+        return ''
+    words = re.sub(r'[^\w\u05d0-\u05ea]+', ' ', STEM_TAIL.sub('', got[0])).lower().split()
+    return ' '.join(words) if len(words) >= 2 else ''
+
+
+def stem_runs(rows, titles):
+    """{row key: (stem, run)}: the numbered runs of one speaker's titles, for the courses the subjects do not give. Rows
+    of one speaker with one part_stem and a part number are a run when they carry two part numbers or more. In upload
+    order a part number that comes again more than STEM_GAP_DAYS after its last class starts the next run (the course
+    taught again), numbered from 1. `rows`: archive_ids rows; `titles`: {key: title}."""
+    by = {}
+    for r in rows:
+        if r['part_no'] and r['unified_speaker_id'] is not None:
+            st = part_stem(titles[r['key']])
+            if st:
+                by.setdefault((r['unified_speaker_id'], st), []).append(r)
+    out = {}
+    for (_spk, st), mem in by.items():
+        runs, seen = [[]], {}
+        for r in sorted(mem, key=lambda r: (r['date_ceiling'] or '', r['key'])):
+            d = datetime.date.fromisoformat(r['date_ceiling'])
+            last = seen.get(r['part_no'])
+            if last and (d - last).days > STEM_GAP_DAYS:
+                runs.append([])
+                seen = {}
+            runs[-1].append(r)
+            seen[r['part_no']] = d
+        for i, run in enumerate(runs, 1):
+            if len({r['part_no'] for r in run}) >= 2:
+                for r in run:
+                    out[r['key']] = (st, i)
+    return out
+
+
+STEM_GAP_DAYS = 120
+# sefarim of separate sichos and maamarim: a run of numbered classes on one is the course, and the rest are one course
+# only in the teacher's own playlist (the channel's general 'לקוטי שיחות' playlist holds every teacher's)
+ANTHOLOGIES = {f'work:{w}' for w in ('likkutei_sichos', 'sefer_hasichos', 'torah_or', 'likkutei_torah', 'or_hatorah',
+                                     'sefer_hamaamarim', 'sefer_hamaamarim_melukat', 'toras_menachem')}
+DAILY_WORKS = ('work:hayom_yom',)      # a daily class by date is no course: its days are its order
+
+
+def course_key(r, series, stem, base):
+    """(course_key, method) of a channel row, or ('', ''). A row of a pass is in the pass's course (`pass`, key
+    `pass:<pass_key>`: chasidut's pass_course). Then chasidut's rule (`base`: archive_ids.course_key_of's answer: `piece`, `section`, `event`, `work_year`). Then, for a row it leaves, the
+    channel's own taxonomy, by unified courses.py's keys:
+      series_section  its playlist is on one section of a work (`shape` section): `c:<section>`
+      series_work     its playlist is a course (`shape` course: one teacher's playlist on a sefer): the row's deepest
+                      work, `w:<work>:`, the key unified gives a speaker's undated classes of a sefer, so it joins his
+                      HM or otzer course on it
+                      (for the ANTHOLOGIES, sefarim of separate sichos and maamarim, only after `stem` and only in the
+                      teacher's own playlist)
+      stem            it is in a numbered run of the speaker's titles (stem_runs): `t:<stem>`, with `|<run>` from the
+                      second run on
+      series          its playlist is a course but the row has no one work: `s:yt:<series_key>`
+    No course for a daily class (DAILY_WORKS), a speaker-less row or genre:ideas."""
+    if set(DAILY_WORKS) & set(r['work']):
+        return '', ''
+    if r['pass_key']:
+        return f'pass:{r["pass_key"]}', 'pass'
+    if base[0]:
+        return base
+    if r['unified_speaker_id'] is None or 'genre:ideas' in r['genre']:
+        return '', ''
+    shape = (series or {}).get('shape')
+    if shape == 'section':
+        secs = [s for s in series['sids'] if s.startswith('sec:')]
+        if len(secs) == 1 and secs[0] in r['section']:
+            return f'c:{secs[0]}', 'series_section'
+    ws = [x for x in r['work'] if not any(o != x and o.startswith(x + '/') for o in r['work'])]
+    run = (f't:{stem[0]}' + (f'|{stem[1]}' if stem[1] > 1 else ''), 'stem') if stem else None
+    if shape == 'course' and len(ws) == 1:
+        if ws[0] not in ANTHOLOGIES:
+            return f'w:{ws[0]}:', 'series_work'
+        if run or r['series_method'].startswith('playlist_own_speaker'):
+            return run or (f'w:{ws[0]}:', 'series_work')
+        return '', ''
+    if run:
+        return run
+    if shape == 'course':
+        return f's:yt:{r["series_key"]}', 'series'
+    return '', ''
+
+
+# ---- the sefer
+
+# (the playlist's work, the work the title opens with): the title's wins. Beside these, two parts of one work (Tanya's
+# Igeres HaKodesh in a Likkutei Amarim playlist)
+TITLE_WINS = {('likkutei_sichos', 'sefer_hasichos'), ('likkutei_torah', 'torah_or'), ('torah_or', 'likkutei_torah')}
+
+
+def title_work_wins(own, named, title):
+    """The work id a title names that replaces its playlist's, or None. `own`: the playlists' work ids, `named`: the
+    title's. One work each, different, and either two parts of one work ('אגרת הקודש סימן י"ג' in the playlist
+    'לקוטי אמרים תניא') or a TITLE_WINS pair the title opens with ('ספר השיחות פרשת שלח' in 'לקוטי שיחות'). Any other
+    pair keeps the playlist's (Hemshech Samach-Vav over 'ספר המאמרים המשך תרס"ו'; Hayom Yom over the custom it is on)."""
+    own = [w for w in own if not any(o != w and o.startswith(w + '/') for o in own)]
+    if len(own) != 1 or len(named) != 1:
+        return None
+    a, b = own[0], next(iter(named))
+    if a == b:
+        return None
+    if '/' in a and '/' in b and a.rsplit('/', 1)[0] == b.rsplit('/', 1)[0]:
+        return b
+    if (a, b) in TITLE_WINS:
+        head = CR.unified().N.norm(title or '').split()[:2]
+        if CR.unified().c.work_of(' '.join(head)) and CR.unified().c.work_of(' '.join(head))[0] == b:
+            return b
+    return None
+
+
+SEFER_YEAR = re.compile(r'ספר\s+המאמרים\s+(?:של\s+|שנת\s+)?(\S+)|(?<![א-ת])המשך\s+(?:ספר\s+המאמרים\s+)?(\S+)')
+
+
+def sefer_year(title):
+    """The year of the sefer a title names right after 'ספר המאמרים' or 'המשך' ('ספר המאמרים תרצ"ו ד"ה לך אמר לבי',
+    'המשך רנ"ט'), 5500-5752; else None. The class's year ('שנת תשפ"ג') comes elsewhere in the title. Method
+    `title_sefer_year`."""
+    u = CR.unified()
+    for m in SEFER_YEAR.finditer(u.N.unify_quotes(u.N.strip_marks(title or ''))):
+        tok = (m.group(1) or m.group(2)).strip(' ,.-')
+        ys = [y for y in u.S.years_in(tok) if y <= LATE_YEAR]
+        if len(ys) == 1:
+            return ys[0]
+    return None
+
+
+HADRAN = re.compile(r'(?<![א-ת])ה?הדרן\s+(?:על\s+(?:ה?רמב["\u05f4]?ם|ה?ש["\u05f4]?ס)|(?:ה?)תש\S+)'
+                    r'|\bhadr[ae]n\s+(?:by\s+the\s+(?:lubavitcher\s+)?rebbe|on\s+the\s+rambam)', re.I)
+
+
+def hadran(title, years):
+    """Whether a title is a class on one of the Rebbe's hadranim (work:hadranim): 'הדרן על הרמב"ם' / 'על הש"ס' /
+    'הדרן תשל"ה', or 'Hadran by the … Rebbe', and the hadran's year on the row (`years`, 5711-5752) or 'Rebbe' in the
+    words. A speaker's own hadran on a tractate ('Hadran on Mesechta Eiruvin') is not. Method `title_hadran`."""
+    m = HADRAN.search(CR.unified().N.unify_quotes(title or ''))
+    return bool(m) and (any(5711 <= y <= LATE_YEAR for y in years) or 'rebbe' in m.group(0).lower())
+
+
+# ---- the parsha, in Hebrew
+
+HE_PARSHA_WORD = re.compile(r'(?<![א-ת])(?:[ולבהמש]?(?:פרשת|פרשה|פרשיות)|ש["\u05f4]פ|(שבת))\s+')
+HE_TOKEN = re.compile('[א-ת]+')
+# names of a parsha that are common words: read only after 'פרשת' / 'ש"פ'
+COMMON_PARSHA = {'שמות', 'צו', 'נשא', 'שלח', 'דברים', 'במדבר', 'אמור', 'ראה', 'עקב', 'בא', 'תרומה', 'משפטים', 'שופטים',
+                 'קדושים', 'תצא', 'תבוא', 'שמיני', 'פרה', 'ברכה', 'קרח', 'פנחס', 'חוקת', 'חקת', 'מסעי', 'מטות', 'יתרו',
+                 'וילך'}
+BEFORE_NAME = {'הרב', 'ר', 'רבי', 'מהרב', 'והרב'}
+
+
+def _parsha_at(toks, i):
+    """([parsha ids], words used) of the parsha named at toks[i:], the longest of 3, 2, 1 words; ([], 0)."""
+    u = CR.unified()
+    for n in (3, 2, 1):
+        if i + n <= len(toks):
+            ps = u.c.parsha_of(' '.join(toks[i:i + n]))
+            if ps:
+                return list(ps), n
+    return [], 0
+
+
+def he_parsha(title, bare=False):
+    """[parsha id] the one parsha (or the one pair read together) a title names in Hebrew: after 'פרשת' (also 'לפרשת',
+    'בפרשת'), 'ש"פ' or 'שבת' ('שיעור מיוחד לפרשת וישב בנושא …', 'שבת בשלח שבת שירה'), wherever it stands: unified's
+    title classifier reads it only in its own forms. With `bare` (a row of a weekly-parsha playlist, archive_map
+    `title_parsha`), else a parsha's name standing alone ('די גרויסקייט פון ויצא', 'ד"ה ויהיו חיי שרה תשי"ב'), never a name
+    that is also a common word (COMMON_PARSHA) and never after 'הרב' / 'ר''. Two different parshiyos give none.
+    Methods `title_parsha_word`, `title_parsha_bare`."""
+    u = CR.unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or ''))
+    got = []
+    for m in HE_PARSHA_WORD.finditer(t):
+        toks = HE_TOKEN.findall(t[m.end():m.end() + 60].replace('"', '').replace("'", ''))
+        if not toks or m.group(1) and toks[0] in COMMON_PARSHA:
+            continue
+        ps, _n = _parsha_at(toks, 0)
+        if ps and ps not in got:
+            got.append(ps)
+    if not got and bare:
+        toks = HE_TOKEN.findall(t.replace('"', '').replace("'", ''))
+        i = 0
+        while i < len(toks):
+            ps, n = _parsha_at(toks, i)
+            if ps and not (toks[i] in COMMON_PARSHA and (n == 1 or len(toks[i + 1]) == 1)) and not (i and toks[i - 1] in BEFORE_NAME):
+                if ps not in got:
+                    got.append(ps)
+                i += n
+            else:
+                i += 1
+    return got[0] if len(got) == 1 else []
+
+
+# ---- the speaker
+
+HONORIFIC = re.compile(r"(?<![א-ת])(?:שיחי(?:ה)?['\u05f3]?|שליט[\"\u05f4]?א|שי['\u05f3])(?![א-ת])")
+LEAD_HE = re.compile(r'(?<![א-ת])(?:הרה[\"\u05f4]?[חגת]|הגה[\"\u05f4]?[חצ]|הרב\s+הראשי)(?![א-ת])\s*(?:והרה[\"\u05f4]?ח\s*)?')
+LEAD_EN = re.compile(r"\b(?:(?:Rabbis?|Rabi|Rav|Reb|Harav|R\.?)\s+|R['\u2019]\s*|(By)\s+(?!R))((?:[A-Za-z][A-Za-z'\u2019.\-]*\s*){1,5})", re.I)
+# a name after one of these words is what the title is about, not who speaks
+SUBJECT_HE = re.compile(r'(?:(?<![א-ת])(?:של|על|אודות|לדמותו של|נשמת|מאחרי)\s+|לע["\u05f4]נ\s+)$')
+SUBJECT_EN = re.compile(r'\b(?:of|about|nishmas|for|on)\s+$', re.I)
+EN_FIRST_ALIAS = [{'shulem', 'sholom', 'shalom', 'shlom'}, {'aharon', 'ahron', 'aaron', 'ahren', 'aron'}]
+# spellings no rule reaches, each checked on its rows: name (Hebrew, or English in enorm form) -> speaker
+SPEAKER_HAND = {
+    'סימון גייקובסון': (10028, "ג'ייקובסון is the channel's own spelling of Jacobson (R' Yossi: rules.ALIASES)"),
+    'משה קוטלרסקי': (10076, 'Kotlarsky; the channel elsewhere swaps two letters (קוטרלסקי, rules.NEW_SPEAKERS 76)'),
+    'chaim yehuda krinaky': (10054, 'Krinsky with an a for the s; the channel writes חיים יהודה קרינסקי'),
+    'yosef yitzhak jacobson': (23, "YY Jacobson's full name, as יוסף יצחק ג'ייקובסון (rules.ALIASES)"),
+    'shlomo zarci': (86, 'Zarchi with the h lost'),
+    'yosef chaim kanter': (10023, "Yosef Chaim Kantor (rules.NEW_SPEAKERS 23)"),
+}
+# several speakers by the title's own words, one of them perhaps with no title ('עם יוסף גרינבערג, הרב מאיר אשכנזי')
+MANY_SPEAKERS = re.compile(r'\bspeakers\b|הנואמים|נואמים|(?<![א-ת])עם\s+(?!ה?רב|ר\')[א-ת]+\s+[א-ת]+,\s*הרב', re.I)
+EN_SKIP = {'the', 'rebbe', 'lubavitcher', 'chabad'}
+
+
+def en_name_fold(word):
+    """An English name word's sound: lower case, sh / sch, ch / kh, ph as one sound, c, q and ck as k, z and tz as one,
+    doubled letters once, vowels, y, w and h dropped ('Gourarie', 'Gurary' -> 'gr'; 'Shorr', 'Shor' -> 'Sr'; 'Klyne',
+    'Klein' -> 'kln')."""
+    s = re.sub('[^a-z]', '', (word or '').lower())
+    for i, grp in enumerate(EN_FIRST_ALIAS):
+        if s in grp:
+            return f'#{i}'
+    for a, b in (('sch', 'S'), ('sh', 'S'), ('ch', 'X'), ('kh', 'X'), ('ph', 'f'), ('ck', 'k'), ('c', 'k'), ('q', 'k'),
+                 ('tz', 'z')):
+        s = s.replace(a, b)
+    initials = s if len(s) == 2 and s[0] == s[1] else ''      # 'YY'
+    s = re.sub('[aeiouywh]', '', s) or initials
+    return re.sub(r'(.)\1+', r'\1', s)
+
+
+class TitleSpeakers:
+    """The archive speaker a title (else a description) names in a spelling the channel's own rule (rules.py) does not
+    know, for the videos it leaves with nobody. Hebrew names by chasidut's matcher (archive_rules.SpeakerNames: spelling
+    skeletons, first names that agree, short forms), English ones by en_name_fold against the speakers' English names.
+
+    find(text) -> (speaker_id or None, method, [names left unmatched], why). A speaker is given only when
+      - the text credits exactly one person: every name after 'הרב' / 'Rabbi' counts, known or not, so an evening of two
+        speakers has none; Hebrew and English names of one speaker are one person; a name the title is about
+        ('השלושים של הרב יואל כהן', 'Shloshim Of Reb Yoel Kahn', 'סיפורים על הרב …') is left out when another name
+        remains, and gives nobody when none does;
+      - the name has a first name and a surname (a bare surname fits several people), and fits one speaker;
+      - the text is no panel.
+    `text2` (the description) is read when the text names nobody, or gives only a surname that the description's one
+    speaker has.
+    A bare Hebrew surname is matched only as the channel itself uses it (`title_surname_channel`): `credited`
+    ([(title, speaker id)] of the videos a teacher's own playlist credits) gives the surname alone at least
+    SURNAME_MIN times and always for one speaker ('הרב פרקש': 136 of 136 R' Asher Farkash, though the archive has two more
+    Farkashes, whom the channel names in full).
+    Methods: title_name_hand (SPEAKER_HAND too), title_speaker_name, title_name_normalised, title_first_name_alias (chasidut's), and
+    title_name_en; with desc_ for title_ when the description gave it. `why`: none, several_names, several_speakers,
+    unknown, surname_only, subject, panel."""
+
+    SURNAME_MIN = 20
+
+    def __init__(self, speakers, texts=(), credited=()):
+        self.rules = load_own_rules()
+        corpus = {n for t in texts for n, end in CR.title_speaker_spans(self.clean(t)) if end}
+        self.he = CR.SpeakerNames(speakers, corpus)
+        self.en = {}
+        names = [(s['speaker_id'], s['name_en']) for s in speakers if s.get('name_en') and s.get('is_person') is not False]
+        names += [(sid, k) for k, sid in self.rules.ALIASES_EN.items()]
+        for sid, name in names:
+            ws = self.en_words(re.sub(r'\([^)]*\)', ' ', name))
+            if len(ws) >= 2:
+                self.en.setdefault(en_name_fold(ws[-1]), []).append((sid, [en_name_fold(w) for w in ws[:-1]]))
+
+        use = {}
+        for t, sid in credited:
+            ns = [n for n, _ in CR.title_speaker_spans(self.clean(t))]
+            if len(ns) == 1 and len(CR.name_words(ns[0])) == 1:
+                use.setdefault(ns[0], []).append(sid)
+        self.surnames = {n: v[0] for n, v in use.items() if len(v) >= self.SURNAME_MIN and len(set(v)) == 1}
+
+    @staticmethod
+    def clean(text):
+        """Honorifics inside a name dropped ('לימא שיחי׳ וילהעלם'), 'הרה"ח' / 'הגה"ח' as 'הרב', a space after a comma."""
+        t = CR.unified().N.unify_quotes(text or '')
+        t = re.sub(r'([,|&])(?=\S)', r'\1 ', t)
+        t = HONORIFIC.sub(' ', t)
+        t = re.sub(r'(?<![א-ת])ע"י\s+(?=הר)', '', t)
+        return re.sub(r'\s+', ' ', LEAD_HE.sub('הרב ', t)).strip()
+
+    def en_words(self, text):
+        ws = [re.sub('[^A-Za-z]', '', w) for w in re.split(r'[\s\-]+', text)]
+        return [w for w in ws if w and w.lower() not in self.rules.EN_TITLES]
+
+    def en_match(self, ws):
+        """(speaker id or None, words used): the longest run of 2-4 words from the start whose last is one speaker's
+        surname by sound and whose first names are all his."""
+        for n in (4, 3, 2):
+            if len(ws) < n:
+                continue
+            firsts, sur = [en_name_fold(w) for w in ws[:n - 1]], en_name_fold(ws[n - 1])
+            if len(sur) < 2 or not all(firsts):
+                continue
+            fit = {sid for sid, fs in self.en.get(sur, []) if set(firsts) <= set(fs)}
+            if len(fit) == 1:
+                return fit.pop(), n
+            if fit:
+                return None, -n
+        return None, 0
+
+    def he_match(self, name):
+        """archive_rules.SpeakerNames.match; a three-word name that fits nobody is read again without its last word, which
+        may be the title's next word ('זלמן גופין חמשה עשר מנחם אב')."""
+        if name in SPEAKER_HAND:
+            return SPEAKER_HAND[name][0], 'title_name_hand', [], ''
+        got = self.he.match(name)
+        ws = name.split()
+        if got[0] is None and got[3] == 'none' and len(ws) == 3:
+            two = self.he.match(' '.join(ws[:2]))
+            if two[0] is not None and two[1] in ('title_speaker_name', 'title_name_normalised'):
+                return two
+        return got
+
+    def people(self, text):
+        """[(name, speaker id or None, method, is the subject, why)] of every name the text gives."""
+        t = self.clean(text)
+        out = []
+        for name, _end in CR.title_speaker_spans(t):
+            at = t.find(name.split()[0])
+            m = re.search(r'(?:מהרב|הרב|ר\')\s+(?:הרב\s+|ר\'\s+)*' + r'\s+'.join(map(re.escape, name.split()[:1])), t)
+            at = m.start() if m else at
+            subject = bool(SUBJECT_HE.search(t[:at])) or t[at:at + 1] == 'מ'
+            if len(CR.name_words(name)) < 2 and name in self.surnames:
+                out.append((name, self.surnames[name], 'title_surname_channel', subject, ''))
+                continue
+            if len(CR.name_words(name)) < 2:
+                out.append((name, None, '', subject, 'surname_only'))
+                continue
+            sid, how, _c, why = self.he_match(name)
+            out.append((name, sid, how, subject, '' if sid is not None else 'several_speakers' if why == 'several' else 'unknown'))
+        for m in LEAD_EN.finditer(t):
+            ws = self.en_words(re.split(r'[,|(\[&]|\s-\s', m.group(2))[0])
+            while ws and ws[0].lower() in EN_SKIP:
+                ws = ws[1:]
+            if not ws or not ws[0][:1].strip():
+                continue
+            subject = bool(SUBJECT_EN.search(t[:m.start()]))
+            sid, n = self.en_match(ws)
+            hand = next((k for k in SPEAKER_HAND if ' '.join(ws).lower().startswith(k)), None)
+            if hand:
+                out.append((hand, SPEAKER_HAND[hand][0], 'title_name_hand', subject, ''))
+                continue
+            if m.group(1) and sid is None:
+                continue                    # 'By' with no title before the name counts only when it is a speaker's
+            name = ' '.join(ws[:abs(n) or 3])
+            if sid is None and len(ws) < 2:
+                out.append((name, None, '', subject, 'surname_only'))
+            else:
+                out.append((name, sid, 'title_name_en' if sid is not None else '', subject,
+                            '' if sid is not None else 'several_speakers' if n < 0 else 'unknown'))
+        return out
+
+    def find(self, text, text2=''):
+        got = self.find_one(text)
+        if got[0] is not None or got[3] not in ('none', 'surname_only') or not (text2 or '').strip():
+            return got
+        two = self.find_one(text2)
+        if got[3] == 'surname_only' and not self.same_surname(text, two[0]):
+            return got
+        return (two[0], two[1].replace('title_', 'desc_', 1), two[2], two[3]) if two[3] != 'none' else got
+
+    def same_surname(self, text, sid):
+        """Whether the one bare surname of the text is speaker `sid`'s."""
+        if sid is None:
+            return False
+        for p in self.people(text):
+            ws = CR.name_words(p[0])
+            if ws and any(s == sid for s, _f in self.he.by_sur.get(CR.name_fold(ws[-1]), [])):
+                return True
+            if not ws and any(s == sid for s, _f in self.en.get(en_name_fold(p[0].split()[-1]), [])):
+                return True
+        return False
+
+    def find_one(self, text):
+        if self.rules.PANEL.search(text or '') or MANY_SPEAKERS.search(text or ''):
+            return None, '', [], 'panel'
+        ps = self.people(text)
+        if not ps:
+            return None, '', [], 'none'
+        live = [p for p in ps if not p[3]]
+        if not live:
+            return None, '', [], 'subject'
+        left = [p[0] for p in live if p[1] is None and p[4] != 'surname_only']
+        ids = {p[1] for p in live if p[1] is not None}
+        he, en = [[p for p in live if bool(HEBREW_LETTER.search(p[0])) is x] for x in (True, False)]
+        if len(ids) == 1 and len(he) <= 1 and len(en) <= 1 and not re.search(r'&|\b(?:and|Rabbis)\b.*\b(?:Rabbi|Reb|R\')', text or ''):
+            p = next(p for p in live if p[1] is not None)
+            if all(q[1] is not None or q[4] == 'surname_only' for q in live if HEBREW_LETTER.search(q[0]) or not he):
+                return p[1], p[2], [], ''
+        if len(he) > 1 or len(en) > 1 or len(ids) > 1:
+            return None, '', left, 'several_names'
+        return None, '', left, live[0][4] or 'several_names'
+
+
+# ---- probable copies
+
+def hayom_yom_apart(works, cal, target):
+    """Whether a Hayom Yom class (its `works`, its `cal`) cannot be the recording an unclear audio match points to:
+    `target` ({'work', 'cal'}) is a class of something else, or a Hayom Yom class of other days. The class is one to a few
+    minutes on its day's entry, so another work or another day is another class; the unclear score is the same voice or
+    chance. Never when the target is a Hayom Yom class with no day, or one of the same day."""
+    if 'work:hayom_yom' not in works or target is None:
+        return False
+    if 'work:hayom_yom' not in target['work']:
+        return True
+    a, b = ({c for c in x if re.fullmatch(r'cal:\d\d-\d\d', c)} for x in (cal, target['cal']))
+    return bool(a and b and not a & b)

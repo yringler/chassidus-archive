@@ -703,6 +703,8 @@ export interface CArchiveIds {
   same_as_rids: number[];
   same_as_method: string;
   same_as_tier: '' | 'A' | 'B';
+  /** `event_audio_longer` (2026-12-22): this item holds the whole of what it is the same as, and more, and is the cluster's canonical row; `''` else. */
+  main_method?: string;
   /** Which pass through a work the row is (archive_rules.passes): `<work>:<speaker>:<year>`, `''` when none; added 2026-12-18. */
   pass_key?: string;
   pass_year?: number | null;
@@ -859,15 +861,27 @@ export interface YArchiveIds {
   same_as_src: string;
   /** Its id there: otzer/HM unified rid, chasidut items `key`, gurari catalog `key`, zichronos recordings `key`. */
   same_as_id: number | null;
+  /** Every part of the evening an `event_parts` / `event_audio` copy is the same as (2026-12-21). */
+  same_as_ids?: number[];
   same_as_rid: number | null;
   same_as_method: string;
   same_as_tier: '' | 'A' | 'B';
   same_as_score: number | null;
+  /** `event_audio_longer` (2026-12-22): this row holds the whole of what it is the same as, and more, and is the cluster's canonical row; `''` else. */
+  main_method?: string;
   pass_key: string;
   pass_year: number | null;
   pass_pos: number | null;
   pass_method: string;
   pass_work: string;
+  pass_cycle?: string;
+  /** The row's course (2026-12-22, ytchassidus/scripts/ingest_rules.py course_key): chasidut's key rule and methods, then
+   * `series_section`, `series_work`, `stem`, `series` from the channel's playlists and numbered titles; a pass is its own course (`pass`). */
+  course?: number | null;
+  course_key?: string;
+  course_method?: string;
+  course_join?: string;
+  course_name?: string;
   event_key: string;
   event_method: string;
 }

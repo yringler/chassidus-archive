@@ -59,6 +59,46 @@ class Compare(unittest.TestCase):
         cp = {f: E.state(*E.file_cover(r, self.hit)[::4]) for f, r in E.search(p, q).items()}
         self.assertEqual(E.judge(cq, cp), 'different')
 
+    def test_longer_copy(self):                      # the copy has 150 s before and 1,100 s after what the target holds
+        long = speech(5400, 5)
+        a, b = int(150 / E.FRAME_S), int(4300 / E.FRAME_S)
+        t = E.timeline(long, {'t': long[a:b] + 2.0})
+        self.assertTrue(t['ok'], t)
+        self.assertEqual([[round(x, -1) for x in e] for e in t['extra']], [[0, 150], [4300, 5400]])
+        self.assertEqual(t['target_extra_s'], 0)
+
+    def test_longer_copy_cut_inside(self):           # the target was cut in the middle: the extra is there
+        long = speech(4000, 6)
+        i, j = int(1500 / E.FRAME_S), int(1900 / E.FRAME_S)
+        t = E.timeline(long, {'t': np.concatenate([long[:i], long[j:]])})
+        self.assertTrue(t['ok'], t)
+        self.assertEqual(len(t['extra']), 1)
+        self.assertAlmostEqual(t['extra_s'], 400, delta=5)
+        self.assertAlmostEqual(t['extra'][0][0], 1500, delta=70)
+
+    def test_both_sides_hold_extra(self):            # the copy starts later, the target ends sooner: neither is the main one
+        whole = speech(5400, 7)
+        t = E.timeline(whole[int(400 / E.FRAME_S):], {'t': whole[: int(4000 / E.FRAME_S)]})
+        self.assertFalse(t['ok'])
+        self.assertIn('longer one lacks', t['why'])
+        self.assertAlmostEqual(t['target_extra_s'], 400, delta=5)
+
+    def test_other_audio_in_the_middle(self):        # side by side, 10 minutes do not match: not plainly the same
+        long, other = speech(5400, 8), speech(600, 9)
+        i, j = int(1500 / E.FRAME_S), int(2100 / E.FRAME_S)
+        t = E.timeline(long, {'t': np.concatenate([long[:i], other, long[j: int(4000 / E.FRAME_S)]])})
+        self.assertFalse(t['ok'])
+        self.assertIn('no match', t['why'])
+
+    def test_longer_of_needs_every_target(self):     # a target met in two copies, or not covered, blocks it
+        x = speech(3000, 10)
+        eq, ep = {'a': x, 'b': x}, {'t': x[: int(2000 / E.FRAME_S)]}
+        files = {'a': {'met': {'t': [0, 1]}}, 'b': {'met': {'t': [0, 1]}}, 't': {'met': {'a': [0, 1]}}}
+        self.assertEqual(list(E.longer_of({'a': 'part'}, {'t': 'full'}, files, eq, ep)), ['a'])
+        self.assertEqual(E.longer_of({'a': 'part'}, {'t': 'part'}, files, eq, ep), {})
+        files['t']['met'] = {'a': [0, 1], 'b': [0, 1]}
+        self.assertEqual(E.longer_of({'a': 'part', 'b': 'full'}, {'t': 'full'}, files, eq, ep), {})
+
     def test_judge(self):
         self.assertEqual((E.state(0.95, 420), E.state(0.95, 1020), E.state(0.4, 0), E.state(0.05, 3000),
                           E.state(None, 0)), ('full', 'part', 'part', 'none', None))

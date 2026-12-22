@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 163
+   "pages": 164
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -538,12 +538,12 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 163
+   "pages": 164
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1278,
+  "distinct": 1279,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1001791",
    "https://archive.shiurim.torahlearningtools.com/r/1001792",
@@ -557,6 +557,6 @@
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 262,
   "www.chabad.org": 3,
-  "www.youtube.com": 102
+  "www.youtube.com": 103
  }
 }

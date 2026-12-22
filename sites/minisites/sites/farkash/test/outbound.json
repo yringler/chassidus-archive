@@ -9,7 +9,7 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 142
+   "pages": 143
   },
   {
    "href": "/farkash/today",
@@ -532,12 +532,12 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 142
+   "pages": 143
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1182,
+  "distinct": 1204,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005617",
    "https://archive.shiurim.torahlearningtools.com/r/1007177",
@@ -551,6 +551,6 @@
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 23,
   "www.chabad.org": 20,
-  "www.youtube.com": 628
+  "www.youtube.com": 650
  }
 }

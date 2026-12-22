@@ -158,12 +158,16 @@
    "hours":5.3
   },
   "event_audio":{
-   "items":41,
-   "hours":72.8
+   "items":61,
+   "hours":103.7
+  },
+  "event_audio_longer":{
+   "items":3,
+   "hours":6.0
   },
   "none":{
-   "items":10752,
-   "hours":6768.1
+   "items":10729,
+   "hours":6731.2
   },
   "size_otzer_A":{
    "items":805,
@@ -392,7 +396,8 @@
  },
  "review":{
   "duplicate_override":70,
-  "event_audio":41,
+  "event_audio":61,
+  "event_audio_longer":3,
   "hemshech_unplaced":5,
   "no_subject":482,
   "probable_same":159,
@@ -411,13 +416,17 @@
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",
-  "items":41,
-  "groups":29,
-  "hours":72.8,
+  "items":64,
+  "groups":49,
+  "hours":109.7,
   "by_method":{
    "event_audio":{
-    "items":41,
-    "hours":72.8
+    "items":61,
+    "hours":103.7
+   },
+   "event_audio_longer":{
+    "items":3,
+    "hours":6.0
    },
    "event_parts":{
     "items":0,
@@ -425,26 +434,41 @@
    }
   },
   "audio":{
-   "partial":3,
-   "same":26
+   "partial":17,
+   "same":31,
+   "unclear":1
   },
   "shapes":{
-   "1:2":9,
-   "1:3":7,
+   "1:1":6,
+   "1:2":17,
+   "1:3":10,
    "1:4":1,
-   "2:2":3,
-   "2:3":8,
+   "2:1":1,
+   "2:2":4,
+   "2:3":9,
    "2:4":1
   },
-  "abs_diff_s_max":3983,
+  "abs_diff_s_max":9676,
   "ambiguous_items":0,
   "to_settle":[
+   {"why":"event_day","event":"58:cal:03-19:5777","copies":["c-7v1","c-7v4","c-7v6","c-7vl"],"copy_s":23383,"target_src":"hm","targets":[13040,13042,13061],"target_s":10123,"diff_s":-13260,"pct":56.7,"note":"one speaker, day and year in two sources, sums more than 10% apart: only the audio, or a transcript, can say whether they share a recording","audio":"unclear"},
+   {"why":"audio_different","event":"8:cal:04-24:5777","copies":["c-816"],"copy_s":16107,"target_src":"hm","targets":[13388,13389],"target_s":8600,"diff_s":-7507,"pct":46.6,"note":"these copies share no audio with the other side, though others of the group do; not paired","audio":"partial"},
+   {"why":"audio_different","event":"8:cal:08-18:5778","copies":["c-99o"],"copy_s":13043,"target_src":"hm","targets":[12062,12063],"target_s":5257,"diff_s":-7786,"pct":59.7,"note":"these copies share no audio with the other side, though others of the group do; not paired","audio":"partial"},
+   {"why":"event_day","event":"8:cal:03-19:5779","copies":["c-9ml","c-9qd","c-9qe"],"copy_s":15652,"target_src":"hm","targets":[13090,13091,13123],"target_s":8138,"diff_s":-7514,"pct":48.0,"note":"one speaker, day and year in two sources, sums more than 10% apart: only the audio, or a transcript, can say whether they share a recording","audio":"unclear"},
+   {"why":"audio_different","event":"149:cal:03-19:5772","copies":["c-9ph"],"copy_s":12075,"target_src":"hm","targets":[13238,13239,13240,13241],"target_s":15119,"diff_s":3044,"pct":20.1,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"8:cal:12-18:5779","copies":["c-a8w"],"copy_s":12508,"target_src":"hm","targets":[12367,12368],"target_s":5832,"diff_s":-6676,"pct":53.4,"note":"these copies share no audio with the other side, though others of the group do; not paired","audio":"partial"},
    {"why":"audio_different","event":"36:cal:01-15:5780","copies":["c-a9w"],"copy_s":13733,"target_src":"hm","targets":[12540,12541,12542,12543],"target_s":14207,"diff_s":474,"pct":3.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"8:cal:03-19:5780","copies":["c-b5l"],"copy_s":11372,"target_src":"hm","targets":[13129,13130],"target_s":5188,"diff_s":-6184,"pct":54.4,"note":"these copies share no audio with the other side, though others of the group do; not paired","audio":"partial"},
+   {"why":"extra_audio","event":"42:cal:10-03:5780","copies":["c-auc"],"copy_s":8941,"target_src":"hm","targets":[12214],"target_s":2767,"diff_s":-6174,"pct":69.0,"note":"paired, the longer version is the main one (owner, 2026-12-22); TODO, pending transcripts: what the extra audio is","audio":"partial","extra":[[0,94],[2861,8942]]},
    {"why":"audio_different","event":"36:cal:01-15:5771","copies":["c-19j","c-19k","c-19l","c-19m"],"copy_s":17095,"target_src":"hm","targets":[12498,12499,12500,12501],"target_s":15559,"diff_s":-1536,"pct":9.0,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"8:cal:01-15:5771","copies":["c-1a8","c-1cz","c-1d0"],"copy_s":10997,"target_src":"hm","targets":[12447,12448,12449,12450],"target_s":14483,"diff_s":3486,"pct":24.1,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
    {"why":"audio_different","event":"8:cal:01-15:5773","copies":["c-3o3","c-3o6"],"copy_s":10316,"target_src":"hm","targets":[12454,12455,12456,12457,12458,12459,12460,12461],"target_s":11408,"diff_s":1092,"pct":9.6,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
    {"why":"audio_guard","event":"141:cal:04-24:5773","copies":["c-3xn","c-3xr","c-3xt"],"copy_s":10893,"target_src":"hm","targets":[13341,13342,13343],"target_s":9945,"diff_s":-948,"pct":8.7,"note":"an older one-file-to-one-file audio check found a pair of this group different; the event_audio check (whole files) decides","audio":"unclear"},
-   {"why":"audio_partial_copy_fuller","event":"8:cal:01-15:5774","copies":["c-4on"],"copy_s":10777,"target_src":"hm","targets":[12462,12463,12464],"target_s":10249,"diff_s":-528,"pct":4.9,"note":"the same recording, and the copy side holds audio the other side lacks: its uncovered files stay counted (owner to decide)","audio":"partial"},
-   {"why":"audio_different","event":"8:cal:01-15:5775","copies":["c-5qn","c-5qp"],"copy_s":9120,"target_src":"hm","targets":[12465,12466,12467,12468],"target_s":8367,"diff_s":-753,"pct":8.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"}
+   {"why":"extra_audio","event":"8:cal:01-15:5774","copies":["c-4on"],"copy_s":5363,"target_src":"hm","targets":[12464],"target_s":4126,"diff_s":-1237,"pct":23.1,"note":"paired, the longer version is the main one (owner, 2026-12-22); TODO, pending transcripts: what the extra audio is","audio":"partial","extra":[[0,154],[4289,5365]]},
+   {"why":"extra_audio","event":"36:cal:01-15:5773","copies":["c-5pq"],"copy_s":7330,"target_src":"hm","targets":[12511,12512,12513],"target_s":3939,"diff_s":-3391,"pct":46.3,"note":"paired, the longer version is the main one (owner, 2026-12-22); TODO, pending transcripts: what the extra audio is","audio":"unclear","extra":[[0,1653],[5667,7332]]},
+   {"why":"event_day","event":"36:cal:01-15:5773","copies":["c-5pr","c-5sg"],"copy_s":13046,"target_src":"hm","targets":[12507,12508,12509,12510,12514],"target_s":11023,"diff_s":-2023,"pct":15.5,"note":"one speaker, day and year in two sources, sums more than 10% apart: only the audio, or a transcript, can say whether they share a recording","audio":"unclear"},
+   {"why":"audio_different","event":"8:cal:01-15:5775","copies":["c-5qn","c-5qp"],"copy_s":9120,"target_src":"hm","targets":[12465,12466,12467,12468],"target_s":8367,"diff_s":-753,"pct":8.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"58:cal:03-19:5776","copies":["c-6x9","c-6y0","c-6y2","c-6y4"],"copy_s":16125,"target_src":"hm","targets":[13029],"target_s":424,"diff_s":-15701,"pct":97.4,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"}
   ]
  }
 }
