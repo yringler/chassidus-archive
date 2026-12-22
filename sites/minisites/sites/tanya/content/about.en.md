@@ -18,6 +18,7 @@ Reb Chaim Shalom Deitch taught the whole Tanya once a year, from 5769 to 5782. E
 
 - **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com), through the unified archive catalog.
 - **chasidut.net**, Reb Chaim Shalom Deitch's site, which holds his yearly Tanya classes and those of other teachers. Its audio plays from our own copy.
+- The **@chassidus YouTube channel**, with Tanya classes by many teachers. Its audio plays from our own copy too.
 - **Reb Moshe Eliyohu Gourarie**'s and **Rabbi Baras**'s own recordings, hosted on our storage. Where a Gourarie recording is the same file as a Heichal Menachem item, it is listed once and plays from our copy.
 
 Every recording links to its page on the source site. All rights stay with the teachers and the source sites.

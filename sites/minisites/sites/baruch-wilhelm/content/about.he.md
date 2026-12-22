@@ -20,4 +20,4 @@
 
 ## מקורות
 
-ההקלטות מ[אוצר החסידות](https://otzerhachassidus.com/), ומקצת שיחותיו הקצרות, רובן באידיש, מחסידות.נט (video.chasidut.net); לכל אחת דף משלה ב[ארכיון](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).
+ההקלטות מ[אוצר החסידות](https://otzerhachassidus.com/), ושיחותיו הקצרות, רובן באידיש, מחסידות.נט (video.chasidut.net) ומ[ערוץ היוטיוב ‎@chassidus](https://www.youtube.com/@chassidus); לכל אחת דף משלה ב[ארכיון](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).

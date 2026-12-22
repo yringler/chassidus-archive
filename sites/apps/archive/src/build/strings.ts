@@ -67,7 +67,7 @@ export const LANG_NAMES: Record<string, readonly [string, string]> = {
 };
 
 /** Row sources and audio sources as names. */
-export const SRC_NAMES: Record<string, readonly [string, string]> = {
+export const SRC_NAMES: Record<import('@tlt/data/types').Src | 'r2', readonly [string, string]> & Record<string, readonly [string, string]> = {
   hm: ['Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'],
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   gurari: ['Rabbi Gurary’s students’ archive', 'ארכיון תלמידי הרב גורארי'],
@@ -75,7 +75,7 @@ export const SRC_NAMES: Record<string, readonly [string, string]> = {
   zichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'],
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט (chasidut.net)'],
-  ytchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב @chassidus'],
+  ytchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב \u200e@chassidus'],
   r2: ['this archive', 'הארכיון'],
 };
 

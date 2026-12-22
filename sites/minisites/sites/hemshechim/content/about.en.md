@@ -22,4 +22,4 @@ The catalog does not record the printed order of the maamarim. The order here is
 
 ## Sources
 
-Classes from Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com) and chasidut.net (video.chasidut.net) through the archive's catalog, and Reb Moshe Eliyohu Gourarie's own recordings. Every recording links to its source page; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/), and other collections are on the [collections page](/).
+Classes from Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com), chasidut.net (video.chasidut.net) and the @chassidus YouTube channel through the archive's catalog, a few stories from Zichronos of the Rebbe (zichronos.app), and Reb Moshe Eliyohu Gourarie's own recordings. Every recording links to its source page; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/), and other collections are on the [collections page](/).

@@ -37,7 +37,7 @@ const home: ModuleDef = {
 
     out.push(`<header class="ms-hero bw-hero"><p class="bw-kicker">${t2('A course in Chassidus', 'סדר לימוד בחסידות')}</p><h1>${speakerName(ctx)}</h1>
 <p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>
-<p class="bw-total">${stats(ctx, ctx.rows)}${SEP}${t2('all in Hebrew, from Otzar HaChassidus', 'הכל בלשון הקודש, מאוצר החסידות')}</p>
+<p class="bw-total">${stats(ctx, ctx.rows)}${SEP}${t2('the classes in Hebrew, from Otzar HaChassidus; short talks, mostly in Yiddish, from chasidut.net and the @chassidus YouTube channel', 'השיעורים בלשון הקודש, מאוצר החסידות; שיחות קצרות, רובן באידיש, מחסידות.נט ומערוץ היוטיוב \u200e@chassidus')}</p>
 <p class="bw-start">${start}<a class="ms-btn bw-week" href="${esc(`${ctx.base}/today`)}">${t2('This week’s parsha', 'פרשת השבוע')}</a></p></header>`);
 
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);

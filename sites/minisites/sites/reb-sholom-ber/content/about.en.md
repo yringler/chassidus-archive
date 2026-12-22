@@ -2,7 +2,7 @@
 
 ## Reb Sholom Ber Levin
 
-Rabbi Sholom Dovber Levin is the librarian of the library of Agudas Chassidei Chabad, at 770 Eastern Parkway. This site gathers his classes from chasidut.net, with a few recordings from Heichal Menachem.
+Rabbi Sholom Dovber Levin is the librarian of the library of Agudas Chassidei Chabad, at 770 Eastern Parkway. This site gathers his classes from chasidut.net, with a few recordings from Heichal Menachem and the @chassidus YouTube channel.
 
 ## What is here
 
@@ -12,4 +12,4 @@ Rabbi Sholom Dovber Levin is the librarian of the library of Agudas Chassidei Ch
 
 ## About the dates and the audio
 
-chasidut.net gives the day each class went up, not the day it was given, so the years on this site are upload years. The audio plays from a copy on our own server; each row also links to the class's page on chasidut.net.
+chasidut.net gives the day each class went up, not the day it was given, so the years on this site are upload years. The audio plays from a copy on our own server; each row also links to the class's page at its source.

@@ -24,6 +24,7 @@ import type {
   Speaker,
   Subject,
   TanyaPart,
+  Src,
 } from '@tlt/data/types';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
 import { isYomTov, namedDays } from './holidays';
@@ -134,8 +135,8 @@ export interface PageModel {
     sources: number;
     /** Recordings on both HM and otzer (tier-A `cross_site` clusters). */
     bothSites: number;
-    /** chasidut.net rows that are copies of a recording already here (index `c` set: a `chasidut_match` cluster). */
-    chasidutCopies: number;
+    /** Rows of the sources added after HM and otzer that are copies of a recording already here (index `c` set), per source. */
+    copies: Partial<Record<Src, number>>;
   };
   /** At most four, by rank. */
   featured: RegistryEntry[];
@@ -213,7 +214,7 @@ export function deriveModel(r: RawInputs): PageModel {
       speakers: c.speakers,
       sources,
       bothSites: r.clusters.filter((k) => k.kind === 'cross_site').length,
-      chasidutCopies: countChasidutCopies(r.index),
+      copies: countCopies(r.index),
     },
     featured,
     rotate: { otherwise: rot('otherwise'), beforeYomTov: rot('before_yom_tov') },
@@ -225,9 +226,15 @@ export function deriveModel(r: RawInputs): PageModel {
   };
 }
 
-function countChasidutCopies(index: RecordingIndex): number {
-  let n = 0;
-  for (let o = 0; o < index.n; o++) if (index.src[o] === 'chasidut' && index.c[o] != null) n++;
+/** The sources whose copies the page counts one by one; HM and otzer pairs are `bothSites`. */
+const COPY_SRCS: ReadonlySet<Src> = new Set<Src>(['chasidut', 'ytchassidus']);
+
+function countCopies(index: RecordingIndex): Partial<Record<Src, number>> {
+  const n: Partial<Record<Src, number>> = {};
+  for (let o = 0; o < index.n; o++) {
+    const src = index.src[o] as Src;
+    if (COPY_SRCS.has(src) && index.c[o] != null) n[src] = (n[src] ?? 0) + 1;
+  }
   return n;
 }
 

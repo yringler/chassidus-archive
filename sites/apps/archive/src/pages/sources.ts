@@ -2,7 +2,7 @@
  * `/sources`, `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` (concept-static.md#sources). A2.
  *
  * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
- * count of chasidut.net, whose catalogues have no tree here.
+ * counts of chasidut.net and the @chassidus YouTube channel, whose catalogues have no tree here.
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
  *   recording; then every item filed directly in the node (over `LIST_MAX`: `classOutline`).
@@ -10,9 +10,9 @@
  *   grouped by class, 200 a page; over `LIST_MAX` (two pages) one page with `classOutline`
  *   instead. Speaker and language terms get no page (`otzerTermHasPage`).
  */
-import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
+import type { HmCategory, Ordinal, OtzerTerm, Src } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
-import { S } from '../build/strings';
+import { S, SRC_NAMES } from '../build/strings';
 import { type Sec, sectionIndex, secs } from './a2/secs';
 import { HUB as ZICHRONOS_HUB, zichronos } from './a2/zichronos';
 import { blockIndex, groupedBlock, pagedWhy, orderedChunks, bySeries, classOrder, groupedList, groupId, type Grouping, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
@@ -161,9 +161,14 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const { hmTotal, otzer } = maps(model);
   const hm = model.hmChildren(null).map((id) => model.hmCategory(id)!);
   const roots = model.otzerChildren(null).map((id) => model.otzerTerm(id)!);
-  // chasidut.net rows as Explore's browse counts them for `src=chasidut`: no cluster copy (`c`), no stub or deleted item (`dup`).
-  let chasidut = 0;
-  for (let o = 0; o < model.index.n; o++) if (model.index.src[o] === 'chasidut' && model.index.c[o] == null && model.index.dup?.[o] !== 1) chasidut++;
+  // Rows as Explore's browse counts them for `src=<src>`: no cluster copy (`c`), no stub or deleted item (`dup`).
+  const listed = (src: Src): number => {
+    let n = 0;
+    for (let o = 0; o < model.index.n; o++) if (model.index.src[o] === src && model.index.c[o] == null && model.index.dup?.[o] !== 1) n++;
+    return n;
+  };
+  const chasidut = listed('chasidut');
+  const youtube = listed('ytchassidus');
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
@@ -195,13 +200,23 @@ function index(model: Model, ctx: Ctx, path: string): string {
           )}</p>` +
             `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=chasidut'))}">${ctx.ui('Every recording from chasidut.net, in Explore', 'כל ההקלטות מחסידות.נט, בסייר')}</a> <span class="count">${ctx.count(chasidut)}</span></li></ul>`,
         )
+      : '') +
+    (youtube
+      ? section(
+          ctx.ui('The @chassidus YouTube channel', SRC_NAMES.ytchassidus[1]),
+          `<p>${ctx.ui(
+            'Shiurim and farbrengens of many teachers, uploaded to the <a href="https://www.youtube.com/@chassidus" rel="noopener external">@chassidus channel</a> since 2013. Its recordings are filed here under their speakers, seforim and series, and each links to its video on YouTube. A video that is the same recording as one from another source is listed with that recording and not counted here.',
+            'שיעורים והתוועדויות של מגידי שיעור רבים, שהועלו ל<a href="https://www.youtube.com/@chassidus" rel="noopener external">ערוץ \u200e@chassidus</a> מאז 2013. ההקלטות מתויקות כאן לפי מגיד השיעור, הספר והסדרה, וכל אחת מקשרת לסרטון ביוטיוב. סרטון שהוא אותה הקלטה כמו הקלטה ממקור אחר רשום עם אותה הקלטה ואינו נספר כאן.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=ytchassidus'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(youtube)}</span></li></ul>`,
+        )
       : '');
   return ctx.layout({
     title: 'Sources',
     path,
     main,
     crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
-    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe and chasidut.net.',
+    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net and the @chassidus YouTube channel.',
     explore: '/browse',
     bodyClass: 'page-sources',
   });

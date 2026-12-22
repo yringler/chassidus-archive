@@ -53,7 +53,7 @@ describe('landing page on the fixture', () => {
     expect(indexGzip).toBeLessThan(PAGE_BUDGET_GZIP);
     expect(html).not.toMatch(/<link rel="stylesheet"|<script src=/);
     // fontawesome.com appears only in the licence comment inside Web Awesome's inline data: SVGs
-    expect(html).not.toMatch(/https?:\/\/(?!(?:[\w.-]*torahlearningtools\.com|chassidus\.com|otzerhachassidus\.com|zichronos\.app|video\.chasidut\.net|schema\.org|www\.w3\.org|fontawesome\.com)\b)/);
+    expect(html).not.toMatch(/https?:\/\/(?!(?:[\w.-]*torahlearningtools\.com|chassidus\.com|otzerhachassidus\.com|zichronos\.app|video\.chasidut\.net|www\.youtube\.com\/@chassidus|schema\.org|www\.w3\.org|fontawesome\.com)\b)/);
   });
 
   it('carries its content without JavaScript', async () => {

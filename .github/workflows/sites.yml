@@ -126,6 +126,7 @@ jobs:
       - run: npm test
       - run: npm run check:links    # cross-site links (archive, explore, home, collections)
       - run: npm run check:pages    # no list past 2 pages, no unlinked "and N more"
+      - run: npm run check:sources    # every page that lists the sources names all it shows (INGESTING.md §5)
       - run: npm run check:consumable   # over-tall pages, missing breadcrumbs (baseline only falls)
       - run: npm run outbound:mini -- --check
       - run: npm run check:mini     # MF3: file counts, /today through `wrangler dev` (local), contact sheet

@@ -6,4 +6,4 @@
 - **Short** and **In depth**: two ways in, by the length of the class.
 - **The Rebbe**, **Maamarim**, **English**: the three main shelves.
 
-The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) and [Otzer HaChassidus](https://www.otzerhachassidus.com); every class links to its original page.
+The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) and [Otzer HaChassidus](https://www.otzerhachassidus.com), with more, mostly on Bein HaMetzarim, from [chasidut.net](http://video.chasidut.net/) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus); every class links to its original page.

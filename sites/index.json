@@ -394,6 +394,10 @@
       "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
     },
     {
+      "path": "test/sources.ts",
+      "about": "npm run check:sources: every page that lists the sources names each public source it shows (INGESTING.md, Every place that names the sources)"
+    },
+    {
       "path": "test/pagination.ts",
       "about": "npm run check:pages: no list on a built archive or collection page runs past 2 pages, and no unlinked 'and N more' / 'the N largest' (AGENTS.md, Pagination and counts)"
     },

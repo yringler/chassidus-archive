@@ -2,6 +2,7 @@
  * The landing page's templates: `/` (index.html), `/about` (about.html), `/download` (download.html) and the 404.
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
+import { joinNames, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
 import type { MiniGroup, RegistryEntry, SiteKey } from '@tlt/data/types';
 import { DOWNLOADER_FILES, DOWNLOADER_MANIFEST, DOWNLOADER_RELEASES, DOWNLOADER_SUMS, fileFor, type DlFile } from './downloader';
 import { esc, num, t, tx, url } from './html';
@@ -40,12 +41,6 @@ const LANGS: Record<string, [string, string]> = {
   en: ['English', 'אנגלית'],
   he: ['Hebrew', 'לשון הקודש'],
 };
-
-const HM = 'https://chassidus.com';
-const OTZER = 'https://otzerhachassidus.com';
-const ZICHRONOS = 'https://zichronos.app';
-/** video.chasidut.net serves plain http only (the data's `RecordingDetail.link` of a chasidut row). */
-const CHASIDUT = 'http://video.chasidut.net/';
 
 function host(m: PageModel, k: SiteKey): string {
   return m.config.sites[k].host;
@@ -167,13 +162,15 @@ function searchForm(m: PageModel, id: string): string {
 
 function hero(m: PageModel): string {
   const c = m.counts;
+  const from = sourceList(m.manifest.counts.by_src);
+  const fromHe = sourceList(m.manifest.counts.by_src, { hePrefix: 'מ' }).he;
   const stat = (n: number, en: string, he: string) => `<div><dt>${t(en, he)}</dt><dd>${num(n)}</dd></div>`;
   return (
     `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
     `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
     `<p class="lead">${t(
-      'Recorded classes from three public archives, two teachers’ own collections and the stories of Zichronos of the Rebbe, gathered into one library you can search, browse and listen to.',
-      'שיעורים מוקלטים משלושה ארכיונים ציבוריים, מאוספיהם של שני מלמדים ומסיפורי ״זכרונות פון רבי׳ן״, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
+      `Recorded classes from ${from.en}, gathered into one library you can search, browse and listen to.`,
+      `שיעורים מוקלטים ${fromHe}, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.`,
     )}</p>` +
     `<dl class="stats">` +
     stat(c.recordings, 'recordings', 'הקלטות') +
@@ -366,9 +363,25 @@ function teacherNames(m: PageModel, l: 'en' | 'he', host?: 'archive' | 'mini'): 
 
 function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
   const both = num(m.counts.bothSites);
-  const cc = m.counts.chasidutCopies;
-  const copies = cc ? `, and ${num(cc)} chasidut.net recordings are copies of recordings already here` : '';
-  const copiesHe = cc ? `, ו־${num(cc)} הקלטות בחסידות.נט הן עותקים של הקלטות שכבר כאן` : '';
+  const by = m.manifest.counts.by_src;
+  // "1,253 chasidut.net recordings and 3,303 on the @chassidus YouTube channel": per source, from the index.
+  const copied = joinNames(
+    sourcesIn(by).flatMap((s) => {
+      const n = m.counts.copies[s.src];
+      return n ? [{ en: `${num(n)} on ${s.name.en}`, he: `${num(n)} ב${s.name.he}` }] : [];
+    }),
+  );
+  const copies = copied.en ? `, and other recordings are copies of ones already here (${copied.en})` : '';
+  const copiesHe = copied.he ? `, והקלטות נוספות הן עותקים של הקלטות שכבר כאן (${copied.he})` : '';
+  const linked = (s: SourceInfo) => {
+    const a = (l: string) => (s.url ? `<a href="${esc(s.url)}">${l}</a>` : l);
+    const site = s.site && s.site !== s.name.en ? ` (${s.site})` : '';
+    return { en: a(esc(s.name.en)) + site, he: a(esc(s.name.he)) + site };
+  };
+  // zichronos.app is one teller's stories: named with him, after the teachers' recordings.
+  const pub = sourcesIn(by, 'public');
+  const open = joinNames(pub.filter((s) => s.src !== 'zichronos').map(linked));
+  const zich = pub.filter((s) => s.src === 'zichronos').map(linked)[0];
   // The teller of zichronos.app as his card names him (the mini-site's name, the data's speaker form).
   const z = m.teachers.find((x) => x.key === 'seligson')?.name ?? { en: 'Reb Michoel Seligson', he: "ר' מיכאל זעליגסאן" };
   const block = (h: string, p: string) => `<div><${level}>${h}</${level}><p>${p}</p></div>`;
@@ -376,8 +389,8 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
     block(
       t('Where the recordings come from', 'מאין ההקלטות'),
       t(
-        `Three public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com), <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com) and <a href="${CHASIDUT}">chasidut.net</a> (video.chasidut.net), the recordings ${teacherNames(m, 'en', 'archive')} shared, and ${esc(z.en)}'s stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
-        `שלושה ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a>, <a href="${OTZER}">אוצר החסידות</a> ו<a href="${CHASIDUT}">חסידות.נט</a> (video.chasidut.net), ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של ${esc(z.he)} מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
+        `Public archives of shiurim: ${open.en}; the recordings ${teacherNames(m, 'en', 'archive')} shared${zich ? `; and ${esc(z.en)}'s stories from ${zich.en}` : ''}. Every recording links back to its source.`,
+        `ארכיונים ציבוריים של שיעורים: ${open.he}; ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}${zich ? `; וסיפוריו של ${esc(z.he)} מ${zich.he}` : ''}. כל הקלטה מקשרת למקורה.`,
       ),
     ) +
     block(
@@ -409,9 +422,8 @@ function footer(m: PageModel): string {
   const data = url(host(m, 'archive'), '/data/v1/manifest.json');
   return (
     `<footer class="foot-site"><div class="wrap">` +
-    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')}` +
-    (m.manifest.counts.by_src.chasidut ? ` · ${t('chasidut.net', 'חסידות.נט')}` : '') +
-    ` · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
+    `<p>${t('Recordings', 'ההקלטות')}: ` +
+    sourcesIn(m.manifest.counts.by_src, 'public').map((s) => t(esc(s.name.en), esc(s.name.he))).join(' · ') +
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
     `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +

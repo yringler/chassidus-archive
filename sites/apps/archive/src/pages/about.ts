@@ -3,11 +3,15 @@
  */
 import { definePage, type Ctx, type Model } from '../build/contract';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
-import { S } from '../build/strings';
+import { SOURCES, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
+import { S, SRC_NAMES } from '../build/strings';
 
 type Which = 'about' | 'data' | 'credits';
 
 const GURARI_SPEAKER_ID = 73;
+
+/** "Heichal Menachem (chassidus.com)". */
+const withSite = (s: SourceInfo) => ({ en: s.name.en + (s.site ? ` (${s.site})` : ''), he: s.name.he + (s.site ? ` (${s.site})` : '') });
 
 function about(ctx: Ctx, model: Model): string {
   const c = model.manifest.counts;
@@ -15,8 +19,8 @@ function about(ctx: Ctx, model: Model): string {
   return (
     `<h1>${ctx.ui(...S.about)}</h1>` +
     `<p>${ctx.ui(
-      `This archive lists ${ctx.count(c.recordings)} recorded shiurim in Chassidus, gathered from three public sites, Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com) and chasidut.net (video.chasidut.net), from Zichronos of the Rebbe (zichronos.app), and from the archives of two teachers. Every recording has its own page, and every speaker, sefer, date, topic and series has a page that lists its recordings.`,
-      `ארכיון זה מונה ${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות, שנאספו משלושה אתרים ציבוריים, היכל מנחם (chassidus.com), אוצר החסידות (otzerhachassidus.com) וחסידות.נט (video.chasidut.net), מזכרונות פון רבי׳ן (zichronos.app), ומהארכיונים של שני מגידי שיעור. לכל הקלטה יש עמוד משלה, ולכל מגיד שיעור, ספר, תאריך, נושא וסדרה יש עמוד המונה את הקלטותיו.`,
+      `This archive lists ${ctx.count(c.recordings)} recorded shiurim in Chassidus, gathered from ${ctx.esc(sourceList(c.by_src, { name: withSite }).en)}. Every recording has its own page, and every speaker, sefer, date, topic and series has a page that lists its recordings.`,
+      `ארכיון זה מונה ${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות, שנאספו ${ctx.esc(sourceList(c.by_src, { name: withSite, hePrefix: 'מ' }).he)}. לכל הקלטה יש עמוד משלה, ולכל מגיד שיעור, ספר, תאריך, נושא וסדרה יש עמוד המונה את הקלטותיו.`,
     )}</p>` +
     `<p>${ctx.ui(
       'The pages work without JavaScript. Audio plays in the page; every recording also links to its page on the source site.',
@@ -34,13 +38,8 @@ function data(ctx: Ctx, model: Model): string {
     `<h1>${ctx.ui(...S.data)}</h1>` +
     `<table><tbody>` +
     row('Recordings', 'הקלטות', c.recordings) +
-    row('from Heichal Menachem', 'מהיכל מנחם', c.by_src.hm) +
-    row('from Otzer HaChassidus', 'מאוצר החסידות', c.by_src.otzer) +
-    row('from Rabbi Gurary’s students’ archive', 'מארכיון תלמידי הרב גורארי', c.by_src.gurari) +
-    row('from Rabbi Baras’s students’ archive', 'מארכיון תלמידי הרב בארס', c.by_src.baras) +
-    (c.by_src.mgourarie ? row('from Bais Levi Yitzchok of Pomona’s Telegram channel', 'מערוץ הטלגרם של בית לוי יצחק בפומונה', c.by_src.mgourarie) : '') +
-    (c.by_src.chasidut ? row('from chasidut.net (video.chasidut.net)', 'מחסידות.נט (video.chasidut.net)', c.by_src.chasidut) : '') +
-    (c.by_src.zichronos ? row('from Zichronos of the Rebbe (zichronos.app)', 'מזכרונות פון רבי׳ן (zichronos.app)', c.by_src.zichronos) : '') +
+    // one row per source, so they add up to the first line
+    sourcesIn(c.by_src).map((s) => row(`from ${SRC_NAMES[s.src][0]}`, `מ${SRC_NAMES[s.src][1]}`, s.n)).join('') +
     row('Distinct recordings (copies folded)', 'הקלטות שונות (ללא עותקים)', c.canonical) +
     row('Hours', 'שעות', c.hours) +
     row('Playable in the page', 'ניתנות להשמעה בעמוד', c.playable) +
@@ -76,12 +75,12 @@ function credits(ctx: Ctx, model: Model): string {
   return (
     `<h1>${ctx.ui(...S.credits)}</h1>` +
     `<p>${ctx.ui('The recordings and their catalog come from:', 'ההקלטות והקטלוג שלהן מגיעים מ:')}</p><ul>` +
-    `<li><a href="https://chassidus.com/" rel="noopener external">${ctx.ui('Heichal Menachem', 'היכל מנחם')}</a> (chassidus.com)</li>` +
-    `<li><a href="https://otzerhachassidus.com/" rel="noopener external">${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}</a> (otzerhachassidus.com)</li>` +
-    (model.manifest.counts.by_src.chasidut ? `<li><a href="http://video.chasidut.net/" rel="noopener external">${ctx.ui('chasidut.net', 'חסידות.נט')}</a> (video.chasidut.net)</li>` : '') +
-    (model.manifest.counts.by_src.zichronos ? `<li><a href="https://zichronos.app/" rel="noopener external">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> (zichronos.app)</li>` : '') +
+    sourcesIn(model.manifest.counts.by_src, 'public')
+      .map((s) => `<li><a href="${ctx.esc(s.url ?? '')}" rel="noopener external">${ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he))}</a>${s.site ? ` (${s.site})` : ''}</li>`)
+      .join('') +
     (g ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(g)}</li>` : '') +
     (b ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(b)}</li>` : '') +
+    (model.manifest.counts.by_src.mgourarie ? `<li><a href="${ctx.esc(SOURCES.mgourarie.url ?? '')}" rel="noopener external">${ctx.ui(...SRC_NAMES.mgourarie)}</a></li>` : '') +
     `</ul><p>${ctx.ui(
       'Classes that credit another organisation say so on their page.',
       'שיעורים הנמסרים באדיבות גוף אחר מציינים זאת בעמודם.',
