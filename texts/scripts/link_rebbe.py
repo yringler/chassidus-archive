@@ -48,7 +48,7 @@ prints that test over all of chabad.org's Toras Menachem: 420 agree, 13 do not. 
 maamar opened a few words earlier, and one is an addition, not the maamar; none of the 13 is used.
 
 Others
-  melukat_volume   the volumes of Melukat on chabadlibrary (likely: our sections mix two editions); chabad.org divides the book by months and has no such page
+  melukat_volume   the volumes of Melukat on chabadlibrary (both the four by month); chabad.org divides the book by months and has no such page
   reshimos_number  Reshimos, by the number of the booklet (רשימה יא = חוברת יא)
   whole_work_page  Inyana Shel Toras HaChassidus: chabad.org has all its paragraphs on one page
 """
@@ -181,7 +181,7 @@ def ls_piece(p, recs, volumes):
     here = [e for e in entries if starts(e["words"], occ)]
     text = [" ".join(skel(re.sub(r"[-–] *(?:#\d+|חלק .{1,4})$", "", t))) for t in titles]
     files = [from_file(i, vol) for _, i in recs]
-    mixed = [t for t in titles if OTHER.search(t)]
+    mixed = [] if slug in ("04-02", "matos-masei") else [t for t in titles if OTHER.search(t)]
 
     def soft(conf, e):
         if mixed:
@@ -440,7 +440,7 @@ def maamar(p, sites, sections):
     cl = [int(r["ext_id"]) for r in refs if r["src"] == "chabadlibrary"]
     aid = [int(r["ext_id"]) for r in refs if r["src"] == "chabadorg" and CO[int(r["ext_id"])]["book_aid"] not in LESSONS]
     # the recordings are filed under Melukat: the maamar is the one Melukat printed
-    in_melukat = 2 * sum(1 for x in sections if any(y.startswith("sec:sefer_hamaamarim_melukat:") for y in x)) > len(sections)
+    in_melukat = 2 * sum(1 for x in sections if "work:sefer_hamaamarim_melukat" in x) > len(sections)
     wrong = in_melukat and cl and not any(CL[c]["book_id"] == MELUKAT_CL for c in cl) and any(
         e["book"] == MELUKAT and p["year"] in e["years"] and same_opening(ours, e["words"], e["gap"]) for e in sites)
 
@@ -521,7 +521,7 @@ def main():
     titles, sections = defaultdict(list), defaultdict(list)
     for r in read("unified/data/recordings"):
         if r["piece_sid"]:
-            sections[r["piece_sid"]].append(r["section"] or [])
+            sections[r["piece_sid"]].append((r["section"] or []) + (r["work"] or []))
         if (r["piece_sid"] or "").startswith("piece:likkutei_sichos:"):
             titles[r["piece_sid"]].append((r["title"], items.get(r["hm_item_id"], {})))
     out, left = [], []
@@ -557,8 +557,7 @@ def main():
         elif sid.startswith("sec:kuntresim/inyana_shel_toras_hachassidus:"):
             out.append(row(sid, INYANA_PAGE, 4631998, None, "whole_work_page", "sure", "all 21 paragraphs are on this one page"))
         elif re.match(r"sec:sefer_hamaamarim_melukat:v[1-4]$", sid):
-            out.append(row(sid, None, None, melukat[int(sid[-1])], "melukat_volume", "likely",
-                           "otzer's recordings here follow another edition, in more volumes"))
+            out.append(row(sid, None, None, melukat[int(sid[-1])], "melukat_volume", "sure"))
     out.sort(key=lambda r: r["sid"])
     assert len({r["sid"] for r in out}) == len(out)
     lines = [json.dumps(r, ensure_ascii=False) for r in out]

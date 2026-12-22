@@ -234,7 +234,10 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
   | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin'
   // Team 5 (unified/docs/sections.md): a Likkutei Sichos sicha, named by volume, parsha or day and number (sichos.py).
-  | 'ls_sicha';
+  | 'ls_sicha'
+  // 2026-12-22 (unified/scripts/pieces.py): `split` a recording that unified/data/overrides/pieces.json assigns
+  // to its own maamar where two open with the same words; `override` the piece unified/data/overrides/recordings.json gives one recording.
+  | 'split' | 'override';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with

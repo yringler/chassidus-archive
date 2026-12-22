@@ -5,7 +5,7 @@
  "sorted_by":"rid",
  "shard_rows":200,
  "rows":8971,
- "bytes":2558880,
+ "bytes":2558865,
  "fields":["rid","otzer_media_id","otzer_shiur_id","hm_item_id","hm_cluster_id","dd","perek_match","part_match","j","score","lead","in_class_majority","seq","hm_credit","tier","method","decided_by"],
  "built_by":"scripts/class_matches.py via scripts/build.py",
  "shards":[
@@ -51,7 +51,7 @@
   {"file":"ids-1013153-1013389.jsonl","rows":200,"key_min":1013153,"key_max":1013389,"bytes":57436,"sha256":"a1cba5c219715b6f5e1b5e8d84a14de8714fccf174fea7188161a7c53218ee97"},
   {"file":"ids-1013390-1013616.jsonl","rows":200,"key_min":1013390,"key_max":1013616,"bytes":57391,"sha256":"09a5f0a6f7ce6858fdca8975672b84ae161e7b730d62f8fe6b196b85c008b22a"},
   {"file":"ids-1013617-1045413.jsonl","rows":200,"key_min":1013617,"key_max":1045413,"bytes":57241,"sha256":"017db82e1df5bf2183705d7f7ef89cdd6394aa4c8eeb1ee8c79c0f0b1256b14a"},
-  {"file":"ids-1045414-1045658.jsonl","rows":200,"key_min":1045414,"key_max":1045658,"bytes":58080,"sha256":"654b688353d8dae117eb092a50d9ef7c72ee2d88c73b975f9082f434205e6344"},
+  {"file":"ids-1045414-1045658.jsonl","rows":200,"key_min":1045414,"key_max":1045658,"bytes":58065,"sha256":"4a6a74700d275857179b720b6852fa13ee310c4219818fce264aa52e2da55296"},
   {"file":"ids-1045659-1045902.jsonl","rows":200,"key_min":1045659,"key_max":1045902,"bytes":58054,"sha256":"21dfaaf0877d6bffa4e5edb16b741787727c323298adfa4dd3a0b1d879d859b8"},
   {"file":"ids-1045903-1046121.jsonl","rows":171,"key_min":1045903,"key_max":1046121,"bytes":49701,"sha256":"6433fbadedb98b36a564d9c756296152b395ef3321aae00459907f95a38e90b6"}
  ]

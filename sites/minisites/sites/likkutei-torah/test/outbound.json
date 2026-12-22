@@ -9,7 +9,7 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 475
+   "pages": 480
   },
   {
    "href": "/baruch-wilhelm/",
@@ -135,10 +135,11 @@
   {
    "href": "/parsha/beshalach/",
    "from": [
+    "/likkutei-torah/lt/beshalach/",
     "/likkutei-torah/torah-or/beshalach/",
     "/likkutei-torah/week/beshalach/"
    ],
-   "pages": 2
+   "pages": 3
   },
   {
    "href": "/parsha/bo/",
@@ -312,10 +313,9 @@
    "href": "/parsha/pekudei/",
    "from": [
     "/likkutei-torah/lt/pekudei/",
-    "/likkutei-torah/torah-or/pekudei/",
     "/likkutei-torah/week/pekudei/"
    ],
-   "pages": 3
+   "pages": 2
   },
   {
    "href": "/parsha/pinchas/",
@@ -583,12 +583,12 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 475
+   "pages": 480
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2698,
+  "distinct": 2699,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -598,7 +598,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 882,
+  "chassidus-content.com": 883,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 716,
   "www.youtube.com": 261,

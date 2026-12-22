@@ -58,7 +58,7 @@ export interface URecording {
   persons: string[] | null;
   cal_role: Record<string, CalRole> | null;
   piece_sid: string | null;
-  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | null;
+  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | 'split' | 'override' | null;
   /** The piece sid the recording's own evidence names, before cross-site identity. Added in pipeline d1-6. */
   piece_raw_sid?: string | null;
   series_id: number | null;
@@ -438,7 +438,7 @@ export interface UPiece {
   ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
   /**
    * Team 5 (data gaps 7, 8, 11; unified/docs/sections.md): how `label_he` was chosen (`sicha`, `vocab`, `votes`,
-   * `title`, `sid`, `source`), an English label and its method (`sicha`, `vocab`), the rebbe the piece is by and
+   * `title`, `sid`, `source`, `override`: ../unified/data/overrides/pieces.json `label_he`), an English label and its method (`sicha`, `vocab`), the rebbe the piece is by and
    * how (`owner`), the section it sits in and how (`parent`: its parent subject is the section; `recordings`: the
    * section most of its recordings carry), and its place among its siblings (`ord`, `ord_method`: `occasion`,
    * `ext_ord`, `label`). Absent in older builds.

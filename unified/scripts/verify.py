@@ -524,7 +524,8 @@ def check_piece_layer():
                # pipeline d1-7 (ext_sources.py)
                'chabadorg_title_year', 'chabadorg_toc_parsha', 'cl_opening_year', 'cl_heading', 'toc_number',
                'hb_opening', 'chabadorg_translit_year', 'hm_lehavin',
-               'ls_sicha'}                      # team 5 (sichos.py): a Likkutei Sichos sicha
+               'ls_sicha',                      # team 5 (sichos.py): a Likkutei Sichos sicha
+               'split', 'override'}             # 2026-12-22: overrides/pieces.json, overrides/recordings.json
     for r in rec:
         if r['piece_method'] is not None and r['piece_method'] not in methods:
             errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')
@@ -538,6 +539,28 @@ def check_piece_layer():
         if bad:
             errs.append(f'subject_sources {r["key"]}: piece sids not in pieces/ {bad[:2]}')
     return errs[:50]
+
+
+def check_tolt_pieces():
+    """2026-12-22 (../texts/docs/data-errors.md): a Torah Or / Likkutei Torah maamar is printed in one place, so its
+    recordings name one parsha's section and one number (`(א)`, `הב'`, `השני`). Two mean that two maamarim with the same
+    opening share a sid (split them in overrides/pieces.json) or that a recording is misfiled."""
+    rec, subj = load('recordings'), load('subjects')
+    if rec is None or subj is None:
+        return None
+    places = {s['sid'].split(':', 1)[1] for s in subj if s['facet'] == 'parsha'} | {'sukkos', 'shmini_atzeres'}
+    secs, nums = collections.defaultdict(set), collections.defaultdict(set)
+    which = {'א': 1, 'הא': 1, 'הראשון': 1, 'ב': 2, 'הב': 2, 'השני': 2, 'ג': 3, 'הג': 3, 'השלישי': 3}
+    for r in rec:
+        s = r['piece_sid'] or ''
+        if s.split(':')[1:2] not in (['torah_or'], ['likkutei_torah']):
+            continue
+        secs[s] |= {x for x in r['section'] if x.split(':')[1] in ('torah_or', 'likkutei_torah') and x.split(':')[2] in places}
+        m = re.search(r"\((%s)'?\)" % '|'.join(which), r['title'] or '')
+        if m:
+            nums[s].add(which[m.group(1)])
+    return [f'{s}: recordings of {sorted(v)}' for s, v in sorted(secs.items()) if len(v) > 1] + \
+           [f'{s}: recordings numbered {sorted(v)}' for s, v in sorted(nums.items()) if len(v) > 1]
 
 
 def check_recording_ids():
@@ -783,6 +806,7 @@ CHECKS = [
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
     ('recordings: dibur_year pieces are HM pieces', check_pieces),
     ('pieces: one per carried piece, counts, aliases, methods', check_piece_layer),
+    ('Torah Or / Likkutei Torah maamarim: one parsha section, one number each', check_tolt_pieces),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('recordings tanya_portion: daily-Tanya rows only, agrees with tanya_yomi/', check_tanya_portion),
     ('cal: an Adar I day under a plain Adar month is Adar I (adar_i_refine)', check_adar_i),

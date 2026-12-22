@@ -239,6 +239,63 @@ def test_committed_sefer_labels():
         assert not r['label_en'].startswith('Sefer Sefer') and not r['label_he'].startswith('ספר ספר'), r['sid']
 
 
+# ---------------------------------------------------------------- 2026-12-22: texts/docs/data-errors.md
+
+def test_volume_abbreviated():
+    assert SI.volume_in('לקו"ש ח"ח נשא א') == 8
+    assert SI.volume_in('לקו"ש חכ"ט דברים') == 29
+    assert SI.volume_in('לקו"ש ח"י אלול') is None                          # the 18th of Elul
+
+
+def test_number_and_day():
+    assert SI.number_in('ליקוטי שיחות חלק ד\' שיחה י"ב י"ג תמוז') is None   # a day, not sicha 12
+    assert SU.extract_dates(V, None, 'ליקוטי שיחות י"ט – אלול א\'') == []    # volume 19, Elul: not 19 Elul
+    assert SU.extract_dates(V, None, 'ח"י-אלול') == SU.extract_dates(V, None, 'ח"י אלול') != []
+
+
+def test_tolt_file():
+    assert SE.tolt_code('01-pekudei_eileh_pekudei_page_3_reb_x_lt56-t_part_1') == 'likkutei_torah'
+    assert SE.tolt_code('01-noach_mayim_rabim_page_8_reb_x_to12_part_1') == 'torah_or'
+    assert SE.tolt_code('01-tanya_perek_1') is None and SE.tolt_code(None) is None
+    d = _facets(['work:torah_or'], ['sec:torah_or:pekudei', 'sec:torah_or:sefer_shemos'])
+    SE.tolt_file(V, d, '01-pekudei_eileh_pekudei_page_3_reb_x_lt56-t_part_1')
+    assert d['work'] == ['work:likkutei_torah'] and d['tolt_code'] == 'likkutei_torah'
+    assert d['section'] == ['sec:likkutei_torah:pekudei', 'sec:likkutei_torah:sefer_shemos']
+    # an override's section is not touched
+    d = _facets(['work:torah_or'], ['sec:torah_or:pekudei'])
+    d['fixed'] = ['section']
+    SE.tolt_file(V, d, '01-pekudei_eileh_pekudei_page_3_reb_x_lt56-t_part_1')
+    assert d['section'] == ['sec:torah_or:pekudei']
+
+
+def test_drop_title_volume():
+    v5, year = 'sec:sefer_hamaamarim_melukat:v5', 'sec:sefer_hamaamarim:rebbe:5725'
+    d = _facets(['work:sefer_hamaamarim_melukat'], [v5, year])
+    SE.drop_title_volume(d, True)
+    assert d['section'] == [year] and d['work'] == ['work:sefer_hamaamarim_melukat']
+    d = _facets(['work:sefer_hamaamarim_melukat'], ['sec:sefer_hamaamarim_melukat:v3'])
+    SE.drop_title_volume(d, False)                                         # HM's folder: the four-volume edition
+    assert d['section'] == ['sec:sefer_hamaamarim_melukat:v3']
+
+
+def test_row_override():
+    ok = {'key': 'hm_item:280', 'decision': {'parsha': ['parsha:tazria']}}
+    assert SU.validate_row_override(ok) is None
+    assert SU.validate_row_override({**ok, 'key': 'hm:280'}) and SU.validate_row_override({**ok, 'decision': {}})
+    assert SU.validate_row_override({**ok, 'decision': {'parsha': ['cal:07-15']}})
+    assert SU.validate_row_override({**ok, 'decision': {'sicha': {'volume': 7}}})
+    d = _facets(['work:likkutei_torah'])
+    assert SU.apply_row_override(d, ok['decision']) and d['parsha'] == ['parsha:tazria'] and d['fixed'] == ['parsha']
+    assert not SU.apply_row_override(d, ok['decision'])                    # nothing left to change: a stale decision
+
+
+def test_split_override():
+    ok = {'key': 'piece:torah_or:0:מים_רבים_תולדות', 'decision': {'rids': [49124], 'label_he': 'מים רבים (תולדות)'}}
+    assert PI.validate_override(None, 'pieces', ok) is None
+    assert PI.validate_override(None, 'pieces', {**ok, 'decision': {'rid': [1]}})
+    assert PI.validate_override(None, 'pieces', {**ok, 'decision': {'ext': 'chabadorg:1'}})
+
+
 if __name__ == '__main__':
     n = 0
     for name, fn in sorted(globals().items()):

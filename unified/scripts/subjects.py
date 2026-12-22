@@ -23,6 +23,12 @@ overrides/subjects.json decisions: key `otzer_term:<id>`, `hm_category:<id>`, `h
 {"sid", "label_he", "label_en", "parent_sid", "aliases"} for a new concept. It replaces the source's own sids, and
 its descendants fold from the new sids.
 
+overrides/recordings.json decisions (2026-12-22): key `hm_item:<id>` or `otzer_class:<shiur id>`; decision an object
+that replaces whole facets of that one recording or class, `{"parsha": ["parsha:tazria"], ...}` (any of FACETS; an
+empty list clears one), and / or `"sicha": {"volume", "occasion", "number"}`, the Likkutei Sichos sicha it is
+(sichos.py). For a recording its own source filed or titled wrongly, where no rule can tell. Applied after the title
+rules, before sections.refine. A `piece` given here also wins over the piece of the recording's HM folder.
+
 Rules: subjects.md 5.2 (TO/LT split, a parsha or chumash under TO/LT is a section, סימן folds into פרק, ranges
 expand, compound labels) with the fixes of subjects.md 6 (Tes-Yud Kislev is 9-10, `29-30 Cheshvan` parses,
 קונטרס עץ חיים is an alias, ליקוטי שיחות ד' without חלק is a volume).
@@ -40,7 +46,7 @@ import pieces
 import sections
 import text_fields
 
-OVERRIDES = ('subjects',)
+OVERRIDES = ('subjects', 'recordings')
 
 FACETS = ('rebbe', 'work', 'section', 'parsha', 'chumash', 'cal', 'year', 'genre', 'topics', 'persons', 'piece')
 PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'parsha', 'chumash': 'chumash',
@@ -584,11 +590,22 @@ class Folder:
             return 'likkutei_torah'
         return 'to_lt'
 
+    def move_tolt(self, S, wid):
+        """set_work between Torah Or, Likkutei Torah and the unresolved pair, taking the book sections the path
+        already gave (`sec:torah_or:sefer_shemos`) along."""
+        old = S.work
+        self.set_work(S, wid)
+        if old in TOLT and old != wid:
+            pre = f'sec:{old}:'
+            S.f['section'] = [f'sec:{wid}:{s[len(pre):]}' if s.startswith(pre) else s for s in S.f['section']]
+
     def set_work(self, S, wid):
         if S.work and S.work != 'to_lt' and S.work in TOLT and wid == 'to_lt':
             return
         if wid == 'to_lt' and S.chumash:
             wid = 'torah_or' if S.chumash in ('bereishis', 'shemos') else 'likkutei_torah'
+            if S.f['parsha'] == ['parsha:pekudei']:
+                wid = 'likkutei_torah'                 # 2026-12-22: Torah Or ends at Vayakhel; Pekudei is LT's
         if S.work in TOLT and wid in TOLT and wid != S.work and 'work:' + S.work in S.f['work']:
             S.f['work'].remove('work:' + S.work)       # to_lt resolved, or a TO section under an LT grouping
         S.work = wid
@@ -686,7 +703,13 @@ class Folder:
             if y:
                 S.add(f'year:{y}')
                 S.year = y
-            if work in TOLT:
+            if work in TOLT and [sl for _, sl in cal] == ['parshas_zachor']:
+                # 2026-12-22: `זכור את אשר` is Torah Or's, daf 84, printed in Tetzaveh; HM's folder of it stands
+                # under Likkutei Torah's ימים טובים
+                self.move_tolt(S, 'torah_or')
+                own = ['sec:torah_or:tetzaveh']
+                named_ok_next = False
+            elif work in TOLT:
                 own = [f'sec:{work}:{sl}' for _, sl in cal]
                 named_ok_next = False
             else:
@@ -719,8 +742,10 @@ class Folder:
             S.chumash = S.chumash or v.parsha[val[0]]['chumash']
             if S.work in TOLT:
                 w = self.resolve_tolt(S, chumash=v.parsha[val[0]]['chumash'])
-                if S.work == 'to_lt':
-                    self.set_work(S, w)
+                if list(val) == ['pekudei']:           # 2026-12-22: Pekudei is printed in Likkutei Torah
+                    w = 'likkutei_torah'
+                if w != S.work:
+                    self.move_tolt(S, w)
                 own = [f'sec:{w}:{p}' for p in val]
             else:
                 own = ['parsha:' + p for p in val]
@@ -901,8 +926,13 @@ def extract_dates(v, c, text):
         if a and b and 1 <= a < b <= 30 and b == a + 1:
             mo = v.month_alias[m.group(3)]
             return [v.cal_day(mo, a), v.cal_day(mo, b)]
+    # 2026-12-22: a number set off by a spaced dash is not the month's day (`ליקוטי שיחות י"ט – אלול א'`: volume 19,
+    # Elul); a dash without spaces can be (`ח"י-אלול`)
+    apart = {(N.norm(a), N.norm(b)) for a, b in re.findall(r'(\S+)\s+[-–—]\s+(\S+)', N.unify_quotes(text or ''))}
     for mm in re.finditer(r' ([א-ת]{1,2}|\d{1,2}) (' + months + ') ', nc):
         d = num_tok(mm.group(1), 2)
+        if (mm.group(1), mm.group(2).split(' ')[0]) in apart:
+            continue
         if d and 1 <= d <= 30:
             return [v.cal_day(v.month_alias[mm.group(2)], d)]
     return []
@@ -1039,7 +1069,43 @@ def _decision_sids(d):
 KEY_RE = re.compile(r'(otzer_term|hm_category|hm_topic):(\d+)|lk:(\d+)')
 
 
+ROW_KEY_RE = re.compile(r'(hm_item|otzer_class):(\d+)')
+
+
+def validate_row_override(decision):
+    k, d = decision['key'], decision['decision']
+    if not isinstance(k, str) or not ROW_KEY_RE.fullmatch(k):
+        return 'key must be hm_item:<id> or otzer_class:<shiur id>'
+    if not isinstance(d, dict) or not d or not set(d) <= set(FACETS) | {'sicha'}:
+        return f'decision must be an object with keys of {", ".join(FACETS)} or sicha'
+    for f, v in d.items():
+        if f == 'sicha':
+            if not isinstance(v, dict) or set(v) != {'volume', 'occasion', 'number'}:
+                return 'sicha must be {"volume", "occasion", "number"}'
+        elif not isinstance(v, list) or any(not SID_RE.fullmatch(s) or PREFIX_FACET[s.split(':')[0]] != f for s in v):
+            return f'{f} must be a list of {f} sids'
+    return None
+
+
+def apply_row_override(d, dec):
+    """Replace facets of one row's facet dict by an overrides/recordings.json decision. True when it changed."""
+    changed = False
+    for f, v in dec.items():
+        if f == 'sicha':
+            continue
+        if d[f] != sorted(v):
+            changed = True
+        d[f] = sorted(v)
+        if f == 'cal':
+            d['cal_role'] = {s: d['cal_role'].get(s, 'occasion') for s in d['cal']}
+        if f not in d.setdefault('fixed', []):
+            d['fixed'].append(f)
+    return changed
+
+
 def validate_override(ctx, name, decision):
+    if name == 'recordings':
+        return validate_row_override(decision)
     k = decision['key']
     if not isinstance(k, str) or not KEY_RE.fullmatch(k):
         return 'key must be otzer_term:<id>, hm_category:<id>, hm_topic:<id> or lk:<label key>'
@@ -1314,6 +1380,20 @@ def run(ctx):
                 d['from_title'].append('piece')
         return d
 
+    row_ov = {d['key']: d for d in ctx.overrides.decisions('recordings')}
+    row_ov_seen = {}
+
+    def refine_row(key, d, title, labels, file_name=None):
+        """sections.refine with the row's overrides/recordings.json decision around it."""
+        o = row_ov.get(key)
+        ch = apply_row_override(d, o['decision']) if o else False
+        if o and 'sicha' in o['decision']:
+            d['sicha_fixed'] = o['decision']['sicha']
+        sections.drop_title_volume(d, key.startswith('otzer_class:'))
+        sections.refine(V, d, title, labels, file_name)
+        if o:
+            row_ov_seen[key] = ch or 'sicha' in o['decision']
+
     oz_sub_ids = {r['id']: r['name'] for r in inp.oz_term_counts if r['tax'] == 'oz_subject'}
     otzer_facets = {}
     for s in inp.oz_shiurim:
@@ -1331,7 +1411,7 @@ def run(ctx):
             d['piece'] = [piece_sid(V.rebbe_of_year(y) or most_specific_work(d['work']), y, op)]
             d['from_title'].append('piece')
         # team 5 (sections.py): row sections, Likkutei Sichos identity
-        sections.refine(V, d, s['display_title'] or '', [x for x in (s.get('topic') or '').split(' | ') if x])
+        refine_row(f'otzer_class:{s["shiur_id"]}', d, s['display_title'] or '', [x for x in (s.get('topic') or '').split(' | ') if x])
 
     topic_src = {t['id']: src[('hm_topic', t['id'])] for t in topics}
     item_facets = {}
@@ -1360,11 +1440,16 @@ def run(ctx):
         if tw in V.works:           # row 24: the work the title names, for rec_facts' `title_work` fill
             title_work[it['id']] = tw
         # team 5 (sections.py): row sections, Likkutei Sichos identity; the leaf folder labels first
-        sections.refine(V, d, title, [cat_by[c]['title'] or '' for c in reversed(it['category_ids']) if c in cat_by],
-                        it.get('file_name'))
+        refine_row(f'hm_item:{it["id"]}', d, title,
+                   [cat_by[c]['title'] or '' for c in reversed(it['category_ids']) if c in cat_by], it.get('file_name'))
         if adar_i_from_topics(d, sts, topic_cal):
             adar_i_topic += 1
     ctx.fact('cal_adar_i_from_topic', adar_i_topic)
+    for key in row_ov:
+        if key in row_ov_seen:
+            ctx.overrides.applied('recordings', key, row_ov_seen[key])
+        else:
+            ctx.overrides.missing('recordings', key, f'no recording or class {key}')
 
     # ---- overrides: report
     for key, d in ov.items():

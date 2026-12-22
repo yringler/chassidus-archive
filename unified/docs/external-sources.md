@@ -165,7 +165,7 @@ That is 46 confirmed. The 13 Sefer HaMaamarim pieces "filed elsewhere" are not a
 
 ## Hemshech lists: review rows, no edits
 
-`vocab/hemshechim.json` is the owner's hand-made list, and this stage does not edit it. Where a source differs, the review stage gets a `hemshech_source_diff` row (`override_file` `data/vocab/hemshechim.json`). **[V]** 194 rows:
+`vocab/hemshechim.json` is the owner's hand-made list, and this stage does not edit it. Where a source differs, the review stage gets a `hemshech_source_diff` row (`override_file` `data/vocab/hemshechim.json`). **[V]** 194 (189 since 2026-12-22, below) rows:
 
 | override_key | rows | what differs |
 |---|---|---|
@@ -173,6 +173,19 @@ That is 46 confirmed. The 13 Sefer HaMaamarim pieces "filed elsewhere" are not a
 | `hemshech:samach-vav/toc:<n>` | 19 | a מפתח row no entry of ours references |
 | `hemshech:ayin-beis/toc:<n>` | 54 | the same, for Ayin-Beis |
 | `hemshech:ayin-beis/cl:<id>` | 103 | a chabadlibrary Ayin-Beis maamar our list lacks, or one of ours chabadlibrary lacks |
+
+## 2026-12-22: years, parshiyos and hand links
+
+Found by the check in [../../texts/docs/data-errors.md](../../texts/docs/data-errors.md). Tests: `scripts/test_ext_sources.py`.
+
+- **Years** (`ext_year`, from the heading). `ש"ת` before a year is Shabbos Teshuvah, not 5700, and `עתר"ו` is 5676. **[V]** 12 Ayin-Beis entries changed: `ש"ת, תרד"ע` 5700 → 5674, `ש"ת, העת"ר` → 5675, ten of `עתר"ו` → 5676.
+- **Parsha** (`Matcher.place`). A Torah Or or Likkutei Torah entry whose section is another parsha than the recordings' is refused. Before, a maamar whose opening the list has once took that entry wherever it stood: `piece:torah_or:0:להבין_ביאור_הדברים` (Toldos) was linked to Ki Sisa's 7441012, and has no link now. `כי תשא הוספות` counts as Ki Sisa. This is the one piece that lost a link.
+- **A label given by hand** in `overrides/pieces.json` may end in what tells the maamar apart, `מים רבים (תולדות)`. For those labels only, the closing brackets are left out when the words are compared, and the parsha chooses the entry (7440885).
+- **Melukat before Toras Menachem** when a Melukat piece fits entries in both.
+- **By hand**: `ext` in `overrides/pieces.json` names the entries, 3 pieces. וידבר אלקים 5675 (chabadlibrary 3601330098: a maamar of Shavuos opens with the same words), זאת חוקת 5729 (chabad.org 3140534: the words fit another maamar of that year better) and יו"ט של ר"ה 5733 (chabad.org 3140359 with chabadlibrary 1500360004, which the two lists put in two years).
+- **Ayin-Beis**: with the year 5675 corrected in `vocab/hemshechim.json`, ויגש, יהודה אתה, ואלה שמות and מצה זו match by opening and year, and with וידבר אלקים on its own the 5 `hemshech_source_diff` rows of these maamarim closed (194 → 189).
+
+**[V]** Entries with a piece 797 → 810. Pieces with a url 429 → 441, of 1,268: 16 new (the 5 of Ayin-Beis, 9 maamarim split off by hand, and אלה פקודי and ראו כי ה' under Likkutei Torah), one lost, and three ids that had one were joined to others.
 
 ## Examples
 
@@ -186,7 +199,7 @@ Right:
 Refused (by test): `Sholom` against {שלום רב, שלם} (two exact candidates); `זה היום מסלול` against `זה היום תחלת`; `כי מראש` against nothing passing.
 
 Doubtful:
-- `Zos Chukas (5729)` landed on the existing `piece:rebbe:5729:זאת_חוקת`, while `Vayedaber Zos Chukas HaTorah` minted `piece:rebbe:5729:וידבר_זאת_חוקת`. d1-7 guessed one maamar; the lists show two of 5729 (Parshas Parah and 12 Tammuz), and the first piece's recordings carry both dates. An owner to-do: [maamarim.md](maamarim.md) "To do", item 2.
+- `Zos Chukas (5729)` landed on the existing `piece:rebbe:5729:זאת_חוקת`, while `Vayedaber Zos Chukas HaTorah` minted `piece:rebbe:5729:וידבר_זאת_חוקת` (one piece since 2026-12-22). d1-7 guessed one maamar; the lists show two of 5729 (Parshas Parah and 12 Tammuz), and the first piece's recordings carry both dates. An owner to-do: [maamarim.md](maamarim.md) "To do", item 2.
 - `פדה בשלום נפשי` has single-recording pieces minted in several years. Each is right if the year is.
 - `piece:rebbe:5720:לך_אמר_ליבי` keeps work `kuntresim`; its list entry is Melukat.
 
@@ -194,6 +207,6 @@ Doubtful:
 
 - 14 English titles of ≤5733 are not placed: `B'Chof Hei B'Kislev` (5716) and similar. The opening is spelled with letter names (Chof Hei = כ"ה), which the transliteration does not read. Owner to-do 3 in [maamarim.md](maamarim.md).
 - `Bosi LeGani 5744` / `5745`: no list in the repo covers those years past Melukat's entries. Owner to-do 4.
-- Melukat: 1 of 211 maamarim is not paired across the two lists: `יו"ט של ר"ה` said on ליל ערב ר"ה תשל"ג. chabadlibrary's heading names 5732 first (`כ"ט אלול ה'תשל"ב, ליל ערב ראש השנה ה'תשל"ג`), chabad.org files it under 5733. Its piece takes the chabadlibrary entry (`piece:rebbe:5732:יוט_של_רה`, Melukat). See "Melukat alignment".
+- (Paired by hand since 2026-12-22: `piece:rebbe:5733:יוט_של_רה`.) Melukat: 1 of 211 maamarim is not paired across the two lists: `יו"ט של ר"ה` said on ליל ערב ר"ה תשל"ג. chabadlibrary's heading names 5732 first (`כ"ט אלול ה'תשל"ב, ליל ערב ראש השנה ה'תשל"ג`), chabad.org files it under 5733. Its piece takes the chabadlibrary entry (`piece:rebbe:5732:יוט_של_רה`, Melukat). See "Melukat alignment".
 - Torah Ohr / Likkutei Torah: 114 of 291 pieces have no order. Their openings match no leaf uniquely, usually a biur or a second maamar with the same opening in that parsha. Owner to-do 5 (chabadlibrary column pages).
 - chabadlibrary Toras Menachem: 877 of 1,054 Toras Menachem entries match no piece. Most are maamarim nobody in the two archives teaches.

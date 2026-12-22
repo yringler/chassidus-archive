@@ -16,15 +16,15 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | What | Where | State (2026-12-22) |
 |---|---|---|
 | Tanya | `data/links/tanya.jsonl` | all 119 chapters on both sites, and 13 pieces of Kuntres Acharon |
-| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 263 of their 286 maamarim, 196 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
+| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 272 of their 290 maamarim, 200 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
 | Siddur Im Dach, most of Or HaTorah, Maamarei Admur HaZaken | nowhere yet | on neither of the two sites |
-| The Maharash, the Rashab and the Rayatz | `data/links/later.jsonl` | Ayin-Beis complete (43 maamarim), Kuntres Umaayan (28) and Heichaltzu (32) complete, 7 of 11 maamarim of the Maharash, 2 of 60 of the Rayatz |
+| The Maharash, the Rashab and the Rayatz | `data/links/later.jsonl` | Ayin-Beis complete (44 maamarim), Kuntres Umaayan (28) and Heichaltzu (32) complete, 7 of 10 maamarim of the Maharash, 2 of 57 of the Rayatz |
 | Samach-Vav | the printed page and PDF page of each maamar on HebrewBooks, in [hebrewbooks/data/](../hebrewbooks/README.md) | on neither of the two sites. No links to its pages until HebrewBooks agrees |
 | Sefer HaMaamarim of the Rashab; HaAvodah, HaTefillah, Etz HaChaim | nowhere yet | on neither of the two sites |
-| Likkutei Sichos and the Rebbe's maamarim | `data/links/rebbe.jsonl` | Likkutei Sichos 204 of 220 sichos and all 36 volumes; Melukat 158 of 160; Toras Menachem 47 of 47; other maamarim 110 of 225, most of the rest from 5736–5745, years the sites barely have |
-| What `unified/` had linked before | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | the 188 no other file has |
+| Likkutei Sichos and the Rebbe's maamarim | `data/links/rebbe.jsonl` | Likkutei Sichos 210 of 223 sichos and all 36 volumes; the 168 maamarim classes learn from Melukat, all; his other maamarim 145 of 261, most of the rest from 5736–5745, years the sites barely have |
+| What `unified/` had linked before | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | the 194 no other file has |
 | The whole tables of contents, matched to a recording or not | [chabadorg/](../chabadorg/README.md) (11 books), [chabadlibrary/](../chabadlibrary/README.md) | complete for the books captured |
 
-In all, 858 of the 1,266 maamarim and sichos have a link, 802 of them to chabad.org, and they hold 6,212 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 71 of the 1,236 rows: those wait for a person. Mistakes in our own data that the matching brought up are in [docs/data-errors.md](docs/data-errors.md).
+In all, 871 of the 1,268 maamarim and sichos have a link, 814 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,249 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
 
 **Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript.

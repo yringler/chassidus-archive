@@ -15,7 +15,7 @@
  "map":{
   "categories":29,
   "subcategories_hand":215,
-  "items_hand":34,
+  "items_hand":39,
   "subcategories_by_method":{
    "none":9,
    "subcategory_map":215,
@@ -24,11 +24,11 @@
  },
  "subject_method":{
   "category_genre":13,
-  "category_map":1056,
-  "item_map":34,
+  "category_map":1060,
+  "item_map":39,
   "none":482,
-  "subcategory_map":4251,
-  "subcategory_rule":6123,
+  "subcategory_map":4250,
+  "subcategory_rule":6115,
   "title_classifier":138,
   "title_genre_word":5,
   "title_topic_class_on":2
@@ -36,21 +36,21 @@
  "sids_by_method":{
   "category_genre":1504,
   "category_map":10632,
-  "dibur_subcategory":110,
-  "dibur_title":653,
-  "dibur_title_new":258,
-  "dibur_title_other_section":35,
-  "dibur_title_speaker":16,
+  "dibur_subcategory":106,
+  "dibur_title":647,
+  "dibur_title_new":262,
+  "dibur_title_other_section":45,
+  "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":39,
+  "item_map":44,
   "ls_title":383,
-  "piece_section":72,
-  "subcategory_map":5201,
-  "subcategory_rule":6407,
-  "subject_parent":9314,
+  "piece_section":82,
+  "subcategory_map":5194,
+  "subcategory_rule":6404,
+  "subject_parent":9323,
   "title_classifier":1588,
   "title_day":791,
   "title_genre_word":6,
@@ -63,14 +63,14 @@
  "facet_rows":{
   "rebbe":7217,
   "work":7667,
-  "section":6466,
+  "section":6475,
   "parsha":1066,
   "cal":3068,
   "year":1616,
   "genre":4286,
   "topics":2653,
   "persons":40,
-  "piece":1933
+  "piece":1930
  },
  "unknown_sids_dropped":{
   "sec:derech_chaim:21":3,
@@ -185,24 +185,24 @@
   "ok":12096
  },
  "piece_method":{
-  "dibur_subcategory":110,
-  "dibur_title":653,
-  "dibur_title_new":258,
-  "dibur_title_other_section":35,
-  "dibur_title_speaker":16,
+  "dibur_subcategory":106,
+  "dibur_title":647,
+  "dibur_title_new":262,
+  "dibur_title_other_section":45,
+  "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "hemshech":76,
-  "item_map":4,
+  "item_map":9,
   "ls_title":175,
-  "none":10171,
+  "none":10174,
   "subcategory_map":299,
   "subcategory_rule":267
  },
  "pieces_minted":{
-  "dibur_title_new":55,
+  "dibur_title_new":56,
   "ls_title":49
  },
- "piece_other_section_dropped":35,
+ "piece_other_section_dropped":45,
  "speaker_name":{
   "none":12062,
   "title_speaker":42

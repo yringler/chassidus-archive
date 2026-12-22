@@ -64,7 +64,6 @@ SECTIONS = {
         "beshalach": (["בשלח"], ["בשלח"]), "yisro": (["יתרו", "יתרו הוספות"], ["יתרו", "הוספות יתרו"]),
         "mishpatim": (["משפטים"], ["משפטים"]), "terumah": (["תרומה"], ["תרומה"]),
         "tetzaveh": (["תצוה", "פרשת זכור", "תצוה הוספות"], ["תצוה", "פרשת זכור", "הוספות תצוה"]),
-        "parshas_zachor": (["פרשת זכור"], ["פרשת זכור"]),
         "ki_sisa": (["כי תשא", "כי תשא הוספות"], ["כי תשא", "הוספות כי תשא"]),
         "vayakhel": (["ויקהל", "ויקהל הוספות"], ["ויקהל", "הוספות ויקהל"]),
         "megillas_esther": (["מגלת אסתר", "מגלת אסתר הוספות"], ["מגלת אסתר", "הוספות מגלת אסתר"]),
@@ -91,9 +90,6 @@ SECTIONS = {
 MAAMAR_SECTIONS = ("sec:torah_or:יביאו_לבוש_מלכות", "sec:torah_or:ותסף_אסתר", "sec:torah_or:ויקח_המן_הוספות", "sec:torah_or:על_כן_קראו",
                    "sec:likkutei_torah:קול_דודי_שיר_השירים", "sec:likkutei_torah:שיר_השירים_צאינה_וראינה",
                    "sec:likkutei_torah:הסבי_עיניך", "sec:likkutei_torah:להבין_הטעם")
-# a section filed under one of the two books whose text is in the other
-OTHER_BOOK = {("torah_or", "pekudei"): (LT, "Torah Or has no Pekudei; the classes read Likkutei Torah"),
-              ("likkutei_torah", "parshas_zachor"): (TO, "in Torah Or, not Likkutei Torah")}
 # section of Derech Mitzvosecha: its heading on both sites (chabad.org divides some in parts: "(חלק א)", "סעיף א")
 MITZVOS = {
     "שורש_מצות_התפלה": "שרש מצות התפלה", "אחדות_השם": "מצות אחדות ה'", "מחיית_עמלק": "מצות זכירת ומחיית עמלק",
@@ -128,7 +124,6 @@ VALUE = {c: v for v, cs in ((1, "אבגדהוזחט"), (10, "יכלמנסעפצ"
 FINAL = str.maketrans("ךםןףץ", "כמנפצ")
 CHECK = {
     "piece:torah_or:0:חייב_אינש_2": "the label and the page say the second; most classes say only the opening",
-    "piece:likkutei_torah:0:אם_בחוקותי_תלכו": "one of the 4 classes is on the second maamar with this opening",
 }
 
 
@@ -524,12 +519,10 @@ def main():
     for sid in sorted(sections):
         _, work, name = sid.split(":", 2)
         if work in ("torah_or", "likkutei_torah") and sid not in out:
-            book, note = TO if work == "torah_or" else LT, None
-            if (work, name) in OTHER_BOOK:
-                book, note = OTHER_BOOK[work, name]
+            book = TO if work == "torah_or" else LT
             if (book, name) in tops:
                 aid, lib, more = tops[book, name]
-                row(sid, aid, book, lib, "toc_name", "likely" if note else "sure", note or more)
+                row(sid, aid, book, lib, "toc_name", "sure", more)
         elif work == "derech_mitzvosecha" and name in MITZVOS:
             title = MITZVOS[name]
             parts = [k["aid"] for k in kids[DM] if re.sub(r"^הקדמה: | \(חלק .\)$|: סעיף .*$", "", k["title_he"]) == title]

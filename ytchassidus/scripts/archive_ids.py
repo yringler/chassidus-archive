@@ -314,6 +314,9 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
         if got:
             stats['cal_title_day_window'] += 1
     # Torah Or, Likkutei Torah: the parsha's section of the work (the archive files their maamarim under it)
+    if 'work:torah_or' in sm and cur(sm, 'parsha:') == ['parsha:pekudei']:
+        # 2026-12-22: Torah Or ends at Vayakhel; Pekudei is Likkutei Torah's (unified subjects.py does the same)
+        sm['work:likkutei_torah'] = sm.pop('work:torah_or')
     for w in ('torah_or', 'likkutei_torah'):
         if f'work:{w}' in sm and not cur(sm, f'sec:{w}:'):
             for p in cur(sm, 'parsha:'):

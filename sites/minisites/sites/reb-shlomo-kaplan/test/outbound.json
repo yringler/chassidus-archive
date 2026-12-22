@@ -9,7 +9,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 186
+   "pages": 188
   },
   {
    "href": "/maamarim/",
@@ -127,6 +127,13 @@
    "href": "/maamarim/m/2bfd13de1a/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kcx14px5l/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3722eb12e7/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kc63zaw2c/"
    ],
    "pages": 1
   },
@@ -382,7 +389,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 186
+   "pages": 188
   }
  ],
  "archive_rows": {

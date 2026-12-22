@@ -5,17 +5,17 @@
  "sorted_by":"ser_id",
  "shard_rows":200,
  "rows":869,
- "bytes":962296,
+ "bytes":962315,
  "fields":[
   "ser_id","src","speaker_id","work","section_scope","label","hm_category_id","otzer_shiur_ids_count","units","recordings","hours","lang","path","series_no","series_note","name","name_method","series_method","mirror_of","mirror_method",
   "start_section","end_section","sections_covered","span_recordings","span_method","series_ord","series_ord_method","series_pos_method"
  ],
  "built_by":"scripts/recordings.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000525-030641.jsonl","rows":200,"key_min":525,"key_max":30641,"bytes":233093,"sha256":"e11268daf9d55fb2af0ad539f1bf71d7d2b84662a818f499dc156d6ef40a7613"},
+  {"file":"ids-000525-030641.jsonl","rows":200,"key_min":525,"key_max":30641,"bytes":233094,"sha256":"ca14c055e34f2a5761cd11c173f748611dc6f90de6b7d838f1835b8c1b51afa9"},
   {"file":"ids-030642-032478.jsonl","rows":199,"key_min":30642,"key_max":32478,"bytes":260864,"sha256":"31807beea8c4aaa38431dbad8a544fbffa114e1b7e27235ea45396365be5f94b"},
-  {"file":"ids-032481-063368.jsonl","rows":200,"key_min":32481,"key_max":63368,"bytes":251828,"sha256":"573695562a0c8c7c12df9d518795c6f144ed83ffa2a4dee287db6b1707952f84"},
+  {"file":"ids-032481-063368.jsonl","rows":200,"key_min":32481,"key_max":63368,"bytes":251846,"sha256":"27e9b3f22d20bedc5aa15d1cb1d4f98f49ba252f3575c5bb8508f3c27a0f854d"},
   {"file":"ids-063369-1009265.jsonl","rows":200,"key_min":63369,"key_max":1009265,"bytes":164597,"sha256":"2f2a75a525da9ea89b51a764b52bc76bdd4390b508c67ebb431e869b94b4c074"},
-  {"file":"ids-1009268-734520077.jsonl","rows":70,"key_min":1009268,"key_max":734520077,"bytes":51914,"sha256":"616d333b2966bd2c4bfc9f3adb83bd84a25b9bdacd5b9961d4e444b5c003d192"}
+  {"file":"ids-1009268-734520077.jsonl","rows":70,"key_min":1009268,"key_max":734520077,"bytes":51914,"sha256":"358e772edd34e29ef05d3f24d1b0d1fa80b0c062e42d6a4e49a770ca2e828ccd"}
  ]
 }

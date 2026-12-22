@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 609
+   "pages": 605
   },
   {
    "href": "/maamarim/",
@@ -359,6 +359,14 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/kaiiaptrb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3722eb12e7/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc63zaw2c/"
    ],
    "pages": 2
   },
@@ -851,6 +859,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/a77b5d1d30/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7l7fdt16/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/a84bd8beb2/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1107,14 +1123,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/d13381d4ee/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/k8yjtxlw5/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/d2f8009706/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1151,14 +1159,6 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/k3ior2flc/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/d9c97e9654/",
-   "from": [
-    "/reb-yoel/maamarim/",
-    "/reb-yoel/maamarim/k87a44x48/"
    ],
    "pages": 2
   },
@@ -1369,7 +1369,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 609
+   "pages": 605
   }
  ],
  "archive_rows": {

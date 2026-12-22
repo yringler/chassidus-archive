@@ -104,6 +104,13 @@ def test_melukat_link():
     assert n['seq_year'] == 0
 
 
+def test_year_shabbos_teshuvah():
+    """2026-12-22: `ש"ת` before a year is Shabbos Teshuvah, not 5700; עתר"ו is 5676."""
+    assert E.ext_year('ש"ת, תרצ"ט') == 5699
+    assert E.ext_year('ש"ת, עתר"ו') == 5676
+    assert E.ext_year('תשכ"ט') == 5729
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):
