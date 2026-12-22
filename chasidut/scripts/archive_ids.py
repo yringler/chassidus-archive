@@ -937,7 +937,7 @@ def event_parts(rows, review, stats):
     of the target its span overlaps most (`same_as_rid`), with every part of the evening in `same_as_rids`, method
     `event_parts`; review kind `event_parts` gives the lengths. Audio checks that found a pair different block it:
     duplicates.json `checked_different` (every candidate) and hm_pass rows with verdict different. Returns the
-    summary."""
+    summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR, pairing.EVENT_OPEN)."""
     pairing = AR._load('pairing')
     arch, cluster_of = archive_farbrengens()
     ov = read_json(os.path.join(DATA, 'overrides', 'duplicates.json'), {}) or {}
@@ -956,11 +956,13 @@ def event_parts(rows, review, stats):
             if keys:
                 copies[r['key']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
     by_key = {r['key']: r for r in rows}
-    out, fits = {}, collections.defaultdict(list)
+    out, fits, notes = {}, collections.defaultdict(list), []
     for src in ('hm', 'otzer'):
         targets = {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
-        for k, g in pairing.event_pairs(copies, targets, apart=apart).items():
+        found = []
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
             fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'])))
+        notes += [(src, n) for n in found]
     for k, gs in fits.items():         # an item that fits evenings on both sites, which are not one recording: left
         if len(gs) == 1:
             out[k] = gs[0]
@@ -987,6 +989,8 @@ def event_parts(rows, review, stats):
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for t, (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],
+        'to_settle': [x for x in (pairing.settle_note(n, src, lambda q: 'c-' + pairing.b36(q), lambda t: t, out)
+                                  for src, n in notes) if x],
     }
 
 

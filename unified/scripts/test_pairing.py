@@ -185,21 +185,22 @@ class CreditOffset(unittest.TestCase):
 class LongPick(unittest.TestCase):                  # hm_long_offset (2026-12-21)
     def test_lone_in_band(self):                     # Reb Noson Tanya ch. 1 part 2: otzer 1009312 / HM 5959, +12 s
         self.assertEqual(P.long_pick([(12.0, 5959, ('f', 5959))]), (12.0, 5959, ('f', 5959)))
-        self.assertIsNotNone(P.long_pick([(9.5, 1, ('f', 1))]))
-        self.assertIsNotNone(P.long_pick([(14.5, 1, ('f', 1))]))
+        self.assertIsNotNone(P.long_pick([(7.0, 1, ('f', 1))]))     # R' Landau's Tanya (owner: pair them)
+        self.assertIsNotNone(P.long_pick([(15.0, 1, ('f', 1))]))    # Gopin's חייב אינש part 1
+        self.assertIsNotNone(P.long_pick([(4.5, 1, ('f', 1))]))
 
-    def test_outside_band(self):                     # +7 s (R' Landau's Tanya) and +15 s are not this rule's
-        self.assertIsNone(P.long_pick([(7.0, 1, ('f', 1))]))
-        self.assertIsNone(P.long_pick([(15.0, 1, ('f', 1))]))
+    def test_outside_band(self):                     # +3 s is title_part's; +17 s (Reb Meilich's edits) is no one's here
+        self.assertIsNone(P.long_pick([(3.0, 1, ('f', 1))]))
+        self.assertIsNone(P.long_pick([(17.0, 1, ('f', 1))]))
         self.assertIsNone(P.long_pick([]))
 
     def test_another_recording_agrees(self):         # a second title-agreeing recording anywhere in the search: none
-        self.assertIsNone(P.long_pick([(12.0, 1, ('f', 1)), (3.0, 2, ('f', 2))]))
+        self.assertIsNone(P.long_pick([(12.0, 1, ('f', 1)), (2.0, 2, ('f', 2))]))
         self.assertIsNone(P.long_pick([(12.0, 1, ('f', 1)), (13.0, 2, ('f', 2))]))
 
     def test_one_recording_two_items(self):          # two HM items of one within-site cluster: the one nearer 12 s
         self.assertEqual(P.long_pick([(13.0, 7, ('f', 8)), (12.0, 7, ('f', 7))])[2][1], 7)
-        self.assertIsNone(P.long_pick([(12.0, 7, ('f', 7)), (3.0, 7, ('f', 8))]))
+        self.assertIsNone(P.long_pick([(12.0, 7, ('f', 7)), (2.0, 7, ('f', 8))]))
 
     def test_titles_agree(self):
         f = {'qm': True, 'pm': True, 'dib': None, 'J': 1.0, 'n': 3, 'dd': -12.0}
@@ -244,9 +245,21 @@ class EventParts(unittest.TestCase):                # event_parts (2026-12-21), 
         hm = {12029: ev(47, ['cal:08-18'], 5777, 3153, 1), 12030: ev(47, ['cal:08-18'], 5777, 4784, 2),
               12031: ev(47, ['cal:08-18'], 5777, 3826, 3)}
         self.assertEqual(P.event_pairs({10713: ev(47, ['cal:08-18'], 5777, 7780)}, hm), {})
-        # the tolerance's edge: 5% of the larger sum
-        self.assertTrue(P.event_pairs({1: ev(47, ['cal:08-18'], 5777, 11763 * 0.951)}, hm))
-        self.assertFalse(P.event_pairs({1: ev(47, ['cal:08-18'], 5777, 11763 * 0.949)}, hm))
+        # the tolerance's edge: 5% of the larger sum (another year: 5777 is an owner-open event)
+        hm2 = {k: dict(v, keys=[(47, 'cal:08-18', 5778)]) for k, v in hm.items()}
+        self.assertTrue(P.event_pairs({1: ev(47, ['cal:08-18'], 5778, 11763 * 0.951)}, hm2))
+        notes = []
+        self.assertFalse(P.event_pairs({1: ev(47, ['cal:08-18'], 5778, 11763 * 0.949)}, hm2, notes=notes))
+        self.assertEqual([n['why'] for n in notes], ['near'])        # 5-10%: listed, to settle later
+        notes = []
+        P.event_pairs({1: ev(47, ['cal:08-18'], 5778, 11763 * 0.85)}, hm2, notes=notes)
+        self.assertEqual(notes, [])                                   # beyond 10%: not listed
+
+    def test_owner_open(self):                       # Lag BaOmer 5777 is never paired, always listed
+        hm = {12029: ev(47, ['cal:08-18'], 5777, 3153, 1)}
+        notes = []
+        self.assertEqual(P.event_pairs({10713: ev(47, ['cal:08-18'], 5777, 3153)}, hm, notes=notes), {})
+        self.assertEqual((notes[0]['why'], notes[0]['copies'], notes[0]['targets']), ('owner_open', [10713], [12029]))
 
     def test_other_speaker_day_or_year(self):
         hm = {1: ev(47, ['cal:12-18'], 5777, 3000), 2: ev(47, ['cal:12-18'], 5777, 3000)}
@@ -269,9 +282,9 @@ class EventParts(unittest.TestCase):                # event_parts (2026-12-21), 
         got = P.event_pairs({8: ev(5, ['cal:01-01'], 5780, 6000), 9: ev(5, ['cal:01-02'], 5780, 6000)}, hm)
         self.assertEqual(got, {})
 
-    def test_apart(self):                            # an audio check found the pair different (hm_pass, audio_pass)
-        hm = {12056: ev(8, ['cal:08-18'], 5773, 4517, 1), 12057: ev(8, ['cal:08-18'], 5773, 4480, 2)}
-        c = {5579: ev(8, ['cal:08-18'], 5773, 4139, 2), 5580: ev(8, ['cal:08-18'], 5773, 4490, 1)}
+    def test_apart(self):                            # an audio check found the pair different (hm_pass, audio_pass; Lag BaOmer 5773's lengths, another year)
+        hm = {12056: ev(8, ['cal:08-18'], 5772, 4517, 1), 12057: ev(8, ['cal:08-18'], 5772, 4480, 2)}
+        c = {5579: ev(8, ['cal:08-18'], 5772, 4139, 2), 5580: ev(8, ['cal:08-18'], 5772, 4490, 1)}
         self.assertTrue(P.event_pairs(c, hm, tol=0.05))
         self.assertEqual(P.event_pairs(c, hm, apart={(5580, 12057)}), {})
         self.assertEqual(P.event_pairs(c, hm, apart={5579}), {})

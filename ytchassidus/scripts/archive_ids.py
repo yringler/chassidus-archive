@@ -177,7 +177,8 @@ def event_parts(rows, review, stats, chasidut, audio):
     evenings in two sources, which are therefore not one recording, is left (`event_parts_ambiguous`). A pair the
     audio pass compared and found different blocks its group. A paired video becomes a tier-A copy of the target it
     overlaps most (`same_as_src`, `same_as_id`), every part in `same_as_ids`, method `event_parts`; review kind
-    `event_parts`. Returns the summary."""
+    `event_parts`. Returns the summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR,
+    pairing.EVENT_OPEN)."""
     pairing = CR._load('pairing')
     arch, cluster_of = CA.archive_farbrengens()
     ap = audio_apart(audio)
@@ -207,11 +208,13 @@ def event_parts(rows, review, stats, chasidut, audio):
             keys = pairing.event_keys(c['unified_speaker_id'], c['cal'], c['taught_year'])
             if keys:
                 sources['chasidut'][k] = {'keys': keys, 'dur': c['duration_s'], 'part': c['part_no']}
-    fits = collections.defaultdict(list)
+    fits, notes = collections.defaultdict(list), []
     for src, targets in sources.items():
         apart = {(n, i) for n, s_, i in ap if s_ == src}
-        for k, g in pairing.event_pairs(copies, targets, apart=apart).items():
+        found = []
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
             fits[k].append(dict(g, src=src, tdur=sum(targets[t]['dur'] for t in g['targets'])))
+        notes += [(src, n) for n in found]
     by_key = {r['key']: r for r in rows}
     out = {}
     for k, gs in sorted(fits.items()):
@@ -243,6 +246,9 @@ def event_parts(rows, review, stats, chasidut, audio):
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for (_s, t), (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],
+        'to_settle': [x for x in (pairing.settle_note(
+            n, src, lambda q: 'y-' + pairing.b36(q),
+            (lambda t: 'c-' + pairing.b36(t)) if src == 'chasidut' else (lambda t: t), out) for src, n in notes) if x],
     }
 
 

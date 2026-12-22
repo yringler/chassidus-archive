@@ -278,9 +278,10 @@ CREDIT_A = {1006683: 2839, 1006684: 2853, 1008954: 2587, 1008961: 2591, 1009068:
             1008881: 2695, 1009295: 2441}
 CREDIT_NOT_A = [1006318, 1008943]
 # --- hm_long_offset (pairing.py, 2026-12-21): Reb Noson Gurary's Tanya ch. 1 parts 2-4, HM 11-12 s longer (owner: "yeah,
-# same"). Not tier A: R' Yaakov Landau's Tanya ch. 1 part 1 (1006229 / HM 6238, +7 s: outside the band, left for the owner).
-LONG_A = {1009312: 5959, 1009313: 5960, 1009314: 5961}
-LONG_NOT_A = [1006229]
+# same"); Gopin's חייב אינש part 1 (+15 s) and R' Yaakov Landau's Tanya ch. 1 part 1 (+7 s) (owner: "pair them").
+# Not tier A: Reb Yoel Kahn's Shaar HaYichud ch. 8 part 1 (1004863, +14 s): another recording of his agrees too.
+LONG_A = {1009312: 5959, 1009313: 5960, 1009314: 5961, 1007498: 6528, 1006229: 6238}
+LONG_NOT_A = [1004863]
 
 
 def check_anchors():

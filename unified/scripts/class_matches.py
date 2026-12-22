@@ -390,7 +390,7 @@ def run(ctx):
     ctx.fact('matches_hm_credit_offset_files', n_hc)
     ctx.log(f'pairing: hm_credit_offset {n_hc} files (credited otzer copies at otzer\'s -3 s offset)')
     ctx.fact('matches_hm_long_offset_files', n_lo)
-    ctx.log(f'pairing: hm_long_offset {n_lo} files (titles agree, HM 9.5-14.5 s longer)')
+    ctx.log(f'pairing: hm_long_offset {n_lo} files (titles agree, HM 4.5-15.5 s longer)')
     ctx.log('alignment vs previous match: ' + ', '.join(f'{k}: {v}' for k, v in sorted(stats.items(), key=str)))
     t = m.report(ctx, rows, 'after alignment')
     ck = collections.Counter(c['kind'] for c in crows)

@@ -49,8 +49,9 @@ Cross-site (called by class_matches, after the multi-hit hold; never on a tier-A
 
   hm_long_offset  A  (2026-12-21, after hm_credit_offset) an otzer file left below A whose titles agree with one HM
                  recording of its speaker (titles_agree: title_part's test without the lengths) at hm - otzer in
-                 LONG_WINDOW [9.5, 14.5] s: some uploaders' HM copies run about 12 s longer than otzer's (owner,
-                 2026-12-21: otzer 1009312-1009314 = HM 5959-5961, "yeah, same"). Only when no other recording of
+                 LONG_WINDOW [4.5, 15.5] s: some uploaders' HM copies run 5-15 s longer than otzer's (owner,
+                 2026-12-21: otzer 1009312-1009314 = HM 5959-5961, "yeah, same"; then Gopin's +15 s and R' Landau's
+                 +5-7 s Tanya, "pair them"). Only when no other recording of
                  the speaker agrees anywhere from title_part_edit's floor to the band's top, its class supports it
                  (_class_support) and no other tier-A file claims the HM recording. Counts in docs/pairing.md.
 
@@ -525,7 +526,8 @@ def hm_credit_offset(ctx, rows, al, window=CREDIT_WINDOW, apply=True):
 
 # ---------------------------------------------------------------- hm_long_offset (2026-12-21)
 
-LONG_WINDOW = (9.5, 14.5)       # hm - otzer, hm_long_offset: HM about 12 s longer (owner, 2026-12-21; docs/pairing.md)
+LONG_WINDOW = (4.5, 15.5)       # hm - otzer, hm_long_offset: HM 5-15 s longer (owner, 2026-12-21; was 9.5-14.5 the same
+                                # day; the control pairs nothing else: docs/pairing.md)
 
 
 def long_pick(hits, band=LONG_WINDOW):
@@ -542,8 +544,8 @@ def hm_long_offset(ctx, rows, al, feats, band=LONG_WINDOW, apply=True):
     """Apply the hm_long_offset rule to matches rows in place (apply=False: only return the picks). An otzer file
     below tier A (not an override, a multi-hit hold or a title_part_edit pair), whose class no alignment accepted,
     of a speaker with HM authors, is paired with the one HM recording whose titles agree with its own (titles_agree:
-    opening words, part number, chapters, year) when that recording is HM 9.5-14.5 s longer and no other recording
-    of the speaker within title_part's window or this one agrees. Then, as for title_part and hm_credit_offset: its
+    opening words, part number, chapters, year) when that recording is HM 4.5-15.5 s longer and no other recording
+    of the speaker within title_part's window or this one agrees (HM 4.5-15.5 s longer). Then, as for title_part and hm_credit_offset: its
     class supports it (_class_support), no tier-A file of another recording claims the HM recording and no two such
     files pick it. Returns {otzer media id: (target, feats, item id)} of the pairs made."""
     media = ctx.inputs.by_key('oz_media')
@@ -607,6 +609,18 @@ def hm_long_offset(ctx, rows, al, feats, band=LONG_WINDOW, apply=True):
 # read-only), not by a unified stage: no farbrengen is in parts on one of otzer and HM and whole on the other.
 
 EVENT_TOL = 0.05                # |sum of targets - sum of copies| / the larger sum
+EVENT_NEAR = 0.10               # groups between EVENT_TOL and this are listed (notes), not paired
+# Events the owner left open (2026-12-21: no listening; to settle later with transcripts): never paired by the rule,
+# always listed. (speaker, day, class year) -> why.
+EVENT_OPEN = {
+    (47, 'cal:08-18', 5777): "Reb Noson Gurary, Lag BaOmer 5777: c-89l (7,780 s) against HM 12029-12031 (11,763 s), "
+                             "34% apart; HM #1 + #2 (7,937 s) is within 2% of it, so it may be the first two parts only",
+    (66, 'cal:10-12', 5781): "Reb Yosef Klyne, Yud-Beis Tammuz 5781: y-433 + y-434 (13,773 s) against HM 12259-12263 "
+                             "(15,417 s), 10.7% apart",
+    (8, 'cal:08-18', 5773): "Reb Yoel Kahn, Lag BaOmer 5773: y-3xb (8,879 s) fits HM 12056-12057 (8,997 s) and chasidut "
+                            "c-4az + c-4b0 (8,629 s), which an audio check found different from HM's",
+}
+EVENT_OPEN[(66, 'cal:10-13', 5781)] = EVENT_OPEN[(66, 'cal:10-12', 5781)]     # the videos are dated 12-13 Tammuz
 EVENT_DAY = re.compile(r'^cal:\d\d-\d\d$')
 
 
@@ -640,7 +654,29 @@ def assign_parts(q, p, rows_q, rows_p):
     return out
 
 
-def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset()):
+def b36(n):
+    """A chasidut key or a YouTube n as the sites write it (c-<b36>, y-<b36>)."""
+    d, o = '0123456789abcdefghijklmnopqrstuvwxyz', ''
+    while True:
+        n, r = divmod(n, 36)
+        o = d[r] + o
+        if not n:
+            return o
+
+
+def settle_note(n, src, cid, tid, paired):
+    """An event_pairs note as archive_ids.json `event_parts.to_settle` lists it: ids as the sites write them (cid,
+    tid: the copy and target sources' id functions), or None when the group is no longer open (a near group whose
+    copies were all paired in another group)."""
+    if n['why'] == 'near' and all(q in paired for q in n['copies']):
+        return None
+    return {'why': n['why'], 'event': '|'.join(f'{k[0]}:{k[1]}:{k[2]}' for k in n['keys']),
+            'copies': [cid(q) for q in n['copies']], 'copy_s': n['copy_s'], 'target_src': src,
+            'targets': [tid(t) for t in n['targets']], 'target_s': n['target_s'],
+            'diff_s': round(n['target_s'] - n['copy_s']), 'pct': round(100 * n['rel'], 1), 'note': n['note']}
+
+
+def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None):
     """The event_parts rule. copies, targets: {id: {'keys': event_keys(...), 'dur': seconds, 'part': n or None}},
     the farbrengen rows of two sources that are still counted and not yet the same as each other (the caller drops
     rows already a tier-A copy, and targets a copy of this source already joins). Under each event key the copies
@@ -649,23 +685,33 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset()):
     different company is ambiguous: none of its groups is taken. `apart`: (copy id, target id) pairs an audio check
     found different, and copy ids found different from every recording; a group holding one is not taken.
     Returns {copy id: {'target': the target it overlaps most, 'targets': every target of the group (sorted),
-    'copies': n, 'diff_s': sum of targets - sum of copies, 'rel': |diff| / larger sum}}."""
+    'copies': n, 'diff_s': sum of targets - sum of copies, 'rel': |diff| / larger sum}}.
+    `notes` (a list, optional) gets the groups left for later (owner, 2026-12-21: to settle with transcripts):
+    `near`, sums apart by more than `tol` and at most EVENT_NEAR; `owner_open`, a group under an EVENT_OPEN key.
+    Each: {'why', 'keys', 'copies', 'targets', 'copy_s', 'target_s', 'rel', 'note'}."""
     by_key = collections.defaultdict(lambda: (set(), set()))
     for side, rows in ((0, copies), (1, targets)):
         for i, r in rows.items():
             for k in r['keys']:
                 by_key[k][side].add(i)
-    groups = set()
-    for qs, ps in by_key.values():
+    groups = collections.defaultdict(set)
+    for k, (qs, ps) in by_key.items():
         if qs and ps:
-            groups.add((frozenset(qs), frozenset(ps)))
+            groups[(frozenset(qs), frozenset(ps))].add(k)
     ok = []
     for qs, ps in sorted(groups, key=lambda g: (sorted(map(str, g[0])), sorted(map(str, g[1])))):
-        if any(q in apart for q in qs) or any((q, p) in apart for q in qs for p in ps):
-            continue
         sq = sum(copies[i]['dur'] for i in qs)
         sp = sum(targets[i]['dur'] for i in ps)
         rel = abs(sp - sq) / max(sp, sq)
+        keys = sorted(groups[(qs, ps)])
+        opened = [EVENT_OPEN[k] for k in keys if k in EVENT_OPEN]
+        if notes is not None and (opened or tol < rel <= EVENT_NEAR):
+            notes.append({'why': 'owner_open' if opened else 'near', 'keys': keys,
+                          'copies': sorted(qs, key=str), 'targets': sorted(ps, key=str), 'copy_s': round(sq, 1),
+                          'target_s': round(sp, 1), 'rel': round(rel, 4), 'note': opened[0] if opened else
+                          'sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)'})
+        if opened or any(q in apart for q in qs) or any((q, p) in apart for q in qs for p in ps):
+            continue
         if rel <= tol:
             ok.append((qs, ps, sp - sq, rel))
     seen = collections.Counter()
