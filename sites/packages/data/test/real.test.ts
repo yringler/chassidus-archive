@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
+import { DATA_FILES, SPEAKERS_RETIRED_FILE, detailChunkPath, workSlicePath, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]', [DATA_FILES.speakersRetired]: 'RetiredSpeaker[]',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]', [SPEAKERS_RETIRED_FILE]: 'RetiredSpeaker[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -142,7 +142,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const retired = j<{ id: string; to: string }[]>(DATA_FILES.seriesRetired);
     expect(retired.find((x) => x.id === '51178')?.to).toBe('51185');
     // 2026-12-22: a merged speaker's page leads to the one who has him now, a renamed one's to his new address
-    const gone = j<{ id: number; path: string; to: string }[]>(DATA_FILES.speakersRetired);
+    const gone = j<{ id: number; path: string; to: string }[]>(SPEAKERS_RETIRED_FILE);
     expect(gone.find((x) => x.id === 1884)).toMatchObject({ path: '/speakers/1884-rabbi-efraim-piekarski', to: '/speakers/14-reb-ephraim-piekarski-crown-heights' });
     expect(gone.find((x) => x.id === 14)?.path).toBe('/speakers/14-reb-ephraim-piekarski');
     const pieces = j<Piece[]>(DATA_FILES.pieces);
