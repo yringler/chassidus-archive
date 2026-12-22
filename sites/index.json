@@ -191,7 +191,7 @@
     },
     {
       "path": "docs/minisites/english.md",
-      "about": "mini-site spec: english — Chassidus in English"
+      "about": "mini-site spec: english — Chassidus in English: start here, this time of year, farbrengens, teachers, books, topics"
     },
     {
       "path": "docs/minisites/farbrengen.md",
@@ -199,7 +199,7 @@
     },
     {
       "path": "docs/minisites/farkash.md",
-      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses"
+      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses, the Rebbe's maamarim by year, parsha talks, Hayom Yom by date"
     },
     {
       "path": "docs/minisites/geula.md",
@@ -219,7 +219,7 @@
     },
     {
       "path": "docs/minisites/jacobson.md",
-      "about": "mini-site spec: jacobson — ר' יוסף יצחק יעקבסאהן: Tanya in English as a course, and a Yiddish door"
+      "about": "mini-site spec: jacobson — ר' יוסף יצחק יעקבסאהן: Tanya in English as a course, then maamarim, farbrengens and sichos, a Hebrew room (parsha, the year) and a Yiddish one"
     },
     {
       "path": "docs/minisites/kol-rabbeinu.md",
@@ -263,7 +263,7 @@
     },
     {
       "path": "docs/minisites/reb-leibel.md",
-      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין"
+      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין, his courses in order, and his Hayom Yom classes by date"
     },
     {
       "path": "docs/minisites/reb-meilich.md",
@@ -311,11 +311,11 @@
     },
     {
       "path": "docs/minisites/ytchassidus-default.md",
-      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps"
+      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps; the replan of the pinned sites with the owner's six answers, and what the six sites built on 2026-12-22 came to"
     },
     {
       "path": "docs/minisites/sippurim.md",
-      "about": "mini-site spec: sippurim — סיפורים"
+      "about": "mini-site spec: sippurim — סיפורים, with people's memories in their own section"
     },
     {
       "path": "docs/minisites/speaker-review.md",
@@ -331,7 +331,7 @@
     },
     {
       "path": "docs/minisites/yomi.md",
-      "about": "mini-site spec: yomi — השיעורים של היום"
+      "about": "mini-site spec: yomi — השיעורים של היום; Hayom Yom by one teacher the visitor chooses"
     },
     {
       "path": "docs/owner-decisions.md",

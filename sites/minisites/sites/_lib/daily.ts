@@ -286,7 +286,9 @@ const daily: ModuleDef = {
       const root = page.data.at.trail.length === 0 && page.data.paging.page === 1;
       const head = pageHead(ctx, ctx.b(page.data.at.title), statsOf(ctx, page.data.rows));
       if (!root || !(keys.length || p['intro'] || p['root_link'])) return renderOutline(ctx, page, head);
-      return renderOutline(ctx, page, head + rootLines(ctx, p) + (keys.length ? todayHero(ctx, route, keys) : ''));
+      const html = renderOutline(ctx, page, head + rootLines(ctx, p) + (keys.length ? todayHero(ctx, route, keys) : ''));
+      // Hayom Yom: the classes whose day the data does not give start closed under the months.
+      return saysYear(p) ? html.replace('<details class="ms-group ms-outline-g" data-sec data-sec-auto open>', '<details class="ms-group ms-outline-g" data-sec>') : html;
     }
     const d = page.data as Data;
     const heads = str(p, 'heads');

@@ -124,7 +124,7 @@ The site was pinned to its earlier sources from 2026-12-21 until the replan belo
 |---|---:|---:|
 | Recordings / hours | 5,651 / 1,503 | 7,554 / 1,721 (less 18 stubs) |
 | Hayom Yom recordings | 796 | 2,698 |
-| Pages / files | 450 / 459 | see the Replan table |
+| Pages / files | 450 / 459 | 477 / 506 |
 
 - **The card.** `site.json` `cards[].teachers: 98` names the default teacher (one line, twice: `/` and `/d/:cal/`). `_lib/hayomyom.ts` `teacherCard` writes one class in front (his newest class year), his other classes of the day under "N more from him", and the others in a closed "Other teachers" list, in order of how many days of the year each has. It works without script. The choice is the framework's existing "my teacher" (`data-ms-myteacher`), kept on the device; `data-ms-pick` puts him in front, and rows inside `data-ms-aside` are not in "Play all".
 - **A day the chosen teacher lacks** says "Your teacher has no class for this day" and plays the next in the list. 30 Cheshvan has no class by R' Seligson, so R' Katzman's plays.
