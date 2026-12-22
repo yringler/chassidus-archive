@@ -664,27 +664,36 @@ def b36(n):
             return o
 
 
+LONGER = 'event_audio_longer'       # the method of a copy that is the main one of its cluster (event_pairs)
+
+
 def settle_note(n, src, cid, tid, paired):
     """An event_pairs note as archive_ids.json `event_parts.to_settle` lists it: ids as the sites write them (cid,
-    tid: the copy and target sources' id functions), or None when the group is no longer open (a near group whose
-    copies were all paired in another group)."""
-    if n['why'] == 'near' and all(q in paired for q in n['copies']):
+    tid: the copy and target sources' id functions), or None when the group is no longer open (a near or event_day
+    group whose copies were all paired in another group). `paired`: event_pairs' result, by copy."""
+    if n['why'] in ('near', 'event_day') and all(q in paired for q in n['copies']):
         return None
-    return {'why': n['why'], 'event': '|'.join(f'{k[0]}:{k[1]}:{k[2]}' for k in n['keys']),
+    if n['why'] == 'extra_audio' and not all(paired.get(q, {}).get('main') for q in n['copies']):
+        return None             # it joined a longer recording of another source instead
+    out = {'why': n['why'], 'event': '|'.join(f'{k[0]}:{k[1]}:{k[2]}' for k in n['keys']),
             'copies': [cid(q) for q in n['copies']], 'copy_s': n['copy_s'], 'target_src': src,
             'targets': [tid(t) for t in n['targets']], 'target_s': n['target_s'],
             'diff_s': round(n['target_s'] - n['copy_s']), 'pct': round(100 * n['rel'], 1), 'note': n['note'],
             'audio': n.get('audio', '')}
+    if n.get('extra'):
+        out['extra'] = n['extra']           # [start, end] s in the copy (the longer file)
+    return out
 
 
 def met_by(au, take, ps):
     """The targets an audio check found the copies `take` in (`copy_met`; else every target it met), within ps."""
     cm = au.get('copy_met')
     met = frozenset().union(*(cm.get(q, ()) for q in take)) if cm else au.get('met', ps)
-    return frozenset(ps) & met or frozenset(ps)
+    ps = frozenset(ps) | (au.get('gap') or frozenset())
+    return ps & met or ps
 
 
-def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, audio=None):
+def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, audio=None, day_notes=False):
     """The event_parts rule. copies, targets: {id: {'keys': event_keys(...), 'dur': seconds, 'part': n or None}},
     the farbrengen rows of two sources that are still counted and not yet the same as each other (the caller drops
     rows already a tier-A copy, and targets a copy of this source already joins). Under each event key the copies
@@ -710,7 +719,16 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
                  same evening, recorded on another device);
       unclear, not_checked   no change: the lengths decide as before; a paired group is noted `audio_unclear`.
     A group within EVENT_NEAR that the older guard (`apart`) blocks, with no check yet, is noted `audio_guard`.
-    Each result carries 'method': `event_audio` (decided by the audio) or `event_parts` (by the lengths)."""
+    Each result carries 'method': `event_audio` (decided by the audio) or `event_parts` (by the lengths).
+    The longer version (owner, 2026-12-22: pair them and make the longer one the main one; "yes for now", with a TODO to
+    see from transcripts what the extra minutes are): a check's `longer` {copy: {'targets', 'extra'}} (a copy that holds
+    every target it met whole, and more) pairs that copy with those targets, method LONGER, whatever the group's verdict:
+    the result's `main` is True and `extra` its own stretches ([start, end] s), and the group is noted `extra_audio`.
+    The group's other copies and targets go on as before. `gap` (in a check): targets of another speaker that fill a hole
+    in the group's part numbers; they count as the group's when the audio met them.
+    `day_notes`: also note, as `event_day`, a group whose sums are further apart than EVENT_NEAR and that no check has
+    decided: one speaker, day and year in two sources. Its lengths say nothing; the audio check decides (owner's rule:
+    never from the dates)."""
     by_key = collections.defaultdict(lambda: (set(), set()))
     for side, rows in ((0, copies), (1, targets)):
         for i, r in rows.items():
@@ -727,22 +745,47 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
         rel = abs(sp - sq) / max(sp, sq)
         keys = sorted(groups[(qs, ps)])
         opened = [EVENT_OPEN[k] for k in keys if k in EVENT_OPEN]
-        au = next((a for a in (audio or {}).get(qs, ()) if a.get('met', frozenset()) <= ps <= a.get('targets', ps)), {})
+        fits = [a for a in (audio or {}).get(qs, ())
+                if a.get('met', frozenset()) - (a.get('gap') or frozenset()) <= ps <= a.get('targets', ps)]
+        fits.sort(key=lambda a: not (a.get('gap') and a.get('verdict') in ('same', 'partial') and a['gap'] & a['met']))
+        au = fits[0] if fits else {}
         v = au.get('verdict', '')
 
-        def note(why, text, take=qs):
+        def note(why, text, take=None, extra=None, of=None):
+            take = qs if take is None else take         # qs and ps as they stand: a longer copy is taken out first
             if notes is not None:
-                notes.append({'why': why, 'keys': keys, 'copies': sorted(take, key=str), 'targets': sorted(ps, key=str),
-                              'copy_s': round(sq, 1), 'target_s': round(sp, 1), 'rel': round(rel, 4), 'note': text,
-                              'audio': v})
+                cs, ts = (sum(copies[i]['dur'] for i in take), sum(targets[i]['dur'] for i in of)) if of else (sq, sp)
+                notes.append({'why': why, 'keys': keys, 'copies': sorted(take, key=str),
+                              'targets': sorted(of or ps, key=str), 'copy_s': round(cs, 1), 'target_s': round(ts, 1),
+                              'rel': round(abs(ts - cs) / max(ts, cs), 4), 'note': text,
+                              'audio': v, 'extra': extra})
+        longer = {q: x for q, x in (au.get('longer') or {}).items() if q in qs and x['targets'] <= ps}
+        for q, x in sorted(longer.items(), key=lambda kv: str(kv[0])):
+            tp = sum(targets[i]['dur'] for i in x['targets'])
+            ok.append((frozenset([q]), x['targets'], tp - copies[q]['dur'], abs(tp - copies[q]['dur']) / copies[q]['dur'],
+                       LONGER, dict(au, extra=x['extra'])))
+            note('extra_audio', 'paired, the longer version is the main one (owner, 2026-12-22); TODO, pending '
+                 'transcripts: what the extra audio is', [q], x['extra'], x['targets'])
+        if longer:
+            qs, ps = qs - set(longer), ps - frozenset().union(*(x['targets'] for x in longer.values()))
+            if not qs or not ps:
+                continue
+            sq, sp = sum(copies[i]['dur'] for i in qs), sum(targets[i]['dur'] for i in ps)
+            rel = abs(sp - sq) / max(sp, sq)
         if v == 'same':
             ok.append((qs, met_by(au, qs, ps), sp - sq, rel, 'event_audio', au))
             continue
         if v == 'partial':
             take = frozenset(au['take']) & qs
-            if au.get('fuller') == 'copy':
-                note('audio_partial_copy_fuller', 'the same recording, and the copy side holds audio the other '
-                     'side lacks: its uncovered files stay counted (owner to decide)', qs - take or qs)
+            if au.get('fuller') == 'copy' and (qs - take or not take):
+                rest = qs - take or qs
+                apart_ = frozenset(q for q in rest if 'copy_met' in au and not au['copy_met'].get(q))
+                if rest - apart_:
+                    note('audio_partial_copy_fuller', 'the same recording, and the copy side holds audio the other '
+                         'side lacks: its uncovered files stay counted', rest - apart_)
+                if apart_:
+                    note('audio_different', 'these copies share no audio with the other side, though others of the group '
+                         'do; not paired', apart_)
             if take:
                 ok.append((take, met_by(au, take, ps), sp - sq, rel, 'event_audio', au))
             continue
@@ -758,7 +801,10 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
                  'the event_audio check (whole files) decides')
         elif tol < rel <= EVENT_NEAR:
             note('near', 'sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)')
-        if opened or guarded:
+        elif rel > EVENT_NEAR and day_notes:
+            note('event_day', 'one speaker, day and year in two sources, sums more than 10% apart: only the audio, or a '
+                 'transcript, can say whether they share a recording')
+        if opened or guarded or longer:
             continue
         if rel <= tol:
             if v == 'unclear':
@@ -774,9 +820,10 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
     for qs, ps, d, rel, method, au in ok:
         if any(seen[('q', i)] > 1 for i in qs) or any(seen[('p', i)] > 1 for i in ps):
             continue
-        tgt = assign_parts(qs, ps, copies, targets)
+        tgt = assign_parts(qs, [i for i in ps if i in targets], copies, targets)
         tgt.update({q: t for q, t in (au.get('target_of') or {}).items() if q in qs and t in ps})
         for qi in qs:
             out[qi] = {'target': tgt[qi], 'targets': sorted(ps, key=str), 'copies': len(qs),
-                       'diff_s': round(d, 1), 'rel': round(rel, 4), 'method': method, 'audio': au.get('verdict', '')}
+                       'diff_s': round(d, 1), 'rel': round(rel, 4), 'method': method, 'audio': au.get('verdict', ''),
+                       'main': method == LONGER, 'extra': au.get('extra') if method == LONGER else None}
     return out
