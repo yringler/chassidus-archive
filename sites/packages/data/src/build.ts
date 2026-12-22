@@ -384,7 +384,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         o: 0,
         r: {
           rid: null, src: t.name, otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label), spoken_lang: null, spoken_lang_method: null,
+          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label),
+          spoken_lang: nz(f.language), spoken_lang_method: f.language ? ((f as { language_method?: string }).language_method || null) as SpokenLangMethod | null : null,
           duration_s: a.output_duration_s === null ? null : Math.round(a.output_duration_s), part_no: f.part_number,
           rebbe: keep(f.u_rebbe), work: keep(f.u_work), section: keep(f.u_section), parsha: keep(f.u_parsha), cal,
           year: keep(f.u_year), genre: keep(f.u_genre), topics: [], persons: [],
@@ -414,7 +415,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id: `z-${zr.id}`, kind: 'zichronos', l: LANG[zr.lang] ?? null, z: { rec: zr, arch }, folder: null, o: 0,
       r: {
         rid: null, src: 'zichronos', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null, spoken_lang_method: null,
+        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang),
+        spoken_lang: nz(zr.lang), spoken_lang_method: zr.lang ? (zr.lang_method || null) as SpokenLangMethod | null : null,
         duration_s: zr.dur_sec, part_no: null,
         rebbe: [], work: byFacet('work:'), section: [], parsha: byFacet('parsha:'), cal, year: known(arch.subject_year_sids),
         genre: known(arch.genre_sids), topics: byFacet('topic:', 'tag:'), persons: byFacet('person:'),

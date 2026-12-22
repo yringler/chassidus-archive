@@ -59,7 +59,7 @@ def targets():
         out.append({
             "qid": f"rid:{r['rid']}", "src": r["src"], "rid": r["rid"], "url": url,
             "dur": r["duration_s"], "bytes": size, "ext": _ext(url),
-            "lang": r["spoken_lang"], "lang_method": r["spoken_lang_method"], "site_lang": r["lang"],
+            "lang": catalog(r, "spoken_lang")[0], "lang_method": catalog(r, "spoken_lang")[1], "site_lang": r["lang"],
             "title": r["title"], "speaker_id": r["speaker_id"], "genre": r["genre"] or [],
             "work": r["work"] or [], "section": r["section"] or [], "parsha": r["parsha"] or [],
             "cal": r["cal"] or [], "piece": [r["piece_sid"]] if r["piece_sid"] else [],
@@ -78,21 +78,37 @@ def targets():
         out.append(_side("cn", r, x["public_url"], x.get("bytes")))
     for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
         cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
+        # mgourarie keeps the pre-audio language in catalog/language/ (its files/ rows are at the line cap)
+        cat.update({k: dict(cat.get(k, {}), **v) for k, v in
+                    ((r["key"], r) for r in jsonl(f"{proj}/data/catalog/language/*.jsonl"))})
         for a in jsonl(f"{proj}/data/audio/files/*.jsonl"):
             if a.get("status") != "uploaded" or not a.get("public_url"):
                 continue
             c = cat.get(a["key"]) or {}
-            lang = c.get("language") or None
+            lang, lmeth = catalog(c, "language")
+            if lang and not lmeth:
+                lmeth = "folder_name" if proj != "mgourarie" else "catalog"
             out.append(_bare(src, a["key"], a["public_url"], a.get("output_duration_s"), a.get("output_size_bytes"),
-                             lang, ("folder_name" if proj != "mgourarie" else c.get("language_method") or "catalog") if lang else None,
+                             lang, lmeth if lang else None,
                              c.get("drive_path") or c.get("layout_path") or a.get("drive_path") or a.get("layout_path")))
+    ztrace = {r["key"]: r for r in jsonl("zichronos/data/archive_ids/*.jsonl")}   # lang_catalog lives there
+    ztr = lambda z: dict(z, **{k: v for k, v in ztrace.get(z["key"], {}).items() if k.startswith("lang_")})  # noqa: E731
     for z in jsonl("zichronos/data/recordings/*.jsonl"):
         # installments inside a full recording and same-as copies share another row's audio
         if z.get("in_n") or z.get("same_n") or not z.get("audio_url"):
             continue
-        out.append(_bare("zi", z["key"], z["audio_url"], z.get("dur_sec"), z.get("audio_bytes"), z.get("lang"),
-                         z.get("lang_method"), z.get("title")))
+        out.append(_bare("zi", z["key"], z["audio_url"], z.get("dur_sec"), z.get("audio_bytes"), *catalog(ztr(z), "lang"),
+                         z.get("title")))
     return out
+
+
+def catalog(r, field, method_field=None):
+    """The catalog's (pre-audio) value of a language column: `<field>_catalog` once the project applies the audio
+    (lang_apply.py), else the column itself."""
+    method_field = method_field or f"{field}_method"
+    if f"{field}_catalog" in r:
+        return r[f"{field}_catalog"] or None, r.get(f"{field}_catalog_method") or None
+    return r.get(field) or None, r.get(method_field) or None
 
 
 def _bare(src, key, url, dur, size, lang, lang_method, title):
@@ -106,7 +122,7 @@ def _side(src, r, url, size):
     return {
         "qid": f"{src}:{r['key']}", "src": src, "key": r["key"], "url": url,
         "dur": r["duration_s"], "bytes": size, "ext": _ext(url),
-        "lang": r["spoken_lang"], "lang_method": r["spoken_lang_method"] or None, "site_lang": None,
+        "lang": catalog(r, "spoken_lang")[0], "lang_method": catalog(r, "spoken_lang")[1], "site_lang": None,
         "title": None, "speaker_id": r.get("unified_speaker_id"), "genre": r["genre"] or [],
         "work": r["work"] or [], "section": r["section"] or [], "parsha": r["parsha"] or [],
         "cal": r["cal"] or [], "piece": r["piece"] or [], "piece_method": r.get("piece_method") or None,

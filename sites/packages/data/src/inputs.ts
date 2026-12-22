@@ -352,6 +352,9 @@ export interface TeacherFile {
   filename: string;
   collection: string;
   language: string;
+  /** How `language` is known (2026-12-22): `folder_name` (gurari), `inferred` (baras), `owner_override`, or the audio
+   * (`audio_lid`, `audio_tiebreak`, `audio_lid_v3`, transcripts/scripts/lang_apply.py); '' with no language. */
+  language_method?: string;
   language_label: string;
   audience: string;
   track: string;
@@ -941,6 +944,8 @@ export interface ChannelFile {
   original_name: string;
   collection: string;
   language: string;
+  /** `gurari_row`, `series_siblings`, or the audio (`audio_*`, 2026-12-22). */
+  language_method?: string;
   venue: string;
   subject: string;
   book: string;

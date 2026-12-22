@@ -5,6 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
+import lang_apply  # noqa: E402
 import rule_day  # noqa: E402
 import rule_lang  # noqa: E402
 import rule_ls  # noqa: E402
@@ -114,6 +115,53 @@ def test_speaker():
     assert rule_speaker.decide("שיעור מאת הרב יואל כהן בתניא")["speaker_id"] == 8
     assert rule_speaker.decide("This class is given by Rabbi Yoel Kahn")["speaker_id"] == 8
     assert rule_speaker.decide("לעילוי נשמת הרב יואל כהן שיעור בתניא") is None
+
+
+def test_lang_apply():
+    D = lang_apply.decide
+    # audio wins over a catalog tag and over a spreading rule
+    assert D(("yi", "audio_lid"), "en", "speaker_majority") == ("yi", "audio_lid", False)
+    assert D(("he", "audio_tiebreak"), "yi", "text_language_word") == ("he", "audio_tiebreak", False)
+    assert D(("he", "audio_lid"), "he", "otzer_lang") == ("he", "audio_lid", False)
+    assert D(("en", "audio_lid"), None, None) == ("en", "audio_lid", False)
+    # an owner decision for the recording wins over audio
+    assert D(("he", "audio_lid"), "yi", "owner_override") == ("yi", "owner_override", False)
+    assert D(("he", "audio_lid"), "yi", "override") == ("yi", "override", False)
+    # held: the source's own Yiddish against audio Hebrew
+    assert D(("he", "audio_lid"), "yi", "otzer_lang") == ("yi", "otzer_lang", True)
+    assert D(("he", "audio_lid_v3"), "yi", "otzer_match") == ("yi", "otzer_match", True)
+    # ... but not the other way, and not a rule's Yiddish
+    assert D(("yi", "audio_lid"), "he", "otzer_lang") == ("yi", "audio_lid", False)
+    assert D(("he", "audio_lid"), "yi", "series_majority") == ("he", "audio_lid", False)
+    # no audio label: the catalog stays
+    assert D(None, "yi", "otzer_lang") == ("yi", "otzer_lang", False)
+    # apply_rows keeps column order and inserts the catalog columns after the method
+    lang_apply._cache["zz"] = {1: ("he", "audio_lid"), 2: ("he", "audio_lid"), 3: ("en", "audio_lid")}
+    rows = [{"key": 1, "spoken_lang": "yi", "spoken_lang_method": "otzer_lang", "x": 1},
+            {"key": 2, "spoken_lang": "yi", "spoken_lang_method": "speaker_majority", "x": 2},
+            {"key": 4, "spoken_lang": None, "spoken_lang_method": "", "x": 4},
+            {"key": 3, "spoken_lang": "en", "spoken_lang_method": "owner_override", "x": 3}]
+    c = lang_apply.apply_rows(rows, "zz", empty="")
+    assert list(rows[0]) == ["key", "spoken_lang", "spoken_lang_method", "spoken_lang_catalog",
+                             "spoken_lang_catalog_method", "spoken_lang_held", "x"]
+    assert (rows[0]["spoken_lang"], rows[0]["spoken_lang_held"]) == ("yi", True)
+    assert (rows[1]["spoken_lang"], rows[1]["spoken_lang_method"], rows[1]["spoken_lang_catalog"]) == \
+        ("he", "audio_lid", "yi")
+    assert (rows[2]["spoken_lang"], rows[2]["spoken_lang_method"], rows[2]["spoken_lang_catalog_method"]) == \
+        (None, "", "")
+    assert rows[3]["spoken_lang_method"] == "owner_override"
+    # the Drive catalogs: '' for none, a method column added after `language`
+    lang_apply._cache["zd"] = {"a": ("yi", "audio_lid")}
+    drows = [{"drive_id": "a", "language": "en", "language_label": "", "overridden_fields": ""},
+             {"drive_id": "b", "language": "", "language_label": "", "overridden_fields": ""}]
+    lang_apply.apply_drive_language(drows, "zd", lambda r: r["drive_id"], "folder_name")
+    assert drows[0] == {"drive_id": "a", "language": "yi", "language_method": "audio_lid", "language_catalog": "en",
+                        "language_catalog_method": "folder_name", "language_held": False, "language_label": "",
+                        "overridden_fields": ""}
+    assert (drows[1]["language"], drows[1]["language_method"], drows[1]["language_catalog"]) == ("", "", "")
+    del lang_apply._cache["zd"]
+    assert c == {"held": 1, "audio_override": 1, "open": 1, "owner": 1}
+    del lang_apply._cache["zz"]
 
 
 if __name__ == "__main__":

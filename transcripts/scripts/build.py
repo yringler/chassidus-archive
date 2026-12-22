@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import outputs  # noqa: E402
 import rule_day  # noqa: E402
+import lang_apply  # noqa: E402
 import rule_lang  # noqa: E402
 import rule_ls  # noqa: E402
 import rule_parsha  # noqa: E402
@@ -65,6 +66,13 @@ def compact_windows(rec, wins):
     return out
 
 
+def applied(d, cat, cmeth):
+    audio = (d["spoken_lang"], d["spoken_lang_method"]) if d["spoken_lang"] else None
+    lang, meth, held = lang_apply.decide(audio, cat, cmeth)
+    return {"applied_lang": lang, "applied_lang_method": meth,
+            "override": bool(audio and cat and lang != cat), "held": held}
+
+
 def lang_rows(recs, by, lanes):
     rows = []
     for q, r in recs.items():
@@ -87,10 +95,9 @@ def lang_rows(recs, by, lanes):
             "tiebreak": {k: ev[k] for k in ("lp_he_minus_yi", "yi_rate", "en_rate") if k in ev} or None,
             "spoken_lang_catalog": data_lang, "spoken_lang_catalog_method": t["lang_method"],
             "agrees": None if not (data_lang and d["spoken_lang"]) else data_lang == d["spoken_lang"],
-            # owner 2026-12-21: audio wins over a catalog tag; open rows keep the catalog's
-            "applied_lang": d["spoken_lang"] or data_lang,
-            "applied_lang_method": d["spoken_lang_method"] if d["spoken_lang"] else (t["lang_method"] if data_lang else None),
-            "override": bool(data_lang and d["spoken_lang"] and data_lang != d["spoken_lang"]),
+            # owner 2026-12-21: audio wins; open rows keep the catalog's; lang_apply.py holds a source's own
+            # Yiddish against audio Hebrew
+            **applied(d, data_lang, t["lang_method"]),
             "run": lid_run,
         })
     rows.sort(key=lambda x: x["key"])
@@ -195,7 +202,8 @@ def opening_rows(recs, by, langs):
 
 def lang_summary(rows):
     s = {"rows": len(rows), "by_src": {}, "agreement": {}, "methods": collections.Counter(),
-         "confs": collections.Counter(), "mixed": sum(1 for r in rows if r["mixed"])}
+         "confs": collections.Counter(), "mixed": sum(1 for r in rows if r["mixed"]),
+         "override": sum(1 for r in rows if r["override"]), "held": sum(1 for r in rows if r["held"])}
     for r in rows:
         b = s["by_src"].setdefault(r["src"], collections.Counter())
         b[r["spoken_lang"] or "undecided"] += 1

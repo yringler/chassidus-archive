@@ -56,7 +56,8 @@ COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'spea
         'speaker_title_method', 'speaker_name', 'new_speaker'] + FACETS + [
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
-    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status', 'audio_url',
+    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
+    'spoken_lang_held', 'duration_s', 'quality', 'audio_status', 'audio_url',
     'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_ids', 'same_as_rid', 'same_as_method',
     'same_as_tier', 'same_as_score', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'event_key', 'event_method']
 SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'pn', 'playlist_id', 'playlist_title', 'speaker_id',
@@ -697,6 +698,7 @@ def build():
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
     stats['lang_series_majority'] = sum(1 for r in rows if r['spoken_lang_method'] == 'series_majority')
+    CA.apply_audio_lang(rows, series, 'yt', stats)   # the audio's language, last: it wins over the rules above
 
     # ---- passes and events: chasidut's rule (archive_ids.passes_and_events) on proxies whose upload day is the exact
     # one only (a listing's 'N years ago' orders nothing); keys are prefixed `yt:` so they never merge with chasidut's
@@ -806,6 +808,7 @@ def summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk):
         'date_ceiling_method': dict(collections.Counter(r['date_ceiling_method'] for r in rows)),
         'spoken_lang_method': dict(sorted(collections.Counter(r['spoken_lang_method'] or 'none' for r in rows).items())),
         'spoken_lang': dict(sorted(collections.Counter(r['spoken_lang'] or 'none' for r in rows).items())),
+        'spoken_lang_audio': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('langaudio_')},
         'lang_check_text_vs_youtube': dict(lang_check.most_common(30)),
         'same_as': {m: {'rows': sum(1 for r in rows if r['same_as_method'] == m),
                         'hours': h(by_n, [r for r in rows if r['same_as_method'] == m])}

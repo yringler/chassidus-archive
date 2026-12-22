@@ -57,7 +57,8 @@ COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_ti
     'subject_methods', 'subject_method', 'piece_method', 'hemshech_key', 'hemshech_maamar', 'hemshech_method',
     'hemshech_matched', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
     'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
-    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status',
+    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
+    'spoken_lang_held', 'duration_s', 'quality', 'audio_status',
     'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier',
     'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'pass_cycle', 'pass_course', 'pass_name',
     'pass_name_en', 'course', 'course_key', 'course_method', 'course_join', 'course_name', 'event_key', 'event_method']
@@ -121,9 +122,32 @@ def series_lang(mem, stats):
                 if not r['spoken_lang']:
                     r['spoken_lang'], r['spoken_lang_method'] = lang, 'series_majority'
                     stats['lang_series_majority'] += 1
+    return rows_majority(mem)
+
+
+def rows_majority(mem):
+    """{'lang', 'lang_method'}: the `spoken_lang` of more than half of `mem` (rows_majority), else none."""
+    c = collections.Counter(r['spoken_lang'] for r in mem if r['spoken_lang'])
+    if c:
+        lang, n = c.most_common(1)[0]
         if n * 2 > len(mem):
             return {'lang': lang, 'lang_method': 'rows_majority'}
     return {'lang': None, 'lang_method': ''}
+
+
+def apply_audio_lang(rows, series, src, stats):
+    """The audio's spoken language (transcripts/data/lang/, `src` cn or yt, keyed by the row's `key`) over every rule
+    and the audio check, not over owner_override (transcripts/scripts/lang_apply.py: audio wins, owner 2026-12-21;
+    the rules' value kept in spoken_lang_catalog). Then each series' language again from its rows."""
+    sys.path.insert(0, os.path.join(MONO, 'transcripts', 'scripts'))
+    import lang_apply
+    for k, v in lang_apply.apply_rows(rows, src, id_field='key', empty='').items():
+        stats['langaudio_' + k] += v
+    by_sk = collections.defaultdict(list)
+    for r in rows:
+        by_sk[r['series_key']].append(r)
+    for s in series:
+        s.update(rows_majority(by_sk.get(s['series_key'], [])))
 
 
 def deepest_work(sids):
@@ -792,6 +816,7 @@ def build():
         })
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
+    apply_audio_lang(rows, series, 'cn', stats)      # the audio's language, last: it wins over the rules above
     # one person's spellings of an unmatched name show as one (archive_rules.group_names): `speaker_name` the name to
     # show, `speaker_title` the row's own spelling; method title_name_grouped where the two differ
     name_rows = collections.Counter(r['speaker_name'] for r in rows if r['speaker_name'])
@@ -863,6 +888,9 @@ def build():
         'unknown_sids_dropped': dict(gaps.most_common(30)),
         'date_method': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('date_')},
         'spoken_lang_method': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('lang_')},
+        # after the audio (apply_audio_lang): what the rows carry, and what the audio did
+        'spoken_lang_method_final': dict(sorted(collections.Counter(r['spoken_lang_method'] or 'none' for r in rows).items())),
+        'spoken_lang_audio': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('langaudio_')},
         'spoken_lang': dict(sorted(collections.Counter(r['spoken_lang'] or 'none' for r in rows).items())),
         'same_as': {k[5:]: {'items': v, 'hours': round(sum(hours[r['key']] for r in rows
                                                             if (r['same_as_method'] or 'none') == k[5:]), 1)}
