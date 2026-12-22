@@ -1,10 +1,11 @@
 {
- "rows":30208,
+ "rows":47333,
  "by_src":{
   "hm":{
-   "yi":40,
-   "undecided":14,
-   "en":110
+   "yi":14675,
+   "undecided":2147,
+   "he":293,
+   "en":384
   },
   "otzer":{
    "yi":3339,
@@ -13,16 +14,16 @@
    "en":24
   },
   "yt":{
-   "he":2909,
-   "undecided":269,
-   "yi":4005,
-   "en":1855
+   "he":2872,
+   "undecided":261,
+   "yi":3897,
+   "en":1834
   },
   "cn":{
-   "he":7984,
-   "undecided":609,
+   "he":7983,
+   "undecided":607,
    "en":152,
-   "yi":1938
+   "yi":1905
   },
   "gu":{
    "yi":236,
@@ -72,8 +73,8 @@
    "yi->en":1
   },
   "cn|text_language_word":{
-   "agree":1240,
-   "yi->he":61,
+   "agree":1207,
+   "yi->he":60,
    "yi->en":5,
    "en->yi":1
   },
@@ -86,7 +87,7 @@
    "agree":110
   },
   "hm|otzer_match":{
-   "agree":37,
+   "agree":71,
    "he->yi":3
   },
   "mg|series_siblings":{
@@ -101,40 +102,39 @@
    "en->he":1
   },
   "yt|playlist_map":{
-   "agree":567,
+   "agree":560,
    "en->yi":2
   },
   "yt|series_majority":{
-   "agree":764,
-   "yi->he":119,
-   "en->he":3,
+   "agree":758,
+   "yi->he":126,
    "yi->en":3,
-   "en->yi":3
+   "en->he":1,
+   "en->yi":2
   },
   "yt|speaker_majority":{
-   "agree":980,
-   "yi->he":2,
-   "he->yi":40,
-   "en->yi":86,
+   "agree":970,
+   "en->yi":81,
+   "yi->en":2,
    "en->he":32,
-   "yi->en":1,
-   "he->en":2
+   "he->yi":37,
+   "he->en":2,
+   "yi->he":1
   },
   "yt|text_language_word":{
-   "agree":788,
-   "en->yi":1,
-   "yi->he":12,
+   "agree":715,
+   "yi->he":11,
    "yi->en":5,
    "en->he":1
   },
   "yt|youtube_de_nl":{
    "yi->he":15,
-   "agree":2089,
+   "agree":2073,
    "yi->en":16
   },
   "yt|youtube_en_latin_title":{
    "en->yi":10,
-   "agree":846,
+   "agree":841,
    "en->he":2
   },
   "zi|default_en":{
@@ -148,17 +148,17 @@
   }
  },
  "methods":{
-  "audio_lid":23938,
-  "none":1584,
-  "audio_tiebreak":4226,
-  "audio_lid_v3":460
+  "audio_tiebreak":6755,
+  "audio_lid":36074,
+  "none":3707,
+  "audio_lid_v3":797
  },
  "confs":{
-  "high":21483,
-  "none":1584,
-  "medium":7141
+  "medium":11754,
+  "high":31872,
+  "none":3707
  },
- "mixed":2468,
- "override":662,
+ "mixed":3809,
+ "override":655,
  "held":102
 }
