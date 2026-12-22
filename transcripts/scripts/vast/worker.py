@@ -1,0 +1,661 @@
+"""Runs ON a rented GPU instance: transcribe a queue of audio URLs with faster-whisper / CTranslate2.
+
+Sent over by run.py. It holds no credentials: it reads public (or presigned read-only) URLs and
+writes text. Everything lives under --dir (default /w):
+
+  plan.json          {"mode": "bench"|"bulk", "configs": [...], "host_rate": {...}, "fetch_threads": n}
+  queue/*.jsonl      rows {"qid", "url", "ext", "dur", "models": ["he"|"yi"|"en"|"he-large", ...]}
+  audio/             downloads (deleted after use in bulk mode)
+  out/<config>.jsonl one line per (qid, model), written as each finishes
+  out/<config>.meta.json   wall time, audio seconds, stage seconds, GPU load, versions, revisions
+  DONE               written at the very end
+
+One config = one set of settings: procs (processes on the GPU, each with its own model copy), prep (CPU
+processes that decode, find speech and compute mel ahead of them; 0 = each GPU process does its own), batch, beam, compute
+(float16 | int8_float16 | int8), vad (true/false), ts (timestamp tokens inside a 30 s chunk),
+repair (decode looping chunks again), models (only these), limit_s (first seconds of each file).
+
+The decoding is faster-whisper's BatchedInferencePipeline taken apart (same VAD defaults, same chunks,
+same generate call), so each stage can be timed and looping chunks decoded again.
+"""
+import argparse
+import glob
+import hashlib
+import json
+import multiprocessing as mp
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import zlib
+import urllib.error
+import urllib.request
+from urllib.parse import quote, urlparse
+
+MODELS = {
+    "he": ("ivrit-ai/whisper-large-v3-turbo-ct2", "he"),
+    "yi": ("ivrit-ai/yi-whisper-large-v3-turbo-ct2", "yi"),
+    "en": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "en"),
+    "he-large": ("ivrit-ai/whisper-large-v3-ct2", "he"),
+}
+EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei Sichos, Hayom Yom, Alter Rebbe, "
+             "Mitteler Rebbe, Tzemach Tzedek, Rebbe Maharash, Rebbe Rashab, Frierdiker Rebbe, Torah Ohr, "
+             "Likkutei Torah, Hashem, Moshiach.")
+DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "compute": "float16", "vad": True, "ts": False,
+               "repair": False, "limit_s": None, "models": None, "max_new": None}
+LOOP_CR = 2.4     # comp_ratio above this, or
+LOOP_REP = 0.3    # repeats above this: a decoding loop
+T0 = time.time()
+
+
+def log(*a):
+    print(f"[{time.time() - T0:7.1f}s]", *a, flush=True)
+
+
+# ---------- downloads ----------
+
+class HostRate:
+    """At most rate[host] requests a second; on 403, 429 or 5xx the host pauses 30, 60, 120, 240, 480 s,
+    and on the sixth strike in a row it is dropped for the run."""
+    def __init__(self, rates, default=2.0):
+        self.rates, self.default = rates, default
+        self.lock, self.next, self.strikes, self.dead = threading.Lock(), {}, {}, set()
+
+    def wait(self, host):
+        if host in self.dead:
+            raise IOError(f"host {host} dropped by the stop guard")
+        with self.lock:
+            now = time.time()
+            t = max(now, self.next.get(host, 0.0))
+            self.next[host] = t + 1.0 / self.rates.get(host, self.default)
+        if t > now:
+            time.sleep(t - now)
+
+    def bad(self, host):
+        with self.lock:
+            k = self.strikes[host] = self.strikes.get(host, 0) + 1
+            if k >= 6:
+                self.dead.add(host)
+            else:
+                self.next[host] = max(self.next.get(host, 0.0), time.time() + 30 * 2 ** (k - 1))
+        log("stop guard:", host, "strike", k)
+
+    def good(self, host):
+        self.strikes[host] = 0
+
+
+def ascii_url(url):
+    """Percent-encode Hebrew letters and spaces; what is already encoded stays."""
+    return quote(url, safe="%/:=&?~#+!$,;'@()*[]")
+
+
+def fetch(url, path, rate):
+    url = ascii_url(url)
+    host = urlparse(url).hostname or ""
+    for attempt in range(4):
+        rate.wait(host)
+        t = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "audio-fetch/1.0"})
+            n, sha = 0, hashlib.sha256()
+            with urllib.request.urlopen(req, timeout=60) as r, open(path + ".part", "wb") as f:
+                want = int(r.headers.get("Content-Length") or 0)
+                while True:
+                    b = r.read(1 << 18)
+                    if not b:
+                        break
+                    f.write(b)
+                    sha.update(b)
+                    n += len(b)
+            if want and n != want:
+                raise IOError(f"short read {n}/{want}")
+            os.replace(path + ".part", path)
+            rate.good(host)
+            return {"host": host, "bytes": n, "s": round(time.time() - t, 3), "sha256": sha.hexdigest()}
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429) or e.code >= 500:
+                rate.bad(host)
+            else:
+                raise IOError(f"HTTP {e.code}") from None
+        except (OSError, TimeoutError) as e:
+            log("fetch retry", attempt, repr(e)[:120])
+            time.sleep(3 * (attempt + 1))
+    raise IOError("fetch failed")
+
+
+# ---------- transcription (in worker processes) ----------
+
+def comp_ratio(text):
+    """Compression ratio with one byte a letter. Whisper's own test compresses UTF-8, where every Hebrew letter
+    shares a lead byte: ordinary Yiddish then scores 2.4 at the median and half of it looks like a loop."""
+    b = text.encode("cp1255", "ignore")
+    return len(b) / len(zlib.compress(b)) if b else 0.0
+
+
+def repeats(text):
+    """Share of the text's three-word sequences that already occurred in it."""
+    w = re.findall(r"\w+", text)
+    n = len(w) - 2
+    return 1 - len({tuple(w[i: i + 3]) for i in range(n)}) / n if n >= 6 else 0.0
+
+
+def is_loop(text):
+    return comp_ratio(text) > LOOP_CR or repeats(text) > LOOP_REP
+
+
+def decode(path, limit_s=None):
+    """Any audio file -> mono 16 kHz float32. Our own loop over PyAV: faster-whisper 1.2.1's decode_audio does not
+    run on PyAV 19, and this one skips damaged packets instead of failing the file."""
+    import av
+    import numpy as np
+    out, n = [], 0
+    with av.open(path) as c:
+        st = c.streams.audio[0]
+        rs = av.AudioResampler(format="flt", layout="mono", rate=16000)
+        for pk in c.demux(st):
+            try:
+                frames = pk.decode()
+            except av.error.InvalidDataError:
+                continue
+            for fr in frames:
+                fr.pts = None
+                for x in rs.resample(fr):
+                    out.append(x.to_ndarray().reshape(-1))
+                    n += len(out[-1])
+            if limit_s and n >= limit_s * 16000:
+                break
+    a = np.concatenate(out).astype(np.float32) if out else np.zeros(0, np.float32)
+    return a[: int(limit_s * 16000)] if limit_s else a
+
+
+def glue(audio, clips, sr=16000, longest=30):
+    """Join consecutive speech clips into chunks of at most 30 s, silence left out: what faster-whisper's
+    collect_chunks does, except that its metadata drops the first clip of every chunk after the first (1.2.1),
+    which would shift the times."""
+    import numpy as np
+    groups, n = [], 0
+    for c in clips:
+        d = c["end"] - c["start"]
+        if not groups or n + d > longest * sr:
+            groups.append([])
+            n = 0
+        groups[-1].append(c)
+        n += d
+    chunks, meta, total = [], [], 0
+    for g in groups:
+        chunks.append(np.concatenate([audio[c["start"]: c["end"]] for c in g]))
+        d = len(chunks[-1])
+        meta.append({"offset": total / sr, "duration": d / sr, "segments": g})
+        total += d
+    return chunks, meta
+
+
+class Engine:
+    def __init__(self, cfg, model_dir):
+        import logging
+        from faster_whisper import BatchedInferencePipeline, WhisperModel
+        logging.getLogger("faster_whisper").setLevel(logging.ERROR)
+        self.cfg, self.model_dir, self.models = cfg, model_dir, {}
+        self.WhisperModel, self.Pipe = WhisperModel, BatchedInferencePipeline
+        self.st = {"decode": 0.0, "vad": 0.0, "mel": 0.0, "gpu": 0.0, "repair": 0.0, "load": 0.0}
+
+    def get(self, name):
+        if name not in self.models:
+            t = time.time()
+            m = self.WhisperModel(os.path.join(self.model_dir, name), device=os.environ.get("ASR_DEVICE", "cuda"),
+                                  compute_type=self.cfg["compute"],
+                                  cpu_threads=1)
+            self.models[name] = (m, self.Pipe(model=m))
+            self.st["load"] += time.time() - t
+        return self.models[name]
+
+    def prepare(self, path):
+        """Decode, VAD and mel of one file: reused by every model that reads it (same mel settings)."""
+        from faster_whisper.vad import VadOptions, get_speech_timestamps
+        t = time.time()
+        audio = decode(path, self.cfg["limit_s"])
+        self.st["decode"] += time.time() - t
+        t = time.time()
+        dur = len(audio) / 16000
+        if self.cfg["vad"]:
+            clips = get_speech_timestamps(audio, VadOptions(max_speech_duration_s=30, min_silence_duration_ms=160))
+            chunks, meta = glue(audio, clips)
+            speech = sum(c["end"] - c["start"] for c in clips) / 16000
+        else:
+            n = 30 * 16000
+            chunks = [audio[i: i + n] for i in range(0, len(audio), n) if len(audio[i: i + n]) > 1600]
+            meta = [{"offset": i * 30.0, "duration": len(c) / 16000,
+                     "segments": [{"start": i * n, "end": i * n + len(c)}]} for i, c in enumerate(chunks)]
+            speech = dur
+        self.st["vad"] += time.time() - t
+        return audio, dur, speech, chunks, meta, {}
+
+    def mel(self, prep, fe):
+        import numpy as np
+        from faster_whisper.audio import pad_or_trim
+        _, _, _, chunks, _, cache = prep
+        if None in cache:     # computed by a prep process
+            return cache[None]
+        k = getattr(fe, "n_fft", 0), fe.mel_filters.shape
+        if k not in cache:
+            t = time.time()
+            cache[k] = np.stack([pad_or_trim(fe(c)[..., :-1]) for c in chunks]) if chunks else []
+            self.st["mel"] += time.time() - t
+        return cache[k]
+
+    def options(self, tok, lang, **over):
+        from faster_whisper.transcribe import TranscriptionOptions, get_suppressed_tokens
+        kw = dict(beam_size=self.cfg["beam"], best_of=5, patience=1, length_penalty=1, repetition_penalty=1,
+                  no_repeat_ngram_size=0, log_prob_threshold=-1.0, no_speech_threshold=0.6,
+                  compression_ratio_threshold=LOOP_CR, condition_on_previous_text=False,
+                  prompt_reset_on_temperature=0.5, temperatures=[0.0],
+                  initial_prompt=EN_PROMPT if lang == "en" else None, prefix=None, suppress_blank=True,
+                  suppress_tokens=get_suppressed_tokens(tok, [-1]), without_timestamps=not self.cfg["ts"],
+                  max_initial_timestamp=0.0, word_timestamps=False, prepend_punctuations="", append_punctuations="",
+                  multilingual=False, max_new_tokens=self.cfg["max_new"], clip_timestamps=[],
+                  hallucination_silence_threshold=None, hotwords=None)
+        kw.update(over)
+        return TranscriptionOptions(**kw)
+
+    def run(self, prep, name):
+        import bisect
+        from faster_whisper.tokenizer import Tokenizer
+        model, pipe = self.get(name)
+        lang = MODELS[name][1]
+        feats = self.mel(prep, model.feature_extractor)
+        _, dur, speech, chunks, meta, _ = prep
+        tok = Tokenizer(model.hf_tokenizer, model.model.is_multilingual, task="transcribe", language=lang)
+        opt = self.options(tok, lang)
+        t = time.time()
+        out = []
+        for i in range(0, len(chunks), self.cfg["batch"]):
+            out += pipe.forward(feats[i: i + self.cfg["batch"]], tok, meta[i: i + self.cfg["batch"]], opt)
+        self.st["gpu"] += time.time() - t
+        whole = lambda g: "".join(s["text"] for s in g)  # noqa: E731
+        loops = [i for i, segs in enumerate(out) if is_loop(whole(segs))]
+        fixed = 0
+        if self.cfg["repair"] and loops:
+            t = time.time()
+            for over in ({"no_repeat_ngram_size": 4, "repetition_penalty": 1.1},
+                         {"temperatures": [0.4], "beam_size": 1, "no_repeat_ngram_size": 4}):
+                left = [i for i in loops if is_loop(whole(out[i]))]
+                if not left:
+                    break
+                o2 = self.options(tok, lang, **over)
+                for j in range(0, len(left), self.cfg["batch"]):
+                    ix = left[j: j + self.cfg["batch"]]
+                    for i, segs in zip(ix, pipe.forward(feats[ix], tok, [meta[i] for i in ix], o2)):
+                        if comp_ratio(whole(segs)) < comp_ratio(whole(out[i])):
+                            out[i] = segs
+                            for s in segs:
+                                s["fixed"] = 1
+            fixed = sum(1 for i in loops if not is_loop(whole(out[i])))
+            self.st["repair"] += time.time() - t
+        segs = []
+        for k, group in enumerate(out):
+            ends = [0.0]
+            for c in meta[k]["segments"]:
+                ends.append(ends[-1] + (c["end"] - c["start"]) / 16000)
+
+            def at(x, is_end):
+                """Seconds inside the glued chunk -> seconds in the file."""
+                x = x - meta[k]["offset"]
+                f = bisect.bisect_left if is_end else bisect.bisect_right
+                j = min(max(f(ends, x) - 1, 0), len(ends) - 2)
+                return round(meta[k]["segments"][j]["start"] / 16000 + (x - ends[j]), 2)
+            for s in group:
+                txt = s["text"].strip()
+                if txt:
+                    e = [at(s["start"], False), at(s["end"], True), txt, round(s["avg_logprob"], 3),
+                         round(s["no_speech_prob"], 3), round(comp_ratio(s["text"]), 2)]
+                    segs.append(e + [1] if s.get("fixed") else e)
+        w = [max(0.01, s[1] - s[0]) for s in segs]
+        return {"dur": round(dur, 1), "speech": round(speech, 1), "chunks": len(chunks), "loops": len(loops),
+                "fixed": fixed, "words": sum(len(s[2].split()) for s in segs),
+                "avg_logprob": round(sum(s[3] * x for s, x in zip(segs, w)) / sum(w), 4) if segs else None,
+                "segs": segs}
+
+
+def prep_main(idx, cfg, base, files, jobs, results):
+    """A CPU process: audio file -> speech chunks and their mel, saved for a GPU process."""
+    import numpy as np
+    from faster_whisper.feature_extractor import FeatureExtractor
+    eng = Engine(cfg, None)
+    fe = FeatureExtractor(feature_size=cfg.get("n_mels", 128))
+    while True:
+        job = files.get()
+        if job is None:
+            break
+        try:
+            _, dur, speech, chunks, meta, cache = eng.prepare(job["path"])
+            f = eng.mel((None, dur, speech, chunks, meta, cache), fe)
+            job["mel"] = os.path.join(base, "audio", f"mel{idx}_{job['qid'].replace(':', '_')}.npy")
+            np.save(job["mel"], np.asarray(f, dtype=np.float32))
+            job["prep"] = (dur, speech, len(chunks), meta)
+        except Exception as e:  # noqa: BLE001
+            job["prep_err"] = f"prep: {e!r}"[:300]
+        if job.get("rm"):
+            try:
+                os.remove(job["path"])
+            except OSError:
+                pass
+        jobs.put(job)
+    results.put(("prep_exit", idx, eng.st))
+
+
+def proc_main(idx, cfg, base, jobs, results, barrier):
+    try:
+        eng = Engine(cfg, os.path.join(base, "models"))
+        for m in cfg["preload"]:
+            eng.get(m)
+        results.put(("ready", idx, None))
+        barrier.wait()
+        while True:
+            job = jobs.get()
+            if job is None:
+                break
+            path = job["path"]
+            try:
+                if job.get("prep_err"):
+                    raise RuntimeError(job["prep_err"])
+                if "prep" in job:
+                    import numpy as np
+                    dur, speech, n, meta = job["prep"]
+                    prep = (None, dur, speech, range(n), meta, {None: np.load(job["mel"])})
+                    os.remove(job["mel"])
+                else:
+                    prep = eng.prepare(path)
+                for m in job["models"]:
+                    t = time.time()
+                    r = eng.run(prep, m)
+                    r.update(qid=job["qid"], model=m, cfg=cfg["name"], secs=round(time.time() - t, 2),
+                             at=round(time.time()), audio=job.get("audio"))
+                    results.put(("row", idx, r))
+            except Exception as e:  # noqa: BLE001
+                import traceback
+                results.put(("row", idx, {"qid": job["qid"], "cfg": cfg["name"], "err": repr(e)[:300],
+                                          "tb": traceback.format_exc()[-600:]}))
+            if job.get("rm") and "prep" not in job:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+            results.put(("filedone", idx, job["qid"]))
+        results.put(("exit", idx, eng.st))
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        results.put(("dead", idx, repr(e)[:300] + traceback.format_exc()[-800:]))
+        try:
+            barrier.abort()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+class GpuWatch(threading.Thread):
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.p = subprocess.Popen(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,power.draw",
+                                   "--format=csv,noheader,nounits", "-l", "1"], stdout=subprocess.PIPE, text=True)
+        self.rows, self.cpu0 = [], self.cpu()
+        self.start()
+
+    @staticmethod
+    def cpu():
+        """CPU seconds used by this container's processes, from the cgroup (else the whole host's)."""
+        for p, k in (("/sys/fs/cgroup/cpu.stat", "usage_usec"),):
+            try:
+                for line in open(p):
+                    if line.startswith(k):
+                        return int(line.split()[1]) / 1e6
+            except OSError:
+                pass
+        try:
+            return int(open("/sys/fs/cgroup/cpuacct/cpuacct.usage").read()) / 1e9
+        except OSError:
+            return 0.0
+
+    def run(self):
+        for line in self.p.stdout:
+            try:
+                self.rows.append([float(x) for x in line.split(",")])
+            except ValueError:
+                pass
+
+    def stop(self, wall):
+        self.p.terminate()
+        r = self.rows[1:] or [[0, 0, 0]]
+        n = len(r)
+        return {"gpu_util": round(sum(x[0] for x in r) / n, 1), "vram_mb": max(x[1] for x in r),
+                "watts": round(sum(x[2] for x in r) / n), "cpu_cores_used": round((self.cpu() - self.cpu0) / max(wall, 1), 2)}
+
+
+def run_config(base, cfg, feed, n_files_hint=None):
+    """feed(put): calls put(job) for every file; blocks as it needs. Returns the config's meta."""
+    ctx = mp.get_context("spawn")
+    jobs, results = ctx.Queue(maxsize=cfg["procs"] * 2 + 2), ctx.Queue()
+    barrier = ctx.Barrier(cfg["procs"] + 1)
+    n_prep = cfg["prep"]
+    files = ctx.Queue(maxsize=n_prep * 2) if n_prep else jobs
+    preps = [ctx.Process(target=prep_main, args=(i, cfg, base, files, jobs, results), daemon=True) for i in range(n_prep)]
+    ps = [ctx.Process(target=proc_main, args=(i, cfg, base, jobs, results, barrier), daemon=True)
+          for i in range(cfg["procs"])]
+    t_load = time.time()
+    for p in ps + preps:
+        p.start()
+    ready = 0
+    while ready < len(ps):
+        kind, idx, val = results.get(timeout=600)
+        if kind == "dead":
+            for p in ps + preps:
+                p.terminate()
+            return {"cfg": cfg, "err": val}
+        ready += kind == "ready"
+    t_load = time.time() - t_load
+    watch = GpuWatch()
+    t = time.time()
+    barrier.wait()
+
+    def feeder():
+        feed(files.put)
+        for _ in preps or ps:
+            files.put(None)
+    threading.Thread(target=feeder, daemon=True).start()
+    os.makedirs(os.path.join(base, "out"), exist_ok=True)
+    stages, audio_s, errs, live, last = {}, {}, 0, len(ps), time.time()
+    with open(os.path.join(base, "out", cfg["name"] + ".jsonl"), "a", encoding="utf-8") as f:
+        while live:
+            try:
+                kind, idx, val = results.get(timeout=30)
+            except Exception:  # noqa: BLE001  (queue.Empty)
+                if all(not p.is_alive() for p in ps):
+                    break
+                continue
+            if kind == "row":
+                f.write(json.dumps(val, ensure_ascii=False) + "\n")
+                f.flush()
+                if "err" in val:
+                    errs += 1
+                    if errs < 6:
+                        log("row error", val["qid"], val["err"][:200], val.get("tb", "")[-300:])
+                else:
+                    audio_s[val["model"]] = audio_s.get(val["model"], 0) + val["dur"]
+                last = time.time()
+            elif kind == "prep_exit":
+                n_prep -= 1
+                for k, v in val.items():
+                    stages[k] = round(stages.get(k, 0) + v, 2)
+                if not n_prep:      # every file is prepared: the GPU processes may finish
+                    for _ in ps:
+                        jobs.put(None)
+            elif kind == "exit":
+                live -= 1
+                for k, v in val.items():
+                    stages[k] = round(stages.get(k, 0) + v, 2)
+            elif kind == "dead":
+                live -= 1
+                errs += 1
+                log("worker process died", val)
+    wall = last - t
+    meta = {"cfg": cfg, "wall_s": round(wall, 1), "load_s": round(t_load, 1), "audio_s": audio_s, "errors": errs,
+            "xrt": round(sum(audio_s.values()) / max(wall, 0.1), 1), "stages": stages, **watch.stop(wall)}
+    for p in ps + preps:
+        p.join(timeout=20)
+        if p.is_alive():
+            p.terminate()
+    return meta
+
+
+# ---------- main ----------
+
+def versions(base):
+    v = {"python": sys.version.split()[0], "nproc": os.cpu_count()}
+    from importlib.metadata import version
+    for m in ("faster-whisper", "ctranslate2", "onnxruntime", "av", "numpy"):
+        try:
+            v[m] = version(m)
+        except Exception:  # noqa: BLE001
+            v[m] = None
+    r = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version,power.limit", "--format=csv,noheader"],
+                       capture_output=True, text=True)
+    v["gpu"] = r.stdout.strip()
+    try:
+        v["cpu"] = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), "")
+        v["cpu_max"] = open("/sys/fs/cgroup/cpu.max").read().strip()
+    except OSError:
+        pass
+    try:
+        v["models"] = json.load(open(os.path.join(base, "models", "revisions.json")))
+    except OSError:
+        pass
+    return v
+
+
+def main():
+    # one BLAS thread everywhere: the processes are the parallelism, and mel rounding is then the same in every set-up
+    os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default="/w")
+    base = ap.parse_args().dir
+    plan = json.load(open(os.path.join(base, "plan.json"), encoding="utf-8"))
+    os.makedirs(os.path.join(base, "audio"), exist_ok=True)
+    os.makedirs(os.path.join(base, "out"), exist_ok=True)
+    v = versions(base)
+    log(json.dumps(v))
+    with open(os.path.join(base, "out", "versions.json"), "w", encoding="utf-8") as f:
+        json.dump(v, f)
+    rows = []
+    for p in sorted(glob.glob(os.path.join(base, "queue", "*.jsonl"))):
+        rows += [json.loads(x) for x in open(p, encoding="utf-8") if x.strip()]
+    rate = HostRate(plan.get("host_rate", {}))
+    fetched, flock, audio = [], threading.Lock(), {}
+    deadline = plan.get("deadline_epoch") or time.time() + 86400
+
+    def path_of(r):
+        return os.path.join(base, "audio", r["qid"].replace(":", "_") + "." + (r.get("ext") or "mp3"))
+
+    def get_one(r):
+        p = path_of(r)
+        if not os.path.exists(p):
+            f = fetch(r["url"], p, rate)
+            with flock:
+                fetched.append(f)
+                audio[r["qid"]] = {"bytes": f["bytes"], "sha256": f["sha256"]}
+        return p
+
+    def fetch_summary(wall):
+        s = {}
+        for f in fetched:
+            x = s.setdefault(f["host"], {"files": 0, "bytes": 0, "s": 0.0})
+            x["files"] += 1
+            x["bytes"] += f["bytes"]
+            x["s"] += f["s"]
+        return {"wall_s": round(wall, 1), "threads": plan.get("fetch_threads", 6), "hosts": s}
+
+    import concurrent.futures as cf
+    metas = []
+    if plan["mode"] == "bench":
+        t = time.time()
+        with cf.ThreadPoolExecutor(plan.get("fetch_threads", 6)) as ex:
+            def try_one(r):
+                try:
+                    return get_one(r)
+                except Exception as e:  # noqa: BLE001
+                    log("not fetched", r["qid"], repr(e)[:200])
+            got = {r["qid"] for r, p in zip(rows, ex.map(try_one, rows)) if p}
+        rows = [r for r in rows if r["qid"] in got]
+        fs = fetch_summary(time.time() - t)
+        log("downloads", json.dumps(fs))
+        for c in plan["configs"]:
+            if time.time() > deadline:
+                log("deadline: configs left out from", c["name"])
+                break
+            cfg = {**DEFAULT_CFG, **c}
+            todo = []
+            for r in rows:
+                ms = [m for m in r["models"] if not cfg["models"] or m in cfg["models"]]
+                if ms:
+                    todo.append({"qid": r["qid"], "path": path_of(r), "models": ms, "dur": r.get("dur") or 0,
+                                 "audio": audio.get(r["qid"])})
+            todo.sort(key=lambda j: -j["dur"])   # longest first: no lone tail
+            cfg["preload"] = sorted({m for j in todo for m in j["models"]})
+            meta = run_config(base, cfg, lambda put, todo=todo: [put(j) for j in todo])
+            meta["versions"], meta["fetch"] = v, fs
+            json.dump(meta, open(os.path.join(base, "out", cfg["name"] + ".meta.json"), "w"), indent=0)
+            log(cfg["name"], json.dumps({k: meta.get(k) for k in ("xrt", "wall_s", "load_s", "gpu_util", "vram_mb",
+                                                                  "cpu_cores_used", "stages", "err")}))
+    else:
+        cfg = {**DEFAULT_CFG, **plan["configs"][0]}
+        out = os.path.join(base, "out", cfg["name"] + ".jsonl")
+        done = set()
+        if os.path.exists(out):
+            for x in open(out, encoding="utf-8"):
+                try:
+                    o = json.loads(x)
+                    if "err" not in o:
+                        done.add((o["qid"], o["model"]))
+                except (ValueError, KeyError):
+                    pass
+        todo = []
+        for r in rows:
+            ms = [m for m in r["models"] if (r["qid"], m) not in done]
+            if ms:
+                todo.append({**r, "models": ms})
+        cfg["preload"] = sorted({m for r in todo for m in r["models"]})
+        log("bulk rows", len(todo), "of", len(rows))
+        ahead = threading.Semaphore(plan.get("ahead", 24))   # files on disk waiting for the GPU
+        fails = []
+
+        def feed(put):
+            def one(r):
+                if time.time() > deadline:
+                    ahead.release()
+                    return
+                try:
+                    p = get_one(r)
+                    put({"qid": r["qid"], "path": p, "models": r["models"], "rm": True, "audio": audio.get(r["qid"])})
+                except Exception as e:  # noqa: BLE001
+                    fails.append({"qid": r["qid"], "cfg": cfg["name"], "err": f"fetch: {e!r}"[:300]})
+                finally:
+                    ahead.release()
+            with cf.ThreadPoolExecutor(plan.get("fetch_threads", 6)) as ex:
+                for r in todo:
+                    ahead.acquire()
+                    ex.submit(one, r)
+        t = time.time()
+        meta = run_config(base, cfg, feed) if todo else {"cfg": cfg, "note": "nothing to do"}
+        if fails:
+            with open(out, "a", encoding="utf-8") as f:
+                for x in fails:
+                    f.write(json.dumps(x) + "\n")
+        meta["versions"], meta["fetch"] = v, fetch_summary(time.time() - t)
+        json.dump(meta, open(os.path.join(base, "out", cfg["name"] + ".meta.json"), "w"), indent=0)
+        log(cfg["name"], json.dumps({k: meta.get(k) for k in ("xrt", "wall_s", "gpu_util", "cpu_cores_used", "stages",
+                                                              "errors", "err")}))
+    open(os.path.join(base, "DONE"), "w").write("ok")
+    log("DONE")
+
+
+if __name__ == "__main__":
+    main()
