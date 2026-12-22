@@ -1,0 +1,17 @@
+{
+ "dataset":"cn",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":53,
+ "bytes":36245,
+ "fields":[
+  "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
+  "flags","uploaded"
+ ],
+ "built_by":"transcripts/scripts/store.py",
+ "shards":[
+  {"file":"ids-000001-000053.jsonl","rows":53,"key_min":1,"key_max":53,"bytes":36245,"sha256":"ae21f7871d314bad9affa89ef24273fe40b5c329ae6aa7d9f1ba145793e8e589"}
+ ]
+}

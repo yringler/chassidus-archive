@@ -3,7 +3,8 @@
 Sent over by run.py. It holds no credentials: it reads public (or presigned read-only) URLs and
 writes text. Everything lives under --dir (default /w):
 
-  plan.json          {"mode": "bench"|"bulk", "configs": [...], "host_rate": {...}, "fetch_threads": n}
+  plan.json          {"mode": "bench"|"bulk"|"stream", "configs": [...], "host_rate": {...}, "fetch_threads": n}
+                     stream = bulk whose queue/ files arrive while it runs (agent.py), until queue/END exists
   queue/*.jsonl      rows {"qid", "url", "ext", "dur", "models": ["he"|"yi"|"en"|"he-large", ...]}
   audio/             downloads (deleted after use in bulk mode)
   out/<config>.jsonl one line per (qid, model), written as each finishes
@@ -41,6 +42,9 @@ MODELS = {
     "en": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "en"),
     "he-large": ("ivrit-ai/whisper-large-v3-ct2", "he"),
 }
+# The model revisions everything was measured with: a run asks for exactly these
+REVISIONS = {"he": "72ad623a37947395efcc3933132353790e5a12f5", "yi": "31dd790a4f7aca71b4ed1933142306e094a77a6d",
+             "en": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"}
 EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei Sichos, Hayom Yom, Alter Rebbe, "
              "Mitteler Rebbe, Tzemach Tzedek, Rebbe Maharash, Rebbe Rashab, Frierdiker Rebbe, Torah Ohr, "
              "Likkutei Torah, Hashem, Moshiach.")
@@ -662,6 +666,25 @@ def versions(base):
     return v
 
 
+def stream_rows(base, deadline, sleep=time.sleep):
+    """Queue rows from queue/*.jsonl in name order as the files arrive; ends when queue/END is there and all are read, or at
+    the deadline. A file appears whole (written beside and renamed)."""
+    seen = set()
+    while time.time() < deadline:
+        end = os.path.exists(os.path.join(base, "queue", "END"))
+        new = [p for p in sorted(glob.glob(os.path.join(base, "queue", "*.jsonl"))) if p not in seen]
+        for p in new:
+            seen.add(p)
+            with open(p, encoding="utf-8") as f:
+                rows = [json.loads(x) for x in f if x.strip()]
+            log("queue", os.path.basename(p), len(rows), "rows")
+            yield from rows
+        if not new:
+            if end:
+                return
+            sleep(3)
+
+
 def main():
     # one BLAS thread everywhere: the processes are the parallelism, and mel rounding is then the same in every set-up
     os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -747,13 +770,19 @@ def main():
                         done.add((o["qid"], o["model"]))
                 except (ValueError, KeyError):
                     pass
-        todo = []
-        for r in rows:
-            ms = [m for m in r["models"] if (r["qid"], m) not in done]
-            if ms:
-                todo.append({**r, "models": ms})
-        cfg["preload"] = sorted({m for r in todo for m in r["models"]})
-        log("bulk rows", len(todo), "of", len(rows))
+        def left(rs):
+            for r in rs:
+                ms = [m for m in r["models"] if (r["qid"], m) not in done]
+                if ms:
+                    yield {**r, "models": ms}
+
+        if plan["mode"] == "stream":
+            todo = left(stream_rows(base, deadline))
+            cfg["preload"] = plan["models"]
+        else:
+            todo = list(left(rows))
+            cfg["preload"] = sorted({m for r in todo for m in r["models"]})
+            log("bulk rows", len(todo), "of", len(rows))
         ahead = threading.Semaphore(plan.get("ahead", 24))   # files on disk waiting for the GPU
         fails = []
 
@@ -766,7 +795,12 @@ def main():
                     p = get_one(r)
                     put({"qid": r["qid"], "path": p, "models": r["models"], "rm": True, "audio": audio.get(r["qid"])})
                 except Exception as e:  # noqa: BLE001
-                    fails.append({"qid": r["qid"], "cfg": cfg["name"], "err": f"fetch: {e!r}"[:300]})
+                    x = {"qid": r["qid"], "cfg": cfg["name"], "err": f"fetch: {e!r}"[:300]}
+                    if plan["mode"] == "stream":      # known at once, in a file of its own
+                        with flock, open(os.path.join(base, "out", "fails.jsonl"), "a", encoding="utf-8") as ff:
+                            ff.write(json.dumps(x) + "\n")
+                    else:
+                        fails.append(x)
                 finally:
                     ahead.release()
             with cf.ThreadPoolExecutor(plan.get("fetch_threads", 6)) as ex:
