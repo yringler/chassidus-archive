@@ -1,15 +1,19 @@
-"""Build data/links.jsonl: where each chapter of Tanya is on chabad.org, chabadlibrary.org and Sefaria. Ids, no text.
+"""Build data/links/tanya.jsonl: where each chapter of Tanya is on chabad.org, chabadlibrary.org and Sefaria. Ids, no text.
 
-    python3 -I texts/scripts/links.py
+    python3 -I texts/scripts/link_tanya.py
 
 A chapter is joined by its place in the table of contents, and only if the heading there names the same number.
 """
 import json
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAW, DATA = (os.path.normpath(os.path.join(HERE, "..", d)) for d in ("raw", "data"))
+sys.path.insert(0, HERE)
+import toc    # noqa: E402
+
+OUT = os.path.normpath(os.path.join(HERE, "..", "data", "links", "tanya.jsonl"))
 NODES = os.path.normpath(os.path.join(HERE, "..", "..", "chabadorg", "data", "nodes"))
 HASHALEM = 3819651                  # chabad.org's plain text of part I; its "Lessons in Tanya" (6237) has all five parts
 INTRO = "חינוך_קטן"
@@ -55,11 +59,6 @@ def kids(node):
     return next(v for v in node.values() if isinstance(v, list) and v and isinstance(v[0], dict))
 
 
-def load(name):
-    with open(os.path.join(RAW, "toc", name), encoding="utf-8") as f:
-        return json.load(f)
-
-
 def hashalem():
     rows = []
     for n in sorted(os.listdir(NODES)):
@@ -70,12 +69,12 @@ def hashalem():
 
 
 def main():
-    book = load("chabadorg-6237.json")
+    book = toc.chabadorg(6237)
     book = book[0] if isinstance(book, list) else book
     plain, out = hashalem(), []
     for work, (count, aid, cl, sef) in PARTS.items():
         co_rows = [(k["article-id"], k["hebrew-title"]) for k in kids(find(book, aid))]
-        cl_rows = [(k["id"], k["heading"]) for k in load(f"chabadlibrary-{cl}.json")["content"]["data"]]
+        cl_rows = [(k["id"], k["heading"]) for k in toc.library(cl)["data"]]
         lessons, library = numbered(co_rows), numbered(cl_rows)
         assert sorted(library) == list(range(1, count + 1)) == sorted(lessons), (work, len(lessons), len(library))
         todo = [(str(n), lessons[n], library[n], f"{sef}.{n}") for n in range(1, count + 1)]
@@ -84,12 +83,11 @@ def main():
             todo.insert(0, (INTRO, *intro, sef + ", The Education of the Child"))
         for section, les, lib, ref in todo:
             aid = plain[int(section)] if work == "tanya/likkutei_amarim" else les
-            out.append({"sid": f"sec:{work}:{section}", "work": work, "section": section,
-                        "text_url": f"https://www.chabad.org/{aid}", "text_src": "chabadorg",
+            out.append({"sid": f"sec:{work}:{section}", "text_url": f"https://www.chabad.org/{aid}", "text_src": "chabadorg",
                         "chabadorg_aid": aid, "chabadorg_book": HASHALEM if aid != les else 6237, "chabadorg_lessons_aid": les,
                         "chabadlibrary_id": lib, "chabadlibrary_url": f"https://chabadlibrary.org/books/{lib}",
-                        "sefaria_ref": ref, "method": "toc_number"})
-    with open(os.path.join(DATA, "links.jsonl"), "w", encoding="utf-8", newline="\n") as f:
+                        "sefaria_ref": ref, "method": "toc_number", "conf": "sure"})
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out))
     print(len(out), "chapters")
 

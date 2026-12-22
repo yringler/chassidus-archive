@@ -11,16 +11,18 @@
 | `p` | the paragraph's number in the chapter, from 1. It is Sefaria's division, not Kehot's |
 | `text` | the text with its points, and `\n` for a line break in print. Sefaria's markup and its Vilna page markers are left out |
 
-`links.jsonl`, one row for each of the 119 chapters. No text:
+`links/*.jsonl`, one row for each of the archive's ids that has a page online. No text. `tanya.jsonl` holds the 119 chapters, `pieces-*.jsonl` the maamarim and sichos `unified/` had already linked:
 
 | Field | Meaning |
 |---|---|
-| `sid`, `work`, `section` | the archive's ids, as above |
+| `sid` | the archive's id: `sec:<work>:<section>` or `piece:…` |
 | `text_url`, `text_src` | the page to send a reader to, and the first place to take the text from if permission comes: chabad.org |
-| `chabadorg_aid`, `chabadorg_book` | the article and its book: Tanya Hashalem (3819651) for part I, Lessons in Tanya (6237) for the rest |
-| `chabadorg_lessons_aid` | the same chapter in Lessons in Tanya, with its translation and explanation |
+| `chabadorg_aid`, `chabadorg_book` | the article and its book. For Tanya: Tanya Hashalem (3819651) for part I, Lessons in Tanya (6237) for the rest |
+| `chabadorg_lessons_aid` | Tanya only: the same chapter in Lessons in Tanya, with its translation and explanation |
 | `chabadlibrary_id`, `chabadlibrary_url` | the second choice |
-| `sefaria_ref` | Sefaria's reference, the source of the text here |
-| `method` | `toc_number`: joined by the number in the table of contents of each site. `links.py` stops if a chapter is missing or doubled |
+| `sefaria_ref` | Tanya only: Sefaria's reference, the source of the text here |
+| `method` | the rule that joined it, explained in the script that wrote the file. `toc_number`: by the number in the table of contents of each site |
+| `conf` | `sure`, or `likely`: a person should look |
+| `note` | null, or a few words |
 
 Not included: the title page, the approbations and the compiler's foreword.
