@@ -125,3 +125,8 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
 .hy-others { margin-block-start: var(--wa-space-xs); }
 .hy-who td, .hy-who th { vertical-align: middle; }
 .hy-who .ms-c-y { white-space: nowrap; }
+/* On a phone the table of teachers keeps the name, the count and the button. */
+@media (max-width: 40rem) {
+  .hy-who tr > :nth-child(2), .hy-who tr > :nth-child(3) { display: none; }
+  .hy-who .hy-mine { white-space: normal; }
+}
