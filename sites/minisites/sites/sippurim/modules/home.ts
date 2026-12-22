@@ -7,22 +7,22 @@
  *  - the tellers; doors to the short stories, the English stories and the Rebbe's own stories.
  * params:
  *   chain: [{sid, years: {he,en}, note: {he,en}}]   lineage order (hand-made text: owner review)
- *   hat?: {per_lang?: 20, max_s?: 2400}             stories in the hat, per language
- *   doors?: [{href, label: {he,en}, sub?: {he,en}, where?: expr, max_s?: number}]
+ *   hat?: {per_lang?: 20, max_s?: 2400, where?: expr}   stories in the hat, per language, each part under max_s; never a memory
+ *   doors?: [{href, label: {he,en}, sub?: {he,en}, where?: expr, max_s?: number, memories?: true}]
  *   tellers?: {href: "/tellers/", notes?: {"<speaker id | null>": {he,en}}, rebbe_href?: "/rebbe/"}
  *   others_min?: 3                                   other persons with a page of their own
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { bySpeaker, langChips, numParam, type Params } from '../../../framework/modules/util';
+import { langChips, numParam, type Params } from '../../../framework/modules/util';
 import { MORE, persons } from './about';
-import { CHAIN, collectionLabel, rand, rowHtml, storyPart, storyStats, type Row } from './lib';
+import { CHAIN, collectionLabel, memoryOf, memStats, rand, rowHtml, storyPart, storyStats, tellers as tellerRows, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
 import { zStories } from './zichronos';
 import { tellerName } from '../../_lib/stories';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
-interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
+interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number; memories?: boolean }
 
 const T = {
   tell: { en: 'Tell me a story', he: 'ספרו לי סיפור' },
@@ -48,12 +48,13 @@ const T = {
  * recording or a story told in parts (`title_part`: #1, #2 … or Part 1, Part 2 … of one HM class, in order); it goes in as
  * one run (`data-ms-run`), so "Tell me a story" plays its parts through before the next story.
  */
-function hat(ctx: SiteCtx, per: number, maxS: number): { rows: Row[]; run: Map<string, string> } {
+function hat(ctx: SiteCtx, per: number, maxS: number, where: unknown): { rows: Row[]; run: Map<string, string> } {
   const stories: Row[][] = [];
+  const from = ctx.filter(ctx.rows, where).filter((r) => !memoryOf(ctx, r));
   for (const l of ['yi', 'en', 'he'] as const) {
-    const ok = (r: Row) => r.l === l && !!r.play && (r.duration_s ?? 0) > 60 && (r.duration_s ?? 1e9) <= maxS;
+    const ok = (r: Row) => r.l === l && !!r.play && (r.duration_s ?? 0) > 60 && (r.duration_s ?? 1e9) < maxS;
     const by = new Map<string, Row[]>();
-    for (const r of ctx.rows) {
+    for (const r of from) {
       if (r.l !== l) continue;
       const sp = storyPart(r);
       const k = sp ? `${r.units[0]?.uid ?? r.speaker_id ?? ''}|${sp.stem}` : r.id;
@@ -93,8 +94,8 @@ const home: ModuleDef = {
   render(_page, route, ctx) {
     const p = (route.params ?? {}) as Params;
     const out: string[] = [];
-    const h = (p['hat'] ?? {}) as { per_lang?: number; max_s?: number };
-    const { rows: pool, run } = hat(ctx, h.per_lang ?? 20, h.max_s ?? 2400);
+    const h = (p['hat'] ?? {}) as { per_lang?: number; max_s?: number; where?: unknown };
+    const { rows: pool, run } = hat(ctx, h.per_lang ?? 20, h.max_s ?? 2400, h.where);
     const nStories = new Set(pool.map((r) => run.get(r.id) ?? r.id)).size;
     const hatList = pool.length ? `<ul class="ms-list" data-ms-list>${pool.map((r) => { const k = run.get(r.id); const li = rowHtml(ctx, r); return k ? li.replace(/^<li /, `<li data-ms-run="${esc(k)}" `) : li; }).join('')}</ul>` : '';
 
@@ -134,8 +135,9 @@ ${langChips(ctx, ctx.rows)}
     }
 
     // The tellers.
-    const tp = (p['tellers'] ?? {}) as { href?: string; notes?: Record<string, Bilingual>; rebbe_href?: string };
-    const tellers = bySpeaker(ctx.rows).filter(([, rs]) => rs.length >= 10).map(([id, rs]) => {
+    const tp = (p['tellers'] ?? {}) as { href?: string; notes?: Record<string, Bilingual>; rebbe_href?: string; min?: number };
+    const tellers = tellerRows(ctx.rows).filter(([k, rs]) => k !== 'none' && rs.length >= (tp.min ?? 10)).map(([k, rs]) => {
+      const id = k === 'rebbe' ? null : (k as number);
       const href = id === null ? (tp.rebbe_href ? ctx.base + tp.rebbe_href : null) : ctx.href('site:tellers', () => true, { speaker: String(id) });
       const name = id === null ? ctx.b({ en: 'The Rebbe, in his own voice', he: 'הרבי, בקולו' }) : ctx.speakerHtml(id);
       const sub = id === null ? `<span class="sp-card-sub" dir="auto">${esc(collectionLabel(ctx, rs[0] as Row) ?? '')}</span>` : '';
@@ -158,8 +160,9 @@ ${langChips(ctx, ctx.rows)}
     // Doors.
     const doors = ((p['doors'] ?? []) as Door[]).map((d) => {
       let rows = ctx.filter(ctx.rows, d.where);
-      if (d.max_s) rows = rows.filter((r) => r.duration_s !== null && r.duration_s < (d.max_s as number));
-      return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${storyStats(ctx, rows)}</span></a></li>`;
+      if (d.max_s) rows = rows.filter((r) => r.duration_s !== null && r.duration_s < (d.max_s as number) && !memoryOf(ctx, r));
+      if (d.memories) rows = rows.filter((r) => memoryOf(ctx, r));
+      return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${d.memories ? memStats(ctx, rows) : storyStats(ctx, rows)}</span></a></li>`;
     });
     if (doors.length) out.push(`<section class="sp-ways"><h2>${ctx.b(T.ways)}</h2><nav class="ms-doors"><ul>${doors.join('')}</ul></nav></section>`);
     // The Zichronos card beside the doors (one row on a wide screen).
