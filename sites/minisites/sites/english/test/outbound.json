@@ -9,7 +9,7 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 177
+   "pages": 180
   },
   {
    "href": "/baras/",
@@ -36,10 +36,9 @@
   {
    "href": "/farbrengen/day/01-15/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/01-15/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/01-23/",
@@ -51,42 +50,37 @@
   {
    "href": "/farbrengen/day/03-01/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/03-01/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/03-14/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/03-14/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/03-19/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/03-19/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/03-25/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/03-25/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/04-05/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/04-05/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/04-24/",
@@ -98,10 +92,9 @@
   {
    "href": "/farbrengen/day/05-10/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/05-10/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/05-15/",
@@ -113,10 +106,9 @@
   {
    "href": "/farbrengen/day/05-22/",
    "from": [
-    "/english/farbrengens/",
     "/english/year/05-22/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/06-14/",
@@ -128,10 +120,9 @@
   {
    "href": "/farbrengen/day/07-11/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/07-11/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/07-15/",
@@ -143,18 +134,16 @@
   {
    "href": "/farbrengen/day/08-02/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/08-02/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/08-18/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/08-18/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/09-06/",
@@ -166,18 +155,16 @@
   {
    "href": "/farbrengen/day/10-03/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/10-03/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/10-12/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/10-12/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/10-13/",
@@ -189,18 +176,16 @@
   {
    "href": "/farbrengen/day/11-20/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/11-20/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/12-18/",
    "from": [
-    "/english/farbrengens/page/2/",
     "/english/year/12-18/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/geula/english/",
@@ -589,7 +574,7 @@
     "/english/sefarim/",
     "/english/short/"
    ],
-   "pages": 11
+   "pages": 12
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -598,12 +583,12 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 177
+   "pages": 180
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4260,
+  "distinct": 4431,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10050",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -613,11 +598,11 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 1997,
+  "chassidus-content.com": 2169,
   "drive.google.com": 535,
   "otzerhachassidus.com": 1,
   "t.me": 10,
-  "video.chasidut.net": 153,
+  "video.chasidut.net": 152,
   "www.chassidus.com": 1,
   "www.otzerhachassidus.com": 1,
   "www.youtube.com": 1543

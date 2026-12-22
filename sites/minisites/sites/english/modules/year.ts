@@ -31,6 +31,15 @@ export function occasions(ctx: SiteCtx): Occ[] {
   });
 }
 
+const isFarb = (r: RecordingDetail) => r.genre.includes('genre:farbrengen');
+
+/** The days that have a page of their own and farbrengens on it: the farbrengens exactly as that page lists them. */
+export function farbDays(ctx: SiteCtx): { sid: string; rows: RecordingDetail[]; href: string }[] {
+  return occasions(ctx).filter(([, rs]) => rs.length >= DAY_MIN).map(([sid, rs]) => ({
+    sid, rows: rs.filter(isFarb), href: `${ctx.href('site:year', () => true, { cal: ctx.sectionKey(sid) }) as string}#farbrengens`,
+  })).filter((d) => d.rows.length);
+}
+
 /** Rows newest class year first, the parts of one farbrengen (`event.key`) together and in order. */
 export function farbOrder(rows: RecordingDetail[]): RecordingDetail[] {
   const y = (r: RecordingDetail) => r.class_date?.taught_year ?? 0;
@@ -42,7 +51,7 @@ export function farbOrder(rows: RecordingDetail[]): RecordingDetail[] {
 }
 
 /** An occasion's name; the month as a whole says so, beside its days. */
-function occHtml(ctx: SiteCtx, sid: string): string {
+export function occHtml(ctx: SiteCtx, sid: string): string {
   const name = ctx.subjectHtml(sid);
   return ctx.subject(sid)?.cal_kind === 'month' ? `${name} ${ctx.b({ en: '(the month)', he: '(החודש)' })}` : name;
 }
@@ -89,7 +98,6 @@ const year: ModuleDef = {
     }
     const sid = page.data;
     const rows = all.find(([s]) => s === sid)?.[1] ?? [];
-    const isFarb = (r: RecordingDetail) => r.genre.includes('genre:farbrengen');
     const farb = farbOrder(rows.filter(isFarb));
     const cls = rows.filter((r) => !isFarb(r));
     const secs: Sec[] = [];
