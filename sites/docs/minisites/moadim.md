@@ -271,9 +271,9 @@ Built 2026-12-17 to the accepted replan, on data build `8b7bb42deb3f4fa6` (which
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 2,672 rows (+24% rows, +49% hours): 1,391 farbrengens, 1,458 with no language. Replan first (lean: farbrengens as events).
+**Taken on 2026-12-22: see "Built 2026-12-22" at the end.** The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site was **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 2,672 rows (+24% rows, +49% hours): 1,391 farbrengens, 1,458 with no language. Replan first (lean: farbrengens as events).
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
@@ -302,3 +302,21 @@ If the file budget is ever short here, the farbrengen year pages are the place t
 **Acceptance:** 13,878 rows / 12,135 h, all on a page but the 119; no failure in `mini/moadim`; `acceptance.mjs` passes with new counts; CSS at most 22 KB; about 491 files.
 
 **Effort:** small, about 20 minutes of agent time.
+
+## Built 2026-12-22
+
+Data build `ecb833bca9a7d81a` (commit ca069ac6).
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 10,979 / 8,030 | 13,857 / 12,099 |
+| Pages / files | 372 / 378 | 485 / 491 |
+
+- The pin and its `sources_note` are gone. 21 fewer new recordings than planned: event pairs settled by audio since.
+- **Farbrengen years of mostly one-recording farbrengens** are one list by speaker (`eventFlat` in `modules/groups.ts`), the parts of a longer farbrengen kept together and numbered. The nine years of the plan are the nine that change. The rule (12 or more groups, 80% of one recording) moved from reb-chaim-shalom to `sites/_lib/single.ts`, whose output is unchanged.
+- Eight more dates have a page of their own, among them 14 Kislev, so `/moadim/today` two weeks before Chanuka goes there and not yet to 19 Kislev. `acceptance.mjs` follows, and takes `CHROME=<path>`.
+- CSS stays at 22.0 KB (no new CSS). About page: the channel is named.
+
+**Acceptance (measured):** 13,857 rows / 12,099 h, all on a page but the 119 zichronos pieces; 0 failures in `mini/moadim`; `acceptance.mjs` all pass; 491 files; no list past two pages.
+
+**Data gaps:** 385 new rows with no speaker (G4), 101 with no language, G6.

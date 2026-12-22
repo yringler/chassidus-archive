@@ -18,7 +18,9 @@ for (const file of ['today.json', 'next.json']) {
   const y = 5788;
   const chanuka = new HDate(25, 9, y);
   const cases = [
-    ['two weeks before Chanuka', iso(chanuka.add(-14, 'd')), '/moadim/03-19/'],
+    // 14 Kislev has had its own page since the @chassidus channel (2026-12-22), so it comes before 19 Kislev.
+    ['two weeks before Chanuka', iso(chanuka.add(-14, 'd')), '/moadim/03-14/'],
+    ['ten days before Chanuka', iso(chanuka.add(-10, 'd')), '/moadim/03-19/'],
     // 5 Teves has had its own page since chasidut.net (35 recordings), so it is next after Chanuka, before Asara BeTeves.
     ['the day after Chanuka', iso(chanuka.add(8, 'd')), '/moadim/04-05/'],
   ];
@@ -29,7 +31,8 @@ for (const file of ['today.json', 'next.json']) {
 // 2. Yud-Tes Kislev: > 900 recordings in bands, no daily Tanya of the month.
 const pagesOf = (dir) => [join(dir, 'index.html'), ...(existsSync(join(dir, 'page')) ? readdirSync(join(dir, 'page'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(dir, 'page', e.name, 'index.html')) : [])];
 // 19 Kislev is over 200 recordings: its bands are closed groups, each band of 10+ with a page under
-// /03-19/ (and sefer, maamar or year pages below that); every page holds its rows in groups.
+// /03-19/ (and sefer, maamar or year pages below that); every page holds its rows in groups, or a
+// farbrengen year of mostly one-recording farbrengens in one list (groups.ts eventFlat).
 const allPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? allPages(join(dir, e.name)) : e.name === 'index.html' ? [join(dir, e.name)] : []));
 const ids = new Set();
 let bandsOk = true;
@@ -39,7 +42,7 @@ for (const f of kislevPages) {
   const at = h.indexOf('class="mo-bands"') >= 0 ? h.indexOf('class="mo-bands"') : h.indexOf('<main');
   if (at < 0) { bandsOk = false; continue; }
   for (const m of h.slice(at).matchAll(/class="ms-row[^"]*"[^>]*data-id="([^"]+)"/g)) ids.add(m[1]);
-  if (h.includes('class="mo-bands"') && !/class="(mo-band|ms-group|ms-sec-out)[" ]/.test(h)) bandsOk = false;
+  if (h.includes('class="mo-bands"') && !/class="(mo-band|ms-group|ms-sec-out)[" ]/.test(h) && !(/\/farbrengen\/\d+\//.test(f.replace(/\\/g, '/')) && h.includes('class="ms-list'))) bandsOk = false;
 }
 ok(ids.size > 900 && bandsOk, `19 Kislev: ${ids.size} recordings in bands over ${kislevPages.length} pages`);
 const det = new Map();
@@ -53,8 +56,8 @@ ok(k19.includes('href="/yomi/d/03-19/"'), '19 Kislev links to /yomi/d/03-19/ (th
 // 3. Every occasion with 20 or more recordings has a page; the rest are on their month.
 const occ = new Map();
 // The selection (site.json): default sources plus the extra ones, canonical, no daily rows, no copies or stubs.
-const SRC = ['hm', 'otzer', 'chasidut', 'baras', 'gurari', 'mgourarie', 'zichronos'];
-const OUT = ['teacher_duplicate', 'zichronos_copy', 'chasidut_stub', 'chasidut_deleted'];
+const SRC = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'baras', 'gurari', 'mgourarie', 'zichronos'];
+const OUT = ['teacher_duplicate', 'zichronos_copy', 'chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub'];
 const selected = (r) => r.canonical && SRC.includes(r.src) && !r.genre.includes('genre:daily') && !OUT.some((f) => r.flags.includes(f));
 for (const r of det.values()) {
   if (!selected(r)) continue;
@@ -88,7 +91,7 @@ const srv = createServer((req, res) => {
 });
 const port = 9000 + Math.floor(Math.random() * 1000);
 await new Promise((r) => srv.listen(port, r));
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const pg = await browser.newPage();
 const accent = async (path) => { await pg.goto(`http://localhost:${port}${path}`); return pg.evaluate(() => getComputedStyle(document.querySelector('.ms-header')).borderBottomColor); };
 const kislev = await accent('/moadim/03-19/');
