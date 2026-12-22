@@ -181,6 +181,7 @@ def event_parts(rows, review, stats, chasidut, audio):
     `event_parts`. Returns the summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR,
     pairing.EVENT_OPEN)."""
     pairing = CR._load('pairing')
+    audio_v = CA.event_audio('yt')
     arch, cluster_of = CA.archive_farbrengens()
     ap = audio_apart(audio)
     joined = set()
@@ -213,7 +214,7 @@ def event_parts(rows, review, stats, chasidut, audio):
     for src, targets in sources.items():
         apart = {(n, i) for n, s_, i in ap if s_ == src}
         found = []
-        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio_v[src]).items():
             fits[k].append(dict(g, src=src, tdur=sum(targets[t]['dur'] for t in g['targets'])))
         notes += [(src, n) for n in found]
     by_key = {r['key']: r for r in rows}
@@ -227,14 +228,14 @@ def event_parts(rows, review, stats, chasidut, audio):
         g = out[k] = gs[0]
         r = by_key[k]
         stats['same_' + (r['same_as_method'] or 'none')] -= 1
-        stats['same_event_parts'] += 1
+        stats['same_' + g['method']] += 1
         r.update({'same_as_src': g['src'], 'same_as_id': g['target'], 'same_as_ids': g['targets'],
                   'same_as_rid': g['target'] if g['src'] in ('hm', 'otzer') else None,
-                  'same_as_method': 'event_parts', 'same_as_tier': 'A', 'same_as_score': None})
-        review.append(('event_parts', k, f'{g["copies"]} video(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+                  'same_as_method': g['method'], 'same_as_tier': 'A', 'same_as_score': None})
+        review.append((g['method'], k, f'{g["copies"]} video(s) of {r["event_key"] or "one evening"} = {g["src"]} '
                        f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
-                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
-                       g['targets']))
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}'
+                       + (f'; audio {g["audio"]}' if g['audio'] else ''), g['targets']))
     groups = {}
     for k, g in out.items():
         groups.setdefault((g['src'], tuple(g['targets'])), (g, []))[1].append(k)
@@ -244,6 +245,10 @@ def event_parts(rows, review, stats, chasidut, audio):
         'items': len(out), 'groups': len(groups),
         'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
         'by_source': dict(sorted(collections.Counter(s for s, _t in groups).items())),
+        'by_method': {m: {'items': sum(g['method'] == m for g in out.values()),
+                          'hours': round(sum(by_key[k]['duration_s'] for k, g in out.items() if g['method'] == m) / 3600, 1)}
+                      for m in ('event_audio', 'event_parts')},
+        'audio': dict(sorted(collections.Counter(g['audio'] or 'none' for g, _ in groups.values()).items())),
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for (_s, t), (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],

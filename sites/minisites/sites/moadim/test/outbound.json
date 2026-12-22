@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 383
+   "pages": 374
   },
   {
    "href": "/farbrengen/",
@@ -596,13 +596,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/db84083569/",
-   "from": [
-    "/moadim/08-18/maamar/sefer-hamaamarim-melukat/db84083569/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/dc0041b1cb/",
    "from": [
     "/moadim/10-03/maamar/sefer-hamaamarim/dc0041b1cb/"
@@ -975,12 +968,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 383
+   "pages": 374
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 10870,
+  "distinct": 10860,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -994,7 +987,7 @@
   "drive.google.com": 17,
   "otzerhachassidus.com": 1,
   "t.me": 2,
-  "video.chasidut.net": 2408,
+  "video.chasidut.net": 2398,
   "www.hebcal.com": 1,
   "zichronos.app": 278
  }

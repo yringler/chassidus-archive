@@ -673,10 +673,18 @@ def settle_note(n, src, cid, tid, paired):
     return {'why': n['why'], 'event': '|'.join(f'{k[0]}:{k[1]}:{k[2]}' for k in n['keys']),
             'copies': [cid(q) for q in n['copies']], 'copy_s': n['copy_s'], 'target_src': src,
             'targets': [tid(t) for t in n['targets']], 'target_s': n['target_s'],
-            'diff_s': round(n['target_s'] - n['copy_s']), 'pct': round(100 * n['rel'], 1), 'note': n['note']}
+            'diff_s': round(n['target_s'] - n['copy_s']), 'pct': round(100 * n['rel'], 1), 'note': n['note'],
+            'audio': n.get('audio', '')}
 
 
-def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None):
+def met_by(au, take, ps):
+    """The targets an audio check found the copies `take` in (`copy_met`; else every target it met), within ps."""
+    cm = au.get('copy_met')
+    met = frozenset().union(*(cm.get(q, ()) for q in take)) if cm else au.get('met', ps)
+    return frozenset(ps) & met or frozenset(ps)
+
+
+def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, audio=None):
     """The event_parts rule. copies, targets: {id: {'keys': event_keys(...), 'dur': seconds, 'part': n or None}},
     the farbrengen rows of two sources that are still counted and not yet the same as each other (the caller drops
     rows already a tier-A copy, and targets a copy of this source already joins). Under each event key the copies
@@ -688,7 +696,21 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None):
     'copies': n, 'diff_s': sum of targets - sum of copies, 'rel': |diff| / larger sum}}.
     `notes` (a list, optional) gets the groups left for later (owner, 2026-12-21: to settle with transcripts):
     `near`, sums apart by more than `tol` and at most EVENT_NEAR; `owner_open`, a group under an EVENT_OPEN key.
-    Each: {'why', 'keys', 'copies', 'targets', 'copy_s', 'target_s', 'rel', 'note'}."""
+    Each: {'why', 'keys', 'copies', 'targets', 'copy_s', 'target_s', 'rel', 'note', 'audio'}.
+    `audio` (optional): {frozenset copies: [{'verdict', 'take', 'targets', 'met', 'target_of', 'fuller'}]}, the
+    audio checks of groups (chasidut event_audio.py; owner, 2026-12-22: audio evidence over metadata). A check
+    applies to a group with the same copies whose targets hold every target the audio met (`met`) and none it did
+    not check (`targets`): pairing elsewhere may have taken targets the copies' audio never met. It comes before
+    the lengths, the owner-open list and the older 1:1 audio guard:
+      same       the group is paired whatever its lengths (method `event_audio`);
+      partial    the copies the other side's audio covers (`take`) are paired (method `event_audio`) with the targets
+                 the audio met; when the copy side holds more (`fuller` 'copy'), the rest is noted
+                 `audio_partial_copy_fuller` for the owner;
+      different  never paired; noted `audio_different` (not the same recording: a transcript may still find the
+                 same evening, recorded on another device);
+      unclear, not_checked   no change: the lengths decide as before; a paired group is noted `audio_unclear`.
+    A group within EVENT_NEAR that the older guard (`apart`) blocks, with no check yet, is noted `audio_guard`.
+    Each result carries 'method': `event_audio` (decided by the audio) or `event_parts` (by the lengths)."""
     by_key = collections.defaultdict(lambda: (set(), set()))
     for side, rows in ((0, copies), (1, targets)):
         for i, r in rows.items():
@@ -705,27 +727,56 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None):
         rel = abs(sp - sq) / max(sp, sq)
         keys = sorted(groups[(qs, ps)])
         opened = [EVENT_OPEN[k] for k in keys if k in EVENT_OPEN]
-        if notes is not None and (opened or tol < rel <= EVENT_NEAR):
-            notes.append({'why': 'owner_open' if opened else 'near', 'keys': keys,
-                          'copies': sorted(qs, key=str), 'targets': sorted(ps, key=str), 'copy_s': round(sq, 1),
-                          'target_s': round(sp, 1), 'rel': round(rel, 4), 'note': opened[0] if opened else
-                          'sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)'})
-        if opened or any(q in apart for q in qs) or any((q, p) in apart for q in qs for p in ps):
+        au = next((a for a in (audio or {}).get(qs, ()) if a.get('met', frozenset()) <= ps <= a.get('targets', ps)), {})
+        v = au.get('verdict', '')
+
+        def note(why, text, take=qs):
+            if notes is not None:
+                notes.append({'why': why, 'keys': keys, 'copies': sorted(take, key=str), 'targets': sorted(ps, key=str),
+                              'copy_s': round(sq, 1), 'target_s': round(sp, 1), 'rel': round(rel, 4), 'note': text,
+                              'audio': v})
+        if v == 'same':
+            ok.append((qs, met_by(au, qs, ps), sp - sq, rel, 'event_audio', au))
+            continue
+        if v == 'partial':
+            take = frozenset(au['take']) & qs
+            if au.get('fuller') == 'copy':
+                note('audio_partial_copy_fuller', 'the same recording, and the copy side holds audio the other '
+                     'side lacks: its uncovered files stay counted (owner to decide)', qs - take or qs)
+            if take:
+                ok.append((take, met_by(au, take, ps), sp - sq, rel, 'event_audio', au))
+            continue
+        if v == 'different':
+            note('audio_different', 'the audio is not the same recording (it may still be the same evening on '
+                 'another device: a transcript would say); not paired')
+            continue
+        guarded = any(q in apart for q in qs) or any((q, p) in apart for q in qs for p in ps)
+        if opened:
+            note('owner_open', opened[0])
+        elif guarded and rel <= EVENT_NEAR:
+            note('audio_guard', 'an older one-file-to-one-file audio check found a pair of this group different; '
+                 'the event_audio check (whole files) decides')
+        elif tol < rel <= EVENT_NEAR:
+            note('near', 'sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)')
+        if opened or guarded:
             continue
         if rel <= tol:
-            ok.append((qs, ps, sp - sq, rel))
+            if v == 'unclear':
+                note('audio_unclear', 'paired by the event and lengths; the audio check could not confirm it')
+            ok.append((qs, ps, sp - sq, rel, 'event_parts', au))
     seen = collections.Counter()
-    for qs, ps, _d, _r in ok:
+    for qs, ps, *_ in ok:
         for i in qs:
             seen[('q', i)] += 1
         for i in ps:
             seen[('p', i)] += 1
     out = {}
-    for qs, ps, d, rel in ok:
+    for qs, ps, d, rel, method, au in ok:
         if any(seen[('q', i)] > 1 for i in qs) or any(seen[('p', i)] > 1 for i in ps):
             continue
         tgt = assign_parts(qs, ps, copies, targets)
+        tgt.update({q: t for q, t in (au.get('target_of') or {}).items() if q in qs and t in ps})
         for qi in qs:
             out[qi] = {'target': tgt[qi], 'targets': sorted(ps, key=str), 'copies': len(qs),
-                       'diff_s': round(d, 1), 'rel': round(rel, 4)}
+                       'diff_s': round(d, 1), 'rel': round(rel, 4), 'method': method, 'audio': au.get('verdict', '')}
     return out

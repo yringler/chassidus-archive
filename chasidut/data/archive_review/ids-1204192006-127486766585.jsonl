@@ -27,7 +27,9 @@
 {"key":19210066609,"kind":"speaker_name_match","item_key":14384,"detail":"צבי ווייס -> speaker 1557 (title_first_name_alias)","rids":[]}
 {"key":19819190179,"kind":"duplicate_override","item_key":13669,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4057]}
 {"key":20660366345,"kind":"speaker_name_match","item_key":12592,"detail":"יצחק גולדבערג -> speaker 120 (title_name_normalised)","rids":[]}
+{"key":21868772179,"kind":"event_audio","item_key":11098,"detail":"1 item(s) of 141:cal:11-20:5777 = hm 12279,12280,12281: 9166 s against this side's 8748 s (+418 s, 4.6%); joins 12281; audio same","rids":[12279,12280,12281]}
 {"key":22149288115,"kind":"no_subject","item_key":10556,"detail":"חסידות בלי בליטות וישות","rids":[]}
+{"key":22480891302,"kind":"event_audio","item_key":7360,"detail":"2 item(s) of 8:cal:12-18:5774 = hm 12365,12366: 8360 s against this side's 8083 s (+277 s, 3.3%); joins 12365; audio same","rids":[12365,12366]}
 {"key":23105351870,"kind":"speaker_name_match","item_key":14116,"detail":"English name in the title -> speaker 12 (text_name_en)","rids":[]}
 {"key":23425377232,"kind":"speaker_name_ambiguous","item_key":3415,"detail":"כהן: several 8,219,10073,20008","rids":[]}
 {"key":23439454744,"kind":"speaker_name_match","item_key":8863,"detail":"יצחק גולדברג -> speaker 120 (title_name_normalised)","rids":[]}
@@ -41,7 +43,6 @@
 {"key":26681600873,"kind":"speaker_title","item_key":14676,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":26867113558,"kind":"speaker_list_differs","item_key":10776,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":27047449793,"kind":"no_subject","item_key":14298,"detail":"18p4","rids":[]}
-{"key":27960688050,"kind":"event_parts","item_key":9481,"detail":"1 item(s) of 39:cal:07-11:5776 = hm 11965,11966,11967,11968: 12738 s against this side's 12319 s (+419 s, 3.3%); joins 11967","rids":[11965,11966,11967,11968]}
 {"key":29542184380,"kind":"speaker_list_differs","item_key":10229,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":29582076803,"kind":"probable_same","item_key":2043,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004119]}
 {"key":30579883694,"kind":"speaker_list_differs","item_key":9952,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -61,7 +62,6 @@
 {"key":39300462455,"kind":"no_subject","item_key":15431,"detail":"גנזים באנגלית - 14","rids":[]}
 {"key":39891388124,"kind":"speaker_name_match","item_key":14230,"detail":"English name in the title -> speaker 44 (text_name_en)","rids":[]}
 {"key":40624502006,"kind":"speaker_name_match","item_key":14104,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
-{"key":40741069474,"kind":"event_parts","item_key":6071,"detail":"2 item(s) of 8:cal:01-15:5774 = hm 12462,12463,12464: 10249 s against this side's 10777 s (-528 s, 4.9%); joins 12464","rids":[12462,12463,12464]}
 {"key":41449262539,"kind":"no_subject","item_key":13800,"detail":"השגחה פרטית - הכל זה מלמעלה הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":43366141041,"kind":"speaker_name_match","item_key":9457,"detail":"גדליה אוברלנדר -> speaker 10015 (title_name_normalised)","rids":[]}
 {"key":44534735514,"kind":"speaker_list_differs","item_key":10156,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -85,6 +85,7 @@
 {"key":53329121428,"kind":"no_subject","item_key":13929,"detail":"הכבוד הוא היפך האלוקות - הרב ישראל פרידמאן עה","rids":[]}
 {"key":55072747320,"kind":"speaker_list_differs","item_key":10036,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":56289419949,"kind":"no_subject","item_key":14265,"detail":"v6","rids":[]}
+{"key":56789246836,"kind":"event_audio","item_key":7130,"detail":"2 item(s) of 52:cal:10-03:5774 = hm 12203,12204,12205: 10609 s against this side's 10983 s (-374 s, 3.4%); joins 12203; audio same","rids":[12203,12204,12205]}
 {"key":57167707885,"kind":"speaker_list_differs","item_key":11133,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":58193483517,"kind":"no_subject","item_key":14129,"detail":"Siyem Harambam Rabbi Chaim Schapiro 5772","rids":[]}
 {"key":58540446854,"kind":"title_work_differs","item_key":6099,"detail":"title names tanya/igeres_hateshuva; the site files it under tanya/igeres_hakodesh","rids":[]}
@@ -129,7 +130,6 @@
 {"key":84988463504,"kind":"speaker_several","item_key":9037,"detail":"the text names speakers 18,86","rids":[]}
 {"key":87741107165,"kind":"duplicate_override","item_key":13522,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4097]}
 {"key":88289762799,"kind":"speaker_name_match","item_key":8882,"detail":"זליגסון -> speaker 98 (title_surname_unique)","rids":[]}
-{"key":88651930440,"kind":"event_parts","item_key":7021,"detail":"2 item(s) of 12:cal:10-03:5773 = hm 12206,12207,12208: 10886 s against this side's 10913 s (-27 s, 0.2%); joins 12206","rids":[12206,12207,12208]}
 {"key":88783605328,"kind":"no_subject","item_key":13959,"detail":"כינוס תורה בנושא קבלת התורה הרב יצחק אייזיק לנדא שנת תשפ","rids":[]}
 {"key":89237601455,"kind":"speaker_name_match","item_key":14232,"detail":"בלינוב -> speaker 1574 (title_speaker_surname)","rids":[]}
 {"key":89978785281,"kind":"no_subject","item_key":14128,"detail":"סיום הרמבם - הרב ישראל פרידמאן שנת תשעב","rids":[]}

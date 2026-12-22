@@ -1,0 +1,15 @@
+{
+ "dataset":"event_audio_files",
+ "key":"k",
+ "format":"jsonl",
+ "sorted_by":"k",
+ "shard_rows":200,
+ "rows":381,
+ "bytes":81538,
+ "fields":["k","n","file","side","dur_s","windows","cover","state","missing","met","offset_s","r_med","r_max_miss"],
+ "built_by":"chasidut/scripts/event_audio.py",
+ "shards":[
+  {"file":"ids-000100-005600.jsonl","rows":200,"key_min":100,"key_max":5600,"bytes":42480,"sha256":"0c297ec93e67fe9beb5269ec8aae7f8582db71541f15e14d0a82f1dcbcc569a0"},
+  {"file":"ids-005601-010602.jsonl","rows":181,"key_min":5601,"key_max":10602,"bytes":39058,"sha256":"97576df9eac3569ec905e108de7b31d0670b54457c7a8cf0f0b4d36b47cb3030"}
+ ]
+}

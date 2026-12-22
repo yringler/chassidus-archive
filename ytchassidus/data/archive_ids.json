@@ -4,8 +4,8 @@
  "hours":10484.3,
  "enter_as":{
   "new_recording":{
-   "rows":9489,
-   "hours":7445.5
+   "rows":9478,
+   "hours":7421.5
   },
   "tier_a_copy":{
    "audio_chasidut":{
@@ -28,9 +28,9 @@
     "rows":3,
     "hours":3.5
    },
-   "event_parts":{
-    "rows":33,
-    "hours":76.1
+   "event_audio":{
+    "rows":44,
+    "hours":100.1
    }
   },
   "no_audio":{
@@ -240,9 +240,9 @@
    "rows":3,
    "hours":3.5
   },
-  "event_parts":{
-   "rows":33,
-   "hours":76.1
+  "event_audio":{
+   "rows":44,
+   "hours":100.1
   },
   "none":{
    "rows":0,
@@ -300,7 +300,7 @@
   "events":1748
  },
  "review":{
-  "event_parts":33,
+  "event_audio":44,
   "no_subject":906,
   "probable_same":447,
   "quality_stub":78,
@@ -312,20 +312,20 @@
   "fields":["rows","hours","speaker","speaker_or_name","lang","taught","subject","work","section_parsha_piece","genre","cal","series","part","event","pass"],
   "note":"each field: [rows, hours] with it, over the rows that enter as new recordings",
   "total":{
-   "rows":9489,
-   "hours":7445.5,
-   "speaker":[8803,6581.9],
-   "speaker_or_name":[8808,6593.9],
-   "lang":[9288,7153.8],
-   "taught":[8938,7081.9],
-   "subject":[8583,7038.6],
+   "rows":9478,
+   "hours":7421.5,
+   "speaker":[8792,6557.9],
+   "speaker_or_name":[8797,6569.9],
+   "lang":[9277,7129.8],
+   "taught":[8927,7057.9],
+   "subject":[8572,7014.6],
    "work":[3800,1793.4],
    "section_parsha_piece":[2538,1932.8],
-   "genre":[5396,5121.0],
-   "cal":[4785,4297.5],
-   "series":[8328,6814.1],
-   "part":[2331,1888.1],
-   "event":[1531,3280.3],
+   "genre":[5385,5097.0],
+   "cal":[4774,4273.5],
+   "series":[8318,6791.2],
+   "part":[2326,1880.2],
+   "event":[1520,3256.3],
    "pass":[144,138.2]
   },
   "by_speaker":{
@@ -364,20 +364,20 @@
     "pass":[0,0.0]
    },
    "58":{
-    "rows":388,
-    "hours":360.3,
-    "speaker":[388,360.3],
-    "speaker_or_name":[388,360.3],
-    "lang":[388,360.3],
-    "taught":[379,353.1],
-    "subject":[367,352.0],
+    "rows":387,
+    "hours":355.9,
+    "speaker":[387,355.9],
+    "speaker_or_name":[387,355.9],
+    "lang":[387,355.9],
+    "taught":[378,348.7],
+    "subject":[366,347.6],
     "work":[233,135.5],
     "section_parsha_piece":[129,90.5],
-    "genre":[136,215.2],
-    "cal":[98,187.2],
-    "series":[322,315.8],
+    "genre":[135,210.8],
+    "cal":[97,182.8],
+    "series":[321,311.4],
     "part":[227,134.2],
-    "event":[58,157.4],
+    "event":[57,153.0],
     "pass":[9,6.0]
    },
    "23":{
@@ -415,20 +415,20 @@
     "pass":[0,0.0]
    },
    "66":{
-    "rows":159,
-    "hours":300.0,
-    "speaker":[159,300.0],
-    "speaker_or_name":[159,300.0],
-    "lang":[155,282.9],
-    "taught":[156,296.7],
-    "subject":[145,284.1],
+    "rows":157,
+    "hours":296.1,
+    "speaker":[157,296.1],
+    "speaker_or_name":[157,296.1],
+    "lang":[153,279.1],
+    "taught":[154,292.8],
+    "subject":[143,280.3],
     "work":[62,57.2],
     "section_parsha_piece":[57,66.1],
-    "genre":[105,249.8],
-    "cal":[63,209.4],
-    "series":[152,283.2],
-    "part":[77,68.9],
-    "event":[49,197.5],
+    "genre":[103,246.0],
+    "cal":[61,205.6],
+    "series":[150,279.4],
+    "part":[75,65.1],
+    "event":[47,193.7],
     "pass":[0,0.0]
    },
    "82":{
@@ -449,20 +449,20 @@
     "pass":[0,0.0]
    },
    "8":{
-    "rows":190,
-    "hours":239.3,
-    "speaker":[190,239.3],
-    "speaker_or_name":[190,239.3],
-    "lang":[175,210.3],
-    "taught":[131,184.5],
-    "subject":[169,232.7],
+    "rows":187,
+    "hours":232.0,
+    "speaker":[187,232.0],
+    "speaker_or_name":[187,232.0],
+    "lang":[172,203.0],
+    "taught":[128,177.2],
+    "subject":[166,225.4],
     "work":[57,57.0],
     "section_parsha_piece":[62,56.3],
-    "genre":[125,210.5],
-    "cal":[113,190.7],
-    "series":[159,226.7],
+    "genre":[122,203.2],
+    "cal":[110,183.4],
+    "series":[156,219.5],
     "part":[47,47.7],
-    "event":[70,157.9],
+    "event":[67,150.6],
     "pass":[0,0.0]
    },
    "40":{
@@ -636,20 +636,20 @@
     "pass":[0,0.0]
    },
    "86":{
-    "rows":64,
-    "hours":107.8,
-    "speaker":[64,107.8],
-    "speaker_or_name":[64,107.8],
-    "lang":[64,107.8],
-    "taught":[61,107.5],
-    "subject":[63,107.4],
+    "rows":63,
+    "hours":105.2,
+    "speaker":[63,105.2],
+    "speaker_or_name":[63,105.2],
+    "lang":[63,105.2],
+    "taught":[60,104.9],
+    "subject":[62,104.8],
     "work":[7,0.9],
     "section_parsha_piece":[11,4.0],
-    "genre":[56,106.3],
-    "cal":[47,92.4],
-    "series":[51,92.3],
+    "genre":[55,103.7],
+    "cal":[46,89.8],
+    "series":[50,89.8],
     "part":[12,4.5],
-    "event":[43,101.5],
+    "event":[42,98.9],
     "pass":[0,0.0]
    },
    "61":{
@@ -756,58 +756,65 @@
    }
   },
   "other_speakers":{
-   "rows":2398,
-   "hours":1962.5,
-   "speaker":[2393,1950.5],
-   "speaker_or_name":[2398,1962.5],
-   "lang":[2328,1882.0],
-   "taught":[2223,1871.6],
-   "subject":[2223,1868.8],
+   "rows":2394,
+   "hours":1956.6,
+   "speaker":[2389,1944.6],
+   "speaker_or_name":[2394,1956.6],
+   "lang":[2324,1876.0],
+   "taught":[2219,1865.7],
+   "subject":[2219,1862.9],
    "work":[956,385.1],
    "section_parsha_piece":[362,313.3],
-   "genre":[1491,1446.1],
-   "cal":[1365,1263.1],
-   "series":[1984,1774.9],
-   "part":[298,272.8],
-   "event":[493,1043.8],
+   "genre":[1487,1440.2],
+   "cal":[1361,1257.2],
+   "series":[1981,1770.1],
+   "part":[295,268.7],
+   "event":[489,1037.9],
    "pass":[46,43.4]
   }
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's videos and the counted rows of one other source under one (speaker, day, class year), sums of lengths within 5%",
-  "items":33,
-  "groups":29,
-  "hours":76.1,
+  "items":44,
+  "groups":38,
+  "hours":100.1,
   "by_source":{
-   "chasidut":14,
-   "hm":15
+   "chasidut":17,
+   "hm":21
+  },
+  "by_method":{
+   "event_audio":{
+    "items":44,
+    "hours":100.1
+   },
+   "event_parts":{
+    "items":0,
+    "hours":0.0
+   }
+  },
+  "audio":{
+   "partial":3,
+   "same":35
   },
   "shapes":{
-   "1:1":13,
-   "1:2":6,
-   "1:3":6,
+   "1:1":16,
+   "1:2":7,
+   "1:3":8,
    "1:4":2,
+   "1:5":1,
    "2:2":1,
+   "2:3":1,
+   "2:4":1,
    "4:4":1
   },
-  "abs_diff_s_max":491,
+  "abs_diff_s_max":1644,
   "ambiguous_items":0,
   "to_settle":[
-   {"why":"near","event":"36:cal:01-15:5787","copies":["y-9no"],"copy_s":12273,"target_src":"hm","targets":[48970,48971,48972],"target_s":11129,"diff_s":-1144,"pct":9.3,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"25:cal:01-06:5781","copies":["y-233","y-234"],"copy_s":10830,"target_src":"hm","targets":[12374,12375,12376],"target_s":11454,"diff_s":624,"pct":5.5,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"120:cal:10-03:5781","copies":["y-2ud"],"copy_s":8130,"target_src":"hm","targets":[12193,12194,12196],"target_s":7660,"diff_s":-470,"pct":5.8,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"8:cal:01-15:5774","copies":["y-2zf"],"copy_s":10919,"target_src":"hm","targets":[12462,12463,12464],"target_s":10249,"diff_s":-670,"pct":6.1,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"173:cal:02-20:5782","copies":["y-32u"],"copy_s":7569,"target_src":"hm","targets":[12553,12554],"target_s":8004,"diff_s":435,"pct":5.4,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"86:cal:04-05:5782","copies":["y-3a0"],"copy_s":9288,"target_src":"hm","targets":[13297,13298,13299],"target_s":10166,"diff_s":878,"pct":8.6,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"owner_open","event":"8:cal:08-18:5773","copies":["y-3xb"],"copy_s":8879,"target_src":"hm","targets":[12056,12057],"target_s":8997,"diff_s":118,"pct":1.3,"note":"Reb Yoel Kahn, Lag BaOmer 5773: y-3xb (8,879 s) fits HM 12056-12057 (8,997 s) and chasidut c-4az + c-4b0 (8,629 s), which an audio check found different from HM's"},
-   {"why":"owner_open","event":"66:cal:10-12:5781|66:cal:10-13:5781","copies":["y-433","y-434"],"copy_s":13773,"target_src":"hm","targets":[12259,12260,12261,12262,12263],"target_s":15417,"diff_s":1644,"pct":10.7,"note":"Reb Yosef Klyne, Yud-Beis Tammuz 5781: y-433 + y-434 (13,773 s) against HM 12259-12263 (15,417 s), 10.7% apart"},
-   {"why":"owner_open","event":"47:cal:08-18:5777","copies":["y-hw"],"copy_s":3883,"target_src":"hm","targets":[12029,12030,12031],"target_s":11763,"diff_s":7880,"pct":67.0,"note":"Reb Noson Gurary, Lag BaOmer 5777: c-89l (7,780 s) against HM 12029-12031 (11,763 s), 34% apart; HM #1 + #2 (7,937 s) is within 2% of it, so it may be the first two parts only"},
-   {"why":"near","event":"9:cal:10-03:5772","copies":["y-it"],"copy_s":1840,"target_src":"hm","targets":[12164],"target_s":1670,"diff_s":-170,"pct":9.2,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"58:cal:10-03:5770","copies":["y-8jo"],"copy_s":15800,"target_src":"chasidut","targets":["c-zk","c-zp","c-zw","c-100","c-103"],"target_s":17400,"diff_s":1600,"pct":9.2,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"58:cal:10-03:5773","copies":["y-1rs","y-1ru"],"copy_s":17233,"target_src":"chasidut","targets":["c-4fm","c-4fu","c-4fv","c-4fz"],"target_s":18373,"diff_s":1140,"pct":6.2,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"77:cal:12-18:5776","copies":["y-dm"],"copy_s":6882,"target_src":"chasidut","targets":["c-7mn"],"target_s":7343,"diff_s":461,"pct":6.3,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"owner_open","event":"8:cal:08-18:5773","copies":["y-3xb"],"copy_s":8879,"target_src":"chasidut","targets":["c-4az","c-4b0"],"target_s":8629,"diff_s":-250,"pct":2.8,"note":"Reb Yoel Kahn, Lag BaOmer 5773: y-3xb (8,879 s) fits HM 12056-12057 (8,997 s) and chasidut c-4az + c-4b0 (8,629 s), which an audio check found different from HM's"},
-   {"why":"near","event":"8:cal:02-20:5777","copies":["y-ep"],"copy_s":6452,"target_src":"chasidut","targets":["c-7t1"],"target_s":5920,"diff_s":-532,"pct":8.2,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"}
+   {"why":"audio_different","event":"36:cal:01-15:5787","copies":["y-9no"],"copy_s":12273,"target_src":"hm","targets":[48970,48971,48972],"target_s":11129,"diff_s":-1144,"pct":9.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_partial_copy_fuller","event":"120:cal:10-03:5781","copies":["y-2ud"],"copy_s":8130,"target_src":"hm","targets":[12193,12194,12196],"target_s":7660,"diff_s":-470,"pct":5.8,"note":"the same recording, and the copy side holds audio the other side lacks: its uncovered files stay counted (owner to decide)","audio":"partial"},
+   {"why":"audio_different","event":"47:cal:12-18:5781","copies":["y-47r"],"copy_s":7820,"target_src":"hm","targets":[12314,12315],"target_s":7935,"diff_s":115,"pct":1.5,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_partial_copy_fuller","event":"9:cal:10-03:5772","copies":["y-it"],"copy_s":1840,"target_src":"hm","targets":[12164],"target_s":1670,"diff_s":-170,"pct":9.2,"note":"the same recording, and the copy side holds audio the other side lacks: its uncovered files stay counted (owner to decide)","audio":"partial"},
+   {"why":"near","event":"58:cal:10-03:5773","copies":["y-1rs","y-1ru"],"copy_s":17233,"target_src":"chasidut","targets":["c-4fm","c-4fu","c-4fv","c-4fz"],"target_s":18373,"diff_s":1140,"pct":6.2,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)","audio":"unclear"}
   ]
  }
 }
