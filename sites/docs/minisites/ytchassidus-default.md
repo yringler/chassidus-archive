@@ -181,7 +181,7 @@ Counts are canonical channel rows.
 | G6 | One speaker, one day, one year from the channel and another source: 53 cases, 114 events. Some may be one evening listed twice (R' Yoel Kahn, Lag BaOmer 5773: 2.5, 2.4 and 2.5 h from three sources) | | farbrengen, moadim |
 | G7 | No channel story has a `persons` value, not even the Baal Shem Tov playlist | 327 | sippurim |
 | G8 | Hayom Yom rows marked as possible copies (tier B): none is matched to a Hayom Yom class of the same day, so a rule can clear them. Of all 446 tier-B rows, at least 267 are matched to a different speaker | 279 | the review queue; it was yomi's reason for the pin |
-| G16 | Channel classes on Hemshech Samach-Vav with no `hemshech` maamar, though the title names it (R' Zalman Gopin's החודש הזה לכם and ויולך, 5666) | 11 | gopin, hemshechim |
+| G16 | Channel classes on Hemshech Samach-Vav with no `hemshech` maamar, though the title names it (R' Zalman Gopin's החודש הזה לכם and ויולך, 5666) **→** **Done**, as G19 | 11 | gopin, hemshechim |
 
 ### Built (2026-12-22): six sites
 
@@ -196,13 +196,13 @@ Data gaps found while building, beside G1–G8 and G16:
 
 | # | Gap | Rows | Hurts |
 |---|---|---:|---|
-| G9 | R' Seligson's Hayom Yom for 1–29 Adar is there twice, for Adar of a regular year and for Adar II (HM categories 2823 and 2824), and no field says which is which | 58 | yomi: the Adar II class plays first in every year |
-| G10 | Hayom Yom classes with no `cal` at all, though many titles name the day (y-3xv, y-4ye, y-5f6, y-5fc, y-65c) | 15 | yomi, reb-leibel, farkash |
-| G11 | No field says a recording is somebody's memories. The channel's playlists do for 151; about 35 more are in no playlist, or on chasidut.net (all 6 of its stories) | about 35 | sippurim |
-| G12 | The two Hilchos Beis HaBechira playlists (216 and 9) have no `work` or `section` | 37 | reb-leibel |
-| G13 | Zachor 5680 (playlist 234, and chasidut.net's) has no `work` | 6 | farkash |
-| G14 | y-80v, Basi Legani 5725 class 6, is in the playlist of 5745 and has its year | 1 | jacobson |
-| G15 | Farbrengens with no language: c-awl, y-4ny | 2 | jacobson |
+| G9 | R' Seligson's Hayom Yom for 1–29 Adar is there twice, for Adar of a regular year and for Adar II (HM categories 2823 and 2824), and no field says which is which **→** **Done:** `hm_event.adar` says `regular` or `second` (29 and 29); yomi can read it | 58 | yomi: the Adar II class plays first in every year |
+| G10 | Hayom Yom classes with no `cal` at all, though many titles name the day (y-3xv, y-4ye, y-5f6, y-5fc, y-65c) **→** **Done:** the 8 whose titles name a day have it. The 5 left name none (a preface, an introduction, a survey, and two misprints, y-3lh and y-3xr) | 15 | yomi, reb-leibel, farkash |
+| G11 | No field says a recording is somebody's memories. The channel's playlists do for 151; about 35 more are in no playlist, or on chasidut.net (all 6 of its stories) **→** Open: no clean rule | about 35 | sippurim |
+| G12 | The two Hilchos Beis HaBechira playlists (216 and 9) have no `work` or `section` **→** **Done:** 40 rows, `sec:rambam/avoda:בית_הבחירה` | 37 | reb-leibel |
+| G13 | Zachor 5680 (playlist 234, and chasidut.net's) has no `work` **→** **Done**, with playlists 406 and 318: 13 rows, and 4 on chasidut.net. They are the Rebbe Rashab's (Adar 5680), not the Rebbe Rayatz's as the rule by year said | 6 | farkash |
+| G14 | y-80v, Basi Legani 5725 class 6, is in the playlist of 5745 and has its year **→** **Done**, and 22 more like it: for a maamar the title's year beats the playlist's | 1 | jacobson |
+| G15 | Farbrengens with no language: c-awl, y-4ny **→** Open: only the audio can say | 2 | jacobson |
 
 ### Built (2026-12-22): reb-shlomo-kaplan, and the new courses
 
@@ -221,14 +221,22 @@ Data gaps found:
 
 | # | Gap | Rows | Hurts |
 |---|---|---:|---|
-| G17 | **Probable copies the audio pass never compared.** It chose each video's candidates before the rows had a `course`. In 81 cases a channel class and a recording from another source are in one course, with the same language and session number, no conflicting year, and lengths within 2%, and the pair is not among the pass's candidates (76 against HM or otzer; 5 against chasidut.net, where the check by id is less sure). For R' Kaplan, counting pairs where one has no session number, it is 18 (18.3 h). Now that rows have a course, a rule can pick these pairs for the audio check | 81 (73 h) | reb-shlomo-kaplan, reb-leibel, every site and the totals |
-| G18 | Likkutei Sichos rows whose `part_no` is the volume number (a title that says volume 16 gives part 16) | 85 | reb-shlomo-kaplan 6, wechter 6: the wrong session number and order |
-| G19 | G16 widened: 23 channel rows on Hemshech Samach-Vav have the maamar as `section`, but no `hemshech`. gopin reads the section until they do | 23 | hemshechim; R' Gopin 11, speaker 73 12 |
-| G20 | R' Kaplan's nine classes of 5666 have no `section`, `piece_sid` or `hemshech`, so his two maamarim are one course | 9 | reb-shlomo-kaplan, hemshechim |
-| G21 | Maamarim whose rows are split between a `piece` course and a `stem` course, because some have no `piece_sid`: R' Kaplan's פדה בשלום 5726 (4), R' Farkash's באתי לגני 5722 (3) and others | | reb-shlomo-kaplan, farkash |
-| G22 | chasidut.net rows on a sefer with no `course`, for R' Kaplan: Tanya 8, Kuntres Inyana 4, Likkutei Sichos 4, Likkutei Torah 3 | 19 | reb-shlomo-kaplan |
-| G23 | A farbrengen on no day of the calendar has only its year as its name in `courses.json` (R' Kaplan's of 5783: "תשפג") | | any course list |
-| G24 | Two uploads of one class inside the channel: R' Farkash's וספרתם לכם 5711 (y-2ow and y-3x0, 2,007 s each; y-2ox and y-3x1, 5 s apart) | 2 | farkash |
+| G17 | **Probable copies the audio pass never compared.** It chose each video's candidates before the rows had a `course`. In 81 cases a channel class and a recording from another source are in one course, with the same language and session number, no conflicting year, and lengths within 2%, and the pair is not among the pass's candidates (76 against HM or otzer; 5 against chasidut.net, where the check by id is less sure). For R' Kaplan, counting pairs where one has no session number, it is 18 (18.3 h). Now that rows have a course, a rule can pick these pairs for the audio check **→** **Done:** 468 pairs compared by audio, 95 the same; 88 videos (88.9 h) are copies now, 37 of them R' Kaplan's (37.3 h). The other pairs are different classes | 81 (73 h) | reb-shlomo-kaplan, reb-leibel, every site and the totals |
+| G18 | Likkutei Sichos rows whose `part_no` is the volume number (a title that says volume 16 gives part 16) **→** **Done:** 166 rows (the 85 were the canonical ones) → 2, which say the number twice | 85 | reb-shlomo-kaplan 6, wechter 6: the wrong session number and order |
+| G19 | G16 widened: 23 channel rows on Hemshech Samach-Vav have the maamar as `section`, but no `hemshech`. gopin reads the section until they do **→** **Done:** `hemshech` on all 77 rows of the two hemsheichim; 7 say only "maamar 1" and have no maamar | 23 | hemshechim; R' Gopin 11, speaker 73 12 |
+| G20 | R' Kaplan's nine classes of 5666 have no `section`, `piece_sid` or `hemshech`, so his two maamarim are one course **→** **Done:** three courses, each with its section, piece and hemshech | 9 | reb-shlomo-kaplan, hemshechim |
+| G21 | Maamarim whose rows are split between a `piece` course and a `stem` course, because some have no `piece_sid`: R' Kaplan's פדה בשלום 5726 (4), R' Farkash's באתי לגני 5722 (3) and others **→** **Done** where unified has the maamar (75 rows). Four are still split, by spelling: Reb Yoel Kahn's גדול יהיה 5722 and אני לדודי, R' Wechter's ארבעה ראשי שנים, R' M.E. Gourarie's מים רבים | | reb-shlomo-kaplan, farkash |
+| G22 | chasidut.net rows on a sefer with no `course`, for R' Kaplan: Tanya 8, Kuntres Inyana 4, Likkutei Sichos 4, Likkutei Torah 3 **→** Open: single classes, not a run | 19 | reb-shlomo-kaplan |
+| G23 | A farbrengen on no day of the calendar has only its year as its name in `courses.json` (R' Kaplan's of 5783: "תשפג") **→** **Done:** 'התוועדות תשסט'; 186 names | | any course list |
+| G24 | Two uploads of one class inside the channel: R' Farkash's וספרתם לכם 5711 (y-2ow and y-3x0, 2,007 s each; y-2ox and y-3x1, 5 s apart) **→** **Done:** both, and 45 more second uploads (29.6 h), by audio | 2 | farkash |
+
+### Second data round (2026-12-22)
+
+G9, G10, G12–G14, G16–G21, G23 and G24 are closed in the pipelines; each row above says how after its arrow. Rules, counts and spot checks: [../../../ytchassidus/docs/archive-ingest.md](../../../ytchassidus/docs/archive-ingest.md) "Second round (2026-12-22)"; the audio check: [../../../unified/docs/pairing.md](../../../unified/docs/pairing.md) "class_audio". No site was changed for it. What the sites will see on a rebuild:
+
+- 139 fewer channel rows as recordings (88 copies of another source's class, 47 second uploads, 4 evenings): their videos are linked from the row that stays.
+- `hemshech` on channel rows (gopin and hemshechim can stop reading the section), `hm_event.adar` for yomi.
+- Two Rabbis Ephraim Piekarski: 14 (Crown Heights), which took otzer's 1884, and 70 (Morristown), which took the channel's 25 videos; `speakers-retired.json` lists the old addresses.
 
 ### Order of work
 

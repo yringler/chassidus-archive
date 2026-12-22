@@ -57,7 +57,22 @@ Checked on the built `data/speakers/` (207 rows), with the sites' slug rule appl
 | two speakers with the same `name_he` | 1 pair (217/218) | 0 |
 | two speakers with the same slug | 1 pair (217/218) | 0 |
 
-Left open, not duplicates by these tests: **Piekarski.** HM has two author ids, 14 `Reb Ephraim Piekarski` and 70 `Reb Ephraim Piekarski (Morristown)`, and otzer term 884 strongly matches both (`speaker_ambiguous`, so it stays otzer-only speaker 1884, `Rabbi Efraim Piekarski`). HM's own "(Morristown)" suggests it means two people (possibly a father and son of one name), unlike Wolosow, so no merge without the owner: review rows `speaker_hm_duplicate` `hm_authors:14,70` and `speaker_ambiguous` `otzer_term:884`.
+Left open at the time: **Piekarski**, decided by the owner on 2026-12-22, below.
+
+## The two Rabbis Ephraim Piekarski (owner, 2026-12-22)
+
+The owner: "Yes, there are 2 Ephraim Piekarskis, an older who lives in CH … wrote tosfos in english, and a younger who lives in morriston". So HM's two author ids are two men, and otzer's presenter is the older one.
+
+| Speaker | Who | Decision (`data/overrides/speakers.json`) |
+|---|---|---|
+| 14 `Reb Ephraim Piekarski (Crown Heights)`, ר' אפרים פיעקארסקי (קראון הייטס) | the older, of Crown Heights | `otzer_term:884` → HM author 14; `name_en:14`, `name_he:14` add the place |
+| 70 `Reb Ephraim Piekarski (Morristown)`, ר' אפרים פיעקארסקי (מאריסטאון) | the younger, of Morristown | none needed: HM's names say it. `hm_authors:14,70` records that they are two |
+| 1884 (otzer's `Rabbi Efraim Piekarski`) | retired: its recordings are 14's | |
+
+- **Merge.** All 35 otzer recordings are now 14's, and the ordinary pairing rules found 34 of them to be HM recordings of his (tier A), so each class counts once: Zos Chanuka and Yud-Beis Tammuz maamarim, 1002283–1002287 = 102–106, 1002354–1002360 = 177–183, 1002373–1002376 = 192–195, 1003184 = 367, 1005458–1005461 = 221–224, 1007485–1007497 = 263–275. The one left, 1008708 (חייב אינש), is in no other source.
+- **The channel** means the younger one by the bare name: all 25 of its videos that name an Ephraim Piekarski are 70's (`speaker_method` `title_name_owner`, [../../ytchassidus/docs/speakers.md](../../ytchassidus/docs/speakers.md)), except y-dh (b98rtyQQMKs), which is the older one's HM 3565. That is by the owner's word for these videos, and a rule for later ones: a later video is worth a look, so its method is its own.
+- **A Hebrew name by decision.** `name_he:<id>` in the overrides sets `name_he` as `name_en:<id>` sets `name_en`; `name_he_method` says `source` or `override`.
+- **Old addresses.** `data/speakers_retired.json` lists each speaker id a decision merged and each English name one replaced, with the speaker to go to (1884 → 14, 218 → 217, and the old names of 14 and 58). The sites' data build carries it (`speakers-retired.json`) and the archive writes a redirect for each old speaker page. Pages under a speaker (`/speakers/1884-…/…`) are not redirected.
 
 ## Source teachers: Rabbi Baras and the teachers other sources name (2026-12-21)
 
