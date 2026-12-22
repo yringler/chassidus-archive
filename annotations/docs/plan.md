@@ -77,7 +77,7 @@ The same three classes, with instructions v0.1, read once by Opus and once by So
 - Both marked too many moments as standing alone, and wrote long summaries.
 - Usage is about the same for an hour of audio: 130,000 tokens for Opus, 110,000 for Sonnet, more than the first pilot because more is written.
 
-Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone instead of most. That is one class it was tuned on, not a test. **Nothing here says how well Hebrew, Yiddish or farbrengens will do.**
+Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone, down from 10 of 20. That is one class it was tuned on, not a test. **Nothing here says how well Hebrew, Yiddish or farbrengens will do.**
 
 ## 4. Quality
 
