@@ -9,7 +9,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1169
+   "pages": 1170
   },
   {
    "href": "/kol-rabbeinu/",
@@ -1919,12 +1919,12 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1169
+   "pages": 1170
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8810,
+  "distinct": 9503,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1934,10 +1934,11 @@
   ]
  },
  "source_links": {
-  "chabadlibrary.org": 84,
+  "chabadlibrary.org": 85,
   "chassidus-content.com": 3754,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 1433,
-  "www.chabad.org": 324
+  "www.chabad.org": 324,
+  "www.youtube.com": 703
  }
 }

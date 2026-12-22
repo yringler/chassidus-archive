@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 384
+   "pages": 383
   },
   {
    "href": "/farbrengen/",
@@ -177,13 +177,6 @@
    "href": "/maamarim/m/2aac130e08/",
    "from": [
     "/moadim/01-01/maamar/likkutei-torah/2aac130e08/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/2c72c6bf10/",
-   "from": [
-    "/moadim/06-14/maamar/torah-or/2c72c6bf10/"
    ],
    "pages": 1
   },
@@ -982,12 +975,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 384
+   "pages": 383
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 10911,
+  "distinct": 10870,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -1001,7 +994,7 @@
   "drive.google.com": 17,
   "otzerhachassidus.com": 1,
   "t.me": 2,
-  "video.chasidut.net": 2439,
+  "video.chasidut.net": 2408,
   "www.hebcal.com": 1,
   "zichronos.app": 278
  }

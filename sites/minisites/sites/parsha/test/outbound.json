@@ -9,7 +9,7 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 84
+   "pages": 94
   },
   {
    "href": "/maamarim/",
@@ -264,7 +264,7 @@
    "href": "/maamarim/m/116b23682d/",
    "from": [
     "/parsha/pekudei/",
-    "/parsha/vayakhel-pekudei/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
    "pages": 2
   },
@@ -299,9 +299,10 @@
   {
    "href": "/maamarim/m/148ad4414b/",
    "from": [
-    "/parsha/miketz/"
+    "/parsha/miketz/",
+    "/parsha/vayeshev/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/m/15cc80198b/",
@@ -355,6 +356,13 @@
     "/parsha/chukas/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1b55c0263e/",
+   "from": [
+    "/parsha/chayei-sarah/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/m/1b698d5cff/",
@@ -585,7 +593,7 @@
    "href": "/maamarim/m/2bb4d73ffc/",
    "from": [
     "/parsha/pekudei/",
-    "/parsha/vayakhel-pekudei/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
    "pages": 2
   },
@@ -847,7 +855,7 @@
   {
    "href": "/maamarim/m/3ce976fe84/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -862,7 +870,7 @@
    "href": "/maamarim/m/3db5d5129f/",
    "from": [
     "/parsha/pekudei/",
-    "/parsha/vayakhel-pekudei/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
    "pages": 2
   },
@@ -1090,7 +1098,7 @@
   {
    "href": "/maamarim/m/500a46c5f4/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -1659,7 +1667,7 @@
   {
    "href": "/maamarim/m/850efaaa69/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -2513,9 +2521,9 @@
    "from": [
     "/parsha/pekudei/",
     "/parsha/vayakhel-pekudei/",
-    "/parsha/vayakhel/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
-   "pages": 3
+   "pages": 4
   },
   {
    "href": "/maamarim/m/c93202bfce/",
@@ -2653,7 +2661,7 @@
    "href": "/maamarim/m/d4b1b487bf/",
    "from": [
     "/parsha/pekudei/",
-    "/parsha/vayakhel-pekudei/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
    "pages": 2
   },
@@ -2734,7 +2742,7 @@
    "href": "/maamarim/m/d9c97e9654/",
    "from": [
     "/parsha/pekudei/",
-    "/parsha/vayakhel-pekudei/"
+    "/parsha/vayakhel-pekudei/page/2/"
    ],
    "pages": 2
   },
@@ -2995,6 +3003,13 @@
    "href": "/maamarim/m/f0ef605a80/",
    "from": [
     "/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f12c06a861/",
+   "from": [
+    "/parsha/devarim/"
    ],
    "pages": 1
   },
@@ -3267,12 +3282,12 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 84
+   "pages": 94
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5661,
+  "distinct": 7066,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3285,6 +3300,7 @@
   "chassidus-content.com": 3048,
   "drive.google.com": 13,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 911
+  "video.chasidut.net": 911,
+  "www.youtube.com": 1405
  }
 }

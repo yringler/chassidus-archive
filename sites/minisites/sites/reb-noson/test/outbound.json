@@ -26,7 +26,42 @@
    "pages": 1
   },
   {
+   "href": "/tanya/likkutei-amarim/10/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/11/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/12/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/13/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/tanya/likkutei-amarim/14/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/15/",
    "from": [
     "/reb-noson/sefarim/"
    ],
@@ -68,6 +103,20 @@
    "pages": 1
   },
   {
+   "href": "/tanya/likkutei-amarim/7/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/8/",
+   "from": [
+    "/reb-noson/sefarim/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/reb-noson/",
@@ -79,19 +128,19 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 281,
+  "distinct": 272,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1008187",
-   "https://archive.shiurim.torahlearningtools.com/r/1009312",
-   "https://archive.shiurim.torahlearningtools.com/r/1009313",
-   "https://archive.shiurim.torahlearningtools.com/r/1009314",
-   "https://archive.shiurim.torahlearningtools.com/r/1011048"
+   "https://archive.shiurim.torahlearningtools.com/r/1011048",
+   "https://archive.shiurim.torahlearningtools.com/r/1011049",
+   "https://archive.shiurim.torahlearningtools.com/r/11715",
+   "https://archive.shiurim.torahlearningtools.com/r/11953"
   ]
  },
  "source_links": {
   "chassidus-content.com": 133,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 79,
-  "www.youtube.com": 63
+  "video.chasidut.net": 75,
+  "www.youtube.com": 61
  }
 }

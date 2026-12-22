@@ -9,7 +9,7 @@
     "/hemshechim/404.html",
     "/hemshechim/about/"
    ],
-   "pages": 124
+   "pages": 128
   },
   {
    "href": "/seligson/",
@@ -69,12 +69,12 @@
     "/hemshechim/404.html",
     "/hemshechim/about/"
    ],
-   "pages": 124
+   "pages": 128
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1388,
+  "distinct": 1436,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1001",
@@ -88,6 +88,7 @@
   "drive.google.com": 75,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 92,
+  "www.youtube.com": 48,
   "zichronos.app": 7
  }
 }

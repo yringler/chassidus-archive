@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 828
+   "pages": 887
   },
   {
    "href": "/maamarim/",
@@ -71,6 +71,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k5x2niu52/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/14739a5ed9/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k6tu8r2ey/"
    ],
    "pages": 2
   },
@@ -371,6 +379,22 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/5dc2539a62/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k7xja7yev/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5ea14fa205/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/ka49peikc/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/5f0dda6380/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -507,6 +531,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/96b2c954e7/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kculybiog/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/97145195ad/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -587,6 +619,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/b3a93893ad/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kixxf90s/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/b595097f0e/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -619,6 +659,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/bae47edff2/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k9robkda6/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/bc5e0b50d8/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -643,10 +691,26 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/c3e447ac83/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k9vxht7ru/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/c796a323ec/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/ka842xlak/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c83683741b/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k25zin2r0/"
    ],
    "pages": 2
   },
@@ -703,6 +767,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k743ngo7/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/da56adf8c6/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k8quml70v/"
    ],
    "pages": 2
   },
@@ -827,10 +899,34 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/fb16835b07/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kbehk9cch/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/fbf8bf4ab0/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k9gy4yp4m/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/fbfad82a38/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/kdyd2xez5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/fd74e1761f/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kcgmlm9l/"
    ],
    "pages": 2
   },
@@ -841,12 +937,12 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 828
+   "pages": 887
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8322,
+  "distinct": 8710,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002211",
    "https://archive.shiurim.torahlearningtools.com/r/1002212",
@@ -858,6 +954,7 @@
  "source_links": {
   "chassidus-content.com": 303,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 6767
+  "video.chasidut.net": 6767,
+  "www.youtube.com": 388
  }
 }
