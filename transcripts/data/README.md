@@ -64,3 +64,19 @@ One row per recording with an opening transcript. Rules: [../docs/openings.md](.
 ## summary.json
 
 Counts of this build: rows per dataset, decided languages, filled opening fields, the runs read.
+
+## held_language.jsonl: the 102 held otzer rows settled by full transcripts
+
+Rows of `lang/` with `held: true` on 2026-12-22 (otzer files the source calls Yiddish and the audio detectors called Hebrew), judged from full transcripts by both the Hebrew and the Yiddish model. Written by `scripts/vast/settle_lang.py`; method, calibration and examples: [../docs/vast.md](../docs/vast.md#quality-of-the-held-rows-102-otzer-recordings). Not applied: `lang/` and the projects still show these rows as held.
+
+| Column | What |
+|---|---|
+| `key`, `qid` | as above |
+| `spoken_lang` | the language the teacher speaks: `yi`, `he`, or null when the recording does not show it |
+| `spoken_lang_method` | `transcript_he_yi` |
+| `spoken_lang_conf` | `high`: at least half of the chunks, and some in every third of the recording; `medium`: at least a quarter and twice the other language; `low`: not settled |
+| `dur_s`, `chunks` | length; 30-second chunks of speech that were judged |
+| `share_yi`, `share_he`, `share_text` | shares of the chunks that are Yiddish speech, spoken Hebrew, or neither (text read in Lashon Kodesh, or unclear) |
+| `share_yi_by_third` | `share_yi` in the first, middle and last third: a high share in each means the teaching is Yiddish throughout |
+| `lp_he_minus_yi` | the Hebrew model's mean confidence minus the Yiddish model's |
+| `quote` | the clearest chunk as evidence: `at_s`, `model`, its first 22 words (machine transcript) |
