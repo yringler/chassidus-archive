@@ -1,0 +1,10 @@
+{
+ "project": "annotations",
+ "subject": "What is made from the transcripts: summaries, timed outlines, moments, citations, and the public tables built from them",
+ "entry_doc": "README.md",
+ "status": "planning (2026-12-22): no data yet",
+ "docs": {
+  "docs/plan.md": "features, method, order of work, owner decisions",
+  "docs/format.md": "result fields, writing rules, public filter, checks, paths, rerun rules (draft)"
+ }
+}
