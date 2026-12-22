@@ -19,7 +19,12 @@ class ApiError(RuntimeError):
         self.status = status
 
 
+KEY = None       # set by the controller, which gets the key from a secret and has no file
+
+
 def _key():
+    if KEY:
+        return KEY
     path = os.environ.get("VAST_ENV_FILE") or os.path.join(os.path.expanduser("~"), "vast.env")
     with open(path, encoding="utf-8-sig") as f:
         for line in f:

@@ -5,6 +5,7 @@
     python transcripts/scripts/store.py upload --confirm     # upload what is missing, check each, mark it in the manifest
     python transcripts/scripts/store.py verify               # manifest against R2 (reads only)
     python transcripts/scripts/store.py measure              # sizes per audio hour, estimate for the archive
+    python transcripts/scripts/store.py adopt --run r1       # list what a bulk run published (needs no credentials)
 
 pack      reads <raw>/recordings/ through raw_reader.py, checks every transcript, writes <packed>/transcripts/<src>/
           <id>/<model>-<revision>-<settings>.json.gz and a row in data/files/<src>/. A transcript that fails a check is
@@ -12,11 +13,15 @@ pack      reads <raw>/recordings/ through raw_reader.py, checks every transcript
           --include-partial, and is then marked partial.
 upload    adds files whose key is free in R2. It never overwrites (If-None-Match) and never deletes; a key that holds
           other bytes is reported. After an upload a few files are fetched from the public address and compared.
+adopt     a bulk run (docs/run-from-cloud.md) packs, uploads and checks by itself and leaves its rows at the public address.
+          This adds them to data/files/, numbered, and fetches a few of the files to see that they are served byte for byte.
+          Repeat it any time; what is listed already is left alone.
 Exit code 0 when nothing was refused, missing or different; 1 otherwise; 2 when it could not run.
 """
 import argparse
 import collections
 import concurrent.futures as cf
+import gzip
 import hashlib
 import json
 import math
@@ -25,6 +30,7 @@ import re
 import struct
 import sys
 import time
+import urllib.error
 import urllib.request
 import zlib
 
@@ -345,6 +351,86 @@ def cmd_upload(a):
     return not (failed or bad or different or lost)
 
 
+def fetch_public(url):
+    """Bytes, or None when there is no such file."""
+    q = urllib.request.Request(url, headers={"User-Agent": B.USER_AGENT, "Accept-Encoding": "identity"})
+    for k in range(4):
+        try:
+            with urllib.request.urlopen(q, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            why = e.code
+        except OSError as e:
+            why = type(e).__name__
+        time.sleep(2 * (k + 1))
+    raise B.CannotRun(f"The public address does not answer ({why}).")
+
+
+def sound_row(r):
+    """Is this a manifest row like ours? The listing is public, so it is read like anything from outside."""
+    return (isinstance(r, dict) and set(r) == set(FIELDS) and bool(B.KEY_RE.fullmatch(str(r["r2_key"])))
+            and re.fullmatch(r"[0-9a-f]{64}", str(r["sha256"])) and re.fullmatch(r"[0-9a-f]{32}", str(r["md5"]))
+            and isinstance(r["bytes"], int) and r["bytes"] > 0 and bool(r["uploaded"])
+            and str(r["r2_key"]).split("/")[1:3] == str(r["qid"]).split(":")
+            and str(r["qid"]).split(":")[0] in raw_reader.SOURCES)
+
+
+def cmd_adopt(a):
+    base = a.base_url.rstrip("/") + "/transcripts/_public/"
+    if not re.fullmatch(r"[a-z0-9]{1,12}", a.run or ""):
+        raise B.CannotRun("--run: the bulk run's name, for example r1")
+    n, gap, rows = 0, 0, []
+    while gap < 5:                          # a number can be skipped after a crash
+        data = fetch_public(f"{base}files/{a.run}/{n:05d}.jsonl.gz")
+        n += 1
+        if data is None:
+            gap += 1
+            continue
+        gap = 0
+        rows += [json.loads(x) for x in gzip.decompress(data).splitlines() if x.strip()]
+    if not rows:
+        raise B.CannotRun(f"Run {a.run} has published no list yet.")
+    man = load(a.manifest)
+    have = {r["r2_key"]: r for rs in man.values() for r in rs}
+    new, odd, touched = [], [], set()
+    for r in rows:
+        if not sound_row(r):
+            odd.append(f"{str(r)[:80]}: not a row of ours")
+            continue
+        old = have.get(r["r2_key"])
+        if old and old["uploaded"]:
+            if old["sha256"] != r["sha256"]:
+                odd.append(f"{r['r2_key']}: listed with other contents")
+            continue
+        src = r["qid"].split(":")[0]
+        rs = man.setdefault(src, [])
+        if old:
+            old.update({k: v for k, v in r.items() if k != "n"})
+        else:
+            r["n"] = rs[-1]["n"] + 1 if rs else 1
+            rs.append(r)
+            have[r["r2_key"]] = r
+        touched.add(src)
+        new.append(r)
+    for src in sorted(touched):
+        save(a.manifest, src, man[src])
+    B.say(f"The run lists {len(rows):,} transcripts. New in data/files/: {len(new):,}, "
+          f"{sum(r['audio_s'] for r in new) / 3600:,.1f} hours of audio.")
+    if odd:
+        B.show("NOT TAKEN:", odd)
+    step = max(1, len(new) // max(1, a.public_check))
+    look = new[::step][:a.public_check]
+    bad = public_check(a.base_url, look)
+    if bad:
+        B.show("The public address does not serve these byte for byte:", bad)
+    elif look:
+        B.say(f"Fetched {len(look)} of them from the public address: byte for byte the same.")
+    B.say("Commit transcripts/data/files/, then run backup.py.")
+    return not (odd or bad)
+
+
 def cmd_verify(a):
     rows = [r for rows in load(a.manifest).values() for r in rows]
     online = B.R2(a.r2_env).list()
@@ -387,7 +473,8 @@ def cmd_measure(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("pack", "upload", "verify", "measure"))
+    ap.add_argument("command", choices=("pack", "upload", "verify", "measure", "adopt"))
+    ap.add_argument("--run", help="adopt: the bulk run's name")
     ap.add_argument("--raw", default="~/vast-transcripts", help="the runner's folder (read only)")
     ap.add_argument("--packed", default="~/transcripts-packed", help="where packed files are kept on this computer")
     ap.add_argument("--manifest", default=B.REPO_LIST)
@@ -401,7 +488,8 @@ def main(argv=None):
     ap.add_argument("--hours", type=int, default=ARCHIVE_HOURS, help="measure: the archive's hours")
     a = ap.parse_args(argv)
     a.raw, a.packed = (os.path.abspath(os.path.expanduser(x)) for x in (a.raw, a.packed))
-    return B.run({"pack": cmd_pack, "upload": cmd_upload, "verify": cmd_verify, "measure": cmd_measure}[a.command], a)
+    return B.run({"pack": cmd_pack, "upload": cmd_upload, "verify": cmd_verify, "measure": cmd_measure,
+                  "adopt": cmd_adopt}[a.command], a)
 
 
 if __name__ == "__main__":

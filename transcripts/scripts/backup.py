@@ -534,13 +534,15 @@ class R2:
             raise CannotRun(f"R2 cannot be reached ({type(e).__name__}).") from None
 
     def list(self):
-        """{key: (bytes, md5)} of everything under transcripts/."""
+        """{key: (bytes, md5)} of everything under transcripts/, but for the bulk run's own folders, whose names begin with
+        an underscore (docs/run-from-cloud.md)."""
         out, kw = {}, {}
         while True:
             r = self.call("list_objects_v2", Prefix=PREFIX, **kw)
             if r is None:
                 raise CannotRun("R2 says the bucket is not there.")
-            out.update({o["Key"]: (o["Size"], o["ETag"].strip('"')) for o in r.get("Contents", [])})
+            out.update({o["Key"]: (o["Size"], o["ETag"].strip('"')) for o in r.get("Contents", [])
+                        if not o["Key"].startswith(PREFIX + "_")})
             if not r.get("IsTruncated"):
                 return out
             kw = {"ContinuationToken": r["NextContinuationToken"]}
