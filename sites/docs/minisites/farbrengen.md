@@ -295,3 +295,36 @@ Built on `dist/data/v1` build `bfe5e39d7cbe5352` (after 16110a6 and 41e869b). 3,
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,564 farbrengens (+52% rows, +113% hours), 888 with no language. Replan first (lean: events from `event.key`).
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: medium change, and it goes first.** Unpin, stop building a page for a one-recording farbrengen, split two page families. **No owner question.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 2,975 / 2,918 | 4,505 / 6,198 | 1,530 / 3,280 |
+| Language | yi 2,341, he 593, en 26, none 15 | yi 2,938, he 1,073, en 390, none 104 | yi 597, he 480, en 364, none 89 |
+| Farbrengens (events) | 1,346 | 2,641 | 1,295 |
+| of one recording | 662 | 1,821 | 1,159 |
+| Files | 1,674 | unpinned 3,065, planned about 1,250 | |
+
+Every new row is a farbrengen with an `event`; 883 of them run 90 minutes or longer. Class years: 5784 240, 5785 240, 5783 234, 5786 161, 5782 156. Speakers: 226 named, 53 of them new to the site; R' Yossi Paltiel has the most new rows (185). 293 new rows (597 h) have no speaker. The dates that grow most: 19 Kislev 819 to 1,060 recordings, Sukkos 283 to 402, Gimmel Tammuz 249 to 374, Yud Shvat 165 to 250.
+
+**What happens if it is only unpinned.** Every row is on a page and `check:consumable` passes, because the channel's `event.key` already builds the farbrengens. But the collection goes over its file cap: 1,295 more `/e/` pages, 1,159 of which hold one recording and repeat the archive's page of it. `/sit/3h/` is 550 KB (limit 450, the build fails). The home page grows from 128 to 215 KB, because "Sit down" carries a closed list of every long farbrengen.
+
+**What changes.**
+1. **No page for a farbrengen of one recording.** On the day, speaker, year and "Sit down" pages it becomes a recording row that plays in place, with "Details" to the archive. `/e/:event/` stays for the 820 farbrengens of two or more recordings, where "play the whole evening" means something. This applies to the 662 old ones too. `eventHref` returns null for them, and "Sit down" opens the row's anchor (`#r<id>`) on its length page. Old addresses: the collection's Worker sends a miss under `/farbrengen/e/<year>-<MM-DD>-…` to `/farbrengen/day/<MM-DD>/`, so a shared link still lands on the date.
+2. **"Sit down" gets six length pages instead of three:** 1–2 h 360, 2–2½ h 251, 2½–3 h 265, 3–4 h 386, 4–5 h 231, 5 h and up 153 farbrengens. None passes 400. The "Or choose one" list moves from the home page to `/sit/`.
+3. **Decade pages.** Sukkos (402) gets them by the site's existing 400-row rule. 19 Kislev in the 5770s is now 412 recordings; its years become links to a page each.
+4. `nameOf` also reads `ytchassidus.speaker_name` (today it reads only chasidut's).
+5. About page: the counts, the channel, and what a one-recording farbrengen is.
+
+**Fields:** `event.key`, `cal`, `year`, `speaker_id`, `ytchassidus.speaker_name`, `duration_s`, `play`, `l`.
+
+**Data gaps:** G4 (293 farbrengens with no speaker, though many titles name one), G6 (53 cases where one speaker has a farbrengen for the same day and year from two sources: some are the same evening, listed twice until paired). HM farbrengens still have no `event`.
+
+**Acceptance:** 4,505 rows / 6,198 h, all on a page; 820 `/e/` pages, none with one recording; the 1,821 others play from the day page; the 19 Kislev pages together list 1,060; no page over 450 KB; the site is under 1,300 files; `check:links` 0 broken; an old one-recording address redirects to its date.
+
+**Effort:** medium, about 40 minutes of agent time.

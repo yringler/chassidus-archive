@@ -311,3 +311,32 @@ No list has a second page (`find dist/mini/reb-shlomo-kaplan -type d -name page`
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 138 rows (+30%), and the build fails on 16 of them (Sefer HaMaamarim and Rambam classes in no course and on no listed sefer). Replan first.
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: small in the site, but one data step first (G1, G2).** **No owner question.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 472 / 480 | 609 / 642 | 137 / 162 |
+| Language | yi 315, en 155, he 2 | yi 353, en 213, he 43 | en 58, he 41, yi 38 |
+| Pages / files | 184 / 189 | unpinned with two sefarim added 190 / 195, planned about 215 / 220 | |
+
+New rows by genre: maamar 80 (81 h), no genre 30, farbrengen 15 (40 h), sicha 12, story 1 (a row can have two). Class years mostly 5780–5787, the most in 5782 (42) and 5784 (28).
+
+**What happens if it is only unpinned.** The build stops on 16 rows on no listed sefer (Sefer HaMaamarim 12, Rambam 4). With those two sefarim added in scratch it builds and no check fails, but it is no longer his site. Its unit is the **course**, and no channel row has a `course`. So all 137 new sessions are loose: 78 under "Not in a course" on the sefer pages, and 59 (85 h) among the talks, including his 15 farbrengens (missing from the farbrengen grid), a whole maamar in 7 parts (גדול יהיה כבוד הבית 5722) and the Hadranim. 29 of the new sessions are on a maamar he already has a course on.
+
+**What changes.**
+1. **Data first (G1):** a `course` on channel rows, by the rule chasidut.net's rows already use.
+2. **Data (G2):** nine English sessions of 5666 (החודש הזה לכם, ויולך) are tagged Sefer HaMaamarim. Both maamarim are in the archive's own list of Hemshech Samach-Vav, which the site already has as a sefer. The nine Hadran rows get `work:hadranim`, also on the site already; then no Rambam entry is needed.
+3. Unpin; add Sefer HaMaamarim to `works` for what is left (Hemshech Tishrei 5725, 3 sessions).
+4. **A third language.** He now has 43 Hebrew recordings (2 before): `/hebrew/` beside `/english/` and `/yiddish/`, with the same module.
+5. `/farbrengens/` runs on to 5787 and takes the channel's farbrengens by `event.key`.
+
+**Fields:** `course`, `work`, `piece_sid`, `l`, `event.key`, `class_date.taught_year`. **Data gaps:** G1 and G2 (blocking), G5.
+
+**Acceptance:** 609 rows / 642 h; no sefer class listed as a talk; fewer than 25 rows "Not in a course"; every farbrengen on the grid; the 29 sessions joined to their existing courses.
+
+**Effort:** the site is small, about 20 minutes of agent time after the data step.

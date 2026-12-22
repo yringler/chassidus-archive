@@ -90,3 +90,25 @@ Dates: only 37 of his 437 rows carry a `taught_year` (36 Yiddish, among them the
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site stays on hm and otzer (`sources_note` updated), so the [V] counts above stand. The channel would add 268 rows (334 h, +97% hours), 169 of them with no language, and the site is built by language.
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Not simply: it needs a medium extend. Needs Q6.** The languages are there now (one row of 267 has none), but they show how different the channel's classes are from the course this site presents.
+
+| | Before | After (with chasidut.net too) | New from the channel |
+|---|---:|---:|---:|
+| Recordings / hours | 437 / 345 | 712 / 686 | 267 / 331 |
+| Language | en 337, yi 100 | en 454, he 145, yi 111, none 2 | he 141 (95 h), en 115 (220 h), yi 10, none 1 |
+| Files | 139 | planned about 165 | |
+
+**What happens if it is only unpinned.** The build stops: two Yiddish farbrengens (y-36k, y-3a5) are on no page, since the farbrengen page is for 5772 only. With that check off, the Hebrew rows have no page at all, and `/more/` holds 124 English classes (234 h, more than the Tanya course), 79 of them under "Other".
+
+**What changes.** The Tanya course stays first and unchanged (300 rows, 226 h; Igeres HaTeshuva 30).
+1. **English**: `/more/` gets four groups: maamarim by the year said 61 (93 h, among them Basi Legani 5721–5725 as whole courses), farbrengens 15 (73 h), sichos 14 (21 h), other classes 34 (48 h).
+2. **Hebrew**, new `/hebrew/`: the weekly parsha talks by chumash 87 (61 h, playlist נקודה לפרשה), through the year 41 (31 h), other 17.
+3. **Yiddish**: `/yiddish/farbrengen-5772/` becomes `/yiddish/farbrengens/`, a group per farbrengen.
+4. `sources` becomes the defaults (chasidut.net adds 8 rows).
+
+**Data gaps:** G1, G3; two rows with no language. **Acceptance:** 712 rows / 686 h; every row on one page; `/tanya/` unchanged; no "Other" group over 40 rows. **Effort:** medium, about 35 minutes of agent time.

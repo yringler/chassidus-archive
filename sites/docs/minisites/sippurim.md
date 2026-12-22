@@ -88,3 +88,32 @@ Concept items 1 (with `hm_path` for the Rebbe's stories and series grouping), 2,
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 301 stories (+41%), 297 with no work. Replan first.
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: medium extend.** Unpin and one new section. **Needs Q3.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 748 / 255 | 1,075 / 421 | 327 / 166 |
+| Language | yi 566, en 178, he 4 | yi 719, en 287, he 59, none 10 | yi 153, en 109, he 55, none 10 |
+| Pages / files | 50 / 54 | unpinned 74 / 86, planned about 76 / 88 | |
+
+New rows by class year: 5780 42, 5784 39, 5783 37, 5782 30, 5781 29, none 71. 155 rows (105 h) are in playlists of first-person memories: of Reb Yoel Kahn 48, "Zichronos" (R' Leibel Schapiro) 32, of Reb Yisrael Friedman 24, of Tishrei with the Rebbe 23, interviews 21, others 7. The rest are stories in the site's own sense: the Baal Shem Tov and his students 36 (R' Shlomo Zalman Hecht), Chassidishe Stories 20, parables from Reb Yoel Kahn 16.
+
+**What happens if it is only unpinned.** The build passes, but the site's centre, the chain of Rebbeim, gains nothing: no channel story has a `persons` value. All 327 land in `/about/more/` ("stories about no one person"), which goes from 106 to 433 rows and **three pages, over the 2-page rule**. Two pages fail R2 (`/about/more/page/2/` 6,762 and `/english/page/2/` 3,636), and "Tell me a story" would play hour-long memorial evenings.
+
+**What changes.**
+1. **New section "Memories" (`/memories/`)**, with a page for each group over 10 rows: of the Rebbe and Tishrei with him; of Reb Yoel Kahn; of Reb Yisrael Friedman; of other chassidim; interviews. The groups are lists of playlist ids in `site.json`, as paltiel does it. These rows leave `/about/more/` and "Tell me a story".
+2. The chain and `/about/:person/` take the channel's stories once the data has `persons` (G7). Until then the Baal Shem Tov playlist (36) is a named group on `/about/more/`.
+3. `/about/more/` groups by teller, then playlist, all closed; it holds 278 rows and stays within two pages. `/english/` (287 rows) closes its groups on both pages.
+4. "Tell me a story" picks only rows under 40 minutes.
+5. Six stubs are left out (`ytchassidus_stub`).
+
+**Fields:** `persons`, `series_id`, `speaker_id`, `l`, `duration_s`, `flags`. **Data gaps:** G7 (`persons` on all 327), G4 (64 with no speaker, although titles name many of them).
+
+**Acceptance:** 1,075 rows less stubs; `/memories/` 155 rows; `/about/more/` at most 2 pages; no failure in `mini/sippurim`; the random button never opens a row of 40 minutes or more.
+
+**Effort:** medium, about 30 minutes of agent time.

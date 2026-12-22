@@ -84,3 +84,41 @@ Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 628 rows (+113%; +96% hours): 414 with no work, 231 maamarim, 133 Hayom Yom, and 293 with no language. Replan first.
+
+## Replan 2026-12-22: the @chassidus channel (plan, not built)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: medium extend.** Unpin, two new doors, one door widened. **Needs Q1** (only for his 133 Hayom Yom classes).
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 554 / 341 | 1,182 / 669 | 628 / 328 |
+| Language | he 393, yi 161 | he 684, yi 492, en 3, none 3 | yi 331, he 291, en 3, none 3 |
+| Pages / files | 113 / 154 | unpinned 132 / 192, planned about 155 / 215 | |
+
+New rows by genre: maamar 231 (171 h), no genre 229 (111 h), daily 133 (8 h), farbrengen 17 (31 h), story 12, sicha 6. Class years mostly 5780–5787, the most in 5783 (250). By playlist: weekly parsha 181, Hayom Yom 133, maamarim for the parshiyos and the year 71, then about 50 small playlists, most of one maamar each.
+
+**What happens if it is only unpinned.** The build fails: `/more/` is 898 KB (limit 450). It takes 511 of the new rows, among them 178 weekly parsha talks, the same kind of class as the site's own Yiddish talks. 12 rows reach no page, all with no `section`: ten classes on a maamar of 5659, one Melukat maamar (y-5wj) and Tanya's title page (y-7uo). `/farbrengens/` fails R5 (29 groups, nearly all of one row).
+
+**What changes.** The site stays a catalogue of courses on the same axes. After the change (first match wins):
+
+| Door | Rows / h | Change |
+|---|---:|---|
+| Sefer HaMaamarim (Rashab, Rayatz, the Rebbe, by year) | 200 / 154 | rows with no section are listed under "Also here" instead of dropped |
+| Melukat | 102 / 76 | grows, by volume; a "Volume not given" group |
+| **The Rebbe's maamarim by the year said** (new `/maamarim/rebbe/`) | 130 / 96 | a group per year (23 years), a sub-heading per maamar (`piece_sid`, else the playlist): the shape of paltiel's `/maamarim/` |
+| Tanya and Kuntres Inyana | 188 / 90 | the title page is listed before chapter 1 |
+| Parsha and yom tov | 267 / 125 | widened from "otzer, no work" to also take channel rows with no work and not a maamar, whose playlist is `recurring` or `occasion` (`Series.shape`) |
+| Weekly shiur | 57 / 20 | none |
+| Farbrengens | 48 / 66 | one list in calendar order when most are one recording (reb-chaim-shalom's rule) |
+| **Hayom Yom** (new `/hayom-yom/`) | 133 / 8 | one page by month and day, or a link to yomi (Q1) |
+| More | 57 / 34 | by playlist: the Hadran of 5749, a history course, maamarim with no year |
+
+**Fields:** `work`, `section`, `year`, `rebbe`, `piece_sid`, `parsha`, `cal`, `event`, `Series.shape`, `series_id`, `class_date.taught_year`.
+
+**Data gaps:** G1 (244 of his rows on a sefer or a maamar have no `course`), G2 (the maamar of 5659 has no section or year), G3 (weekly talks with no parsha: they sit under "Parsha not given"), G5 (72 of the 130 maamar rows by year have no `piece_sid`, so they group by playlist).
+
+**Acceptance:** 1,182 rows, all on a page; the nine doors count as above and add up to 1,182; no page over 450 KB; `/more/` under 60 rows; no failure in `mini/farkash`.
+
+**Effort:** medium, about 35 minutes of agent time.
