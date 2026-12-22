@@ -129,7 +129,7 @@ That is where the archive's range comes from **[E]**: 31,462 h at $0.85 (today's
 | rerun of the files with hum, 16 h (2 hosts) | RTX 5080, 5070 Ti | $0.060 |
 | **Total, 29 instances** | | **$1.29** of the $5 allowed |
 
-Balance: $25.00 before, **$23.71** after. Per instance: `run.py ledger` (its estimate runs within a few cents of Vast's bill). Over a quarter of the bill is bandwidth: the 6.6 GB of packages and models that every short test downloads again.
+Balance: $25.00 before, **$23.71** after. Testing the bulk controller later the same day cost another $0.24 (124 h of audio, published): $23.46. Per instance: `run.py ledger` (its estimate runs within a few cents of Vast's bill). Over a quarter of the bill is bandwidth: the 6.6 GB of packages and models that every short test downloads again.
 
 ## Runbook: the bulk run
 

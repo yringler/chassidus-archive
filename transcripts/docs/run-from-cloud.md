@@ -4,7 +4,7 @@ For the owner (first part) and for the cloud session that carries the run (secon
 
 **What happens.** Rented computers with GPUs (Vast.ai) transcribe the archive's recordings. A small program, the *controller*, runs in the cloud session: it rents them, gives them work, checks each transcript, puts it in the public storage (R2) and gives the computers back. Everything it needs to know is kept in R2, so the session can fall asleep, crash or be replaced at any moment. The computers go on by themselves for up to 6 hours and end by themselves; the next start collects what they did.
 
-**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours, about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known.
+**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known.
 
 ## For the owner
 
@@ -51,9 +51,9 @@ main), and tell me what it cost, how many recordings were set aside and why.
 | Part | Reach | Until |
 |---|---|---|
 | Your Vast key | Your whole Vast account: it can rent with the credit there. The program never adds credit or changes billing; the key itself could | until you delete the key at Vast |
-| A storage credential | Read, list and add files under `transcripts/` in the archive's bucket. It cannot read or write the audio, and it cannot delete | 6 days |
+| A storage credential | Read, list and write files under `transcripts/` in the archive's bucket. It cannot touch the audio and cannot delete. The program only ever adds; in other hands it could overwrite transcripts, which is one more reason for your backup | 6 days |
 | A cleaning credential | Delete the run's own scratch folder, nothing else | 6 days |
-| 120 folder credentials | One for each rented computer: read and write its own scratch folder, nothing else | 6 days |
+| 60 folder credentials | One for each rented computer: read and write its own scratch folder, nothing else | 6 days |
 
 Your long-lived storage key is not in it and cannot be worked out from it. The rented computers get only links to their own folder; the session and the computers never see each other's.
 
@@ -151,7 +151,12 @@ With only 1.5 hours of work ahead, sleeping 4 hours at a time took 28 h and $17.
 
 ## Tested on the real services, 2026-12-22
 
-@@TESTED@@
+124 hours of audio in two runs, 187 transcripts, for **$0.24**, everything included. All 187 are published, listed in `data/files/`, and passed `backup.py`.
+
+1. **Killed and taken over at once** (`e2e1`, 60 h). The controller was killed with two computers working. A second one, started 20 seconds later, was refused until the dead one's lease ran out; meanwhile the computers went from 5 to 40 hours done. The next controller, with an empty working folder, collected them, wrote the 16 list entries the dead one had not come to, and finished.
+2. **The session dies and nobody looks** (`e2e2`, 64 h). From a fresh clone, with an empty home folder, no boto3, and all traffic through a proxy that blocks every domain but the ones above, `cloud.py go` installed what it needs, rented two computers and was killed at 4 hours done. The computers did the other 60 hours by themselves, sent them, and destroyed themselves: one 3 minutes after its last piece of work, the other after waiting 13 minutes for more. Then another fresh clone with an empty home ran `go`: it collected everything and finished in 20 seconds.
+3. **The network.** Behind that proxy the programs asked only for `console.vast.ai`, `chassidus.torahlearningtools.com`, `<account>.r2.cloudflarestorage.com`, `pypi.org` and `files.pythonhosted.org`; the last three are in the cloud's default list. They use the proxy and the machine's own certificates (`test_network.py`).
+4. **In simulation** (`test_controller.py`): the controller killed at 8 different rounds and at 15 different writes to R2; answers from Vast that get lost; computers that die, hang, fall silent, are slow or send garbage; results for recordings a computer was never given; R2 out of reach; the money running out. Each time every recording was published once, nothing was left running, and the dollar was kept.
 
 Not tested: a real cloud session, because only the owner can put the secret there; and more than two computers at once with this controller.
 

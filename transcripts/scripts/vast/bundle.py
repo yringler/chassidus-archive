@@ -44,7 +44,7 @@ def main(argv=None):
     ap.add_argument("--clipboard", action="store_true", help="put it on the Windows clipboard")
     ap.add_argument("--out", help="write it to this file, outside the repository")
     ap.add_argument("--days", type=float, default=6)
-    ap.add_argument("--slots", type=int, default=120, help="how many instances may be rented in all")
+    ap.add_argument("--slots", type=int, default=60, help="how many instances may be rented in all")
     ap.add_argument("--r2-env", default="~/r2.env")
     ap.add_argument("--without-vast-key", action="store_true",
                     help="leave the Vast key out: the cloud environment has it as a network secret for console.vast.ai")
