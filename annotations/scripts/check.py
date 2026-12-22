@@ -62,7 +62,7 @@ ITEMS = {
                       "role": opt(("today", "spoken_about"))}),
     "terms_heard": L,
     "flags": many({"s": N, "e": N, "category": KINDS["category"], "level": ("note", "trim", "hold"), "reason": S,
-                   "touches": ("some of", ("card", "outline", "moments", "citations")), "public_title_en": opt(S),
+                   "touches": ("some of", ("card", "outline", "moments", "citations", "mentions")), "public_title_en": opt(S),
                    "public_title_he": opt(S), "public_text_en": opt(S), "public_text_he": opt(S)}),
 }
 STORY = {"extent": ("full", "brief", "alluded"), "basis": ("was_there", "heard_from", "read", "not_said"),

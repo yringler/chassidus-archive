@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.3.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -37,7 +37,7 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 | `citations[]` | `s`, `quote`, `heard`, `guess`, `role` (quoted, referenced, self), `conf`. One source an entry. `self` is the text being taught. "It says in Kabbalah" is not a source |
 | `mentions[]` | `s`, `type` (person, day, date, place, teacher), `heard`, `guess`, `role` (for a day: `today` or `spoken_about`) |
 | `terms_heard[]` | up to 10 characteristic phrases as said, for search only |
-| `flags[]` | `s`, `e`, `category`, `level` (note, trim, hold), `reason`, `touches` (card, outline, moments, citations; code finds the item by its time), `public_title_en`, `public_title_he`, `public_text_en`, `public_text_he` |
+| `flags[]` | `s`, `e`, `category`, `level` (note, trim, hold), `reason`, `touches` (card, outline, moments, citations, mentions; code finds the item by its time), `public_title_en`, `public_title_he`, `public_text_en`, `public_text_he` |
 
 - `mashal`: the speaker says what it stands for. `example`: an everyday case of the same thing. One row for each image, unless it comes back for a new point.
 - A moment's `quote` may be from anywhere inside it. Code adds `quote_s`, where the words are, and moves a time only when it disagrees with them.

@@ -39,7 +39,7 @@ Saving, sharing and printing a moment needs no model and can come with the first
 
 Three English classes from another project, about two hours, with clean transcripts. None of that project's unpublished text is here.
 
-**Usage [P]:** about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text will cost more. The usage allowance is the limit, not time.
+**Usage [P]:** about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text and the second language cost more: the [fourth trial](#the-fourth-trial-hebrew-beside-the-english-and-the-printed-chapter) makes it about 4.6 billion. The usage allowance is the limit, not time.
 
 **Accuracy [P]:** two other agents checked every item against the transcripts, and against the printed text where there was one. Nobody listened to the audio.
 
@@ -104,6 +104,28 @@ Seven recordings from the owner's `rabbigoldsteinstories` repository, with instr
 - Usage was about 100,000 to 110,000 tokens an hour of audio for a full class, with the smaller reader agent. A recording of 7 minutes cost 34,000, so short ones are read several to an agent.
 
 Instructions v0.3 answer these: the chapter of Tanya is given beside the transcript ([format.md](format.md#2a-the-printed-text-beside-the-transcript)), misheard words are tested against the lines around them, customs are a kind of their own, a second class in one recording is marked, and everything a visitor sees is written in English and Hebrew.
+
+### The fourth trial: Hebrew beside the English, and the printed chapter
+
+Four recordings from the same repository that no instruction had been written from, with v0.3 and Opus (2026-12-22). Two Yiddish Tanya classes of 47 and 54 minutes were each read twice, with the printed chapter and without it, and compared by an agent that did not know which was which. Again against the transcripts, not the audio **[P]**:
+
+| Fully right | With the chapter | Without it |
+|---|---|---|
+| Outline sections | 25 of 30 | 27 of 33 |
+| Moments | 54 of 61 | 42 of 52 |
+| Moments wrong | 0 | 1 title |
+| The judge's choice | the 54-minute class | the 47-minute class |
+| Tokens for an hour of audio | 145,000 | 137,000 |
+
+An English live rally had 3 of 5 moments fully right and 2 partly; a 13-minute Yiddish class on Bedikas Chametz 10 of 14, and 4 partly. The judges would publish every one after a sample is heard and the listed lines are corrected.
+
+- **The chapter stays.** It costs 6% and is a little ahead on moments, but two classes do not prove that it helps. One sentence of the four sets came from the printed page and not from the teacher. The 60-recording test should compare again.
+- **The Hebrew is good, but v0.3 uses about 30% more tokens** than v0.2 on such classes, most of it probably for the second language. At 145,000 an hour the whole archive would be about 4.6 billion tokens, not the 3.4 of the first estimate. So the order of the work matters more, and the first days of the big run have to show how far the allowance goes.
+- **Still the first fault: small Yiddish words and set phrases**, which turn a sentence around. The commonest are now listed in the instructions.
+- **Second: the card.** It tied two sayings together with an "if", and gave a rule without its limits.
+- A draft was saved while its reader was still improving it. Readers now write `done.txt` last.
+
+Instructions v0.4 answer these. They have not been tried yet; the 30 samples will be their first use.
 
 ## 4. Quality
 
