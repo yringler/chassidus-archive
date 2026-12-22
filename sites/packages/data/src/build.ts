@@ -13,7 +13,7 @@ import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
-  DATA_FILES,
+  DATA_FILES, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
   FACETS,
   SCHEMA_VERSION,
@@ -1725,7 +1725,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     const to = speakerPath.get(x.to);
     return to === undefined || livePaths.has(path) ? [] : [{ id: x.speaker_id, path, to, reason: x.reason }];
   });
-  if (gone.length) files.set(DATA_FILES.speakersRetired, gone);
+  if (gone.length) files.set(SPEAKERS_RETIRED_FILE, gone);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
   // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.

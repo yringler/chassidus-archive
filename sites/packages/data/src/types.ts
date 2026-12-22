@@ -57,9 +57,13 @@ export const DATA_FILES = {
   courses: 'courses.json',
   /** Series ids no build makes any more and the series their recordings are in now (`RetiredSeries[]`). Added in row 26; absent in older builds and the fixture. */
   seriesRetired: 'series-retired.json',
-  /** Speaker page addresses a decision retired and where the speaker is now (`RetiredSpeaker[]`, 2026-12-22); absent in older builds and the fixture. */
-  speakersRetired: 'speakers-retired.json',
 } as const;
+
+/**
+ * Speaker page addresses a decision retired and where the speaker is now (`RetiredSpeaker[]`, 2026-12-22); absent in older builds
+ * and the fixture. Not in `DATA_FILES`: browser bundles carry that whole object, and only the site builds read this file.
+ */
+export const SPEAKERS_RETIRED_FILE = 'speakers-retired.json';
 
 /**
  * Most rows per slice part. A slice with more rows (or more than `SLICE_PART_BYTES` of them) is
