@@ -20,6 +20,7 @@ class ApiError(RuntimeError):
 
 
 KEY = None       # set by the controller, which gets the key from a secret and has no file
+BY_PROXY = "-"   # as KEY: send no key, the cloud environment's proxy adds it to the request (a "network secret")
 
 
 def _key():
@@ -38,8 +39,9 @@ def call(method, path, body=None, tries=5):
     """One API call. Retries 429 and 5xx, and network errors, with a growing pause."""
     data = None if body is None else json.dumps(body).encode()
     for attempt in range(tries):
+        key = _key()
         req = urllib.request.Request(BASE + path, data=data, method=method, headers={
-            "Authorization": "Bearer " + _key(), "Content-Type": "application/json",
+            **({} if key == BY_PROXY else {"Authorization": "Bearer " + key}), "Content-Type": "application/json",
             "Accept": "application/json", "User-Agent": "batch-runner/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:

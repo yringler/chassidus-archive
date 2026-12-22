@@ -1,7 +1,6 @@
 """Run the Kaggle CLI with the API token loaded from a file outside the repository.
 
-The token file (default ~/kaggle.env, or $KAGGLE_ENV_FILE) holds one line KAGGLE_API_TOKEN=... Where the environment
-already has KAGGLE_API_TOKEN (a cloud session), no file is needed.
+The token file (default ~/kaggle.env, or $KAGGLE_ENV_FILE) holds one line KAGGLE_API_TOKEN=...
 It is read into this process's environment only: never printed, logged, passed on a command
 line or written anywhere.
 
@@ -13,8 +12,6 @@ from pathlib import Path
 
 
 def load_token():
-    if os.environ.get("KAGGLE_API_TOKEN"):
-        return
     p = Path(os.environ.get("KAGGLE_ENV_FILE", Path.home() / "kaggle.env"))
     for line in p.read_text(encoding="utf-8").splitlines():
         line = line.strip()

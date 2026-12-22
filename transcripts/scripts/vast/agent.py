@@ -28,6 +28,7 @@ import urllib.error
 import urllib.request
 
 BASE = "/w"
+EVERY = 60       # seconds between result files
 T0 = time.time()
 
 
@@ -152,7 +153,7 @@ class Agent:
         lines = [x for ls, _ in got for x in ls]
         if not lines:
             return True
-        if not force and self.clock() - self.last_sent < 60:
+        if not force and self.clock() - self.last_sent < EVERY:
             return False
         if self.parts >= len(self.b["parts"]):
             self.err = "no part URLs left"

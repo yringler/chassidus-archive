@@ -1,13 +1,18 @@
 """The bulk run's controller: rents GPUs, hands out work, checks and publishes transcripts, ends every instance.
 
     python controller.py check   --run r1        # can this machine run it? rents nothing
-    python controller.py run     --run r1 --queue queue.jsonl.gz [--hours 11.4] [--boxes 6] [--keep 1.0] [--spend 40]
+    python controller.py run     --run r1 --queue queue.jsonl.gz [--hours 1.6] [--boxes 6] [--keep 1.0] [--spend 40]
+    python controller.py run     --run r1 --goon     # a later session: goes on, unless the run is finished or was stopped
+
+cloud.py is the one command that does all of it in a Claude Code cloud session (docs/run-from-cloud.md).
     python controller.py stop    --run r1        # end the run now, orderly; `run` later goes on from there
     python controller.py cleanup --run r1        # after the end: delete the run's scratch folder
 
-It can be killed at any moment and started again anywhere (Kaggle, a cloud session, a PC) with the same command: everything it
-knows is in R2. It speaks HTTPS only. It needs one bundle of credentials (bundle.py) from a file (--bundle), the environment
-(TRANSCRIPTS_RUN) or a Kaggle secret of that name.
+It can be killed or put to sleep at any moment and started again anywhere (a cloud session, a PC) with the same command:
+everything it knows is in R2. Meanwhile the rented instances work on, for up to STOCK_H hours, send their results to R2, and end
+by themselves when they have nothing left. It speaks HTTPS only and honours HTTPS_PROXY. It needs one bundle of credentials
+(bundle.py) from a file (--bundle) or the environment (TRANSCRIPTS_RUN). What it prints lands in a chat or a log: no
+credential, address, link or id is ever printed, not in an error either.
 
 In R2, under the public bucket's transcripts/:
 
@@ -27,16 +32,22 @@ and added under a free key (never overwritten) -> size and checksums are read ba
 when nothing an instance has sent is left to publish is it destroyed. A row that did not make it goes back into the queue.
 """
 import argparse
+import base64
 import collections
 import concurrent.futures as cf
 import datetime as dt
 import gzip
+import hashlib
+import http.client
 import json
 import os
 import re
+import signal
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,11 +72,23 @@ MAX_LIFE_S = 11 * 3600   # an instance's own hard limit
 MIN_LIFE_S = 40 * 60     # renting for less is not worth the start-up
 BOOT_S = 900             # from renting to the first sign of work
 SILENT_S = 720           # without a heartbeat an instance is given up
-STOCK_H = 1.5            # hours of work kept ahead of every instance: it outlives a change of controller
-PIECES, PARTS = 90, 700  # addresses an instance is given
+STOCK_H = 6.0            # hours of work kept ahead of every instance, so it works on while no controller is awake
+PIECES, PARTS = 90, 900  # addresses an instance is given
 TRIES = 3                # times a row may fail before it is set aside
 DISK = 40
+ROWS = 150               # manifest rows in one public list file, at least
 PUB = "transcripts/_public/"
+PUBLIC_HOST = "chassidus.torahlearningtools.com"
+
+
+def tell(e):
+    """An unforeseen error without its message's addresses and without the traceback's text: the type, a cleaned message and
+    the places in our own files."""
+    at, tb = [], e.__traceback__
+    while tb:
+        at.append(f"{os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno}")
+        tb = tb.tb_next
+    print("ERROR:", type(e).__name__, clean(e), "at", " > ".join(at[-6:]), flush=True)
 
 
 class Stop(Exception):
@@ -261,7 +284,7 @@ class Controller:
                 self.c.put(self.queue_key, new)
                 have = new
             elif gzip.decompress(have) != gzip.decompress(new):
-                raise Stop(f"run {self.a.run!r} already has another queue. Give a new queue a new --run name")
+                self.say(f"run {self.a.run} keeps the queue it began with; for another queue use another --run name")
         if have is None:
             raise Stop("this run has no queue yet: give --queue once")
         self.rows = [json.loads(x) for x in gzip.decompress(have).decode().splitlines() if x.strip()]
@@ -329,7 +352,7 @@ class Controller:
     def row_of(self, doc, file):
         """The manifest row of a file that is already published, rebuilt from the file itself."""
         row, data, _ = self.packed({k: v for k, v in doc.items() if k not in ("note", "coverage")})
-        row.update(bytes=len(file), sha256=B.sha(file), md5=__import__("hashlib").md5(file).hexdigest(),
+        row.update(bytes=len(file), sha256=B.sha(file), md5=hashlib.md5(file).hexdigest(),
                    uploaded=utc(self.clock()))
         return row
 
@@ -502,7 +525,7 @@ class Controller:
         n = max(1, min(self.a.boxes, MAX_BOXES))
         models = sorted({m for r in self.rows for m in r["models"]})
         boot = {"pieces": u["pieces"], "parts": u["parts"], "hb": u["hb"], "setup": V.setup_script(models, pinned=True),
-                "files": files, "gpu": o["gpu_name"], "limit_epoch": int(limit), "starve_s": 600, "linger_s": 600,
+                "files": files, "gpu": o["gpu_name"], "limit_epoch": int(limit), "starve_s": 600, "linger_s": 180,
                 "plan": {"mode": "stream", "fetch_threads": 6, "ahead": 16, "models": models,
                          "configs": [{k: CFG[k] for k in ("name", "procs", "prep", "repair", "align")}],
                          "host_rate": {h: round(v / n, 3) for h, v in HOST_LIMIT.items()}, "deadline_epoch": int(limit - 420)}}
@@ -532,7 +555,7 @@ class Controller:
             self.save()
             return True
         self.save()
-        self.say(f"rented {slot}: {o['gpu_name']} in {o.get('geolocation')}, ${hourly:.3f} an hour, at most {life / 3600:.1f} h")
+        self.say(f"rented {slot}: {o['gpu_name']}, ${hourly:.3f} an hour, at most {life / 3600:.1f} h")
         self.stock(slot, b)
         self.save()
         return True
@@ -658,14 +681,34 @@ class Controller:
 
     # -- the loop
     def begin(self):
-        self.lease.take()
+        """Take the run over. Returns the closing phase when there is nothing to go on with."""
+        tries = 0
+        while True:
+            try:
+                self.lease.take()
+                break
+            except Stop as e:
+                tries += 1
+                if not self.a.goon or self.lease.lost or tries > (LEASE_S + 60) / 20:
+                    raise
+                if tries == 1:
+                    self.say(e, "- waiting for it, in case that one is dead")
+                self.sleep(20)
         self.load()
+        phase = self.s.get("phase", "running")
+        if self.a.goon and not self.s["boxes"] and (phase.startswith(("finished", "stopped")) or self.wants_stop()):
+            self.lease.release()
+            return phase if phase != "running" else "stopped on request"
+        if not self.a.goon and self.a.mode == "run":
+            self.c.put(self.base + "control.json", b"{}")        # a person starts it again: the old stop no longer counts
+        self.s["phase"] = "running"
         self.read_queue()
         self.look_what_is_done()
         self.s["sessions"] += 1
         self.save()
         self.say(f"run {self.a.run}, session {self.s['sessions']}: {len(self.done)} transcripts done, "
                  f"{self.seconds(self.pending) / 3600:.1f} h waiting, {len(self.s['boxes'])} instances from before")
+        return None
 
     def tick(self):
         """One round. Returns the closing phase, or None while there is more to do."""
@@ -682,7 +725,7 @@ class Controller:
                 self.say(self.stopping)
         self.care()
         self.rent()
-        self.write_rows(1 if self.stopping else 40)
+        self.write_rows(1 if self.stopping else ROWS)
         self.save()
         if not self.s["boxes"]:
             if self.stopping:
@@ -696,7 +739,10 @@ class Controller:
         return None
 
     def loop(self):
-        self.begin()
+        nothing = self.begin()
+        if nothing:
+            self.say("nothing to go on with:", nothing)
+            return nothing
         over = threading.Event()
 
         def renew():
@@ -708,35 +754,36 @@ class Controller:
                 except Exception:  # noqa: BLE001  R2 out of reach for a moment: sure() decides
                     pass
         threading.Thread(target=renew, daemon=True).start()
-        phase, told, trouble, end = None, -1e9, 0, self.t0 + self.a.hours * 3600
+        phase, told, spoke, trouble, end = None, -1e9, -1e9, 0, self.t0 + self.a.hours * 3600
         try:
             while phase is None:
-                if self.clock() > end - 900:              # leave the instances more to do while nobody controls
-                    self.stock_h = max(self.stock_h, min(3.0, self.a.stock * 2))
                 try:
                     phase = self.tick()
                     trouble = 0
+                except KeyboardInterrupt:                 # stopped from outside: leave in order, the next session goes on
+                    phase = "interrupted: start it again"
                 except (B.CannotRun, api.ApiError, OSError) as e:
                     trouble += 1
                     self.error("a round failed", e)
                     if trouble > 40:
                         phase = "interrupted: start it again"
                 if phase is None and self.clock() > end:
-                    phase = "paused: this session is over; start it again and it goes on"
+                    phase = "paused: this session's time is over; start it again and it goes on"
                 if phase:
                     self.write_rows()
+                    self.s["phase"] = phase
                     self.save()
                 if phase or self.clock() - told > 120:
                     st = self.status(phase or "running")
                     told = self.clock()
+                if phase or self.clock() - spoke > 600:
+                    spoke = self.clock()
                     self.say(f"{st['hours']['done']} of {st['hours']['total']} h done, {st['audio_hours_per_hour']} h an hour, "
                              f"{st['instances']['live']} instances, ${st['money']['spent']} spent, ${st['money']['credit_left']} left")
                 if phase is None:
                     self.sleep(self.a.tick)
             self.say(phase)
             over.set()
-            if phase == "stopped on request":
-                self.c.put(self.base + "control.json", b"{}")
             self.lease.release()
             return phase
         finally:
@@ -766,25 +813,19 @@ nohup python3 -u /w/agent.py /w/boot.json >> /w/agent.log 2>&1 &
 # ---------------------------------------------------------------- starting
 
 def read_bundle(path=None):
-    """The credentials: --bundle, else $TRANSCRIPTS_RUN, else the Kaggle secret. Never printed."""
+    """The credentials: --bundle, else $TRANSCRIPTS_RUN. Never printed."""
     if path:
         with open(os.path.expanduser(path), encoding="utf-8") as f:
             text = f.read()
-    elif os.environ.get("TRANSCRIPTS_RUN"):
-        text = os.environ["TRANSCRIPTS_RUN"]
     else:
-        try:
-            from kaggle_secrets import UserSecretsClient
-        except ImportError:
-            raise Stop("no credentials: give --bundle FILE or set TRANSCRIPTS_RUN") from None
-        try:
-            text = UserSecretsClient().get_secret("TRANSCRIPTS_RUN")
-        except Exception:  # noqa: BLE001  Kaggle's message says nothing useful
-            raise Stop("Kaggle did not give this notebook the secret TRANSCRIPTS_RUN. On kaggle.com open the notebook, Edit, "
-                       "Add-ons, Secrets, switch TRANSCRIPTS_RUN on, then Save Version, Save & Run All") from None
+        text = os.environ.get("TRANSCRIPTS_RUN") or ""
+    if not text.strip():
+        raise Stop("no credentials here. The owner makes them on his computer (python transcripts/scripts/vast/bundle.py --clipboard) "
+                   "and pastes them in the cloud environment's settings, Environment variables, as TRANSCRIPTS_RUN=...")
     try:
-        b = json.loads(text.strip())
-        assert b["v"] == 1 and b["slots"] and b["control"] and b["clean"] and b["vast"]
+        text = text.strip().strip("'\"")
+        b = json.loads(text if text.startswith("{") else base64.b64decode(text, validate=True))
+        assert b["v"] == 1 and b["slots"] and b["control"] and b["clean"] and "vast" in b
     except (ValueError, KeyError, AssertionError, TypeError):
         raise Stop("TRANSCRIPTS_RUN is not a whole bundle: copy the file again, all of it") from None
     if time.time() > b["exp"] - 3600:
@@ -792,10 +833,69 @@ def read_bundle(path=None):
     return b
 
 
+class Stay(urllib.request.HTTPRedirectHandler):
+    """Vast's front page sends browsers to another domain, which is none of our business."""
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def reach(host):
+    """None when the server answers, whatever it says; else in plain words why it cannot be reached."""
+    q = urllib.request.Request(f"https://{host}/", headers={"User-Agent": "reach/1.0"})
+    try:
+        with urllib.request.build_opener(Stay).open(q, timeout=30):
+            return None
+    except urllib.error.HTTPError as e:
+        if e.headers.get("x-deny-reason"):
+            return "blocked"
+        return None
+    except (OSError, http.client.HTTPException) as e:
+        why = str(getattr(e, "reason", e))
+        if "unnel connection failed: 403" in why or "host_not_allowed" in why:
+            return "blocked"
+        if "CERTIFICATE_VERIFY_FAILED" in why:
+            return "certificate"
+        return "no answer"
+
+
+def network(b):
+    """Can the run's servers be reached from here? Raises Stop with what to change."""
+    r2 = b["endpoint"].split("//")[-1]
+    names = {"console.vast.ai": "console.vast.ai", PUBLIC_HOST: PUBLIC_HOST, r2: "*.r2.cloudflarestorage.com"}
+    bad = {names[h]: reach(h) for h in names}
+    shut = [n for n, why in bad.items() if why == "blocked"]
+    if shut:
+        raise Stop(f"this session may not reach {', '.join(shut)}. In the cloud environment's settings: Network access Limited, and "
+                   f"under Allowed domains one line each: {', '.join(shut)}. Then start a new session")
+    if "certificate" in bad.values():
+        raise Stop("the certificates here are not accepted. Set SSL_CERT_FILE to this machine's certificate file and try again")
+    dead = [n for n, why in bad.items() if why]
+    if dead:
+        raise Stop(f"no answer from {', '.join(dead)}: a network problem; try again in a few minutes")
+    print("network: Vast, R2 and the public address can be reached")
+
+
+def trust():
+    """boto3 brings its own list of certificates; behind a proxy that shows its own certificate it needs this machine's."""
+    if os.environ.get("AWS_CA_BUNDLE"):
+        return
+    for f in (os.environ.get("SSL_CERT_FILE"), os.environ.get("REQUESTS_CA_BUNDLE"), "/etc/ssl/certs/ca-certificates.crt"):
+        if f and os.path.exists(f):
+            os.environ["AWS_CA_BUNDLE"] = f
+            return
+
+
 def check(cloud, b):
     """Everything a run needs, without renting or changing anything."""
     print("credentials: good until", utc(b["exp"]), f"({len(b['slots'])} instance folders)")
-    print("Vast: credit", f"${api.balance():.2f};", len(api.instances()), "instances on the account now")
+    network(b)
+    try:
+        print("Vast: credit", f"${api.balance():.2f};", len(api.instances()), "instances on the account now")
+    except api.ApiError as e:
+        if e.status in (401, 403):
+            raise Stop("Vast does not accept the key" + ("" if b["vast"] else ": the bundle was made without it, so the environment "
+                       "needs the network secret for console.vast.ai")) from None
+        raise
     base = f"transcripts/_run/{b['scratch']}/"
     cloud.put(base + "check.json", b"{}")
     if cloud.get(base + "check.json")[0] != b"{}":
@@ -810,13 +910,14 @@ def check(cloud, b):
     print("ALL GOOD")
 
 
-def main(argv=None):
+def main(argv=None, offers=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=("run", "stop", "check", "cleanup"))
     ap.add_argument("--run", required=True, help="the run's name: up to 12 small letters and digits")
     ap.add_argument("--queue", help="queue.jsonl.gz; needed the first time only")
-    ap.add_argument("--bundle", help="the credentials' file (else TRANSCRIPTS_RUN, else the Kaggle secret)")
-    ap.add_argument("--hours", type=float, default=11.4, help="this session's length")
+    ap.add_argument("--bundle", help="the credentials' file (else TRANSCRIPTS_RUN)")
+    ap.add_argument("--goon", action="store_true", help="go on with a run that has begun; do nothing when it is over")
+    ap.add_argument("--hours", type=float, default=1.6, help="this session's length")
     ap.add_argument("--boxes", type=int, default=6, help="instances at once, never over 6")
     ap.add_argument("--keep", type=float, default=1.0, help="dollars of credit that must be left")
     ap.add_argument("--spend", type=float, default=1000.0, help="most this run may spend, over all its sessions")
@@ -829,14 +930,21 @@ def main(argv=None):
         ap.error("--run: up to 12 small letters and digits")
     if a.keep < 0.5:
         ap.error("--keep: at least 0.5")
+    def stop_now(*_):
+        raise KeyboardInterrupt
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, stop_now)
+    sys.excepthook = lambda t, e, tb: tell(e)
+    threading.excepthook = lambda x: tell(x.exc_value)
+    trust()
     try:
         b = read_bundle(a.bundle)
-        api.KEY = b["vast"]
+        api.KEY = b["vast"] or api.BY_PROXY
         cloud = Cloud(b)
         if a.mode == "check":
             check(cloud, b)
             return 0
-        c = Controller(cloud, b, a)
+        c = Controller(cloud, b, a, offers=offers)
         if a.mode == "cleanup":
             c.lease.take()
             if [i for i in api.instances() if re.fullmatch(r"[a-z0-9]{1,12}-[a-z0-9]+", i.get("label") or "")]:
@@ -857,6 +965,12 @@ def main(argv=None):
     except Stop as e:
         print("STOP:", e, flush=True)
         return 1
+    except KeyboardInterrupt:
+        print("interrupted: start it again, it goes on", flush=True)
+        return 1
+    except Exception as e:  # noqa: BLE001  what is printed may be read by others: never a raw traceback
+        tell(e)
+        return 2
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
     python -P transcripts/scripts/vast/bulk_queue.py stats              # hours, bytes, languages, by server
     python -P transcripts/scripts/vast/bulk_queue.py write OUT.jsonl [--first held,settle,priority,...] [--hours N]
                                                      [--not-host media.heichalapp.com]
+    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue (controller.py)
     python -P transcripts/scripts/vast/bulk_queue.py split QUEUE.jsonl --machines 4   # QUEUE.1.jsonl ... and plan.1.json ...
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
@@ -13,6 +14,7 @@ gets both the Hebrew and the Yiddish model ("he","yi").
 """
 import argparse
 import collections
+import gzip
 import json
 import os
 import re
@@ -130,9 +132,31 @@ def stats(rs):
             print("  ", k, len(v), f"{h(v)} h", f"{gb(v)} GB")
 
 
+def lines(rs):
+    """The queue as the controller reads it: JSON lines."""
+    return "".join(json.dumps({k: r[k] for k in ("qid", "url", "ext", "dur", "bytes", "models")}, ensure_ascii=False) + "\n"
+                   for r in rs).encode()
+
+
+def named(run):
+    """The rows of a named bulk run: r1 is everything but HM, hm is HM."""
+    hm = "media.heichalapp.com"
+    if run not in ("r1", "hm"):
+        raise SystemExit("the run is r1 (everything but HM) or hm")
+    rs = [r for r in rows() if (host(r["url"]) == hm) == (run == "hm")]
+    dark = sum(r["dur"] or 0 for r in rs if not r["lang"]) / max(1, sum(r["dur"] or 0 for r in rs))
+    if dark > 0.15:
+        raise SystemExit(f"{100 * dark:.0f}% of these hours have no language yet and would be transcribed twice. Build the language run "
+                         "into transcripts/data/lang/ first (docs/runbook.md).")
+    rs = sort_queue(rs)
+    print(f"queue {run}: {len(rs):,} recordings, {sum(r['dur'] or 0 for r in rs) / 3600:,.0f} hours")
+    return rs
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["stats", "write", "split"])
+    ap.add_argument("cmd", choices=["stats", "write", "split", "named"])
+    ap.add_argument("--run", default="r1", help="named: r1 or hm")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--machines", type=int, default=4)
     ap.add_argument("--first", help="comma list: only these reasons, in this order")
@@ -149,6 +173,10 @@ def main():
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(plan, f, indent=1)
             print(q, len(part), "rows", round(sum(r["dur"] or 0 for r in part) / 3600, 1), "h")
+        return
+    if a.cmd == "named":
+        with open(a.out, "wb") as f:
+            f.write(gzip.compress(lines(named(a.run)), 9, mtime=0))
         return
     rs = rows()
     if a.cmd == "stats":

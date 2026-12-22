@@ -129,7 +129,7 @@ class Host:
             self.w.hosts.remove(self)
             return
         if self.w.now - self.born > self.odd.get("dies", 1e12):
-            del self.v.live[self.iid]
+            self.v.destroy(self.iid)
             return
         if self.w.now - self.born < self.boot:
             return self.hb()
@@ -152,9 +152,18 @@ class Host:
             else:
                 self.out.append(spoken(q, m, d))
                 self.audio += d
+        if self.todo or self.out:
+            self.idle = None
+        else:
+            self.idle = self.idle or self.w.now
         if not self.todo:
             self.at = self.w.now
         self.send()
+        if self.idle and self.w.now - self.idle > (180 if self.end else 780):
+            self.stage = "finished"
+            self.hb()
+            self.v.destroy(self.iid)
+            return
         if self.end and not self.todo:
             self.stage = "finished"
         self.hb()
@@ -200,7 +209,8 @@ class FakeVast:
         return iid
 
     def destroy(self, iid):
-        self.live.pop(iid, None)
+        if self.live.pop(iid, None):
+            next(b for b in self.log if b["id"] == iid)["end"] = self.w.now
 
 
 def offers(n=20):
@@ -228,7 +238,8 @@ class Case(unittest.TestCase):
 
     def controller(self, **kw):
         a = types.SimpleNamespace(**{"run": "r1", "queue": self.queue(), "hours": 11.4, "boxes": 6, "keep": 1.0, "spend": 1000.0,
-                                     "max_1000h": 1.05, "stock": 0.5, "tick": 20, "work": self.tmp, **kw})
+                                     "max_1000h": 1.05, "stock": 0.5, "tick": 20, "work": self.tmp, "goon": False, "mode": "run",
+                                     **kw})
         k = C.Controller(self.c, self.bundle, a, self.v, self.w.clock, self.w.sleep, offers())
         self.n = getattr(self, "n", 0) + 1
         k.lease.who = f"c{self.n}"
@@ -379,6 +390,7 @@ class KillAndResume(Case):
     def test_unknown_instance_with_our_label(self):
         k = self.controller()
         self.ticks(k, 2)
+        self.v.log.append({"id": 7, "hourly": 0.0, "t": self.w.now})
         self.v.live[7] = {"label": "r1-t029", "actual_status": "running", "intended_status": "running"}
         self.v.live[8] = {"label": "r2-t001", "actual_status": "running", "intended_status": "running"}
         self.v.live[9] = {"label": "owner's own", "actual_status": "running", "intended_status": "running"}
@@ -550,9 +562,69 @@ class Telling(Case):
     def test_other_queue_under_the_same_name(self):
         self.ticks(self.controller(), 1)
         self.w.sleep(400)
+        whole = self.rows
         self.rows = self.rows[:-1]
-        with redirect_stdout(io.StringIO()), self.assertRaisesRegex(C.Stop, "another queue"):
-            self.controller().begin()
+        k = self.controller()
+        with redirect_stdout(io.StringIO()) as out:
+            k.begin()
+        self.assertIn("keeps the queue it began with", out.getvalue())
+        self.assertEqual(len(k.rows), len(whole))
+
+    def test_later_sessions(self):
+        """Each goes on after the last one until the run is over, and then does nothing."""
+        ends = []
+        for i in range(6):
+            ends.append(self.go(self.controller(hours=0.35, boxes=1, goon=True)))
+        self.assertRegex(ends[0], "^paused")
+        self.assertIn("finished", ends)
+        self.assertEqual(set(ends[ends.index("finished"):]), {"finished"})
+        n = json.loads(self.c.d[BASE + "state-r1.json"])["sessions"]
+        self.assertEqual(n, ends.index("finished") + 1)             # the idle ones after it changed nothing
+        self.all_right()
+
+    def test_a_stop_holds_for_later_sessions_but_not_for_a_person(self):
+        self.ticks(self.controller(), 5)
+        self.c.d[BASE + "control.json"] = b'{"want": "stop"}'
+        self.w.sleep(20)
+        self.assertEqual(self.go(self.controller(goon=True)), "stopped on request")   # it waited for the dead one's lease
+        self.assertEqual(self.v.live, {})
+        n = len(self.v.log)
+        self.assertEqual(self.go(self.controller(goon=True)), "stopped on request")
+        self.assertEqual(len(self.v.log), n)
+        self.assertEqual(self.go(self.controller()), "finished")
+        self.all_right()
+
+    def test_cancelled(self):
+        k = self.controller()
+        real, n = self.v.balance, [0]
+
+        def balance():
+            n[0] += 1
+            if n[0] == 9:
+                raise KeyboardInterrupt
+            return real()
+        self.v.balance = balance
+        self.assertRegex(self.go(k), "^interrupted")
+        self.assertEqual(self.go(self.controller(goon=True)), "finished")       # no waiting: it left in order
+        self.all_right()
+
+    def test_the_session_never_comes_back(self):
+        """Instances work off what they have, send it, and end; nothing is lost, and little is paid for nothing."""
+        self.rows = [{**r, "qid": f"rid:{i}"} for i, r in enumerate(self.rows * 40, 1)]        # 8,000 hours
+        self.v.credit0 = 30.0
+        self.ticks(self.controller(stock=6.0), 60)
+        self.assertEqual(len(self.v.live), 6)
+        for _ in range(12 * 90):
+            self.w.sleep(40)                                        # twelve hours
+        self.assertEqual(self.v.live, {})
+        work = sum(b["hourly"] * h / 3600 for b, h in ((b, b["end"] - b["t"]) for b in self.v.log))
+        k = self.controller(goon=True, stock=6.0)
+        with redirect_stdout(io.StringIO()):
+            k.begin()
+            k.tick()
+        done = sum(self.rows[k.index[q]]["dur"] for q, _ in k.done) / 3600
+        self.assertGreater(done, 6 * 240 * 5.5)                     # almost six hours of each instance
+        self.assertLess(1000 * work / done, 0.95)                   # $ per 1,000 h: hardly dearer than with a controller
 
 
 class Agent(unittest.TestCase):
@@ -639,6 +711,35 @@ class Agent(unittest.TestCase):
     def piece(q, k, n):
         with open(os.path.join(q, f"{k:05d}.jsonl"), "w", encoding="utf-8") as f:
             f.writelines(json.dumps({"n": k}) + "\n" for _ in range(n))
+
+
+class Output(unittest.TestCase):
+    """What is printed may be read by others."""
+    def test_errors_carry_no_secrets(self):
+        secret = ("https://acc123.r2.cloudflarestorage.com/chassidus/transcripts/_run/0123456789abcdef0123456789abcdef01234567/in/x?"
+                  "X-Amz-Signature=abcdef0123456789abcdef0123456789")
+        for e in (OSError(f"cannot open {secret}"), KeyError(secret), RuntimeError("203.0.113.7:22 said no to 9f8e7d6c5b4a39281706f5e4d3c2"),
+                  ValueError("bad line: TRANSCRIPTS_RUN=" + "A" * 80)):
+            with redirect_stdout(io.StringIO()) as out:
+                try:
+                    raise e
+                except Exception as x:  # noqa: BLE001
+                    C.tell(x)
+            t = out.getvalue()
+            self.assertIn(type(e).__name__, t)
+            self.assertIn("test_controller.py:", t)
+            for bad in ("cloudflarestorage", "Signature", "0123456789abcdef", "203.0", "9f8e7d", "AAAA"):
+                self.assertNotIn(bad, t)
+
+    def test_main_never_shows_a_traceback(self):
+        os.environ["TRANSCRIPTS_RUN"] = "not a bundle"
+        try:
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(C.main(["check", "--run", "r1"]), 1)
+        finally:
+            del os.environ["TRANSCRIPTS_RUN"]
+        self.assertIn("not a whole bundle", out.getvalue())
+        self.assertNotIn("Traceback", out.getvalue())
 
 
 class Credentials(unittest.TestCase):
