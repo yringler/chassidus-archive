@@ -1,0 +1,23 @@
+{
+ "project": "annotations",
+ "subject": "What is made from the transcripts: summaries, timed outlines, moments, citations, and the public tables built from them",
+ "entry_doc": "README.md",
+ "status": "planning and tools (2026-12-22): no results yet",
+ "docs": {
+  "docs/plan.md": "features, method, order of work, owner decisions",
+  "docs/format.md": "result fields, writing rules, public filter, checks, paths, rerun rules (draft)",
+  "docs/runbook.md": "how to run a batch and the test"
+ },
+ "files": {
+  "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; VERSION",
+  "data/test_set.json": "the 60 test recordings: qid, lang, kind, variant, dur_s, speaker_id, taught_year, url",
+  "scripts/pick_test.py": "chooses them",
+  "scripts/transcript.py": "reads, grades and pages a transcript; finds copied words",
+  "scripts/source_text.py": "finds the chapter of Tanya a class reads, from the words said",
+  "scripts/check.py": "the checker",
+  "scripts/results.py": "paths, versions, the current result, joining long recordings",
+  "scripts/wanted.py": "the list of results wanted, in fixed batches",
+  "scripts/job.py": "prepare, finish, push, status",
+  "scripts/test_annotations.py": "tests"
+ }
+}

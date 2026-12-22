@@ -173,6 +173,13 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/ayin-beis/m/vayedaber-elokim/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/ayin-beis/m/vayigash/",
    "from": [
     "/ofen/hemshechim/ayin-beis/"
@@ -573,6 +580,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/0e2da5457c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/0fe259af52/",
    "from": [
     "/ofen/m/54380/",
@@ -593,10 +607,9 @@
   {
    "href": "/maamarim/m/15d8afb86f/",
    "from": [
-    "/ofen/maamarim/admur-hazaken/",
-    "/ofen/sefarim/likkutei-torah/"
+    "/ofen/maamarim/admur-hazaken/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/maamarim/m/1880a17d32/",
@@ -658,10 +671,9 @@
   {
    "href": "/maamarim/m/238fb91bc9/",
    "from": [
-    "/ofen/maamarim/admur-hazaken/",
-    "/ofen/sefarim/likkutei-torah/"
+    "/ofen/maamarim/admur-hazaken/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/maamarim/m/2596adfcff/",
@@ -671,6 +683,13 @@
     "/ofen/maamarim/rashab/"
    ],
    "pages": 3
+  },
+  {
+   "href": "/maamarim/m/261897a9dd/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/m/26561b8802/",
@@ -777,13 +796,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/3db5d5129f/",
-   "from": [
-    "/ofen/maamarim/admur-hazaken/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/3df1469759/",
    "from": [
     "/ofen/hemshechim/ayin-beis/",
@@ -833,10 +845,10 @@
    "href": "/maamarim/m/4836a07adf/",
    "from": [
     "/ofen/m/1004610/",
-    "/ofen/m/1004707/",
-    "/ofen/maamarim/rebbe/"
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/sefer-hamaamarim/"
    ],
-   "pages": 4
+   "pages": 3
   },
   {
    "href": "/maamarim/m/49d262bc8b/",
@@ -944,13 +956,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/5c4800c9e4/",
-   "from": [
-    "/ofen/maamarim/admur-hazaken/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/5dc2539a62/",
    "from": [
     "/ofen/m/1004740/",
@@ -968,6 +973,13 @@
   },
   {
    "href": "/maamarim/m/619856e68f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/637c3c0eb6/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
    ],
@@ -1104,6 +1116,13 @@
    "pages": 3
   },
   {
+   "href": "/maamarim/m/893e15f9fa/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/9157a7269c/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
@@ -1221,6 +1240,14 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/a77b5d1d30/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/abeaf3151d/",
    "from": [
     "/ofen/m/1011279/",
@@ -1333,10 +1360,9 @@
   {
    "href": "/maamarim/m/c83683741b/",
    "from": [
-    "/ofen/maamarim/admur-hazaken/",
-    "/ofen/sefarim/likkutei-torah/"
+    "/ofen/maamarim/admur-hazaken/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/maamarim/m/cbe58832e3/",
@@ -1450,13 +1476,6 @@
   },
   {
    "href": "/maamarim/m/e94d4fdd11/",
-   "from": [
-    "/ofen/maamarim/admur-hazaken/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/eae44e67a1/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
    ],

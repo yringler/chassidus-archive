@@ -409,11 +409,36 @@ def test_archive_ids_helpers():
 def test_placer_match():
     import archive_place as P
     pl = P.Placer.__new__(P.Placer)
+    pl.nth, pl.split, pl.want = {}, set(), None
     c = [('piece:lt:0:אני_לדודי', ['אני', 'לדודי'], 's'), ('piece:lt:0:אני_לדודי_א', ['אני', 'לדודי'], 's'),
          ('piece:lt:0:אני_לדודי_ב', ['אני', 'לדודי'], 's')]
     eq(pl._match(['אני', 'לדודי'], c)[0], 'piece:lt:0:אני_לדודי', 'a tie goes to the piece with no part suffix')
     eq(pl._match(['אני', 'לדודי'], c[1:]), P.AMBIGUOUS, 'parts only: ambiguous, neither placed nor minted')
     eq(pl._match(['שבת', 'שבתון'], c), None, 'no match')
+
+
+def test_placer_numbered():
+    """2026-12-22: two maamarim of one section with one opening: the title's number decides."""
+    import archive_place as P
+    for t, n in (('פרשת מסעי ד"ה אלה מסעי (ג) הרב לימא', 3), ('דה אלה מסעי בני ישראל מאמר ב חלק א', 2),
+                 ("צו את בני ישראל (הב')", 2), ('אני לדודי השני', 2), ('דה אלה מסעי חלק ב', None), ('שיעור ג', None)):
+        eq(P.title_ordinal(t), n, f'the maamar number in {t}')
+    pl = P.Placer.__new__(P.Placer)
+    m, y = ['אלה', 'מסעי'], ['ששת', 'ימים']
+    c = [('piece:lt:0:אלה_מסעי_א', m, 's'), ('piece:lt:0:אלה_מסעי_ב', m, 's'), ('piece:lt:0:אלה_מסעי_ג', m, 's')]
+    pl.nth, pl.split, pl.want = {x[0]: i + 1 for i, x in enumerate(c)}, {c[1][0]}, 2
+    eq(pl._match(m, c)[0], c[1][0], 'the title says (ב)')
+    pl.want = None
+    eq(pl._match(m, c), P.AMBIGUOUS, 'no number, two not split off by hand: ambiguous')
+    eq(pl._match(m, c[:2])[0], c[0][0], 'no number: the piece the other was split off from')
+    d = [('piece:lt:0:ששת_ימים_א', y, 's'), ('piece:lt:0:ששת_ימים_תאכל', y + ['תאכל'], 's'),
+         ('piece:lt:0:ששת_ימים_השלישי', y + ['השלישי'], 's')]
+    pl.nth, pl.split = {d[0][0]: 1, d[2][0]: 3}, set()
+    eq(pl._match(y, d), P.AMBIGUOUS, 'ששת ימים names none of them')
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
+    for k in (10990, 10997, 10998, 11007, 11008, 11012):
+        eq(rows[k]['piece'], ['piece:likkutei_torah:0:אלה_מסעי_ב'], f'item {k}: מאמר ב')
+    eq(rows[9904]['piece'], ['piece:likkutei_torah:0:ויקרא_משה'], 'item 9904: the Ki Savo maamar (item_map)')
 
 
 def test_committed_placement():

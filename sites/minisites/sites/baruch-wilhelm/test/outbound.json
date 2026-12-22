@@ -960,13 +960,6 @@
    "pages": 1
   },
   {
-   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2w2w1t7p",
-   "from": [
-    "/baruch-wilhelm/parsha/pekudei/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2wsqi82n",
    "from": [
     "/baruch-wilhelm/parsha/beshalach/"
@@ -1193,10 +1186,9 @@
   {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k57bh3x9e",
    "from": [
-    "/baruch-wilhelm/parsha/bo/",
-    "/baruch-wilhelm/parsha/lech-lecha/"
+    "/baruch-wilhelm/parsha/bo/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5amq3zzn",
@@ -1367,6 +1359,13 @@
    "pages": 1
   },
   {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7l7fdt16",
+   "from": [
+    "/baruch-wilhelm/parsha/pekudei/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7mugai7x",
    "from": [
     "/baruch-wilhelm/parsha/vayechi/"
@@ -1377,6 +1376,13 @@
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7o7bd4qq",
    "from": [
     "/baruch-wilhelm/parsha/tetzaveh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7td8q21h",
+   "from": [
+    "/baruch-wilhelm/parsha/toldos/"
    ],
    "pages": 1
   },
@@ -1570,6 +1576,13 @@
    "pages": 1
   },
   {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kbvuraoda",
+   "from": [
+    "/baruch-wilhelm/parsha/behaaloscha/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kc1s741vw",
    "from": [
     "/baruch-wilhelm/parsha/miketz/"
@@ -1668,9 +1681,9 @@
    "pages": 1
   },
   {
-   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/krp0chs0",
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/keu3xmt4",
    "from": [
-    "/baruch-wilhelm/parsha/toldos/"
+    "/baruch-wilhelm/parsha/lech-lecha/"
    ],
    "pages": 1
   },
@@ -1703,7 +1716,7 @@
  "source_links": {
   "otzerhachassidus.com": 166,
   "video.chasidut.net": 19,
-  "www.chabad.org": 92,
+  "www.chabad.org": 94,
   "www.youtube.com": 47
  }
 }

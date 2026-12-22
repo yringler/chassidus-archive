@@ -71,7 +71,27 @@ import norm as N  # noqa: E402
 # overrides/pieces.json: key a piece sid, decision the sids that name the same maamar, where the word rules (rule 4)
 # cannot tell (several maamarim of one opening in one section: Likkutei Torah's three ששת ימים); joined with method
 # `owner_join`. A sid no recording or subject carries fails the build (missing); a join the rules already made is stale.
+# Or (2026-12-22) the decision is an object, `{"rids": [...], "label_he": "..."}`: the recordings listed study the
+# key's maamar, whatever their folder or title gave (`piece_method` `split`), and `label_he` (optional) is its label
+# (`label_method` `override`). For two maamarim the same words open: each gets its own sid, which word joins then
+# leave alone. `ext` (`["chabadorg:3140534"]`, ext_maamarim src:ext_id) names the external lists' entries for
+# the piece, where its words fit a wrong one or its lists give two years (ext_sources.py). Any one of the three may stand alone.
 OVERRIDES = ('pieces',)
+
+
+def validate_override(ctx, name, d):
+    k, dec = d['key'], d['decision']
+    if not isinstance(k, str) or not re.fullmatch(r'piece:[^:\s]+:\d+:\S+', k):
+        return 'key must be a piece sid'
+    if isinstance(dec, dict):
+        if not dec or not set(dec) <= {'rids', 'label_he', 'ext'} or not isinstance(dec.get('rids', []), list) or \
+                any(type(r) is not int for r in dec.get('rids', [])):
+            return 'an object decision is {"rids": [recording ids], "label_he": text, "ext": [src:ext_id]}, any of them'
+        if 'ext' in dec and (not dec['ext'] or not isinstance(dec['ext'], list)):
+            return 'ext must be a list of src:ext_id'
+    elif not isinstance(dec, list) or any(not isinstance(s, str) or not s.startswith('piece:') for s in dec):
+        return 'decision must be a list of piece sids or an object'
+    return None
 
 BLOCK_GENRES = ('genre:niggun', 'genre:story', 'genre:farbrengen', 'genre:yechidus', 'genre:daily')
 SERIES_LABEL = re.compile(r'series\s*#', re.I)
@@ -566,6 +586,21 @@ def run(ctx):
             f = oz_f.get(xref.oz_class_of(media_of[rid - 1_000_000])) if rid - 1_000_000 in media_of else None
         r['occ'] = {x for x in (f or {}).get('parsha', []) + (f or {}).get('cal', []) if not re.fullmatch(r'cal:\d\d', x)}
 
+    # ---- 2026-12-22: an HM file's sefer code (sections.tolt_file) moves the folder's maamar to that sefer; a piece
+    # that overrides/recordings.json gives wins over the folder's
+    moved = {}                                          # new sid -> the folder's sid
+    for rid, r in rows.items():
+        f = item_f.get(rid) if rid < 1_000_000 else None
+        if f is None:
+            continue
+        if 'piece' in (f.get('fixed') or ()):
+            r.update(raw=f['piece'][0] if f['piece'] else None, how='override' if f['piece'] else None, hit=None)
+        elif f.get('tolt_code') and re.match(r'piece:(torah_or|likkutei_torah):', r['raw'] or ''):
+            new = f"piece:{f['tolt_code']}:" + r['raw'].split(':', 2)[2]
+            if new != r['raw']:
+                moved[new] = r['raw']
+            r['raw'] = new
+
     # ---- hemshech placements (hemshech.py; the same inputs as before d1-6, so hemshech_maamarim is unchanged)
     vocab = ctx.read_json(hemshech.VOCAB)
     placer = hemshech.Placer(vocab)
@@ -582,6 +617,28 @@ def run(ctx):
         placed[rid] = (hs[0]['key'], hs[0]['work'], key, how, matched)
         r['maamar'] = (hs[0]['key'], key) if key and how in HEMSHECH_TITLE_METHODS else None
     ctx.state['pieces.hemshech'] = placed
+
+    # ---- 2026-12-22: two maamarim under one opening, told apart by hand (overrides/pieces.json `rids`)
+    ov = ctx.overrides
+    split = {}                                          # sid -> label_he or None
+    by_hand = {}                                        # sid -> [src:ext_id]
+    for d in ov.decisions('pieces'):
+        dec = d['decision']
+        if not isinstance(dec, dict):
+            continue
+        gone = [r for r in dec.get('rids', ()) if r not in rows]
+        if gone:
+            ov.missing('pieces', d['key'], f'no recording {gone}')
+            continue
+        ch = 'label_he' in dec or 'ext' in dec
+        for rid in dec.get('rids', ()):
+            ch = ch or rows[rid]['raw'] != d['key']
+            rows[rid].update(raw=d['key'], how='split', hit=None)
+        if 'ext' in dec:
+            by_hand[d['key']] = dec['ext']
+        if 'rids' in dec or 'label_he' in dec:
+            split[d['key']] = dec.get('label_he')
+        ov.applied('pieces', d['key'], changed=ch)
 
     # ---- 4. join the sids that name one maamar
     counts = collections.Counter(r['raw'] for r in rows.values() if r['raw'])
@@ -605,8 +662,9 @@ def run(ctx):
             J.add(p)
             if not J.join(own, p, 'vocab'):
                 raise ValueError(f'hemshechim.json: {p} is listed under two maamarim')
-    ov = ctx.overrides
     for d in ov.decisions('pieces'):
+        if isinstance(d['decision'], dict):
+            continue
         sids = [d['key']] + list(d['decision'])
         unknown = [p for p in sids if p not in J.parent]
         if unknown:
@@ -625,17 +683,19 @@ def run(ctx):
         if r['raw']:
             ctx_occ[r['raw']] |= r['occ']
     # team 5: a Likkutei Sichos sid names its sicha exactly; word joins would merge sichos of one parsha
-    Identity(works, rebbes, ctx_years, ctx_occ).join_words(J, [s for s in J.parent if not sichos.is_sicha_sid(s)])
+    Identity(works, rebbes, ctx_years, ctx_occ).join_words(J, [s for s in J.parent if not sichos.is_sicha_sid(s) and not split.get(s)])   # a new piece (it has a label) is never joined back
     for r in src:                                       # folder labels as label votes
         if r['src_kind'] != 'otzer_term':
             for s in r['sids']:
                 if s.startswith('piece:'):
                     label_votes[s][_label(r['label'])] += 1
+    for new, old in sorted(moved.items()):
+        label_votes[new].update(label_votes[old])
     # everything a later stage needs to add evidence and finish again (ext_sources, pipeline d1-7)
     st = {'rows': rows, 'J': J, 'msids': msids, 'own_of': own_of, 'works': works, 'rebbes': rebbes,
           'label_votes': label_votes, 'folders': folders, 'cls': cls, 'subj0': subj, 'src0': src,
           'hm_sids': {r['raw'] for rid, r in rows.items() if rid < 1_000_000 and r['raw']}, 'weak': set(),
-          'sid_method': {}}
+          'sid_method': {}, 'split': split, 'ext_by_hand': by_hand}
     ctx.state['pieces.work'] = st
     finish(ctx, st)
     emit(ctx, st)
@@ -811,6 +871,10 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         if occ.startswith('avos_'):
             n = int(occ[5:])
             return f'פרקי אבות פרק {sichos.heb(n)}', f'Pirkei Avos ch. {n}'
+        pair = occ.split('-')
+        if len(pair) == 2 and all('parsha:' + p in subj_label for p in pair):      # `matos-masei`
+            he, en = zip(*(subj_label['parsha:' + p] for p in pair))
+            return '-'.join(he), '-'.join(en)
         for sid in ('parsha:' + occ, 'cal:' + occ):
             if sid in subj_label:
                 he, en = subj_label[sid]
@@ -904,6 +968,8 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
             label_how = label_en_how = 'sicha'
         elif entry:
             label, label_how = entry['he'], 'vocab'
+        elif st['split'].get(c):                              # overrides/pieces.json names the maamar
+            label, label_how = st['split'][c], 'override'
         elif own_votes:
             label, label_how = sorted(own_votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], 'votes'
         elif votes:
@@ -986,6 +1052,16 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         rec_occ[rid] = [x for x in (f.get('parsha') or []) + (f.get('cal') or []) if not re.fullmatch(r'cal:\d\d', x)]
     adds, new_secs = sections.rid_sections(ctx.state['pieces.hemshech'], ctx.read_json(hemshech.VOCAB), out, rec_secs,
                                            works, agree, words)
+    # 2026-12-22: Melukat, the volume of the maamar in the four-volume edition, for a recording whose folder gave
+    # none (sections.drop_title_volume)
+    mel = 'sefer_hamaamarim_melukat'
+    vol_of = {r['sid']: r['volume'] for r in piece_rows if r['work'] == mel and r['volume']}
+    for rid, (p, _raw, _how) in out.items():
+        f = (facets.get(rid) if rid < 1_000_000 else oz_f.get(cls_of.get(rid))) or {}
+        if vol_of.get(p) and f'work:{mel}' in (f.get('work') or ()) and \
+                not any(x.startswith(f'sec:{mel}:v') for x in rec_secs[rid]) and \
+                f'sec:{mel}:v{vol_of[p]}' in sec_sids:
+            adds.setdefault(rid, []).append((f'sec:{mel}:v{vol_of[p]}', 'piece_volume'))
     ctx.state['sections.of_rid'] = adds
     sec_n = collections.defaultdict(collections.Counter)
     for rid, xs in adds.items():
@@ -1013,7 +1089,8 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         sv = collections.Counter(x for rid in by_piece[c] for x in rec_secs.get(rid, ())
                                  if prow['work'] and x.startswith(f"sec:{prow['work']}:"))
         if sv:
-            top, n = sv.most_common(1)[0]
+            # the commonest; on a tie the narrower one (2026-12-22: `toldos`, not `sefer_bereishis`)
+            top, n = min(sv.items(), key=lambda kv: (-kv[1], ':sefer_' in kv[0], kv[0]))
             if n * 2 > len(by_piece[c]):
                 psec[c] = (top, 'recordings')
     new_subj = sections.finish_subjects(V, keep + subj_rows + ys_rows, piece_hints=hints)

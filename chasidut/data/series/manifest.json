@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":1860,
- "bytes":1087643,
+ "bytes":1087576,
  "fields":[
   "key","series_key","name","name_method","category","sub_id","sub_name","sub_label","speaker_id","sids","members","hours","first_added","last_added","order_method","shape","shape_method","work","work_method","lang",
   "lang_method"
@@ -13,14 +13,14 @@
  "built_by":"chasidut/scripts/archive_ids.py",
  "shards":[
   {"file":"ids-343881723-96313086257.jsonl","rows":200,"key_min":343881723,"key_max":96313086257,"bytes":116145,"sha256":"644c50ae53dd5aaaf1b568c8f46a90bbbdb1cc930ee8e857f44149ce1bc75711"},
-  {"file":"ids-96384644104-220307113794.jsonl","rows":200,"key_min":96384644104,"key_max":220307113794,"bytes":116854,"sha256":"4d28768f4c97224868541298ba57bed5b176c075b06ab49d4b33529922eaa850"},
-  {"file":"ids-220543948803-341641904379.jsonl","rows":200,"key_min":220543948803,"key_max":341641904379,"bytes":116538,"sha256":"83d498b20223d88e44364dde5446dee70f19b49ff976b0e0ccb3ba434bc9dae4"},
-  {"file":"ids-341745581180-454042330703.jsonl","rows":200,"key_min":341745581180,"key_max":454042330703,"bytes":117651,"sha256":"5670b81aaa12e5bb169492434ee9529f4c9adf08b06b8b177222856e342f8ed0"},
-  {"file":"ids-454102730261-567917711222.jsonl","rows":200,"key_min":454102730261,"key_max":567917711222,"bytes":117242,"sha256":"46256f3ea6a5a5517a80ea445f54fbd07c2218ccb0553495eb1c1bc5cd3ea00f"},
-  {"file":"ids-568088243579-695675040939.jsonl","rows":200,"key_min":568088243579,"key_max":695675040939,"bytes":118100,"sha256":"47ca4e2f9c58e3636deabc8a19d75e0be920cf8b1ab31d14f911ecea666c571d"},
+  {"file":"ids-96384644104-220307113794.jsonl","rows":200,"key_min":96384644104,"key_max":220307113794,"bytes":116843,"sha256":"2f2717c6b1c986ae91907eae8581e83c2d6dcad7c4ed0120a9b56b73407fa5d1"},
+  {"file":"ids-220543948803-341641904379.jsonl","rows":200,"key_min":220543948803,"key_max":341641904379,"bytes":116466,"sha256":"5ac2d4f59ee825bbb1697b0eddb546ff0ecbc9018e61c28bb8468b35cd9bd408"},
+  {"file":"ids-341745581180-454042330703.jsonl","rows":200,"key_min":341745581180,"key_max":454042330703,"bytes":117654,"sha256":"52893becf5ccd08be548d16f11a7a2c89648b59388966c44e35691f13162e44f"},
+  {"file":"ids-454102730261-567917711222.jsonl","rows":200,"key_min":454102730261,"key_max":567917711222,"bytes":117282,"sha256":"c90e6ed80323989ac169c93ac18d5d4f48c908fa0c0550d53dfc1be8c2409dc3"},
+  {"file":"ids-568088243579-695675040939.jsonl","rows":200,"key_min":568088243579,"key_max":695675040939,"bytes":118022,"sha256":"6fd7ad444bf0292a979f35f62e3db2376e43a183a5f57d19a1831df111c6456d"},
   {"file":"ids-696538516593-824653870967.jsonl","rows":200,"key_min":696538516593,"key_max":824653870967,"bytes":117028,"sha256":"2d7ad520f9d1e3a031457aebb8c5ced483e3634f6c66f72eab04b8a99a55d7a6"},
-  {"file":"ids-825154454140-946115498614.jsonl","rows":200,"key_min":825154454140,"key_max":946115498614,"bytes":116441,"sha256":"cf558e8b5a48d47c395520b3caaf5186aba8ce0ab4700de9727a3237349538fe"},
-  {"file":"ids-946187001538-1066927563975.jsonl","rows":200,"key_min":946187001538,"key_max":1066927563975,"bytes":116713,"sha256":"6db1ac9289a35b06670866ddbec9b48f6b51e3dcbd65a6d41efdc19f963db474"},
+  {"file":"ids-825154454140-946115498614.jsonl","rows":200,"key_min":825154454140,"key_max":946115498614,"bytes":116461,"sha256":"a4de837f84d0314f2160f23c56b1f3f7bf6dbdba03ab185e9c1bda4567663fd8"},
+  {"file":"ids-946187001538-1066927563975.jsonl","rows":200,"key_min":946187001538,"key_max":1066927563975,"bytes":116744,"sha256":"5acfef081c8334565ef25e135a2ac6121b59e8de9f1882b0341350d551a34ff5"},
   {"file":"ids-1067489689456-1099430818395.jsonl","rows":60,"key_min":1067489689456,"key_max":1099430818395,"bytes":34931,"sha256":"90dd56cd5083686f91402ba1e3086242fff87e7fa8ebcb0f0b55a5b82189b3f3"}
  ]
 }

@@ -1,0 +1,30 @@
+# texts/
+
+The printed text of the sefarim that classes teach, so that a class can be set beside the line it explains. Tanya so far.
+
+| Part | What |
+|---|---|
+| [data/](data/README.md) | `tanya-*.jsonl`: all of Tanya, one row for each paragraph, keyed by the archive's own section ids |
+| `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
+| [raw/README.md](raw/README.md) | how to download it again |
+| `scripts/fetch.py`, `scripts/build.py`, `scripts/link_*.py`, `scripts/toc.py` | the download, the text, the links, the tables of contents |
+
+**Source and license.** Sefaria's copy of the Kehot edition, © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit Kehot and Sefaria.
+
+**The text of every other sefer: chabad.org first, chabadlibrary.org second.** Both are under copyright and only ids and links are kept here. If permission comes, the text can be fetched by those ids and put beside our own section and piece ids, with nothing to match again. Where the ids are:
+
+| What | Where | State (2026-12-22) |
+|---|---|---|
+| Tanya | `data/links/tanya.jsonl` | all 119 chapters on both sites, and 13 pieces of Kuntres Acharon |
+| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 272 of their 290 maamarim, 200 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
+| Siddur Im Dach, most of Or HaTorah, Maamarei Admur HaZaken | nowhere yet | on neither of the two sites |
+| The Maharash, the Rashab and the Rayatz | `data/links/later.jsonl` | Ayin-Beis complete (44 maamarim), Kuntres Umaayan (28) and Heichaltzu (32) complete, 7 of 10 maamarim of the Maharash, 2 of 57 of the Rayatz |
+| Samach-Vav | the printed page and PDF page of each maamar on HebrewBooks, in [hebrewbooks/data/](../hebrewbooks/README.md) | on neither of the two sites. No links to its pages until HebrewBooks agrees |
+| Sefer HaMaamarim of the Rashab; HaAvodah, HaTefillah, Etz HaChaim | nowhere yet | on neither of the two sites |
+| Likkutei Sichos and the Rebbe's maamarim | `data/links/rebbe.jsonl` | Likkutei Sichos 210 of 223 sichos and all 36 volumes; the 168 maamarim classes learn from Melukat, all; his other maamarim 145 of 261, most of the rest from 5736–5745, years the sites barely have |
+| What `unified/` had linked before | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | the 194 no other file has |
+| The whole tables of contents, matched to a recording or not | [chabadorg/](../chabadorg/README.md) (11 books), [chabadlibrary/](../chabadlibrary/README.md) | complete for the books captured |
+
+In all, 871 of the 1,268 maamarim and sichos have a link, 814 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,249 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
+
+**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript.

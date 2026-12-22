@@ -116,8 +116,8 @@
   "title_work_over_playlist":26
  },
  "sids_by_method":{
-  "dibur_title":579,
-  "dibur_title_en":115,
+  "dibur_title":588,
+  "dibur_title_en":119,
   "dibur_title_other_section":1,
   "dibur_title_speaker":8,
   "dibur_title_variant":7,
@@ -126,13 +126,13 @@
   "hemshech":70,
   "hemshech_maamar":70,
   "hemshech_work":21,
-  "ls_title":657,
+  "ls_title":659,
   "maamar_year_rebbe":959,
-  "piece_section":79,
+  "piece_section":89,
   "playlist_map":1838,
   "playlist_rule":11015,
   "sefer_year_section":28,
-  "subject_parent":3288,
+  "subject_parent":3315,
   "title_classifier":4518,
   "title_day":2895,
   "title_day_window":324,
@@ -148,20 +148,20 @@
   "title_year_over_playlist":23,
   "work_genre":2979,
   "work_parent":147,
-  "work_parsha_section":334,
-  "work_rebbe":2449
+  "work_parsha_section":335,
+  "work_rebbe":2438
  },
  "facet_rows":{
   "rebbe":5181,
   "work":5035,
-  "section":2237,
+  "section":2264,
   "parsha":2246,
   "cal":6036,
   "year":3376,
   "genre":6880,
   "topics":1194,
   "persons":29,
-  "piece":1293
+  "piece":1308
  },
  "date_method":{
   "desc_bare_year":1,
@@ -341,21 +341,21 @@
  "course":{
   "method":{
    "event":1889,
-   "none":7533,
+   "none":7528,
    "pass":203,
-   "piece":1287,
+   "piece":1302,
    "section":176,
    "series_section":57,
    "series_work":645,
-   "stem":896,
+   "stem":886,
    "work_year":106
   },
   "join":{
-   "existing":1079,
-   "new":4180,
-   "none":7533
+   "existing":1087,
+   "new":4177,
+   "none":7528
   },
-  "courses":2413
+  "courses":2416
  },
  "names":{
   "":1,
@@ -403,7 +403,7 @@
    "taught":[8782,6902.1],
    "subject":[8489,6885.3],
    "work":[3805,1760.6],
-   "section_parsha_piece":[2731,2007.2],
+   "section_parsha_piece":[2739,2015.4],
    "genre":[5272,4961.3],
    "cal":[4718,4195.6],
    "series":[8162,6625.7],
@@ -494,7 +494,7 @@
     "taught":[252,318.5],
     "subject":[236,307.1],
     "work":[56,87.2],
-    "section_parsha_piece":[118,126.9],
+    "section_parsha_piece":[122,131.8],
     "genre":[110,212.7],
     "cal":[100,159.8],
     "series":[236,305.9],
@@ -512,7 +512,7 @@
     "taught":[156,294.1],
     "subject":[144,280.5],
     "work":[64,59.2],
-    "section_parsha_piece":[68,72.8],
+    "section_parsha_piece":[70,74.3],
     "genre":[103,246.0],
     "cal":[62,205.8],
     "series":[151,280.4],
@@ -566,7 +566,7 @@
     "taught":[108,158.6],
     "subject":[138,195.7],
     "work":[32,30.2],
-    "section_parsha_piece":[40,31.9],
+    "section_parsha_piece":[42,33.7],
     "genre":[95,174.2],
     "cal":[91,163.4],
     "series":[128,189.8],

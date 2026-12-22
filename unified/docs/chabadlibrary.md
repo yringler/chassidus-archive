@@ -85,7 +85,7 @@ Sizes: a `children` response 1–8 KB, a page 2–5 KB, a `childrenPages` entry 
 | 4 נשא את ראש | נשא 5672 | 4, `ש"פ נשא, וש"פ בהעלותך, תער"ב`, p. יח (said over two Shabbosos) |
 | 8 מי מנה עפר יעקב | בלק 5672, by verse | 8, `ש"פ בלק, תער"ב`, p. מז, `מי מנה עפר יעקב ומספר את רובע ישראל` |
 
-The site also dates the year 5673 maamarim that otzer tags 5672 (`ויגש`: entry 34, `ש"פ ויגש, תער"ג`), which is what our `opening_other_year` rows of ויגש, ואלה שמות, מצה זו and יהודה אתה needed. Part 2 runs from `ליל ב' דר"ה, העת"ר` to `ש"פ וירא, עתר"ו` (5676) and part 3 is the one written addendum (`המשך בכתב, שלא נאמר`).
+The site also dates the maamarim that otzer tags 5672, which is what our `opening_other_year` rows of ויגש, יהודה אתה, ואלה שמות and מצה זו needed: they are of 5675, in part 2 (`ויגש`: entry 19, 3601330095, `ש"פ ויגש, העת"ר`). Corrected 2026-12-22: this said entry 34 and תער"ג, and our list had them under 5673 ([maamarim.md](maamarim.md)). Part 2 runs from `ליל ב' דר"ה, העת"ר` to `ש"פ וירא, עתר"ו` (5676) and part 3 is the one written addendum (`המשך בכתב, שלא נאמר`).
 
 ### Hemshech Samach-Vav
 

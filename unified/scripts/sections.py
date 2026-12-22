@@ -21,6 +21,12 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
                     title (title טו, file 16) or an ambiguous chain (`seif_14-19-21`) changes nothing
      ls_sicha       Likkutei Sichos (sichos.py): the volume the title names, when the facets carry none or several
                     (`ליקוטי שיחות חלק ב' – ח"י אלול` was read as volumes 2-18)
+     hm_file_code   (2026-12-22) an HM item of Torah Or or Likkutei Torah whose file name carries the other sefer's
+                    course code (`…_page_3a_…_lt56-t_part_1`; `to<n>` / `lt<n>`): the sections move to the sefer the
+                    code names (`sec:torah_or:beshalach` -> `sec:likkutei_torah:beshalach`), and the other work goes.
+                    855 of 872 coded items agree with their folders; the 17 that did not were all misfiled
+     hm_file_parsha the same file names open with their parsha (`03-vayishlach_…`): when the item's folders name that
+                    parsha and another one, the section is the file's (697 agree; 2 changed, both `ויאמר יעקב`)
      mishna_file    row 27: a work with works.json `subsections` (Pirkei Avos): the HM file name's chapter and
                     mishna (`…_chapter_2_mishna_9_…`, `chapter_1,_mishna_6_--_…`, `perek_2,_mishna_1`, a range
                     `mishna_8-9`, a list `mishna_12_&_16`; file_subdivisions) give `sec:<work>:<chapter>:<mishna>`
@@ -80,7 +86,7 @@ import text_fields
 
 LEVELS = ('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter',
           'os', 'siman', 'seif', 'mishna')
-ROW_METHODS = ('title_narrow', 'title', 'file_range', 'ls_sicha', 'mishna_file', 'mishna_title', 'hemshech',
+ROW_METHODS = ('hm_file_code', 'hm_file_parsha', 'piece_volume', 'title_narrow', 'title', 'file_range', 'ls_sicha', 'mishna_file', 'mishna_title', 'hemshech',
                'piece_vocab', 'piece_peer')
 ORD_METHODS = ('front_matter', 'number', 'vocab', 'occasion', 'ext_ord', 'label')
 COLUMNS = ('key', 'sid', 'facet', 'label_he', 'label_en', 'label_method', 'parent_sid', 'n', 'level', 'ord',
@@ -160,15 +166,80 @@ def division_anywhere(title, words):
     return out
 
 
+_TOLT_CODE = re.compile(r'[_-](to|lt)\d{1,3}(?=[-_]|$)')
+_TOLT_OF = {'to': 'torah_or', 'lt': 'likkutei_torah'}
+
+
+def tolt_code(file_name):
+    """The sefer an HM file name's course code names: `…_lt56-t_part_1` -> likkutei_torah; None without one."""
+    m = _TOLT_CODE.search((file_name or '').lower().replace(' ', '_'))
+    return _TOLT_OF[m.group(1)] if m else None
+
+
+def tolt_file(V, d, file_name):
+    """hm_file_code and hm_file_parsha (module docstring): the file name settles the sefer and the parsha of a
+    Torah Or / Likkutei Torah item. Changes d in place; a facet an override fixed is left alone."""
+    w = tolt_code(file_name)
+    if not w or not {f'work:{w}', 'work:torah_or', 'work:likkutei_torah'} & set(d['work']) or \
+            {'work', 'section'} & set(d.get('fixed') or ()):
+        return
+    import sichos
+    other = 'likkutei_torah' if w == 'torah_or' else 'torah_or'
+    sm = dict(d.get('section_method') or {})
+    moved = [s for s in d['section'] if s.startswith(f'sec:{other}:')]
+    if moved:
+        new = [f'sec:{w}:' + s.split(':', 2)[2] for s in moved]
+        d['section'] = sorted((set(d['section']) - set(moved)) | set(new))
+        sm.update({s: 'hm_file_code' for s in new})
+    if f'work:{other}' in d['work']:
+        d['work'] = sorted((set(d['work']) - {f'work:{other}'}) | {f'work:{w}'})
+        d['tolt_code'] = w
+    m = re.match(r'\d\d[a-z]?[-_]+([a-z-]+)_', (file_name or '').lower().replace(' ', '_'))
+    p = sichos._parsha_en(V, m.group(1).replace('-', ' ')) if m else None
+    here = [s for s in d['section'] if s.startswith(f'sec:{w}:') and s.split(':')[2] in V.parsha]
+    if p and len(here) == 1 and here[0] != f'sec:{w}:{p}' and f'parsha:{p}' in d['parsha']:
+        d['section'] = sorted((set(d['section']) - set(here)) | {f'sec:{w}:{p}'})
+        d['parsha'] = [x for x in d['parsha'] if x != 'parsha:' + here[0].split(':')[2]]
+        sm.pop(here[0], None)
+        sm[f'sec:{w}:{p}'] = 'hm_file_parsha'
+    d['section_method'] = sm or None
+
+
+def drop_title_volume(d, otzer):
+    """Melukat (2026-12-22): Sefer HaMaamarim Melukat was printed in six volumes, then in four by month. HM's
+    folders are the four (`חלק א - תשרי-חשון`); a title's `חלק ה` (every otzer class, two HM items) is of the six.
+    One section cannot be both, so a volume a title gave goes; the pieces stage puts back the volume of the
+    maamar in the four (`piece_volume`)."""
+    if not otzer and 'section' not in d['from_title']:
+        return
+    keep = [s for s in d['section'] if not re.fullmatch(r'sec:sefer_hamaamarim_melukat:v\d+', s)]
+    if len(keep) != len(d['section']):
+        d['section'] = keep
+        d['work'] = sorted(set(d['work']) | {'work:sefer_hamaamarim_melukat'})
+        if not keep and 'section' in d['from_title']:
+            d['from_title'].remove('section')
+
+
 def refine(V, d, title, labels=(), file_name=None):
     """Apply the row-section rules (module docstring, 1) to one facet dict in place. labels: the HM folder labels
     of the item (leaf first) or the otzer class's topic names; file_name: the HM item's `file_name` (None for
     otzer). Sets d['section_method'] and d['sicha']."""
     import sichos
+    tolt_file(V, d, file_name)
     sm = dict(d.get('section_method') or {})
     secs = set(d['section'])
     # Likkutei Sichos
-    s = sichos.identity(V, d, title, labels)
+    fx = d.get('sicha_fixed')            # overrides/recordings.json names the sicha
+    if fx:
+        occ = fx['occasion']
+        ps = [p for p in occ.split('-') if p in V.parsha]
+        s = sichos.Sicha(fx['volume'], occ, fx['number'], {'volume': 'title', 'occasion': 'override'})
+        d['parsha'] = sorted('parsha:' + p for p in ps)
+        if not ps and not occ.startswith('avos_'):
+            d['cal'] = ['cal:' + occ]
+            d['cal_role'] = {'cal:' + occ: 'occasion'}
+    else:
+        s = sichos.identity(V, d, title, labels)
     if s is not None:
         if sichos.WORK_SID not in d['work']:
             d['work'] = sorted(set(d['work']) | {sichos.WORK_SID})

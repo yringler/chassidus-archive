@@ -3,11 +3,12 @@
  "how": [
   "The section sids do not encode the printed order, and pieces (maamarim) have no section. This file supplies both, generated once from the data and then edited by hand.",
   "Sections: the order of the Chumash, parsha by parsha, as the sefarim are printed: Torah Or runs Bereishis-Shemos and ends with Megillas Esther; Likkutei Torah runs Vayikra-Devarim, then the festival discourses and Shir HaShirim. Sub-sections that the data keeps as separate sids (the Megillah and Shir HaShirim maamarim) are folded into their section (also).",
-  "Each maamar sits in the section most of its recordings are tagged with (after folding); ties and conflicts are listed under uncertain. Two are set by hand: ביום השמיני עצרת (LT) to Shemini Atzeres, not Sukkos; זכור את אשר עשה לך עמלק to Parshas Zachor.",
+  "Each maamar sits in the section most of its recordings are tagged with (after folding); ties and conflicts are listed under uncertain.",
   "Order of maamarim inside a section: NOT derived. They are in Hebrew alphabetical order, with a ביאור or a numbered part right after its maamar, until the owner reorders them to the printed order.",
   "A section with sid null has no recordings yet and is listed greyed.",
   "2026-12-18: 48 maamarim that the data carries and this file did not list (32 minted upstream for chasidut.net rows, method dibur_title_new; the rest HM or otzer pieces new since the draft) were added in the section their recordings are tagged with, at their alphabetical place.",
-  "2026-12-18 (data commits 16110a6 and 41e869b): 52 sids that are no longer pieces in the data were removed. 11 are minted duplicates the chasidut pipeline merged into unified pieces (ציון_במשפט_תפד, ציון_במשפט_תפדה_2, ויעש_משה_נחש_2, למען_תהי_תורת, למען_תהי_תורה, אתם_נצבים_היום, כי_ביום_הזה_2, ונקדשתי_בתוך_בני_2, קול_דודי_2, שוש_אשיש_3, and כי_תצא_מלחמה, a typo for כי_תצא_למלחמה (owner; data commit 41e869b); a 12th, כי_המצווה_הזאת, was never listed): their rows now carry the unified piece and are on its maamar page. 41 came into the draft from older data: 39 are alias_sids of a unified piece this file lists (e.g. מי_כה_אלקינו of מי_כה, ונקדשתי of ונקדשתי_בתוך_בני), and two (LT להבין_הטעם, שיר_השירים) are in no data. A sid with no rows was never shown, so no page changes for those 41. Every sid listed here is now a piece in pieces.json (sites/docs/minisites/likkutei-torah.md, Built 2026-12)."
+  "2026-12-18 (data commits 16110a6 and 41e869b): 52 sids that are no longer pieces in the data were removed. 11 are minted duplicates the chasidut pipeline merged into unified pieces (ציון_במשפט_תפד, ציון_במשפט_תפדה_2, ויעש_משה_נחש_2, למען_תהי_תורת, למען_תהי_תורה, אתם_נצבים_היום, כי_ביום_הזה_2, ונקדשתי_בתוך_בני_2, קול_דודי_2, שוש_אשיש_3, and כי_תצא_מלחמה, a typo for כי_תצא_למלחמה (owner; data commit 41e869b); a 12th, כי_המצווה_הזאת, was never listed): their rows now carry the unified piece and are on its maamar page. 41 came into the draft from older data: 39 are alias_sids of a unified piece this file lists (e.g. מי_כה_אלקינו of מי_כה, ונקדשתי of ונקדשתי_בתוך_בני), and two (LT להבין_הטעם, שיר_השירים) are in no data. A sid with no rows was never shown, so no page changes for those 41. Every sid listed here is now a piece in pieces.json (sites/docs/minisites/likkutei-torah.md, Built 2026-12).",
+  "2026-12-22: filing mistakes fixed in the data (texts/docs/data-errors.md). Pekudei, and ראו כי ה' of Beshalach, are Likkutei Torah's; Parshas Zachor is Torah Or's (in Tetzaveh); maamarim that share their opening words are now separate pieces (מים רבים in Noach and Toldos, צו את בני ישראל א and ב, ביום השמיני עצרת in Sukkos and Shemini Atzeres, and others), each in its own section."
  ],
  "sefarim": [
   {
@@ -51,7 +52,6 @@
        },
        "parsha": "parsha:noach",
        "pieces": [
-        "piece:torah_or:0:ויאמר_ה",
         "piece:torah_or:0:ויאמר_ה_הן",
         "piece:torah_or:0:מים_רבים"
        ]
@@ -66,6 +66,7 @@
        "parsha": "parsha:lech_lecha",
        "pieces": [
         "piece:torah_or:0:אנכי_מגן_לך",
+        "piece:torah_or:0:בעצם_היום_הזה_לך_לך",
         "piece:torah_or:0:הנה_אברהם",
         "piece:torah_or:0:הנה_אברם",
         "piece:torah_or:0:והבדילה_הפרוכת",
@@ -116,6 +117,7 @@
         "piece:torah_or:0:ויחפרו_עבדי_יצחק",
         "piece:torah_or:0:להבין_ביאור_הדברים",
         "piece:torah_or:0:להבין",
+        "piece:torah_or:0:מים_רבים_תולדות",
         "piece:torah_or:0:ראה_ריח_בני"
        ]
       },
@@ -302,8 +304,7 @@
         "piece:torah_or:0:ויהי_בשלח",
         "piece:torah_or:0:וירא_ישראל",
         "piece:torah_or:0:להבין_ענין_לחם",
-        "piece:torah_or:0:לסוסתי_ברכבי_פרעה",
-        "piece:torah_or:0:ראו_כי_ה"
+        "piece:torah_or:0:לסוסתי_ברכבי_פרעה"
        ]
       },
       {
@@ -397,18 +398,6 @@
         "piece:torah_or:0:ויקהל_משה",
         "piece:torah_or:0:קחו_מאתכם"
        ]
-      },
-      {
-       "key": "pekudei",
-       "sid": "sec:torah_or:pekudei",
-       "name": {
-        "he": "פקודי",
-        "en": "Pekudei"
-       },
-       "parsha": "parsha:pekudei",
-       "pieces": [
-        "piece:torah_or:0:אלה_פקודי"
-       ]
       }
      ]
     },
@@ -445,6 +434,7 @@
         "piece:torah_or:0:חייב_אינש_לבסומי",
         "piece:torah_or:0:יביאו_לבוש_מלכות",
         "piece:torah_or:0:כי_אברהם_לא",
+        "piece:torah_or:0:להבין_למה_לעתיד",
         "piece:torah_or:0:עכ_קראו",
         "piece:torah_or:0:על_כן_קראו",
         "piece:torah_or:0:רפאות_תהיה_לשרך"
@@ -454,11 +444,7 @@
     }
    ],
    "piece_conflicts": [
-    "מים_רבים: noach 12, toldos 6 → noach",
-    "להבין_ענין_יפה: chayei_sarah 8, beshalach 5 → chayei_sarah",
-    "בעצם_היום_הזה: bo 18, lech_lecha 2 → bo",
-    "ויאמר_גו_מי: shemos 2, vaera 1 → shemos",
-    "ויאמר_יעקב: vayishlach 2, lech_lecha 1 → vayishlach"
+    "להבין_ענין_יפה: chayei_sarah 8, beshalach 5 → chayei_sarah"
    ]
   },
   {
@@ -475,8 +461,20 @@
       "en": "Additions to Shemos"
      },
      "chumash": "sec:likkutei_torah:sefer_shemos",
-     "uncertain": "Likkutei Torah opens with maamarim on Pekudei that continue Torah Or; check their place",
+     "uncertain": "Likkutei Torah opens with maamarim on Beshalach and Pekudei that continue Torah Or; check their place",
      "sections": [
+      {
+       "key": "beshalach",
+       "sid": "sec:likkutei_torah:beshalach",
+       "name": {
+        "he": "בשלח",
+        "en": "Beshalach"
+       },
+       "parsha": "parsha:beshalach",
+       "pieces": [
+        "piece:likkutei_torah:0:ראו_כי_ה"
+       ]
+      },
       {
        "key": "pekudei",
        "sid": "sec:likkutei_torah:pekudei",
@@ -486,8 +484,7 @@
        },
        "parsha": "parsha:pekudei",
        "pieces": [
-        "piece:likkutei_torah:0:אלה_פקודי_המשכן",
-        "piece:likkutei_torah:0:הנה_פקודי_המשכן"
+        "piece:likkutei_torah:0:אלה_פקודי"
        ]
       }
      ]
@@ -513,8 +510,7 @@
         "piece:likkutei_torah:0:ולא_תשבית",
         "piece:likkutei_torah:0:ביאור_ולא_תשבית",
         "piece:likkutei_torah:0:לבאר_הדברים_ענין",
-        "piece:likkutei_torah:0:להבין_הטעם_אדם",
-        "piece:likkutei_torah:0:להבין_הטעם_שוש"
+        "piece:likkutei_torah:0:להבין_הטעם_אדם"
        ]
       },
       {
@@ -535,24 +531,9 @@
         "piece:likkutei_torah:0:להבין_מה_שכתוב",
         "piece:likkutei_torah:0:להבין_מפני_מה",
         "piece:likkutei_torah:0:להבין_ענין_משמח",
-        "piece:likkutei_torah:0:ששת_ימים",
         "piece:likkutei_torah:0:ששת_ימים_א",
         "piece:likkutei_torah:0:ששת_ימים_ב",
-        "piece:likkutei_torah:0:ששת_ימים_הא",
-        "piece:likkutei_torah:0:ששת_ימים_השלישי",
-        "piece:likkutei_torah:0:ששת_ימים_השני"
-       ]
-      },
-      {
-       "key": "parshas-zachor",
-       "sid": "sec:likkutei_torah:parshas_zachor",
-       "name": {
-        "he": "פרשת זכור",
-        "en": "Parshas Zachor"
-       },
-       "uncertain": "placed after Tzav, where Zachor usually falls; HM files it with the festivals",
-       "pieces": [
-        "piece:likkutei_torah:0:זכור_את_אשר"
+        "piece:likkutei_torah:0:ששת_ימים_השלישי"
        ]
       },
       {
@@ -579,6 +560,7 @@
        "pieces": [
         "piece:likkutei_torah:0:אשה_כי_תזריע",
         "piece:likkutei_torah:0:ביום_השמיני_ימול",
+        "piece:likkutei_torah:0:להבין_הטעם_שוש",
         "piece:likkutei_torah:0:למנצח_על_השמינית",
         "piece:likkutei_torah:0:שוש_אשיש_2",
         "piece:likkutei_torah:0:שוש_תשיש"
@@ -607,7 +589,8 @@
        "parsha": "parsha:acharei",
        "pieces": [
         "piece:likkutei_torah:0:ביאור_הדברים_עפ",
-        "piece:likkutei_torah:0:כי_ביום_הזה"
+        "piece:likkutei_torah:0:כי_ביום_הזה",
+        "piece:likkutei_torah:0:כי_ביום_הזה_ב"
        ]
       },
       {
@@ -667,6 +650,7 @@
         "piece:likkutei_torah:0:ביאור",
         "piece:likkutei_torah:0:אלה_החוקים_והמשפטים",
         "piece:likkutei_torah:0:אם_בחוקותי_תלכו",
+        "piece:likkutei_torah:0:אם_בחוקותי_תלכו_ב",
         "piece:likkutei_torah:0:בשברי_לכם"
        ]
       }
@@ -727,6 +711,7 @@
        "pieces": [
         "piece:likkutei_torah:0:אם_את_כל",
         "piece:likkutei_torah:0:בהעלותך_את_הנרות",
+        "piece:likkutei_torah:0:בהעלותך_את_הנרות_ב",
         "piece:likkutei_torah:0:וזה_מעשה_המנורה",
         "piece:likkutei_torah:0:ראיתי_והנה_מנורת"
        ]
@@ -804,6 +789,7 @@
        "parsha": "parsha:pinchas",
        "pieces": [
         "piece:likkutei_torah:0:צו_את_בני",
+        "piece:likkutei_torah:0:צו_את_בני_ישראל_ב",
         "piece:likkutei_torah:0:קדש_ישראל"
        ]
       },
@@ -832,8 +818,8 @@
        "pieces": [
         "piece:likkutei_torah:0:אחת_שאלתי",
         "piece:likkutei_torah:0:איתה_במדרש_תהלים",
-        "piece:likkutei_torah:0:אלה_מסעי",
         "piece:likkutei_torah:0:אלה_מסעי_א",
+        "piece:likkutei_torah:0:אלה_מסעי_ב",
         "piece:likkutei_torah:0:אלה_מסעי_ג"
        ]
       }
@@ -1007,6 +993,7 @@
         "piece:likkutei_torah:0:שובה_הב",
         "piece:likkutei_torah:0:שיר_המעלות",
         "piece:likkutei_torah:0:תקעו_בחדש_שופר",
+        "piece:likkutei_torah:0:תקעו_בחדש_שופר_ב",
         "piece:likkutei_torah:0:תקעו_הב"
        ]
       },
@@ -1042,7 +1029,9 @@
         "en": "Sukkos"
        },
        "pieces": [
-        "piece:likkutei_torah:0:ושאבתם_מים_בששון"
+        "piece:likkutei_torah:0:ביום_השמיני_עצרת",
+        "piece:likkutei_torah:0:ושאבתם_מים_בששון",
+        "piece:likkutei_torah:0:ושאבתם_מים_בששון_א"
        ]
       },
       {
@@ -1053,7 +1042,7 @@
         "en": "Shemini Atzeres"
        },
        "pieces": [
-        "piece:likkutei_torah:0:ביום_השמיני_עצרת",
+        "piece:likkutei_torah:0:ביום_השמיני_עצרת_דרושים_לשמיני_עצרת",
         "piece:likkutei_torah:0:ה_לי_בעוזרי",
         "piece:likkutei_torah:0:טוב_לחסות_הא"
        ]
@@ -1106,10 +1095,7 @@
      ]
     }
    ],
-   "piece_conflicts": [
-    "זכור_את_אשר: parshas_zachor 4 → parshas_zachor",
-    "ביום_השמיני_עצרת: sukkos 9, shmini_atzeres 4 → shmini_atzeres"
-   ]
+   "piece_conflicts": []
   }
  ]
 }
