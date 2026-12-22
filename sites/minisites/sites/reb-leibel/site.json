@@ -25,11 +25,39 @@
   "frank-ruhl-libre",
   "assistant"
  ],
- "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 895 rows (+121%; 108 h, +19%): 798 daily Hayom Yom classes, 59 with no work, 30 on Tanya. The site has no Hayom Yom door. Replan first (lean: extend, a Hayom Yom door by day or a hand-off to yomi): docs/minisites/ytchassidus-default.md.",
- "select": {"sources": ["hm", "otzer", "chasidut"], 
-  "speaker": 9
+ "select": {
+  "all": [
+   {
+    "speaker": 9
+   },
+   {
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      }
+     ]
+    }
+   }
+  ]
  },
  "featured": null,
+ "local_date": true,
  "routes": [
   {
    "path": "/",
@@ -98,9 +126,38 @@
        "he": "תניא, המשך תרס\"ו, הקונטרסים, ספר המאמרים, תורה אור"
       },
       "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:*"
+         ]
+        },
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:hayom_yom"
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "href": "/hayom-yom/",
+      "label": {
+       "en": "Hayom Yom",
+       "he": "היום יום"
+      },
+      "sub": {
+       "en": "A few minutes for each day of the year, by date",
+       "he": "כמה דקות לכל יום בשנה, לפי תאריך"
+      },
+      "where": {
        "has": [
         "work",
-        "work:*"
+        "work:hayom_yom"
        ]
       }
      },
@@ -210,8 +267,8 @@
        "he": "שיעורים נוספים"
       },
       "sub": {
-       "en": "The weekly Tanya shiur and other classes on no sefer, parsha or date",
-       "he": "השיעור השבועי בתניא ושיעורים נוספים שאינם על ספר, פרשה או תאריך"
+       "en": "Hilchos Beis HaBechira, the weekly Tanya shiur and other classes on no sefer, parsha or date",
+       "he": "הלכות בית הבחירה, השיעור השבועי בתניא ושיעורים נוספים שאינם על ספר, פרשה או תאריך"
       },
       "where": {
        "all": [
@@ -369,9 +426,21 @@
    "params": {
     "by": "work",
     "where": {
-     "has": [
-      "work",
-      "work:*"
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:hayom_yom"
+        ]
+       }
+      }
      ]
     },
     "skip": [
@@ -382,6 +451,23 @@
      "he": "שיעוריו לפי ספר. תניא לפי פרק, המשך תרס\"ו לפי מאמר כסדר ההמשך, הקונטרסים לפי שיעור, ספר המאמרים, תורה אור ולקוטי תורה לפי מאמר; השאר כרשימה."
     },
     "extra": [
+     {
+      "href": "/hayom-yom/",
+      "label": {
+       "en": "Hayom Yom",
+       "he": "היום יום"
+      },
+      "sub": {
+       "en": "By date",
+       "he": "לפי תאריך"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:hayom_yom"
+       ]
+      }
+     },
      {
       "href": "/parsha/",
       "label": {
@@ -520,9 +606,21 @@
    "params": {
     "by": "work",
     "where": {
-     "has": [
-      "work",
-      "work:*"
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:hayom_yom"
+        ]
+       }
+      }
      ]
     },
     "skip": [
@@ -756,6 +854,38 @@
    }
   },
   {
+   "path": "/hayom-yom/",
+   "module": "site:hayomyom",
+   "title": {
+    "en": "Hayom Yom",
+    "he": "היום יום"
+   },
+   "nav": {
+    "en": "Hayom Yom",
+    "he": "היום יום"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:hayom_yom"
+     ]
+    },
+    "outline": [
+     "month"
+    ],
+    "heads": "day",
+    "chips": [],
+    "taught": true,
+    "day_href": "/yomi/d/:key/#card-hayomyom",
+    "month_href": "/yomi/hayom-yom/:key/",
+    "intro": {
+     "en": "His short daily classes on the Rebbe's Hayom Yom, most of them under five minutes, given in the years 5782 to 5787. Pick a month, then a day; a day he taught in several years lists the newest first.",
+     "he": "שיעוריו הקצרים על לוח היום יום של הרבי, רובם פחות מחמש דקות, מהשנים תשפ״ב עד תשפ״ז. בוחרים חודש ואחר כך יום; יום שלימד בכמה שנים מתחיל בשנה האחרונה."
+    }
+   }
+  },
+  {
    "path": "/parsha/",
    "module": "site:grouped",
    "title": {
@@ -936,7 +1066,19 @@
     "intro": {
      "en": "Classes with no sefer, parsha or date in the data, by the class they belong to.",
      "he": "שיעורים שאין להם בנתונים ספר, פרשה או תאריך, לפי השיעור שהם שייכים אליו."
-    }
+    },
+    "lists": [
+     {
+      "playlists": [
+       216,
+       9
+      ],
+      "title": {
+       "en": "Rambam: Hilchos Beis HaBechira",
+       "he": "רמב״ם: הלכות בית הבחירה"
+      }
+     }
+    ]
    }
   },
   {

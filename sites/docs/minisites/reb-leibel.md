@@ -51,6 +51,7 @@ The URL keys stay as they were (`tanya`, then the HM class id). The planner's dr
 | `/sefarim/samach-vav/` | `site:grouped` by `hemshech` | the 42-maamar strip with his 22 lit, then a group per maamar in order; each links to the maamar with every teacher in `/hemshechim/samach-vav/m/<key>/` |
 | `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` by `piece` | a group per maamar (by `Piece.year`, then parsha order); a maamar other teachers taught links to `/maamarim/m/<sha256-10>/` |
 | `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page. A row of a curriculum course goes under that course (the English UMaayan rows, whose primary class is a per-maamar unit, stay one group); any other under its primary class (`UnitRef.primary`) |
+| `/hayom-yom/`, `/:month/` | `site:hayomyom` (`_lib/daily.ts`) | his daily Hayom Yom classes: 13 months (28–89), each a grid of days, a heading per day, the newest class year first; a day links to every teacher's on yomi |
 | `/parsha/` | `site:grouped` by `parsha`, `nest: chumash` | five chumashim, the parshiyos under each |
 | `/year/` | `site:grouped` by `cal` | dates in the year's order, Tishrei to Elul |
 | `/more/` | `site:grouped` by `unit` | rows no other page holds |
@@ -115,9 +116,24 @@ Still open:
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 895 rows (+121%), 798 of them daily Hayom Yom classes. Replan first (lean: a Hayom Yom door, or a hand-off to yomi).
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q1 (2026-12-22): his daily Hayom Yom classes are listed by date on his own site, behind their own door.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 741 / 562 | 1,618 / 670 (less 17 stubs) |
+| Pages / files | 134 / 165 | 151 / 182 |
+
+- **Hayom Yom**: 781 recordings, 55 h, 13 month pages. Six have no day in the data and stay on the root page. yomi's page of the teachers sends his count here.
+- **Sefarim** leaves Hayom Yom out (639) and links to it. The home doors add up to the total: 639, 781, 44, 30, 76 and 48.
+- **More**: "Rambam: Hilchos Beis HaBechira" (37, the channel's playlists 216 and 9 as one course), then any playlist of two rows or more by its name. One more class of that playlist is tagged with the Rambam and is under Sefarim.
+- The 30 channel Tanya classes are in their chapters. The curriculum's Tanya course names HM series 736, so a `course` value on the channel rows (G1) will not change it by itself; if the channel's classes continue it past chapter 49, add their series to the item.
+- **Data gaps found.** The Hilchos Beis HaBechira playlists have no `work` or `section` on 37 of 38 rows; one of his Hayom Yom classes is in R' Farkash's playlist, correctly under his name.
+
+**The plan as written**, measured before the build:
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 

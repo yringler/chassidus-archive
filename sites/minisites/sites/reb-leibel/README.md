@@ -16,13 +16,14 @@ Build: `npm run build:mini -- --site reb-leibel` (in `sites/`).
 
 | route | module | what |
 |---|---|---|
-| `/` | `site:home` | hero, Start here, continue listening, six doors (the five counted ones add up to every row) |
+| `/` | `site:home` | hero, Start here, continue listening, seven doors (the six counted ones add up to every row) |
 | `/courses/`, `/courses/:course/` | `site:courses`, `site:course` | the curriculum; one course page per item (a `courses.json` course, narrowed by `l` / `src` / `series` where it holds more than one, played as its series) |
 | `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | board of his sefarim; a sefer with a page of its own links there, the rest to a shelf |
 | `/sefarim/tanya/` … `/:n/` | `site:toc`, `site:section` | Tanya by chapter (chapters as a compact grid) |
 | `/sefarim/samach-vav/` | `site:grouped` (`hemshech`) | the 42-maamar strip, his classes by maamar in hemshech order |
 | `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` (`piece`) | by maamar |
 | `/sefarim/kuntres-*/` | `site:grouped` (`unit`) | by class |
+| `/hayom-yom/`, `/:month/` | `site:hayomyom` | his 781 daily Hayom Yom classes by month and day: `../_lib/daily.ts`, shared with yomi and farkash |
 | `/parsha/`, `/year/`, `/more/` | `site:grouped` (`parsha`, `cal`, `unit`) | classes on no sefer |
 | `/farbrengens/`, `/:year/` | `timeline` | by year |
 | `/about/` | `prose` | |
