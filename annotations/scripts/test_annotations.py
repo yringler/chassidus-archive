@@ -138,6 +138,14 @@ class Checker(unittest.TestCase):
         self.assertEqual((items["citations"][0]["conf"], items["citations"][0]["guess"]), ("medium", None))
         self.assertEqual(C.check(doc(), core, items)[0], [])
 
+    def test_a_letter_copied_wrong_is_put_back(self):
+        core, items = result()
+        items["moments"][0]["quote"] = "suol number1 come down"
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(items["moments"][0]["quote"], "soul number1 comes down")
+        items["moments"][0]["quote"] = "something else he never said"
+        self.assertIn("not in the transcript", "\n".join(C.check(doc(), core, items)[0]))
+
     def test_words_said_once_settle_the_time(self):
         core, items = result()
         items["moments"][0].update(s=150, e=170)                 # the words are at 13

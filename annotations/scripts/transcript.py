@@ -4,6 +4,7 @@ read, and find copied words in it.
 A transcript is {"qid", "audio", "language", "model", "coverage", "segments": [[start, end, text, avg_logprob, ...]], ...}.
 Everything here is code over the file; no model is used.
 """
+import difflib
 import functools
 import gzip
 import hashlib
@@ -57,10 +58,11 @@ class Words:
     """The transcript's words with a time for each, spread evenly over its segment. Used to find copied words."""
 
     def __init__(self, segments):
-        self.words, self.times = [], []
+        self.words, self.times, self.said = [], [], []
         for s in segments:
-            w = norm(s[2])
-            for i, x in enumerate(w):
+            w = [(x, raw) for raw in s[2].split() for x in norm(raw)]
+            for i, (x, raw) in enumerate(w):
+                self.said.append(raw)
                 self.words.append(x)
                 self.times.append(s[0] + (s[1] - s[0]) * i / len(w))
         self.at = {}
@@ -75,6 +77,27 @@ class Words:
     def nearest(self, quote, s):
         hits = self.find(quote)
         return min(hits, key=lambda t: abs(t - s)) if hits else None
+
+
+    def close(self, quote, s, reach=180, least=0.8):
+        """Words copied with a letter wrong: the transcript's own words nearest to them in spelling, within `reach`
+        seconds of s, or None. Only a clear match counts."""
+        q = norm(quote or "")
+        if len(q) < 3:
+            return None
+        best, text = (least, None), " ".join(q)
+        for i in range(len(self.words) - len(q) + 1):
+            if abs(self.times[i] - s) <= reach:
+                m = difflib.SequenceMatcher(None, text, " ".join(self.words[i:i + len(q)]), autojunk=False)
+                if m.real_quick_ratio() > best[0] and m.quick_ratio() > best[0] and m.ratio() > best[0]:
+                    best = (m.ratio(), i)
+        if best[1] is None:
+            return None
+        out = []
+        for raw in self.said[best[1]:best[1] + len(q)]:
+            if not out or raw is not out[-1]:       # one written word may hold two (hyphen)
+                out.append(raw)
+        return " ".join(out)
 
 
 def tokens(text):

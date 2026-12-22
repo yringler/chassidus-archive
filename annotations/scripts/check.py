@@ -110,7 +110,7 @@ def fits(v, t, where, err):
             fits(x, t[1], f"{where}[{i}]", err)
         return
     elif t[0] == "some of":
-        ok = isinstance(v, list) and bool(v) and all(x in t[1] for x in v)
+        ok = isinstance(v, list) and all(x in t[1] for x in v) and (bool(v) or where.endswith("touches"))
         t = "one or more of " + ", ".join(t[1])
     else:
         ok = any(v == x and type(v) is type(x) for x in t)
@@ -203,6 +203,13 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
             if not lo - 1 <= r["s"] <= end + 5:
                 err.append(f"{where}[{i}]: {r['s']} is outside {lo:.0f}-{end:.0f}")
 
+    for r in items["moments"] + items["citations"]:          # a letter copied wrong: put the transcript's words back
+        if not words.find(r["quote"]):
+            r["quote"] = words.close(r["quote"], r["s"]) or r["quote"]
+    for c in core["covers"]:
+        for k, at in (("first_words", c["s"]), ("last_words", c["e"])):
+            if c[k] and not words.find(c[k]):
+                c[k] = words.close(c[k], at) or c[k]
     last = 0.0
     for where, rows in (("moments", items["moments"]), ("citations", items["citations"])):
         for i, r in enumerate(rows):
@@ -221,6 +228,10 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
             else:
                 fix[f"{where}[{i}].s"] = fix[f"{where}[{i}].quote_s"] = round(at, 1)
                 last = max(last, at)
+    for m in items["mentions"]:                 # a name or a place where it was said also shows the end was read
+        at = words.nearest(m["heard"], m["s"])
+        if at is not None and abs(at - m["s"]) <= NEAR:
+            last = max(last, at)
     for i, c in enumerate(core["covers"]):
         for k in ("first_words", "last_words"):
             if c[k] and not words.find(c[k]):
