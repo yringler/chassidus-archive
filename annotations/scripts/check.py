@@ -120,8 +120,11 @@ def fits(v, t, where, err):
 
 
 def shape(core, items):
-    """Errors of form alone."""
+    """Errors of form alone. `quote_s` is written by code and may be there when a saved result is checked again."""
     err = []
+    if isinstance(items, dict):
+        items = {k: [{f: x for f, x in r.items() if f != "quote_s"} if isinstance(r, dict) else r for r in v]
+                 if k in ("moments", "citations") and isinstance(v, list) else v for k, v in items.items()}
     fits(core, CORE, "core", err)
     rows = items.get("moments") if isinstance(items, dict) else None
     plain = items
@@ -140,7 +143,7 @@ def shape(core, items):
 
 def tidy(core, items):
     """Put right, in place, what code can without guessing, so that no agent is asked to: a quote over 8 words keeps its
-    first 8, "med" is medium, an empty text is null."""
+    first 8, "med" is medium, an empty text is null, nothing under 15 seconds stands alone."""
     def blank(x):
         for k, v in (x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else ()):
             if isinstance(v, str) and not v.strip():
@@ -152,6 +155,8 @@ def tidy(core, items):
         for r in items.get(part) or []:
             if r.get("conf") == "med":
                 r["conf"] = "medium"
+            if r.get("stands_alone") and r["e"] - r["s"] < 15:
+                r["stands_alone"] = False
             kept, n = [], 0
             for w in (r.get("quote") or "").split():
                 if n + len(T.norm(w)) > 8:
@@ -175,7 +180,8 @@ def strings(x, where=""):
 
 
 def check(doc, core, items, lo=0.0, hi=None, window=False):
-    """-> (errors, warnings, fixes). fixes = {"moments[3]": seconds}: where the copied words really are."""
+    """-> (errors, warnings, fixes). fixes = {"moments[3].s": seconds}: start times, and the ends of covers, that the
+    copied words settle. Each moment and citation also gets `quote_s`, where its copied words are, in the fixes."""
     err, warn, fix = shape(core, items), [], {}
     if err:
         return err, warn, fix
@@ -201,24 +207,29 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
     for where, rows in (("moments", items["moments"]), ("citations", items["citations"])):
         for i, r in enumerate(rows):
             n = len(T.norm(r["quote"]))
-            at = words.nearest(r["quote"], r["s"])
+            inside = [t for t in words.find(r["quote"]) if r["s"] - 1 <= t <= r.get("e", 0) + 1]
+            at = inside[0] if inside else words.nearest(r["quote"], r["s"])
             if not (2 if where == "citations" else 3) <= n <= 8:       # a source's name can be two words
                 err.append(f"{where}[{i}]: quote has {n} words; copy 3 to 8")
             elif at is None:
                 err.append(f"{where}[{i}]: these words are not in the transcript: {r['quote']!r}")
-            elif abs(at - r["s"]) > NEAR and r["s"] <= at <= r.get("e", 0):
-                last = max(last, at)            # a story whose copied words come from its middle: its start stands
+            elif inside:                        # anywhere inside the moment will do: its start stands
+                fix[f"{where}[{i}].quote_s"] = round(at, 1)
+                last = max(last, at)
             elif abs(at - r["s"]) > (FAR if len(words.find(r["quote"])) == 1 else NEAR):
                 err.append(f"{where}[{i}]: the quote is at {at:.0f}, not {r['s']}")
             else:
-                fix[f"{where}[{i}]"] = round(at, 1)
+                fix[f"{where}[{i}].s"] = fix[f"{where}[{i}].quote_s"] = round(at, 1)
                 last = max(last, at)
     for i, c in enumerate(core["covers"]):
         for k in ("first_words", "last_words"):
             if c[k] and not words.find(c[k]):
                 err.append(f"covers[{i}]: {k} are not in the transcript: {c[k]!r}")
             elif c[k]:
-                last = max(last, words.nearest(c[k], c["e"]))
+                at = words.nearest(c[k], c["e"] if k == "last_words" else c["s"])
+                last = max(last, at)
+                if k == "last_words" and c["s"] < at < c["e"]:      # the reading ends there, not where the class does
+                    fix[f"covers[{i}].e"] = round(min(c["e"], at + 10), 1)
     for k in ("teacher", "occasion"):
         q = core["recording"][f"{k}_quote"]
         if core["recording"][f"{k}_heard"] and not q:
@@ -253,6 +264,10 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         err.append("a recording under 5 minutes has a title and one line only: summaries null")
     if card and length >= SHORT and not (card["summary_en"] and card["summary_he"]):
         err.append("card needs summary_en and summary_he")
+    for k, most, soft in (("line_en", 40, 25), ("summary_en", 120, 90)):
+        n = len((card or {}).get(k, "").split()) if (card or {}).get(k) else 0
+        if n > soft:
+            (err if n > most else warn).append(f"card.{k} has {n} words; at most {soft}")
     if length >= MEDIUM and not insufficient and segs:
         words_end = segs[-1][1]
         if last < words_end - max(END_SHARE * length, 90):
@@ -270,6 +285,11 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         if ID_RE.search(s):
             err.append(f"{where}: looks like an archive id: {s[:40]!r}. Write what was heard")
 
+    alone = [m["stands_alone"] for m in items["moments"]]
+    if len(alone) >= 6 and sum(alone) > len(alone) / 2:
+        warn.append(f"stands_alone is true for {sum(alone)} of {len(alone)} moments")
+    if length >= MEDIUM and not items["flags"]:
+        warn.append("no flags")
     prose = [o["gist_en"] for o in outline]
     if len(prose) >= 4 and sum("the teacher" in p.lower() or "the class" in p.lower() for p in prose) > len(prose) / 2:
         warn.append("most gists describe the teacher or the class; say what is taught")

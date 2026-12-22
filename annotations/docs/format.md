@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.1.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.2.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -21,7 +21,7 @@ For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.1.** Th
 | `recording` | `kind` (class, farbrengen, sicha, maamar, story, announcement, music, other), `setting` (class, public_event, private_farbrengen, unclear), `speakers` (one, several_unlabelled, labelled), `teacher_heard` + `teacher_quote`, `occasion_heard` + `occasion_quote`, `part_heard`, `continues` |
 | `card` | `title_en`, `title_he`, `line_en`, `line_he`, `summary_en`, `summary_he`, `questions[]` (2–5 the class answers, in a learner's words, each with `s`), `translates` (all, some, none of the Hebrew), `assumes` |
 | `covers[]` | `s`, `e`, `work_heard`, `place_heard`, `guess`, `mode` (reads, explains, reviews), `first_words`, `last_words`. Never a claim about how much was covered |
-| `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `ideas[]` (main ones, at most 3), `on_words` (the words being explained, as heard), `depth` (1–3), `stands_alone` |
+| `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `ideas[]` (main ones, at most 3; Hebrew terms in Hebrew letters), `on_words` (the words being explained, as heard), `depth` (1–3), `stands_alone` |
 | `quality` | `score` 1–5, `garbled[]`, `insufficient` (true when the transcript cannot support a card) |
 
 Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `discussion`, `story`, `questions`, `recap`, `sicha`, `maamar`, `niggun`, `lchaim`, `unclear`.
@@ -38,7 +38,8 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 | `terms_heard[]` | up to 10 characteristic phrases as said, for search only |
 | `flags[]` | `s`, `e`, `category`, `level` (note, trim, hold), `reason`, `touches` (card, outline, moments, citations; code finds the item by its time), `public_title_en`, `public_title_he`, `public_text` |
 
-- `example` illustrates; `mashal` stands for something else.
+- `mashal`: the speaker says what it stands for. `example`: an everyday case of the same thing. One row for each image, unless it comes back for a new point.
+- A moment's `quote` may be from anywhere inside it. Code adds `quote_s`, where the words are, and moves a time only when it disagrees with them.
 - `prompted`: the teacher is answering someone who cannot be heard. The idea is then not credited to him alone.
 - With several unlabelled voices, `whose: teacher` needs evidence in the words.
 - After writing, reread once for meshalim, examples, verses inside the text and unnamed sources, and only add to `items.json`.
@@ -90,6 +91,8 @@ Committed tables follow the repository's limits (256 KB a shard, 2,000 character
 Rejects a result when: the JSON does not match the schema; a time is outside the audio; outline sections overlap, are out of order or leave long gaps; a `quote` is not in the transcript near its time; no copied words come from the last 5% of the transcript; an id-shaped string appears; a story, mashal or question lacks a required field. The agent gets the errors back, twice at most; after that the row is `failed`.
 
 Warns when: a gist says "the teacher" in most sections; a name or date in the prose is not in the transcript; the Hebrew and English titles differ in length by a lot; English prose holds Hebrew script.
+
+Code settles small slips itself, so no agent runs again for them: a quote over 8 words, an end time rounded past the recording, a start time its copied words pin down, the end of the text read (`covers.e`, from `last_words`), and `stands_alone` on anything under 15 seconds.
 
 Reading agents have only Read and Write, so the session's script runs the checker.
 

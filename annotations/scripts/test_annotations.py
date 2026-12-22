@@ -143,10 +143,10 @@ class Checker(unittest.TestCase):
         items["moments"][0].update(s=150, e=170)                 # the words are at 13
         err, _, fix = C.check(doc(), core, items)
         self.assertEqual(err, [])
-        self.assertAlmostEqual(fix["moments[0]"], 13, delta=2)
+        self.assertAlmostEqual(fix["moments[0].s"], 13, delta=2)
         items["moments"][0].update(s=0, e=1200, quote="soul number50 comes")
         err, _, fix = C.check(doc(), core, items)
-        self.assertEqual((err, "moments[0]" in fix), ([], False))
+        self.assertEqual((err, "moments[0].s" in fix, round(fix["moments[0].quote_s"])), ([], False, 503))
         core["outline"][-1]["e"] = 1230
         self.assertEqual(C.check(doc(), core, items)[0], [])
         self.assertEqual(core["outline"][-1]["e"], 1200)
@@ -163,7 +163,11 @@ class Checker(unittest.TestCase):
     def test_times_are_moved_to_the_copied_words(self):
         core, items = result()
         items["moments"][0]["s"] = 0
-        self.assertAlmostEqual(C.check(doc(), core, items)[2]["moments[0]"], 13, delta=2)
+        items["moments"][0]["e"] = 5
+        self.assertAlmostEqual(C.check(doc(), core, items)[2]["moments[0].s"], 13, delta=2)
+        core["covers"] = [{"s": 0, "e": 1200, "work_heard": "w", "place_heard": None, "guess": None, "mode": "reads",
+                           "first_words": None, "last_words": "the soul number60 comes"}]
+        self.assertAlmostEqual(C.check(doc(), core, items)[2]["covers[0].e"], 612, delta=4)
 
 
 class Results(unittest.TestCase):

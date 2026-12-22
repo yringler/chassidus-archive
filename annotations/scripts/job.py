@@ -192,10 +192,10 @@ def finish(a):
                 write(p, json.dumps(j, ensure_ascii=False))
                 continue
             for where, s in fix.items():            # the times are where the copied words really are
-                part, i = where[:-1].split("[")
-                r = items[part][int(i)]
-                r["s"] = s
-                if "e" in r:
+                part, i, field = where.replace("]", "").replace("[", ".").split(".")
+                r = (core if part == "covers" else items)[part][int(i)]
+                r[field] = s
+                if field == "s" and "e" in r:
                     r["e"] = max(r["e"], s + 1)
             made = {"qid": row["qid"], "audio_sha256": doc["audio"]["sha256"], "transcript_content_id": row["content_id"],
                     "language": doc["language"], "grade": j["grade"], "grade_facts": j["facts"], "instructions": j["instructions"],

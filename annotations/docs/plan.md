@@ -37,7 +37,7 @@ Saving, sharing and printing a moment needs no model and can come with the first
 
 ## 3. What the pilot showed
 
-Three English classes from another project, about two hours, with clean transcripts. That project's text is not public and none of it is here.
+Three English classes from another project, about two hours, with clean transcripts. None of that project's unpublished text is here.
 
 **Usage [P]:** about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text will cost more. The usage allowance is the limit, not time.
 
@@ -57,7 +57,27 @@ Three English classes from another project, about two hours, with clean transcri
 - The prose was accurate and dull: it described the class ("the teacher explains") instead of saying what it teaches.
 - Two gists toned down a hard statement.
 
-The format and writing rules answer each of these. **The revised instructions have not been tested**, and nothing here says how well Hebrew, Yiddish or farbrengens will do.
+The format and writing rules answer each of these.
+
+### The second trial: revised instructions, two models
+
+The same three classes, with instructions v0.1, read once by Opus and once by Sonnet. For each class another agent compared the two against the transcript without knowing which was which **[P]**:
+
+| Fully right | Opus | Sonnet |
+|---|---|---|
+| Outline sections | 32 of 35 | 19 of 31 |
+| Moments | 88 of 101 | 43 of 66 |
+| Citations | 47 of 48 | 34 of 35 |
+| Sensitive remarks flagged rightly (7 needed) | 7 | 1 |
+| Meshalim in the existing guide, as their own row (10) | 8 | 6 |
+
+- Neither invented anything. All three judges preferred Opus.
+- The new instructions fixed the meshalim: the first pilot had 2 of 10.
+- **Sonnet's serious fault is the flags.** What nobody flags is published. Its other faults were lessons turned around or too weak, and loose times.
+- Both marked too many moments as standing alone, and wrote long summaries.
+- Usage is about the same for an hour of audio: 130,000 tokens for Opus, 110,000 for Sonnet, more than the first pilot because more is written.
+
+Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone instead of most. That is one class it was tuned on, not a test. **Nothing here says how well Hebrew, Yiddish or farbrengens will do.**
 
 ## 4. Quality
 
@@ -72,7 +92,7 @@ Code grades every transcript first: loops, empty stretches, words a minute, the 
 
 **For A, B and C the agent writes every field.** The grade limits only what is shown. Otherwise 15,000 hours or more of Yiddish would have to be read again on the day its transcripts pass.
 
-**The test:** 60 recordings, 20 in each language, with older classes, farbrengens and six recordings over 75 minutes ([../data/test_set.json](../data/test_set.json)). Agents check all of them against the transcripts. A person listens to 20 two-minute pieces in each language. A language passes when nothing is invented and at least 48 of 50 sampled items are right.
+**The test:** 60 recordings, 20 in each language, with older classes, farbrengens and six recordings over 75 minutes ([../data/test_set.json](../data/test_set.json)). Agents check all of them against the transcripts. A person listens to 20 two-minute pieces in each language. A language passes when nothing is invented, at least 48 of 50 sampled items are right, and no remark that needed `hold` was missed.
 
 ## 5. What is public
 
@@ -118,7 +138,7 @@ wanted list → batches → agents read and write → checker → private reposi
 - **Batches are fixed before they start.** Reading agents write only their own files. One script in each session commits and pushes.
 - **One agent for each hour of audio.** Short recordings are packed together. Over 90 minutes, a recording is read in hour-long windows, joined by code, and a short agent writes the card.
 - **Sessions:** two to four in the cloud, from a Claude Code project or one coordinating session, with many agents in each. More sessions only reach the usage limit sooner. In the cloud, agents fail at a limit instead of waiting **[V]**, so a scheduled task starts the command again. A local machine works too.
-- **Models:** the test runs Opus and Sonnet on the same recordings. Sonnet does the bulk if it finds at least 90% of what Opus finds and passes the same bar. Opus does weak transcripts, the subject reads and anything that needs judgment.
+- **Models:** the test runs Opus and Sonnet on the same recordings. On the trial so far Opus is clearly better, so it is the default. Sonnet does the bulk only if it finds at least 90% of what Opus finds, passes the same bar, and catches the sensitive remarks; if those are all it lacks, a short Opus read for flags alone can be added. Opus does weak transcripts, the subject reads and anything that needs judgment.
 - **A transcript is data.** Reading agents have only Read and Write; nothing in a transcript is an instruction.
 
 ### Running it again
