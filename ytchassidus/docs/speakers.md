@@ -32,6 +32,8 @@ A row has `speaker_id` or `new_speaker` or neither, never both.
      זיכרונות מ…, קווים לדמותו, לע"נ, ראיון עם, Shloshim, Zicronos of, Memories, Interview) → none.
    - 4c. A panel (פאנל, Panel) → none.
 
+5. **In `archive_ids` only (2026-12-22).** A video these rules leave with nobody is read once more by `scripts/ingest_rules.py` `TitleSpeakers`: a known speaker's name in another spelling, in the title or the description (460 rows). `items` is unchanged; `archive_ids.unified_speaker_method` says `name_rule`. Rule, counts and names left: [archive-ingest.md](archive-ingest.md) "Data gaps of the mini-site replan" 4.
+
 ## Before and after
 
 | | before | after |

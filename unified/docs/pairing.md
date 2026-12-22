@@ -28,6 +28,7 @@ The sites count a recording once when it is a non-canonical member of a **tier-A
 | `hm_long_offset` (2026-12-21) | class_matches | A | An otzer file below A whose titles agree with one HM recording of its speaker (title_part's title test) that is 4.5–15.5 s longer, no other recording agreeing in the whole search window, its class supporting it, no other claimant. Section below |
 | `event_parts` (2026-12-21) | chasidut and ytchassidus `archive_ids` (`same_as_method`) | A | One farbrengen in parts in one source and whole, or cut differently, in another: the same speaker, day and class year, and the two sums of lengths within 5%. Section below |
 | `event_audio` (2026-12-22) | chasidut `event_audio.py` verdicts, applied by `event_pairs` in chasidut and ytchassidus `archive_ids` | A | An event group whose audio, searched whole file against whole files, is the same recording, or whose copies' audio the other side contains; it comes before the lengths. A group the audio finds different is never paired. Section below |
+| `event_audio_longer` (2026-12-22) | chasidut `event_audio.py` `longer`, applied by `event_pairs` in chasidut and ytchassidus `archive_ids` | A | The copy holds the whole of what it is the same as, and more: paired, and the copy is the main row of the cluster (`main_method`). "The longer version is the main one" below |
 
 Every rule skips tier-A rows and override rows. `part_sum` runs before `title_part`, both after the multi-hit hold. A `part_sum` class is one claimant in `matches.multi_hit`.
 
@@ -336,7 +337,7 @@ No one crosses the 300-hour mini-site line (Reb Meilich stays above it at 301.2 
 - `audio_different`, not the same recording; the same evening on another device is possible: c-19j … c-19m against HM 12498–12501 (Ofen, 15 Tishrei 5771), c-3o3 + c-3o6 against HM 12454–12461 (Reb Yoel Kahn, 15 Tishrei 5773), c-5qn + c-5qp against HM 12465–12468 (Reb Yoel Kahn, 15 Tishrei 5775), y-9no against HM 48970–48972 (Ofen, 15 Tishrei 5787), and the two unpaired above (c-a9w, y-47r).
 - `audio_unclear` or open: c-3xn + c-3xr + c-3xt against HM 13341–13343 (R' Eliyahu Landau, 24 Teves 5773: c-3xr and c-3xt are HM 13342 and the first half of 13343, but c-3xn's first 42 minutes are not in HM, and 13343's second half is in no copy); y-1rs + y-1ru against c-4fm … c-4fz (Deitch, 3 Tammuz 5773: y-1rs is c-4fm + c-4fu + part of c-4fv, but each side has 15–17-minute stretches the other lacks).
 
-**For the owner:**
+**For the owner:** (the first point was answered the same day: "The longer version is the main one" below)
 - The copy holds more than the archive: c-4on (17 minutes after HM 12464 ends), y-2ud (Reb Yitzchok Goldberg, 3 Tammuz 5781: 17 minutes HM 12193–12196 lack; HM 12195 is not in the group), y-it (Reb Leibel Altein, 3 Tammuz 5772: about 7 minutes at its start and 7 in its middle that HM 12164 lacks). They stay counted separately; the shared audio is counted twice until you decide.
 - Reb Yoel Kahn's 1004863 matches neither HM 712 nor HM 595 anywhere: it is not either recording, and stays unpaired.
 - The 17 `hm_long_offset` pairs are all the same recording by audio.
@@ -345,4 +346,43 @@ No one crosses the 300-hour mini-site line (Reb Meilich stays above it at 301.2 
 **Not checked:** nothing in the groups lacked audio. Groups within one source are not formed (as before).
 
 Tests: `../../chasidut/scripts/test_event_audio.py` (windows, parts against a whole, a missing part, other audio, the verdicts; `python -E`, it needs numpy); `test_pairing.py` `EventAudio` (same over lengths and the owner-open list, partial takes covered copies with the targets their audio met, the copy holding more is listed, different unpairs, unclear changes nothing, a check applying after another pairing took targets).
+
+### event_day and the longer version (2026-12-22, later the same day)
+
+**Every shared day.** Before, a group whose two sums of lengths were more than 10% apart was not even listed. Now each group of one speaker, day and class year that two sources both have is listed (`event_day`, `event_pairs(day_notes=True)`) until the audio decides it, never its date or its lengths. The channel had 39 such groups (33 against HM, 6 against chasidut.net) and chasidut.net 24 against HM; otzer none. They were compared exactly as above, with 5 groups that the channel's newly named speakers formed within 5% (y-2ab, y-2s6, y-4o, y-9z, y-hl: all `same`): 293 more files, 8.0 GB, envelopes only. Verdicts of the 63 `event_day` groups (`event_audio/` has 96 new rows, because what a pairing leaves over is checked again as a group of its own):
+
+| Copies | same | partial, inside the other side | partial, the copy side has more | different | unclear |
+|---|---|---|---|---|---|
+| YouTube (39) | 4 | 12 | 4 | 16 | 3 |
+| chasidut.net (24) | 5 | 7 | 5 | 3 | 4 |
+
+- Same: y-2zy (R' Yosef Yitzchok Gurary, Sukkos 5782, 4.4 h) = HM 12478–12482; y-iu + y-iv (R' Gurevitch, 3 Tammuz 5772) = HM's eight parts; y-19h (R' Man, 19 Kislev 5779) = HM 13234–13237; y-3ys (Reb Yoel Kahn, Lag BaOmer 5772) = HM 12051–12055, while y-2o9 of the same day is another recording.
+- Different: 16 of the channel's, 10 of them Reb Yoel Kahn's (one day and year, two evenings or two devices). Both stay counted, listed `audio_different`.
+- A copy that shares no audio with the other side, in a group whose other copies do, is now noted `audio_different`, no longer `audio_partial_copy_fuller`.
+
+**A hole in the parts** (`gap_targets`). HM numbers an evening's parts across its speakers. y-2ud (R' Yitzchok Goldberg, 3 Tammuz 5781) held "17 minutes HM lacks" between parts 4 and 6: they are HM 12195, part 5, which HM files under R' Leibel Altein. With it the verdict is `same`: y-2ud is a copy of HM 12193–12196 and nothing is extra. So before a copy is called longer, a group with an uncovered copy is checked again with the parts of the same day that fill the holes in its numbers.
+
+**The longer version is the main one** (owner, 2026-12-22: "pair them and make the longer version the main one - yes for now, but add a TODO (pending transcripts) to see what the extra 13 minutes is"). Method `event_audio_longer` (`pairing.LONGER`); chasidut and ytchassidus `archive_ids` `main_method`.
+
+- **When** (`event_audio.longer_of`, `timeline`): a copy that is not covered holds every target it met whole, and it alone does. It is read again closely (60-s windows every 30 s, in order), so each target gets its place on the copy's time line. If a target has 60 s or more that the copy lacks, or 5 minutes lie side by side and do not match, nothing changes: both stay listed. That is why y-v7 is not the main row over HM 13341–13343 (HM holds 12 minutes it lacks), though it is over chasidut.net's three parts.
+- **What joins:** only the recordings inside it. c-4on holds HM 12464, so HM 12462 and 12463 (c-4oh) stay as they were. A copy inside a longer recording of one source and longer than one of another joins the longest (y-1sg: inside c-auc).
+- **In the data:** the row keeps `same_as_*` for what it holds, `main_method` says it is the canonical row of the cluster, and it takes the fields it lacks from what it holds (`from_contained_copy`: y-it's day, 2012-06-23, from HM 12164). The sites' data build reads `main_method` (`Cluster.canonical_method`); the held recordings stay linked and playable from it.
+
+| Main row | Holds | Its extra audio (start–end in the main row) | Hours no longer counted twice |
+|---|---|---|---|
+| c-4on, Reb Yoel Kahn, Sukkos 5774 | HM 12464 | 0:00–2:34, 1:11:29–1:29:25 | 1.1 |
+| y-it, R' Leibel Altein, 3 Tammuz 5772 | HM 12164 | 0:00–1:45 (the rest of the 2:50 difference is pauses HM cut) | 0.5 |
+| c-auc, R' Yossi Paltiel, 3 Tammuz 5780 | HM 12214 | 0:00–1:34, 47:41–2:29:02 | 0.8 |
+| c-5pq, R' Yosef Yitzchok Ofen, Sukkos 5773 | HM 12511–12513 | 0:00–27:33, 1:34:27–2:02:12 | 1.1 |
+| y-v7, R' Eliyahu Landau, 24 Teves 5773 | c-3xn, c-3xr, c-3xt | 44:00–49:06, 1:14:03–1:18:20, 2:32:49–2:35:38, 3:06:00–3:17:33 | 3.0 |
+
+y-it was thought to hold about 14 minutes more; read closely it is 1:45 at the start, and what looked like a gap in its middle is the same audio with the pauses trimmed.
+
+> **TODO, open, pending transcripts (owner, 2026-12-22):** see what the extra audio of these five is. Each is in `archive_ids.json` `event_parts.to_settle` with `why` `extra_audio`, the ids, and `extra`, the [start, end] seconds in the longer file, so a transcript run can go straight to it. The rule is "yes for now" until then.
+
+**What changed** (against the first event_audio run): 24 more channel videos and 20 more chasidut.net items are `event_audio`, 5 rows are main rows, none was unpaired. The sites count 31,459.4 h, down 77.3 (the headline total; the new speaker names move hours between speakers and do not change it). By speaker, net of the videos the new name rule gives them: Reb Yoel Kahn (−9.3 h, 3,952.1), R' Yossi Paltiel (−6.1), R' Fishel Oster (−5.4), R' Yosef Yitzchok Gurary (−4.4), R' Yisroel Friedman (−4.3), R' Man (−3.2), R' Gurevitch (−3.2), R' Landau (−3.0), R' Goldberg (−2.5), R' Ofen (−2.4) and others less. Nobody crosses 300 hours.
+
+**Still open:** `unclear` c-7v1 … c-7vl (Deitch, 19 Kislev 5777), c-9ml … c-9qe (Reb Yoel Kahn, 19 Kislev 5779), c-5pr + c-5sg (Ofen, Sukkos 5773), y-7i (R' Lazar, 3 Tammuz 5775) and y-a6 (Ofen, Sukkos 5772): each side has stretches the other lacks. y-v7 against HM 13341–13343 likewise.
+
+Tests: `test_event_audio.py` (a longer copy, a target cut inside, both sides with extra audio, other audio in the middle, a target met in two copies), `test_pairing.py` `EventAudio` (the longer copy is the main row, its evening's other parts stay, both sides extra changes nothing, a hole in the parts, day notes), and the data package's `real.test.ts` (canonical, linked, counted once by the longer one).
 
