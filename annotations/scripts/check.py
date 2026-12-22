@@ -56,7 +56,7 @@ ITEMS = {
                      "gist_he": S, "teaches_en": opt(S), "teaches_he": opt(S), "ideas": L, "persons": L,
                      "whose": ("some of", KINDS["whose"]), "adds_en": opt(S), "adds_he": opt(S),
                      "stands_alone": B, "hedged": B, "prompted": B}),
-    "citations": many({"s": N, "quote": S, "heard": S, "guess": opt(S), "role": ("quoted", "referenced", "self"),
+    "citations": many({"s": N, "quote": S, "heard": opt(S), "guess": opt(S), "role": ("quoted", "referenced", "self"),
                        "conf": ("high", "medium", "low")}),
     "mentions": many({"s": N, "type": ("person", "day", "date", "place", "teacher"), "heard": S, "guess": opt(S),
                       "role": opt(("today", "spoken_about"))}),
