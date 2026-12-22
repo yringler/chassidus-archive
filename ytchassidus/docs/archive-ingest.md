@@ -264,7 +264,7 @@ The replan of the pinned sites ([../../sites/docs/minisites/ytchassidus-default.
 
 Every name is a row of `data/archive_review/` (kind `speaker_name_unmatched`, 376 rows with the copies; `speaker_name_ambiguous`, 25). Canonical rows, largest first:
 
-- **One name, three archive speakers:** אפרים פיקארסקי / Ephraim Piekarski / Efreim Pikarsky, 25 videos, 46.4 h. Unified has three Ephraim Piekarskis (one of them "Morristown"); say which teaches in the channel's videos, or whether they are one man.
+- **One name, two men:** אפרים פיקארסקי / Ephraim Piekarski, 25 videos, 46.4 h. **Answered (owner, 2026-12-22):** the younger, of Morristown (70). See "Second round" 1.
 - **Several videos:** שלמה סגל 8 (6.3 h), מנחם ברוד 3 (4.6 h), ישראל אלפנביין 2 (4.6 h), מענדל שארף 2 (3.8 h), שלמה משה עמאר 3 (3.3 h), יוסף גערליצקי 2 (3.0 h) and perhaps יוסף (שמואל) גרליצקי 2 (4.3 h), Tuvia Kasimov 2 (2.3 h), נפתלי לוונטל 2 (2.3 h), ברוך בועז יורקוביץ 2 (2.2 h).
 - **One video of 3 hours or more:** יהושע רבינוביץ 6.4 h, Mendy Shopiro 4.9 h, ישראל סגל 4.7 h, פנחס וישצקי 4.3 h (and 2.8 h as פינחס), שלום בער כהן 4.1 h, שלמה טייכטל 4.1 h (and ישכר שלמה טייכטל 3.0 h), מנחם מענדל זילברשטרום 4.0 h, יהונתן רייניץ 3.9 h, יוסף יצחק כץ 3.9 h, יצחק אקסלרוד 3.7 h, שמואל ליפשיץ 3.5 h, זושא גורליק 3.4 h, מרדכי קליין 3.4 h, יוסף יצחק בוקיעט 3.3 h, משה זלמן סלבטיצקי 3.3 h, שמחה יצחק זאיאנץ 3.3 h, מנחם מענדל איידלמאן 3.1 h, מנחם מענדל גורביץ 3.1 h, מרדכי שיין 3.0 h.
 - **Still with nobody:** 538 rows (711 h): a name no speaker has 276, two or more speakers 126, no name at all 53, a panel 29, a name three speakers have 25, a surname alone 19, only the person the title is about 5, a teacher held for review 5.
@@ -273,6 +273,56 @@ Every name is a row of `data/archive_review/` (kind `speaker_name_unmatched`, 37
 
 - **Unified has no section for Likkutei Sichos volumes 22, 35 and 38** nor for Sefer HaMaamarim 5696; adding them there places 10 rows here with no other change.
 - **G5 and G7** as before.
+
+## Second round (2026-12-22)
+
+The replanned sites were rebuilt on the fields above and listed what was still wrong ([../../sites/docs/minisites/ytchassidus-default.md](../../sites/docs/minisites/ytchassidus-default.md), G9–G24); the owner named the two Rabbis Ephraim Piekarski and one playlist's wrong teacher.
+
+### Counts, before → after
+
+Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 31,459.4 → 31,303.5 h, with otzer's copies of R' Piekarski. 92 more videos turned out to be copies of another source and 47 second uploads of the channel's own classes.
+
+| Gap | Before → after (rows, all 12,792) |
+|---|---|
+| G17 classes paired with a recording in their course (`class_audio`) | 0 → 88 (88.9 h): HM 79, chasidut.net 7, otzer 2 |
+| G24 second uploads of one class (`reupload`) | 0 → 47 (29.6 h) |
+| G18 Likkutei Sichos rows whose `part_no` is the volume | 166 → 2 (two that say the number twice) |
+| G19 hemshech rows with a hemshech place (`hemshech_maamarim/`) | 0 → 77 of 77; 70 name the maamar, 7 say only "maamar 1" of 5666 |
+| G20 R' Kaplan's 16 classes of 5666 | one course → three: החודש הזה לכם 6, ויולך 9, זאת חוקת 1 |
+| G21 maamar rows with no `piece` | 752 → 641 of 1,789; rows in a `stem` course 933 → 896 |
+| G10 Hayom Yom rows with no day | 13 → 5, whose titles name none (a preface, two misprints) |
+| G12 Hilchos Beis HaBechira (playlists 216, 9) with a work and section | 0 → 40 |
+| G13, and two playlists like it: maamarim of Adar 5680 | the Rebbe Rayatz → the Rebbe Rashab, with the work: 13, and 4 on chasidut.net |
+| G14 class maamarim filed under the playlist's year, not their title's | 23 → 0 |
+| G23 farbrengen courses named only by a year (with chasidut.net's) | 186 → 0 ('התוועדות תשסט') |
+| rows with no speaker | 621 → 593 (canonical 538 → 514, 710.5 → 665.8 h); 19 more had a wrong one |
+
+### The rules
+
+1. **Speakers**: the owner's decisions, the playlist rule that lets silence count, the description before the playlist: [speakers.md](speakers.md) "Playlists" and rule 5–7. 25 videos to R' Ephraim Piekarski of Morristown, 13 out of Reb Yoel Kahn's list. The audio agrees: of those 13, 10 are now copies of recordings that HM or chasidut.net credits to the same teacher.
+2. **Copies** (`class_pairs`, `event_parts`): only by audio; what is compared, the elastic reading for copies HM plays faster, and the verdicts: [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "class_audio" and "The elastic reading".
+3. **Hemshech** (`hemshech_place`): unified's own placing rule on the title, or on it from its ד"ה on. A table of its own, `data/hemshech_maamarim/`, as unified has one. Left: 'מאמר א'' of 5666 (7 rows of R' M.E. Gourarie): the title gives a number, not a name.
+4. **The title's year over the playlist's** (`title_year_over_playlist`, 23): the channel files a class on Basi Legani 5710 in the playlist of the maamar the Rebbe said on it that year. y-4yh ('Basi Legani 5710 Chapter Thirteen' in the playlist of 5723) is on the Rebbe Rayatz's maamar. Only for maamarim, and only a year the title's own words give.
+5. **The maamar by its opening words** (`dibur_words_year`, 75; `maamar_by_words`): a title with no ד"ה ('מאמר באתי לגני תשכ"ב') or with more words before the opening ('ד"ה וידבר וגו' זאת חוקת התורה תשכ"ט'), when exactly one maamar of the row's own year opens with those words. All were read: 74 right; doubtful y-6dz ('באתי לגני תש"י - תשכ"ד', an overview of both, has the first). Still split between a numbered run and a maamar: Reb Yoel Kahn's גדול יהיה 5722 (6 and 5) and אני לדודי (2 and 2), R' Wechter's ארבעה ראשי שנים (10 and 8), R' M.E. Gourarie's מים רבים (2 and 1).
+6. **The part of a Likkutei Sichos class** (`ls_part`): not the volume. 'חלק א - לקוטי שיחות פרשת וישלח חלק ל' is part 1 of volume 30.
+7. **Small ones**: 'יו"ד שבט' and 'איייר' are read as days; 'בחיי היום יום' (daily life) is not the sefer Hayom Yom (4 rows, among them y-wv); the playlists of G12 and G13 are in `archive_map.json`. The maamarim of Adar 5680 are the Rebbe Rashab's: he passed away on 2 Nisan of that year, and the rule by year gives the whole of 5680 to the Rebbe Rayatz.
+
+### Spot checks
+
+| Rule | Checked | Wrong |
+|---|---|---|
+| Speaker, every row that changed or was filled | all 51 | 0 |
+| `class_audio` | the 9 in parts or by the elastic reading, and 28 random, against both titles | 0 |
+| `reupload` | all 47, against both titles | 0 |
+| `dibur_words_year` | all 75 | 0 wrong, 1 doubtful |
+| `title_year_over_playlist` | all 23 | 0 |
+| hemshech | all 77 by title | 0 |
+| `ls_part` | the 2 that keep the number and 30 random of the others | 0 |
+
+### Left
+
+- **G9** is in unified now (`recordings.hm_event.adar`: 29 rows for a regular year, 29 for Adar II). **G11** (memories), **G22** (chasidut.net classes on a sefer with no course: single classes, not a run) and **G15** (two farbrengens with no language) have no clean rule here. G5's and G7's remainder as before.
+- `class_audio_open` in review: a pair that shares part of its audio.
 
 ## Owner decisions
 

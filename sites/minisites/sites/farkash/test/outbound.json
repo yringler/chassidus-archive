@@ -9,7 +9,7 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 143
+   "pages": 145
   },
   {
    "href": "/farkash/today",
@@ -25,6 +25,14 @@
    "from": [
     "/farkash/maamarim/melukat/",
     "/farkash/maamarim/melukat/k66mk63h9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/025ae5652f/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k8ne3kdd1/"
    ],
    "pages": 2
   },
@@ -53,6 +61,13 @@
   },
   {
    "href": "/maamarim/m/07b242f92c/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0deb1d092e/",
    "from": [
     "/farkash/maamarim/rebbe/"
    ],
@@ -105,6 +120,14 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/298fe4b398/",
+   "from": [
+    "/farkash/maamarim/5659/",
+    "/farkash/maamarim/5659/k54b09ps5/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/2b5c782b2e/",
    "from": [
     "/farkash/maamarim/rebbe/"
@@ -138,6 +161,13 @@
    "href": "/maamarim/m/33adee16f6/",
    "from": [
     "/farkash/maamarim/5679/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ed615f481/",
+   "from": [
+    "/farkash/maamarim/melukat/"
    ],
    "pages": 1
   },
@@ -313,6 +343,13 @@
     "/farkash/maamarim/5670/k5qepkfaz/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d891a75a70/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/m/d9c9884197/",
@@ -546,12 +583,12 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 143
+   "pages": 145
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1204,
+  "distinct": 1194,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005617",
    "https://archive.shiurim.torahlearningtools.com/r/1007177",
@@ -561,10 +598,11 @@
   ]
  },
  "source_links": {
+  "chabadlibrary.org": 1,
   "chassidus-content.com": 89,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 23,
   "www.chabad.org": 20,
-  "www.youtube.com": 650
+  "www.youtube.com": 640
  }
 }

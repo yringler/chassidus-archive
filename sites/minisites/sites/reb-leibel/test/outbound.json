@@ -9,7 +9,7 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 156
+   "pages": 158
   },
   {
    "href": "/hemshechim/",
@@ -1329,6 +1329,13 @@
   },
   {
    "href": "/yomi/d/05-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-10/#card-hayomyom",
    "from": [
     "/reb-leibel/hayom-yom/05/"
    ],
@@ -2881,12 +2888,12 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 156
+   "pages": 158
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1616,
+  "distinct": 1603,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",
@@ -2899,6 +2906,6 @@
   "chassidus-content.com": 628,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 17,
-  "www.youtube.com": 877
+  "www.youtube.com": 864
  }
 }

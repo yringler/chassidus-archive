@@ -9,7 +9,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 232
+   "pages": 227
   },
   {
    "href": "/maamarim/",
@@ -82,13 +82,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/201d7d2fd6/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k251hdm9l/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/238fb91bc9/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kaggdgztu/"
@@ -141,13 +134,6 @@
    "href": "/maamarim/m/2bfd13de1a/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kcx14px5l/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/2d8ff90ee1/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kdks9dko7/"
    ],
    "pages": 1
   },
@@ -222,13 +208,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/6c04bb5e53/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k40a707os/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/705a5f857d/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k5gq8aum7/"
@@ -257,16 +236,16 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/77d4c83e7c/",
+   "href": "/maamarim/m/859d125eff/",
    "from": [
-    "/reb-shlomo-kaplan/courses/m-k1r8rrgul/"
+    "/reb-shlomo-kaplan/courses/m-k69jjrj9y/"
    ],
    "pages": 1
   },
   {
-   "href": "/maamarim/m/859d125eff/",
+   "href": "/maamarim/m/87617063d2/",
    "from": [
-    "/reb-shlomo-kaplan/courses/m-k69jjrj9y/"
+    "/reb-shlomo-kaplan/courses/m-kbl8i7tcy/"
    ],
    "pages": 1
   },
@@ -460,13 +439,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/fd74e1761f/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kcgmlm9l/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/reb-shlomo-kaplan/today",
    "from": [
     "/reb-shlomo-kaplan/"
@@ -480,12 +452,12 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 232
+   "pages": 227
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 625,
+  "distinct": 595,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/12237",
    "https://archive.shiurim.torahlearningtools.com/r/12238",
@@ -497,6 +469,6 @@
  "source_links": {
   "chassidus-content.com": 420,
   "video.chasidut.net": 52,
-  "www.youtube.com": 153
+  "www.youtube.com": 123
  }
 }

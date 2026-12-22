@@ -402,6 +402,15 @@ class EventAudio(unittest.TestCase):                 # event_pairs(audio=), owne
         self.assertEqual(P.event_pairs(c, hm, notes=notes, audio={self.key: [{'verdict': 'different', 'targets': self.T, 'met': frozenset()}]}), {})
         self.assertEqual((notes[0]['why'], notes[0]['audio']), ('audio_different', 'different'))
 
+    def test_unclear_covered_copies(self):           # a copy covered whole is paired whatever the rest of the group is
+        notes = []
+        k = sorted(self.c())[0]
+        t = sorted(self.T)[0]
+        out = P.event_pairs(self.c(), self.hm, notes=notes, audio={self.key: [{
+            'verdict': 'unclear', 'targets': self.T, 'take': {k}, 'met': frozenset({t}), 'copy_met': {k: frozenset({t})}}]})
+        self.assertEqual(set(out), {k})
+        self.assertEqual((out[k]['method'], out[k]['targets']), ('event_audio', [t]))
+
     def test_unclear_changes_nothing(self):          # paired stays paired (flagged), open stays open
         hm = {k: dict(v, keys=[(47, 'cal:08-18', 5778)]) for k, v in self.hm.items()}
         c = {10713: ev(47, ['cal:08-18'], 5778, 11700)}

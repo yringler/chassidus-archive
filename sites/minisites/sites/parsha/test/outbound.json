@@ -269,13 +269,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/11e86f701e/",
-   "from": [
-    "/parsha/vezos-habracha/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/135733e777/",
    "from": [
     "/parsha/vayikra/"
@@ -3287,7 +3280,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7228,
+  "distinct": 7144,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3301,6 +3294,6 @@
   "drive.google.com": 13,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 911,
-  "www.youtube.com": 1567
+  "www.youtube.com": 1517
  }
 }

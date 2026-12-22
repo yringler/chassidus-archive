@@ -5,6 +5,7 @@ result carries its method; data/README.md "recordings" documents the rules with 
     python3 -I scripts/hm_category_facts.py      # self-tests
 
 tanya_cycle(paths)            {cycle: regular|leap, method: hm_category_title, hm_category_id} or None
+adar(paths)                   'regular' | 'second' | None: which Adar a class on an Adar day is for (hm_event.adar)
 hm_event(paths, months_he, cal_he)
                               {label, label_method, name, hm_category_id} or None
 
@@ -30,6 +31,23 @@ def tanya_cycle(paths):
         reg = next((cid for cid, t in path if REGULAR_RE.search(t)), None)
         if reg is not None:
             return {'cycle': 'regular', 'method': 'hm_category_title', 'hm_category_id': reg}
+    return None
+
+
+# ---------------------------------------------------------------- Adar of a regular year, or Adar II
+
+ADAR_RE = re.compile(r"(?:.*\s)?אדר(?:\s+(ב)['׳]?|\s+(א)['׳]?)?$")
+
+
+def adar(paths):
+    """Which Adar a class on an Adar day is for, where HM files both: Hayom Yom has `אדר` and `אדר ב׳`, each with the days
+    1-29, and the day sids (`cal:06-…`) are the same for the two. The nearest category that names Adar says: `אדר ב׳` is
+    Adar II (`second`), `אדר` alone the Adar of a regular year (`regular`); `אדר א'` has day sids of its own (None)."""
+    for path in paths:
+        for _cid, t in reversed(path):
+            m = ADAR_RE.match(t)
+            if m:
+                return None if m.group(2) else 'second' if m.group(1) else 'regular'
     return None
 
 
@@ -127,6 +145,10 @@ def _test():
         {'cycle': 'regular', 'method': 'hm_category_title', 'hm_category_id': 2}
     assert tanya_cycle([[(1, 'Regular'), (2, 'Leap Year')]])['cycle'] == 'leap'
     assert tanya_cycle([[(1, 'תניא')]]) is None
+    assert adar([[(1, 'היום יום'), (2, 'אדר ב׳'), (3, "ה אדר ב'")]]) == 'second'
+    assert adar([[(1, 'היום יום'), (2, 'אדר'), (3, 'ה אדר')]]) == 'regular'
+    assert adar([[(1, 'היום יום'), (2, 'אדר'), (3, "ה אדר א'")]]) is None
+    assert adar([[(1, 'היום יום'), (2, 'ניסן')]]) is None
     print('hm_category_facts: ok')
 
 

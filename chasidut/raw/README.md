@@ -92,6 +92,7 @@ Reads whole files of the event groups (`event_audio.py groups`) from our own R2 
 
 - Run 2026-12-22: 340 group files (1,612 requests, 11.6 GB, about 45 minutes) plus 32 calibration files (192 requests, 1.4 GB) and 5 more for the guard-blocked group (22 requests, 150 MB). `SHA256SUMS` line `event_audio/` (373 envelopes), added by hand: `sums.py` does not know this folder.
 - Later on 2026-12-22, the `event_day` groups (one speaker, day and year in two sources, any lengths) and the holes in their HM part numbers: 293 more files (1,179 requests, 8.0 GB, 4 workers); 666 envelopes in all. The audio was deleted after each file.
+- 2026-12-22, second round: the files of the class pairs and of the channel's second uploads (`class_groups`, `reuploads`), and the two groups the owner named: 821 more files (HM, otzer and R2; about 16 GB, 4 workers); 1,487 envelopes in all. The audio was deleted after each file.
 - Expected on a recapture: the same envelopes for files that did not change (np.save of the same float32 array); `build` then gives the same rows.
 
 ## C9 `fetch.py update` (resync against the committed data, ~1,420 requests, ~8 min)

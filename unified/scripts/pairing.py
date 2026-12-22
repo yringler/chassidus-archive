@@ -717,7 +717,10 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
                  `audio_partial_copy_fuller` for the owner;
       different  never paired; noted `audio_different` (not the same recording: a transcript may still find the
                  same evening, recorded on another device);
-      unclear, not_checked   no change: the lengths decide as before; a paired group is noted `audio_unclear`.
+      unclear    the copies the check covered whole (`take`) are paired as in `partial`: each is inside what it met,
+                 whatever the rest of the group is (2026-12-22); the rest stays listed (`event_day`). With none covered,
+                 no change: the lengths decide as before, and a paired group is noted `audio_unclear`;
+      not_checked   no change.
     A group within EVENT_NEAR that the older guard (`apart`) blocks, with no check yet, is noted `audio_guard`.
     Each result carries 'method': `event_audio` (decided by the audio) or `event_parts` (by the lengths).
     The longer version (owner, 2026-12-22: pair them and make the longer one the main one; "yes for now", with a TODO to
@@ -788,6 +791,12 @@ def event_pairs(copies, targets, tol=EVENT_TOL, apart=frozenset(), notes=None, a
                          'do; not paired', apart_)
             if take:
                 ok.append((take, met_by(au, take, ps), sp - sq, rel, 'event_audio', au))
+            continue
+        if v == 'unclear' and frozenset(au.get('take') or ()) & qs:
+            take = frozenset(au['take']) & qs
+            ok.append((take, met_by(au, take, ps), sp - sq, rel, 'event_audio', au))
+            if qs - take:
+                note('event_day', 'some of the evening is paired by the audio; these copies are not settled', qs - take)
             continue
         if v == 'different':
             note('audio_different', 'the audio is not the same recording (it may still be the same evening on '

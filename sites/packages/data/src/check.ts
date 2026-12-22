@@ -115,18 +115,20 @@ export const ChasidutFieldsC = obj({
     // 2026-12-21 (../chasidut/scripts/archive_rules.py memory_words, class_on_topics)
     'title_genre_word', 'title_topic_class_on')),
   quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
-  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts', 'event_audio', 'event_audio_longer'), tier: lit('A', 'B') })),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts', 'event_audio', 'event_audio_longer', 'class_audio'), tier: lit('A', 'B') })),
 }, ['speaker_title', 'speaker_name']);
 /** `RecordingDetail.ytchassidus` (2026-12-21). */
 export const YtchassidusFieldsC = obj({
   video_id: str, status: lit('live', 'removed'), upload_date: nul(str), upload_date_method: lit('watch_page', 'listing_relative'), views: nul(int),
-  playlist: nul(int), speaker_method: nul(lit('title_rule', 'playlist', 'title_speaker_name', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand', 'title_name_en', 'title_surname_channel', 'desc_speaker_name', 'desc_name_normalised', 'desc_first_name_alias', 'desc_name_hand', 'desc_name_en')),
+  playlist: nul(int), speaker_method: nul(lit('title_rule', 'playlist', 'title_speaker_name', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand', 'title_name_en', 'title_surname_channel', 'desc_speaker_name', 'desc_name_normalised', 'desc_first_name_alias', 'desc_name_hand', 'desc_name_en',
+    // 2026-12-22: a person's decision on a name or a video, and an archive speaker's other spelling of his surname
+    'title_name_owner', 'video_map', 'title_surname_alias', 'desc_surname_alias')),
   speaker_name: obj({ name: str, method: lit('new_speaker_title_rule', 'new_speaker_playlist') }),
   subject_methods: rec(lit('playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
     // 2026-12-21, ../ytchassidus/docs/archive-ingest.md "Data gaps the mini-sites found"
     'title_work_alias', 'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'title_topic_class_on', 'ls_title', 'title_mitzva',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
-    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy')),
+    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'title_year_over_playlist', 'dibur_words_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy')),
   quality: arr(lit('stub', 'removed', 'no_audio')), audio_status: lit('ok', 'copy', 'none'), audio_url_method: nul(lit('r2_staging')),
   same_as: nul(obj({ src: str, id: int, rid: nul(int), method: str, tier: lit('A', 'B'), score: nul(num) })),
 }, ['speaker_name']);
@@ -141,7 +143,7 @@ export const RecordingDetailC = obj({
     'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'subcategory_map', 'subcategory_rule', 'item_map', 'category_map', 'title_classifier',
     'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section')), f: arr(int), series_id: nul(str),
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
-  hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
+  hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int, adar: lit('regular', 'second') }, ['adar'])),
   tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
   part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title', 'title_chelek', 'title_dash_run', 'title_part_word'),
   class_kind: obj({ kind: lit('summary', 'supplement', 'course_part'), method: lit('title', 'hm_event_label', 'class_parts') }),
@@ -254,6 +256,9 @@ export const UnitC = obj({
 
 /** series-retired.json (row 26). */
 export const RetiredSeriesC = obj({ id: str, to: str, since: str, rule: str });
+
+/** speakers-retired.json (2026-12-22). */
+export const RetiredSpeakerC = obj({ id: int, path: str, to: str, reason: lit('merged', 'renamed') });
 
 export const CourseC = obj({
   id: int, speaker_id: int, method: str, name: nul(str), work: nul(str), r: arr(int), missing_parts: nul(arr(int)), ord: int,

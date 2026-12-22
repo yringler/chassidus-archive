@@ -29,6 +29,7 @@ import {
   type Cluster,
   type Course,
   type RetiredSeries,
+  type RetiredSpeaker,
   type SeriesMethod,
   type SeriesOrderMethod,
   type SeriesShape,
@@ -110,6 +111,8 @@ export const YOUTUBE_WATCH = 'https://www.youtube.com/watch?v=';
 const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
   title_rule: 'text_name', playlist: 'source',
   // 2026-12-22: a spelling of an archive speaker (ytchassidus/scripts/ingest_rules.py TitleSpeakers), in the title or (`desc_`) the description
+  // a person's decision (`title_name_owner`, `video_map`) or another spelling of his surname (`*_surname_alias`)
+  title_name_owner: 'text_name', video_map: 'override', title_surname_alias: 'title_surname_unique', desc_surname_alias: 'title_surname_unique',
   title_name_en: 'text_name', desc_name_en: 'text_name', title_surname_channel: 'text_name', title_name_hand: 'title_name_hand', desc_name_hand: 'title_name_hand',
   title_speaker_name: 'title_full_name', desc_speaker_name: 'title_full_name', title_name_normalised: 'title_name_normalised',
   desc_name_normalised: 'title_name_normalised', title_first_name_alias: 'title_first_name_alias', desc_first_name_alias: 'title_first_name_alias',
@@ -591,12 +594,15 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // by the whole-file audio check): they join
   // that recording's cluster, or make one with it (kind `ytchassidus_match`); the recording they join stays canonical.
   // A new cluster's id is the rid (otzer, HM), 4e6 + the chasidut key, or 5e6 + the video's key (gurari, zichronos).
+  // A second upload of the channel's own class (`reupload`, src `yt`, 2026-12-22) joins the first, after the first has its own cluster.
   const ZKEY = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
-  for (const x of rows) {
+  const again = (x: Row): number => (x.y?.arch.same_as_src === 'yt' ? 1 : 0);
+  for (const x of [...rows].sort((a, b) => again(a) - again(b))) {
     const a = x.y?.arch;
     if (!a || a.same_as_tier !== 'A' || a.same_as_id === null) continue;
     const target = a.same_as_src === 'hm' || a.same_as_src === 'otzer' ? String(a.same_as_id)
       : a.same_as_src === 'chasidut' ? `c-${b36(a.same_as_id)}`
+      : a.same_as_src === 'yt' ? `y-${b36(a.same_as_id)}`
       : a.same_as_src === 'gurari' ? `g-${b36(a.same_as_id)}`
       : a.same_as_src === 'zichronos' && ZKEY.has(a.same_as_id) ? `z-${ZKEY.get(a.same_as_id)}` : null;
     if (target === null || !ROW.has(target)) {
@@ -911,12 +917,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const HEM_G = new Map<string, HemshechPlace>(
     inp.gurariHemshech.files.map((h) => [h.drive_id, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]),
   );
+  // a ytchassidus row: by the same rule in ../ytchassidus/scripts/archive_ids.py (its table hemshech_maamarim, 2026-12-22)
+  const HEM_Y = new Map(inp.ytchassidus.hemshechMaamarim.rows.map((h) => [h.n, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]));
   // a chasidut row: placed by the same rule in ../chasidut/scripts/archive_place.py (`hemshech_*` columns)
   const hemshechOf = (x: Row): HemshechPlace | undefined =>
     x.teacher ? (x.teacher.t.name === 'gurari' ? HEM_G.get(x.teacher.file.drive_id) : undefined)
       : x.c ? (x.c.arch.hemshech_key && x.c.arch.hemshech_method
         ? { hemshech: x.c.arch.hemshech_key, maamar: x.c.arch.hemshech_maamar || null, method: x.c.arch.hemshech_method as HemshechPlace['method'] } : undefined)
-        : HEM.get(x.id);
+        : x.y ? HEM_Y.get(x.y.arch.key) : HEM.get(x.id);
   const HEM_WORKS = new Set(inp.hemshechim.hemshechim.map((h) => h.work));
   const hemshechField = (x: Row): { hemshech?: HemshechPlace } => {
     const h = hemshechOf(x);
@@ -1708,6 +1716,16 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     .filter((x) => x.to !== null && liveSeries.has(String(x.to)) && !liveSeries.has(String(x.ser_id)))
     .map((x) => ({ id: String(x.ser_id), to: String(x.to), since: x.since, rule: x.rule }));
   if (retired.length) files.set(DATA_FILES.seriesRetired, retired);
+  // retired speaker addresses (2026-12-22): the page his old id or name had, by the rule that makes the live ones
+  const speakerPath = new Map(m.speakers.map((s) => [s.id, s.path]));
+  const livePaths = new Set(speakerPath.values());
+  const gone = inp.speakersRetired.flatMap((x): RetiredSpeaker[] => {
+    const slug = latinSlug(x.name_en);
+    const path = slug ? `/speakers/${x.speaker_id}-${slug}` : `/speakers/${x.speaker_id}`;
+    const to = speakerPath.get(x.to);
+    return to === undefined || livePaths.has(path) ? [] : [{ id: x.speaker_id, path, to, reason: x.reason }];
+  });
+  if (gone.length) files.set(DATA_FILES.speakersRetired, gone);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
   // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.

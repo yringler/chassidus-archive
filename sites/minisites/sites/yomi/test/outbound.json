@@ -9,7 +9,7 @@
     "/yomi/404.html",
     "/yomi/about/"
    ],
-   "pages": 491
+   "pages": 489
   },
   {
    "href": "/farkash/hayom-yom/",
@@ -1115,7 +1115,7 @@
     "/yomi/404.html",
     "/yomi/about/"
    ],
-   "pages": 491
+   "pages": 489
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/s/k1cua36hu",
@@ -2112,7 +2112,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7550,
+  "distinct": 7547,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/13644",
    "https://archive.shiurim.torahlearningtools.com/r/13662",
@@ -2124,7 +2124,7 @@
  "source_links": {
   "chassidus-content.com": 5264,
   "video.chasidut.net": 383,
-  "www.youtube.com": 1903,
+  "www.youtube.com": 1900,
   "zichronos.app": 5
  }
 }

@@ -224,6 +224,7 @@ def hayom_yom_days(title):
     separator once the 'היום יום' stem is gone: this channel writes 'היום יום כ"ב חשון, הרב לייבל אלטיין שנת תשפ"ב',
     and chasidut's rule stops at the teacher's name."""
     t = CR.TITLE_DAY_PREFIX.sub('', CR.unified().N.unify_quotes(title or ''))
+    t = re.sub('(?<![א-ת])יו"ד(?![א-ת])', "י'", re.sub('י{3,}', 'יי', t))      # 'יו"ד כסלו' is 10 Kislev; 'איייר'
     segs = segments(t)
     return CR.title_days('היום יום ' + segs[0]) if segs else []
 
@@ -711,6 +712,55 @@ def stem_runs(rows, titles):
     return out
 
 
+def ls_part(title, vol):
+    """The class's part in a Likkutei Sichos title whose last 'חלק n' is the volume `vol`: another 'חלק n' of the title
+    ('השגחת פרטית בתורת החסידות חלק א - לקוטי שיחות פרשת וישלח חלק ל' -> 1), else None ('לקוטי שיחות חלק ט"ז פרשת בשלח':
+    the volume alone). The same number twice ('חלק ו\' פרשת יתרו שיחה ב\' חלק ו') is the volume and the part."""
+    u = CR.unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or '')).replace('"', '').replace("'", '')
+    ns = [int(x) if x.isdigit() else u.N.gem(x) for x in CR.CHELEK.findall(t)]
+    if ns.count(vol) > 1:
+        return vol
+    return next((n for n in ns if n and n != vol), None)
+
+
+DAILY_LIFE = re.compile(r'חיי\s+היום\s+יום')            # 'בחיי היום יום': daily life, not the sefer Hayom Yom
+OWN_YEAR_5710 = re.compile(r'(?<![א-ת])ה?שי"?ת(?![א-ת])')     # 'באתי לגני השי"ת': 5710, not a year the classifier reads
+
+
+def maamar_words(title):
+    """A title's words as unified's piece slugs write them: Hebrew letters only, no quotes or marks."""
+    u = CR.unified()
+    return re.findall('[א-ת]+', re.sub('["\'`]', '', u.N.unify_quotes(u.N.strip_marks(title or ''))))
+
+
+def maamar_by_words(title, years, pieces):
+    """The maamar whose opening words stand in the title of a class on a maamar of a known year, for a title with no ד"ה
+    ('מאמר באתי לגני תשכ"ב', 'פדה בשלום תשל"ט') or with more words around them ('ד"ה וידבר וגו\' זאת חוקת התורה תשכ"ט'):
+    `pieces` {year: [(sid, its opening words)]} are unified's, by the Rebbe and year in their sid. The first three words
+    of the opening (all, when it has two) stand together in the title; exactly one piece of the row's years fits, else
+    None. Not when the title gives another year (השי"ת)."""
+    ws = maamar_words(title)
+    if OWN_YEAR_5710.search(CR.unified().N.unify_quotes(title or '')) and years != [5710]:
+        return None
+    hit = {sid for y in years for sid, pw in pieces.get(y, ())
+           if len(pw) >= 2 and any(ws[i:i + min(len(pw), 3)] == pw[:3] for i in range(len(ws)))}
+    return hit.pop() if len(hit) == 1 else None
+
+
+REBBE_YEAR_PIECE = re.compile(r'piece:(?:rebbe|rayatz|rashab|maharash|tzemach_tzedek|admur_haemtzai|admur_hazaken):(\d{4}):(.+)$')
+
+
+def pieces_by_year(known):
+    """{year: [(sid, opening words)]} of the pieces filed under a Rebbe and a year, for maamar_by_words."""
+    out = {}
+    for s in sorted(known):
+        m = REBBE_YEAR_PIECE.match(s)
+        if m:
+            out.setdefault(int(m.group(1)), []).append((s, [w for w in m.group(2).split('_') if w]))
+    return out
+
+
 STEM_GAP_DAYS = 120
 # sefarim of separate sichos and maamarim: a run of numbered classes on one is the course, and the rest are one course
 # only in the teacher's own playlist (the channel's general 'לקוטי שיחות' playlist holds every teacher's)
@@ -876,6 +926,8 @@ LEAD_HE = re.compile(r'(?<![א-ת])(?:הרה[\"\u05f4]?[חגת]|הגה[\"\u05f4]
 LEAD_EN = re.compile(r"\b(?:(?:Rabbis?|Rabi|Rav|Reb|Harav|R\.?)\s+|R['\u2019]\s*|(By)\s+(?!R))((?:[A-Za-z][A-Za-z'\u2019.\-]*\s*){1,5})", re.I)
 # a name after one of these words is what the title is about, not who speaks
 SUBJECT_HE = re.compile(r'(?:(?<![א-ת])(?:של|על|אודות|לדמותו של|נשמת|מאחרי)\s+|לע["\u05f4]נ\s+)$')
+# but a class, talk or farbrengen of his is his ('שיעור של הרב מנדל ווכטר', 'שיעור יומי מהרב מנדל ווכטר')
+CREDIT_HE = re.compile(r'(?<![א-ת])(?:ה?שיעור|ה?התוועדות|נאום|דרשה|שיחה)(?:\s+(?:של|יומי|מיוחד|שבועי|מיוחד\s+מהספרן))?\s+$')
 SUBJECT_EN = re.compile(r'\b(?:of|about|nishmas|for|on)\s+$', re.I)
 EN_FIRST_ALIAS = [{'shulem', 'sholom', 'shalom', 'shlom'}, {'aharon', 'ahron', 'aaron', 'ahren', 'aron'}]
 # spellings no rule reaches, each checked on its rows: name (Hebrew, or English in enorm form) -> speaker
@@ -888,6 +940,25 @@ SPEAKER_HAND = {
     'yosef chaim kanter': (10023, "Yosef Chaim Kantor (rules.NEW_SPEAKERS 23)"),
 }
 # several speakers by the title's own words, one of them perhaps with no title ('עם יוסף גרינבערג, הרב מאיר אשכנזי')
+# one name, two archive speakers, and the owner's word on which one the channel means: (Hebrew first name and surname by
+# archive_rules' folds, English by en_name_fold) -> speaker. Its own method (`title_name_owner`), so each can be reviewed.
+OWNER_NAMES = (
+    (('אפרים', 'פיקארסקי'), ('ephraim', 'piekarski'), 70, "2026-12-22: of the two R' Ephraim Piekarskis (14 Crown Heights, 70 "
+     "Morristown) the channel's 25 videos to date that name one in the title are all the younger's, of Morristown"),
+)
+# single videos (video id): the speaker a person decided, or None for nobody, over every rule (`video_map`)
+VIDEO_SPEAKERS = {
+    'b98rtyQQMKs': (14, "owner, 2026-12-22: the older R' Ephraim Piekarski (Crown Heights); the same recording as HM 3565"),
+    'Je2gPgf6kns': (59, "owner, 2026-12-22: R' Shlomo Kaplan, as its description says (the playlist rule gave Reb Yoel Kahn)"),
+    'HpRExuBEgXg': (64, "2026-12-22: the title only quotes Reb Yoel Kahn; the description names R' Manis Friedman in Hebrew and "
+                       'English'),
+    'jiugkF4nTeQ': (None, "2026-12-22: the title names R' Peretz Mochkin meeting President Shazar, the description R' Berel "
+                         'Lazar on another subject: one of the two is not of this video'),
+    'kEp4vmzo0KQ': (82, "2026-12-22: 'סיפור הקשר של הסופר … עם הרב חנוך גליצנשטיין מהרב מנדל ווכטר': a story about one, told by the "
+                         'other'),
+    'bPy0S24EB68': (10051, "2026-12-22: 'סדר ניגונים וביאוריהם - ע\"י הרה\"ח ר' מ\"מ שי' איטצינגער בליווי תזמורת …': his, with two "
+                           'musicians; the initials hide his name from the rules'),
+}
 MANY_SPEAKERS = re.compile(r'\bspeakers\b|הנואמים|נואמים|(?<![א-ת])עם\s+(?!ה?רב|ר\')[א-ת]+\s+[א-ת]+,\s*הרב', re.I)
 EN_SKIP = {'the', 'rebbe', 'lubavitcher', 'chabad'}
 
@@ -934,14 +1005,21 @@ class TitleSpeakers:
 
     def __init__(self, speakers, texts=(), credited=()):
         self.rules = load_own_rules()
+        self.variants = self.rules.speaker_variants(speakers)
         corpus = {n for t in texts for n, end in CR.title_speaker_spans(self.clean(t)) if end}
         self.he = CR.SpeakerNames(speakers, corpus)
+        self.folds, self.surs = {}, {}      # speaker -> the folds of his names' words, and of his surnames, both scripts
+        for sid, ws in self.he.exact:
+            self.surs.setdefault(sid, set()).add(CR.name_fold(ws[-1]))
+            self.folds.setdefault(sid, set()).update(f for w in ws for f in (CR.name_fold(w), CR.first_fold(w)))
         self.en = {}
         names = [(s['speaker_id'], s['name_en']) for s in speakers if s.get('name_en') and s.get('is_person') is not False]
         names += [(sid, k) for k, sid in self.rules.ALIASES_EN.items()]
         for sid, name in names:
             ws = self.en_words(re.sub(r'\([^)]*\)', ' ', name))
             if len(ws) >= 2:
+                self.folds.setdefault(sid, set()).update(map(en_name_fold, ws))
+                self.surs.setdefault(sid, set()).add(en_name_fold(ws[-1]))
                 self.en.setdefault(en_name_fold(ws[-1]), []).append((sid, [en_name_fold(w) for w in ws[:-1]]))
 
         use = {}
@@ -985,6 +1063,10 @@ class TitleSpeakers:
         may be the title's next word ('זלמן גופין חמשה עשר מנחם אב')."""
         if name in SPEAKER_HAND:
             return SPEAKER_HAND[name][0], 'title_name_hand', [], ''
+        ws = CR.name_words(name)
+        for (first, sur), _en, sid, _why in OWNER_NAMES:
+            if len(ws) >= 2 and CR.name_fold(ws[-1]) == CR.name_fold(sur) and CR.first_fold(first) in map(CR.first_fold, ws[:-1]):
+                return sid, 'title_name_owner', [], ''
         got = self.he.match(name)
         ws = name.split()
         if got[0] is None and got[3] == 'none' and len(ws) == 3:
@@ -1001,7 +1083,13 @@ class TitleSpeakers:
             at = t.find(name.split()[0])
             m = re.search(r'(?:מהרב|הרב|ר\')\s+(?:הרב\s+|ר\'\s+)*' + r'\s+'.join(map(re.escape, name.split()[:1])), t)
             at = m.start() if m else at
-            subject = bool(SUBJECT_HE.search(t[:at])) or t[at:at + 1] == 'מ'
+            subject = (bool(SUBJECT_HE.search(t[:at])) and not CREDIT_HE.search(t[:at])) or t[at:at + 1] == 'מ' and not CREDIT_HE.search(t[:at])
+            if len(CR.name_words(name)) < 2:
+                # a surname the channel's own aliases give to one man ('הרב דייטש': rules.ALIASES)
+                own = self.variants.get(self.rules.norm('הרב ' + name))
+                if own and own[0] == 'u':
+                    out.append((name, own[1], 'title_surname_alias', subject, ''))
+                    continue
             if len(CR.name_words(name)) < 2 and name in self.surnames:
                 out.append((name, self.surnames[name], 'title_surname_channel', subject, ''))
                 continue
@@ -1017,6 +1105,11 @@ class TitleSpeakers:
             if not ws or not ws[0][:1].strip():
                 continue
             subject = bool(SUBJECT_EN.search(t[:m.start()]))
+            owned = next((sid for _he, (first, sur), sid, _why in OWNER_NAMES if len(ws) >= 2 and
+                          (en_name_fold(ws[0]), en_name_fold(ws[1])) == (en_name_fold(first), en_name_fold(sur))), None)
+            if owned:
+                out.append((' '.join(ws[:2]), owned, 'title_name_owner', subject, ''))
+                continue
             sid, n = self.en_match(ws)
             hand = next((k for k in SPEAKER_HAND if ' '.join(ws).lower().startswith(k)), None)
             if hand:
@@ -1034,12 +1127,33 @@ class TitleSpeakers:
 
     def find(self, text, text2=''):
         got = self.find_one(text)
-        if got[0] is not None or got[3] not in ('none', 'surname_only') or not (text2 or '').strip():
+        if got[0] is not None or got[3] not in ('none', 'surname_only', 'subject') or not (text2 or '').strip():
             return got
         two = self.find_one(text2)
+        if two[1] == 'title_surname_channel':       # a description's bare surname: the channel uses it for others there
+            two = (None, '', [], 'surname_only')    # ('הלכות חנוכה הרב פרקש' under a title that names R' Yekusiel)
         if got[3] == 'surname_only' and not self.same_surname(text, two[0]):
             return got
         return (two[0], two[1].replace('title_', 'desc_', 1), two[2], two[3]) if two[3] != 'none' else got
+
+    def other_than(self, text, sid):
+        """Whether the text (a video's title and description together) credits somebody else and never speaker `sid`: a
+        name of another speaker, or a full name no speaker has that shares no word with his ('הרב הלל זלצמן' in a playlist
+        of R' Mendel Wechter's). Not a bare or misspelt name ('הרב מענדל', 'הרב משה גןרארי'), and not when he is named too
+        ('A Moment With R' Mendel Futerfas … Told by Rabbi Manis Friedman'). A playlist's teacher does not get such a
+        video."""
+        ps = [p for p in self.people(text or '') if not p[3]]
+        his = self.folds.get(sid, set())
+        other = False
+        for name, who, _how, _sub, _why in ps:
+            he = bool(HEBREW_LETTER.search(name))
+            ws = [(CR.name_fold(w), CR.first_fold(w)) for w in CR.name_words(name)] if he else [(en_name_fold(w),) for w in name.split()]
+            mine = any(f in his for w in ws for f in w)
+            if who == sid or mine and (len(ws) == 1 or who is None and any(w[0] in self.surs.get(sid, ()) for w in ws)):
+                return False
+            if who is not None or len(ws) >= 2 and not mine:
+                other = True
+        return other
 
     def same_surname(self, text, sid):
         """Whether the one bare surname of the text is speaker `sid`'s."""

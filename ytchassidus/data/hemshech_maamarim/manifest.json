@@ -1,0 +1,14 @@
+{
+ "dataset":"hemshech_maamarim",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":400,
+ "rows":77,
+ "bytes":6003,
+ "fields":["n","hemshech","maamar","method"],
+ "built_by":"ytchassidus/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-000943-012789.jsonl","rows":77,"key_min":943,"key_max":12789,"bytes":6003,"sha256":"9ca40ef923f21449b6ff4bce434098ff0e0095a14707aca19bfcbe944b1061ed"}
+ ]
+}

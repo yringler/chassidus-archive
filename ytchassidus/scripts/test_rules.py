@@ -122,6 +122,9 @@ def test_playlist_speaker():
     assert rules.playlist_speaker('דרך מצוותיך', [('u', 82)] * 8 + [('u', 13)] * 2, v) == (None, None)
     assert rules.playlist_speaker('התוועדות כ\' אב', [('n', 4), ('n', 4), None], v) == (None, None)
     assert rules.playlist_speaker('שיעורים', [('n', 4)] * 3, v) == (('n', 4), 'members')
+    # silence counts: 'מאמרים של ראש השנה', 4 of 17 name one teacher
+    assert rules.playlist_speaker('מאמרים של ראש השנה', [('u', 82)] * 4 + [None] * 13, v) == (None, None)
+    assert rules.playlist_speaker('מאמר דה גדול יהיה', [('u', 82)] * 6 + [None] * 5, v) == (('u', 82), 'members')
 
 
 test_playlist_speaker()

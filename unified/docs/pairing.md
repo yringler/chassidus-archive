@@ -373,16 +373,70 @@ Tests: `../../chasidut/scripts/test_event_audio.py` (windows, parts against a wh
 | c-4on, Reb Yoel Kahn, Sukkos 5774 | HM 12464 | 0:00–2:34, 1:11:29–1:29:25 | 1.1 |
 | y-it, R' Leibel Altein, 3 Tammuz 5772 | HM 12164 | 0:00–1:45 (the rest of the 2:50 difference is pauses HM cut) | 0.5 |
 | c-auc, R' Yossi Paltiel, 3 Tammuz 5780 | HM 12214 | 0:00–1:34, 47:41–2:29:02 | 0.8 |
-| c-5pq, R' Yosef Yitzchok Ofen, Sukkos 5773 | HM 12511–12513 | 0:00–27:33, 1:34:27–2:02:12 | 1.1 |
 | y-v7, R' Eliyahu Landau, 24 Teves 5773 | c-3xn, c-3xr, c-3xt | 44:00–49:06, 1:14:03–1:18:20, 2:32:49–2:35:38, 3:06:00–3:17:33 | 3.0 |
 
 y-it was thought to hold about 14 minutes more; read closely it is 1:45 at the start, and what looked like a gap in its middle is the same audio with the pauses trimmed.
 
-> **TODO, open, pending transcripts (owner, 2026-12-22):** see what the extra audio of these five is. Each is in `archive_ids.json` `event_parts.to_settle` with `why` `extra_audio`, the ids, and `extra`, the [start, end] seconds in the longer file, so a transcript run can go straight to it. The rule is "yes for now" until then.
+> **TODO, open, pending transcripts (owner, 2026-12-22):** see what the extra audio of these four is. Each is in `archive_ids.json` `event_parts.to_settle` with `why` `extra_audio`, the ids, and `extra`, the [start, end] seconds in the longer file, so a transcript run can go straight to it. The rule is "yes for now" until then.
 
 **What changed** (against the first event_audio run): 24 more channel videos and 20 more chasidut.net items are `event_audio`, 5 rows are main rows, none was unpaired. The sites count 31,459.4 h, down 77.3 (the headline total; the new speaker names move hours between speakers and do not change it). By speaker, net of the videos the new name rule gives them: Reb Yoel Kahn (−9.3 h, 3,952.1), R' Yossi Paltiel (−6.1), R' Fishel Oster (−5.4), R' Yosef Yitzchok Gurary (−4.4), R' Yisroel Friedman (−4.3), R' Man (−3.2), R' Gurevitch (−3.2), R' Landau (−3.0), R' Goldberg (−2.5), R' Ofen (−2.4) and others less. Nobody crosses 300 hours.
 
-**Still open:** `unclear` c-7v1 … c-7vl (Deitch, 19 Kislev 5777), c-9ml … c-9qe (Reb Yoel Kahn, 19 Kislev 5779), c-5pr + c-5sg (Ofen, Sukkos 5773), y-7i (R' Lazar, 3 Tammuz 5775) and y-a6 (Ofen, Sukkos 5772): each side has stretches the other lacks. y-v7 against HM 13341–13343 likewise.
+> **Since the elastic reading (below):** c-5pq is no longer a main row. Its "extra" 55 minutes are HM 12510 and 12514, which HM plays faster: it is a plain copy of HM 12510–12514. The four above still hold audio nobody else has.
+
+**Still open** (before the elastic reading, below)**:** `unclear` c-7v1 … c-7vl (Deitch, 19 Kislev 5777), c-9ml … c-9qe (Reb Yoel Kahn, 19 Kislev 5779), c-5pr + c-5sg (Ofen, Sukkos 5773), y-7i (R' Lazar, 3 Tammuz 5775) and y-a6 (Ofen, Sukkos 5772): each side has stretches the other lacks. y-v7 against HM 13341–13343 likewise.
 
 Tests: `test_event_audio.py` (a longer copy, a target cut inside, both sides with extra audio, other audio in the middle, a target met in two copies), `test_pairing.py` `EventAudio` (the longer copy is the main row, its evening's other parts stay, both sides extra changes nothing, a hole in the parts, day notes), and the data package's `real.test.ts` (canonical, linked, counted once by the longer one).
 
+
+## The elastic reading: a copy played faster (2026-12-22)
+
+R' Ephraim Piekarski's y-2y3 is HM 4582–4589, by the owner's ear, and the check above said `different`: HM plays the class in 64 minutes, the channel in 73. HM trims the pauses and speeds some recordings up, by a little here and more there, so no 120-s window keeps its shape, and the offset moves all the time. (The other known miss, y-3cz = HM 13347–13349, was no miss of the comparison: the video had no speaker, so it was in no group. With one it is `same`.)
+
+**The rule** (`../../chasidut/scripts/event_audio.py` `elastic`, `chains`; `search` `elastic` in the data). It runs only on a group the windows leave `different` or `unclear`, or in which a copy is not covered. Each file is read against each file of the other side: 30-s windows of the shorter one every 20 s, searched over the longer one played at 12 speeds (0.80 to 1.24), then the longest chain of windows whose places run forward in both files, each step at 0.75 to 1.4 times the other's pace. The stretch a chain spans is covered; states and verdicts are then judged as before. The result stands only when it settles more than the windows did, and not when a copy that is a main row would lose extra audio that no chain explains.
+
+| Pairs (`event_audio.py calibrate-elastic`) | Longest chain |
+|---|---|
+| 16 known the same | 98% or more of the file's windows |
+| 1,200 of other evenings (another year; half of them led by a file under 10 minutes) | 12 windows at most (one pair; 9 or fewer in 1,191) |
+
+So a chain counts from **18 windows** (6 minutes), or in a short file from 6 when it takes in 70% of it (0 of the 1,200 pass), and one of 4 or more over half of a file counts only right beside a chain already found in the same longer file (the next short part of an evening; 1 of the 1,200 would pass, without the neighbour it also needs). y-2y3 is all eight parts in order, at 1.10 to 1.18.
+
+**How often.** Not often. It decided 10 of the 194 event groups, and 3 of the 95 class matches below. In nearly all, HM's copy is the faster one, by 2–15%, and not evenly; y-4c4 is the other way (HM 1–3% slower). Among the 72 one-to-one class matches with HM, the lengths differ by more than 2% in about ten.
+
+| Newly paired (`event_audio`) | Is | Was |
+|---|---|---|
+| c-5pr, and c-5pq whole (R' Ofen, Sukkos 5773) | HM 12507–12514 | `unclear`; c-5pq a main row over 12511–12513 |
+| y-a6 (R' Ofen, Sukkos 5772, 4.8 h) | HM 12502–12506 | `unclear` |
+| y-4c4 (R' Zwiebel, Sukkos 5758, 1.5 h) | HM 12389–12390 | `different` |
+| c-7vl (R' Deitch, 19 Kislev 5777) | in HM 13040 and 13042 | `unclear` |
+| c-9qd, c-9qe (Reb Yoel Kahn, 19 Kislev 5779) | HM 13090–13091 | `unclear` |
+| y-1rs (R' Deitch, 3 Tammuz 5773) | c-4fm, c-4fu, c-4fv | `unclear` |
+
+An `unclear` group now pairs the copies it covers whole (`pairing.event_pairs`): such a copy is inside what it met, whatever the rest of the evening is. c-5sg, c-9ml and y-1ru stay as they were, listed. R' Landau's c-3xr and c-3xt (24 Teves 5773) are in HM 13342–13343 too, but the longer y-v7 holds them whole with c-3xn, so they stay its copies: an item a main row holds is not also joined to a recording with less of the evening (`archive_ids.event_audio`).
+
+## class_audio: classes that are the same recording (2026-12-22)
+
+The channel's audio pass chose what to compare each video with before its rows had a course. With courses, a video and a class of HM, otzer or chasidut.net can be seen to be one teacher on one maamar, sefer or run (`event_audio.class_groups`): the same language, no other class year, and
+
+- one part number and lengths within 2% (within 20% when both state the same class year), or no part number on one side and lengths within 2%; at most the 4 nearest in length;
+- or a class HM has in parts, the parts' lengths adding up to 75–103% of the video;
+- or a pair a person found (`HAND_PAIRS`: y-2y3; c-7mf = HM 3565).
+
+None is paired for its lengths: each was read by the check above, whole file against whole file, and only what the audio confirms is a copy (`class_audio`, tier A). 468 pairs:
+
+| Compared | Same | Different | Unclear |
+|---|---:|---:|---:|
+| one part number on both | 62 | 246 | |
+| no part number on one side | 25 | 112 | |
+| a class in parts at HM | 6 | 14 | 1 (y-2nb against HM 2406 + 4269; it is 165–167) |
+| found by a person | 2 | | |
+
+So 88 more channel videos (88.9 h) are copies, 79 of HM, 7 of chasidut.net, 2 of otzer: R' Shlomo Kaplan 37 (37.3 h), Reb Yoel Kahn 14 (16.4 h), R' Leibel Altein 12 (11.9 h), R' Deitch 7 (5.9 h) and others. The 358 pairs of near-equal length that turned out to be different classes are why no length decides alone.
+
+**Two uploads of one class on the channel** (`reuploads`): one teacher, lengths within 6 s, the same day or titles that share 60% of the words he does not use often, and no other part, section, parsha, maamar or day. 127 pairs, 47 the same (29.6 h), 80 different. Of the 47, 43 have the same length to the second and the other four differ by 2 to 5 s, so a wider line would find little; R' Altein's Hayom Yom of one day in two years, which are the same length surprisingly often, are different recordings in all but 2 cases.
+
+The second upload is a tier-A copy of the first (`same_as_src` `yt`, method `reupload`), so no site shows or counts it twice.
+
+Spot check: all 9 class pairs found by the elastic reading or in parts, and 28 random ones of the rest, against both titles: 0 wrong.
+
+Tests: `test_event_audio.py` (parts played faster with pauses trimmed, beside another evening), `test_pairing.py` (`test_unclear_covered_copies`).
