@@ -28,7 +28,7 @@
         {"href": "/maamarim/", "label": {"en": "Maamarim", "he": "מאמרים"}, "sub": {"en": "Torah Or, Basi Legani year by year, the Rebbe's maamarim, Samach Vov", "he": "תורה אור, באתי לגני שנה אחר שנה, מאמרי הרבי, המשך תרס״ו"}},
         {"href": "/history/", "label": {"en": "History and the Rebbeim", "he": "תולדות ורבותינו נשיאינו"}, "sub": {"en": "The Baal Shem Tov, the Mitteler Rebbe, the Rebbe Rashab, Rebbetzin Chana, Tomchei Temimim, letters", "he": "הבעל שם טוב, אדמו״ר האמצעי, הרבי הרש״ב, הרבנית חנה, תומכי תמימים, אגרות"}},
         {"href": "/more/", "label": {"en": "More classes", "he": "שיעורים נוספים"}, "sub": {"en": "The Rebbe's kapitel, a Chassidic glossary, bris mila and single talks", "he": "הקאפיטל של הרבי, מילון מושגים בחסידות, ברית מילה ושיחות בודדות"}},
-        {"href": "/series/", "label": {"en": "All his playlists", "he": "כל רשימות ההשמעה"}, "sub": {"en": "Every playlist as a course, in its own order, with progress", "he": "כל רשימה כקורס, לפי הסדר שלה, עם מעקב התקדמות"}}
+        {"href": "/series/", "label": {"en": "All the playlists", "he": "כל רשימות ההשמעה"}, "sub": {"en": "Every playlist as a course, in its own order, with progress", "he": "כל רשימה כקורס, לפי הסדר שלה, עם מעקב התקדמות"}}
       ],
       "newest": 6
     }},
@@ -74,7 +74,7 @@
 
     {"path": "/series/", "module": "site:series", "title": {"en": "Playlists", "he": "רשימות השמעה"}, "nav": {"en": "Playlists", "he": "רשימות"},
       "params": {
-        "intro": {"en": "Almost all of these classes come from the @chassidus YouTube channel, where he posts them in playlists. Each playlist here is a course you can play through, with your progress kept on this device.", "he": "כמעט כל השיעורים כאן באים מערוץ היוטיוב ‎@chassidus, שבו הם מסודרים ברשימות השמעה. כל רשימה כאן היא קורס שאפשר לשמוע ברצף, וההתקדמות נשמרת במכשיר זה."},
+        "intro": {"en": "Almost all of these classes come from the @chassidus YouTube channel, where they are posted as playlists. Each playlist here is a course you can play through, with your progress kept on this device.", "he": "כמעט כל השיעורים כאן באים מערוץ היוטיוב ‎@chassidus, שבו הם מסודרים ברשימות השמעה. כל רשימה כאן היא קורס שאפשר לשמוע ברצף, וההתקדמות נשמרת במכשיר זה."},
         "shapes": [
           {"key": "recurring", "title": {"en": "Weekly and through the year", "he": "שבועי ולאורך השנה"}},
           {"key": "occasion", "title": {"en": "For a day of the year", "he": "ליום בשנה"}},
