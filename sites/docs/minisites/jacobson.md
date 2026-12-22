@@ -32,12 +32,13 @@ The archive's speaker page is one outline of 437 rows, and `/tanya/teachers/23/`
 | `/tanya/intro/`, `/tanya/summations/` | `site:course` | the course's rows with no chapter: the summaries after, the rest before (gap 1) | `section`, `class_kind`, `lesson` |
 | `/tanya/<n>/` | `site:course` | the chapter's recordings in lesson order, each labelled with its lesson and side, mark heard, chapter progress; "Next: Chapter n+1" after the last; chapter strip and prev/next; other teachers on the `tanya` site (labeled with the course and chapter); his Yiddish class where one has the chapter's `section` (ch. 1–2) | `lesson`, `section` |
 | `/igeres-hateshuva/`, `/<n>/` | `site:course` | as above; cells 7–12 "not recorded"; dead rows are source links | `dead`, `play`, `link` |
-| `/yiddish/` | `site:yiddish` | four doors, each count the rows of its page; the build fails when a row is on two pages or none | the pages' `where` |
+| `/more/`, `/more/maamarim/`, `/farbrengens/`, `/sichos/`, `/classes/` | `site:room`, `site:shelf` | English outside the two courses: 61, 15, 14 and 34 | `genre`, `work`, `year`, `cal`, `parsha`, `topics` |
+| `/hebrew/`, `/hebrew/parsha/`, `/year/`, `/more/` | `site:room`, `site:shelf` | 85 on the parsha by chumash, 45 through the year, 17 other | `l`, `parsha`, `cal`, `series_id` |
+| `/yiddish/` | `site:room` | four doors, each count the rows of its page; the build fails when a row is on two pages or none | the pages' `where` |
 | `/yiddish/likkutei-sichos/` | `site:shelf` | 12 volume groups from the data (`level`, `short`, `ord`); a heading per sicha (`ls_sicha`), its HM and otzer recordings under it, each recording's parts together; link to `/parsha/<key>/` | `section`, `piece_sid`, `title_part`, otzer `units`, `parsha` |
-| `/yiddish/farbrengen-5772/` | `site:shelf` flat | 10 parts, play through | `title_part.n` |
+| `/yiddish/farbrengens/` | `site:shelf` | by day: 12 Tammuz 5772 (10 parts), 19 Kislev (2) | `cal`, `title_part.n` |
 | `/yiddish/shiurim/` | `site:shelf` | Pesach, Bein HaMetzarim, 15 Av, Tishrei (by `cal`); Geula and Moshiach, Techiyas HaMeisim, Nisyonos (by `topics`) | `cal`, `topics` |
 | `/yiddish/sefarim/` | `site:shelf` | by sefer | `work` |
-| `/more/` | `site:shelf` | Torah Or, Emunah, through the year | `work`, `topics`, `cal` |
 | `/about/` | `prose` | short bio, **draft for owner review** (owner decision 2); sources |
 
 71 static pages **[V]**, 1.6 MB. No list over 60 rows, nothing paged. Breadcrumbs on every page (Reb Yossi Jacobson → Tanya: Likkutei Amarim → Chapter 12).
@@ -89,9 +90,25 @@ Dates: only 37 of his 437 rows carry a `taught_year` (36 Yiddish, among them the
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site stays on hm and otzer (`sources_note` updated), so the [V] counts above stand. The channel would add 268 rows (334 h, +97% hours), 169 of them with no language, and the site is built by language.
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q6 (2026-12-22): the site grows to include the channel's maamarim, farbrengens and Hebrew parsha talks, with the English Tanya course still first.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 437 / 345 | 712 / 686 |
+| Pages / files | 71 / 139 | 79 / 148 |
+
+- **The Tanya course and Igeres HaTeshuva are unchanged** (300 and 30 recordings, the same rows in the same order), and still open the home page.
+- **More in English** (124, 234 h) is a room of four pages: maamarim 61 (93 h; Basi Legani 5721–5725 as whole courses, with the maamar's name beside the year), farbrengens 15 (73 h), sichos 14 (21 h), other classes 34 (48 h).
+- **Hebrew** (147, 100 h): the parsha by chumash 85, through the year 45 with its farbrengens, other 17.
+- **Yiddish** (111): `/yiddish/farbrengens/` by day; the old address `/yiddish/farbrengen-5772/` redirects to it.
+- The three rooms share one module (`site:room`, before `site:yiddish`), whose build check now covers all of them: every row of a room is on exactly one of its pages.
+- **Data gaps found.** Two farbrengens have no language (c-awl, 3 Tammuz 5780, and y-4ny, 19 Kislev 5783); they are listed with the Hebrew. 21 of the 85 parsha talks have no `parsha` (G3). One class of Basi Legani 5725 (y-80v) is in the playlist of 5745, so its `year` is 5745. Two maamarim have no year.
+
+**The plan as written**, measured before the build:
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
