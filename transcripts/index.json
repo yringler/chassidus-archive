@@ -11,7 +11,7 @@
   "owner_decision": "2026-12-21: audio wins over catalog language tags; the catalog value is kept beside it (spoken_lang_catalog)",
   "transcript_storage": "full transcripts in R2 (bucket chassidus, transcripts/<src>/<id>/<model>-<revision>-<settings>.json.gz), publicly readable, not in git, not linked from any site (owner 2026-12-22); the list is data/files/",
   "lid_rule": "ECAPA + Whisper turbo windows (audio_lid), he/yi transcript tie-break (audio_tiebreak), Whisper large-v3 as a third vote (audio_lid_v3); on 409 calibration rows 395 agree with the catalog, 6 differ, 8 open",
-  "full_transcripts": "@@FACT@@"
+  "full_transcripts": "measured on Vast.ai 2026-12-22 (docs/vast.md): RTX 5070 Ti 240x sustained, $1.00 per 1,000 audio hours all in; the archive (31,462 h counted once) about $27-35 [E]; settings fp16-beam5-b16-vad2-words-repair, a time for every word (median error 0.10 s); nothing in bulk yet"
  },
  "files": {
   "docs/bakeoff.md": "pass 0: speed, session facts, LID per classifier and the combined rule, ASR task accuracy per model, Yiddish samples",

@@ -105,7 +105,8 @@ def load(home, qid, sid):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("queue")
-    ap.add_argument("--settings", default="fp16-beam5-b16-vad2-words-repair")
+    ap.add_argument("--settings", default="fp16-beam5-b16-vad2-words-repair,fp16-beam5-b16-vad-words-repair",
+                    help="settings ids, the best first: each recording is judged on the first it has")
     ap.add_argument("--write")
     ap.add_argument("--show", help="print one recording's chunks")
     a = ap.parse_args()
@@ -115,7 +116,7 @@ def main():
     for r in q:
         if a.show and r["qid"] != a.show:
             continue
-        t = load(HOME, r["qid"], a.settings)
+        t = next((x for x in (load(HOME, r["qid"], sid) for sid in a.settings.split(",")) if x), None)
         if not t:
             print("no transcript", r["qid"])
             continue

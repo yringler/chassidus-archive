@@ -210,6 +210,9 @@ class Worker(unittest.TestCase):
         self.assertTrue(all(len(c) <= 30 * sr for c in chunks))
         self.assertEqual(chunks[1][0], 30 * sr)
         self.assertEqual(W.glue(audio, []), ([], []))
+        chunks, meta = W.glue(audio, [{"start": 0, "end": 70 * sr}])       # nothing past the 30th second is lost
+        self.assertEqual([len(c) // sr for c in chunks], [30, 30, 10])
+        self.assertEqual([m["offset"] for m in meta], [0, 30, 60])
 
     META = {"offset": 100.0, "segments": [{"start": 0, "end": 10 * 16000}, {"start": 200 * 16000, "end": 215 * 16000}]}
 
@@ -222,6 +225,8 @@ class Worker(unittest.TestCase):
         self.assertEqual([(w["start"], round(w["end"], 1)) for w in f], [(8, 9), (9, 10), (200.4, 201), (201, 202)])
         p = W.phrases(W.tokens(f))
         self.assertEqual([[t[0] for t in x] for x in p], [["one", "two"], ["three", "four"]])
+        f = W.to_file_times([{"word": " la", "start": 100.0, "end": 109.0}, {"word": " la", "start": 109.0, "end": 110.0}], self.META)
+        self.assertEqual([(w["start"], w["end"]) for w in f], [(0, 4), (9, 10)])      # a sung word does not fill the pause
 
     def test_tokens_join_whisper_pieces(self):
         import worker as W

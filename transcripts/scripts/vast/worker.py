@@ -49,6 +49,7 @@ DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "c
 LOOP_CR = 2.4     # comp_ratio above this, or
 FIXED, NO_TIMES, ODD_RATE, NO_VAD = 1, 2, 4, 8    # flags of a segment
 LOW_SPEECH = 0.6  # the speech finder accepts less than this share of a file: hear what it dropped too
+LONGEST_WORD = 4.0   # seconds; a longer one is a word stretched over singing or noise
 GAP_LP = -0.8     # ... and keep that text only from this confidence on
 LOOP_REP = 0.3    # repeats above this: a decoding loop
 T0 = time.time()
@@ -189,7 +190,7 @@ def to_file_times(words, meta, sr=16000):
         base = meta["segments"][j]["start"] / sr - ends[j]
         a, b = min(max(a, ends[j]), ends[j + 1]) + base, max(min(b, ends[j + 1]), ends[j]) + base
         a = max(a, last)
-        last = max(a, b)
+        last = max(a, min(b, a + LONGEST_WORD))
         out.append({"word": w["word"], "start": a, "end": last, "probability": w.get("probability", 0.0)})
     return out
 
@@ -278,7 +279,9 @@ def glue(audio, clips, sr=16000, longest=30):
     collect_chunks does, except that its metadata drops the first clip of every chunk after the first (1.2.1),
     which would shift the times."""
     import numpy as np
-    groups, n = [], 0
+    groups, n, most = [], 0, longest * sr
+    # the finder now and then returns a clip longer than a chunk; the model would hear only its first 30 s
+    clips = [{**c, "start": a, "end": min(a + most, c["end"])} for c in clips for a in range(c["start"], c["end"], most)]
     for c in clips:
         d = c["end"] - c["start"]
         if not groups or n + d > longest * sr or c.get("gap") or groups[-1][-1].get("gap"):
