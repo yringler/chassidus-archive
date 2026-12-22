@@ -267,10 +267,12 @@ class WholeRun(unittest.TestCase):
             J.main([*a, "--repo", self.repo, "--work", self.work, "--session", "s1", "--model", "opus"])
         return out.getvalue()
 
-    def answer(self, folder, core, items):
+    def answer(self, folder, core, items, done=True):
         for n, x in (("core", core), ("items", items)):
             with open(os.path.join(self.work, "jobs", folder, n + ".json"), "w", encoding="utf-8") as f:
                 json.dump(x, f, ensure_ascii=False)
+        if done:
+            open(os.path.join(self.work, "jobs", folder, "done.txt"), "w").close()
 
     def test_run(self):
         rough = doc(qid="yt:3")
@@ -283,6 +285,8 @@ class WholeRun(unittest.TestCase):
         tasks = T.read_json(os.path.join(self.work, "tasks.json"))
         self.assertEqual(len(tasks), 4)                                         # yt:1234, yt:2 in two parts, yt:4
         self.assertIn("card is null", tasks[1]["prompt"])
+        self.answer("yt-1234", *result(), done=False)
+        self.assertEqual(eval(self.run_job("finish").splitlines()[0]), {"not written yet": 4})     # files without done.txt wait
         self.answer("yt-1234", *result())
         self.answer("yt-2-w00", *result(0, 3720, card=False))
         self.answer("yt-2-w01", *result(3600, 7200, card=False))
@@ -296,9 +300,8 @@ class WholeRun(unittest.TestCase):
         with open(os.path.join(again[1]["folders"][0], "card.json"), "w", encoding="utf-8") as f:
             json.dump(result()[0]["card"], f)
         self.assertNotIn("'failed'", self.run_job("finish"))                    # the same wrong files are not a second try
-        os.utime(os.path.join(self.work, "jobs", "yt-4", "core.json"), (1, 1))
+        self.assertEqual(len(T.read_json(os.path.join(self.work, "again.json"))), 1)
         self.answer("yt-4", *bad)
-        os.utime(os.path.join(self.work, "jobs", "yt-4", "core.json"), (2e9, 2e9))
         self.assertIn("'failed': 1", self.run_job("finish"))
         st = {r["qid"]: r["status"] for r in R.statuses(self.repo).values()}
         self.assertEqual(st, {"yt:1234": "done", "yt:2": "done", "yt:3": "skipped", "yt:4": "failed"})

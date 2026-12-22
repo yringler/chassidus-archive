@@ -20,7 +20,7 @@ python3 annotations/scripts/job.py prepare --batch b00001 --model opus --session
 python3 annotations/scripts/job.py finish --session s1 --work /tmp/b00001
 ```
 
-It checks every result, moves times to where the copied words are, and saves the good ones. When it writes `again.json`, start those agents too (corrections, and cards of long recordings) and run `finish` again. A recording that is still wrong after its second try is marked `failed`. Then:
+A reader writes `done.txt` when its files are final; `finish` leaves out a folder without it, so it can be run while others still read. It checks every result, moves times to where the copied words are, and saves the good ones. When it writes `again.json`, start those agents too (corrections, and cards of long recordings) and run `finish` again. A recording that is still wrong after its second try is marked `failed`. Then:
 
 ```bash
 python3 annotations/scripts/job.py push --session s1
