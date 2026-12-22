@@ -54,7 +54,7 @@
   "data/archive_map.json": "hand map: playlist -> subjects, shape, language",
   "data/archive_ids.json": "counts of the ingest build, coverage by speaker",
   "scripts/archive_ids.py": "items + audio_pass + archive_map -> archive_ids/, series/, archive_review/, archive_ids.json",
-  "scripts/ingest_rules.py": "playlist subject, language and shape rules",
+  "scripts/ingest_rules.py": "playlist subject, language and shape rules; course keys, title and description speakers, sefer, parsha (2026-12-22)",
   "scripts/test_archive_ids.py": "tests of the ingest rules and data"
  }
 }

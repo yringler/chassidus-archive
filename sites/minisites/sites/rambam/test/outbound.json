@@ -9,7 +9,7 @@
     "/rambam/404.html",
     "/rambam/about/"
    ],
-   "pages": 1546
+   "pages": 1545
   },
   {
    "href": "/rambam/today",
@@ -67,12 +67,12 @@
     "/rambam/404.html",
     "/rambam/about/"
    ],
-   "pages": 1546
+   "pages": 1545
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 3585,
+  "distinct": 3647,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1006690",
    "https://archive.shiurim.torahlearningtools.com/r/1006691",
@@ -85,7 +85,7 @@
   "chassidus-content.com": 3500,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 7,
-  "www.youtube.com": 65,
+  "www.youtube.com": 127,
   "zichronos.app": 4
  }
 }

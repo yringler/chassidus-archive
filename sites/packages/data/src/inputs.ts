@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HemshechPlace, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -201,6 +201,16 @@ export interface USeries {
 }
 
 /** A series id a rule change retired, and the series its recordings are in now (`../unified/data/series_retired.json`; row 26). */
+/** unified `speakers_retired.json`: a speaker id or English name a decision retired. */
+export interface USpeakerRetired {
+  speaker_id: number;
+  name_en: string;
+  to: number;
+  reason: 'merged' | 'renamed';
+  decision: string;
+  by: string;
+}
+
 export interface USeriesRetired {
   ser_id: number;
   to: number | null;
@@ -703,6 +713,8 @@ export interface CArchiveIds {
   same_as_rids: number[];
   same_as_method: string;
   same_as_tier: '' | 'A' | 'B';
+  /** `event_audio_longer` (2026-12-22): this item holds the whole of what it is the same as, and more, and is the cluster's canonical row; `''` else. */
+  main_method?: string;
   /** Which pass through a work the row is (archive_rules.passes): `<work>:<speaker>:<year>`, `''` when none; added 2026-12-18. */
   pass_key?: string;
   pass_year?: number | null;
@@ -859,15 +871,27 @@ export interface YArchiveIds {
   same_as_src: string;
   /** Its id there: otzer/HM unified rid, chasidut items `key`, gurari catalog `key`, zichronos recordings `key`. */
   same_as_id: number | null;
+  /** Every part of the evening an `event_parts` / `event_audio` copy is the same as (2026-12-21). */
+  same_as_ids?: number[];
   same_as_rid: number | null;
   same_as_method: string;
   same_as_tier: '' | 'A' | 'B';
   same_as_score: number | null;
+  /** `event_audio_longer` (2026-12-22): this row holds the whole of what it is the same as, and more, and is the cluster's canonical row; `''` else. */
+  main_method?: string;
   pass_key: string;
   pass_year: number | null;
   pass_pos: number | null;
   pass_method: string;
   pass_work: string;
+  pass_cycle?: string;
+  /** The row's course (2026-12-22, ytchassidus/scripts/ingest_rules.py course_key): chasidut's key rule and methods, then
+   * `series_section`, `series_work`, `stem`, `series` from the channel's playlists and numbered titles; a pass is its own course (`pass`). */
+  course?: number | null;
+  course_key?: string;
+  course_method?: string;
+  course_join?: string;
+  course_name?: string;
   event_key: string;
   event_method: string;
 }
@@ -901,6 +925,8 @@ export interface Ytchassidus {
   items: Dataset<YItem>;
   archiveIds: Dataset<YArchiveIds>;
   series: Dataset<YSeries>;
+  /** The hemshech maamar a video studies (2026-12-22), by unified's placing rule; `n` is the video's key. */
+  hemshechMaamarim: Dataset<{ n: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
 }
 
 export interface Crosswalk {
@@ -1044,6 +1070,8 @@ export interface Inputs {
   seriesLinks: Dataset<USeriesLink>;
   /** Row 26: retired series ids (`../unified/data/series_retired.json`); empty when the unified build predates it. */
   seriesRetired: USeriesRetired[];
+  /** 2026-12-22: retired speaker addresses (`../unified/data/speakers_retired.json`); empty when the unified build predates it. */
+  speakersRetired: USpeakerRetired[];
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
   otzerMedia: Dataset<OtzerMedia>;
@@ -1129,6 +1157,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     seriesLinks: ds('../unified/data/series_links'),
     seriesRetired: existsSync(join(sitesRoot, '../unified/data/series_retired.json'))
       ? json<{ retired: USeriesRetired[] }>('../unified/data/series_retired.json').retired : [],
+    speakersRetired: existsSync(join(sitesRoot, '../unified/data/speakers_retired.json'))
+      ? json<{ retired: USpeakerRetired[] }>('../unified/data/speakers_retired.json').retired : [],
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
     otzerMedia: ds('../otzer/data/catalog/media'),
@@ -1174,6 +1204,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       items: optDs('../ytchassidus/data/items'),
       archiveIds: optDs('../ytchassidus/data/archive_ids'),
       series: optDs('../ytchassidus/data/series'),
+      hemshechMaamarim: optDs('../ytchassidus/data/hemshech_maamarim'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

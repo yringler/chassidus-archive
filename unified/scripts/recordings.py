@@ -327,6 +327,11 @@ def run(ctx):
                 cycles[r['tanya_cycle']['cycle']] += 1
         cal = sorted(r['cal'] or [], key=lambda s: (hcf.cal_sort_key(s), s))
         r['hm_event'] = hcf.hm_event(paths, months_he, [subj_he[s] for s in cal if subj_he.get(s)])
+        if r['hm_event'] and 'work:hayom_yom' in (r['work'] or []) and any(s.startswith('cal:06-') for s in cal):
+            which = hcf.adar(paths)         # Hayom Yom has 1-29 Adar twice, for a regular year and for Adar II
+            cycles['adar_' + (which or 'none')] += 1
+            if which:
+                r['hm_event']['adar'] = which
         if r['hm_event']:
             events[r['hm_event']['label_method']] += 1
             events['named'] += r['hm_event']['name'] is not None
@@ -395,6 +400,8 @@ def run(ctx):
         ctx.fact(f'piece_method_{k}', pm[k])
     for k in ('regular', 'leap'):
         ctx.fact(f'tanya_cycle_{k}', cycles[k])
+    for k in ('regular', 'second', 'none'):
+        ctx.fact(f'hayom_yom_adar_{k}', cycles['adar_' + k])
     for k in ('leaf', 'month_parent', 'parent_tail', 'named'):
         ctx.fact(f'hm_event_{k}', events[k])
     ctx.fact('recordings_with_work', sum(1 for r in rows if r['work']))

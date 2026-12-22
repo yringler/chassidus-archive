@@ -4,13 +4,13 @@
  "format":"jsonl",
  "sorted_by":"uid",
  "shard_rows":200,
- "rows":472,
- "bytes":74354,
+ "rows":477,
+ "bytes":75131,
  "fields":["uid","otzer_shiur_id","hm_category_id","parts","aligned","coverage","part_offset","accepted","tier","method"],
  "built_by":"scripts/class_matches.py via scripts/build.py",
  "shards":[
-  {"file":"ids-1000218-1004927.jsonl","rows":200,"key_min":1000218,"key_max":1004927,"bytes":31510,"sha256":"b3251a0c0dfbd3f725ee390d687361495b12b2662483f6d53ba659710fef756c"},
-  {"file":"ids-1005262-1009479.jsonl","rows":200,"key_min":1005262,"key_max":1009479,"bytes":31443,"sha256":"a676ba36e940488f786eea7bff8645fb1188995554f359e989f4abb99d9761a9"},
-  {"file":"ids-1009483-1023256.jsonl","rows":72,"key_min":1009483,"key_max":1023256,"bytes":11401,"sha256":"e1137be06124379c2842ec89e96ca561985601114c2919c717f09be2387c7f93"}
+  {"file":"ids-1000218-1004909.jsonl","rows":200,"key_min":1000218,"key_max":1004909,"bytes":31505,"sha256":"00e68902fdf019052cedd6921135eab40994362f604c7b01231858a221ce9166"},
+  {"file":"ids-1004921-1009442.jsonl","rows":200,"key_min":1004921,"key_max":1009442,"bytes":31445,"sha256":"9b6430c428089ed1bd6efaac9754fd75fdab7e2f48cf5aa1bc3a7ad9913bd621"},
+  {"file":"ids-1009463-1023256.jsonl","rows":77,"key_min":1009463,"key_max":1023256,"bytes":12181,"sha256":"6ed17e5b284677f4aa74232d4f680317b14f7634e19eb57538bb4ffa1bc81b96"}
  ]
 }

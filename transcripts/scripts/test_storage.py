@@ -160,6 +160,36 @@ class Pack(Case):
         self.store("pack")
         self.assertEqual(first, (files_in(self.packed), files_in(self.man)))
 
+    def words_doc(self, i, change=None):
+        d = raw_doc("yt", i, "yi", minutes=5, format=2)
+        for s in d["segments"]:
+            n = len(s[2].split())
+            step = int((s[1] - s[0]) * 100 / n)
+            s += [0, [x for k in range(n) for x in (k * step, step, 90)]]
+        if change:
+            change(d["segments"])
+        return d
+
+    def test_word_times_are_kept(self):
+        d = self.words_doc(1)
+        data = store.document(raw_reader.read(save_raw(self.raw, d)))
+        self.assertEqual(json.loads(data)["segments"], d["segments"])
+        self.assertIn(b",[0,", data)         # written without spaces
+
+    def test_word_times_that_do_not_fit_are_refused(self):
+        def missing(s): s[1][7] = s[1][7][:-3]
+        def backwards(s): s[1][7][3] = 10 ** 3; s[1][7][6] = 5
+        def past_the_end(s): s[1][7][-2] += 500
+        def no_column(s): s[1].pop()
+        for i, change in enumerate((missing, backwards, past_the_end, no_column)):
+            with self.subTest(change.__name__), self.assertRaisesRegex(raw_reader.BadRaw, "word times"):
+                raw_reader.read(save_raw(self.raw, self.words_doc(10 + i, change)))
+
+    def test_a_failed_alignment_is_flagged(self):
+        def failed(s): s[1][6], s[1][7] = 2, []
+        raw = raw_reader.read(save_raw(self.raw, self.words_doc(20, failed)))
+        self.assertIn("words_without_times", store.check(raw, None)[1])
+
     def test_refused(self):
         cases = {
             "no text": {"segments": []},
@@ -168,7 +198,8 @@ class Pack(Case):
             "ends before it starts": {"segments": [[10, 5, "א ב", -.1, 0, 1]]},
             "confidence is missing": {"segments": [[10, 15, "א ב", None, 0, 1]]},
             "needs its audio's size": {"audio": {"url": "u", "bytes": None, "sha256": None, "duration_s": 1200.0}},
-            "this reader knows 1": {"format": 2},
+            "this reader knows 1 and 2": {"format": 3},
+            "wrong around pauses": {"settings": {"id": "fp16-beam5-b16-vad", "align": True}},
         }
         for i, over in enumerate(cases.values()):
             save_raw(self.raw, raw_doc("yt", i, "he", **over))
@@ -177,7 +208,7 @@ class Pack(Case):
         save_raw(self.raw, raw_doc("yt", 500, "he"))
         code, out = self.store("pack")
         self.assertEqual(code, 1)
-        for why in (*cases, "does not parse", "8  REFUSED"):
+        for why in (*cases, "does not parse", "9  REFUSED"):
             self.assertIn(why, out)
         self.assertEqual([r["qid"] for r in self.rows()], ["yt:500"])
 

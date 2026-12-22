@@ -59,7 +59,7 @@ COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_ti
     'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
     'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
     'spoken_lang_held', 'duration_s', 'quality', 'audio_status',
-    'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier',
+    'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier', 'main_method',
     'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'pass_cycle', 'pass_course', 'pass_name',
     'pass_name_en', 'course', 'course_key', 'course_method', 'course_join', 'course_name', 'event_key', 'event_method']
 SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'category', 'sub_id', 'sub_name', 'sub_label', 'speaker_id', 'sids',
@@ -610,9 +610,12 @@ def build():
         # a row whose speaker came from the site's teacher list (or from a name in the description) while its own title
         # credits one other speaker the name rule knows ('... הרב ווכטר' on R' Deitsch's list): the title wins (owner,
         # 2026-12-18; 14 rows). Only the title, where the site writes the credit, and only one name: a description that
-        # lists two rabbis (a farbrengen's speakers) moves nothing.
+        # lists two rabbis (a farbrengen's speakers) moves nothing. From 2026-12-22 also the description of a row that has
+        # only the list, where the title credits nobody and the description credits one ('הרב נחום גרינוואלד אידיש').
         if it['unified_speaker_id'] is not None and it['speaker_method'] in ('site_teacher_list', 'text_name'):
             names = [n for n, end in AR.title_speaker_spans(it['title_he']) if end]
+            if not names and it['speaker_method'] == 'site_teacher_list':
+                names = [n for n, _ in AR.title_speaker_spans(it['description'])]
             if len(names) == 1:
                 sid_, how, _c, _w = spk_names.match(names[0])
                 if sid_ is not None and sid_ != it['unified_speaker_id']:
@@ -685,7 +688,7 @@ def build():
             'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
             'quality': q, 'audio_status': astatus, 'audio_url_method': umethod,
             'audio_bytes': abytes, 'same_as_rid': same_rid, 'same_as_rids': same_rids,
-            'same_as_method': same_method or '', 'same_as_tier': same_tier or '',
+            'same_as_method': same_method or '', 'same_as_tier': same_tier or '', 'main_method': '',
             'pass_key': '', 'pass_year': None, 'pass_pos': None, 'pass_method': '', 'pass_work': '', 'pass_cycle': '',
             'pass_course': None, 'pass_name': '', 'pass_name_en': '', 'course': None, 'course_key': '',
             'course_method': '', 'course_join': '', 'course_name': '', 'event_key': '', 'event_method': '',
@@ -828,6 +831,14 @@ def build():
                       {it['key']: it['subcategory_ids'][0] for it in items if it['subcategory_ids']})
     courses_of(rows, subject_rows, list(shards.read_shards(os.path.join(UDATA, 'courses'))), stats,
                {m['sid']: m['label_he'] for m in PL.minted_rows()})
+    # a class pair the audio check confirmed (event_audio.py HAND_PAIRS): a tier-A copy, method `class_audio`
+    for k, (src, t, _v, _x) in sorted(class_audio('chasidut')[0].items()):
+        r = next(r for r in rows if r['key'] == k)
+        if src in ('hm', 'otzer') and r['same_as_tier'] != 'A':
+            stats['same_' + (r['same_as_method'] or 'none')] -= 1
+            stats['same_class_audio'] += 1
+            r.update({'same_as_rid': t[0], 'same_as_rids': t, 'same_as_method': 'class_audio', 'same_as_tier': 'A'})
+            review.append(('class_audio', k, f'the same class as {src} {",".join(map(str, t))}, by the audio', t))
     ev_summary = event_parts(rows, review, stats)
     rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, rids))) for k, ik, d, rids in review]
     rv.sort(key=lambda r: r['key'])
@@ -969,16 +980,78 @@ def event_audio(copy_src):
 
     def nat(f):
         return int(f[2:], 36) if f[:2] in ('c-', 'y-') else int(f)
-    for r in shards.read_shards(d):
-        if r['copy_src'] != copy_src or r['kind'] == 'extra':
+    ea = shards.read_shards(d)
+    # an item a channel video holds whole with more besides (`longer`) is left for that one, the main row: it is not also
+    # joined to a recording that has only part of the evening (c-3xr: in y-v7, and in HM 13342)
+    held = {f for r in ea if copy_src == 'chasidut' and r['copy_src'] == 'yt' and r['kind'] not in ('extra', 'class')
+            for x in r['longer'].values() if x['ok'] for f in x['targets']}
+    for r in ea:
+        if r['copy_src'] != copy_src or r['kind'] in ('extra', 'class'):
             continue
         tof = {nat(q): nat(t) for q, t in r['target_of'].items()}
         out[r['target_src']][frozenset(map(nat, r['copies']))].append({
-            'verdict': r['verdict'], 'take': {nat(f) for f in r['copies_covered']}, 'target_of': tof,
+            'verdict': r['verdict'], 'take': {nat(f) for f in r['copies_covered'] if r['verdict'] == 'same' or f not in held}, 'target_of': tof,
             'targets': frozenset(map(nat, r['targets'])), 'met': frozenset(map(nat, r['targets_met'])),
             'copy_met': {nat(q): frozenset(map(nat, ts)) for q, ts in r['copy_met'].items()},
-            'fuller': r['fuller'], 'gid': r['gid']})
+            'fuller': r['fuller'], 'gid': r['gid'], 'gap': frozenset(map(nat, r['gap_targets'])),
+            'longer': {nat(q): {'targets': frozenset(map(nat, x['targets'])), 'extra': x['extra']}
+                       for q, x in r['longer'].items() if x['ok']}})
     return out
+
+
+def contained_facts(rids):
+    """{rid: facts} of archive recordings a longer copy holds, for carry_contained: unified's facets, and its class date."""
+    want = set(rids)
+    if not want:
+        return {}
+    dates = {r['rid']: r for r in shards.read_shards(os.path.join(UDATA, 'recording_dates')) if r['rid'] in want}
+    out = {}
+    for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
+        if r['rid'] in want:
+            d = dates.get(r['rid'], {})
+            out[r['rid']] = {**{f: r.get(f) or [] for f in FACETS if f != 'piece'}, 'piece': [r['piece_sid']] if r['piece_sid'] else [],
+                             **{k: d.get(k) for k in ('taught_year', 'recorded_date', 'recorded_cal', 'date_precision')}}
+    return out
+
+
+CONTAINED = 'from_contained_copy'
+
+
+def carry_contained(r, held):
+    """A main row (`main_method`: the longer version) keeps what the copies it holds know and it does not (owner,
+    2026-12-22): the sids of each facet it has none of, and the class day when it has only a year and the copies give one
+    day. Method CONTAINED, in `subject_methods` and `date_method`. `held`: the copies' facts (rows or contained_facts)."""
+    for f in FACETS:
+        if not r[f]:
+            sids = sorted({s for t in held for s in t[f]})
+            if sids and not (f == 'piece' and len(sids) > 1):
+                r[f] = sids
+                r['subject_methods'].update({s: CONTAINED for s in sids})
+    days = {(t['recorded_date'], t['recorded_cal']) for t in held if t['date_precision'] == 'day' and t['recorded_date']}
+    if r['date_precision'] != 'day' and len(days) == 1 and all(t['taught_year'] in (None, r['taught_year']) for t in held):
+        (r['recorded_date'], r['recorded_cal']), r['date_precision'], r['date_method'] = days.pop(), 'day', CONTAINED
+
+
+def class_audio(copy_src):
+    """The class pairs the audio check confirmed (event_audio.py kind `class`): {copy: (source, targets, verdict, longer)},
+    the best of a copy's pairs: the same recording before one inside the other, then HM, otzer, chasidut. `longer`: the
+    copy holds the target whole and more (its `extra`), else None. Also the pairs whose copy holds more but not all of the
+    other, or shares only part of it: [(copy, source, targets, why)], for review."""
+    best, open_ = {}, []
+    d = os.path.join(DATA, 'event_audio')
+    for r in shards.read_shards(d) if os.path.exists(os.path.join(d, 'manifest.json')) else []:
+        if r['kind'] != 'class' or r['copy_src'] != copy_src:
+            continue
+        num = lambda f: int(f[2:], 36) if f[:2] in ('c-', 'y-') else int(f)
+        q, t = num(r['copies'][0]), [num(f) for f in r['targets']]
+        x = r['longer'].get(r['copies'][0]) or {}
+        if r['verdict'] == 'same' or r['verdict'] == 'partial' and (r['fuller'] == 'target' or x.get('ok')):
+            rank = (r['verdict'] != 'same', ('hm', 'otzer', 'chasidut', 'yt').index(r['target_src']), t)
+            if q not in best or rank < best[q][0]:
+                best[q] = (rank, (r['target_src'], t, r['verdict'], x['extra'] if x.get('ok') else None))
+        elif r['verdict'] in ('partial', 'unclear'):
+            open_.append((q, r['target_src'], t, x.get('why') or 'each side has audio the other lacks'))
+    return {q: v for q, (_k, v) in best.items()}, [o for o in open_ if o[0] not in best]
 
 
 def event_parts(rows, review, stats):
@@ -1013,8 +1086,8 @@ def event_parts(rows, review, stats):
     for src in ('hm', 'otzer'):
         targets = {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
         found = []
-        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio[src]).items():
-            fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'])))
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio[src], day_notes=True).items():
+            fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'] if t in arch[src])))
         notes += [(src, n) for n in found]
     for k, gs in fits.items():         # an item that fits evenings on both sites, which are not one recording: left
         if len(gs) == 1:
@@ -1026,11 +1099,16 @@ def event_parts(rows, review, stats):
         stats['same_' + (r['same_as_method'] or 'none')] -= 1
         stats['same_' + g['method']] += 1
         r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': g['method'],
-                  'same_as_tier': 'A'})
+                  'same_as_tier': 'A', 'main_method': g['method'] if g['main'] else ''})
         review.append((g['method'], k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
                        f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
                        f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}'
-                       + (f'; audio {g["audio"]}' if g['audio'] else ''), g['targets']))
+                       + (f'; audio {g["audio"]}' if g['audio'] else '')
+                       + (f'; this one is the main one, its extra audio at {g["extra"]} s' if g['main'] else ''), g['targets']))
+    facts = contained_facts(t for g in out.values() if g['main'] for t in g['targets'])
+    for k, g in out.items():
+        if g['main']:
+            carry_contained(by_key[k], [facts[t] for t in g['targets']])
     groups = {}
     for k, g in out.items():
         groups.setdefault(tuple(g['targets']), (g, []))[1].append(k)
@@ -1041,7 +1119,7 @@ def event_parts(rows, review, stats):
         'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
         'by_method': {m: {'items': sum(g['method'] == m for g in out.values()),
                           'hours': round(sum(by_key[k]['duration_s'] for k, g in out.items() if g['method'] == m) / 3600, 1)}
-                      for m in ('event_audio', 'event_parts')},
+                      for m in ('event_audio', pairing.LONGER, 'event_parts')},
         'audio': dict(sorted(collections.Counter(g['audio'] or 'none' for g, _ in groups.values()).items())),
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for t, (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
@@ -1114,17 +1192,20 @@ def course_key_of(r, parent):
     return '', ''
 
 
-def courses_of(rows, subject_rows, ucourses, stats, minted_labels=None):
+def courses_of(rows, subject_rows, ucourses, stats, minted_labels=None, key_of=None, name_of=None):
     """Fill course_* (reb-shlomo-kaplan replan item 1): the row's course by unified's key rule (course_key_of), its id
     the hash unified gives the same speaker and key ('course|<speaker>|<course_key>'), so a chasidut row joins the
     speaker's existing HM/otzer course (`course_join` existing) or starts one (new); `course_name` the existing course's
-    name, else the label of what it is keyed on (the piece, section, work and year; an event: its occasion and year)."""
+    name, else the label of what it is keyed on (the piece, section, work and year; an event: its occasion and year).
+    `key_of(row, parent)`: another key rule in place of course_key_of (the channel's, ytchassidus ingest_rules.course_key,
+    whose `series_section` and `series_work` are a section and a work without a year); `name_of(row, key, method)` names
+    a course of any other method."""
     have = {u['key']: u for u in ucourses}
     label = {r['sid']: r['label_he'] or '' for r in subject_rows}
     label.update(minted_labels or {})        # the pieces archive_place.py added (data/pieces)
     parent = {r['sid']: r['parent_sid'] for r in subject_rows}
     for r in rows:
-        ck, how = course_key_of(r, parent)
+        ck, how = (key_of or course_key_of)(r, parent)
         if not ck:
             continue
         key = IDS.hash_key(f'course|{r["unified_speaker_id"]}|{ck}')
@@ -1132,15 +1213,20 @@ def courses_of(rows, subject_rows, ucourses, stats, minted_labels=None):
             name, join = have[key]['name'] or '', 'existing'
         else:
             join = 'new'
-            if how in ('piece', 'section'):
+            if how in ('piece', 'section', 'series_section'):
                 name = label.get(ck[2:], '')
+            elif how == 'series_work':
+                name = label.get(ck[2:].rstrip(':'), '')
             elif how == 'work_year':
                 w, y = ck[2:].rsplit(':year:', 1)
                 name = f"{label.get(w, '')} {label.get('year:' + y, '')}".strip()
+            elif how != 'event':
+                name = name_of(r, ck, how)
             else:
                 occ = sorted(r['cal'], key=lambda c: ('-' not in c, c))     # the occasion: a day before a month
                 yl = label.get(f"year:{r['taught_year']}", '')
-                name = f"{label.get(occ[0], '') if occ else ''} {yl}".strip()
+                # on no day of the calendar: a farbrengen of its year ('התוועדות תשפג'), or with no year of its upload day
+                name = f"{label.get(occ[0], '') if occ else label.get('genre:farbrengen', '')} {yl}".strip()
         r['course'], r['course_key'], r['course_method'], r['course_join'], r['course_name'] = key, ck, how, join, name
         stats[f'course_{how}_{join}'] += 1
 

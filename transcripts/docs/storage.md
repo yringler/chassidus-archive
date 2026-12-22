@@ -97,19 +97,19 @@ Gzipped UTF-8 JSON, one segment a line. Everything the runner wrote is kept, wit
 
 ```
 {"note": "Machine transcript by mobiuslabsgmbh/faster-whisper-large-v3-turbo, 2026-12-22. Not corrected by a person: words, names and quotations can be wrong.",
- "format": 1, "qid": "gu:447174166919", "src": "gu", "id": 447174166919,
+ "format": 2, "qid": "gu:447174166919", "src": "gu", "id": 447174166919,
  "audio": {"url": "https://…/Shiur%209.mp3", "bytes": …, "sha256": "…", "duration_s": 1200.0},
  "language": "en", "model": {"name": "en", "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo", "revision": "0a363e91…"},
  "settings": {"id": "fp16-beam5-b16-vad-first1200s", "compute": "float16", "beam": 5, …},
  "date": "2026-12-22T14:00:00Z", "speech_s": 1129.7, "chunks": 43, "loops": 0, "loops_fixed": 0, "words": 3704, "avg_logprob": -0.1556,
- "segment_fields": ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "repaired"],
+ "segment_fields": ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "flags", "word_times"],
  "coverage": {"from_s": 0, "to_s": 1200.0, "partial": true}, "segments": [
-[0.0, 28.19, "So anyway, so yeah, so we said, we're in the middle of essay, right? …", -0.181, 0.0, 1.87],
+[0.0, 28.19, "So anyway, so yeah, so we said, we're in the middle of essay, right? …", -0.181, 0.0, 1.87, 0, [0,21,98,21,30,95, …]],
 …
 ]}
 ```
 
-(The head is one line in the file.) `audio` names the exact file that was heard. **A full transcript is refused without the audio's size and SHA-256.** A run over the first minutes only (`first<n>s` in its settings) is packed only with `--include-partial`, is marked `partial` in the file, in the list and in R2's metadata, and has the stretch in its name, so it cannot pass for the finished transcript.
+(The head is one line in the file.) **Every word has a time** (format 2, 2026-12-22): `word_times` holds three integers for each space-separated word of the text, in order: start after the phrase's start and length, both in hundredths of a second, and probability (0–100). `flags` is a sum: 1 decoded again after a loop, 2 no word times (alignment failed), 4 an unlikely number of words for its length. `audio` names the exact file that was heard. **A full transcript is refused without the audio's size and SHA-256.** A run over the first minutes only (`first<n>s` in its settings) is packed only with `--include-partial`, is marked `partial` in the file, in the list and in R2's metadata, and has the stretch in its name, so it cannot pass for the finished transcript.
 
 ### Served byte for byte
 
@@ -153,7 +153,7 @@ Measured with `store.py measure` on the 30 real samples (10 per language, the fi
 | Yiddish | 75.1 | 21.7 |
 | All | 64.9 | 21.3 |
 
-For the 31,403 hours to be transcribed, one transcript each (estimate): **2.0 GB raw, 0.67 GB packed**. Each further model over everything adds as much again.
+That is without word times. With them, the first 14 files came to 135 KB raw and 48 KB gzipped an hour, about 4.2 GB and 1.5 GB for the archive. Without them, for the 31,403 hours to be transcribed, one transcript each (estimate): **2.0 GB raw, 0.67 GB packed**. Each further model over everything adds as much again.
 
 R2 costs $0.015 per GB a month, $0.0185 from 2027-03-15 ([pricing](https://developers.cloudflare.com/r2/pricing/), read 2026-12-22): about **one cent a month**. Downloads are free. Uploading about 56,000 files is 56,000 write operations plus as many checks: about $0.27, or nothing if the month's free allowance is not used up.
 

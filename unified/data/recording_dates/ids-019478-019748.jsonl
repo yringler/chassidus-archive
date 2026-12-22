@@ -77,7 +77,7 @@
 {"rid":19598,"taught_year":5774,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":19599,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":19600,"taught_year":5772,"recorded_date":"2012-07-20","recorded_cal":"cal:11-01","date_precision":"day","date_method":"hm_filename_farbrengen","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":19602,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":19602,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-01-22","date_ceiling_method":"otzer_upload"}
 {"rid":19603,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-09-22","date_ceiling_method":"otzer_upload"}
 {"rid":19604,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":19605,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-25","date_ceiling_method":"otzer_upload"}

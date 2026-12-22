@@ -48,23 +48,6 @@ python -P transcripts/scripts/test_rules.py
 
 To pick up after `lid-g03`: `python -P transcripts/scripts/run.py collect --run lid-g03 --lane gpu` (if the waiter did not), `build.py`, `apply_counts.py`, then queue `lid-g04` as above.
 
-## Full transcripts on paid GPUs (pass 3, ~31,700 h)
+## Full transcripts on paid GPUs (pass 3)
 
-The owner may run full transcripts himself on rented GPUs in a day. Numbers **[E]** are estimates from the bake-off's measured T4 speed (turbo 46–50× real time per T4, fp16, batch 16, beam 5) and typical relative GPU speeds.
-
-| GPU (example offers) | Turbo speed per GPU | GPU-hours for 31,700 h | Price per GPU-hour | Cost |
-|---|---|---|---|---|
-| T4 (Kaggle, measured) | 47× | 675 | free, ~30 h/week | 0, ~22 weeks |
-| L4 24 GB (HF Inference Endpoints ~$0.8/h; RunPod/Vast ~$0.4–0.7/h) | ~90–110× **[E]** | ~300–350 | $0.4–0.8 | **~$130–280** |
-| A10G 24 GB (HF ~$1.0/h; AWS g5) | ~110–130× **[E]** | ~250–290 | $1.0 | ~$250–290 |
-| H100 80 GB (~$2–4/h) | ~400× **[E]**, needs larger batches | ~80 | $2–4 | ~$160–320 |
-
-To finish **in a day**, run 15–20 GPUs in parallel (e.g. 20 × L4 for ~16 h). How:
-
-1. The same kernel script works anywhere: `python transcripts/scripts/kernel/asr.py` with a `q/queue-<run>.jsonl` next to it (it falls back to `./q/` and writes `./out/`). Set the CONFIG line (or edit `DEFAULTS`) to `{"run": "...", "deadline_s": 86400, "batch_size": 32}`; one process per GPU uses every visible GPU.
-2. Queues: `queue_build.py full --run full-a` writes every row (priority rows first, then the rest by source), with the language from the data or pass 1 as the route. Split the file into N shards (`split -n l/N`), one per machine.
-3. **Downloads are the limit, not the GPUs.** HM (26,178 files, ~1 TB) is to be fetched at ≤ 2 requests/s from one place (`media.heichalapp.com`); otzer ≤ 3/s. Fetch them once into the R2 bucket or a local disk and point the queue at those copies, or give the HM and otzer shards to one machine each.
-4. Yiddish: the Yiddish model only (full Yiddish text); add the Hebrew model only if the ד"ה matters for that row.
-5. Bring the `out/*.jsonl` back into `transcripts/raw/out/<run>/` and run `build.py`. Full transcripts stay out of git until the owner decides on publishing.
-
-Hugging Face's own Inference Endpoints serve one request at a time per replica; for a batch job of this size a rented VM (or HF "Jobs"/Spaces with a GPU) running the script above is simpler and cheaper than an endpoint.
+Measured on Vast.ai on 2026-12-22 and moved to its own document: [vast.md](vast.md) has the speeds, prices, settings, quality, and the runbook for a bulk run (`scripts/vast/`). The estimates that stood here (L4, A10G, H100, $130–320) are superseded.

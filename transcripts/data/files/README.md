@@ -22,5 +22,5 @@ One row per transcript file, written by `scripts/store.py`; the transcripts them
 | `audio_bytes`, `audio_sha256` | the audio file that was heard; null only when `partial` |
 | `words` | words in the transcript |
 | `loop_s` | seconds in segments that repeat themselves or the one before |
-| `flags` | `loops`, `length_differs`, `size_differs`, `speech_without_text`, `not_in_catalog`, `audio_not_identified` ([../../docs/storage.md](../../docs/storage.md), "What `pack` checks") |
+| `flags` | `loops`, `length_differs`, `size_differs`, `speech_without_text`, `words_without_times`, `not_in_catalog`, `audio_not_identified` ([../../docs/storage.md](../../docs/storage.md), "What `pack` checks") |
 | `uploaded` | when its size and checksums were confirmed in R2 (UTC); null while it waits |

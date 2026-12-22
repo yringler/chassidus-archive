@@ -412,3 +412,11 @@ Data build `ecb833bca9a7d81a` (commit ca069ac6).
 **Acceptance (measured):** 2,150 rows / 1,090 h, all on a page; 19 courses; `/talks/short/` two pages; 0 failures in `mini/wechter`; 433 files.
 
 **Data gaps:** G1 (no `course` on channel rows), G2, 30 new rows with no language.
+
+## The channel's courses (2026-12-22): checked, no change
+
+Data build `e4fa01167fe5ab9f`: 79 of his 224 channel rows now have a `course`. The site was left as it is:
+
+- 41 are on a maamar, a sicha or a mitzva (`piece`, `section`), and their pages already put every class on it together.
+- The course board lists series of 5 hours or more. A course of the data would add nothing to it: the long ones are series it already lists (חייב אינש), or one maamar with its own page (באתי לגני, 9 classes).
+- Among the talks there are only 4 courses of two parts or more (13 rows): under Occasions or Other talks, or, for the five clips of תורת החסידות, in the year list of Short talks.

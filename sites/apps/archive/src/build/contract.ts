@@ -36,6 +36,7 @@ import type {
   TanyaYomiPortion,
   Unit,
   RetiredSeries,
+  RetiredSpeaker,
   ZichronosSubject,
   UnitId,
   ClusterId,
@@ -122,6 +123,8 @@ export interface Model {
   zichronosSubjects: readonly ZichronosSubject[];
   /** Series ids no build makes any more, each with the series its recordings are in now (`series-retired.json`; row 26): served as redirects. */
   seriesRetired: readonly RetiredSeries[];
+  /** Speaker page addresses a decision retired, each with the page to go to (`speakers-retired.json`, 2026-12-22): served as redirects. */
+  speakersRetired: readonly RetiredSpeaker[];
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;

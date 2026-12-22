@@ -219,8 +219,17 @@ export async function buildArchive(args: Args): Promise<void> {
     writeFileSync(file, redirectStub(ctx, `/series/${x.to}`));
     retiredStubs++;
   }
+  // a retired speaker address (`speakers-retired.json`, 2026-12-22) redirects to the page of the speaker who has him now
+  let speakerStubs = 0;
+  for (const x of model.speakersRetired) {
+    const file = join(args.out, routeFile(x.path));
+    if (existsSync(file)) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, redirectStub(ctx, x.to));
+    speakerStubs++;
+  }
   lap(`rendered ${all.length} pages, ${(bytes / 1e6).toFixed(1)} MB (${[...perModule].map(([k, v]) => `${k} ${v}`).join(', ')})`);
-  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs; ${retiredStubs} retired series redirects`);
+  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs; ${retiredStubs} retired series and ${speakerStubs} retired speaker redirects`);
 
   // 5. Site files
   writeSitemap(args.out, all.filter((x) => x.route.sitemap !== false).map((x) => x.route.path), ctx.abs);

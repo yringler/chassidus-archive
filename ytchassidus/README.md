@@ -6,7 +6,7 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 - **Speakers:**
   - 9,540 videos (7,855 h) are by teachers already in the archive (from the title, or the video's playlist).
   - 2,139 videos (1,331 h) are by **78 teachers the archive does not have**: Yaakov Winner 120 h, Yosef Katzman 98 h, Meir Ashkenazi 77 h, Zalman Leib Markowitz 63 h, Naftali Erlanger 61 h, …
-  - 1,113 (1,298 h) name nobody.
+  - 1,113 (1,298 h) name nobody by `rules.py`; 460 of them (451 h) name an archive speaker in another spelling or in the description, and are credited in `data/archive_ids/` since 2026-12-22 ([docs/archive-ingest.md](docs/archive-ingest.md)).
   - Largest known teachers: R' Yossi Paltiel (~730 videos, 631 h), R' Chaim Shalom Deitsch, R' Yoel Kahn, R' Mendel Wechter, R' Yosef Klein, R' YY Jacobson. Details: [docs/speakers.md](docs/speakers.md).
 - **New vs held:** **about 7,170 h is new to the archive (6,757–7,822 h)**; about 3,300 h (2,662–3,728) is held somewhere ([docs/overlap.md](docs/overlap.md)).
   - Until about 2021 the channel and video.chasidut.net are the same publisher's two outlets: same titles, same upload days, durations 1 s apart. chasidut accounts for ~2,530 h of the held part.

@@ -330,20 +330,25 @@ def new_speakers_table():
             for s in NEW_SPEAKERS]
 
 
-def playlist_speaker(title, member_keys, variants, min_members=3, min_share=0.9):
+def playlist_speaker(title, member_keys, variants, min_members=3, min_share=0.9, min_named=0.5):
     """A playlist's teacher: (key, method) or (None, None).
 
     key is ('u', unified speaker_id) or ('n', new speaker id). method 'title': the playlist title names exactly one
     unified speaker (speaker_from_text). method 'members': otherwise, at least `min_members` of its videos carry a
-    speaker from their own titles and at least `min_share` of those are one speaker. Checked 2026-12-18 on videos
-    whose own title names a teacher: the playlist's teacher agrees on 5,862 and disagrees on 12."""
+    speaker of their own and at least `min_share` of those are one speaker, and he is named by at least `min_named` of all
+    its videos (`member_keys` holds None for a video that names nobody). Checked 2026-12-18 on videos
+    whose own title names a teacher: the playlist's teacher agrees on 5,862 and disagrees on 12.
+    Silence counts since 2026-12-22: 'מאמרים של ראש השנה' (17 videos, 4 of them naming Reb Yoel Kahn) had given him the
+    other 13, all other teachers' by their own descriptions. Measured on the silent videos of every `members` playlist
+    whose description names someone: under half named, 0 of 13 right (that playlist, 24% named); half or more, 24 of 24
+    (16 playlists, 55% to 98% named)."""
     sid, _ = speaker_from_text(title or '', variants)
     if sid:
         return ('u', sid), 'title'
     ks = [k for k in member_keys if k]
     if len(ks) >= min_members:
         top = max(set(ks), key=ks.count)
-        if ks.count(top) / len(ks) >= min_share:
+        if ks.count(top) / len(ks) >= min_share and ks.count(top) / len(member_keys) >= min_named:
             return top, 'members'
     return None, None
 

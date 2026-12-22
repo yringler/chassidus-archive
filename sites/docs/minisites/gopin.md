@@ -308,3 +308,13 @@ Data build `ecb833bca9a7d81a` (commit ca069ac6).
 **Acceptance (measured):** 1,278 rows / 1,226 h, all on a page; 0 failures in `mini/gopin`; 180 files.
 
 **Data gaps:** 10 rows with no language; no `course` on the channel's Tanya classes (G1); **11 Samach-Vav classes (החודש הזה לכם and ויולך, 5666) have no `hemshech` maamar**, so they are not on their maamar's page.
+
+## The channel's courses (2026-12-22)
+
+Data build `e4fa01167fe5ab9f`: 67 of his 103 channel rows now have a `course`, and the 11 Samach-Vav classes of 5783 have their maamar as `section` and `piece_sid`. They still have no `hemshech`.
+
+- **`/samach-vav/`**: those 11 are at their maamarim: 6 on החודש הזה לכם, and 5 on ויולך ה' את הים, which he had no page for. A row with no `hemshech` goes to the maamar that every other row of the archive on its `section` names (`samachvav.ts` `sectionMaamar`). When the data fills `hemshech`, the rule has nothing left to do. The list "not yet placed at a maamar" is down to 3.
+- **Classes**: rows in no class and no series whose course is one maamar (`method` `piece`) are one class, per language, with the source's part numbers, holes kept (`lib.ts` `classes`). Before, each part was a group of its own.
+- His other channel courses needed nothing: 45 rows are farbrengens, five are Tanya in their chapter, five are Sefer HaMaamarim under their year, and one is a sicha.
+
+1,279 recordings / 1,228 h; 161 pages, 182 files (one page more). y-4zz, part 3 of ויולך, has no language, so it stands apart from the other parts.

@@ -15,7 +15,8 @@ Rules (ported from the analyst's speakers.py, on norm.name_key):
   ids 9,001 / 10,000 + n / 20,000 + n) or is merged into an existing speaker by a decision; `source_ids` lists the
   source teachers of each row.
 
-Emits: speakers (key speaker_id), source_speakers_held.json (the source teachers left for review).
+Emits: speakers (key speaker_id), source_speakers_held.json (the source teachers left for review), speakers_retired.json
+(ids and names a decision retired, so an old link to that speaker's page still leads to him: `retired`).
 ctx.state:
   'speakers.of_term'    {otzer term id: speaker_id}
   'speakers.of_author'  {HM author id: speaker_id}       (author 0 has none)
@@ -28,6 +29,7 @@ Overrides:
   speakers.json      key 'otzer_term:<id>'      decision {"hm_author_ids": [..]}  ([] = otzer-only, no match)
                      key 'hm_authors:<a>,<b>..' decision "merge" | "separate"
                      key 'name_en:<speaker_id>'  decision the English name (name_en_method `override`)
+                     key 'name_he:<speaker_id>'  decision the Hebrew name (`name_he_method` `override`; else `source`)
   attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
                      optionally with "confirm": true: a reviewed answer that the rules' speaker is right (a
                      file name naming someone else is wrong). When it equals the rules' speaker, the speaker and
@@ -75,6 +77,29 @@ def _key(name):
     return dict(toks=toks, sk=sk, alias=norm.paren_aliases(name))
 
 
+def retired(ov, by_spk, term_name, tags_of_term, authors, was):
+    """speakers_retired.json rows: the speaker an otzer term or HM author would have had without its merge decision, under
+    the English name he had, and the rule's English name a `name_en` decision replaced."""
+    out = []
+    for d in ov.decisions('speakers'):
+        k, v, by = d['key'], d['decision'], d['by']
+        kind, n = k.split(':')
+        gone = []
+        if kind == 'otzer_term' and v['hm_author_ids']:
+            t = int(n)
+            name = speaker_names.name_en(None, [t], term_name.get(t), tags_of_term)[0]
+            gone = [(ids.speaker_id_otzer(t), name, ids.speaker_id_hm(v['hm_author_ids']), 'merged')]
+        elif kind == 'hm_authors' and v == 'merge':
+            aids = sorted(map(int, n.split(',')))
+            gone = [(a, authors[a]['name_en'], ids.speaker_id_hm(aids), 'merged') for a in aids[1:] if a in authors]
+        elif kind == 'name_en' and int(n) in by_spk and was[int(n)] and was[int(n)] != v:
+            gone = [(int(n), was[int(n)], int(n), 'renamed')]
+        for sid, name, to, reason in gone:
+            if to in by_spk and (reason == 'renamed' or sid not in by_spk):
+                out.append({'speaker_id': sid, 'name_en': name, 'to': to, 'reason': reason, 'decision': k, 'by': by})
+    return sorted(out, key=lambda r: (r['speaker_id'], r['name_en'] or ''))
+
+
 def validate_override(ctx, name, d):
     k, v = d['key'], d['decision']
     if not isinstance(k, str):
@@ -86,11 +111,11 @@ def validate_override(ctx, name, d):
         elif k.startswith('hm_authors:'):
             if v not in ('merge', 'separate'):
                 return 'decision must be "merge" or "separate"'
-        elif k.startswith('name_en:'):
-            if not re.fullmatch(r'name_en:\d+', k) or not (isinstance(v, str) and v.strip() == v and v):
-                return "key must be 'name_en:<speaker_id>', decision a non-empty trimmed string"
+        elif k.startswith(('name_en:', 'name_he:')):
+            if not re.fullmatch(r'name_(en|he):\d+', k) or not (isinstance(v, str) and v.strip() == v and v):
+                return "key must be 'name_en:<speaker_id>' or 'name_he:<speaker_id>', decision a non-empty trimmed string"
         else:
-            return "key must start with 'otzer_term:', 'hm_authors:' or 'name_en:'"
+            return "key must start with 'otzer_term:', 'hm_authors:', 'name_en:' or 'name_he:'"
     else:
         if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
             return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
@@ -155,7 +180,7 @@ def run(ctx):
     name_ov = []
     for d in ov.decisions('speakers'):
         k, v = d['key'], d['decision']
-        if k.startswith('name_en:'):
+        if k.startswith(('name_en:', 'name_he:')):
             name_ov.append(d)                         # applied once the rows exist
             continue
         if k.startswith('otzer_term:'):
@@ -276,15 +301,24 @@ def run(ctx):
         r['source_ids'] = sorted(set(r.get('source_ids', [])) | set(merged.get(r['speaker_id'], [])))
     rows = sorted(rows + src_rows, key=lambda r: r['speaker_id'])
     by_spk = {r['speaker_id']: r for r in rows}
+    was = {n: r['name_en'] for n, r in by_spk.items()}
+    for r in rows:
+        r['name_he_method'] = 'source'
     for d in name_ov:
-        n = int(d['key'].split(':')[1])
+        kind, n = d['key'].split(':')
+        n = int(n)
         if n not in by_spk:
             ov.missing('speakers', d['key'], f'no speaker {n}')
             continue
         r = by_spk[n]
-        ov.applied('speakers', d['key'], changed=(r['name_en'] != d['decision']))
-        r['name_en'], r['name_en_method'] = d['decision'], 'override'
+        ov.applied('speakers', d['key'], changed=(r[kind] != d['decision']))
+        r[kind], r[kind + '_method'] = d['decision'], 'override'
     ctx.emit('speakers', rows, 'speaker_id')
+    ctx.emit_json('speakers_retired.json', {
+        'about': 'speaker ids and English names (the page address) a decision in overrides/speakers.json retired, with '
+                 'the speaker who has them now (`to`), so old links can follow him. `reason`: merged (the id is gone) or '
+                 'renamed (docs/speakers.md)',
+        'retired': retired(ov, by_spk, term_name, tags_of_term, authors, was)})
     ctx.emit_json('source_speakers_held.json', {
         'about': 'source teachers with no speaker row: decision review, or a screen hit with no decision '
                  '(scripts/source_speakers.py; docs/speakers.md "Source teachers")',

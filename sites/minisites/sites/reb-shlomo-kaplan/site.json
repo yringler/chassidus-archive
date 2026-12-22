@@ -2,8 +2,8 @@
   "slug": "reb-shlomo-kaplan",
   "name": {"he": "ר' שלמה קפלן", "en": "Reb Shlomo Kaplan"},
   "tagline": {
-    "he": "מאמר אחר מאמר, שיעור אחר שיעור: הקורסים שלו באידיש ובאנגלית",
-    "en": "One maamar at a time, session by session: his courses in Yiddish and English"
+    "he": "מאמר אחר מאמר, שיעור אחר שיעור: הקורסים שלו באידיש, באנגלית ובעברית",
+    "en": "One maamar at a time, session by session: his courses in Yiddish, English and Hebrew"
   },
   "group": "voices",
   "ui_langs": ["en", "he"],
@@ -11,8 +11,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
   "brand_key": "#3d405b",
   "fonts": ["david-libre", "assistant"],
-  "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 138 rows (+30%; 165 h, +35%), mostly English: 79 maamarim, 67 with no work. The build fails on 16 of them (12 Sefer HaMaamarim, 4 Rambam: in no course and on no listed sefer). Replan first (lean: extend the sefarim list): docs/minisites/ytchassidus-default.md.",
-  "select": {"sources": ["hm", "otzer", "chasidut"], "all": [{"speaker": 59}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
+  "select": {"all": [{"speaker": 59}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
   "featured": null,
   "today": "/parsha/:parsha/",
   "parents": {"/courses/": "/sefarim/"},
@@ -26,23 +25,30 @@
         "yi": [
           {"course": "c-61585029243", "l": "yi", "why": {"en": "The same kuntres, in Yiddish.", "he": "אותו קונטרס, באידיש."}},
           {"course": "c-933685736464", "l": "yi", "why": {"en": "Derech Mitzvosecha: the mitzva of believing in G-dliness, his longest course.", "he": "דרך מצותיך: מצות האמנת אלקות, הקורס הארוך ביותר שלו."}}
+        ],
+        "he": [
+          {"course": "c-488806844328", "l": "he", "why": {"en": "A maamar of the Rebbe from 5722, in seven sessions.", "he": "מאמר של הרבי משנת תשכ״ב, בשבעה שיעורים."}},
+          {"course": "m-k8laiqe7", "l": "he", "why": {"en": "The Rebbe's maamar for Shavuos 5729, in five sessions.", "he": "מאמר הרבי לחג השבועות תשכ״ט, בחמישה שיעורים."}}
         ]
       },
       "long_min": 10
     }},
     {"path": "/english/", "module": "site:lang", "params": {"l": "en"}, "title": {"he": "באנגלית", "en": "In English"}, "nav": {"he": "אנגלית", "en": "English"}},
     {"path": "/yiddish/", "module": "site:lang", "params": {"l": "yi"}, "title": {"he": "באידיש", "en": "In Yiddish"}, "nav": {"he": "אידיש", "en": "Yiddish"}},
+    {"path": "/hebrew/", "module": "site:lang", "params": {"l": "he"}, "title": {"he": "בעברית", "en": "In Hebrew"}, "nav": {"he": "עברית", "en": "Hebrew"}},
     {"path": "/sefarim/", "module": "site:sefarim", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"}, "params": {
       "works": [
         {"work": "work:sefer_hamaamarim_melukat", "key": "melukat", "group": "section", "intro": {"en": "The Rebbe's maamarim, each taught as a course, by volume.", "he": "מאמרי הרבי, כל מאמר כקורס, לפי כרך."}},
         {"work": "work:derech_mitzvosecha", "key": "derech-mitzvosecha", "intro": {"en": "Nine mitzvos, in the order of the sefer.", "he": "תשע מצוות, כסדר הספר."}},
-        {"work": "work:hemshech_samach_vav", "key": "samach-vav", "intro": {"en": "Eight maamarim of the hemshech, in its order.", "he": "שמונה מאמרים מן ההמשך, כסדרו."}},
+        {"work": "work:hemshech_samach_vav", "key": "samach-vav", "intro": {"en": "Eight maamarim of the hemshech, in its order; then his English course on two of them.", "he": "שמונה מאמרים מן ההמשך, כסדרו; ואחריהם הקורס שלו באנגלית על שנים מהם."}},
         {"work": "work:torah_or", "key": "torah-or", "group": "parsha", "intro": {"en": "By parsha.", "he": "לפי פרשה."}},
         {"work": "work:likkutei_torah", "key": "likkutei-torah", "group": "parsha", "intro": {"en": "By parsha.", "he": "לפי פרשה."}},
         {"work": "work:likkutei_sichos", "key": "likkutei-sichos", "group": "section", "intro": {"en": "By volume; each sicha under its parsha or day.", "he": "לפי חלק; כל שיחה לפי פרשתה או יומה."}},
         {"work": "work:kuntresim", "key": "kuntresim"},
         {"work": "work:hadranim", "key": "hadranim"},
         {"work": "work:toras_menachem", "key": "toras-menachem"},
+        {"work": "work:sefer_hamaamarim", "key": "sefer-hamaamarim", "intro": {"en": "Classes on the maamarim of one year.", "he": "שיעורים במאמרי שנה אחת."}},
+        {"work": "more:maamarim", "genre": "genre:maamar", "key": "more-maamarim", "title": {"en": "More maamarim", "he": "מאמרים נוספים"}, "intro": {"en": "Maamarim that are not in the sefarim above, most of them of the Rebbe, with the year each was said.", "he": "מאמרים שאינם בספרים שלמעלה, רובם של הרבי, עם שנת אמירתם."}},
         {"work": "work:siddur_im_dach", "key": "siddur"},
         {"work": "work:tanya/likkutei_amarim", "key": "likkutei-amarim", "group": "section", "intro": {"en": "Classes on Tanya, Likkutei Amarim, by chapter.", "he": "שיעורים בתניא, לקוטי אמרים, לפי פרק."}}
       ]
