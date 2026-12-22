@@ -72,7 +72,7 @@ def lang_rows(recs, by, lanes):
             continue
         t = by[q]
         d = rule_lang.decide(r)
-        lid_run = next((x for x in reversed(r["runs"]) if x in lanes), r["runs"][-1])
+        lid_run = next((x for x, v in r["lid_by_run"].items() if v is r["lid"]), r["runs"][-1])
         ev = d["evidence"]
         data_lang = t["lang"]
         rows.append({
@@ -81,10 +81,16 @@ def lang_rows(recs, by, lanes):
             "spoken_lang": d["spoken_lang"], "spoken_lang_method": d["spoken_lang_method"],
             "spoken_lang_conf": d["spoken_lang_conf"], "mixed": d["mixed"],
             "windows": compact_windows(r, d["windows"]),
-            "lid_models": f"ecapa-voxlingua107+whisper-{LID_WHISPER.get(lanes.get(lid_run), 'large-v3-turbo')}",
+            "windows_v3": d["windows_v3"],
+            "lid_models": f"ecapa-voxlingua107+whisper-{LID_WHISPER.get(lanes.get(lid_run), 'large-v3-turbo')}"
+                          + ("+whisper-large-v3" if r.get("lid3") else ""),
             "tiebreak": {k: ev[k] for k in ("lp_he_minus_yi", "yi_rate", "en_rate") if k in ev} or None,
-            "data_lang": data_lang, "data_lang_method": t["lang_method"],
+            "spoken_lang_catalog": data_lang, "spoken_lang_catalog_method": t["lang_method"],
             "agrees": None if not (data_lang and d["spoken_lang"]) else data_lang == d["spoken_lang"],
+            # owner 2026-12-21: audio wins over a catalog tag; open rows keep the catalog's
+            "applied_lang": d["spoken_lang"] or data_lang,
+            "applied_lang_method": d["spoken_lang_method"] if d["spoken_lang"] else (t["lang_method"] if data_lang else None),
+            "override": bool(data_lang and d["spoken_lang"] and data_lang != d["spoken_lang"]),
             "run": lid_run,
         })
     rows.sort(key=lambda x: x["key"])
@@ -195,9 +201,9 @@ def lang_summary(rows):
         b[r["spoken_lang"] or "undecided"] += 1
         s["methods"][r["spoken_lang_method"] or "none"] += 1
         s["confs"][r["spoken_lang_conf"] or "none"] += 1
-        if r["data_lang"] and r["spoken_lang"]:
-            a = s["agreement"].setdefault(f"{r['src']}|{r['data_lang_method']}", collections.Counter())
-            a["agree" if r["agrees"] else f"{r['data_lang']}->{r['spoken_lang']}"] += 1
+        if r["spoken_lang_catalog"] and r["spoken_lang"]:
+            a = s["agreement"].setdefault(f"{r['src']}|{r['spoken_lang_catalog_method']}", collections.Counter())
+            a["agree" if r["agrees"] else f"{r['spoken_lang_catalog']}->{r['spoken_lang']}"] += 1
     s["by_src"] = {k: dict(v) for k, v in s["by_src"].items()}
     s["agreement"] = {k: dict(v) for k, v in sorted(s["agreement"].items())}
     s["methods"] = dict(s["methods"])

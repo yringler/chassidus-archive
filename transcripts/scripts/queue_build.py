@@ -49,7 +49,7 @@ def qrow(t, tasks, route=None, models=None, why=None, open_s=None):
 def done_tasks():
     """qid -> set of tasks with an answer (no error) in any collected output."""
     d = collections.defaultdict(set)
-    for f in glob.glob(os.path.join(OUT, "*", "*.jsonl")):
+    for f in glob.glob(os.path.join(OUT, "*", "**", "*.jsonl"), recursive=True):
         with open(f, encoding="utf-8") as fh:
             for line in fh:
                 try:
@@ -159,6 +159,79 @@ def lid_rows(srcs=None, only_missing=False, exclude_runs=()):
     return [qrow(t, ["lid"], why=f"lid:{t['src']}:{'has' if t['lang'] else 'none'}") for t in ts]
 
 
+BENCH_YT = [12, 4462, 17, 2996, 5653, 5762]   # unified/docs/transcripts-local-benchmark.md, labels confirmed by transcript
+
+
+def cal2(seed=20261222):
+    """Calibration of the Whisper detectors (large-v3, turbo, small) against ECAPA, with no HM
+    rows (HM is busy on the other lane): the bake-off's otzer rows with a stated language, plus
+    stated languages from other hosts (gurari, baras folder names; zichronos `source`/`default_en`;
+    chasidut `audio_check`; channel `playlist_map`), plus the 6 clips of the local benchmark."""
+    rng = random.Random(seed)
+    by = sources.by_qid()
+    rows, seen = [], set()
+
+    def add(t, why):
+        if t and t["qid"] not in seen and (t["dur"] or 0) >= 120:
+            seen.add(t["qid"])
+            rows.append(qrow(t, ["lid"], why=why))
+    for k in BENCH_YT:
+        add(by.get(f"yt:{k}"), f"cal2:bench:{by[f'yt:{k}']['lang']}")
+    meta = json.load(open(os.path.join(QMETA, "bakeoff.meta.json"), encoding="utf-8"))["qids"]
+    for q, w in meta.items():
+        if by[q]["src"] == "otzer" and (w.startswith("cal:") or w.startswith("bake:")):
+            add(by[q], f"cal2:otzer:{by[q]['lang']}")
+    ts = list(sources.targets())
+    rng.shuffle(ts)
+    want = [("otzer", "otzer_lang", "he", 40), ("gu", "folder_name", "en", 30), ("gu", "folder_name", "yi", 30),
+            ("ba", "folder_name", "en", 20), ("zi", "default_en", "en", 20), ("zi", "source", "he", 15),
+            ("cn", "audio_check", "he", 20), ("cn", "audio_check", "yi", 20), ("yt", "playlist_map", "en", 20)]
+    for src, meth, lang, n in want:
+        got = 0
+        for t in ts:
+            if got >= n:
+                break
+            if t["src"] == src and t["lang_method"] == meth and t["lang"] == lang and t["qid"] not in seen:
+                add(t, f"cal2:{src}:{lang}")
+                got += 1
+    for r in rows:
+        r["tasks"] = ["lid", "tb"]
+    write("cal2", rows)
+
+
+def third_rows(srcs, exclude_runs=()):
+    """The rows that get Whisper large-v3 as a third vote (docs/language.md): the windows left
+    them open; the audio label overrides a different catalog language; or the label is Yiddish or
+    Hebrew while Whisper turbo/small heard English (>= 0.5) in a window (ECAPA's known confusion).
+    Rows with no tie-break transcript also get the tie-break ("tb")."""
+    import outputs
+    import rule_lang
+    by = sources.by_qid()
+    skip = set()
+    for r in exclude_runs:
+        skip |= set(json.load(open(os.path.join(QMETA, f"{r}.meta.json"), encoding="utf-8"))["qids"])
+    rows = []
+    for q, r in outputs.merged(skip_runs=("smoke",)).items():
+        t = by.get(q)
+        if not t or t["src"] not in srcs or not r.get("lid") or r.get("lid3") or q in skip:
+            continue
+        d = rule_lang.decide(r)
+        lang = d["spoken_lang"]
+        heard_en = any(((c.get("whisper") or {}).get("p") or {}).get("en", 0) >= 0.5 for c in r["lid"])
+        if lang is None:
+            why = "open"
+        elif t["lang"] and t["lang"] != lang:
+            why = "override"
+        elif lang in ("yi", "he") and heard_en:
+            why = "heard_en"
+        else:
+            continue
+        has_tb = any(a.get("start", 0) > 0 or a.get("len", 0) >= 60 for a in r["asr"])
+        rows.append(qrow(t, ["lid"] if has_tb else ["lid", "tb"], why=f"third:{t['src']}:{why}"))
+    rows.sort(key=lambda x: x["qid"])
+    return rows
+
+
 def tiebreak_rows():
     """Rows with LID windows that rule_lang leaves open and no transcript yet (the CPU lane's;
     the GPU lane does its own tie-break inline)."""
@@ -177,7 +250,7 @@ def tiebreak_rows():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["bakeoff", "lid", "tiebreak", "open", "full"])
+    ap.add_argument("what", choices=["bakeoff", "cal2", "lid", "third", "tiebreak", "open", "full"])
     ap.add_argument("--run")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--srcs", help="comma-separated sources (hm,otzer,yt,cn,gu,ba,mg,zi)")
@@ -186,6 +259,11 @@ def main():
     a = ap.parse_args()
     if a.what == "bakeoff":
         bakeoff()
+    elif a.what == "cal2":
+        cal2()
+    elif a.what == "third":
+        write(a.run or "third", third_rows(set((a.srcs or "yt,cn,gu,ba,mg,zi,otzer,hm").split(",")),
+                                           [x for x in (a.exclude_runs or "").split(",") if x]))
     elif a.what == "tiebreak":
         write(a.run or "tb", tiebreak_rows())
     elif a.what == "lid":

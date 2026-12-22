@@ -1,6 +1,8 @@
 """Read the collected kernel outputs (transcripts/raw/out/<run>/**/<run>.jsonl) into one record per row.
 
-merged() -> {qid: {"qid", "runs": [...], "lid": [...clips...] (latest run with LID),
+merged() -> {qid: {"qid", "runs": [...], "lid": [...clips...] (latest run whose windows were read
+                   by ECAPA + Whisper turbo/small), "lid3": [...] (latest run whose windows were read by
+                   Whisper large-v3: the third vote, from 2026-12-22), "lid_by_run": {run: [...]},
                    "asr": [...] (every opening and full transcript, newest first per model and kind)}}
 Rows that only carry an error are kept under "errors".
 """
@@ -29,13 +31,21 @@ def merged(skip_runs=()):
                     o = json.loads(line)
                 except ValueError:
                     continue
-                r = recs.setdefault(o["qid"], {"qid": o["qid"], "runs": [], "lid": None, "asr": [], "errors": []})
+                r = recs.setdefault(o["qid"], {"qid": o["qid"], "runs": [], "lid": None, "lid3": None,
+                                               "lid_by_run": {}, "asr": [], "errors": []})
                 r["runs"].append(run)
                 if o.get("err"):
                     r["errors"].append(o["err"])
                     continue
                 if o.get("lid"):
-                    r["lid"] = o["lid"]
+                    r["lid_by_run"][run] = o["lid"]
+                    if any((c.get("whisper") or {}).get("model") == "large-v3" for c in o["lid"]):
+                        r["lid3"] = o["lid"]          # a third-vote run (cal2, third-*)
+                    else:
+                        r["lid"] = o["lid"]
+                    if any("large-v3" in (c.get("wlid") or {}) for c in o["lid"]):
+                        r["lid3"] = [dict(c, whisper=c["wlid"]["large-v3"]) for c in o["lid"]
+                                     if "large-v3" in (c.get("wlid") or {})]
                 for a in o.get("asr") or []:
                     a = dict(a)
                     a["run"] = run

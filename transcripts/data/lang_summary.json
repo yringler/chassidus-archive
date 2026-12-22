@@ -1,5 +1,5 @@
 {
- "rows":387,
+ "rows":21509,
  "by_src":{
   "hm":{
    "yi":40,
@@ -7,32 +7,80 @@
    "en":110
   },
   "otzer":{
-   "he":108,
-   "yi":57,
-   "undecided":26,
+   "he":117,
+   "yi":72,
+   "undecided":2,
    "en":2
   },
   "yt":{
-   "yi":5,
-   "en":8,
-   "he":2,
-   "undecided":4
+   "he":2948,
+   "undecided":238,
+   "yi":4029,
+   "en":1855
   },
   "cn":{
-   "he":5,
-   "undecided":3,
-   "yi":3
+   "he":8192,
+   "undecided":405,
+   "en":152,
+   "yi":1965
+  },
+  "gu":{
+   "yi":236,
+   "en":430,
+   "undecided":3
+  },
+  "ba":{
+   "en":194,
+   "yi":4,
+   "undecided":1
+  },
+  "mg":{
+   "en":9,
+   "undecided":1
+  },
+  "zi":{
+   "en":449,
+   "he":29,
+   "undecided":2,
+   "yi":10
   }
  },
  "agreement":{
+  "ba|folder_name":{
+   "agree":184,
+   "en->yi":4
+  },
   "cn|audio_check":{
-   "agree":2
+   "agree":1548,
+   "yi->he":14,
+   "he->yi":18,
+   "he->en":6,
+   "yi->en":4
+  },
+  "cn|series_majority":{
+   "yi->he":55,
+   "agree":215,
+   "yi->en":1
   },
   "cn|speaker_majority":{
-   "agree":3
+   "agree":6337,
+   "he->en":4,
+   "he->yi":82,
+   "yi->he":7,
+   "en->he":5,
+   "en->yi":2,
+   "yi->en":1
   },
   "cn|text_language_word":{
-   "agree":3
+   "agree":1266,
+   "yi->he":71,
+   "yi->en":5,
+   "en->yi":1
+  },
+  "gu|folder_name":{
+   "agree":646,
+   "en->yi":6,
+   "yi->en":1
   },
   "hm|hm_library_en":{
    "agree":110
@@ -41,31 +89,72 @@
    "agree":37,
    "he->yi":3
   },
+  "mg|series_siblings":{
+   "agree":2
+  },
   "otzer|otzer_lang":{
-   "agree":164,
+   "agree":187,
    "he->yi":1,
-   "yi->he":1,
+   "yi->he":2,
    "he->en":1
   },
   "yt|playlist_map":{
-   "agree":2
+   "agree":608,
+   "en->yi":2
+  },
+  "yt|series_majority":{
+   "agree":1010,
+   "yi->he":140,
+   "yi->en":8,
+   "he->en":1,
+   "he->yi":1,
+   "en->he":3,
+   "en->yi":4
+  },
+  "yt|speaker_majority":{
+   "agree":1310,
+   "yi->he":2,
+   "he->yi":60,
+   "en->yi":172,
+   "yi->en":8,
+   "en->he":32,
+   "he->en":2
   },
   "yt|text_language_word":{
-   "agree":2
+   "agree":439,
+   "yi->he":6,
+   "yi->en":4
+  },
+  "yt|youtube_de_nl":{
+   "agree":1325,
+   "yi->en":5,
+   "yi->he":9
   },
   "yt|youtube_en_latin_title":{
-   "agree":2
+   "agree":556,
+   "en->yi":2,
+   "en->he":2
+  },
+  "zi|default_en":{
+   "agree":448,
+   "en->yi":9
+  },
+  "zi|source":{
+   "agree":29,
+   "he->yi":1,
+   "he->en":1
   }
  },
  "methods":{
-  "audio_lid":327,
-  "none":47,
-  "asr_text":13
+  "audio_lid":17583,
+  "none":666,
+  "audio_tiebreak":2742,
+  "audio_lid_v3":518
  },
  "confs":{
-  "high":290,
-  "none":47,
-  "medium":50
+  "high":16117,
+  "none":666,
+  "medium":4726
  },
- "mixed":23
+ "mixed":1887
 }

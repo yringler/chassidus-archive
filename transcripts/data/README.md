@@ -28,14 +28,16 @@ One row per recording that has LID windows. Rules, thresholds and their measured
 |---|---|
 | `key`, `qid`, `src`, `src_id` | as above |
 | `spoken_lang` | `he`, `yi` or `en`: the primary spoken language; null when the windows and the tie-break leave it open |
-| `spoken_lang_method` | `audio_lid` (the windows agree, `scripts/rule_lang.py` `audio_lid`), `asr_text` (the he/yi tie-break transcripts decided, `asr_text`), null |
+| `spoken_lang_method` | `audio_lid` (the windows agree, `scripts/rule_lang.py` `audio_lid`), `audio_tiebreak` (the he/yi tie-break transcripts decided, `asr_text`), null |
 | `spoken_lang_conf` | `high` (3 windows agree, or a tie-break log-prob gap ≥ 0.15), `medium` (2 windows, or a smaller gap), null |
 | `mixed` | true when two windows vote different languages (a class that switches language, or a recording of several parts) |
 | `windows` | per window `[start_s, lang, p, ecapa_top, ecapa_p, whisper_top, whisper_p]`: the window's vote (null when it abstains) and the probability that decided it, then each classifier's top label and probability (ECAPA's Hebrew is `iw`) |
 | `lid_models` | `ecapa-voxlingua107+whisper-large-v3-turbo` (GPU lane) or `ecapa-voxlingua107+whisper-small` (CPU lane) |
 | `tiebreak` | when the tie-break ran: `lp_he_minus_yi` (mean log-prob of the Hebrew model minus the Yiddish model's), `yi_rate` (Yiddish function words per 100 in the Yiddish transcript), `en_rate` (English function words per 100); else null |
-| `data_lang`, `data_lang_method` | the language the source's data already gives, and its method (unified `spoken_lang_method`; archive_ids `spoken_lang_method`; gurari/baras `folder_name`; mgourarie `language_method`; zichronos `lang_method`), null when none |
-| `agrees` | `spoken_lang == data_lang` when both are set, else null |
+| `spoken_lang_catalog`, `spoken_lang_catalog_method` | the language the source's data already gives, and its method (unified `spoken_lang_method`; archive_ids `spoken_lang_method`; gurari/baras `folder_name`; mgourarie `language_method`; zichronos `lang_method`), null when none |
+| `agrees` | `spoken_lang == spoken_lang_catalog` when both are set, else null |
+| `applied_lang`, `applied_lang_method` | the value the source should carry (owner's decision 2026-12-21: **audio wins**): `spoken_lang` and its method when the audio labelled the row, else the catalog's value and method |
+| `override` | true when the audio's label replaces a different catalog value (the catalog value stays in `spoken_lang_catalog`) |
 | `run` | the kernel run that read the windows |
 
 ## lang_summary.json

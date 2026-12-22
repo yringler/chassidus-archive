@@ -49,6 +49,23 @@ def test_lang():
     assert rule_lang.asr_text([he_t2, yi_t2])[0] == "yi"
     en_t = {"model": "yi-turbo", "text": "the Rebbe said that we are in the " * 10, "avg_logprob": -0.2}
     assert rule_lang.asr_text([he_t2, en_t])[0] == "en"
+    # decide(): the large-v3 third vote
+    v3 = lambda *ps: [{"t": i, "whisper": {"model": "large-v3", "p": p}} for i, p in enumerate(ps)]  # noqa: E731
+    d = rule_lang.decide({"lid": he, "lid3": v3({"he": 0.9}, {"he": 0.8}, {"ar": 0.4}), "asr": []})
+    assert (d["spoken_lang"], d["spoken_lang_method"]) == ("he", "audio_lid")
+    # audio_lid says yi, large-v3 says he and the tie-break says he: the tie-break's he
+    yi_lid = [clip(0, {"yi": 0.99}, {"en": 0.6}), clip(1, {"yi": 0.98}, {"en": 0.7}), clip(2, {"yi": 0.97}, {"en": 0.5})]
+    d = rule_lang.decide({"lid": yi_lid, "lid3": v3({"he": 0.9}, {"he": 0.8}, {"he": 0.7}), "asr": [he_t, yi_t]})
+    assert (d["spoken_lang"], d["spoken_lang_method"]) == ("he", "audio_tiebreak")
+    # ... and with no tie-break: open
+    d = rule_lang.decide({"lid": yi_lid, "lid3": v3({"he": 0.9}, {"he": 0.8}, {"he": 0.7}), "asr": []})
+    assert d["spoken_lang"] is None
+    # open windows, no tie-break: large-v3 alone
+    d = rule_lang.decide({"lid": mx, "lid3": v3({"en": 0.9}, {"en": 0.8}, {"yi": 0.3}), "asr": []})
+    assert (d["spoken_lang"], d["spoken_lang_method"], d["spoken_lang_conf"]) == ("en", "audio_lid_v3", "medium")
+    # tie-break and large-v3 disagree: open
+    d = rule_lang.decide({"lid": mx, "lid3": v3({"en": 0.9}, {"en": 0.8}), "asr": [he_t, yi_t]})
+    assert d["spoken_lang"] is None
 
 
 def test_parsha():

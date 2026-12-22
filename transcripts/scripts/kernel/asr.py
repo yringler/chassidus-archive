@@ -47,6 +47,8 @@ DEFAULTS = {
     "lid_len": 30,
     "lid_whisper": True,         # Whisper detect_language as a second LID opinion
     "lid_whisper_model": "en-turbo",
+    "lid_whisper_extra": [],
+    "multirange": True,          # the LID windows (and the tie-break window) in one HTTP request     # more Whisper detectors on the same windows (calibration), under "wlid"
     "fetch_threads": 8,
     "batch_size": 16,
     "beam_size": 5,
@@ -72,6 +74,7 @@ MODELS = {
     "yi-turbo": ("ivrit-ai/yi-whisper-large-v3-turbo-ct2", "yi"),
     "en-turbo": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "en"),
     "small": ("Systran/faster-whisper-small", None),   # LID only, on CPU sessions
+    "large-v3": ("Systran/faster-whisper-large-v3", None),   # LID only: the primary detector from 2026-12-21
 }
 ECAPA_REPO = "speechbrain/lang-id-voxlingua107-ecapa"
 KEEP_LANGS = ("iw", "he", "yi", "en", "de", "nl", "ar", "ru", "fr", "es", "pl", "hu", "lb", "af")
@@ -231,6 +234,85 @@ def decode(data):
     return decode_audio(io.BytesIO(data), sampling_rate=16000)
 
 
+def http_get_multi(url, ranges):
+    """Several byte ranges of one file in ONE request (multipart/byteranges; HM's Cloudflare and
+    R2 answer it). ranges: sorted, non-overlapping [(a, b), ...]. Returns [bytes, ...] in that
+    order, or None when the server does not answer with one part per range (the caller then
+    fetches range by range)."""
+    import re
+    import requests
+    RATE.wait(url)
+    h = {"User-Agent": UA, "Range": "bytes=" + ",".join(f"{a}-{b}" for a, b in ranges)}
+    for attempt in range(3):
+        try:
+            with requests.get(url, headers=h, timeout=(20, 120)) as r:
+                if r.status_code in (403, 429) or r.status_code >= 500:
+                    RATE.bad(url)
+                    raise IOError(f"HTTP {r.status_code}")
+                if r.status_code != 206:
+                    raise IOError(f"HTTP {r.status_code}")
+                RATE.good(url)
+                ct = r.headers.get("Content-Type", "")
+                body = r.content
+            with STATS_LOCK:
+                STATS["requests"] += 1
+                STATS["bytes"] += len(body)
+            m = re.search(r"boundary=\"?([^\";]+)", ct)
+            if "multipart/byteranges" not in ct or not m:
+                return None
+            delim = b"--" + m.group(1).encode()
+            parts, pos = {}, 0
+            while True:
+                i = body.find(delim, pos)
+                if i < 0 or body[i + len(delim): i + len(delim) + 2] == b"--":
+                    break
+                j = body.find(b"\r\n\r\n", i)
+                head = body[i:j].decode("latin-1")
+                cr = re.search(r"bytes (\d+)-(\d+)/", head, re.I)
+                if not cr:
+                    return None
+                a, b = int(cr.group(1)), int(cr.group(2))
+                parts[a] = body[j + 4: j + 4 + (b - a + 1)]
+                pos = j + 4 + (b - a + 1)
+            if sorted(parts) != [a for a, _ in ranges]:
+                return None
+            return [parts[a] for a, _ in ranges]
+        except (IOError, requests.RequestException) as e:
+            if attempt == 2 or "HTTP 4" in str(e):
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
+def byte_range(row, start, length):
+    """The bytes that hold [start, start+length) s of an mp3 of known size and duration."""
+    size, dur = row["bytes"], row["dur"]
+    bps = size / max(dur, 1)
+    if start <= 0:
+        a, b = 0, int(length * bps * 1.1) + 262144   # allowance for an ID3 tag with pictures
+    else:
+        a = max(0, int(start * bps) - 8192)
+        b = int((start + length) * bps * 1.05) + 16384
+    return a, min(b, size - 1)
+
+
+def fetch_windows(row, specs):
+    """[(start, length), ...] -> [audio, ...]: one multi-range request when CFG["multirange"],
+    the file is mp3 of known size and duration and the ranges do not overlap; else one request
+    per window."""
+    sr = 16000
+    if (CFG.get("multirange") and (row.get("ext") or "mp3") == "mp3" and row.get("bytes") and row.get("dur")
+            and len(specs) > 1):
+        rs = [byte_range(row, s, L) for s, L in specs]
+        if all(rs[k][1] < rs[k + 1][0] for k in range(len(rs) - 1)):
+            try:
+                datas = http_get_multi(row["url"], rs)
+            except Exception:  # noqa: BLE001
+                datas = None
+            if datas:
+                return [decode(d)[: int(L * sr)] for d, (s, L) in zip(datas, specs)]
+    return [fetch_window(row, s, L) for s, L in specs]
+
+
 def fetch_window(row, start, length):
     """Audio for [start, start+length) seconds, by one HTTP Range request when the file is mp3
     with a known size and duration; else the whole file (capped)."""
@@ -278,9 +360,23 @@ def fetch_row(row):
                 s = max(0.0, min(n - L, p * n))
                 clips.append((round(s, 1), src[int(s * 16000): int((s + L) * 16000)]))
         else:
-            for p in CFG["lid_pos"]:
-                s = max(0.0, (dur or 0) * p - L / 2)
-                clips.append((round(s, 1), fetch_window(row, s, L)))
+            specs = [(max(0.0, (dur or 0) * p - L / 2), L) for p in CFG["lid_pos"]]
+            T = CFG["tiebreak_s"]
+            mid = next((k for k, p in enumerate(CFG["lid_pos"]) if p == 0.5), None)
+            # prefetch the tie-break window around the middle in the same request (it holds the
+            # middle LID window), so the inline tie-break needs no second request
+            pre = CFG["tiebreak"] and CFG.get("multirange") and mid is not None and dur > 4 * T and "tb" not in tasks
+            if pre:
+                tb_st = dur * 0.5 - T / 2
+                specs[mid] = (tb_st, T)
+            auds = fetch_windows(row, specs)
+            for k, ((s, l), a) in enumerate(zip(specs, auds)):
+                if pre and k == mid:
+                    out["tb_pre"] = (round(s, 1), a)
+                    s0 = (dur * 0.5 - L / 2) - s
+                    clips.append((round(dur * 0.5 - L / 2, 1), a[int(s0 * 16000): int((s0 + L) * 16000)]))
+                else:
+                    clips.append((round(s, 1), a))
         out["lid"] = clips
     out["t_fetch"] = round(time.time() - t, 2)
     return out
@@ -357,17 +453,22 @@ class Worker:
                                   for k in KEEP_LANGS if k in self.ecapa_labels}}
             self._acct("ecapa", time.time() - t1, len(a) / 16000)
             if CFG["lid_whisper"]:
-                try:
-                    m, _ = self.whisper(CFG["lid_whisper_model"])
-                    t1 = time.time()
-                    lang, prob, allp = m.detect_language(a)
-                    d = dict(allp)
-                    top = sorted(d.items(), key=lambda kv: -kv[1])[:3]
-                    rec["whisper"] = {"top": [[k, round(v, 4)] for k, v in top],
-                                      "p": {k: round(d.get(k, 0.0), 4) for k in KEEP_LANGS}}
-                    self._acct("whisper_lid", time.time() - t1, len(a) / 16000)
-                except Exception as e:  # noqa: BLE001
-                    rec["whisper_err"] = repr(e)[:200]
+                for j, mname in enumerate([CFG["lid_whisper_model"]] + list(CFG["lid_whisper_extra"])):
+                    try:
+                        m, _ = self.whisper(mname)
+                        t1 = time.time()
+                        lang, prob, allp = m.detect_language(a)
+                        d = dict(allp)
+                        top = sorted(d.items(), key=lambda kv: -kv[1])[:3]
+                        w = {"model": mname, "top": [[k, round(v, 4)] for k, v in top],
+                             "p": {k: round(d.get(k, 0.0), 4) for k in KEEP_LANGS}}
+                        if j == 0:
+                            rec["whisper"] = w
+                        else:
+                            rec.setdefault("wlid", {})[mname] = w
+                        self._acct(f"lid_{mname}", time.time() - t1, len(a) / 16000)
+                    except Exception as e:  # noqa: BLE001
+                        rec[f"whisper_err_{mname}"] = repr(e)[:200]
             res.append(rec)
         return res
 
@@ -436,7 +537,10 @@ class Worker:
                 dur = row.get("dur") or 0
                 st = max(0.0, dur * 0.5 - L / 2) if dur > L else 0.0
                 try:
-                    a = fetch_window(row, st, L)
+                    if "tb_pre" in audio:
+                        st, a = audio["tb_pre"]
+                    else:
+                        a = fetch_window(row, st, L)
                     names = ["he-turbo", "yi-turbo"] + (["en-turbo"] if "en" in langs else [])
                     for nm in names:
                         asr.append(self.asr(a, nm, start=round(st, 1)))

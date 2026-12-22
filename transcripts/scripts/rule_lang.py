@@ -1,6 +1,6 @@
 """Spoken language of a recording from its LID clips and its opening transcripts.
 
-One rule, two methods (the value of `spoken_lang_method`):
+One rule, two methods (the value of `spoken_lang_method`: `audio_lid`, `audio_tiebreak`):
 
 audio_lid  The kernel's 3 windows of 30 s (at 15/50/85% of the file; the first runs used
            20/50/80%), each read by SpeechBrain VoxLingua107 ECAPA and by Whisper's
@@ -9,7 +9,7 @@ audio_lid  The kernel's 3 windows of 30 s (at 15/50/85% of the file; the first r
            both models hear Yiddish as them). clip_lang() gives each window a vote; the row is
            labelled when at least 2 windows vote and every vote is the same language. Windows
            that vote different languages set `mixed`.
-asr_text   The tie-break, used only when audio_lid leaves the row open: 60 s from the middle of
+audio_tiebreak  (function asr_text) The tie-break, used only when audio_lid leaves the row open: 60 s from the middle of
            the file (or the opening) transcribed by both the Hebrew and the Yiddish model;
            English function words in either transcript, the gap of their mean log-probabilities,
            and the Yiddish function-word rate of the Yiddish model's transcript (asr_text()).
@@ -138,15 +138,50 @@ def asr_text(asr):
     return None, None, ev
 
 
+V3_MIN = 0.5   # Whisper large-v3 alone: a window votes its top language (folded) at p >= 0.5
+
+
+def v3_lid(lid3):
+    """The third vote (from 2026-12-22, docs/language.md): Whisper large-v3's detect_language on
+    the same windows. Labelled when at least 2 windows vote (p >= V3_MIN) and all votes agree.
+    Returns (lang, conf, windows [[t, lang, p], ...])."""
+    wins = []
+    for c in lid3 or []:
+        w = c.get("whisper")
+        if not w:
+            continue
+        lang, p = clip_vote(w["p"], V3_MIN)
+        wins.append([c.get("t"), lang, p])
+    votes = [w[1] for w in wins if w[1]]
+    if len(votes) >= 2 and len(set(votes)) == 1:
+        return votes[0], ("high" if len(votes) >= 3 else "medium"), wins
+    return None, None, wins
+
+
 def decide(rec):
-    """A kernel output row -> {"spoken_lang", "spoken_lang_method", "spoken_lang_conf", "windows",
-    "mixed", "evidence"}. The tie-break transcripts are the row's ASR outputs of 60 s or more that
-    start past 0 (the tie-break window) or at 0 (an opening)."""
+    """A merged output row -> {"spoken_lang", "spoken_lang_method", "spoken_lang_conf", "windows",
+    "windows_v3", "mixed", "evidence"}.
+
+    1. audio_lid (ECAPA + Whisper turbo/small windows) labels the row, unless Whisper large-v3
+       (when it was run) labels it otherwise and the tie-break does not back audio_lid: then the
+       tie-break's label if it equals large-v3's, else open.
+    2. Otherwise the tie-break (asr_text on the he and yi transcripts), unless large-v3 labels
+       the row otherwise (then open).
+    3. Otherwise large-v3 alone (`audio_lid_v3`).
+    Rule chosen on the 409 rows of the cal2 run (docs/language.md)."""
     lang, conf, wins, mixed = audio_lid(rec.get("lid"))
-    out = {"windows": wins, "mixed": mixed}
+    v3, v3conf, wins3 = v3_lid(rec.get("lid3"))
+    tb, tbconf, ev = asr_text(rec.get("asr") or [])
+    out = {"windows": wins, "windows_v3": wins3 or None, "mixed": mixed, "evidence": ev}
+
+    def res(l, m, c):
+        return {"spoken_lang": l, "spoken_lang_method": m, "spoken_lang_conf": c, **out}
     if lang:
-        return {"spoken_lang": lang, "spoken_lang_method": "audio_lid", "spoken_lang_conf": conf, **out, "evidence": {}}
-    lang2, conf2, ev2 = asr_text(rec.get("asr") or [])
-    if lang2:
-        return {"spoken_lang": lang2, "spoken_lang_method": "asr_text", "spoken_lang_conf": conf2, **out, "evidence": ev2}
-    return {"spoken_lang": None, "spoken_lang_method": None, "spoken_lang_conf": None, **out, "evidence": ev2}
+        if v3 and v3 != lang and tb != lang:
+            return res(tb, "audio_tiebreak", tbconf) if tb == v3 else res(None, None, None)
+        return res(lang, "audio_lid", conf)
+    if tb:
+        return res(None, None, None) if (v3 and v3 != tb) else res(tb, "audio_tiebreak", tbconf)
+    if v3:
+        return res(v3, "audio_lid_v3", v3conf)
+    return res(None, None, None)
