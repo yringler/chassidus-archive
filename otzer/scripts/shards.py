@@ -65,6 +65,44 @@ def write_small_json(path, obj):
         f.write(text)
 
 
+SYNC_STATE_HEAD = ('project', 'site', 'last_capture', 'resync', 'written_by')
+MAX_CAPTURES = 100
+CAPTURE_KINDS = ('full', 'update', 'partial')
+
+
+def record_capture(path, capture, **head):
+    """Add one capture to a project's data/sync_state.json, its scrape point (INGESTING.md §7), and rewrite the file.
+
+    capture = {'captured': UTC ISO 8601 time, or the day where only the day is known, 'kind': 'full' (the whole
+    catalog), 'update' (an incremental pass against the committed data) or 'partial' (some fields or some items),
+    'what': what was captured, 'source': where the time comes from}. An entry with the same `what` whose `captured`
+    equals this one or is a prefix of it (the same day) is replaced, so rebuilding from the same captures changes
+    nothing. `last_capture` is the newest full or update capture; a partial one is listed but does not move it.
+    `head` (project, site, resync, written_by) is set at the top; other keys already in the file are kept. Keeps the
+    first capture and the newest MAX_CAPTURES - 1."""
+    if capture.get('kind') not in CAPTURE_KINDS or not capture.get('captured') or not capture.get('what'):
+        raise ValueError(f'bad capture {capture!r}')
+    try:
+        with open(path, encoding='utf-8') as f:
+            old = json.load(f)
+    except FileNotFoundError:
+        old = {}
+
+    def same(a, b):
+        return a.get('what') == b['what'] and (a['captured'].startswith(b['captured'])
+                                               or b['captured'].startswith(a['captured']))
+    caps = sorted([c for c in old.get('captures', []) if not same(c, capture)] + [dict(capture)],
+                  key=lambda c: c['captured'])
+    if len(caps) > MAX_CAPTURES:
+        caps = caps[:1] + caps[-(MAX_CAPTURES - 1):]
+    whole = [c['captured'] for c in caps if c['kind'] in ('full', 'update')]
+    state = dict(old, **head, last_capture=max(whole) if whole else None, captures=caps)
+    order = [k for k in SYNC_STATE_HEAD if k in state] + [k for k in state if k not in SYNC_STATE_HEAD and k != 'captures']
+    state = {k: state[k] for k in order + ['captures']}
+    write_small_json(path, state)
+    return state
+
+
 def _cut(rows, key, shard_rows):
     """Split rows into shards of at most shard_rows rows each, in order. A shard is also closed early, before the
     row that would take it past MAX_SHARD_BYTES, so wide rows never fail the byte cap: `shard_rows` is a maximum

@@ -92,3 +92,7 @@ Farbrengens: every one carries an `occasion` (method `cal`), the same as its `ca
 - No class appears twice on `/weekly/` or a parsha page (the folder rows stay on their own page).
 - Every count opens exactly its rows.
 - `find dist/mini/reb-fishel -type d -name page` is empty; `npm run check:consumable` passes.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 543 → 598 recordings, 369 → 417 h. The [V] counts above are from before. Of the 55 new rows, 22 are Likkutei Sichos and 6 farbrengens.

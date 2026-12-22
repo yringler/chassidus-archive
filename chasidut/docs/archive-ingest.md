@@ -62,6 +62,8 @@ Tier A (`size_otzer_A`: the site's mp3 plus otzer's ~4.3 KB tag in a tight band,
 
 **Speaker guard (2026-12-17).** A `size_otzer_A` match whose item and archive recording both have a speaker, and different ones, is kept as tier B (in review, `probable_same`, not clustered): 10 items (`archive_ids.json` `same_as_demoted_speaker_differs`). A size band is not the audio, and these were collisions: four of R' Sholom Ber Levin's halacha classes ("מלאכת טוחן", "שיעור אורך התקיעות והתרועות" …) had joined R' Chaim Shalom Deitsch's Tanya classes and lost their place as his recordings; five of R' Deitsch's items had joined other teachers' otzer classes. Tier A is now 1,152 items; `probable_same` 159. `audio_hm` matches are not guarded: they compare the audio.
 
+**One evening in parts and whole (2026-12-21).** A farbrengen in parts on HM and whole here, or cut at other points, is the same recording when the speaker, the day and the class year agree and the two sums of lengths are within 5% (owner, 2026-12-21; the rule is unified's `pairing.event_pairs`, applied by `archive_ids.event_parts`; method, control and examples: [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_parts"). Each item becomes a tier-A copy of the HM part it overlaps most (`same_as_method` `event_parts`, every part in `same_as_rids`, review kind `event_parts`): 31 items, 23 evenings, 60.1 h no longer counted twice (`archive_ids.json` `event_parts`). An HM pass or `checked_different` verdict of different blocks a group (2: Reb Yoel Kahn's Lag BaOmer 5773, R' Twersky's 24 Teves 5776). Groups 5–10% apart (8 here) and the owner-open events (c-89l, Reb Noson's Lag BaOmer 5777; c-4az + c-4b0, Reb Yoel Kahn's Lag BaOmer 5773) stay unpaired, listed in `archive_ids.json` `event_parts.to_settle` to settle later with transcripts.
+
 Stubs (under 2 minutes) and deleted items are kept, flagged (`chasidut_stub`, `chasidut_deleted`), and counted nowhere, like a copy (index `dup`). The 8 items whose audio is lost are left out of the sites.
 
 ### Audio and links
@@ -143,6 +145,14 @@ TODO item 7 (found by the farbrengen site): the 69 `speaker_name` rows spelled t
 
 **Missed, on purpose or not:** 'נפתלי צבי ווייס', 'יהודה לייב פויזנער' (R' Leibel Posner, 158, by a short form the rule only trusts where one speaker has the surname), 'גורביץ' ×6, 'פרקש' ×5 (halacha, two candidates), 'גורארי' ×7, 'לאזאר' ×2; 'גדליה אוברלנד' (a cut-off spelling of אוברלנדער, its own name); 'ברוך הרץ' (no archive speaker; the description's 'ברוך הערץ' is in a list of names).
 
+### The names become archive speakers (2026-12-21)
+
+The owner decided that the teachers the @chassidus channel names whom the archive lacked become archive speakers ("add them as archive speakers, along with Baras"), and the same holds for the names here. `data/new_speakers.json` (hand-made, append-only local ids) lists the 23 full names left in `speaker_name` that are not one of the channel's 78 teachers; unified's `scripts/source_speakers.py` screens them with the channel's teachers against every speaker and makes 18 of them speakers of their own (ids 20,000 + `new_speaker`, `method` `source_teacher`); 5 are held for the owner (גולדשמיט, אוברלנד, פרלוב, פויזנער, יעקב אייזיק לנדא; [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"). The channel's teachers who also appear here (זושא וואלף, גדליה אוברלנדער, מיכל וישצקי, the two Groners, …) are the channel's rows (10,000 + its number).
+
+Nothing in this project's matcher changed: `SpeakerNames` reads unified's speakers, so the rebuild matched the names to the new rows with the usual methods. One hand entry was added to `NAME_HAND`: 'נפתלי צבי ווייס' → 1557, since unified merged the channel's צבי ווייס / נפתלי צבי ווייס into 1557.
+
+**Counts [V]** (rebuild against the data before): 98 items gained a speaker, none changed speaker; `speaker_title_method` `title_speaker_name` 116, `title_name_normalised` 53, `title_speaker_surname` 40, `title_surname_unique` 18 (two of them 'גנזבורג' → 10026, the one Ganzburg), `title_name_hand` 17, `title_first_name_alias` 12 ('הירשל ראסקין' → 10042); rows with a `speaker_name` 140 → 42 (20 names, mostly bare surnames two or more speakers share: גורארי 7, גורביץ 6, פרקש 5, אלטיין 4, רסקין 3; and the 5 held names).
+
 ## Counts in the sites' data build
 
 12,096 rows (12,104 less the 8 lost); 10,631 counted (canonical and not a stub or deleted), 6,934 h; 1,162 clustered with an archive recording (1,152 since the speaker guard); 1,715 series. Canonical recordings in the build went from 33,177 to 44,111 (headline count now 43,379, 24,350 h). R' Chaim Shalom Deitsch: 966.9 → 4,467.9 h (1,555 → 8,089 recordings); other speaker changes and the mini-site questions they raise: [../../sites/docs/minisites/speaker-review.md](../../sites/docs/minisites/speaker-review.md).
@@ -218,6 +228,14 @@ Fixes for the gaps the mini-site builders listed ("Built 2026-12" in `../../site
 
 **Or HaTorah (series gap 2).** Or HaTorah is placed like Torah Or and Likkutei Torah with year 0: within its section when the title names one (`title_section`, the rule unified applies to HM titles, works.json `title_sections`: שיר השירים, פסח, במדבר, ענינים), else across the work; the subcategory's own words are not tried (they are the site's run names). 15 new pieces (`dibur_title_new`: בשעה שהקדימו 28 rows, וכי ימכור איש 11, להבין למה לעתיד 8, ואתה תצוה 8 …); 33 rows on unified's הגידה לי. `section_ranks` skips a work whose sections are all `named` (Or HaTorah's four are not an order to make passes from). Run c-aeesv992 (sub:1000022:58, 190 rows): piece 0 → 146, section 0 → 46, course 0 → 149 (piece 146, section 3). The other 41 have no ד"ה and no section unified has: 'דרושים לראש השנה' (8), 'דרושים לשבועות' (10), 'פרשת לך לך' (5), 'בהעלותך' (4), 'ספירת העומר' (7), 'תהילים על לג בעומר' (2), 'בענין נחמו' (3), 'ליום כיפור' (2); they need Or HaTorah parsha and holiday sections in unified (`works.json` `title_sections`), which would also move HM rows, so they are left and listed here. Also from `title_section`: Derech Chaim's הקדמה for 29 rows. Or HaTorah rows (226): piece 0 → 157, course 0 → 173.
 
+
+## Data gaps the mini-sites found (2026-12-21)
+
+The paltiel, klyne and reb-noson mini-site reviews found three gaps here. Rules, counts and examples are in [../../ytchassidus/docs/archive-ingest.md](../../ytchassidus/docs/archive-ingest.md) "Data gaps the mini-sites found"; tests are in `scripts/test_archive_ids.py` `test_gap_rules_2026_12_21`.
+
+- **An English name in the title** (`speaker_method` `text_name_en`): a speaker-less row whose title names one person in English, by the channel's name rule (`archive_rules.ytchassidus_rules`), with no Hebrew name beside it. 523 → 462 speaker-less rows. Among them are Klyne's c-b7b, c-b8n, c-b8u, c-b8w and c-b9e ('Rabbi Yosef klyan'). Doubtful: 14068 names two farbrengen speakers and is credited to the one the archive has.
+- **Memories are stories** (`title_genre_word`, `archive_rules.memory_words`): 6 rows; Rosh Hashana's 'מלכיות זכרונות שופרות' is no story.
+- **'שיעור ב<topic>'** (`title_topic_class_on`, `archive_rules.class_on_topics`): c-9jt, c-9km, c-9p9 and c-9td are `topic:yud_gimmel_ikkarim`, beside the topic the site gave.
 
 ## Audio checks (2026-12-18)
 

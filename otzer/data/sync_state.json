@@ -1,0 +1,11 @@
+{
+ "project":"otzer",
+ "site":"https://otzerhachassidus.com",
+ "last_capture":"2026-12-09",
+ "resync":"full recapture only: walk_media.sh, pw_enum.js oz_presenter and oz_lang, then O1-O4 (pw_parts.js, pw_term_counts.js, hidden_media.py, http_head.py), then build_catalog.py; about 4 hours at the site's 1 request a second (raw/README.md)",
+ "written_by":"by hand on 2026-12-20 from the evidence in each capture's `source`; no build writes it: add an entry after a recapture (build_catalog.py cannot tell when its captures were made: the REST pages carry no time)",
+ "captures":[
+  {"captured":"2026-12-09","kind":"full","what":"REST media listing (106 pages, 10,290 attachments), class metadata by speaker and by language (AJAX), and the fill-ins O1 parts, O2 term counts, O3 hidden media, O4 a HEAD of every file","source":"raw/README.md (original captures and fill-ins of 2026-12-09)"},
+  {"captured":"2026-12-14","kind":"partial","what":"O5: the REST media listing again with only id, date and the ID3 date tags (106 pages; the same 10,290 ids, X-WP-Total still 10,505); class metadata not refetched","source":"raw/README.md O5"}
+ ]
+}

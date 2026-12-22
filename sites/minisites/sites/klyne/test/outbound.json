@@ -1,0 +1,89 @@
+{
+ "site": "klyne",
+ "note": "Links leaving /klyne/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/klyne/",
+    "/klyne/404.html",
+    "/klyne/about/"
+   ],
+   "pages": 24
+  },
+  {
+   "href": "/maamarim/m/274a65f1c6/",
+   "from": [
+    "/klyne/maamarim/m-274a65f1c6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2b5c782b2e/",
+   "from": [
+    "/klyne/maamarim/m-2b5c782b2e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/330d59b9df/",
+   "from": [
+    "/klyne/maamarim/m-330d59b9df/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/40e0bf32fd/",
+   "from": [
+    "/klyne/maamarim/m-40e0bf32fd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d891a75a70/",
+   "from": [
+    "/klyne/maamarim/m-d891a75a70/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eb03db06e2/",
+   "from": [
+    "/klyne/maamarim/m-eb03db06e2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f0ef605a80/",
+   "from": [
+    "/klyne/maamarim/m-f0ef605a80/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/klyne/",
+    "/klyne/404.html",
+    "/klyne/about/"
+   ],
+   "pages": 24
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 199,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/11717",
+   "https://archive.shiurim.torahlearningtools.com/r/11945",
+   "https://archive.shiurim.torahlearningtools.com/r/12259",
+   "https://archive.shiurim.torahlearningtools.com/r/12260",
+   "https://archive.shiurim.torahlearningtools.com/r/12261"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 21,
+  "video.chasidut.net": 19,
+  "www.youtube.com": 159
+ }
+}

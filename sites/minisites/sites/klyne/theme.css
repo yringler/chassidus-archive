@@ -1,0 +1,99 @@
+/* klyne: a long table at night under one lamp (docs/minisites/klyne.md). Warm paper, a night-plum band, one
+   lamp-gold accent for the visitor's month and what is playing; mulberry (#6e1f43) is the brand key. David Libre
+   for Hebrew headings, Fraunces for Latin ones, IBM Plex Sans Hebrew for the body. Signature: "Through the year",
+   the months as a grid of cards on the home page, the visitor's month lit like the lamp. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Fraunces", "David Libre", Georgia, serif;
+  --wa-font-family-longform: "David Libre", "Fraunces", serif;
+  --wa-font-family-body: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+  --wa-font-size-scale: 1.02;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 0.7;
+  --ms-column: 60rem;
+  --kl-night: #24141e;
+  --kl-on-night: #f6ecdf;
+  --kl-lamp: #d6a54a;
+  --kl-wine: #6e1f43;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #fbf7f0;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f2ebdf;
+  --wa-color-surface-border: #e0d4c4;
+  --wa-color-text-normal: #26191f;
+  --wa-color-text-quiet: #665660;
+  --wa-color-text-link: #6e1f43;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #161013;
+  --wa-color-surface-raised: #20171c;
+  --wa-color-surface-lowered: #100b0e;
+  --wa-color-surface-border: #3d2d35;
+  --wa-color-text-normal: #f2e8de;
+  --wa-color-text-quiet: #b9a8b0;
+  --wa-color-text-link: #eba7c4;
+  --kl-night: #0d080b;
+  --kl-lamp: #e5b75e;
+  --kl-wine: #eba7c4;
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+:lang(he) h1, :lang(he) h2, :lang(he) h3, .ui-he, [dir="rtl"] .ms-door-t, h1 [dir="rtl"], h2 [dir="rtl"], h3 [dir="rtl"] { font-family: "David Libre", "Fraunces", serif; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: the night band, a lamp-gold rule under it. */
+.ms-header { background: var(--kl-night); color: var(--kl-on-night); border-block-end: 3px solid var(--kl-lamp); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: var(--kl-on-night); }
+.ms-header .ms-tool { border-color: rgb(246 236 223 / .45); }
+.ms-header :focus-visible { outline-color: var(--kl-on-night); }
+.ms-brand { font-size: var(--wa-font-size-xl); }
+.ms-nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--kl-lamp); text-decoration-thickness: 2px; }
+
+/* What is playing: the lamp. */
+.ms-row.is-playing, .ms-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--kl-lamp); }
+:where([dir="rtl"]) .ms-row.is-playing, :where([dir="rtl"]) .ms-row[aria-current="true"] { box-shadow: inset -4px 0 0 var(--kl-lamp); }
+progress { accent-color: var(--kl-lamp); }
+
+.ms-hero { padding-block: var(--wa-space-xl) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2.1rem, 5.5vw, 3.3rem); line-height: 1.08; margin-block-end: var(--wa-space-2xs); color: var(--kl-wine); }
+.ms-door { border-block-start: 3px solid var(--kl-wine); }
+
+.kl-intro, .kl-gsub { color: var(--wa-color-text-quiet); max-inline-size: 46rem; }
+.kl-h3 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-l) var(--wa-space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs) var(--wa-space-s); }
+.kl-h3 .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+.kl-yr { font-weight: 400; }
+.kl-links { margin-block: var(--wa-space-2xs) var(--wa-space-s); font-size: var(--wa-font-size-s); }
+.kl-course + .kl-course { border-block-start: 1px dotted var(--wa-color-surface-border); }
+.kl-pr { margin-block: var(--wa-space-s) var(--wa-space-2xs); max-inline-size: 32rem; }
+.kl-also { margin-block-start: var(--wa-space-xl); }
+.kl-new { margin-block: var(--wa-space-l); }
+
+/* Through the year: the months as cards; the visitor's month (site.json local_date) lit like the lamp. */
+.kl-year { margin-block: var(--wa-space-xl); }
+.kl-year ol.kl-months { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.kl-month { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-xs) var(--wa-space-s); }
+.kl-month-t { font-size: var(--wa-font-size-l); margin: 0 0 var(--wa-space-3xs); color: var(--kl-wine); }
+.kl-month ul.kl-occs { list-style: none; padding: 0; margin: 0; }
+.kl-occs li { padding-block: 0.15em; }
+.kl-occ-t { font-weight: 600; }
+.kl-occ-l { font-size: var(--wa-font-size-s); white-space: nowrap; }
+
+.kl-now { display: none; font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-2xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--kl-night); background: var(--kl-lamp); border-radius: 3px; padding: 0.05em 0.45em; margin-inline-start: 0.5em; vertical-align: middle; }
+.wa-dark .kl-now { color: #1a1013; }
+html[data-month="01"] [data-month="01"] .kl-now, html[data-month="02"] [data-month="02"] .kl-now, html[data-month="03"] [data-month="03"] .kl-now,
+html[data-month="04"] [data-month="04"] .kl-now, html[data-month="05"] [data-month="05"] .kl-now, html[data-month="13"] [data-month="13"] .kl-now,
+html[data-month="06"] [data-month="06"] .kl-now, html[data-month="07"] [data-month="07"] .kl-now, html[data-month="08"] [data-month="08"] .kl-now,
+html[data-month="09"] [data-month="09"] .kl-now, html[data-month="10"] [data-month="10"] .kl-now, html[data-month="11"] [data-month="11"] .kl-now,
+html[data-month="12"] [data-month="12"] .kl-now { display: inline-block; }
+html[data-month="01"] .kl-month[data-month="01"], html[data-month="02"] .kl-month[data-month="02"], html[data-month="03"] .kl-month[data-month="03"],
+html[data-month="04"] .kl-month[data-month="04"], html[data-month="05"] .kl-month[data-month="05"], html[data-month="13"] .kl-month[data-month="13"],
+html[data-month="06"] .kl-month[data-month="06"], html[data-month="07"] .kl-month[data-month="07"], html[data-month="08"] .kl-month[data-month="08"],
+html[data-month="09"] .kl-month[data-month="09"], html[data-month="10"] .kl-month[data-month="10"], html[data-month="11"] .kl-month[data-month="11"],
+html[data-month="12"] .kl-month[data-month="12"] { border-color: var(--kl-lamp); box-shadow: 0 0 0 1px var(--kl-lamp), 0 6px 22px -10px var(--kl-lamp); }
+
+/* Course lines (/maamarim/, /shiurim/ sugyos): name, then a quiet count, hours and the years he gave it. */
+.ms-group ul.kl-cl, ul.kl-cl { list-style: none; padding: 0; margin: var(--wa-space-2xs) 0 var(--wa-space-s); }
+.kl-cl li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--wa-space-3xs) var(--wa-space-m); padding-block: var(--wa-space-2xs); border-block-end: 1px dotted var(--wa-color-surface-border); }
+.kl-cl a { font-weight: 600; font-size: var(--wa-font-size-m); }
+.kl-cl .ms-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); white-space: nowrap; }
+.kl-also h2 { font-size: var(--wa-font-size-xl); }

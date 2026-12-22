@@ -226,7 +226,7 @@ export async function bundlePlayerFiles(): Promise<{ main: string; chunks: { nam
     write: false,
     legalComments: 'none',
   });
-  const name = (f: { path: string }) => f.path.slice(f.path.lastIndexOf('/') + 1);
+  const name = (f: { path: string }) => f.path.replace(/\\/g, '/').slice(f.path.replace(/\\/g, '/').lastIndexOf('/') + 1);
   const main = r.outputFiles.find((f) => name(f) === 'player.js');
   if (!main) throw new Error('esbuild produced no player.js');
   return { main: main.text, chunks: r.outputFiles.filter((f) => f !== main).map((f) => ({ name: name(f), text: f.text })) };

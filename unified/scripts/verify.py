@@ -12,12 +12,15 @@ import collections
 import glob
 import hashlib
 import os
+import re
 import subprocess
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build  # noqa: E402
+import ids  # noqa: E402
 import norm  # noqa: E402
 import inputs as inputs_mod  # noqa: E402
 from shards import MAX_SHARD_BYTES, check_small_json, read_shards, verify as verify_dataset  # noqa: E402
@@ -134,8 +137,18 @@ def check_speakers():
     inp = _inp()
     terms = {t['id'] for t in inp.oz_terms['oz_presenter']}
     authors = inp.by_key('hm_authors')
-    errs, seen_t, seen_a = [], {}, {}
+    errs, seen_t, seen_a, seen_src = [], {}, {}, {}
     for r in sp:
+        for x in r.get('source_ids') or []:
+            if x in seen_src:
+                errs.append(f'source teacher {x} in speakers {seen_src[x]} and {r["speaker_id"]}')
+            seen_src[x] = r['speaker_id']
+        if r['method'] == 'source_teacher':
+            src, _, local = (r['source_ids'] or [''])[0].partition(':')
+            if r['otzer_term_ids'] or r['hm_author_ids'] or not local.isdigit() \
+                    or r['speaker_id'] != ids.speaker_id_source(src, int(local)) or not r['is_person']:
+                errs.append(f'speaker {r["speaker_id"]}: source teacher {r["source_ids"]} breaks the id rule')
+            continue
         for t in r['otzer_term_ids']:
             if t not in terms:
                 errs.append(f'speaker {r["speaker_id"]}: unknown otzer term {t}')
@@ -157,6 +170,14 @@ def check_speakers():
             errs.append(f'speaker {r["speaker_id"]}: id should be {want}')
         if r['is_person'] == bool(set(r['hm_author_ids']) & {87, 211, 215, 205}):
             errs.append(f'speaker {r["speaker_id"]}: is_person wrong')
+    # no two speakers share a name or a URL slug (the sites' slug rule, sites/packages/data/src/slug.ts)
+    for col in ('name_he', 'name_en', 'slug'):
+        c = collections.Counter(re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', r['name_en'] or '')
+                                       .replace("'", '').replace('’', '').lower()).strip('-')
+                                if col == 'slug' else r[col] for r in sp)
+        dup = sorted(k for k, n in c.items() if k and n > 1)
+        if dup:
+            errs.append(f'speakers share a {col}: {dup[:5]}')
     if set(authors) - set(seen_a):
         errs.append(f'HM authors with no speaker row: {sorted(set(authors) - set(seen_a))[:10]}')
     if terms - set(seen_t):
@@ -256,6 +277,11 @@ GAP10_APART = [(1013259, 1013273)]
 CREDIT_A = {1006683: 2839, 1006684: 2853, 1008954: 2587, 1008961: 2591, 1009068: 2673, 1008279: 3177,
             1008881: 2695, 1009295: 2441}
 CREDIT_NOT_A = [1006318, 1008943]
+# --- hm_long_offset (pairing.py, 2026-12-21): Reb Noson Gurary's Tanya ch. 1 parts 2-4, HM 11-12 s longer (owner: "yeah,
+# same"); Gopin's חייב אינש part 1 (+15 s) and R' Yaakov Landau's Tanya ch. 1 part 1 (+7 s) (owner: "pair them").
+# Not tier A: Reb Yoel Kahn's Shaar HaYichud ch. 8 part 1 (1004863, +14 s): another recording of his agrees too.
+LONG_A = {1009312: 5959, 1009313: 5960, 1009314: 5961, 1007498: 6528, 1006229: 6238}
+LONG_NOT_A = [1004863]
 
 
 def check_anchors():
@@ -299,6 +325,13 @@ def check_anchors():
     for rid in CREDIT_NOT_A:
         if by_rid[rid]['tier'] == 'A':
             errs.append(f'hm_credit_offset: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
+    for rid, h in LONG_A.items():
+        if (by_rid[rid]['hm_item_id'], by_rid[rid]['tier'], by_rid[rid]['method']) != (h, 'A', 'hm_long_offset'):
+            errs.append(f'hm_long_offset: {rid}->{h} should be tier A by hm_long_offset; got '
+                        f'{by_rid[rid]["hm_item_id"]} tier {by_rid[rid]["tier"]} {by_rid[rid]["method"]}')
+    for rid in LONG_NOT_A:
+        if by_rid[rid]['tier'] == 'A':
+            errs.append(f'hm_long_offset: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
     cl = load('clusters') or []
     of = {x: c for c in cl for x in c['member_rids']}
     for grp in GAP10_SAME_CLUSTER:

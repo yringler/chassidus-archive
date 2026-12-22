@@ -50,7 +50,7 @@ function outbound(slug: string): Outbound {
   const archive = new Set<string>();
   const sources = new Map<string, Set<string>>();
   for (const f of htmlFiles(join(DIST, slug))) {
-    const from = '/' + f.slice(DIST.length + 1).replace(/index\.html$/, '');
+    const from = '/' + f.slice(DIST.length + 1).replace(/\\/g, '/').replace(/index\.html$/, '');   // posix paths on Windows too
     const html = readFileSync(f, 'utf8');
     for (const m of html.matchAll(/\shref="([^"]+)"/g)) {
       const href = m[1]!.replace(/&amp;/g, '&');

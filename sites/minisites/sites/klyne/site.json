@@ -1,0 +1,63 @@
+{
+  "slug": "klyne",
+  "name_from": "speaker",
+  "short_name": {"he": "ר' יוסף קליין", "en": "Reb Yosef Klyne"},
+  "aka": ["Klein", "Klyan", "Klayn", "Yossi Klyne", "Yosef Klein"],
+  "tagline": {
+    "he": "התוועדויות במעגל השנה, עיון במאמרים, ושיעור בדרך מצוותיך",
+    "en": "Farbrengens through the year, maamarim learned in depth, and Derech Mitzvosecha"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "pink", "scheme": "light"},
+  "brand_key": "#6e1f43",
+  "fonts": ["david-libre", "ibm-plex-sans-hebrew", "fraunces"],
+  "select": {"speaker": 66},
+  "local_date": true,
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {"newest": 3}},
+
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
+      "params": {
+        "where": {"has": ["genre", "genre:farbrengen"]},
+        "door": {"label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י\"ט כסלו, שמחת בית השואבה, מוצאי יום כיפור, י' שבט, ג' תמוז ועוד, שנה אחר שנה", "en": "Yud-Tes Kislev, Simchas Beis HaShoeva, Motzei Yom Kippur, Yud Shevat, Gimmel Tammuz and more, year after year"}},
+        "intro": {"he": "ההתוועדויות לפי הימים שבהם התקיימו, בסדר השנה, והחדשות קודם בכל יום. רובן ארוכות, שלוש עד שש שעות. החודש הנוכחי מסומן.", "en": "His farbrengens by the day they were held, in the order of the year, the newest first on each day. Most run three to six hours. The current month is marked."}
+      }},
+
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "עיון במאמרים", "en": "Maamarim in depth"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
+      "params": {
+        "where": {"all": [{"has": ["genre", "genre:maamar"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}, {"not": {"has": ["work", "work:derech_mitzvosecha"]}}]},
+        "door": {"label": {"he": "עיון במאמרים", "en": "Maamarim in depth"}, "sub": {"he": "באתי לגני תשכ\"ב–תשכ\"ו, המשך תרס\"ו, זכור תרס\"ה, תורה אור ולקוטי תורה, מאמר אחר מאמר", "en": "Basi LeGani 5722–5726, Hemshech 5666, Zachor 5665, Torah Or and Likkutei Torah, maamar by maamar"}},
+        "intro": {"he": "מאמרים שנלמדו בעיון, כל מאמר בחלקיו לפי הסדר, לפי הרבי שאמר אותו.", "en": "Maamarim learned in depth, each in its parts in order, grouped by the Rebbe who said it."}
+      }},
+
+    {"path": "/maamarim/:course/", "module": "site:coursepage", "params": {"of": "/maamarim/"}},
+
+    {"path": "/derech-mitzvosecha/", "module": "site:course", "title": {"he": "דרך מצוותיך", "en": "Derech Mitzvosecha"}, "nav": {"he": "דרך מצוותיך", "en": "Derech Mitzvosecha"},
+      "params": {
+        "where": {"all": [{"has": ["work", "work:derech_mitzvosecha"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}]},
+        "series": "y-8iogqf87",
+        "door": {"label": {"he": "דרך מצוותיך", "en": "Derech Mitzvosecha"}, "sub": {"he": "שיעור שוטף בספרו של הצמח צדק, מצוה אחר מצוה, מתשפ\"ו", "en": "An ongoing class in the Tzemach Tzedek's sefer, mitzva by mitzva, since 5786"}},
+        "intro": {"he": "השיעור בדרך מצוותיך לפי סדר רשימת ההשמעה, מהראשון ועד האחרון שעלה. ההתקדמות נשמרת במכשיר זה.", "en": "The class in Derech Mitzvosecha in its playlist's order, from the first class to the newest. Your progress is kept on this device."}
+      }},
+
+    {"path": "/shiurim/", "module": "site:shiurim", "title": {"he": "שיעורים וסוגיות", "en": "Shiurim and sugyos"}, "nav": {"he": "שיעורים", "en": "Shiurim"},
+      "params": {
+        "where": {"all": [{"not": {"has": ["genre", "genre:farbrengen"]}}, {"not": {"has": ["genre", "genre:maamar"]}}, {"not": {"has": ["work", "work:derech_mitzvosecha"]}}]},
+        "door": {"label": {"he": "שיעורים וסוגיות", "en": "Shiurim and sugyos"}, "sub": {"he": "לזמני השנה, סוגיות בחסידות (שלשת הנפשות, ברכת ה' היא תעשיר, ד' עולמות), ראיונות", "en": "For the times of year, sugyos in Chassidus (the three souls, the four worlds and more), interviews"}},
+        "intro": {"he": "השיעורים שמחוץ להתוועדויות, למאמרים ולדרך מצוותיך.", "en": "His classes outside the farbrengens, the maamarim and Derech Mitzvosecha."},
+        "groups": [
+          {"id": "time", "title": {"he": "לזמני השנה", "en": "For the times of year"}, "sub": {"he": "לפי סדר השנה; החודש הנוכחי מסומן.", "en": "In the order of the year; the current month is marked."}, "split": "occasion"},
+          {"id": "sugyos", "title": {"he": "סוגיות", "en": "Sugyos"}, "sub": {"he": "נושא אחד בכמה שיעורים, לפי רשימת ההשמעה.", "en": "One subject over several classes, by playlist."}, "split": "series", "min": 2},
+          {"id": "topics", "title": {"he": "נושאים", "en": "Topics"}, "split": "topic"},
+          {"id": "more", "title": {"he": "שיעורים נוספים", "en": "More classes"}, "sub": {"he": "החדשים קודם.", "en": "Newest first."}, "split": "none"}
+        ]
+      }},
+
+    {"path": "/shiurim/:course/", "module": "site:coursepage", "params": {"of": "/shiurim/", "group": "sugyos"}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

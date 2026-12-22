@@ -20,7 +20,7 @@ export async function bundleClient(): Promise<{ name: string; code: Uint8Array; 
     legalComments: 'none',
     logLevel: 'warning',
   });
-  const main = r.outputFiles.find((f) => f.path === '/_shared/main.js');
+  const main = r.outputFiles.find((f) => basename(f.path) === 'main.js');
   if (!main) throw new Error('esbuild produced nothing');
   const chunks = r.outputFiles.filter((f) => f !== main).map((f) => ({ name: basename(f.path), code: f.contents }));
   const h = createHash('sha256').update(main.contents).digest('hex').slice(0, 10);

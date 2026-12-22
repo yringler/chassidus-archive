@@ -4,7 +4,7 @@ Mini-site for Hemshech Samach-Vav and Hemshech Ayin-Beis (spec: `sites/docs/mini
 
 | Path | What |
 |---|---|
-| `site.json` | Selection (works `hemshech_samach_vav`, `hemshech_ayin_beis`; default sources hm, otzer, chasidut, plus gurari; no `teacher_duplicate`, `chasidut_stub`, `chasidut_deleted`), routes, theme |
+| `site.json` | Selection (works `hemshech_samach_vav`, `hemshech_ayin_beis`; default sources hm, otzer, chasidut and ytchassidus (since 2026-12-21), plus gurari; no `teacher_duplicate`, `chasidut_stub`, `ytchassidus_stub`, `chasidut_deleted`), routes, theme |
 | `../../../../unified/data/vocab/hemshechim.json` | **Draft, for owner review.** The maamar order of each hemshech and the rules that place recordings on each maamar (moved out of this site in pipeline d1-6; it was `data/order.json`) |
 | `modules/order.ts` | Reads the data's `hemshechim.json` and each row's `hemshech` (the maamar the pipeline placed it on); builds the teachers' courses (a series, chasidut.net's included; a gurari course is its folder's `teacher.course`; a teacher's HM classes, with no series or a one-class `hm_class` series each, are one course `hm-<speaker>`), rows by maamar, then inside a maamar by `series_pos`, the years taught (`class_date.taught_year`) |
 | `modules/toc.ts` | `/<hemshech>/`: the route line of maamarim, and the "how far each teacher gets" table |

@@ -99,3 +99,7 @@ Switched to the new fields of pipeline d1-13 (`../integration-todo.md` "Data gap
 
 ## Layout (2026-12-10)
 - Teacher and narrow pages that page say why on page 1 (`withPagedWhy`, lib.ts).
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,785 rows (+31% rows, +54% hours; R' Paltiel 615), and 1,777 of them would land in `/short/`. Replan first (lean: a fresh look).

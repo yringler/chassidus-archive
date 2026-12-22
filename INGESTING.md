@@ -25,6 +25,7 @@ The owner's first question about any source. Answer it in items **and hours**, b
   - they are often re-trimmed at the start or end, and sometimes cut in the middle.
   
   So never compare HM audio from t = 0, never treat a duration difference alone as "different", and use offset-tolerant, multi-window matching. Report how each matched HM copy differs from the source (intro, head and tail trim, cuts), because that tells which copy is the better original.
+- **One evening, split differently** (owner, 2026-12-21): one source has a farbrengen or class in parts, another has it whole. When the speaker, the occasion and year (the `event`) and the title agree, and the parts' summed length matches the whole, they are the same recording: a "no brainer", no listening needed. Pair the parts with the whole as duplicates, with a method that says so, and report the length difference. Item-to-item matching (length, audio) never finds these, because no single part is as long as the whole. The rule is `event_parts` (unified `scripts/pairing.py` `event_pairs`, sums within 5%; applied by chasidut's and ytchassidus's `archive_ids.py`; [unified/docs/pairing.md](unified/docs/pairing.md)): a new source's `archive_ids` calls it the same way. One part against one part of the same event and length counts too (owner, 2026-12-21). Groups 5–10% apart, and events the owner left open, stay unpaired and are listed in `archive_ids.json` `event_parts.to_settle`, to settle later, e.g. with transcripts.
 - Overlap results go into the data (per-item status, method, score), not only into a doc.
 
 ## 3. Audio: link first, copy when decided
@@ -34,6 +35,7 @@ The owner's first question about any source. Answer it in items **and hours**, b
   - **byte for byte, as is:** no re-encode, no retag (re-encoding 32/64 kbps speech to 96–128 kbps only makes it bigger);
   - **no video;**
   - if an item's mp3 is missing but its video is alive, **make an mp3 from the video's audio** and mark it as derived (`method`);
+  - **YouTube sources** (owner, 2026-12-18): there is no mp3, so R2 gets an mp3 derived from the video's audio stream, **mono 64 kbps** (`method` `derived_from_youtube_audio`), under the source's own root (`ytchassidus/`); copies the audio confirms as already in R2 (chasidut.net items) are not uploaded again;
   - copy everything live, including items already matched elsewhere: the matches are not 100% right, and the extra is small.
 - Hash every file and check it after upload. Make the copy resumable, with a manifest in R2 as well as locally, so a fresh clone can resume.
 - Credentials live in an env file outside the repository (drive-sync's `r2.env` pattern). Never commit them, print them, or put them on a command line.
@@ -79,7 +81,7 @@ When a mini-site replan or judge finds a field missing, add the gap to this tabl
 
 ## 6. Speakers and mini-sites after a big ingest
 
-- **Speakers newly over 250 h** (AGENTS.md "Speaker mini-sites"): the owner leans towards a site for everyone over 250 h, **unless there's a good reason not to** (owner, 2026-12-18):
+- **Speakers newly over 300 h** (AGENTS.md "Speaker mini-sites"; 250 h until 2026-12-21): the owner leans towards a site for everyone over the line, **unless there's a good reason not to** (owner, 2026-12-18):
   - another site already is effectively theirs;
   - one narrow body that a topic site shows whole;
   - the margin is duplicates or misattribution;
@@ -95,6 +97,33 @@ When a mini-site replan or judge finds a field missing, add the gap to this tabl
 Assume the owner will resync in about 6 months, from a fresh clone (`raw/` captures will be gone). Before calling an ingest done:
 
 - an incremental update that uses the **committed data** as its baseline (new ids, removed or moved items, edited rows, replaced media);
-- a committed `sync_state.json`, plus first and last seen dates per item;
+- a committed `data/sync_state.json` with the scrape point every source shares (below), plus first and last seen dates per item;
 - audio checks and uploads that handle only what's new;
 - a runbook (`docs/resync.md`) with commands, cost and how to verify. Worked example: [`chasidut/docs/resync.md`](chasidut/docs/resync.md).
+
+### Scrape points by source
+
+Every source project has `data/sync_state.json` with two keys in the same form (added 2026-12-20):
+
+- `last_capture`: the UTC time (ISO 8601) of the newest capture that listed the whole catalog (`kind` `full` or `update`), or its day where only the day is known.
+- `captures`: one entry per capture, oldest first: `captured`, `kind` (`full`, `update`, or `partial` for some fields or some items, which does not move `last_capture`), `what`, and `source` (where the time comes from).
+
+To ask "until when could the archive hold a copy of something?", take the newest `last_capture` of the sources being compared. Today that is chasidut's 2026-12-17T21:16:44Z; ytchassidus's audio pass reads it this way (`audio_pass.sources_captured`): a YouTube video uploaded after it is not compared, only uploaded. The oldest are otzer and chassidus.com, 2026-12-09.
+
+The writer is `record_capture` in `shards.py` (all four copies are identical); chasidut's `build.py` writes the same two keys from its own `history`. `record_capture` replaces an entry with the same `what` and the same time or day, so a rebuild from the same captures changes nothing. Where a build knows its capture time, the build calls it. Otherwise the file is written by hand, and the project's `data/README.md` gives the one-line command to add a capture after a recapture.
+
+| Project | Source | Last capture | Where the time comes from | Resync method | Gaps |
+|---|---|---|---|---|---|
+| [chasidut](chasidut/docs/resync.md) | chasidut.net | 2026-12-17T21:16:44Z (update; full 2026-12-17T00:28:36Z) | `build.py` writes it from the run times | Runbook and incremental: `fetch.py update` then `build.py update` (about 10 minutes) | An edit past the listing's cut of the description, a move inside a category, or an mp3 replaced under the same URL needs `--full-lists` or `--recheck-media` |
+| [ytchassidus](ytchassidus/docs/resync.md) | YouTube @chassidus | 2026-12-18T00:10:59Z | `last_capture`, `captures` and its own `syncs` list (`build.py` writes them) | Runbook + incremental (`fetch.py update`, `build.py update`; `ytchassidus/docs/resync.md`) | Watch pages are read once per video (audio pass, `meta_pass.py`); a later description edit is not looked for |
+| [gurari](gurari/data/README.md) | Google Drive | 2026-12-11 (day only, before 00:41 UTC) | `build_catalog.py` (the crawl's `crawled_at`). Earlier entries by hand from `raw/SHA256SUMS` and `data/audio/sync_log.csv` | Incremental command: `drive-sync/scripts/sync.py --project gurari` re-crawls the Drive (minutes) and transfers only what changed ([sync.md](drive-sync/docs/sync.md)) | The 2026-12-11 recapture rebuilt the catalog only, so the R2 copy is from the 2026-12-10 sync runs. `sync_log.csv` has no crawl time, and catalog rows have no first or last seen date |
+| [baras](baras/data/README.md) | Google Drive | 2026-12-11 (day only, before 00:41 UTC) | as gurari | Incremental command, as gurari | As gurari. The newest Drive modified date is 2021-06-01 |
+| [mgourarie](mgourarie/data/README.md) | t.me/mgourarie | 2026-12-16 (day only) | By hand, from `raw/README.md` | Full recapture only: the owner downloads the channel again with a Telegram client. A new message needs a `structure.json` entry first | No time of day. The newest post was 2022-01-23, so the channel looks dormant |
+| [zichronos](zichronos/data/README.md) | zichronos.app | 2026-12-14 (day only) | `build.py` (the `episodes.json` fetch time); the first entry by hand from `summary.json` | Full recapture only, but cheap: 5 requests for the whole catalog, plus 916 audio HEADs (about 50 minutes) | No first or last seen per item. The site is active (newest `feed_date` 2026-12-09) |
+| [otzer](otzer/data/README.md) | otzerhachassidus.com | 2026-12-09 (day only) | By hand, from `raw/README.md`. The REST pages carry no time, so no build can write it | Full recapture only: about 4 hours at 1 request a second, and the class listing needs a browser for the cookie gate | No incremental path, though the REST media listing is sorted by id and reports `X-WP-Total`. The O5 date-tag pass of 2026-12-14 (partial) listed the same 10,290 media ids. Newest upload 2025-12-09 |
+| [chassidus](chassidus/data/README.md) | chassidus.com (HM) | 2026-12-09T23:32:15Z | `build_catalog.py` (`curated.json` `captured_at['cache-version@end']`, after C0–C4) | Full recapture only: about 49,000 requests (the 2026-12-09 crawl ran 16:43–23:32 UTC) plus 26,178 audio HEADs | The largest catalog (27,059 items), republished daily, with no incremental update and no runbook. A design (poll `cache-version`, probe ids above the highest) is in [enumeration.md](chassidus/docs/enumeration.md#incremental-sync). C5 may have ended on 2026-12-10. No first or last seen per item |
+| [chabadorg](chabadorg/data/README.md) | chabad.org Torah Texts | 2026-12-11T01:22:59Z | `build.py` (newest `fetched` of `nodes/`) | Full recapture only: 18 requests | Text metadata, not audio, so little reason to resync |
+| [chabadlibrary](chabadlibrary/data/README.md) | chabadlibrary.org | 2026-12-11T01:22:30Z (trees; first pages until 02:54:50Z, partial) | `build.py` (newest `fetched` of `nodes/` and `openings/`) | Full recapture only: 664 requests | Text metadata, not audio |
+| [hebrewbooks](hebrewbooks/data/README.md) | hebrewbooks.org | 2026-12-11 (day only; 01:06–01:09 UTC) | By hand, from `raw/README.md` | None needed: a printed table of contents does not change | Any wider capture needs the site's written permission |
+
+`unified/` captures nothing (it reads the other projects' committed data), and `sites/`, `drive-sync/` and `downloader/` are tools, so they have no scrape point.

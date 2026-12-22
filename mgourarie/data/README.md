@@ -12,6 +12,7 @@ data/crosswalk/archive/manifest.json    one row per catalogued message: is it al
 data/crosswalk/summary.json             crosswalk counts, chance runs, audio checks
 data/audio/files/manifest.json          one row per uploaded message, key = hash_key(source_id)
 data/audio/sync_log.csv                 one line per real upload run (UTF-8 BOM)
+data/sync_state.json                    the scrape point: when the channel was captured, and how to resync
 data/export/                            gitignored: files.csv, series.csv, audio_files.csv
 ```
 
@@ -116,3 +117,19 @@ One line per real upload run: `started_at`, `finished_at`, `elapsed_s`, `args`, 
 ## unified_map.json (hand-made)
 
 The format of gurari's (`drive-sync/scripts/unified_link.py` docstring). Its label entries are copied from `gurari/data/unified_map.json` so both catalogs link alike; added here: `באתי לגני תש"מ`, `רמב"ם|הלכות בית הבחירה` (#5), the three Likkutei Sichos series, the two Moadim talks, and the Hemshech 5666 shiurim whose maamar the structure names (`ויכולו`, `אלה תולדות נח`, `ביום השמיני`).
+
+## sync_state.json — the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). Written by hand from `raw/README.md` (the owner's Telegram download of 2026-12-16). After a recapture, add an entry with `shards.record_capture`, which keeps the other keys and recomputes `last_capture`:
+
+```sh
+python3 -I -c "import sys; sys.path.insert(0, 'otzer/scripts'); import shards; shards.record_capture('mgourarie/data/sync_state.json', {'captured': '2027-06-01T12:00:00Z', 'kind': 'full', 'what': '...', 'source': '...'})"
+```
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

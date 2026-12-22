@@ -628,7 +628,10 @@ def _section_labels(V, r, hlabels):
     if work in TOLT and len(parts) == 3:
         if tail.startswith('sefer_') and tail[6:] in V.chumash:
             c = V.chumash[tail[6:]]
-            he, en = f"ספר {c['he']}", f"Sefer {c['en']}"
+            # the chumash vocabulary's names already say 'ספר ויקרא' / 'Sefer Vayikra' (2026-12-21: these were
+            # 'Sefer Sefer Vayikra'); the prefix is added only to a name without it
+            he = c['he'] if c['he'].startswith('ספר ') else f"ספר {c['he']}"
+            en = c['en'] if c['en'].startswith('Sefer ') else f"Sefer {c['en']}"
         elif tail in V.parsha:
             he, en = r['label_he'] or V.parsha[tail]['he'], V.parsha[tail]['en']
         elif tail in V.days:

@@ -27,6 +27,9 @@ Names (attribute = list of dicts in key order, or the parsed JSON for small file
     cl_openings      chabadlibrary/data/openings       key cl_id     first six words of captured maamarim (d1-7)
     hb_toc           hebrewbooks/data/hemshech_toc.json    the Kehot מפתח of both hemshechim (pipeline d1-7)
     hb_crosswalk     hebrewbooks/data/vocab_crosswalk.json hemshechim.json entries -> מפתח rows, hand-made (d1-7)
+    baras_sync       baras/sync.json                   Rabbi Baras's names (`speaker`), a source teacher (2026-12-21)
+    yt_new_speakers  ytchassidus/data/new_speakers.json  the @chassidus channel's teachers the archive had no speaker for
+    ch_new_speakers  chasidut/data/new_speakers.json   video.chasidut.net title names the archive had no speaker for (hand-made)
 
 Column meanings: otzer/data/README.md, chassidus/data/README.md, chabadorg/data/README.md,
 chabadlibrary/data/README.md and hebrewbooks/data/README.md. All values are untrusted third-party text.
@@ -67,6 +70,10 @@ SMALL = {
     'hm_curated': ('chassidus/data/site/curated.json', True),
     'hb_toc': ('hebrewbooks/data/hemshech_toc.json', True),
     'hb_crosswalk': ('hebrewbooks/data/vocab_crosswalk.json', True),
+    # 2026-12-21: source teachers (source_speakers.py, read by the speakers stage)
+    'baras_sync': ('baras/sync.json', False),
+    'yt_new_speakers': ('ytchassidus/data/new_speakers.json', False),
+    'ch_new_speakers': ('chasidut/data/new_speakers.json', False),
 }
 NAMES = tuple(DATASETS) + tuple(SMALL)
 

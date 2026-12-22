@@ -85,3 +85,7 @@ Concept items 1–3, 5, 8. Specific: parsha order with chumash, and the weekly s
 - `/parsha/today` is right for a diaspora and an Israel time zone in a week when they differ.
 - A maamar taught by three teachers appears as one block with three names.
 - The brand colour changes between a Bereishis and a Shemos parsha.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 5,661 → 6,991 recordings, 3,704 → 4,603 h. The [V] counts above are from before. Each parsha's page holds about 25 more rows (Lech Lecha 128 → 188, Vayera 141 → 193). The largest is Yisro, 226 → 264. 9 of the new rows are tier-B audio matches still in review, and may repeat a recording on the same page.

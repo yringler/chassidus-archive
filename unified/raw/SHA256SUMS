@@ -1,9 +1,11 @@
 # sha256  bytes  path from the repo root: the inputs unified/ was last built from
 # (every input manifest.json and small JSON file). build.py fails if they differ;
 # build.py --accept-inputs rewrites this file.
+142c741ad487e14e9b2b6bbb1cd5f4b81fb1ea3ce20ae04ed2e7b2cf5803099f      691  baras/sync.json
 e82a174df1d4251a83ac556c637d422bcd695a8f8f526046731b3a2aaf0a33da     3645  chabadlibrary/data/nodes/manifest.json
 d06fbecc1d217ba5c19586629d46f18fa43c8e9fde7579aab129ad36d7dea3a0     1237  chabadlibrary/data/openings/manifest.json
 806cb92571a6242ac90c9dd13d60441a916b6786bb0ad2a5d7b2724936df70d0     5821  chabadorg/data/nodes/manifest.json
+7f18b8bd9d2623db106271e1f7555af2427e7cf4b7c3a0638e9e2cd680cb9886     2638  chasidut/data/new_speakers.json
 1324ab0f0b01d34f26bf73aa592eb211db9b4e74dd0203c2c93da7ba03454f77      500  chassidus/data/catalog/authors/manifest.json
 20374ed0a79947493fa1e9996bca4878f663455b364414943554df44c918b05b    12847  chassidus/data/catalog/categories/manifest.json
 c970fac38018100b78232128823f93cbedc3939ed68e88fe7c8e3bebd63c029a    23736  chassidus/data/catalog/items/manifest.json
@@ -19,3 +21,4 @@ fe4b71c702189bf94c879aeee5fb95a9ac4c0052f8b7fc69e744911deca0c99a     6273  otzer
 9ff37e7c9ab47905951837455f34e1e5b4b8463ce6f5bee15fd2e9220562d016     3209  otzer/data/catalog/shiurim/manifest.json
 3ebd9083bde9c3a8a7528f8b0d62e8f08041f114b7727b6fe7fc20ef0ed0927b      746  otzer/data/taxonomy/term_counts/manifest.json
 223bcd0a21a9a0e17545aeff42af0230a86f56c2f7b7d202d24441d654408621    90442  otzer/data/taxonomy/terms.json
+28438627f735c814c87d64746a0ecb0054e02881c67ac17db732b5a9743fae4d    18906  ytchassidus/data/new_speakers.json

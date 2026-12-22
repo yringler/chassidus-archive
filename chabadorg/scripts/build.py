@@ -6,6 +6,7 @@ Writes:
   data/books.csv     one row per book in /books (UTF-8 with BOM)
   data/nodes/        one row per table-of-contents node of the captured books (JSONL shards +
                      manifest.json, key aid), written with otzer/scripts/shards.py
+  data/sync_state.json  the scrape point: when the source was captured (shards.record_capture)
 
 No text is derived or parsed: every column is a field of the API answer, its position in the
 tree, or a URL built from the id. A rebuild from the same raw/ gives identical bytes.
@@ -115,7 +116,20 @@ def main():
         f.write(text)
     rows = build_nodes()
     m = shards.write_shards(os.path.join(DATA, 'nodes'), rows, 'aid', built_by='scripts/build.py')
+    record_capture(rows)
     print(f"books.csv {len(books)} rows; nodes {m['rows']} rows in {len(m['shards'])} shards")
+
+
+def record_capture(rows):
+    """data/sync_state.json, the scrape point (INGESTING.md §7): the newest `fetched` of the node rows."""
+    shards.record_capture(
+        os.path.join(DATA, 'sync_state.json'),
+        {'captured': max(r['fetched'] for r in rows), 'kind': 'full',
+         'what': 'C1: the book list and the navigation tree of the 11 captured books (JSON API)',
+         'source': 'data/nodes/ newest fetched'},
+        project='chabadorg', site=SITE + '/torah-texts/',
+        resync='full recapture only: fetch.py (18 requests, under a minute), then build.py; raw/README.md',
+        written_by='chabadorg/scripts/build.py (record_capture in otzer/scripts/shards.py)')
 
 
 if __name__ == '__main__':

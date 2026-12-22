@@ -9,7 +9,7 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 38
+   "pages": 40
   },
   {
    "href": "/hemshechim/samach-vav/m/ashreichem/",
@@ -253,6 +253,13 @@
    "pages": 1
   },
   {
+   "href": "/moadim/05-10/",
+   "from": [
+    "/reb-zushe/occasions/05-10/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/07-11/",
    "from": [
     "/reb-zushe/courses/1009743/",
@@ -376,12 +383,12 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 38
+   "pages": 40
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 308,
+  "distinct": 353,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005268",
    "https://archive.shiurim.torahlearningtools.com/r/1005277",
@@ -394,6 +401,7 @@
   "chassidus-content.com": 4,
   "otzerhachassidus.com": 14,
   "video.chasidut.net": 33,
-  "www.chabad.org": 5
+  "www.chabad.org": 5,
+  "www.youtube.com": 45
  }
 }

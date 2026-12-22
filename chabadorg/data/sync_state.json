@@ -1,0 +1,10 @@
+{
+ "project":"chabadorg",
+ "site":"https://www.chabad.org/torah-texts/",
+ "last_capture":"2026-12-11T01:22:59Z",
+ "resync":"full recapture only: fetch.py (18 requests, under a minute), then build.py; raw/README.md",
+ "written_by":"chabadorg/scripts/build.py (record_capture in otzer/scripts/shards.py)",
+ "captures":[
+  {"captured":"2026-12-11T01:22:59Z","kind":"full","what":"C1: the book list and the navigation tree of the 11 captured books (JSON API)","source":"data/nodes/ newest fetched"}
+ ]
+}

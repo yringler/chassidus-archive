@@ -9,7 +9,7 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 469
+   "pages": 475
   },
   {
    "href": "/baruch-wilhelm/",
@@ -42,6 +42,13 @@
    "pages": 1
   },
   {
+   "href": "/klyne/",
+   "from": [
+    "/likkutei-torah/teachers/66/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/today",
    "from": [
     "/likkutei-torah/"
@@ -52,6 +59,13 @@
    "href": "/ofen/",
    "from": [
     "/likkutei-torah/teachers/36/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/",
+   "from": [
+    "/likkutei-torah/teachers/42/"
    ],
    "pages": 1
   },
@@ -517,6 +531,13 @@
    "pages": 1
   },
   {
+   "href": "/reb-noson/",
+   "from": [
+    "/likkutei-torah/teachers/47/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/reb-shlomo-kaplan/",
    "from": [
     "/likkutei-torah/teachers/59/"
@@ -550,9 +571,10 @@
    "href": "/wechter/",
    "from": [
     "/likkutei-torah/teachers/82/",
-    "/likkutei-torah/teachers/82/page/2/"
+    "/likkutei-torah/teachers/82/lt/",
+    "/likkutei-torah/teachers/82/lt/page/2/"
    ],
-   "pages": 2
+   "pages": 4
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -561,12 +583,12 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 469
+   "pages": 475
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2447,
+  "distinct": 2698,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -579,6 +601,7 @@
   "chassidus-content.com": 882,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 716,
+  "www.youtube.com": 261,
   "zichronos.app": 2
  }
 }

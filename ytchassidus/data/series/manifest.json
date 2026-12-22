@@ -1,0 +1,23 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1891,
+ "bytes":1052732,
+ "fields":["key","series_key","name","name_method","pn","playlist_id","playlist_title","speaker_id","new_speaker","sids","members","hours","first_upload","last_upload","order_method","shape","shape_method","work","lang","lang_method"],
+ "built_by":"ytchassidus/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-410764777-107294170769.jsonl","rows":200,"key_min":410764777,"key_max":107294170769,"bytes":109627,"sha256":"395beb90c97af4eab632c6bb68bfdf7352d5d0e6319525761922cabbb40f4786"},
+  {"file":"ids-108025390632-204498371170.jsonl","rows":200,"key_min":108025390632,"key_max":204498371170,"bytes":109567,"sha256":"214e31a94c16a44a77f2f5fb2dd5b42fec338f146d63311e50d5b4393088876f"},
+  {"file":"ids-204613394627-319634951259.jsonl","rows":200,"key_min":204613394627,"key_max":319634951259,"bytes":111230,"sha256":"43080a5968b9a72d885c1856d51cd17336ccadfa12cfcf928e4781d46f615371"},
+  {"file":"ids-321043731690-461874331172.jsonl","rows":200,"key_min":321043731690,"key_max":461874331172,"bytes":112995,"sha256":"4a2134855ae9e2afb8ac5585ed1db852464e69cdcb165ed36537571c5eb6a2b9"},
+  {"file":"ids-462038109188-574245581508.jsonl","rows":200,"key_min":462038109188,"key_max":574245581508,"bytes":110405,"sha256":"325e6838c5d56f16ab73c072ac6e34726b55887fcba7a0ce80e1af8c7b869a72"},
+  {"file":"ids-574387844799-690882251724.jsonl","rows":200,"key_min":574387844799,"key_max":690882251724,"bytes":111815,"sha256":"67fab24b30ef4a947ba42d7ff5d6a48c429ddf9101025c48b2c289f21c335ab3"},
+  {"file":"ids-691438730666-806738554862.jsonl","rows":200,"key_min":691438730666,"key_max":806738554862,"bytes":112756,"sha256":"41814a83663227bacf746435684cec307df4e0e83fe64bff5211455bccd31381"},
+  {"file":"ids-806780681617-930410400604.jsonl","rows":200,"key_min":806780681617,"key_max":930410400604,"bytes":111302,"sha256":"043d0d6b3ac86e23951191b510bd442337348fd08efcd3fd968dfd4d87a61cb4"},
+  {"file":"ids-931332687825-1047318912328.jsonl","rows":200,"key_min":931332687825,"key_max":1047318912328,"bytes":111772,"sha256":"461028015fcd752abdc7dd2ea24a2b7fa10d5e8c7801f6ecad73d36f524a10b9"},
+  {"file":"ids-1047612382406-1099254864446.jsonl","rows":91,"key_min":1047612382406,"key_max":1099254864446,"bytes":51263,"sha256":"ffac6ee5df2fc0950edf754e4e79ca74ac43e801a319b1003ce37116c8b3f04d"}
+ ]
+}

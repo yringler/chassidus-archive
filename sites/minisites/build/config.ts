@@ -19,6 +19,14 @@ export interface RouteConfig {
   nav?: Bilingual;
 }
 
+/** site.json `footer_links` entry. */
+export interface FooterLink {
+  /** Absolute `https://` (or `http://`) URL outside the collection. */
+  href: string;
+  /** At most 60 characters each. */
+  label: Bilingual;
+}
+
 export interface SiteJson {
   slug: string;
   /**
@@ -63,7 +71,13 @@ export interface SiteJson {
   /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
   local_date?: boolean;
   /** Sources credited in the footer besides those of the selection: rows a site module shows from `ctx.model` (sippurim's Zichronos pages). */
-  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut'>;
+  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus'>;
+  /**
+   * Outbound links in the footer of every page, above the credits (build/layout.ts): the speaker's own
+   * website and the like. `href` is an absolute http(s) URL; it opens in a new tab with `rel="noopener"`,
+   * as row source links do, and its host is shown after the label.
+   */
+  footer_links?: FooterLink[];
   /** Why `select.sources` leaves out a default source (required when it does; select.ts DEFAULT_SOURCES). */
   sources_note?: string;
   /**
@@ -169,13 +183,36 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
   }
   if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
-  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut)');
+  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut, ytchassidus)');
   {
     // A site that names `sources` without every default source says why (docs/minisites/chasidut-default.md).
     const srcs = (s['select'] as Record<string, unknown> | undefined)?.['sources'];
     const drops = Array.isArray(srcs) && srcs.length > 0 && DEFAULT_SOURCES.some((d) => (srcs as unknown[]).includes(d)) && DEFAULT_SOURCES.some((d) => !(srcs as unknown[]).includes(d));
     if (s['sources_note'] !== undefined && (typeof s['sources_note'] !== 'string' || !s['sources_note'].trim())) throw e('sources_note must be a non-empty string');
     if (drops && s['sources_note'] === undefined) throw e(`select.sources leaves out a default source (${DEFAULT_SOURCES.join(', ')}): add sources_note saying why`);
+  }
+  if (s['footer_links'] !== undefined) {
+    const fl = s['footer_links'];
+    if (!Array.isArray(fl) || !fl.length || fl.length > 3) throw e('footer_links must list 1 to 3 links: [{"href": "https://…", "label": {"he": …, "en": …}}]');
+    fl.forEach((l, i) => {
+      const p = `footer_links[${i}]`;
+      if (typeof l !== 'object' || l === null) throw e(`${p}: not an object`);
+      const ll = l as Record<string, unknown>;
+      const extra = Object.keys(ll).filter((k) => k !== 'href' && k !== 'label');
+      if (extra.length) throw e(`${p}: unknown key ${extra.join(', ')} (only href, label)`);
+      let u: URL | null = null;
+      try {
+        u = typeof ll['href'] === 'string' ? new URL(ll['href']) : null;
+      } catch {
+        u = null;
+      }
+      if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:') || u.href !== ll['href']) throw e(`${p}.href must be an absolute http(s) URL in normal form (as new URL(href).href writes it: https://host/…, a / after a bare host)`);
+      try {
+        bilingual(ll['label'], `${p}.label`, 60);
+      } catch (x) {
+        throw e((x as Error).message);
+      }
+    });
   }
   if (s['parents'] !== undefined) {
     const pa = s['parents'];

@@ -25,7 +25,8 @@
  "fonts": [
   "rubik"
  ],
- "select": {
+ "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 1,921 daily Hayom Yom classes (+34%) by five teachers (R' Leibel Altein 798, two teachers the archive does not have yet 746, R' Bluming 239, R' Farkash 133). 277 of them are tier-B audio matches of chasidut.net rows (`ytchassidus.same_as` tier B, the ingest's review queue `probable_same`): until they are settled they would show twice on a day's page. Take the channel after that review: docs/minisites/ytchassidus-default.md.",
+ "select": {"sources": ["hm", "otzer", "chasidut"], 
   "any": [
    {
     "has": [

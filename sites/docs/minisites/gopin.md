@@ -266,3 +266,7 @@ Built 2026-12-18 on data build `e4dc99608d5bf9ba` (`sites/dist/data/v1`), after 
 - Passes for his works (chasidut/TODO.md item 2), which would turn the chasidut.net Samach-Vav, Shaar HaYichud and 5665 classes into courses.
 - The farbrengens with no occasion (3 `occasion_upload_day` events: Pinchas 5773 and 5778, Purim preparation 5775) are headed by their first part's title as chasidut.net gives it.
 - Still open from before: the start-here list and the about text (drafts), the Torah Or / Likkutei Torah suspects (data gap 5).
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 102 rows (+21% hours), 78 with no language, and the site is built on its language tracks. Take it after the audio language check.

@@ -280,3 +280,7 @@ The page now has **32 classes**: 23 on a maamar or section (ענינים, פסח
 
 Data gap left: the 41 Or HaTorah rows need Or HaTorah parsha and holiday sections in unified (`../../../chasidut/docs/archive-ingest.md`, "Or HaTorah").
 
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. Its `select` adds no row. But its course model (`modules/lib.ts` `siteRows`) now reads `select.sources`, and the channel's 1,869 playlists are not all courses. Decide what a course is on the channel first.

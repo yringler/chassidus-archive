@@ -9,7 +9,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 184
+   "pages": 186
   },
   {
    "href": "/maamarim/",
@@ -201,6 +201,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/7777abd5e3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kn6o4hbs/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/859d125eff/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k69jjrj9y/"
@@ -375,12 +382,12 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 184
+   "pages": 186
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 467,
+  "distinct": 472,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/12237",
    "https://archive.shiurim.torahlearningtools.com/r/12238",
@@ -391,6 +398,6 @@
  },
  "source_links": {
   "chassidus-content.com": 420,
-  "video.chasidut.net": 47
+  "video.chasidut.net": 52
  }
 }

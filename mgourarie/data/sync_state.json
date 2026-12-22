@@ -1,0 +1,10 @@
+{
+ "project":"mgourarie",
+ "site":"https://t.me/mgourarie",
+ "last_capture":"2026-12-16",
+ "resync":"full recapture only: the owner downloads the channel again with a Telegram client (about 3 GB), then probe_source.py and build_catalog.py; a new message needs an entry in data/structure.json first (raw/README.md). The newest post at capture was 2022-01-23",
+ "written_by":"by hand on 2026-12-20 from the evidence in each capture's `source`; no build writes it: add an entry after a recapture",
+ "captures":[
+  {"captured":"2026-12-16","kind":"full","what":"every media message of the Telegram channel, downloaded by the owner with a Telegram client (manifest.json and media/), then source_probe.json","source":"raw/README.md (captures of 2026-12-16); committed in 344ae98a on 2026-12-16"}
+ ]
+}

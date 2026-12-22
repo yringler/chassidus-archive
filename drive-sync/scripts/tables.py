@@ -115,6 +115,32 @@ def load(pdir: Path, name: str, default=None) -> list[dict] | None:
     return default if rows is None else rows
 
 
+CRAWL_WHAT = ("Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); "
+              "data/catalog/ is built from it")
+
+
+def record_crawl(pdir: Path, tree: dict) -> dict:
+    """Add the crawl the catalog is built from (its `crawled_at`, written at the end of the crawl) to
+    <project>/data/sync_state.json, the project's scrape point (shards.record_capture). Called by each Drive
+    project's build_catalog.py, so every sync run, which re-crawls and rebuilds, records its crawl; a rebuild from
+    the same crawl changes nothing."""
+    pdir = Path(pdir)
+    return shards.record_capture(
+        str(pdir / "data" / "sync_state.json"),
+        {"captured": tree["crawled_at"], "kind": "full", "what": CRAWL_WHAT,
+         "source": "raw/drive_tree.json crawled_at (end of the crawl)"},
+        **crawl_head(pdir.name, tree["root"]))
+
+
+def crawl_head(name: str, root: str) -> dict:
+    """The top keys of a Drive project's sync_state.json."""
+    return dict(project=name, site=f"https://drive.google.com/drive/folders/{root}",
+                resync=f"python3 drive-sync/scripts/sync.py --project {name}: re-crawls the whole Drive (a few "
+                       "minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
+                written_by=f"{name}/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; "
+                           "captures before 2026-12-20 were added by hand from the evidence in their `source`")
+
+
 def without_key(rows: list[dict]) -> list[dict]:
     return [{k: v for k, v in r.items() if k != KEY} for r in rows]
 

@@ -359,7 +359,8 @@ def test_speaker_names():
     eq(M.match('גרונר')[2:], ([124], 'surname_elsewhere'), 'texts give גרונר with two other first names')
     eq(M.match('לייבל גרונר')[2:], ([124], 'first_name_differs'), 'Leibel Groner is not Sholom Ber Groner')
     eq(M.match('יעקב אייזיק לנדא')[2:], ([80], 'first_name_longer'), 'a first name added where four are Landaus')
-    eq(M.match('נפתלי צבי ווייס')[2:], ([1557], 'first_name_longer'), 'נפתלי added, two Weisses')
+    eq(M.match('נפתלי צבי ווייס')[:2], (1557, 'title_name_hand'), 'נפתלי צבי ווייס: the hand map (2026-12-21, the channel\'s teacher merged into 1557)')
+    eq(M.match('שמואל צבי ווייס')[2:], ([1557], 'first_name_longer'), 'a first name added, two Weisses')
     eq(M.match('שלמה פלדמן')[2:], ([18, 114], 'first_name_differs'), 'שלמה is not שלום')
     eq(M.match('מרדכי פרקש')[2:], ([34, 85], 'first_name_differs'), 'two Farkashes, neither מרדכי')
     eq(M.match('מייזליש')[2:], ([], 'none'), 'no archive speaker')
@@ -499,7 +500,8 @@ def test_committed_series_order():
 def test_committed_speaker_name():
     rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
     named = [r for r in rows if r['speaker_name']]
-    eq(len(named) >= 60, True, 'rows with an unmatched title speaker')
+    # 2026-12-21: most names became unified speakers (source teachers, unified/scripts/source_speakers.py); 43 rows left
+    eq(len(named) >= 30, True, 'rows with an unmatched title speaker')
     eq(all(r['speaker_title_method'] == 'title_speaker' and r['unified_speaker_id'] is None for r in named), True,
        'speaker_name only where no archive speaker was matched')
     eq(all(r['speaker_name_method'] == ('title_speaker' if r['speaker_name'] == r['speaker_title'] else
@@ -513,9 +515,12 @@ def test_committed_speaker_name():
     eq(by.get('זלמן פרקש'), {(85, '')}, 'זלמן פרקש is speaker 85 (owner)')
     eq(by.get('יצחק גולדבערג'), {(120, '')}, 'יצחק גולדבערג is speaker 120')
     eq(by.get('גורביץ'), {(None, 'גורביץ')}, 'גורביץ fits two speakers: a name only')
-    eq(by.get('מיכל ווישצקי'), {(None, 'מיכל וישצקי')}, 'one person, two spellings: one name')
-    ev = {r['event_key'] for r in rows if r['speaker_name'] == 'מנחם מענדל גרונר' and r['event_key']}
-    eq(all(k.startswith('t:מנחם מענדל גרונר:') for k in ev), True, 'events keyed on the name as shown')
+    # one person, two spellings: one speaker (a name only, as מיכל וישצקי, before he was a unified speaker)
+    eq(by.get('מיכל ווישצקי'), {(10027, '')}, 'one person, two spellings: one speaker (10027 since 2026-12-21)')
+    eq(by.get('מיכל וישצקי'), {(10027, '')}, 'the other spelling, the same speaker')
+    eq(by.get('גורארי'), {(None, 'גורארי')}, 'a bare surname six speakers share: a name only')
+    ev = {r['event_key'] for r in rows if r['speaker_name'] == 'גורארי' and r['event_key']}
+    eq(all(k.startswith('t:גורארי:') for k in ev), True, 'events keyed on the name as shown')
     meth = {r['speaker_method'] for r in rows if r['speaker_title_method'] not in ('', 'title_speaker')}
     eq(meth <= {'title_speaker_name', 'title_speaker_surname', 'title_name_normalised', 'title_surname_unique',
                 'title_first_name_alias', 'title_name_hand'}, True, 'a title speaker records its method')
@@ -528,6 +533,23 @@ def test_title_over_list():
     for k, sid in ((10792, 82), (10803, 82), (10963, 33), (10967, 33), (10436, 44), (12532, 82)):
         eq(rows[k]['unified_speaker_id'], sid, f'item {k}: the speaker its title credits')
     eq(rows[9037]['unified_speaker_id'], 58, 'two rabbis in a description move nothing')
+
+def test_gap_rules_2026_12_21():
+    """Memories are stories (not Rosh Hashana's Zichronos); 'שיעור ב<topic>'; an English name in the title."""
+    eq(AR.memory_words('זכרונות מהרבי בחנוכה, הרב נתן גורארי שנת תשפא'), ['genre:story'], 'memories')
+    eq(AR.memory_words('R Nossen Gourarie Memories From The Rebbe On Chanuka'), ['genre:story'], 'memories (en)')
+    eq(AR.memory_words('שיעור לראש השנה בנושא זכרונות שופרות מלכיות'), [], 'the blessings are no memories')
+    eq(AR.class_on_topics('שיעור ביג עיקרים בנושא שכר ועונש הרב נתו גורארי שנת תשעט'), ['topic:yud_gimmel_ikkarim'],
+       'the 13 principles')
+    eq(AR.class_on_topics('שיעור באחדות השם הרב זלמן גופין חלק א'), ['topic:achdus_hashem'], 'the longest label')
+    eq(AR.class_on_topics('התוועדות בשבת'), [], 'only after שיעור')
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
+    for k in (14519, 14567, 14574, 14576, 14594):     # c-b7b, c-b8n, c-b8u, c-b8w, c-b9e
+        eq((rows[k]['unified_speaker_id'], rows[k]['speaker_method']), (66, 'text_name_en'), f'item {k}: Rabbi Yosef klyan')
+    for k in (12377, 12406, 12573, 12721):            # c-9jt, c-9km, c-9p9, c-9td
+        eq('topic:yud_gimmel_ikkarim' in rows[k]['topics'], True, f'item {k}: the 13 principles')
+    eq(rows[4696]['genre'], [], 'item 4696: Malchiyos Zichronos Shofros is no story')
+
 
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):

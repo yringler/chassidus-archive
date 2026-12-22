@@ -10,7 +10,7 @@ Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]*
 
 **Canonical recordings.** Every count in these docs is after de-duplication unless it says "raw". A recording is *canonical* when `cluster_id` is null, or its cluster is not tier A, or `rid` equals the cluster's `canonical_rid` (`unified/data/clusters/`). **[V]** That leaves 31,936 of the 35,149 recordings (17,015 h): 25,047 HM and 6,889 otzer. A mini-site lists canonical recordings only and keeps the other cluster members as fallback audio URLs.
 
-**Default sources.** A site's `select` reads canonical rows of the general multi-teacher sources: Heichal Menachem (`hm`), Otzer HaChassidus (`otzer`) and, since 2026-12-18 (owner decision), video.chasidut.net (`chasidut`) (`select.ts` `DEFAULT_SOURCES`). The teacher archives (`gurari`, `baras`, `mgourarie`) and `zichronos` are added with `extra_sources`. A site that leaves out a default names `sources` outright and says why in `sources_note`; which sites do that today, and what each needs before it takes chasidut.net's rows, is in [minisites/chasidut-default.md](minisites/chasidut-default.md).
+**Default sources.** A site's `select` reads canonical rows of the general multi-teacher sources: Heichal Menachem (`hm`), Otzer HaChassidus (`otzer`), since 2026-12-18 (owner decision) video.chasidut.net (`chasidut`), and since 2026-12-21 (owner decision) the @chassidus YouTube channel (`ytchassidus`) (`select.ts` `DEFAULT_SOURCES`). The teacher archives (`gurari`, `baras`, `mgourarie`) and `zichronos` are added with `extra_sources`. A site that leaves out a default names `sources` outright and says why in `sources_note`; which sites do that today, and what each needs before it takes the new source's rows, is in [minisites/chasidut-default.md](minisites/chasidut-default.md) and [minisites/ytchassidus-default.md](minisites/ytchassidus-default.md).
 
 **Filter notation.** Selections are written over the columns of `unified/data/recordings/`:
 
@@ -105,7 +105,7 @@ From top to bottom:
 - **Cards.** Each mini-site is a card drawn *in its own theme* (the registry's ~1 KB card tokens, dark tokens from its `theme.css`, its heading font), so the index previews the place you are about to enter. A **full card** shows the name, the other language's name, the tagline (3 lines at most) and "5,268 recordings · 1,485 h · EN · עב". The teachers get a **compact card**: a brand bar on the leading edge, the name, the other name and the hours on one line, two lines of tagline (none on a phone); four a row on a desktop, two on a phone. Featured sites (`featured` rank 1–4) say "Start here" in words.
 - **Search.** The page's filter matches the collections only: `name`, `short_name`, `aka` (other spellings, e.g. "זליגסון") and `tagline` in both languages, whatever the interface language. When nothing matches it links to Explore's `/browse?q=`; search over the recordings themselves belongs to Explore, linked from the hero, the header and the end of the page. Without JS there is no field and every pill and card shows.
 - **Language.** English chrome by default with a Hebrew toggle (`?lang=he`, remembered), RTL with logical properties throughout. Each card says which interface languages its site has.
-- **Footer.** "The recordings come from Heichal Menachem, Otzer HaChassidus, chasidut.net, zichronos.app and archives kept by the teachers' students; every recording links to its source", with a link to the archive's sources page. The list is generated from `manifest.json` `counts.by_src` (`build.ts` `sourceList`, which warns on a source it has no name for), so a new source appears without a hand edit.
+- **Footer.** "The recordings come from Heichal Menachem, Otzer HaChassidus, zichronos.app, chasidut.net, the @chassidus YouTube channel and archives kept by the teachers' students; every recording links to its source", with a link to the archive's sources page. The list is generated from `manifest.json` `counts.by_src` (`build.ts` `sourceList`, which warns on a source it has no name for), so a new source appears without a hand edit.
 
 `site.json` fields the index reads besides `name`, `tagline`, `group`, `featured` and `rotate`: `short_name` (optional, at most 22 characters, defaults to `name`; the index warns when the default is longer) and `aka` (optional). See `_template/README.md`.
 
@@ -143,7 +143,7 @@ A mini-site is a list of routes; each route names a *module* and its parameters.
 | `queue` | shuffle / play-through list for short items | niggunim, sippurim |
 | `prose` | a Markdown page from the site's `content/` | all (about, how to use) |
 
-Shared chrome around every module: header with the site name and a "כל האתרים" link back to `/`, the persistent player, the footer with source credits.
+Shared chrome around every module: header with the site name and a "כל האתרים" link back to `/`, the persistent player, the footer with source credits (and, where site.json sets `footer_links`, the site's own outbound links above them, such as a speaker's website).
 
 ### The player
 
@@ -368,7 +368,7 @@ Questions 1 and 3 are answered in [owner-decisions.md](owner-decisions.md) (no P
 1. **Web Awesome Pro.** Is there a Pro licence? The specs work on the three free themes; eight sites would look better on a Pro theme (table above).
 2. **Playback rights** for HM and otzer audio (stack.md, owner decision 1). Until the audio policy says `play`, only `gurari` and `baras` are real players; the other sites list recordings and link to the source.
 3. **Naming the teachers.** gurari is unified speaker 73 (ר' משה אליהו גורארי' **[V]**, `gurari/sync.json`); Rabbi Baras has no entry in unified. The sites need the names and titles they want shown, a short text about each, and their consent to a site in their name. The same for any further single-speaker site.
-4. **Which further speakers** should get a site. Answered: every speaker over 250 counted hours has one or is covered by another site ([minisites/speaker-review.md](minisites/speaker-review.md)); the owner confirms names, titles and consent per teacher (question 3).
+4. **Which further speakers** should get a site. Answered: every speaker over 300 counted hours (250 until 2026-12-21) has one or is covered by another site ([minisites/speaker-review.md](minisites/speaker-review.md)); the owner confirms names, titles and consent per teacher (question 3).
 5. **Israel or diaspora parsha schedule** as the default in `parsha` (the spec defaults to the visitor's time zone).
 6. **The subdomain name** for the mini-sites Worker (`mini.` is stack.md's placeholder), and the interface default: these specs are Hebrew-first except `english` and `baras`, while stack.md proposes English-first for the three main sites.
 7. **Portraits and artwork.** None exist in the data. The specs use typographic and SVG heroes; real images need a source and permission.

@@ -12,7 +12,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
   "brand_key": "#25386b",
   "fonts": ["frank-ruhl-libre", "assistant"],
-  "select": {"all": [{"speaker": 58}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
+  "select": {"all": [{"speaker": 58}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
   "local_date": true,
   "featured": null,
   "parents": {

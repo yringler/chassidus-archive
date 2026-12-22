@@ -24,6 +24,7 @@ const SRC: Record<string, Bilingual> = {
   otzer: { en: 'Otzer HaChassidus', he: 'אוצר החסידות' },
   hm: { en: 'Heichal Menachem', he: 'היכל מנחם' },
   chasidut: { en: 'chasidut.net, no category', he: 'חסידות.נט, בלי קטגוריה' },
+  ytchassidus: { en: 'The @chassidus YouTube channel', he: 'ערוץ היוטיוב @chassidus' },
 };
 
 export function rowsOf(ctx: SiteCtx, route: RouteConfig): R[] {

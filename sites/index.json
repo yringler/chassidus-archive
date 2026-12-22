@@ -274,6 +274,18 @@
       "about": "mini-site spec: reb-shlomo-kaplan — ר' שלמה קפלן, one maamar at a time, session by session"
     },
     {
+      "path": "docs/minisites/paltiel.md",
+      "about": "mini-site spec: paltiel — ר' יוסף פלטיאל, mostly the @chassidus channel, by the Chabad year; links his own site, Inside Chassidus"
+    },
+    {
+      "path": "docs/minisites/klyne.md",
+      "about": "mini-site spec: klyne — ר' יוסף קליין, farbrengens by occasion, maamarim by Rebbe, the Derech Mitzvosecha course, shiurim"
+    },
+    {
+      "path": "docs/minisites/reb-noson.md",
+      "about": "mini-site spec: reb-noson — ר' נתן גורארי' (not Reb Moshe Eliyohu Gourarie, gurari), his farbrengens by occasion, the year, Tanya and Torah Or, subjects, by year given"
+    },
+    {
       "path": "docs/minisites/reb-yoel.md",
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
@@ -298,12 +310,16 @@
       "about": "chasidut.net as a default mini-site source (2026-12-18): growth per site before and after, which sites took it, which are pinned to hm and otzer and what each needs (replan or a missing field)"
     },
     {
+      "path": "docs/minisites/ytchassidus-default.md",
+      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps"
+    },
+    {
       "path": "docs/minisites/sippurim.md",
       "about": "mini-site spec: sippurim — סיפורים"
     },
     {
       "path": "docs/minisites/speaker-review.md",
-      "about": "every speaker over 250 counted hours: hours, verdict (own site, covered, no), the site and the reason; the AGENTS.md speaker mini-site rule"
+      "about": "every speaker over 300 counted hours (250 until 2026-12-21): hours, verdict (own site, covered, no), the site and the reason; the AGENTS.md speaker mini-site rule"
     },
     {
       "path": "docs/minisites/tanya.md",

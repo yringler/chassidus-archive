@@ -26,10 +26,12 @@
   "category_genre":13,
   "category_map":1056,
   "item_map":34,
-  "none":489,
+  "none":482,
   "subcategory_map":4251,
   "subcategory_rule":6123,
-  "title_classifier":138
+  "title_classifier":138,
+  "title_genre_word":5,
+  "title_topic_class_on":2
  },
  "sids_by_method":{
   "category_genre":1504,
@@ -51,7 +53,9 @@
   "subject_parent":9314,
   "title_classifier":1588,
   "title_day":791,
+  "title_genre_word":6,
   "title_section":88,
+  "title_topic_class_on":4,
   "work_genre":1597,
   "work_parent":65,
   "work_rebbe":910
@@ -63,8 +67,8 @@
   "parsha":1066,
   "cal":3068,
   "year":1616,
-  "genre":4280,
-  "topics":2651,
+  "genre":4286,
+  "topics":2653,
   "persons":40,
   "piece":1933
  },
@@ -113,15 +117,15 @@
   "archive_match":802,
   "audio_check":1643,
   "none":1008,
-  "series_majority":283,
+  "series_majority":281,
   "speaker_majority":6792,
   "text_language_word":1859
  },
  "spoken_lang":{
   "en":124,
   "he":8820,
-  "none":725,
-  "yi":2435
+  "none":727,
+  "yi":2433
  },
  "same_as":{
   "audio_hm":{
@@ -136,9 +140,13 @@
    "items":6,
    "hours":5.3
   },
+  "event_parts":{
+   "items":31,
+   "hours":60.1
+  },
   "none":{
-   "items":10793,
-   "hours":6840.9
+   "items":10762,
+   "hours":6780.8
   },
   "size_otzer_A":{
    "items":805,
@@ -179,24 +187,24 @@
  },
  "piece_other_section_dropped":35,
  "speaker_name":{
-  "none":11964,
-  "title_name_grouped":21,
-  "title_speaker":119
+  "none":12062,
+  "title_speaker":42
  },
  "speaker_names":{
-  "speakerless_rows":621,
+  "speakerless_rows":462,
   "title_method":{
-   "title_first_name_alias":11,
-   "title_name_hand":16,
-   "title_name_normalised":26,
-   "title_speaker":140,
-   "title_speaker_name":55,
-   "title_speaker_surname":34,
-   "title_surname_unique":16
+   "title_first_name_alias":12,
+   "title_name_hand":17,
+   "title_name_normalised":53,
+   "title_speaker":42,
+   "title_speaker_name":116,
+   "title_speaker_surname":40,
+   "title_surname_unique":18
   },
   "matches":[
    {"name":"אפרים דמיחובסקי","speaker_id":1552,"method":"title_first_name_alias","rows":3},
    {"name":"צבי ווייס","speaker_id":1557,"method":"title_first_name_alias","rows":8},
+   {"name":"הירשל ראסקין","speaker_id":10042,"method":"title_first_name_alias","rows":1},
    {"name":"יוסף יצחק גייקובסון","speaker_id":23,"method":"title_name_hand","rows":3},
    {"name":"יוסף יצחק יעבסאהן","speaker_id":23,"method":"title_name_hand","rows":1},
    {"name":"יחקאל סופר","speaker_id":28,"method":"title_name_hand","rows":1},
@@ -207,6 +215,7 @@
    {"name":"דיישט","speaker_id":58,"method":"title_name_hand","rows":3},
    {"name":"שלמה קלפן","speaker_id":59,"method":"title_name_hand","rows":1},
    {"name":"זלמן פרקש","speaker_id":85,"method":"title_name_hand","rows":1},
+   {"name":"נפתלי צבי ווייס","speaker_id":1557,"method":"title_name_hand","rows":1},
    {"name":"יוסף פלטיאל","speaker_id":42,"method":"title_name_normalised","rows":1},
    {"name":"משה וולבערג","speaker_id":44,"method":"title_name_normalised","rows":3},
    {"name":"יוסף ישעי ברוין","speaker_id":65,"method":"title_name_normalised","rows":2},
@@ -217,12 +226,54 @@
    {"name":"יוסף יצחק גורביץ","speaker_id":127,"method":"title_name_normalised","rows":2},
    {"name":"משה הרסון","speaker_id":132,"method":"title_name_normalised","rows":1},
    {"name":"מנחם דוברוסקין","speaker_id":1547,"method":"title_name_normalised","rows":4},
+   {"name":"זושא וואלף","speaker_id":10006,"method":"title_name_normalised","rows":10},
+   {"name":"חיים ליברמן","speaker_id":10012,"method":"title_name_normalised","rows":1},
+   {"name":"מנחם מנדל גרונר","speaker_id":10013,"method":"title_name_normalised","rows":2},
+   {"name":"גדלי אבערלאנדער","speaker_id":10015,"method":"title_name_normalised","rows":2},
+   {"name":"גדליה אובערלנדר","speaker_id":10015,"method":"title_name_normalised","rows":2},
+   {"name":"גדליה אוברלנדער","speaker_id":10015,"method":"title_name_normalised","rows":3},
+   {"name":"גדליה אוברלנדר","speaker_id":10015,"method":"title_name_normalised","rows":2},
+   {"name":"מנחם מנדל גורדון","speaker_id":10024,"method":"title_name_normalised","rows":2},
+   {"name":"מיכל ווישצקי","speaker_id":10027,"method":"title_name_normalised","rows":1},
+   {"name":"נחום גרינוולד","speaker_id":10033,"method":"title_name_normalised","rows":1},
+   {"name":"אברהם יצחק שמטוב","speaker_id":10061,"method":"title_name_normalised","rows":1},
    {"name":"יוסף יצחק גורארי","speaker_id":33,"method":"title_speaker_name","rows":4},
    {"name":"משה וואלבערג","speaker_id":44,"method":"title_speaker_name","rows":22},
    {"name":"חיים שלום דייטש","speaker_id":58,"method":"title_speaker_name","rows":1},
    {"name":"יצחק אייזיק לנדא","speaker_id":142,"method":"title_speaker_name","rows":2},
    {"name":"שאול יהודה פריזאנט","speaker_id":160,"method":"title_speaker_name","rows":1},
    {"name":"אפרים פיקרסקי","speaker_id":1884,"method":"title_speaker_name","rows":1},
+   {"name":"מאיר אשכנזי","speaker_id":10003,"method":"title_speaker_name","rows":3},
+   {"name":"מנחם מענדל גרונר","speaker_id":10013,"method":"title_speaker_name","rows":1},
+   {"name":"גדליה אובערלנדער","speaker_id":10015,"method":"title_speaker_name","rows":2},
+   {"name":"סימון יעקובסון","speaker_id":10028,"method":"title_speaker_name","rows":1},
+   {"name":"מרדכי פרקש","speaker_id":10029,"method":"title_speaker_name","rows":2},
+   {"name":"נחום גרינוואלד","speaker_id":10033,"method":"title_speaker_name","rows":2},
+   {"name":"לוי יצחק רסקין","speaker_id":10037,"method":"title_speaker_name","rows":2},
+   {"name":"שמואל פרסמן","speaker_id":10039,"method":"title_speaker_name","rows":1},
+   {"name":"מרדכי שמואל אשכנזי","speaker_id":10046,"method":"title_speaker_name","rows":2},
+   {"name":"לייבל גרונר","speaker_id":10047,"method":"title_speaker_name","rows":2},
+   {"name":"אליעזר ברוד","speaker_id":10060,"method":"title_speaker_name","rows":1},
+   {"name":"אברהם שמטוב","speaker_id":10061,"method":"title_speaker_name","rows":1},
+   {"name":"לוי יצחק גרליק","speaker_id":10063,"method":"title_speaker_name","rows":1},
+   {"name":"חיים שלמה דיסקין","speaker_id":10065,"method":"title_speaker_name","rows":1},
+   {"name":"ברוך כהנא","speaker_id":10073,"method":"title_speaker_name","rows":1},
+   {"name":"אברהם מייזליש","speaker_id":20001,"method":"title_speaker_name","rows":1},
+   {"name":"דוד פלדמן","speaker_id":20004,"method":"title_speaker_name","rows":1},
+   {"name":"דוד מאיר דרוקמן","speaker_id":20005,"method":"title_speaker_name","rows":2},
+   {"name":"יוסף יצחק זילברשטרום","speaker_id":20007,"method":"title_speaker_name","rows":1},
+   {"name":"אשר לעמל כהן","speaker_id":20008,"method":"title_speaker_name","rows":1},
+   {"name":"יוסף יצחק קלמנסון","speaker_id":20009,"method":"title_speaker_name","rows":1},
+   {"name":"אליהו קירשנבוים","speaker_id":20010,"method":"title_speaker_name","rows":1},
+   {"name":"יוסף אברהם העלער","speaker_id":20012,"method":"title_speaker_name","rows":1},
+   {"name":"אברהם ברוך גרליצקי","speaker_id":20013,"method":"title_speaker_name","rows":1},
+   {"name":"ישראל צבי גליצינשטיין","speaker_id":20014,"method":"title_speaker_name","rows":1},
+   {"name":"אברהם שמואל בוקיעט","speaker_id":20015,"method":"title_speaker_name","rows":1},
+   {"name":"שניאור זלמן לבקובסקי","speaker_id":20017,"method":"title_speaker_name","rows":1},
+   {"name":"ברוך הרץ","speaker_id":20018,"method":"title_speaker_name","rows":1},
+   {"name":"מרדכי ביסטרצקי","speaker_id":20019,"method":"title_speaker_name","rows":1},
+   {"name":"מאיר אהרן","speaker_id":20020,"method":"title_speaker_name","rows":1},
+   {"name":"משה לאזאר","speaker_id":20023,"method":"title_speaker_name","rows":1},
    {"name":"סופר","speaker_id":28,"method":"title_speaker_surname","rows":1},
    {"name":"פבזנר","speaker_id":55,"method":"title_speaker_surname","rows":1},
    {"name":"טווערסקי","speaker_id":57,"method":"title_speaker_surname","rows":4},
@@ -231,60 +282,27 @@
    {"name":"בלינוב","speaker_id":1574,"method":"title_speaker_surname","rows":1},
    {"name":"ווכטר","speaker_id":82,"method":"title_surname_unique","rows":12},
    {"name":"זליגסון","speaker_id":98,"method":"title_surname_unique","rows":2},
-   {"name":"גולדברג","speaker_id":120,"method":"title_surname_unique","rows":2}
+   {"name":"גולדברג","speaker_id":120,"method":"title_surname_unique","rows":2},
+   {"name":"גנזבורג","speaker_id":10026,"method":"title_surname_unique","rows":2}
   ],
   "ambiguous":[
-   {"name":"אשר לעמל כהן","why":"first_name_differs","candidates":[8,219],"rows":1},
-   {"name":"ברוך כהנא","why":"first_name_differs","candidates":[8,219],"rows":1},
-   {"name":"גדלי אבערלאנדער","why":"first_name_differs","candidates":[152],"rows":2},
-   {"name":"גדליה אובערלנדער","why":"first_name_differs","candidates":[152],"rows":2},
-   {"name":"גדליה אובערלנדר","why":"first_name_differs","candidates":[152],"rows":2},
-   {"name":"גדליה אוברלנדער","why":"first_name_differs","candidates":[152],"rows":3},
-   {"name":"גדליה אוברלנדר","why":"first_name_differs","candidates":[152],"rows":2},
-   {"name":"דוד פלדמן","why":"first_name_differs","candidates":[18,114],"rows":2},
-   {"name":"הירשל ראסקין","why":"first_name_differs","candidates":[76,163,164,1759],"rows":1},
-   {"name":"חיים ליברמן","why":"first_name_differs","candidates":[197],"rows":1},
-   {"name":"יוסף יצחק קלמנסון","why":"first_name_differs","candidates":[49,133],"rows":1},
-   {"name":"לוי יצחק רסקין","why":"first_name_differs","candidates":[76,163,164,1759],"rows":2},
-   {"name":"לייבל גרונר","why":"first_name_differs","candidates":[124],"rows":3},
-   {"name":"מאיר אשכנזי","why":"first_name_differs","candidates":[1548],"rows":3},
-   {"name":"מנדל מרוזוב","why":"first_name_differs","candidates":[150],"rows":1},
-   {"name":"מנחם מנדל גרונר","why":"first_name_differs","candidates":[124],"rows":2},
-   {"name":"מנחם מענדל גרונר","why":"first_name_differs","candidates":[124],"rows":3},
-   {"name":"מענדל רסקין","why":"first_name_differs","candidates":[76,163,164,1759],"rows":1},
-   {"name":"מרדכי ביסטרצקי","why":"first_name_differs","candidates":[206],"rows":1},
-   {"name":"מרדכי פרקש","why":"first_name_differs","candidates":[34,85],"rows":2},
-   {"name":"מרדכי שמואל אשכנזי","why":"first_name_differs","candidates":[1548],"rows":2},
-   {"name":"משה לאזאר","why":"first_name_differs","candidates":[143],"rows":1},
-   {"name":"שלום משה פלטיאל","why":"first_name_differs","candidates":[42,48],"rows":1},
-   {"name":"שלמה חיים פלדמן","why":"first_name_differs","candidates":[18,114],"rows":1},
    {"name":"יהודה לייב פויזנער","why":"first_name_longer","candidates":[158],"rows":1},
    {"name":"יעקב אייזיק לנדא","why":"first_name_longer","candidates":[80],"rows":1},
-   {"name":"נפתלי צבי ווייס","why":"first_name_longer","candidates":[1557],"rows":1},
+   {"name":"אוברלנדר","why":"several","candidates":[152,10015],"rows":1},
    {"name":"אופן","why":"several","candidates":[36,1687],"rows":1},
    {"name":"אלטיין","why":"several","candidates":[9,189],"rows":4},
    {"name":"אלפרוביץ","why":"several","candidates":[27,101],"rows":1},
    {"name":"גופין","why":"several","candidates":[40,121],"rows":1},
    {"name":"גורארי","why":"several","candidates":[33,35,47,68,73,126],"rows":7},
    {"name":"גורביץ","why":"several","candidates":[127,191],"rows":6},
-   {"name":"כהן","why":"several","candidates":[8,219],"rows":1},
+   {"name":"כהן","why":"several","candidates":[8,219,10073,20008],"rows":1},
+   {"name":"לאזאר","why":"several","candidates":[143,20023],"rows":2},
    {"name":"לנדא","why":"several","candidates":[80,141,142,192],"rows":1},
    {"name":"סגל","why":"several","candidates":[167,1702],"rows":1},
-   {"name":"פרקש","why":"several","candidates":[34,85],"rows":5},
-   {"name":"רסקין","why":"several","candidates":[76,163,164,1759],"rows":3},
-   {"name":"אוברלנדר","why":"surname_elsewhere","candidates":[152],"rows":1},
-   {"name":"לאזאר","why":"surname_elsewhere","candidates":[143],"rows":2}
+   {"name":"פרקש","why":"several","candidates":[34,85,10029],"rows":5},
+   {"name":"רסקין","why":"several","candidates":[76,163,164,1759,10037,10042,20016],"rows":3}
   ],
-  "groups":[
-   {"name":"אברהם יצחק שמטוב","spellings":{"אברהם יצחק שמטוב":1,"אברהם שמטוב":3}},
-   {"name":"אברהם מייזליש","spellings":{"אברהם מייזליש":1,"מייזליש":3}},
-   {"name":"גדליה אוברלנדער","spellings":{"גדלי אבערלאנדער":2,"גדליה אובערלנדער":2,"גדליה אובערלנדר":2,"גדליה אוברלנדער":3,"גדליה אוברלנדר":2}},
-   {"name":"יוסף חיים קנטור","spellings":{"יוסף חיים קנטור":2,"קנטור":2}},
-   {"name":"מיכל וישצקי","spellings":{"מיכל ווישצקי":1,"מיכל וישצקי":4}},
-   {"name":"מנחם מנדל גורדון","spellings":{"גורדון":1,"מנחם מנדל גורדון":2}},
-   {"name":"מנחם מענדל גרונר","spellings":{"מנחם מנדל גרונר":2,"מנחם מענדל גרונר":3}},
-   {"name":"נחום גרינוואלד","spellings":{"נחום גרינוואלד":2,"נחום גרינוולד":1}}
-  ]
+  "groups":[]
  },
  "series_rerun_maamarim":2,
  "hemshech_method":{
@@ -310,14 +328,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1763,
+  "count":1860,
   "by_method":{
-   "site_category_subcategory":1688,
-   "site_category":70,
+   "site_category_subcategory":1766,
+   "site_category":89,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1757,
+   "upload_order":1854,
    "title_part":4,
    "section_ord":2
   },
@@ -348,29 +366,58 @@
    "none":10967,
    "occasion_upload_day":202,
    "occasion_upload_day_part_split":2,
-   "occasion_year":822,
+   "occasion_year":829,
    "occasion_year_part_split":86,
-   "occasion_year_upload_day":25
+   "occasion_year_upload_day":18
   },
   "events":648,
   "split_keys":15
  },
  "review":{
   "duplicate_override":70,
+  "event_parts":31,
   "hemshech_unplaced":5,
-  "no_subject":489,
+  "no_subject":482,
   "probable_same":159,
   "quality_deleted":37,
   "quality_no_audio":8,
   "quality_stub":42,
   "speaker_list_differs":350,
-  "speaker_name_ambiguous":78,
-  "speaker_name_match":104,
+  "speaker_name_ambiguous":36,
+  "speaker_name_match":236,
   "speaker_several":51,
-  "speaker_title":102,
+  "speaker_title":73,
   "speaker_title_none":27,
   "speaker_title_over_list":14,
   "speaker_title_several":21,
   "title_work_differs":27
+ },
+ "event_parts":{
+  "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",
+  "items":31,
+  "groups":23,
+  "hours":60.1,
+  "shapes":{
+   "1:2":7,
+   "1:3":6,
+   "1:4":2,
+   "2:2":2,
+   "2:3":5,
+   "2:4":1
+  },
+  "abs_diff_s_max":528,
+  "ambiguous_items":0,
+  "to_settle":[
+   {"why":"owner_open","event":"47:cal:08-18:5777","copies":["c-89l"],"copy_s":7780,"target_src":"hm","targets":[12029,12030,12031],"target_s":11763,"diff_s":3983,"pct":33.9,"note":"Reb Noson Gurary, Lag BaOmer 5777: c-89l (7,780 s) against HM 12029-12031 (11,763 s), 34% apart; HM #1 + #2 (7,937 s) is within 2% of it, so it may be the first two parts only"},
+   {"why":"near","event":"86:cal:08-18:5779","copies":["c-9zn"],"copy_s":10357,"target_src":"hm","targets":[12032,12033,12034],"target_s":9342,"diff_s":-1015,"pct":9.8,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"13:cal:05-10:5780","copies":["c-aj5","c-ajg"],"copy_s":10751,"target_src":"hm","targets":[13436,13437,13438],"target_s":11901,"diff_s":1150,"pct":9.7,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"36:cal:01-15:5771","copies":["c-19j","c-19k","c-19l","c-19m"],"copy_s":17095,"target_src":"hm","targets":[12498,12499,12500,12501],"target_s":15559,"diff_s":-1536,"pct":9.0,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"8:cal:01-15:5773","copies":["c-3o3","c-3o6"],"copy_s":10316,"target_src":"hm","targets":[12454,12455,12456,12457,12458,12459,12460,12461],"target_s":11408,"diff_s":1092,"pct":9.6,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"141:cal:04-24:5773","copies":["c-3xn","c-3xr","c-3xt"],"copy_s":10893,"target_src":"hm","targets":[13341,13342,13343],"target_s":9945,"diff_s":-948,"pct":8.7,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"owner_open","event":"8:cal:08-18:5773","copies":["c-4az","c-4b0"],"copy_s":8629,"target_src":"hm","targets":[12056,12057],"target_s":8997,"diff_s":368,"pct":4.1,"note":"Reb Yoel Kahn, Lag BaOmer 5773: y-3xb (8,879 s) fits HM 12056-12057 (8,997 s) and chasidut c-4az + c-4b0 (8,629 s), which an audio check found different from HM's"},
+   {"why":"near","event":"8:cal:01-15:5775","copies":["c-5qn","c-5qp"],"copy_s":9120,"target_src":"hm","targets":[12465,12466,12467,12468],"target_s":8367,"diff_s":-753,"pct":8.3,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"8:cal:04-24:5775","copies":["c-60u","c-60v"],"copy_s":7784,"target_src":"hm","targets":[13385,13386,13387],"target_s":8197,"diff_s":413,"pct":5.0,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
+   {"why":"near","event":"86:cal:10-12:5775|86:cal:10-13:5775","copies":["c-6jc","c-6je"],"copy_s":10027,"target_src":"hm","targets":[12240,12241,12242],"target_s":10564,"diff_s":537,"pct":5.1,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"}
+  ]
  }
 }

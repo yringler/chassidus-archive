@@ -77,13 +77,33 @@ function occPages(ctx: SiteCtx, path: string): PageSpec[] {
   }));
 }
 
+/**
+ * A year whose farbrengens are mostly one recording each (12 or more occasions, 80% of them a single
+ * recording: the @chassidus channel's 5781) is one list in calendar order, each row labelled with its
+ * occasion, not a column of one-row groups (consumable rule R5).
+ */
+function mostlySingle(groups: Group[]): boolean {
+  return groups.length >= 12 && groups.filter((g) => g.subs.reduce((a, s) => a + s.rows.length, 0) === 1).length >= 0.8 * groups.length;
+}
+
+/** A row's occasions as its list label (the flat year page). */
+function occX(ctx: SiteCtx): (r: R) => [string, string] | null {
+  return (r) => {
+    const os = occs(ctx, r).map((o) => ctx.subject(o)).filter((s) => !!s);
+    if (!os.length) return null;
+    return [os.map((s) => s.label_en ?? s.label_he ?? s.sid).join(', '), os.map((s) => s.label_he ?? s.label_en ?? s.sid).join(', ')];
+  };
+}
+
 function yearPages(ctx: SiteCtx, path: string): PageSpec[] {
   return ctx.cache(`rcs:farbyear:${path}`, () => yearsOf(rows(ctx)).flatMap((y) => {
-    const groups: Group[] = [...byOcc(ctx)].map(([o, rs]) => [o, rs.filter((r) => yearKey(yearOf(r)) === y)] as [string, R[]]).filter(([, rs]) => rs.length)
+    let groups: Group[] = [...byOcc(ctx)].map(([o, rs]) => [o, rs.filter((r) => yearKey(yearOf(r)) === y)] as [string, R[]]).filter(([, rs]) => rs.length)
       .map(([o, rs]) => grp(secId('o-', occKey(ctx, o)), occLabel(ctx, o), inOrder(rs)));
+    const flat = mostlySingle(groups);
+    if (flat) groups = [grp('farbrengens', '', [...new Set(groups.flatMap((g) => g.subs.flatMap((s) => s.rows)))])];
     const n = yNum(y);
     const title: Bilingual = n ? { en: `Farbrengens ${n}`, he: `התוועדויות ${hebYear(n)}` } : { en: 'Farbrengens, year not known', he: 'התוועדויות, שנה לא ידועה' };
-    return gpages(ctx, path.replace(':year', y), { year: y }, title, groups, { y });
+    return gpages(ctx, path.replace(':year', y), { year: y }, title, groups, { y, flat });
   }));
 }
 
@@ -108,14 +128,14 @@ const farbrengens: ModuleDef = {
       return `${pageHead(ctx, occLabel(ctx, d.occ), ctx.statsHtml(rs))}${back}${note}${gbody(ctx, d)}${sibs(ctx, lk(os[i - 1]), lk(os[i + 1]))}`;
     }
     if (route.path.includes(':year')) {
-      const d = page.data as GPage & { y: string };
+      const d = page.data as GPage & { y: string; flat: boolean };
       const ys = yearsOf(all);
       const i = ys.indexOf(d.y);
       const lk = (y: string | undefined) => (y ? { href: ctx.href('site:farbrengens', () => true, { year: y }) as string, label: yearHtml(ctx, yNum(y)) } : null);
       const rs = all.filter((r) => yearKey(yearOf(r)) === d.y);
       const yr = yNum(d.y);
       const ylink = yr !== null ? ctx.href('site:years', () => true, { year: d.y }) : null;
-      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rs))}${back}${linkLine(ctx, [{ href: ylink, label: ctx.b({ en: 'Everything he taught that year', he: 'כל מה שלימד באותה שנה' }) }])}${gbody(ctx, d)}${sibs(ctx, lk(ys[i - 1]), lk(ys[i + 1]))}`;
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rs))}${back}${linkLine(ctx, [{ href: ylink, label: ctx.b({ en: 'Everything he taught that year', he: 'כל מה שלימד באותה שנה' }) }])}${gbody(ctx, d, d.flat ? { x: occX(ctx) } : {})}${sibs(ctx, lk(ys[i - 1]), lk(ys[i + 1]))}`;
     }
     // The grid.
     const ys = yearsOf(all);

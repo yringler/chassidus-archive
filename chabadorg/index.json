@@ -42,6 +42,10 @@
    "about": "one row per book-navigation node of 11 books: book, parent, depth, ord, path_ord, is_leaf, Hebrew/English titles and subtitles, URL, source_url, fetched"
   },
   {
+   "path": "data/sync_state.json",
+   "about": "the scrape point: last_capture (newest fetched of nodes/) and every capture; the resync command. Written by build.py"
+  },
+  {
    "path": "raw/README.md",
    "about": "recapture rules R1-R3: URLs, rate, backoff, expected counts and bytes, quirks, untrusted-content and copyright notes"
   },

@@ -503,17 +503,25 @@ export function trailHtml(ctx: SiteCtx, trail: Crumb[], unsplit = false): string
   return unsplit ? `<p class="ms-sub ms-unsplit" data-paged-why>${ctx.t('unsplitNote')}</p>` : '';
 }
 
-/** Inline rows under their headings; rows of two or more series get series subheadings. */
+/**
+ * Inline rows under their headings; rows of two or more series get series subheadings. The page's
+ * only group, when long (over TRIGGER_ROWS), is closed into parts: its series as closed groups, or
+ * runs of 20 when it is one series.
+ */
 export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
   return chunks
     .map((c) => {
       const ser = bySeries(c.rows, ctx);
+      const long = chunks.length === 1 && c.rows.length > TRIGGER_ROWS;
       const body = ser.length > 1
-        ? ser.map(([id, rs]) => {
+        ? ser.map(([id, rs], k) => {
           const s = id ? ctx.model.series.get(id) : undefined;
-          return `<div class="ms-sub"><h4 class="ms-subhead">${s ? seriesTitle(ctx, s) : ctx.t('other')}</h4>${ctx.list(rs, { toolbar: false })}</div>`;
+          const head = s ? seriesTitle(ctx, s) : ctx.t('other');
+          return long
+            ? group(head, ctx.list(rs, { toolbar: false }), { open: false, count: rs.length, id: secId('s-', `${c.group.key ?? 'x'}-${k + 1}`), level: 3 })
+            : `<div class="ms-sub"><h4 class="ms-subhead">${head}</h4>${ctx.list(rs, { toolbar: false })}</div>`;
         }).join('')
-        : chunks.length === 1 && c.rows.length > TRIGGER_ROWS
+        : long
           // the page's only group, long and of one series: runs of 20 in closed groups inside it
           ? Array.from({ length: Math.ceil(c.rows.length / 20) }, (_, k) => {
             const rs = c.rows.slice(k * 20, k * 20 + 20);

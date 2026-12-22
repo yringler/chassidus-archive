@@ -11,7 +11,8 @@
   "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
   "brand_key": "#5b2a86",
   "fonts": ["david-libre", "heebo", "source-serif-4"],
-  "select": {"speaker": 40},
+  "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 102 rows (+9%; 213 h, +21%), 78 of them with no language (44 farbrengens). This site is built on its language tracks (/yi/, /he/), so those rows are on neither track, and one (y-3nf, a Likkutei Sichos class with no language and no section) would reach no page. Take the channel when the audio language check gives these rows a language: docs/minisites/ytchassidus-default.md.",
+  "select": {"sources": ["hm", "otzer", "chasidut"], "speaker": 40},
   "featured": null,
   "local_date": true,
   "routes": [

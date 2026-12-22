@@ -310,6 +310,8 @@ def test_sync_state():
     cats = json.load(open(os.path.join(d, 'categories.json'), encoding='utf-8'))
     assert st['category_counts'] == {c['slug']: c['site_count'] for c in cats}
     assert st['last_sync'] == st['history'][-1]
+    assert st['last_capture'] == max(h['run'] for h in st['history'])
+    assert [c['captured'] for c in st['captures']] == [h['run'] for h in st['history']]
 
 
 class FakeS3:

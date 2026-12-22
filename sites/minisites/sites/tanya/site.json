@@ -71,6 +71,12 @@
       {
        "has": [
         "flags",
+        "ytchassidus_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
         "chasidut_deleted"
        ]
       }

@@ -51,6 +51,11 @@ export function frameworkCss(): string {
   return readFileSync(join(FRAMEWORK_DIR, 'styles/framework.css'), 'utf8');
 }
 
+/** The footer_links styles, for a site that sets site.json `footer_links` only. */
+export function footerLinksCss(): string {
+  return readFileSync(join(FRAMEWORK_DIR, 'styles/footer-links.css'), 'utf8');
+}
+
 /** Custom properties declared in a stylesheet, split into light/both and dark-only blocks. */
 export function tokensOf(css: string): { light: Record<string, string>; dark: Record<string, string> } {
   const light: Record<string, string> = {};
@@ -120,6 +125,7 @@ export function buildTheme(site: SiteJson, siteThemeCss: string): ThemeOut {
     faces.css,
     fontDefaults,
     frameworkCss(),
+    ...(site.footer_links?.length ? [footerLinksCss()] : []),
     scale.css,
     `/* ${site.slug}/theme.css */`,
     siteThemeCss,

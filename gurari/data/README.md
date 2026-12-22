@@ -19,6 +19,7 @@ data/audio/normalize_sample.json              25-file normalize sample (small JS
 data/catalog/folders.csv                      every Drive folder (small; committed CSV with BOM)
 data/audio/sync_log.csv                       one line per real sync run (small; appended)
 data/overrides.json                           human decisions
+data/sync_state.json                          the scrape point: when Drive was last crawled, and how to resync
 data/export/                                  gitignored: full CSV exports (see below)
 ```
 
@@ -380,3 +381,15 @@ One row per (Drive folder, HM sequence group) pair with at least one A/B match; 
 
 ### crosswalk/summary.json
 `windows_s`, `legacy_before`, `min_chain`, `max_gap`; input counts (`drive_audio_files_with_duration`, `drive_duration_sources`, `hm_pool_items`, `hm_pool_by_author`, `hm_pool_by_lang_batch`); `tiers` (real run, C included) and `rows_written`; `chance_by_shift` (tier counts with every Drive duration shifted by ±45, ±60, ±90 s), `chance_mean`, `chance_rate` (= chance mean ÷ real count), `chance_extended` (22 shifts, ±30…±180 s); `delta_s_tier_a` per batch; `by_collection` (files per tier, `-` = no candidate); `hm_items_matched_incl_copies`, `hm_items_unmatched`, `hm_unmatched_by_group`; `unified` (speaker-73 recordings with no work / no section and how many the crosswalk covers; `transcript_priority` rows covered, by reason).
+
+## sync_state.json — the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build_catalog.py` adds the crawl it read (`crawled_at` of `raw/drive_tree.json`, written at the end of the crawl) on every build, through `drive-sync/scripts/tables.py` `record_crawl`. Every `drive-sync` run re-crawls and rebuilds, so every run records its crawl; a rebuild from the same crawl changes nothing. The captures of 2026-12-10 and 2026-12-11 were added by hand from `audio/sync_log.csv` and `raw/SHA256SUMS` (their `source` says which).
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

@@ -6,6 +6,7 @@ Metadata from the chabad.org Torah Texts API, captured 2026-12-11 and built by `
 data/books.csv          the 66 books of the library index (UTF-8 with BOM, CRLF)
 data/nodes/manifest.json  every table-of-contents node of 11 books (6,134 rows, 31 shards), key aid
 data/nodes/ids-005742-005975.jsonl ...
+data/sync_state.json    the scrape point: when the source was captured, and how to resync
 ```
 
 - **Shards** are JSONL as in `otzer/data/README.md`: one record per line, UTF-8 without BOM, LF, `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every key in the column order below, sorted by `aid`, 200 rows per shard, file name `ids-<min>-<max>.jsonl`. Written and verified with `otzer/scripts/shards.py` (`python3 otzer/scripts/shards.py verify chabadorg/data/nodes`). The manifest has no timestamps; a rebuild from the same `raw/` gives identical bytes.
@@ -66,3 +67,15 @@ rows = shards.read_shards('data/nodes')
 mel = sorted((r for r in rows if r['book_aid'] == 3139962 and r['depth'] > 0),
              key=lambda r: [int(x) for x in r['path_ord'].split('.')])
 ```
+
+## sync_state.json
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build.py` writes it from the newest `fetched` of `nodes/`.
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

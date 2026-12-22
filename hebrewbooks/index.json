@@ -19,6 +19,7 @@
     {"path": "data/volumes.json", "about": "hand-made: the four volumes, their מפתח pages, offset anchors, year at start, footnotes"},
     {"path": "data/toc_corrections.json", "about": "hand-made: 71 OCR corrections, each checked against the page image; verified by build.py"},
     {"path": "data/vocab_crosswalk.json", "rows": 85, "about": "hand-made: each entry of unified/data/vocab/hemshechim.json -> מפתח row numbers, match and occasion verdicts"},
+    {"path": "data/sync_state.json", "about": "the scrape point: the 18 approved requests of 2026-12-11; why there is nothing to resync. Hand-made"},
     {"path": "raw/README.md", "about": "recapture rules: URLs, ids, pages, rate, expected sizes, OCR quirks, ToS and the owner's approval"},
     {"path": "raw/SHA256SUMS", "about": "sha256 of bytes and of the text layer, and size, of the 18 captured PDFs"},
     {"path": "scripts/fetch_toc.py", "about": "fetch the listed pages (stdlib, 3.5 s apart, max 40)"},

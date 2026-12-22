@@ -80,3 +80,7 @@ A second pass over the built site (desktop 1366 and phone 390 screenshots, en an
 
 ## Verdict
 Built (2026-12-14). The `speaker-review.md` verdict file is not in this branch; the verdict is recorded here.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 735 → 781 recordings, 353 → 365 h. The [V] counts above are from before. His 46 channel talks are on `/talks/` (`lib.ts` `talkRows`). Those with no topic or occasion go under "Short talks on the @chassidus YouTube channel".

@@ -12,6 +12,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
   "brand_key": "#2d5a3d",
   "fonts": ["frank-ruhl-libre", "assistant"],
+  "sources_note": "His own archive as he arranged it (gurari, mgourarie, with copies). The @chassidus channel (ytchassidus, 2026-12-21, a default source) has 92 more of his classes (84 h) that are in neither archive; they have no place in his folders. Leave them to the archive's speaker page until a replan decides where they go: docs/minisites/ytchassidus-default.md.",
   "select": {"sources": ["gurari", "mgourarie"], "include_copies": true, "src": ["gurari", "mgourarie"]},
   "featured": null,
   "routes": [

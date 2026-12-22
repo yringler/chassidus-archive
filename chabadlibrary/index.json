@@ -68,6 +68,10 @@
    "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis, 214 Melukat (C3) and 458 Toras Menachem entries (11 years, C2 and C2b), 752 found"
   },
   {
+   "path": "data/sync_state.json",
+   "about": "the scrape point: last_capture (newest fetched of nodes/), the page capture (partial), the resync command. Written by build.py"
+  },
+  {
    "path": "raw/README.md",
    "about": "recapture rules C1 (trees) and C2 (first pages): URL, curl/brotli, rate, backoff, expected counts, deferred items, quirks, untrusted-content and copyright notes"
   },

@@ -2,7 +2,8 @@
 
     python3 -I zichronos/scripts/build.py
 
-Writes five sharded JSONL datasets (recordings, installments, subjects, subject_refs, archive_ids) and summary.json.
+Writes five sharded JSONL datasets (recordings, installments, subjects, subject_refs, archive_ids), summary.json
+and sync_state.json (the capture it read, added to the list of captures).
 Columns are defined in data/README.md. Every text-derived field comes from scripts/rules.py and has a *_method column.
 Deterministic: the same captures give byte-identical output.
 """
@@ -36,15 +37,33 @@ def load(name):
         return json.load(f)
 
 
-def capture_date():
-    """UTC date of the last 200 capture of episodes.json, from raw/manifest.jsonl."""
+def capture_time():
+    """UTC time of the last 200 capture of episodes.json, from raw/manifest.jsonl."""
     last = ''
     with open(os.path.join(RAW, 'manifest.jsonl'), encoding='utf-8') as f:
         for line in f:
             e = json.loads(line)
             if e.get('path') == 'episodes.json' and e.get('status') == 200:
-                last = e['fetched'][:10]
+                last = e['fetched']
     return last
+
+
+def capture_date():
+    return capture_time()[:10]
+
+
+def record_capture():
+    """data/sync_state.json, the scrape point (INGESTING.md §7): the capture this build read."""
+    shards.record_capture(
+        os.path.join(DATA, 'sync_state.json'),
+        {'captured': capture_time(), 'kind': 'full',
+         'what': 'C1 site files (episodes.json, subjects.json: the whole catalog) and C2 a HEAD of every audio file',
+         'source': 'raw/manifest.jsonl fetched of the last 200 episodes.json'},
+        project='zichronos', site=SITE,
+        resync='full recapture only: fetch.py all (5 requests, then 916 HEADs, about 50 minutes), then build.py; '
+               'raw/README.md',
+        written_by='zichronos/scripts/build.py (record_capture in otzer/scripts/shards.py); captures before '
+                   '2026-12-20 were added by hand from the evidence in their `source`')
 
 
 def is_full(e):
@@ -223,6 +242,7 @@ def build():
     shards.write_shards(os.path.join(DATA, 'subject_refs'), ref_rows, 'key', built_by=by)
     shards.write_shards(os.path.join(DATA, 'archive_ids'), arch_rows, 'key', built_by=by)
     shards.write_small_json(os.path.join(DATA, 'summary.json'), summary(eps, rec_rows, inst_rows, subj_rows, ref_rows, arch_rows))
+    record_capture()
 
 
 def summary(eps, recs, insts, subjs, refs, arch):

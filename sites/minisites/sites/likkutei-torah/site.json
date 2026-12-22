@@ -36,7 +36,7 @@
      ]
     }
    },
-   {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}
+   {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}
   ],
   "extra_sources": [
    "gurari",

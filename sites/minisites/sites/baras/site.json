@@ -11,6 +11,7 @@
   "wa": {"theme": "awesome", "palette": "bright", "brand": "orange", "scheme": "light"},
   "brand_key": "#e85d04",
   "fonts": ["rubik", "space-mono"],
+  "sources_note": "His own archive (baras, with copies). The @chassidus channel (ytchassidus, 2026-12-21, a default source) has no recording of his: docs/minisites/ytchassidus-default.md.",
   "select": {"sources": ["baras"], "include_copies": true, "src": "baras"},
   "featured": null,
   "routes": [

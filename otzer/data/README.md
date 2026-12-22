@@ -15,6 +15,7 @@ data/catalog/shiurim/ids-000218-002919.jsonl ...
 data/catalog/hidden_media/manifest.json     attachments the REST listing leaves out (215 rows, 2 shards), key id
 data/catalog/by_presenter.csv               per-speaker totals (UTF-8 with BOM)
 data/taxonomy/term_counts/manifest.json     the site's result count per taxonomy term (579 rows, 3 shards), key id
+data/sync_state.json                        the scrape point: when the source was captured, and how to resync
 data/export/                                gitignored; full CSVs from scripts/export_csv.py
 ```
 
@@ -195,3 +196,19 @@ Every term of `oz_presenter` (58), `oz_lang` (3), `oz_litwork` (369) and `oz_top
 ## hosting/head_sample.json
 - 36 HEAD-request results on sampled media files.
 - Fields: `id`, `date`, `presenter`, `url`, `status`, `server`, `content_length`, `content_type`, `last_modified`, `etag`, `accept_ranges`, plus the WordPress values `wp_filesize`, `length` and `bitrate`, for comparison.
+
+## sync_state.json — the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). Written by hand from `raw/README.md`: `scripts/build_catalog.py` cannot tell when its captures were made (the REST pages carry no time). The O5 date-tag listing of 2026-12-14 is `partial`: it listed the same 10,290 media ids, but no class metadata. After a recapture, add an entry with `shards.record_capture`, which keeps the other keys and recomputes `last_capture`:
+
+```sh
+python3 -I -c "import sys; sys.path.insert(0, 'otzer/scripts'); import shards; shards.record_capture('otzer/data/sync_state.json', {'captured': '2027-06-01T12:00:00Z', 'kind': 'full', 'what': '...', 'source': '...'})"
+```
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

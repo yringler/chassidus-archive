@@ -149,6 +149,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   // pipeline d1-15: chasidut.net items whose audio is not lost, and the chasidut series that hold one
   const cKept = readDataset<{ audio_status: string; series_key: string }>(sitesRoot, '../chasidut/data/archive_ids').rows
     .filter((a) => a.audio_status !== 'lost' && a.audio_status !== 'failed');
+  // 2026-12-21: every video of the @chassidus channel, and the ytchassidus series that hold one
+  const yRows = readDataset<{ series_key: string }>(sitesRoot, '../ytchassidus/data/archive_ids').rows;
   const unifiedSids = readDataset<USubject>(sitesRoot, '../unified/data/subjects').rows.map((s) => s.sid);
   const n = index.n;
   const k = manifest.counts;
@@ -165,6 +167,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     zichronos: readJson<{ rows: number }>(join(sitesRoot, '../zichronos/data/recordings/manifest.json')).rows,
     chasidut: cKept.length,
     chasidutSeries: new Set(cKept.map((a) => a.series_key).filter((x) => x)).size,
+    ytchassidus: yRows.length,
+    ytchassidusSeries: new Set(yRows.map((a) => a.series_key).filter((x) => x)).size,
   };
   const eq = (what: string, got: number, exp: number): void => {
     report.push(`${what.padEnd(28)} ${String(got).padStart(7)}   expected ${exp}${got === exp ? '' : '   MISMATCH'}`);
@@ -176,12 +180,15 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('zichronos recordings', k.by_src.zichronos ?? 0, want.zichronos);
   eq('mgourarie files (not gurari)', k.by_src.mgourarie ?? 0, want.mgourarie);
   eq('chasidut items (audio not lost)', k.by_src.chasidut ?? 0, want.chasidut);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut);
-  eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
+  eq('ytchassidus videos', k.by_src.ytchassidus ?? 0, want.ytchassidus);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus);
+  // Rabbi Baras and the other source teachers are unified rows since 2026-12-21 (unified/scripts/source_speakers.py)
+  eq('unified speakers', speakers.length, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
   eq('unified subjects', unifiedPresent, want.subjects);
-  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut').length, want.series);
+  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus').length, want.series);
+  eq('ytchassidus series', series.filter((s) => s.kind === 'series' && s.src === 'ytchassidus').length, want.ytchassidusSeries);
   eq('chasidut series', series.filter((s) => s.kind === 'series' && s.src === 'chasidut').length, want.chasidutSeries);
   eq('teacher folders', series.filter((s) => s.kind === 'teacher_folder').length, want.folders);
   const unifiedSet = new Set(unifiedSids);
@@ -293,7 +300,11 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const weak = (d.chasidut?.quality ?? []).some((q) => q === 'stub' || q === 'deleted');
     if (d.chasidut?.status === 'removed' && d.link !== null) bad(`${d.id}: removed from chasidut.net but still links there`);
     if (weak !== (d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted'))) bad(`${d.id}: chasidut quality and flags disagree`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality`);
+    // a ytchassidus stub (2026-12-21) likewise; a video the channel removed loses its YouTube link
+    const yWeak = (d.ytchassidus?.quality ?? []).includes('stub');
+    if (d.ytchassidus?.status === 'removed' && d.link !== null) bad(`${d.id}: removed from the channel but still links there`);
+    if (yWeak !== d.flags.includes('ytchassidus_stub')) bad(`${d.id}: ytchassidus quality and flags disagree`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality`);
   }
   // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
   // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.

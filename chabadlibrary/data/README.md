@@ -5,6 +5,7 @@ Metadata from chabadlibrary.org/books (ספריית ליובאוויטש), captu
 ```
 data/nodes/manifest.json     every node of the captured trees (3,292 rows, 17 shards), key cl_id
 data/openings/manifest.json  the first words of each maamar whose first page was captured (813 rows, 5 shards), key cl_id
+data/sync_state.json         the scrape point: when the tree and the pages were captured, and how to resync
 ```
 
 - **Shards** are JSONL as in `otzer/data/README.md`: one record per line, UTF-8 without BOM, LF, `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every key in the column order below, sorted by the key, 200 rows per shard, file name `ids-<min>-<max>.jsonl`. Written and verified with `otzer/scripts/shards.py` (`python3 otzer/scripts/shards.py verify chabadlibrary/data/nodes chabadlibrary/data/openings`). The manifests have no timestamps; a rebuild from the same `raw/` gives identical bytes.
@@ -83,3 +84,15 @@ for p in parts:
     for e in sorted((r for r in nodes.values() if r['parent_id'] == p['cl_id']), key=lambda r: r['ord']):
         print(p['ord'], e['ord'], e['heading'], e['left_heading'], ops.get(e['cl_id'], ''))
 ```
+
+## sync_state.json
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build.py` writes it from the newest `fetched` of `nodes/` (the trees, `full`) and of `openings/` (the first pages, `partial`).
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

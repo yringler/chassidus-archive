@@ -64,3 +64,7 @@ His name is the data's speaker record for speaker 98 (`speakers.json`: `Reb Mich
 ## Open
 - About text and Hebrew name spelling: **[G]** draft, for owner review.
 - 253 counted stories are not placed in the year (no `cal:` sid); they are reached by the shelves and the index.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 1,317 → 1,325 recordings, 269 → 277 h. The [V] counts above are from before.

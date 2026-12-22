@@ -81,3 +81,7 @@ Switched to the new fields on 2026-12-14 (pipeline d1-13; `../integration-todo.m
 - `/occasions/01-01/` holds 154 rows: 7 courses (153) plus 1 single class. **[V]**
 - No `page/` directory; `check:consumable`, `check:pages`, `check:links` and `check:mini` pass. **[V]**
 - Phone (390 px): course cards stack the name over the sefer and the counts, so long maamar names keep the full width. **[V]**
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 308 → 354 recordings, 354 → 416 h. The [V] counts above are from before. All 46 new rows go to `/more/`.

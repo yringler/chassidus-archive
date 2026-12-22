@@ -1,6 +1,6 @@
 # Speaker review: who gets a mini-site
 
-The owner's rule (2026-12-14, AGENTS.md "Speaker mini-sites"): every speaker with more than 250 counted hours is considered for a mini-site of their own, and the verdict is recorded here. Hours are `total.hours` in the data build's `speakers.json` (`dist/data/v1/speakers.json`: canonical, non-duplicate rows), read on 2026-12-14, updated after gap 10 and checked again after the d1-13 merge of the six data teams (unchanged but for Rabbi Boruch Wilhelm, 344.4 h; still 18 speakers over 250 h; duplicate pairing: [`unified/docs/pairing.md`](../../../unified/docs/pairing.md)); the Site column's counts are the sites' builds before it. "Recordings" is `total.recordings` there; a site's own selection can differ (it may add a teacher archive, zichronos.app or rows the speaker count leaves out), and the build's figure for the site is in the last column.
+The owner's rule (2026-12-14, AGENTS.md "Speaker mini-sites"): every speaker with more than 300 counted hours (250 until 2026-12-21, below) is considered for a mini-site of their own, and the verdict is recorded here. Hours are `total.hours` in the data build's `speakers.json` (`dist/data/v1/speakers.json`: canonical, non-duplicate rows), read on 2026-12-14, updated after gap 10 and checked again after the d1-13 merge of the six data teams (unchanged but for Rabbi Boruch Wilhelm, 344.4 h; still 18 speakers over 250 h; duplicate pairing: [`unified/docs/pairing.md`](../../../unified/docs/pairing.md)); the Site column's counts are the sites' builds before it. "Recordings" is `total.recordings` there; a site's own selection can differ (it may add a teacher archive, zichronos.app or rows the speaker count leaves out), and the build's figure for the site is in the last column.
 
 Verdicts: **own site** (built), **covered** (another site already is that speaker's site), **no** (not worth a site of its own; the column says where a listener finds the speaker today).
 
@@ -49,3 +49,22 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 **Revisit** when the counts change: a speaker who crosses 250 hours after a data update gets a row here. The data gaps the twelve new sites found are collected in [../integration-todo.md](../integration-todo.md#data-gaps-from-the-speaker-mini-sites).
 
 **2026-12-17, mr494 reverted.** The owner reverted HM 48310–48319 to Reb Shalom Charitonov ([../../../unified/docs/speakers.md](../../../unified/docs/speakers.md)): about 226 h, still under 250, so the "no" verdict stands. Reb Shlomo Kaplan is about 542 h.
+
+**After the @chassidus YouTube ingest (pipeline d1-16, 2026-12-21).** The channel's 12,792 videos entered the data build ([../../../ytchassidus/docs/archive-ingest.md](../../../ytchassidus/docs/archive-ingest.md)); 9,517 of them (7,517.8 h) are new recordings, the rest copies the audio pass found. The six speakers below now pass 250 h (`total.hours`, before → after the channel). Owner, 2026-12-21: the channel becomes a default mini-site source; Paltiel, Klyne and Noson Gurary get their own sites; the line rises to 300 h (next section).
+
+| Speaker (id) | Hours before → after | ytchassidus rows | Proposed verdict |
+|---|---|---:|---|
+| Reb Yossi Paltiel (42) | 22.4 → 636.8 | 736 | own site (owner, 2026-12-21), `paltiel`, being built: almost all from the channel (sichos, farbrengens, maamarim courses) |
+| Reb Yosef Klyne (66) | 56.0 → 355.9 | 186 | own site (owner, 2026-12-21), `klyne`, being built |
+| Reb Shalom Charitonov (25) | 226.3 → 287.3 | 124 | under 300 h: not considered (his duplicate correction above still applies) |
+| Reb Noson Gurary (47) | 207.2 → 262.8 | 125 | own site by the owner's request (2026-12-21), under 300 h, `reb-noson`, being built (not Reb Moshe Eliyohu Gourarie, `gurari`) |
+| Reb Shabtai Slavaticki (45) | 71.9 → 255.9 | 328 | under 300 h: not considered |
+| Reb Yechezkel Sofer (28) | 85.9 → 252.9 | 255 | under 300 h: not considered |
+
+The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +365 h, Jacobson +335, Farkash +328, Wechter +259, Reb Yoel Kahn +251, Gopin +213, Kaplan +165, Wilhelm +130 and Altein +108. Since 2026-12-21 the channel is a default mini-site source ([ytchassidus-default.md](ytchassidus-default.md)): reb-chaim-shalom and reb-yoel show these rows; the jacobson, farkash, wechter, gopin, reb-shlomo-kaplan and reb-leibel sites leave them out (pinned, each with a `sources_note`) until a replan or the missing language.
+
+**2026-12-21: the line is 300 hours** (owner: "change it to 300, with the exceptions"). Counted hours on the d1-16 build (hm, otzer, chasidut, ytchassidus):
+
+- Sites already built stay. Every speaker site's speaker is over 300 h except the owner's exceptions: Rabbi Baras (102.1 h), Reb Michoel Seligson (209.8 h) and Reb Noson Gurary (262.8 h). Reb Meilich Zwiebel is just over, at 305.5 h.
+- Over 300 h with no site of their own, verdicts unchanged: the Rebbe (2,363 h, covered by `kol-rabbeinu`), Reb Leima Wilhelm (558.3 h, `hemshechim`), Reb Elazar Nisan Rubin (501.6 h, `rambam`), Reb Shloime Schwartzberg (324.3 h, `rambam`), Reb Manis Friedman (324.2 h, covered).
+- Between 250 and 300 h, no longer considered: Charitonov 287.3, Slavaticki 255.9, Sofer 252.9.

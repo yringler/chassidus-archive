@@ -575,6 +575,7 @@ def main() -> None:
     for old in ("files.json", "files.csv", "series.json", "series.csv"):   # pre-shard layout
         (OUT / old).unlink(missing_ok=True)
     tables.export(ROOT, ["files", "series"])
+    tables.record_crawl(ROOT, tree)   # data/sync_state.json: the scrape point
 
     # ---- summary to stdout
     print(f"files: {len(rows)}  series: {len(series_rows)}  folders: {len(folder_rows)}")

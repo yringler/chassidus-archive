@@ -1,5 +1,6 @@
 {
  "built_by":"chasidut/scripts/build.py",
+ "last_capture":"2026-12-17T21:16:44Z",
  "full_capture":"2026-12-17T00:28:36Z",
  "last_sync":{
   "run":"2026-12-17T21:16:44Z",
@@ -123,6 +124,10 @@
  "category_count_sum":12066,
  "subcategories":697,
  "subcategory_listing_pages":1319,
+ "captures":[
+  {"captured":"2026-12-17T00:28:36Z","kind":"full","what":"full capture: every listing page, every item id to the highest listed + 300, a HEAD of every media file","source":"raw/items/range.json captured (end of the id probe)"},
+  {"captured":"2026-12-17T21:16:44Z","kind":"update","what":"fetch.py update (standard): new, removed and edited items against the committed data","source":"raw/update/run.json started"}
+ ],
  "history":[
   {"run":"2026-12-17T00:28:36Z","date":"2026-12-17","mode":"full","note":"full capture: every listing page, every item id to the highest listed + 300, a HEAD of every media file"},
   {"run":"2026-12-17T21:16:44Z","date":"2026-12-17","mode":"update:standard","requests":{"GET":1421},"seconds":482,"found":{"missing_from_recent":0,"removed":0,"categories":{},"category_count_changes":{},"subcategories_new":0,"new":0,"new_unlisted":0,"edited":0,"probed":{"video":[15495,15794],"audio":[69,118]},"mp3_changed":0,"heads":0}}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build chassidus/data/ from the fetch captures in work/raw/ (see raw/README.md, phases C0-C5).
+Also adds the crawl to data/sync_state.json, the scrape point.
 
 Deterministic: the same captures give byte-identical output. Reads only; never fetches.
     python3 -I scripts/build_catalog.py           # build
@@ -9,7 +10,7 @@ import json, os, re, sys, urllib.parse
 from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shards import write_shards, write_small_json, read_shards, verify  # noqa: E402
+from shards import write_shards, write_small_json, read_shards, verify, record_capture  # noqa: E402
 
 BASE = os.path.dirname(HERE)
 if os.path.basename(BASE) == 'work':  # running from work/scripts-wip
@@ -311,7 +312,31 @@ def build():
         'items_page_only': len(page_only),
     }
     write_small_json(os.path.join(DATA, 'site', 'summary.json'), summary)
+    record_crawl(c0all)
     return summary
+
+
+CRAWL_WHAT = ('C0-C4: the curated snapshot, every item id, the category tree and the authors (JSON CDN); '
+              'C5: a HEAD of every audio file')
+
+
+def record_crawl(c0all):
+    """data/sync_state.json, the scrape point (INGESTING.md §7). The time is the `cv` phase, the cache-version
+    read again after C0-C4 (raw/README.md); C5 runs on another host alongside C2 and may end later."""
+    end = c0all.get('cache-version@end') or {}
+    if not end.get('t'):
+        return
+    record_capture(
+        os.path.join(DATA, 'sync_state.json'),
+        {'captured': end['t'], 'kind': 'full', 'what': CRAWL_WHAT,
+         'source': "data/site/curated.json captured_at['cache-version@end'] (the cv phase, after C0-C4)"},
+        project='chassidus', site='https://chassidus.com (catalog: https://json.heichalapp.com)',
+        resync='full recapture only: fetch_catalog.py C0, C1, C2, C3, C4, cv (about 49,000 requests; the 2026-12-09 '
+               'crawl ran 16:43-23:32 UTC) with C5 (26,178 HEADs) alongside, then build_catalog.py --verify; raw/README.md. '
+               'An incremental design (poll cache-version, probe ids above the highest) is in docs/enumeration.md, '
+               'not built',
+        written_by='chassidus/scripts/build_catalog.py (record_capture in scripts/shards.py); captures before '
+                   '2026-12-20 were added by hand from the evidence in their `source`')
 
 
 _AUTH = None

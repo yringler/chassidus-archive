@@ -16,8 +16,9 @@ This project holds the design and the code of four public websites built from th
 | Workers setup and limits, `wrangler.jsonc` per site, proposed hostnames, the Web Awesome decision and each site's token overrides, CI, **the owner's open decisions** | [docs/stack.md](docs/stack.md) |
 | Work packages for parallel agents: file ownership, acceptance checks, order | [docs/build-plan.md](docs/build-plan.md) |
 | One spec per mini-site (31): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
-| Which speakers get a mini-site: every speaker over 250 counted hours, with the verdict, the site and the reason | [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md) |
+| Which speakers get a mini-site: every speaker over 300 counted hours (250 until 2026-12-21), with the verdict, the site and the reason | [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md) |
 | chasidut.net as a default mini-site source: growth per site, which sites took it, which are pinned and need a replan or a field | [docs/minisites/chasidut-default.md](docs/minisites/chasidut-default.md) |
+| The @chassidus YouTube channel as a default mini-site source (2026-12-21): growth per site, which sites took it, which are pinned and why, the data gaps it exposed | [docs/minisites/ytchassidus-default.md](docs/minisites/ytchassidus-default.md) |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |
@@ -33,7 +34,7 @@ This project holds the design and the code of four public websites built from th
 - **[V]** Only those 868 are on storage the owner controls. HM (26,178), otzer (8,971) and zichronos (916: anchor.fm, audio.zichronos.app) audio can only be hotlinked; playback is a per-source switch in `config/audio-policy.json` (owner decision 6: `play` everywhere, with a source link).
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
 - **[V]** Files per Worker (2026-12-14, `check:deploy`): the static archive 54,474, over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection 11,759 (inside both limits, and under the build's own 15,000 guard), explore 160, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
-- **[V]** 31 mini-sites in the collection: 15 topic collections and 16 teachers (every speaker over 250 counted hours has a site or is covered by one, [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md)); 10,688 HTML pages, 11,760 files in `dist/mini`.
+- **[V]** 31 mini-sites in the collection: 15 topic collections and 16 teachers (every speaker over 300 counted hours has a site or is covered by one, [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md)); 10,688 HTML pages, 11,760 files in `dist/mini`.
 - Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 

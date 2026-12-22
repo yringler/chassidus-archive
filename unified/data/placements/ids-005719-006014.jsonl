@@ -142,9 +142,9 @@
 {"rid":5956,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":373615362830,"course_method":"stem"}
 {"rid":5957,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
 {"rid":5958,"class_uid":25938,"class_ord":1,"class_method":"hm_only","series_pos":2,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
-{"rid":5959,"class_uid":25938,"class_ord":2,"class_method":"hm_only","series_pos":3,"series_ids":[719],"series_ids_method":{"719":"own"},"course_id":374442710112,"course_method":"work_year"}
-{"rid":5960,"class_uid":25938,"class_ord":3,"class_method":"hm_only","series_pos":4,"series_ids":[719],"series_ids_method":{"719":"own"},"course_id":374442710112,"course_method":"work_year"}
-{"rid":5961,"class_uid":25938,"class_ord":4,"class_method":"hm_only","series_pos":5,"series_ids":[719],"series_ids_method":{"719":"own"},"course_id":374442710112,"course_method":"work_year"}
+{"rid":5959,"class_uid":25938,"class_ord":2,"class_method":"hm_only","series_pos":3,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
+{"rid":5960,"class_uid":25938,"class_ord":3,"class_method":"hm_only","series_pos":4,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
+{"rid":5961,"class_uid":25938,"class_ord":4,"class_method":"hm_only","series_pos":5,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
 {"rid":5962,"class_uid":25939,"class_ord":1,"class_method":"hm_only","series_pos":6,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
 {"rid":5963,"class_uid":25939,"class_ord":2,"class_method":"hm_only","series_pos":7,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
 {"rid":5964,"class_uid":25939,"class_ord":3,"class_method":"hm_only","series_pos":8,"series_ids":[719,1009310],"series_ids_method":{"719":"own","1009310":"cluster"},"course_id":374442710112,"course_method":"work_year"}
