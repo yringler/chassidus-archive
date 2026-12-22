@@ -102,6 +102,8 @@ def check(raw, known=None):
         flags.append("not_in_catalog")
     if sum(s[1] - s[0] for s in segs) < 0.5 * (raw.speech_s or 0):
         flags.append("speech_without_text")
+    if any(len(s) == 8 and s[6] & raw_reader.NO_TIMES for s in segs):
+        flags.append("words_without_times")
     loop = loop_seconds(segs)
     if loop >= LOOP_FLAG[0] or loop >= LOOP_FLAG[1] * dur:
         flags.append("loops")
@@ -122,7 +124,9 @@ def document(raw):
                     "quotations can be wrong.",
             **{k: v for k, v in raw.doc.items() if k != "segments"},
             "coverage": {"from_s": 0, "to_s": raw.audio["duration_s"], "partial": bool(raw.limit_s)}}
-    body = ",\n".join(json.dumps(s, ensure_ascii=False) for s in raw.segments)
+    body = ",\n".join(json.dumps(s, ensure_ascii=False) if len(s) < 8 else     # word times without spaces
+                      json.dumps(s[:7], ensure_ascii=False)[:-1] + "," + json.dumps(s[7], separators=(",", ":")) + "]"
+                      for s in raw.segments)
     return (json.dumps(head, ensure_ascii=False)[:-1] + ', "segments": [\n' + body + "\n]}\n").encode("utf-8")
 
 

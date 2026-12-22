@@ -15,7 +15,9 @@ Read-only: nothing here writes outside transcripts/. One target per recording th
   title, speaker_id, genre, work, section, parsha, cal, piece, piece_method, year, part_no
 
 Channel and chasidut rows that are copies of an archive recording (same_as_*) or have no
-audio of their own are left out: the archive row they copy is the target.
+audio of their own are left out: the archive row they copy is the target. The exception is a row with a
+`main_method`: it holds all of the other version and more, so it is the main row (owner, 2026-12-22) and a
+target, and the rows inside it carry `copy_of`, its qid. A run that hears each recording once skips those.
 """
 import glob
 import json
@@ -38,9 +40,18 @@ def _ext(url):
     return tail.rsplit(".", 1)[-1].lower() if "." in tail else "mp3"
 
 
+def held_by_main(src, r):
+    """The qids inside a channel or chasidut row that is the main row of its cluster ([] for any other row)."""
+    if not r.get("main_method"):
+        return []
+    inside = "cn" if r.get("same_as_src") == "chasidut" else "rid"
+    ids = r.get("same_as_ids") if src == "yt" else r.get("same_as_rids")
+    return [f"{inside}:{i}" for i in ids or []]
+
+
 @lru_cache(maxsize=1)
 def targets():
-    out = []
+    out, copy_of = [], {}
     hm_items = {r["id"]: r for r in jsonl("chassidus/data/catalog/items/*.jsonl")}
     hm_head = {r["id"]: r for r in jsonl("chassidus/data/hosting/media_head/*.jsonl")}
     oz_media = {r["id"]: r for r in jsonl("otzer/data/catalog/media/*.jsonl")}
@@ -67,14 +78,18 @@ def targets():
             "part_no": r["part_no"],
         })
     for r in jsonl("ytchassidus/data/archive_ids/*.jsonl"):
-        if r["audio_status"] != "ok" or r.get("same_as_rid") or r.get("same_as_id") or not r.get("audio_url"):
+        held = held_by_main("yt", r)
+        if r["audio_status"] != "ok" or not r.get("audio_url") or (not held and (r.get("same_as_rid") or r.get("same_as_id"))):
             continue
+        copy_of.update({q: f"yt:{r['key']}" for q in held})
         out.append(_side("yt", r, r["audio_url"], r.get("audio_bytes")))
     r2 = {r["key"]: r for r in jsonl("chasidut/data/r2/*.jsonl")}
     for r in jsonl("chasidut/data/archive_ids/*.jsonl"):
         x = r2.get(r["key"]) or {}
-        if r["audio_status"] != "ok" or r.get("same_as_rid") or r.get("same_as_rids") or x.get("status") != "ok":
+        held = held_by_main("cn", r)
+        if r["audio_status"] != "ok" or x.get("status") != "ok" or (not held and (r.get("same_as_rid") or r.get("same_as_rids"))):
             continue
+        copy_of.update({q: f"cn:{r['key']}" for q in held})
         out.append(_side("cn", r, x["public_url"], x.get("bytes")))
     for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
         cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
@@ -99,6 +114,8 @@ def targets():
             continue
         out.append(_bare("zi", z["key"], z["audio_url"], z.get("dur_sec"), z.get("audio_bytes"), *catalog(ztr(z), "lang"),
                          z.get("title")))
+    for t in out:
+        t["copy_of"] = copy_of.get(t["qid"])
     return out
 
 
