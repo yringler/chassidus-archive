@@ -120,6 +120,8 @@ def cmd_push(a):
         else:
             raise SystemExit("dataset not ready")
     cfg = {"deadline_s": 900, "only": [SOFER[1], load(SAMPLE)["recordings"][0]["id"]], "seconds": 90} if a.smoke else {}
+    if a.rest:
+        cfg = {"deadline_s": 2400, "done": sorted("__".join(k) for k in results())}
     with open(os.path.join(HERE, "kernel.py"), encoding="utf-8") as f:
         src = f.read()
     mark = "CONFIG = None  # @@CONFIG@@"
@@ -130,7 +132,7 @@ def cmd_push(a):
         "id": f"{u}/yi-ab", "title": "yi-ab", "code_file": "kernel.py", "language": "python", "kernel_type": "script",
         "is_private": True, "enable_gpu": True, "enable_tpu": False, "enable_internet": True, "dataset_sources": [f"{u}/yi-ab-input"],
         "competition_sources": [], "kernel_sources": [], "model_sources": []})
-    code, out = kg("kernels", "push", "-p", k, "-t", "1200" if a.smoke else "5400", "--accelerator", "NvidiaTeslaT4")
+    code, out = kg("kernels", "push", "-p", k, "-t", "1200" if a.smoke else "3000" if a.rest else "5400", "--accelerator", "NvidiaTeslaT4")
     print(out[-400:])
     if code:
         raise SystemExit("push failed")
@@ -316,6 +318,7 @@ def main():
     ap.add_argument("cmd", choices=["sample", "push", "status", "collect", "score", "sheet", "votes"])
     ap.add_argument("--emunas", default=os.path.join(PROJ, "..", "..", "emunas"))
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--rest", action="store_true", help="push: only what raw/yi_ab/run/ does not have yet")
     ap.add_argument("--same-data", action="store_true", help="push: the dataset is up already")
     ap.add_argument("--to", default="run")
     ap.add_argument("--answers", default="", help="votes: the line from the listening sheet")

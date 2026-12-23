@@ -19,12 +19,12 @@ import urllib.request
 from urllib.parse import quote
 
 CONFIG = None  # @@CONFIG@@
-CFG = {"deadline_s": 4500, "only": None, "seconds": None, **(CONFIG or {})}
+CFG = {"deadline_s": 4500, "only": None, "seconds": None, "done": [], **(CONFIG or {})}
 T0 = float(os.environ.get("AB_T0") or time.time())
 WORK, TMP = "/kaggle/working", "/kaggle/temp"
 OUT = WORK + "/out"
 REPOS = {"yi": ("ivrit-ai/yi-whisper-large-v3-turbo-ct2", "31dd790a4f7aca71b4ed1933142306e094a77a6d"),
-         "yi-large": ("ivrit-ai/yi-whisper-large-v3-ct2", None)}
+         "yi-large": ("ivrit-ai/yi-whisper-large-v3-ct2", "58ad8942662665e762008c268ade5022e8dcd198")}
 CONDITIONS = {"large-seq": ("yi-large", "seq"), "turbo-seq": ("yi", "seq"), "large-batch": ("yi-large", "batch"),
               "turbo-batch": ("yi", "batch")}
 
@@ -60,6 +60,8 @@ def child():
     sample = json.load(open(TMP + "/todo.json"))
     for cond in CONDITIONS:
         for r in sample:
+            if f"{cond}__{r['id']}" in CFG["done"]:
+                continue
             try:
                 os.mkdir(f"{TMP}/claim-{cond}-{r['id']}")
             except FileExistsError:
@@ -136,7 +138,7 @@ def main():
     for r in sample:
         fetch(r)
     print("exit codes", [k.wait() for k in kids])
-    log("DONE", len(os.listdir(OUT)), "files of", len(sample) * len(CONDITIONS))
+    log("DONE", len(os.listdir(OUT)), "files of", len(sample) * len(CONDITIONS) - len(CFG["done"]))
 
 
 if __name__ == "__main__":
