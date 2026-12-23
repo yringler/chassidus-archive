@@ -82,3 +82,22 @@ Rows of `lang/` with `held: true` on 2026-12-22 (otzer files the source calls Yi
 | `share_yi_by_third` | `share_yi` in the first, middle and last third: a high share in each means the teaching is Yiddish throughout |
 | `lp_he_minus_yi` | the Hebrew model's mean confidence minus the Yiddish model's |
 | `quote` | the clearest chunk as evidence: `at_s`, `model`, its first 22 words (machine transcript) |
+
+## lang_check.jsonl: transcripts whose language looks wrong
+
+2026-12-23, over the 19,817 full Hebrew and English transcripts listed in `files/` then (HM's not yet among them). Models judged each from three 30-word excerpts of the transcript (15%, 50%, 80%); nobody listened to the audio. **Candidates, not corrections**: no language label was changed.
+
+Not every transcript was read. A script screened all of them and 5,071 were read: 4,371 suspicious (mean confidence under -0.30 he / -0.35 en, Yiddish function words in a Hebrew transcript, under 28 English function words per 100, Yiddish heard in 2+ of the audio windows of `lang/`, the Yiddish rate of its tie-break, or also transcribed by the Yiddish model), 300 Hebrew ones that passed with confidence under -0.22, and 400 drawn at random from the rest. The random 400 held no `yi` or `mix` (2 `bad`); the 300 held 2 `mix`, both low.
+
+| Column | What |
+|---|---|
+| `qid`, `r2_key` | the recording and the transcript judged |
+| `told` | the language the model was told to write |
+| `verdict` | `yi`: the teacher speaks Yiddish; `mix`: a substantial part is Yiddish; `other`: the other of he/en; `bad`: unreadable, cause not told apart (audio, singing, read Lashon Kodesh, maybe Yiddish) |
+| `conf` | `high` or `low` |
+| `has_yi` | the recording also has a Yiddish transcript in `files/` |
+| `note` | what was seen |
+| `method` | `model_read_3_excerpts` |
+
+Recordings read and found right have no row.
+
