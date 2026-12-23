@@ -138,8 +138,8 @@ const classN = (n: number): [string, string] => [`Class ${n}`, `שיעור ${heb
 /** A time that plays its clip; on paper (`live` false) only the words. */
 function clip(ctx: SiteCtx, g: Guide, a: GuideClip, live: boolean): string {
   const n = g.classes.find((c) => c.id === a.id)?.n ?? 0;
-  if (!live) return `${a.role === 'again' ? `${w(W.again)} ` : ''}${w(classN(n))} <bdi dir="ltr">${clock(a.s)}</bdi>`;
-  return `${a.role === 'again' ? `${w(W.again)} ` : ''}<a class="gd-clip" href="${esc(ctx.archiveUrl(a.id))}?t=${Math.floor(a.s)}" data-ms-seek="${a.s}" data-ms-for="${esc(a.id)}" data-ms-end="${a.e}"><span class="ms-vh gd-from">${w(NOTES_WORDS.playFrom)} </span><span class="ms-vh gd-pause">${w(W.pause)} </span>${a.role === 'unclear' ? `${w(W.listen)} ` : ''}${w(classN(n))} <bdi dir="ltr">${clock(a.s)}</bdi></a>`;
+  if (!live) return `${a.role === 'again' ? `${w(W.again)} ` : ''}${w(classN(n))}, <bdi dir="ltr">${clock(a.s)}</bdi>`;
+  return `${a.role === 'again' ? `${w(W.again)} ` : ''}<a class="gd-clip" href="${esc(ctx.archiveUrl(a.id))}?t=${Math.floor(a.s)}" data-ms-seek="${a.s}" data-ms-for="${esc(a.id)}" data-ms-end="${a.e}"><span class="ms-vh gd-from">${w(NOTES_WORDS.playFrom)} </span><span class="ms-vh gd-pause">${w(W.pause)} </span>${a.role === 'unclear' ? `${w(W.listen)} ` : ''}${w(classN(n))} · <bdi dir="ltr">${clock(a.s)}</bdi></a>`;
 }
 
 function clips(ctx: SiteCtx, g: Guide, b: GuideBlock, unclear: boolean, live: boolean): string {
