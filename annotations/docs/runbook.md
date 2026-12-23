@@ -14,7 +14,7 @@ python3 annotations/scripts/wanted.py --instructions v1 --langs he,en --write   
 python3 annotations/scripts/job.py prepare --batch b00001 --model opus --session s1 --work /tmp/b00001
 ```
 
-`prepare` grades each transcript, leaves out what is done or grade D, adds the chapter of Tanya when the class reads one (`text.txt`; `--no-text` leaves it out), and writes `tasks.json`: one prompt for each agent. Start an agent of type `transcript-reader` (`.claude/agents/`) for each prompt, as it stands, with the same model as `--model`. Then:
+`prepare` grades each transcript, leaves out what is done or grade D, adds the chapter of Tanya when the class reads one (`text.txt`; `--no-text` leaves it out), and writes `tasks.json`: one prompt for each agent, and beside it `start`, one line that sends the agent to the same prompt in a file (`tasks/00.txt` …). Start an agent of type `transcript-reader` (`.claude/agents/`) for each, with its `start` as it stands and the same model as `--model`; about 20 at a time. Then:
 
 ```bash
 python3 annotations/scripts/job.py finish --session s1 --work /tmp/b00001

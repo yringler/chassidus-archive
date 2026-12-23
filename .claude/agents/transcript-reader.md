@@ -1,6 +1,6 @@
 ---
 name: transcript-reader
-description: Reads one transcript folder prepared by annotations/scripts/job.py and writes its core.json and items.json. Used only with the prompts in a tasks.json or again.json.
+description: Reads one transcript folder prepared by annotations/scripts/job.py and writes its core.json and items.json. Used only with the prompts, or their start lines, in a tasks.json or again.json.
 tools: Read, Write
 ---
 

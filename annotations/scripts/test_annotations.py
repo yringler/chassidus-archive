@@ -59,6 +59,11 @@ class SourceText(unittest.TestCase):
         self.assertEqual(X.chapters(said), [("tanya/likkutei_amarim", "36")])
         self.assertEqual(X.chapters([[0, 9, "אמר רבי אלעזר בן עזריה הרי אני כבן שבעים שנה", 0]] * 40), [])
         self.assertEqual(X.chapters(doc()["segments"]), [])
+        scattered = []                          # a few words of many chapters, as a class on another sefer has
+        for n in range(1, 41):
+            w = T.norm(X.page([("tanya/likkutei_amarim", str(n))]))[40:52]
+            scattered += [[n * 14.0 + i, n * 14.0 + i + 1, " ".join(w[i:i + 2]), 0] for i in range(0, 12, 2)]
+        self.assertEqual(X.chapters(scattered), [])
 
 
 class Transcripts(unittest.TestCase):
@@ -167,6 +172,18 @@ class Checker(unittest.TestCase):
         core["outline"][3]["kind"] = "niggun"       # calling speech a niggun does not hide that it was not read
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
+    def test_talk_after_the_class_has_nothing_to_copy(self):
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        core["outline"][3]["kind"] = "logistics"
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        items["flags"] = [{"s": 900, "e": 1200, "category": "private", "level": "trim", "reason": "r", "touches": [], "public_title_en": "t",
+                           "public_title_he": "כ", "public_text_en": "t", "public_text_he": "כ"}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        items["citations"][0].update(s=500, quote="the soul number50 comes")        # the class itself was not read to its end
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
     def test_a_gap_without_speech_is_no_gap(self):
         def late(core, items):
             core["outline"][1]["s"] = 450
@@ -182,6 +199,18 @@ class Checker(unittest.TestCase):
         self.assertEqual(C.check(doc(30), core, items, 604.0, 1800.0, True)[0], [])
         self.assertEqual(core["outline"][0]["s"], 604.0)
         self.assertIsNone(core["card"])
+        core["recording"]["sessions"] = [600, 900]
+        self.assertEqual(C.check(doc(30), core, items, 604.0, 1800.0, True)[0], [])
+        self.assertEqual(core["recording"]["sessions"], [604.0, 900])
+        core["recording"]["sessions"] = [500]
+        self.assertIn("500 is outside", "\n".join(C.check(doc(30), core, items, 604.0, 1800.0, True)[0]))
+
+    def test_a_flag_on_one_line_is_a_stretch(self):
+        core, items = result()
+        items["flags"] = [{"s": 300, "e": 300, "category": next(iter(C.KINDS["category"])), "level": "note", "reason": "r", "touches": [],
+                           "public_title_en": None, "public_title_he": None, "public_text_en": None, "public_text_he": None}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual((items["flags"][0]["s"], items["flags"][0]["e"]), (299, 305))
 
     def test_a_quote_of_two_words_is_completed(self):
         core, items = result()
@@ -345,6 +374,28 @@ class WholeRun(unittest.TestCase):
         self.assertEqual(len(items["moments"]), 2)
         self.assertIsNotNone(core["card"])
         self.assertIn("0 agents to start", self.run_job("prepare", "--rows", rows))   # nothing is done twice
+
+    def test_an_hour_without_speech_needs_no_agent(self):
+        d = doc(180, qid="yt:9")
+        d["segments"] = [x for x in d["segments"] if not 3590 <= x[0] < 7330]
+        d["speech_s"] = 7060.0
+        rows = os.path.join(self.tmp.name, "rows.json")
+        with open(rows, "w", encoding="utf-8") as f:
+            json.dump([[self.row(d)]], f)
+        self.assertIn("2 agents to start", self.run_job("prepare", "--rows", rows))
+        tasks = T.read_json(os.path.join(self.work, "tasks.json"))
+        self.assertEqual(["goes on" in t["prompt"] for t in tasks], [True, False])
+        self.answer("yt-9-w00", *result(0, 3600, card=False))
+        core, items = result(7200, 10800, card=False)
+        core["outline"][0]["s"] = 7330
+        items["moments"][0].update(s=7400, e=7430, quote="soul number740 comes down")
+        self.answer("yt-9-w02", core, items)
+        self.assertIn("'cards to write': 1", self.run_job("finish"))
+        again = T.read_json(os.path.join(self.work, "again.json"))
+        with open(os.path.join(again[0]["folders"][0], "card.json"), "w", encoding="utf-8") as f:
+            json.dump(result()[0]["card"], f)
+        self.assertIn("'saved': 1", self.run_job("finish"))
+        self.assertEqual(R.load(self.repo, "yt:9", R.current(self.repo, "yt:9"))[0]["quality"]["score"], 5)
 
     def test_two_sessions_push(self):
         g = lambda *a, cwd=None: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)  # noqa: E731

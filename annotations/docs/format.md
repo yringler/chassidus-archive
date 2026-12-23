@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **v1.0, frozen 2026-12-23 after the test; its words are those of v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -51,7 +51,7 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 
 ## 2a. The printed text beside the transcript
 
-In the first Yiddish trial, words misheard in the transcript were often words of the very chapter being read. So `scripts/source_text.py` finds the chapter of Tanya from pairs of neighbouring Hebrew words, and the agent gets it as `text.txt`, to read misheard words by. Measured on 77 Yiddish recordings of one teacher (2026-12-22): it gave the right chapter in 41 of 41 Tanya classes whose title names one, and no chapter for 36 recordings on other subjects. Classes on other sefarim that quote Tanya at length do get a chapter, so the agent is told it may be the wrong one. English transcripts spell Hebrew in English letters and get none.
+In the first Yiddish trial, words misheard in the transcript were often words of the very chapter being read. So `scripts/source_text.py` finds the chapter of Tanya from pairs of neighbouring Hebrew words, and the agent gets it as `text.txt`, to read misheard words by. Measured on 77 Yiddish recordings of one teacher (2026-12-22): it gave the right chapter in 41 of 41 Tanya classes whose title names one, and no chapter for 36 recordings on other subjects. Classes on other sefarim that quote Tanya at length do get a chapter, so the agent is told it may be the wrong one. In the full run too many of them did, so the rule was made stricter (2026-12-23): the best chapter is compared with the best one that is not its neighbour, and must share runs of three words with the class. On 370 Hebrew and Yiddish classes kept apart from the choice of the rule, a class on another sefer now gets a chapter in 15 of 200 (it was 50), and a Tanya class gets the chapter the catalog names in 137 of 170 (it was 148). English transcripts spell Hebrew in English letters and get none.
 
 **Links to the text.** An agent writes what it heard, and code gives a matched source, section or class the archive's own id. That id leads to the printed text: `texts/data/links/`, with chabad.org first and chabadlibrary.org second. Results never hold a web address, so nothing is read again when a text or a permission is added ([texts/](../../texts/README.md)).
 
