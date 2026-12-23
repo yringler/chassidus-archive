@@ -159,6 +159,8 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 - **The checker cost more than it caught.** It sent back 9 of 43 Opus readings, and nearly all its complaints were about silence, singing at the end, a line cut by a window, or a quote one word short. Each correction reads the recording again, 20% more in all. Code now settles these.
 - **Usage for an hour of audio:** Opus 125,000 tokens and 23,000 more for those corrections; Sonnet 143,000 and 3,000. The transcripts that are up (27,426 recordings, 18,904 hours) would take about 2.4 billion with Opus.
 
+**Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened.
+
 ## 4. Quality
 
 Code grades every transcript first: loops, empty stretches, words a minute, the language check, and the model's confidence against its own normal range. Confidence alone is not enough: the Hebrew model on Yiddish audio writes confident nonsense **[V]**.

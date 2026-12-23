@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **v1.0, frozen 2026-12-23 after the test; its words are those of v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
