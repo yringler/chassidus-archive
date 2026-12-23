@@ -10,6 +10,10 @@ import type { Ctx, Model } from '../../build/contract';
 
 /** Questions listed before the rest is folded. */
 const QUESTIONS = 2;
+/** Parts of an outline listed before the rest is folded. */
+const PARTS = 7;
+/** Hours or classes of a long recording listed before the rest is folded. */
+const GROUPS = 16;
 
 /** A text of the notes: both languages, or the one that is approved (in both interfaces, isolated). */
 export function words(ctx: Ctx, t: TextPair | null): string {
@@ -48,13 +52,18 @@ export function notesBlock(ctx: Ctx, model: Model, r: RecordingDetail, n: Record
 
   const groups = groupOutline(n);
   const list = (l: NoteSection[]) => `<ol class="cn-o">${l.map(section).join('')}</ol>`;
+  // A page of one recording stays under two screens (test/consumable.ts R2), so past PARTS the rest folds.
+  const first = (li: string[], ol = (x: string[]) => `<ol class="cn-o">${x.join('')}</ol>`, shown = PARTS) => {
+    const more = li.length - shown;
+    return more <= 2 ? ol(li) : `${ol(li.slice(0, shown))}<details class="fold cn-g"><summary>${ctx.ui(`${more} more`, `עוד ${more}`)}</summary>${ol(li.slice(shown))}</details>`;
+  };
   const outline = n.outline.length
     ? `<h2 id="outline-h">${ui(n.map ? W.map : W.outline)} <span class="count">${ctx.ui(`${n.outline.length} parts`, `${n.outline.length} חלקים`)}</span></h2>` +
       (groups.length === 1
-        ? list(groups[0]!.list)
-        : groups.map((g) => `<details class="fold cn-g"><summary><h3>${g.head ? ui(g.head) : ''}</h3> <span class="count"><bdi dir="ltr">${ctx.duration(g.list[0]!.s)}–${ctx.duration(g.list.at(-1)!.e)}</bdi> · ${ctx.ui(`${g.list.length} parts`, `${g.list.length} חלקים`)}</span></summary>${list(g.list)}</details>`).join(''))
+        ? first(groups[0]!.list.map(section))
+        : first(groups.map((g) => `<details class="fold cn-g"><summary><h3>${g.head ? ui(g.head) : ''}</h3> <span class="count"><bdi dir="ltr">${ctx.duration(g.list[0]!.s)}–${ctx.duration(g.list.at(-1)!.e)}</bdi> · ${g.list.length === 1 ? ctx.ui('1 part', 'חלק אחד') : ctx.ui(`${g.list.length} parts`, `${g.list.length} חלקים`)}</span></summary>${list(g.list)}</details>`), (x) => x.join(''), GROUPS))
     : loose.length
-      ? `<h2 id="outline-h">${ui(W.inside)} <span class="count">${loose.length}</span></h2><ol class="cn-o">${loose.map(point).join('')}</ol>`
+      ? `<h2 id="outline-h">${ui(W.inside)} <span class="count">${loose.length}</span></h2>${first(loose.map(point))}`
       : '';
 
   const ask = (q: RecordingNotes['questions'][number]) => `<li>${time(q.s)}<span>${words(ctx, q.q)}</span></li>`;
