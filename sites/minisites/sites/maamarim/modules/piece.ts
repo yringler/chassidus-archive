@@ -25,6 +25,7 @@ import {
   chunkGroups, dayHtml, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partStrip, secId, sectionIndex, siblings, sortInClass, whoTable, yearNum, type Chunk, type Paging, type Teach,
 } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
+import { guideLine } from '../../../framework/modules/guide/index';
 import { courseLike, entry, hrs, pieceHref, pieces, REBBE, s, S, sidKey, sortKey, teacherGroups, yearMark, type PieceInfo } from './lib';
 import { seferOrder } from './sefer';
 
@@ -123,6 +124,8 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
   const at = bl?.maamarim.find((x) => x.piece === p.sid);
   const all = ctx.href('site:basi');
   if (bl && all && (at || p.sid === bl.hemshech)) facts.push(`<li>${at ? `<span class="pf-k">${bi(`Chapter ${at.chapter}`, `פרק ${gematriya(at.chapter)}`)}</span> ` : ''}<a href="${esc(all)}">${s('basiAll')}</a></li>`);
+  const guide = guideLine(ctx, p.sid);
+  if (guide) facts.push(`<li>${guide}</li>`);
   const st = ctx.stats(p.rows);
   const stats = [`${num(st.n)} ${st.n === 1 ? ctx.t('recording') : ctx.t('recordings')}`, st.h > 0 ? `${num(st.h)} ${ctx.t('hours')}` : '', st.speakers ? `${num(st.speakers)} ${st.speakers === 1 ? s('teacher1') : ctx.t('speakers')}` : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
   // Kicker: whose maamar it is: the Rebbe, or the sefer and its Rebbe, each linking to its index.

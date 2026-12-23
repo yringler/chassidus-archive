@@ -5,7 +5,7 @@
 import type { Bilingual, MiniGroup, UiLang, WaHue, WaPalette, WaTheme, ColorScheme } from '@tlt/data/types';
 import { DEFAULT_SOURCES, validateExpr, type TopSelect } from './select';
 
-export const MODULES = ['home', 'toc', 'section', 'shelf', 'people', 'course', 'today', 'calendar', 'timeline', 'piece', 'queue', 'prose'] as const;
+export const MODULES = ['home', 'toc', 'section', 'shelf', 'people', 'course', 'today', 'calendar', 'timeline', 'piece', 'queue', 'prose', 'guide'] as const;
 export type ModuleName = (typeof MODULES)[number];
 
 export interface RouteConfig {

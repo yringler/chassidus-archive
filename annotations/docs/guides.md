@@ -12,7 +12,7 @@ Written and corrected in the private repository: `guides/<guide_id>/guide.json` 
 
 | Level | Fields |
 |---|---|
-| Guide | `guide_id`, `teacher_id`, `piece_sid`, `title*`, `line*`, `overview*`, `text_links[]` (`site`, `url`), `classes[]` (`qid`, `n`, `audio_sha256`, `audio_url`, `title*`), `chapters[]`, `names_checked` (private), `review_state` |
+| Guide | `guide_id`, `site` and `slug` (its address: `/<site>/guides/<slug>/`), `teacher_id`, `piece_sid`, `title*`, `line*`, `overview*`, `text_links[]` (`site`, `url`), `classes[]` (`qid`, `n`, `audio_sha256`, `audio_url`, `title*`), `chapters[]`, `names_checked` (private), `review_state` |
 | Chapter | `n`, `title*`, `line*`, `overview*`, `text_links[]`, `class_seconds`, `covers[]` (`qid`, `s`, `e`: the part of each class this chapter takes up, since a class can end one chapter and begin the next), `questions[]` (`q*`, `section_id`), `terms[]` (`term_id`, `term*`, `gloss*`), `sections[]`, `made`, `review_state` |
 | Section | `section_id`, `ord`, `on_text`, `title*`, `summary*`, `in_maamar*`, `opening_words_he`, `opening_words_method`, `audio[]`, `blocks[]` |
 | Block | `block_id`, `ord`, `kind`, `title*` (mashal, story), `question*` (question), `text*`, `whose[]`, `source*`, `audio[]`, `begins_class` |

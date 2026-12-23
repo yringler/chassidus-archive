@@ -35,7 +35,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 | Today's Tanya in three lines | no | later: Today | later: yomi |
 | English notes on Yiddish classes | link under the card | link from the player | home: `/reb-yoel/notes/` |
 | Follow along with the text | link | link from the player | home: `/tanya/<part>/<chapter>/text/?class=<id>` |
-| Study guides | link under the card | link | home: the teacher's own site, `/<site>/guides/<series>/`; else the series' site |
+| Study guides | **built**: link under the player | link, not built | **built**, home: the teacher's own site, `/<site>/guides/<series>/`; else the series' site |
 
 Rules behind the table:
 
@@ -51,8 +51,18 @@ Rules behind the table:
 - **Words and arrangement**: `@tlt/ui/notes` (`packages/ui/src/notes.ts`): names of moment kinds, the notice, grouping, `sectionAt`. No markup.
 - **Play from a second** (mini-sites): any element with `data-ms-seek="<seconds>" data-ms-for="<recording id>"` plays the row `#r<id>` of the page from there, or seeks when it is already playing. Give it an `href` to the archive's `/r/<id>?t=<seconds>` for a page without that row.
 - **Mark what is heard** (mini-sites): `data-ms-live="<recording id>"` on a box and `data-s="<second>"` on each part or paragraph in it; the one playing gets `aria-current` (`framework/client/live.ts`).
+- **Play a clip** (mini-sites): add `data-ms-end="<second>"` to a `data-ms-seek` link. It stops there, plays only that row, and has `aria-current` while it is on and `data-playing` while it is not paused.
+- **Print a page whole** (mini-sites): closed sections inside `data-ms-print` open for the printer; a `data-ms-print-go` button prints.
 - **"What's inside · N parts"**: a row whose recording has notes carries `data-n`; the browser adds the link and `framework/client/inside.ts` draws the panel. `?class=<id>` in the address is the open panel.
 - **"Something wrong?"**: `report_url` in `config/site.json` (`{id}` is replaced by the recording). It is null until the owner picks an address, and then the link appears at the end of every notice.
+
+## Study guides
+
+What a guide is and how one is made: [../../annotations/docs/guides.md](../../annotations/docs/guides.md). The published files (`annotations/data/guides/`) become `guides.json` in the data build (`Guide` in `packages/data/src/types.ts`), and the framework module `guide` (`minisites/framework/modules/guide/`) prints them: the list, a guide's front page, a page a chapter, and the whole guide for print. A site gets the guides that name it in `site`; its `site.json` needs the four routes at the top of the module.
+
+- The first: `/reb-chaim-shalom/guides/basi-legani-5711/`. Ways in: his home, the maamar's page on his site and on maamarim, "Begin here" on `/maamarim/basi-legani/`, and the archive page of each of the nine recordings.
+- Every page has the notice before the text. Where the transcript lost the words, the page says "The transcript wasn’t clear enough here." and offers the clip.
+- Sections start closed: their titles and summaries are the chapter's index, and no page passes 3 screens (UX review, 2026-12-23).
 
 ## Basi LeGani
 

@@ -59,6 +59,8 @@ export class MsPlayer extends HTMLElement {
   pos = -1;
   private sleepTimer: ReturnType<typeof setTimeout> | undefined;
   private stopAtEnd = false;
+  /** The clip being played: at `e` it pauses, and the player is free again. */
+  private clip: { id: string; s: number; e: number } | null = null;
   private dragging = false;
   private $ = <T extends Element>(sel: string) => this.shadowRoot?.querySelector(sel) as T;
 
@@ -95,6 +97,12 @@ export class MsPlayer extends HTMLElement {
     c.addEventListener('state', () => this.paint());
     c.addEventListener('time', (e) => {
       const d = (e as CustomEvent<{ time: number; duration: number }>).detail;
+      // Moved out of the clip by hand: play on as usual.
+      if (this.clip && (d.time < this.clip.s - 2 || d.time > this.clip.e + 2)) this.setClip(null);
+      if (this.clip && d.time >= this.clip.e) {
+        c.pause();
+        this.setClip(null);
+      }
       const s = this.$<HTMLElement & { value: number; max: number }>('wa-slider');
       if (!this.dragging && s) {
         s.max = Math.max(1, Math.floor(d.duration));
@@ -177,9 +185,28 @@ export class MsPlayer extends HTMLElement {
     this.go(i, opts.autoplay ?? true, opts.start);
   }
 
+  /** Plays `row` from `s` and stops at `e` (`data-ms-end`); on the row already loaded, seeks. */
+  playClip(row: RowLite, s: number, e: number): void {
+    if (this.currentId === row.id) {
+      this.setClip(null);
+      this.hidden = false;
+      this.core.seek(s);
+      void this.core.play();
+    } else this.playQueue([row], 0, { start: s, autoplay: true });
+    this.setClip({ id: row.id, s, e });
+  }
+
+  /** Tells the page which clip is on (`ms-clip`, null when none). */
+  private setClip(clip: { id: string; s: number; e: number } | null): void {
+    if (clip === this.clip) return;
+    this.clip = clip;
+    this.dispatchEvent(new CustomEvent('ms-clip', { bubbles: true, detail: clip }));
+  }
+
   private go(i: number, autoplay: boolean, start?: number): void {
     const r = this.queue[i];
     if (!r) return;
+    this.setClip(null);
     this.pos = i;
     this.hidden = false;
     const sp = r.s ? (uiLang() === 'he' ? (r.s[0] ?? r.s[1]) : (r.s[1] ?? r.s[0])) : null;

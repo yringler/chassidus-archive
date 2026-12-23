@@ -100,6 +100,15 @@ document.addEventListener('click', (e) => {
     const li = document.getElementById(`r${sk.getAttribute('data-ms-for') ?? ''}`);
     if (!li || !li.classList.contains('ms-row') || li.classList.contains('ms-row-linkonly') || !Number.isFinite(at)) return;
     e.preventDefault();
+    // `data-ms-end="<seconds>"`: a clip, which stops there.
+    const end = Number(sk.getAttribute('data-ms-end') ?? NaN);
+    const row = Number.isFinite(end) ? rowLite(li) : null;
+    if (row) {
+      // The clip that is on: its link pauses it, and plays it on.
+      if (sk.getAttribute('aria-current') === 'true') void player.core.toggle();
+      else player.playClip(row, at, end);
+      return;
+    }
     if (player.currentId === li.getAttribute('data-id')) {
       player.core.seek(at);
       void player.core.play();
@@ -141,6 +150,39 @@ async function openRandom(url: string, fallback: string | null): Promise<void> {
   if (li?.matches('.ms-row:not(.ms-row-linkonly)')) start([li], 0);
   else if (!li) document.querySelector<HTMLElement>('main [data-ms-playall]')?.click();
 }
+
+/** The link of the clip that is on gets `aria-current` (also on a page opened meanwhile), and `data-playing` while it is not paused. */
+let clip: { id: string; s: number; e: number } | null = null;
+function markClip(): void {
+  for (const a of Array.from(document.querySelectorAll('[data-ms-end]'))) {
+    const on = clip !== null && a.getAttribute('data-ms-for') === clip.id && Number(a.getAttribute('data-ms-seek')) === clip.s && Number(a.getAttribute('data-ms-end')) === clip.e;
+    if (on) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+    a.toggleAttribute('data-playing', on && (player.core.state === 'playing' || player.core.state === 'loading'));
+  }
+}
+player.addEventListener('ms-clip', (e) => {
+  clip = (e as CustomEvent<typeof clip>).detail;
+  markClip();
+});
+
+player.core.addEventListener('state', markClip);
+
+// --- printing -------------------------------------------------------------------
+
+// A `[data-ms-print]` page is printed whole: its closed sections open for the printer and close again after.
+let folded: HTMLDetailsElement[] = [];
+addEventListener('beforeprint', () => {
+  folded = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-ms-print] details:not([open])'));
+  for (const d of folded) d.open = true;
+});
+addEventListener('afterprint', () => {
+  for (const d of folded) d.open = false;
+  folded = [];
+});
+document.addEventListener('click', (e) => {
+  if ((e.target as Element).closest('[data-ms-print-go]')) print();
+});
 
 player.addEventListener('ms-track', (e) => markCurrent((e as CustomEvent<string>).detail));
 player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
@@ -233,6 +275,7 @@ async function swap(u: URL, push: boolean): Promise<void> {
     relabel();
     const m = document.querySelector('main') as HTMLElement;
     initPage(m, player.currentId);
+    markClip();
     if (u.hash) document.getElementById(decodeURIComponent(u.hash.slice(1)))?.scrollIntoView();
     else if (push) scrollTo(0, 0);
     m.setAttribute('tabindex', '-1');

@@ -119,6 +119,7 @@ The hemshechim mini-site used to place each recording on a maamar itself, by mat
 |---|---|---|
 | `RecordingDetail.hemshech` (`{ hemshech, maamar, method }`, rows of a hemshech's work only) | the title's opening words (class number, `המשך תרס"ו`, `ד"ה` stripped), the HM category leaf titles and the title, against the site's regexes | unified `hemshech_maamarim/` (the `recordings` stage, rule `../../unified/scripts/hemshech.py`) and, for gurari files, `../../gurari/data/hemshech_maamarim.json` (same rule, imported). `method` is `opening`, `opening_other_year`, `piece`, `hm_category`, `opening_unquoted`, `title` or `none`; for chasidut rows `../../chasidut/data/archive_ids` `hemshech_*` (same rule, 2026-12-17) ([../../unified/data/README.md](../../unified/data/README.md), `hemshech_maamarim/`) |
 | `basi-legani.json` (`BasiLegani`) | new 2026-12-23 | the Rebbe's Basi LeGani maamarim by chapter, hand-made in `../../unified/data/vocab/basi_legani.json` |
+| `guides.json` (`Guide[]`) | new 2026-12-23 | the published study guides, from `../../annotations/data/guides/` ([transcript-features.md](transcript-features.md#study-guides)) |
 | `hemshechim.json` (`Hemshech[]`) | the site's `data/order.json` | the hand-made list, moved to `../../unified/data/vocab/hemshechim.json`; the data layer writes it without its matching patterns |
 | `TeacherFolder.course` (`{ path, name }`, gurari hemshech folders only) | `label_parts.slice(0, 3)` and its last part | `../../gurari/data/hemshech_maamarim.json` `folders`: the folder's ancestor at depth 3 in `folders.csv` |
 

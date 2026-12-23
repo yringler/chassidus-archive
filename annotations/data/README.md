@@ -30,7 +30,7 @@
 
 Study guides ([../docs/guides.md](../docs/guides.md)), one folder a guide, written by `../scripts/guide.py publish`. Never edit them here: correct the guide in the private repository and publish again. The warning above holds for them too.
 
-`guide.json`: `guide_id`, `teacher_id` (unified speaker), `piece_sid` (the text taught), `title_*`, `line_*`, `overview_*`, `text_links` (`site`, `url`), `classes` (`qid`, `n`, `title_*`, `rough` as in `cards`), `chapters` (numbers, in order).
+`guide.json`: `guide_id`, `site` and `slug` (its address on the mini-sites: `/<site>/guides/<slug>/`), `teacher_id` (unified speaker), `piece_sid` (the text taught), `title_*`, `line_*`, `overview_*`, `text_links` (`site`, `url`), `classes` (`qid`, `n`, `title_*`, `rough` as in `cards`), `chapters` (numbers, in order).
 
 `chapter-NN.json`: `n`, `title_*`, `line_*`, `overview_*`, `text_links`, `class_seconds` (class time on this chapter), `questions` (`q_*`, `section_id` that answers it), `terms` (`term_id`, `term_*`, `gloss_*`), and `sections`:
 

@@ -350,7 +350,7 @@ def publish(folder, out=OUT):
     for c in guide["classes"]:
         read[c["qid"]] = R.load(repo, c["qid"], R.current(repo, c["qid"], R.approved(repo)))
     chapters = [shown(T.read_json(os.path.join(folder, f"chapter-{n:02d}.json"))) for n in guide["chapters"]]
-    top = {"guide_id": gid, "teacher_id": guide["teacher_id"], "piece_sid": guide["piece_sid"], **pairs(guide, "chapter"),
+    top = {"guide_id": gid, "site": guide["site"], "slug": guide["slug"], "teacher_id": guide["teacher_id"], "piece_sid": guide["piece_sid"], **pairs(guide, "chapter"),
            "text_links": [{k: t[k] for k in ("site", "url")} for t in guide["text_links"]],
            "classes": [{"qid": c["qid"], "n": c["n"], "title_en": c["title_en"], "title_he": c["title_he"], "rough": P.rough(read[c["qid"]][0])} for c in guide["classes"]],
            "chapters": guide["chapters"]}

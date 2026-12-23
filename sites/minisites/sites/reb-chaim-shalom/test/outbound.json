@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 887
+   "pages": 899
   },
   {
    "href": "/maamarim/",
@@ -945,12 +945,12 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 887
+   "pages": 899
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8695,
+  "distinct": 8929,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002211",
    "https://archive.shiurim.torahlearningtools.com/r/1002212",
@@ -960,9 +960,11 @@
   ]
  },
  "source_links": {
+  "chabadlibrary.org": 1,
   "chassidus-content.com": 303,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 6763,
+  "www.chabad.org": 10,
   "www.youtube.com": 377
  }
 }
