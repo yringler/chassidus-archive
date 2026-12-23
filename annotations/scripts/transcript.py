@@ -78,6 +78,14 @@ class Words:
         hits = self.find(quote)
         return min(hits, key=lambda t: abs(t - s)) if hits else None
 
+    def longer(self, quote, s, size=3):
+        """The words found nearest to s, with the transcript's next words up to `size`, or None."""
+        q = norm(quote or "")
+        hits = [i for i in self.at.get(q[0], ()) if self.words[i:i + len(q)] == q and i + size <= len(self.words)] if q else []
+        if not hits:
+            return None
+        i = min(hits, key=lambda i: abs(self.times[i] - s))
+        return " ".join(self.words[i:i + size])
 
     def close(self, quote, s, reach=180, least=0.8):
         """Words copied with a letter wrong: the transcript's own words nearest to them in spelling, within `reach`
