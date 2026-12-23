@@ -11,8 +11,8 @@
  * `/<slug>/today` redirect, or when it goes to one of the hosts in `config/site.json`. Every
  * recording row's Details link to the archive's `/r/<id>` is summarised under `archive_rows`,
  * and links to other hosts (source sites, the R2 audio host) are counted per host under
- * `source_links`. Pages made from the private repository (GENERATED), and links to them, are left out: a build without its key
- * has none, and must agree with the same committed files. `npm run check:links` (test/cross-site.ts) resolves every listed href.
+ * `source_links`. Pages made from the class notes (`data-from-notes`), study guides (GUIDE) and links to guides are left out:
+ * neither is in git, and a build may have none. `npm run check:links` (test/cross-site.ts) resolves every listed href.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,8 +22,8 @@ const ROOT = resolve(import.meta.dirname, '../..'); // sites/
 const DIST = join(ROOT, 'dist/mini');
 const SITES = join(ROOT, 'minisites/sites');
 const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
-/** Study guides and passages: annotations/docs/runbook.md, "Publish". */
-const GENERATED = /^\/[^/]+\/(?:guides|m\/[^/]+\/passages)\//;
+/** An address of the study guides (annotations/docs/guides.md, "Publishing"). */
+const GUIDE = /^\/[^/]+\/guides\//;
 const known = new Set(Object.values(SITE.sites).flatMap((s) => [s.host, ...s.aliases]));
 const archiveHost = SITE.sites.archive.host;
 
@@ -54,8 +54,10 @@ function outbound(slug: string): Outbound {
   const sources = new Map<string, Set<string>>();
   for (const f of htmlFiles(join(DIST, slug))) {
     const from = '/' + f.slice(DIST.length + 1).replace(/\\/g, '/').replace(/index\.html$/, '');   // posix paths on Windows too
-    if (GENERATED.test(from)) continue;
+    if (GUIDE.test(from)) continue;
     const html = readFileSync(f, 'utf8');
+    // Made from the class notes, which are not in git: the committed file would differ with every new result.
+    if (html.includes(' data-from-notes')) continue;
     for (const m of html.matchAll(/\shref="([^"]+)"/g)) {
       const href = m[1]!.replace(/&amp;/g, '&');
       let leaves = false;
@@ -73,7 +75,7 @@ function outbound(slug: string): Outbound {
         const path = href.split(/[?#]/)[0]!;
         leaves = !path.startsWith('/_shared/') && (!path.startsWith(own) || /^\/[^/]+\/today\/?$/.test(path));
       }
-      if (!leaves || GENERATED.test(href)) continue;
+      if (!leaves || GUIDE.test(href)) continue;
       const s = links.get(href) ?? new Set<string>();
       s.add(from);
       links.set(href, s);

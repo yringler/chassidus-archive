@@ -26,7 +26,7 @@ const BUDGET_JS_GZ = 120 * 1024;
 // 25 KB plus the 1.5 KB the section components (DESIGN C1–C9) may add to framework.css; lowered to
 // 22 KB on 2026-12-14 when the build began stripping CSS comments (they were about 6 KB gzip of it).
 const BUDGET_CSS_GZ = 22 * 1024;
-const MAX_FILES = 15000;
+const MAX_FILES = 20000;
 /** Largest HTML page; modules page their lists at 200 rows and util.PAGE_BYTES of row HTML to stay under it. */
 const MAX_PAGE = 450 * 1024;
 

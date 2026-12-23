@@ -64,7 +64,7 @@ Which languages are published is the owner's decision, kept in `config/release.j
 
 **The key.** The job reads the private repository with a deploy key: the public half under *chassidus-annotations → Settings → Deploy keys*, without write access; the private half as the Actions secret `ANNOTATIONS_DEPLOY_KEY` of this repository. Without it a pull request builds the sites with no notes, and `main` fails before it deploys, so the sites stay as they were. To change the key, replace both halves.
 
-**Time.** The filter takes about 10 seconds for 1,000 classes, so 3 to 4 minutes for the 19,000 Hebrew and English ones.
+**Room to grow.** The filter takes about 10 seconds for 1,000 classes, so 3 to 4 minutes for the 19,000 Hebrew and English ones. Measured on 2026-12-23 with 19,000 classes (copies of the first 2,586): the data build takes 97 seconds instead of 20, the archive's build 40 seconds; explore goes from 2,934 to 20,190 files and the archive stays at about 86,000, of the 100,000 a Worker may have; no file is over the 25 MB limit.
 
 ## Not built yet
 
