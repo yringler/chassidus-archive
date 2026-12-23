@@ -2,20 +2,19 @@
  * `npm run build:data [-- --fixture | --out <dir> --luach-from YYYY-MM-DD --audio hm=link,otzer=link]`
  * and `npm run verify [-- --dir <dir>]`.
  *
- * The class notes are files of a GitHub release, listed with their hashes in `../annotations/data/public.json`; they are
- * downloaded once to `../annotations/data/public/`. `--annotations DIR` reads them from another folder (a preview made by
- * `annotations/scripts/public.py --preview`: never deploy or commit what is built from it), and `none` leaves them out.
+ * The class notes are read from `../annotations/data/public/`, which `annotations/scripts/public.py` writes from the private
+ * repository; it is not in git, and without it the sites are built with no notes. `--annotations DIR` reads another folder
+ * (a preview made with `--preview`: never deploy or commit what is built from it), and `none` leaves them out.
  * They are written to `--notes-out`, by default `dist/notes/v1/`.
  *
  * `--audio` overrides policy modes for one run (the link-mode acceptance check) without
  * editing config/audio-policy.json. The luach starts on the first day of the current UTC
  * month unless `--luach-from` is given, so builds within one month are byte-identical.
  */
-import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build';
-import { fetchNotes, type NotesList } from './notes';
 import type { AudioMode, AudioSource } from './types';
 import { verify } from './verify';
 
@@ -47,11 +46,6 @@ if (command === 'build' && args.includes('--fixture')) {
   const out = resolve(opt('--out') ?? defaultOut);
   const t0 = Date.now();
   const annotations = opt('--annotations');
-  const list = resolve(sitesRoot, '../annotations/data/public.json');
-  if (!annotations && existsSync(list)) {
-    const got = await fetchNotes(JSON.parse(readFileSync(list, 'utf8')) as NotesList, resolve(sitesRoot, '../annotations/data/public'));
-    if (got) console.log(`downloaded ${got} files of class notes`);
-  }
   const notesOut = resolve(opt('--notes-out') ?? (opt('--out') ? join(out, '../../notes/v1') : resolve(sitesRoot, 'dist/notes/v1')));
   const { manifest, warnings } = build({ sitesRoot, out, luachFrom, modeOverride, notesOut, ...(annotations ? { annotations: resolve(annotations) } : {}) });
   for (const w of warnings.slice(0, 20)) console.warn(`warning: ${w}`);

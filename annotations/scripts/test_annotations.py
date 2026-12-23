@@ -122,7 +122,7 @@ class PublicBuild(unittest.TestCase):
         core = lambda grade, score: {"made": {"grade": grade}, "quality": {"score": score}}
         self.assertEqual([P.rough(core(*x)) for x in (("A", 3), ("B", 2), ("C", 4))], [False, True, True])
 
-    def test_the_files_are_listed_and_the_same_rows_give_the_same_bytes(self):
+    def test_a_file_a_table_and_the_same_rows_give_the_same_bytes(self):
         with tempfile.TemporaryDirectory() as d:
             t = {("cards", "yt"): [{"qid": "yt:1", "title_he": "נר"}], ("cards", "rid"): [{"qid": "rid:1"}, {"qid": "rid:2"}]}
             files = P.write(d, t)
@@ -130,6 +130,16 @@ class PublicBuild(unittest.TestCase):
             self.assertEqual(files, P.write(d, t))
             with gzip.open(os.path.join(d, "cards-yt.jsonl.gz"), "rt", encoding="utf-8") as f:
                 self.assertEqual(json.loads(f.read()), {"qid": "yt:1", "title_he": "נר"})
+
+    def test_a_passage_takes_the_parts_that_start_on_it_and_show_their_text(self):
+        row = lambda s, title: {"s": s, "kind": "explanation", "title_en": title}  # noqa: E731
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "config", "passages"))
+            with open(os.path.join(d, "config", "passages", "aa.json"), "w", encoding="utf-8") as f:
+                json.dump({"piece": "aa", "passages": [{"id": x, "title_en": x, "title_he": x} for x in ("lamp", "oil", "none")],
+                           "places": {"yt:1": [[0, None], [10, "lamp"], [30, "oil"]], "yt:2": [[0, "none"]]}}, f)
+            shown = {"yt:1": [row(0, "a"), row(10, "b"), row(20, "Explanation"), row(25, "c"), row(30, "d")]}
+            self.assertEqual([(r["id"], r["at"]) for r in P.passages(d, shown)], [("lamp", [["yt:1", 10], ["yt:1", 25]]), ("oil", [["yt:1", 30]])])
 
     def test_without_the_private_list_fewer_names_pass(self):
         with tempfile.TemporaryDirectory() as d:
@@ -483,6 +493,30 @@ class Guide(unittest.TestCase):
         page = G.preview([chapter(), two], (), guide)
         for x in ('id="en-front"', 'href="#en-ch2"', 'href="#he-b2"', "yielding", 'id="he-ch1"'):
             self.assertIn(x, page)
+
+
+class PublicGuides(unittest.TestCase):
+    """public.py copies the guides that are switched on, and says what stops one."""
+    off = {"sources": [], "speakers": [], "recordings": []}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        folder = os.path.join(self.tmp.name, "guides", "g1")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "guide.json"), "w") as f:
+            json.dump({"guide_id": "g1", "teacher_id": 5, "classes": [{"qid": "rid:7"}]}, f)
+
+    def test_a_guide_that_is_missing_stops_the_build(self):
+        self.assertEqual(P.guides(self.tmp.name, self.tmp.name, [], self.off), ([], []))
+        self.assertIn("not in the private repository", P.guides(self.tmp.name, self.tmp.name, ["g2"], self.off)[1][0])
+
+    def test_one_that_is_switched_off_is_left_out(self):
+        for off in ({"speakers": [5]}, {"recordings": ["rid:7"]}, {"sources": ["rid"]}):
+            self.assertEqual(P.guides(self.tmp.name, self.tmp.name, ["g1"], {**self.off, **off}), ([], []))
+
+    def test_one_that_is_not_released_is_not_copied(self):
+        self.assertIn("release.json", G.publish(os.path.join(self.tmp.name, "guides", "g1"), self.tmp.name)[0])
 
 
 class WholeRun(unittest.TestCase):

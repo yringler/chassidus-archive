@@ -28,5 +28,7 @@ downloader/**/bin/
 downloader/**/obj/
 downloader/dist/
 
-# The public class-note tables: in a GitHub release, listed with their hashes in annotations/data/public.json
+# The public class-note tables: made for each build from the private repository (annotations/docs/runbook.md)
 annotations/data/public/
+# Where the sites workflow checks the private repository out, for the filter only
+/private-annotations/

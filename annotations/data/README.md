@@ -10,9 +10,9 @@
 | `variant` | which instructions it gets |
 | `dur_s`, `speaker_id`, `taught_year`, `url` | from the catalogs; `taught_year` is a Hebrew year, null when not known |
 
-## public.json and public/
+## public/
 
-`public.json` lists the public tables: `url` of the GitHub release that holds them, `recordings`, `by_language` (spoken), and for each file its `rows`, `bytes` and `sha256`. `../scripts/public.py --release` writes both, for the languages in `../config/release.json`. The files themselves are not in git ([why](../docs/runbook.md#publish)): the sites' data build downloads them into `public/` (ignored by git) and checks each hash. They are `<table>-<source>.jsonl.gz`, one JSON object a line.
+The public tables, written by `../scripts/public.py` from the private results, for the languages in `../config/release.json`. They are not in git: the sites' workflow makes them for each build ([how](../docs/runbook.md#publish)). They are `<table>-<source>.jsonl.gz`, one JSON object a line.
 
 **These texts were written by AI from computer transcripts, some of them poor. Expect mistakes; the spoken shiur is the authority.** Say so wherever they are shown.
 
@@ -23,12 +23,13 @@
 | `questions` | a question it answers | `qid`, `s`, `q_*` |
 | `outline` | a section | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`; a held section has its kind as title and no gist |
 | `moments` | a moment | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`, `teaches_*`, `answer_*`, `extent`, `basis`, `stands_alone`, `hedged` |
+| `passages` (one file, `passages-all`) | a passage of a maamar | `piece` (first 10 hex digits of the sha256 of its `piece_sid`, as in the maamarim site's addresses), `id`, `title_*` (a neutral heading, no teacher's words), `at`: `[qid, s]` of each section on it, always the start of a row in `outline`. In the maamar's order |
 
 `*` is `en` and `he`; a language that is not approved is left out of the row. Times are seconds.
 
-## guides/
+### public/guides/
 
-Study guides ([../docs/guides.md](../docs/guides.md)), one folder a guide, written by `../scripts/guide.py publish`. Never edit them here: correct the guide in the private repository and publish again. The warning above holds for them too.
+Study guides ([../docs/guides.md](../docs/guides.md)), one folder a guide, for the guides named in `../config/release.json`. Written by `../scripts/public.py` with the tables, and not in git either: a guide is corrected in the private repository. The warning above holds for them too.
 
 `guide.json`: `guide_id`, `site` and `slug` (its address on the mini-sites: `/<site>/guides/<slug>/`), `teacher_id` (unified speaker), `piece_sid` (the text taught), `title_*`, `line_*`, `overview_*`, `text_links` (`site`, `url`), `classes` (`qid`, `n`, `title_*`, `rough` as in `cards`), `chapters` (numbers, in order).
 

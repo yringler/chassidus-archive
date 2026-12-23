@@ -1,18 +1,18 @@
 /**
  * Class notes: what the public build of `../annotations/` made from a recording's transcript (its card, timed
  * outline and moments), one JSON file a recording in `dist/notes/v1/<id>.json` with the number of parts of each in
- * `index.json`, and the words of all of them in `search/` (`notes-search.ts`). They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
+ * `index.json`, the words of all of them in `search/` (`notes-search.ts`), and in
+ * `passages.json` which parts of which classes are on each passage of a maamar. They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
  * prints the notes into its pages, and explore's Worker serves the files to itself and to the mini-sites
  * (docs/transcript-features.md).
  *
  * The tables hold only what `annotations/scripts/public.py` lets through; nothing is filtered or derived here.
  */
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { buildNotesSearch } from './notes-search';
-import type { LangCode, MomentKind, NoteMoment, NoteSection, NotesIndex, RecordingId, RecordingNotes, SectionKind, TextPair, UiLang } from './types';
+import type { LangCode, MomentKind, NoteMoment, NoteSection, NotesIndex, PassagesFile, PiecePassages, RecordingId, RecordingNotes, SectionKind, TextPair, UiLang } from './types';
 
 type Texts<F extends string> = { [K in `${F}_${UiLang}`]?: string | null };
 interface CardRow extends Texts<'title' | 'line'> {
@@ -25,6 +25,8 @@ type MomentRow = Texts<'title' | 'gist' | 'teaches' | 'answer'> & {
   qid: string; s: number; e: number; kind: MomentKind; extent: NoteMoment['extent']; basis: NoteMoment['basis']; stands_alone: boolean; hedged: boolean;
 };
 
+type PassageRow = Texts<'title'> & { piece: string; id: string; at: [string, number][] };
+
 /** Every row of a table: one gzipped JSONL file for each source. Read as bytes: a whole table may be longer than a string can be. */
 function table<T>(dir: string, name: string): T[] {
   if (!existsSync(dir)) return [];
@@ -35,48 +37,6 @@ function table<T>(dir: string, name: string): T[] {
   }
   return out;
 }
-
-/** `annotations/data/public.json`, written by `annotations/scripts/public.py --release`. */
-export interface NotesList {
-  url: string;
-  recordings: number;
-  files: { file: string; rows: number; bytes: number; sha256: string }[];
-}
-
-/**
- * Brings `dir` to what the committed list names: a file with the right hash stays, any other is downloaded from the
- * release, and a file the list does not name goes. Throws when a file can't be had or is not the one listed.
- */
-export async function fetchNotes(list: NotesList, dir: string, get: (url: string) => Promise<Uint8Array> = download): Promise<number> {
-  mkdirSync(dir, { recursive: true });
-  const named = new Set(list.files.map((f) => f.file));
-  for (const f of readdirSync(dir)) if (!named.has(f)) rmSync(join(dir, f), { recursive: true });
-  let got = 0;
-  for (const f of list.files) {
-    const path = join(dir, f.file);
-    if (existsSync(path) && sha256(readFileSync(path)) === f.sha256) continue;
-    const data = await get(list.url + f.file);
-    if (sha256(data) !== f.sha256) throw new Error(`class notes: ${list.url}${f.file} is not the file annotations/data/public.json lists`);
-    writeFileSync(path, data);
-    got++;
-  }
-  return got;
-}
-
-async function download(url: string): Promise<Uint8Array> {
-  for (let i = 1; ; i++) {
-    try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return new Uint8Array(await r.arrayBuffer());
-    } catch (e) {
-      if (i === 4) throw new Error(`class notes: ${url} could not be downloaded (${e instanceof Error ? e.message : String(e)}); \`-- --annotations none\` builds without them`);
-      await new Promise((ok) => setTimeout(ok, 1000 * 2 ** i));
-    }
-  }
-}
-
-const sha256 = (data: Uint8Array): string => createHash('sha256').update(data).digest('hex');
 
 const PREFIX: Record<string, string> = { yt: 'y', cn: 'c', gu: 'g', ba: 'b', mg: 'm', yk: 'k' };
 
@@ -133,13 +93,32 @@ export function readNotes(dir: string, zichronosId: ReadonlyMap<number, string>,
   return out;
 }
 
+/** The passages of each maamar that has them, with the text of every part on them; a recording or a part that has no notes is left out. */
+export function readPassages(dir: string, zichronosId: ReadonlyMap<number, string>, notes: ReadonlyMap<RecordingId, RecordingNotes>): PassagesFile {
+  const out = new Map<string, PiecePassages>();
+  for (const r of table<PassageRow>(dir, 'passages')) {
+    const at = r.at.flatMap(([qid, s]) => {
+      const id = idOfQid(qid, zichronosId);
+      const n = id === null ? undefined : notes.get(id);
+      const o = n?.outline.find((x) => x.s === s);
+      return n && o ? [{ id: n.id, s, title: o.title, gist: o.gist, rough: n.rough }] : [];
+    });
+    if (!at.length) continue;
+    const p = out.get(r.piece) ?? { piece: r.piece, passages: [] };
+    p.passages.push({ id: r.id, title: pair(r, 'title') ?? [null, null], at });
+    out.set(r.piece, p);
+  }
+  return [...out.values()];
+}
+
 /** Writes the files; `twin` names the recording that a copy (or a piece of a longer one) is found under. */
-export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null): void {
+export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null, passages: PassagesFile = []): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const [id, n] of notes) writeFileSync(join(out, `${id}.json`), JSON.stringify(n));
   const index: NotesIndex = { build, parts: Object.fromEntries([...notes].map(([id, n]) => [id, n.outline.length])) };
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
+  if (passages.length) writeFileSync(join(out, 'passages.json'), JSON.stringify(passages));
   if (!notes.size) return;
   const { index: search, shards } = buildNotesSearch(build, [...notes.values()].filter((n) => !notes.has(twin(n.id) ?? '')));
   mkdirSync(join(out, 'search'));

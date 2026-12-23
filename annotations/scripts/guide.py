@@ -4,8 +4,9 @@ read it on, and write what the sites may show. Guides are in the private reposit
     python3 -I annotations/scripts/guide.py fill    <chapter.json> <transcripts folder>
     python3 -I annotations/scripts/guide.py check   <chapter.json> <transcripts folder> <results folder>
     python3 -I annotations/scripts/guide.py preview <chapter.json or guide.json> <page.html>
-    python3 -I annotations/scripts/guide.py publish <guide.json>    writes ../data/guides/<guide_id>/, when config/release.json
-                                                                    names the guide
+    python3 -I annotations/scripts/guide.py publish <guide.json> <folder>    writes <folder>/<guide_id>/, the copy the sites read, or
+                                                                    says what stops it. public.py does it for every guide
+                                                                    in config/release.json
 
 The transcripts folder holds <id>.json.gz, <id> being the number of the qid. Nothing here judges whether a block is
 true to the class: that takes a reader who has the transcript, and a person who listens.
@@ -30,7 +31,6 @@ PAIRS = {"chapter": ("title", "line", "overview"), "section": ("title", "summary
          "block": ("title", "question", "text", "source"), "question": ("q",), "term": ("term", "gloss")}
 CLIPS = ("main", "again", "unclear")            # unclear: the class speaks here, and the transcript does not say what
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(os.path.join(HERE, "..", "data", "guides"))
 HEB = re.compile(r"[\u0590-\u05ff]")
 
 
@@ -334,16 +334,21 @@ def texts(row, where=""):
                 yield from texts(v, where)
 
 
-def publish(folder, out=OUT):
+def switched_off(guide, off):
+    """Its teacher, one of its classes or their source is switched off in config/rights.json."""
+    return guide["teacher_id"] in off["speakers"] or any(c["qid"] in off["recordings"] or c["qid"].split(":")[0] in off["sources"] for c in guide["classes"])
+
+
+def publish(folder, out):
     """-> what stops it, or [] when the guide is written to `out`. A person who is not on an approved list stops it."""
     import names as N
     import public as P
     import results as R
     guide = T.read_json(os.path.join(folder, "guide.json"))
-    gid, off = guide["guide_id"], P.config("rights")["off"]
+    gid = guide["guide_id"]
     if gid not in P.config("release")["guides"]:
         return [f"{gid} is not in guides in config/release.json"]
-    if guide["teacher_id"] in off["speakers"] or any(c["qid"] in off["recordings"] or c["qid"].split(":")[0] in off["sources"] for c in guide["classes"]):
+    if switched_off(guide, P.config("rights")["off"]):
         return [f"{gid}: its teacher, a class or a source is switched off in config/rights.json"]
     repo = os.path.abspath(os.path.join(folder, "..", ".."))
     allowed, read = N.load(repo) | {N.key(n) for n in guide["names_checked"]["names"]}, {}
@@ -372,12 +377,12 @@ def main():
     p.add_argument("chapter")
     p.add_argument("rest", nargs="*")
     a = p.parse_args()
+    if len(a.rest) != {"preview": 1, "fill": 1, "check": 2, "publish": 1}[a.command]:
+        p.error("see the top of this file for what each command takes")
     if a.command == "publish":
-        stops = publish(os.path.dirname(os.path.abspath(a.chapter)))
+        stops = publish(os.path.dirname(os.path.abspath(a.chapter)), a.rest[0])
         print("\n".join(stops) or "written")
         return 1 if stops else 0
-    if len(a.rest) != {"preview": 1, "fill": 1, "check": 2}[a.command]:
-        p.error("see the top of this file for what each command takes")
     ch = T.read_json(a.chapter)
     if a.command == "preview":
         folder = os.path.dirname(a.chapter)

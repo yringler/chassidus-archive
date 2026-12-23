@@ -1,14 +1,14 @@
 # Build and test the four sites (sites/docs/stack.md#ci), then deploy them to Cloudflare on a
 # push to main or a manual run of main (sites/docs/deploy.md). Needs the repository secrets
-# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and ANNOTATIONS_DEPLOY_KEY for the class notes.
 name: sites
 
 on:
   push:
     branches: [main]
-    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   pull_request:
-    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
 
 permissions:
@@ -24,10 +24,74 @@ defaults:
     working-directory: sites
 
 jobs:
+  # The class notes: annotations/scripts/public.py copies the texts that may be published out of the private repository
+  # chassidus-annotations, read with a read-only deploy key (annotations/docs/runbook.md, "Publish"). This job alone sees
+  # that repository, and it runs no npm package. Its log and its artifact are public: the filter's output is thrown away
+  # (its counts tell how much is held, and an error may quote a text), and only the filtered tables are uploaded.
+  # Without the key (a pull request from a fork) the sites are built with no notes; on main that is an error, so that the
+  # notes can't disappear from the sites unnoticed.
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      made: ${{ steps.filter.outputs.made }}
+    env:
+      HAS_KEY: ${{ secrets.ANNOTATIONS_DEPLOY_KEY != '' }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check the deploy key is set
+        if: env.HAS_KEY != 'true'
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "::error::Repository secret ANNOTATIONS_DEPLOY_KEY is not set, so the sites would lose their class notes (annotations/docs/runbook.md)"
+            exit 1
+          fi
+          echo "::warning::No ANNOTATIONS_DEPLOY_KEY here: the sites are built without class notes"
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          repository: yringler/chassidus-annotations
+          ref: main
+          ssh-key: ${{ secrets.ANNOTATIONS_DEPLOY_KEY }}
+          persist-credentials: false
+          path: private-annotations
+      - name: Keep only what may be published
+        id: filter
+        if: env.HAS_KEY == 'true'
+        run: |
+          if ! python3 annotations/scripts/public.py --repo private-annotations > /dev/null 2>&1; then
+            echo "::error::annotations/scripts/public.py failed. Its message is not shown here, because this log is public: run it on your own machine"
+            exit 1
+          fi
+          n=$(cat annotations/data/public/cards-*.jsonl.gz | gunzip | wc -l)
+          [ "$n" -gt 0 ] || { echo "::error::The filter let no class through"; exit 1; }
+          echo "$n classes have notes"
+          echo "made=true" >> "$GITHUB_OUTPUT"
+      - name: Remove the private checkout
+        if: always()
+        run: rm -rf private-annotations
+      - uses: actions/upload-artifact@v4
+        if: steps.filter.outputs.made == 'true'
+        with:
+          name: class-notes
+          path: annotations/data/public
+          if-no-files-found: error
+          retention-days: 3
+
   data:
+    needs: notes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.notes.outputs.made == 'true'
+        with:
+          name: class-notes
+          path: annotations/data/public
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -143,7 +207,7 @@ jobs:
 
   # Deploy: the four Workers, each host a Workers Custom Domain from config/site.json (owner
   # decision 7). Runs on a push to main and on a manual run of main. The job rebuilds from the same
-  # commit (about 40 s; the build is deterministic within a calendar month) so the generated
+  # commit and the same filtered class notes (about 40 s; the build is deterministic within a calendar month) so the generated
   # Wrangler configs of explore and home (gitignored) exist next to their dist/ folders.
   # Order: the archive first (the other three link into it), then explore and the collection,
   # the landing page last.
@@ -173,7 +237,7 @@ jobs:
   #         done
   #
   deploy:
-    needs: home-and-test
+    needs: [notes, home-and-test]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
@@ -182,6 +246,10 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the same notes that were tested; none is an error (the job notes fails on main)
+        with:
+          name: class-notes
+          path: annotations/data/public
       - uses: actions/setup-node@v4
         with:
           node-version: 22

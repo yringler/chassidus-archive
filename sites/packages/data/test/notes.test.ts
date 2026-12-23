@@ -1,11 +1,10 @@
 /** Class notes: the public tables become one file a recording. The texts here are invented. */
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fetchNotes, idOfQid, readNotes, writeNotes } from '../src/notes';
+import { idOfQid, readNotes, readPassages, writeNotes } from '../src/notes';
 import type { NotesIndex } from '../src/types';
 
 let dir: string;
@@ -49,19 +48,14 @@ describe('class notes', () => {
     expect((JSON.parse(readFileSync(join(dir, 'out/index.json'), 'utf8')) as NotesIndex).parts).toEqual({ 'y-10': 1 });
   });
 
-  it('downloads what the list names, once, and refuses another file', async () => {
-    const data = new TextEncoder().encode('x');
-    const list = { url: 'https://x.test/', recordings: 1, files: [{ file: 'cards-yt.jsonl.gz', rows: 1, bytes: 1, sha256: createHash('sha256').update(data).digest('hex') }] };
-    const to = join(dir, 'got');
-    mkdirSync(to);
-    writeFileSync(join(to, 'old.jsonl.gz'), 'old');
-    const asked: string[] = [];
-    const get = (url: string): Promise<Uint8Array> => { asked.push(url); return Promise.resolve(data); };
-    expect(await fetchNotes(list, to, get)).toBe(1);
-    expect(await fetchNotes(list, to, get)).toBe(0);
-    expect(asked).toEqual(['https://x.test/cards-yt.jsonl.gz']);
-    expect(existsSync(join(to, 'old.jsonl.gz'))).toBe(false);
-    await expect(fetchNotes({ ...list, files: [{ ...list.files[0]!, sha256: '0' }] }, to, get)).rejects.toThrow('is not the file');
+  it('puts the parts of classes on the passages of a maamar, only those that have notes', () => {
+    put('passages', [
+      { piece: 'aa', id: 'one', title_en: 'The lamp', at: [['yt:36', 0], ['yt:36', 7], ['yt:37', 0]] },
+      { piece: 'aa', id: 'two', title_en: 'The oil', at: [['yt:37', 0]] },
+    ]);
+    const n = readNotes(join(dir, 'in'), new Map(), []);
+    const p = readPassages(join(dir, 'in'), new Map(), n);
+    expect(p).toEqual([{ piece: 'aa', passages: [{ id: 'one', title: ['The lamp', null], at: [{ id: 'y-10', s: 0, title: ['The wick', null], gist: null, rough: false }] }] }]);
   });
 
   it('is empty while nothing is published', () => {

@@ -20,13 +20,11 @@
   "scripts/results.py": "paths, versions, the current result, joining long recordings",
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/job.py": "prepare, finish, push, status",
-  "scripts/guide.py": "study guides: fill the times, check, preview page, publish to data/guides/",
-  "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/, and with --release publishes it",
+  "scripts/guide.py": "study guides: fill the times, check, preview page, the copy that may be published",
+  "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/ (not in git), run by the sites workflow for each build",
   "scripts/names.py": "which people a public text may name",
   "config/release.json": "the languages and the study guides the owner has switched on",
   "config/rights.json": "sources, teachers and recordings switched off",
-  "data/public.json": "the public tables: where the files are, rows, hashes (data/README.md)",
-  "data/guides/": "published study guides, a folder each: guide.json and chapter-NN.json (data/README.md)",
   "scripts/test_annotations.py": "tests"
  }
 }

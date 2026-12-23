@@ -1,6 +1,6 @@
 /**
- * Study guides: `../annotations/data/guides/<guide_id>/` (written by `annotations/scripts/guide.py publish`, which decides
- * what may be shown) as one `guides.json`. Only renames, and the archive's id for each `qid`; nothing is derived here.
+ * Study guides: `../annotations/data/public/guides/<guide_id>/` (made for each build by `annotations/scripts/public.py`, which
+ * decides what may be shown; not in git) as one `guides.json`. Only renames, and the archive's id for each `qid`; nothing is derived here.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

@@ -8,7 +8,7 @@ For whoever writes, checks or shows one. A study guide turns one teacher's serie
 
 ## The files
 
-Written and corrected in the private repository: `guides/<guide_id>/guide.json` and `chapter-NN.json`. What the sites read is a copy with fewer fields, `../data/guides/<guide_id>/`, made by `guide.py publish` ([Publishing](#publishing)). `*` is a pair, `_en` and `_he`, that says the same.
+Written and corrected in the private repository: `guides/<guide_id>/guide.json` and `chapter-NN.json`. What the sites read is a copy with fewer fields, `../data/public/guides/<guide_id>/`, made for each build ([Publishing](#publishing)). `*` is a pair, `_en` and `_he`, that says the same.
 
 | Level | Fields |
 |---|---|
@@ -65,12 +65,14 @@ With `guide.json`, `preview` makes one file of the whole guide: a front page wit
 
 ## Publishing
 
-`guide.py publish <guide.json>` writes `../data/guides/<guide_id>/`, and the site builds from that. It copies an allowed list of fields ([../data/README.md](../data/README.md)) and stops when:
+The sites' workflow takes every guide named in `guides` in `../config/release.json` (the owner's switch) from the private repository's `main`, for each build ([runbook.md](runbook.md#publish)). `public.py` does it with the class notes, through `guide.py publish`, which copies an allowed list of fields ([../data/README.md](../data/README.md)). There is one copy of a guide, the private one: a correction there is on the site at the next deploy.
 
-- the guide is not in `guides` in `../config/release.json` (the owner's switch), or its teacher, a class or a source is switched off in `rights.json`;
+To try a guide before that: `guide.py publish <guide.json> <folder>`. It stops when:
+
+- the guide is not in `release.json`, or its teacher, a class or a source is switched off in `rights.json`;
 - a text names a person who is on no approved list (`names.py`). Write around the name, or, for someone who may be named, add it to `names_checked` in `guide.json`. In the first guide two men were left unnamed, because nobody could say who is meant.
 
-Unlike the class notes, a published guide is committed: it is small, and its corrections should be readable in a pull request. The price is that a text stays in git's history after it is taken back, so publish only what has been checked.
+In the workflow, a guide that is switched off is left out. One that is missing, or held by a name, fails the build, so that a guide cannot vanish from the site unnoticed. So merge a guide into the private `main` before its name goes into `release.json`.
 
 ## Checking
 
