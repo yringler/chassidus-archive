@@ -184,6 +184,16 @@ class Checker(unittest.TestCase):
         items["citations"][0].update(s=500, quote="the soul number50 comes")        # the class itself was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
+    def test_an_unreadable_ending_has_nothing_to_copy(self):
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        core["quality"]["garbled"] = [{"s": 900, "e": 1000, "note": "n"}]           # the text goes on after it
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        core["quality"]["garbled"] = [{"s": 900, "e": 1200, "note": "n"}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        items["citations"][0].update(s=500, quote="the soul number50 comes")        # the rest was not read to its end
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
     def test_a_gap_without_speech_is_no_gap(self):
         def late(core, items):
             core["outline"][1]["s"] = 450

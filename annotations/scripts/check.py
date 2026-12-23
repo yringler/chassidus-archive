@@ -77,7 +77,7 @@ SHORT, MEDIUM = 5 * 60, 15 * 60
 QUIET = 10           # words a minute: under this a stretch is silence or a niggun, and nobody is asked to account for it
 SUNG = 40            # the same for the end of a recording that the outline calls a niggun
 
-TALK = 10 * 60       # seconds of talk after the class that need no copied words
+TALK = 10 * 60       # seconds at the end, of talk after the class or of unreadable text, that need no copied words
 
 
 def pace(segs, a, b):
@@ -341,6 +341,10 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         if o and o["kind"] == "logistics" and words_end - TALK <= o["s"] < words_end and any(
                 f["level"] in ("trim", "hold") and f["s"] < o["e"] and f["e"] > o["s"] for f in items["flags"]):
             words_end = max([s[1] for s in segs if s[0] < o["s"]] or [lo])
+        for g in core["quality"]["garbled"]:    # nor has an ending of scattered words that make no sense
+            if words_end - TALK <= g["s"] < words_end <= g["e"] + GAP:
+                words_end = max([s[1] for s in segs if s[0] < g["s"]] or [lo])
+                break
         if last < words_end - max(END_SHARE * length, 90):
             err.append(f"nothing was copied from the last part (after {words_end - max(END_SHARE * length, 90):.0f}). Read to the "
                        "end, then set last_words of the last covers row, or a citation or moment from there")
