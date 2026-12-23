@@ -14,6 +14,11 @@ The rule (docs/apply.md, owner 2026-12-21: audio wins over catalog language tags
    A full transcript's verdict (`transcript_lang` in data/lang/, method transcript_he_yi, from
    data/held_language.jsonl) settles it: it is the row's label, never held, over the windows' label.
 4. Otherwise (the audio left the row open, or there is no audio row) the catalog's value stays.
+5. A niggun has no spoken language (owner, 2026-12-22): a row whose genres include `genre:niggun` and no genre of
+   speech (SPEECH_GENRES: a sicha, maamar, lecture, farbrengen, story ... that is also filed as a niggun is speech)
+   gets null, method `none_niggun` (NIGGUN_METHOD), whatever the audio or the catalog says (hm_library_en
+   included): "a song", told apart from "not known" (null method). Only rule 1 (an owner decision) wins over it.
+   The catalog's value stays in `<field>_catalog`, the audio's reading in data/lang/ `spoken_lang`.
 
 The catalog's value and method are kept beside the result, so every override can be traced.
 
@@ -34,6 +39,9 @@ TRANSCRIPT_METHODS = ("transcript_he_yi",)
 AUDIO_METHODS = ("audio_lid", "audio_tiebreak", "audio_lid_v3") + TRANSCRIPT_METHODS
 OWNER = {"override", "owner_override"}        # unified overrides/language.json (rid), chasidut spoken_lang.json
 SOURCE_OWN = {"otzer_lang", "otzer_match", "folder_name", "source"}
+NIGGUN_METHOD = "none_niggun"
+SPEECH_GENRES = {"genre:sicha", "genre:maamar", "genre:drasha", "genre:farbrengen", "genre:story", "genre:daily",
+                 "genre:yechidus", "genre:ideas"}
 
 _cache = {}
 
@@ -67,9 +75,20 @@ def labels_of(lang_rows, src):
     return {r["src_id"]: lab for r in lang_rows if r["src"] == src and (lab := label_of(r))}
 
 
-def decide(audio, cat_lang, cat_method):
-    """audio: (lang, method) or None; the catalog's value and method -> (lang, method, held)."""
-    if cat_method in OWNER or not audio or not audio[0]:
+def is_niggun(genres):
+    """A song, with no spoken language: `genre:niggun` and no genre of speech (rule 5)."""
+    g = set(genres or ())
+    return "genre:niggun" in g and not g & SPEECH_GENRES
+
+
+def decide(audio, cat_lang, cat_method, niggun=False):
+    """audio: (lang, method) or None; the catalog's value and method; niggun: is_niggun(row's genres)
+    -> (lang, method, held)."""
+    if cat_method in OWNER:
+        return cat_lang, cat_method, False
+    if niggun:
+        return None, NIGGUN_METHOD, False
+    if not audio or not audio[0]:
         return cat_lang, cat_method, False
     a_lang, a_method = audio
     if cat_lang == "yi" and a_lang == "he" and cat_method in SOURCE_OWN and a_method not in TRANSCRIPT_METHODS:
@@ -78,13 +97,15 @@ def decide(audio, cat_lang, cat_method):
 
 
 def apply_rows(rows, src, id_field="key", field="spoken_lang", method_field=None, stats=None, empty=None, id_of=None,
-               labels=None):
+               labels=None, genres_of=None):
     """Apply the rule to `rows` in place (each row a dict with `field` and its method column, which keeps its
     place): sets `field` and its method to the result and inserts `<field>_catalog`, `<field>_catalog_method` and
     `<field>_held` right after the method column. `empty` is what the source writes for no method (None or '').
     `id_of(row)` gives the row's src_id when it is not the column `id_field`; `labels` the audio's labels when
-    the caller read data/lang/ itself (labels_of), else audio_labels(src).
-    Returns a Counter of what happened (audio_new, audio_same, audio_override, held, owner, open)."""
+    the caller read data/lang/ itself (labels_of), else audio_labels(src). `genres_of(row)` gives the row's genres
+    (rule 5) where the source has them (unified: the `genre` column).
+    Returns a Counter of what happened (audio_new, audio_same, audio_override, held, owner, niggun, open):
+    `niggun` rows are not open (a song has no language to find)."""
     import collections
     method_field = method_field or f"{field}_method"
     labels = audio_labels(src) if labels is None else labels
@@ -92,9 +113,12 @@ def apply_rows(rows, src, id_field="key", field="spoken_lang", method_field=None
     for i, r in enumerate(rows):
         cat, cmeth = r.get(field) or None, r.get(method_field) or None
         a = labels.get(id_of(r) if id_of else r[id_field])
-        lang, meth, held = decide(a, cat, cmeth)
-        if cmeth in OWNER and a:
+        niggun = bool(genres_of) and is_niggun(genres_of(r))
+        lang, meth, held = decide(a, cat, cmeth, niggun)
+        if cmeth in OWNER and (a or niggun):
             count["owner"] += 1
+        elif meth == NIGGUN_METHOD:
+            count["niggun"] += 1
         elif held:
             count["held"] += 1
         elif not a:

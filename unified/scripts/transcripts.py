@@ -8,7 +8,8 @@ Reasons (weight, need):
                                class's tier-B files), or per class-less tier-B file
   hm_credit_no_match   4 2min  per otzer class with credited files (courtesy/ID3 names HM) and no A/B match
   speaker_conflict     5 2min  attribution flags (file name, ID3, same bytes); otzer ones per class
-  speaker_unknown      2 2min  otzer classes with no presenter (per class); HM author-0 items
+  speaker_unknown      2 2min  otzer classes with no presenter (per class); HM author-0 items that are not a
+                               niggun (lang_apply.is_niggun: a song has no speaker a transcript could name)
   speaker_identity     4 both  one person or two: HM authors with the same name (14/70 Piekarski) and the
                                ambiguous otzer term's candidates; on the first item of the lowest author
   piece_dibur_only     3 2min  otzer class whose maamar matched by opening words but not year
@@ -35,8 +36,15 @@ import collections
 import math
 import re
 
+import os
+import sys
+
 import ids
 import norm
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                'transcripts', 'scripts'))
+from lang_apply import is_niggun  # noqa: E402  (one rule for what a niggun is)
 
 OVERRIDES = ()
 
@@ -135,7 +143,9 @@ def run(ctx):
         if spk is None and sh in head:
             put('speaker_unknown', head[sh], class_rids[sh])
     for i, (spk, _m) in ctx.state['speakers.of_item'].items():
-        if spk is None and i in recs:
+        # a niggun (genre:niggun, no genre of speech; lang_apply.is_niggun) has no speaker to hear: no transcript
+        # names the singers (owner 2026-12-22: a niggun has no spoken language)
+        if spk is None and i in recs and not is_niggun(recs[i]['genre']):
             put('speaker_unknown', i, hm_settles(i))
     hm_items = ctx.inputs.by_key('hm_items')
     by_author = collections.defaultdict(list)

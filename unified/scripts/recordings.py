@@ -48,7 +48,9 @@ Columns:
                       evidence names (`piece_raw_sid`, from a folder label or title) says לגירסא / לעיונא
                       (text_fields.study_mode); null otherwise. The two classes share one piece (owner decision 3)
   audio_kind, audio_kind_method   `talk` on a niggun (genre:niggun) whose title says it is a talk
-                      ('מקורות …', 'SPEACH 2'; text_fields.is_talk), method `title`; null otherwise
+                      ('מקורות …', 'SPEACH 2'; text_fields.is_talk), method `title` (such a row also has
+                      genre:drasha, subjects.py); or that overrides/recordings.json gave genre:drasha (narrated
+                      tracks of Nichoach #9 and #10, checked by transcript), method `override`; null otherwise
   tanya_cycle         HM daily-Tanya rows (work:tanya/daily): {cycle: regular | leap, method, hm_category_id},
                       from the titles of the item's categories (hm_category_facts.tanya_cycle); else null
   hm_event            HM rows: {label, label_method, name, hm_category_id}: the item's category name as an
@@ -276,8 +278,11 @@ def run(ctx):
         r.update({'title_stem': stem, 'title_part': n, 'title_part_method': how})
         mz = text_fields.mitzvos(r['title']) if 'work:sefer_hamitzvos' in r['work'] else None
         r.update({'mitzvos': mz, 'mitzvos_method': 'title' if mz else None})
-        talk = 'genre:niggun' in r['genre'] and text_fields.is_talk(r['title'])
-        r.update({'audio_kind': 'talk' if talk else None, 'audio_kind_method': 'title' if talk else None})
+        # a talk among the niggunim: the title says so (subjects.py then adds genre:drasha), or a hand decision in
+        # overrides/recordings.json gave the niggun genre:drasha (a narrated track whose title names the niggun)
+        talk = 'genre:niggun' in r['genre'] and (text_fields.is_talk(r['title']) or 'genre:drasha' in r['genre'])
+        how = ('title' if text_fields.is_talk(r['title']) else 'override') if talk else None
+        r.update({'audio_kind': 'talk' if talk else None, 'audio_kind_method': how})
         # owner decision 3 (d1-7): לגירסא / לעיונא classes of one maamar share its piece; the mode is a column
         sm, smh = text_fields.study_mode(r['title']), 'title'
         if not sm and r['piece_sid']:

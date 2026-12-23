@@ -1,11 +1,11 @@
 {
- "rows":55841,
+ "rows":55911,
  "by_src":{
   "hm":{
-   "yi":16965,
-   "undecided":3015,
-   "he":351,
-   "en":5676
+   "yi":16974,
+   "undecided":3049,
+   "he":357,
+   "en":5697
   },
   "otzer":{
    "yi":3339,
@@ -84,12 +84,12 @@
    "yi->en":1
   },
   "hm|hm_library_en":{
-   "agree":5402,
-   "en->he":20,
-   "en->yi":88
+   "agree":5422,
+   "en->he":23,
+   "en->yi":91
   },
   "hm|otzer_match":{
-   "agree":2272,
+   "agree":2273,
    "yi->he":38,
    "he->yi":4
   },
@@ -151,17 +151,18 @@
   }
  },
  "methods":{
-  "audio_tiebreak":7273,
-  "audio_lid":43049,
-  "none":4575,
-  "audio_lid_v3":944
+  "audio_tiebreak":7274,
+  "audio_lid":43082,
+  "none":4609,
+  "audio_lid_v3":946
  },
  "confs":{
-  "medium":12893,
-  "high":38373,
-  "none":4575
+  "medium":12898,
+  "high":38404,
+  "none":4609
  },
- "mixed":4110,
- "override":583,
- "held":41
+ "mixed":4111,
+ "override":529,
+ "held":41,
+ "niggun":1835
 }

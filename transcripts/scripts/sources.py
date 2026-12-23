@@ -13,6 +13,8 @@ Read-only: nothing here writes outside transcripts/. One target per recording th
   dur, bytes, ext
   lang, lang_method      spoken language as the data has it now (null when none)
   title, speaker_id, genre, work, section, parsha, cal, piece, piece_method, year, part_no
+  niggun    lang_apply.is_niggun(genre): a song, with no spoken language to find (owner 2026-12-22); the
+            language and transcript queues leave it out (queue_build.live)
 
 Channel and chasidut rows that are copies of an archive recording (same_as_*) or have no
 audio of their own are left out: the archive row they copy is the target. The exception is a row with a
@@ -22,7 +24,11 @@ target, and the rows inside it carry `copy_of`, its qid. A run that hears each r
 import glob
 import json
 import os
+import sys
 from functools import lru_cache
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lang_apply import is_niggun  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -124,6 +130,7 @@ def targets():
                          z.get("title")))
     for t in out:
         t["copy_of"] = copy_of.get(t["qid"])
+        t["niggun"] = is_niggun(t["genre"])
     return out
 
 

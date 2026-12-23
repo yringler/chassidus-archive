@@ -187,9 +187,9 @@
   "audio_lid_v3":81,
   "audio_tiebreak":1298,
   "chasidut_match":1054,
-  "none":314,
+  "none":315,
   "playlist_map":17,
-  "series_majority":54,
+  "series_majority":53,
   "speaker_majority":73,
   "text_language_word":1676,
   "youtube_de_nl":706,
@@ -198,8 +198,8 @@
  "spoken_lang":{
   "en":2040,
   "he":3861,
-  "none":314,
-  "yi":6577
+  "none":315,
+  "yi":6576
  },
  "spoken_lang_audio":{
   "audio_new":2641,

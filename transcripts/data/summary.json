@@ -1,7 +1,7 @@
 {
- "lang_rows":55841,
- "lang_decided":51266,
- "opening_rows":254,
+ "lang_rows":55911,
+ "lang_decided":51302,
+ "opening_rows":258,
  "openings":{
   "piece_sid":13,
   "ls_volume":2,
@@ -10,5 +10,5 @@
   "cal":30,
   "speaker_id":0
  },
- "runs":["bakeoff","cal2","lid-b01","lid-g01","lid-g02","lid-g03","lid-g04","third-g01"]
+ "runs":["bakeoff","cal2","lid-b01","lid-c01","lid-g01","lid-g02","lid-g03","lid-g04","third-g01"]
 }

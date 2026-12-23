@@ -44,7 +44,7 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 
 | Source | Recordings read (h) | Labelled (h) | he / yi / en | Open (h) | Audio overrides catalog (h) |
 |---|---|---|---|---|---|
-| `hm` | 26,007 (12,788) | 22,992 (11,708) | 351 / 16,965 / 5,676 | 3,015 (1,080) | 150 (70) |
+| `hm` | 26,077 (12,801) | 23,028 (11,720) | 357 / 16,974 / 5,697 | 3,049 (1,081) | 156 (70) |
 | `otzer` | 8,955 (6,015) | 8,270 (5,531) | 4,907 / 3,339 / 24 | 685 (484) | 120 (86) |
 | `yt` | 8,864 (7,169) | 8,603 (6,627) | 2,872 / 3,897 / 1,834 | 261 (541) | 238 (137) |
 | `cn` | 10,647 (6,710) | 10,040 (6,237) | 7,983 / 1,905 / 152 | 607 (473) | 192 (178) |
@@ -52,19 +52,21 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 | `ba` | 199 (103) | 198 (103) | 0 / 4 / 194 | 1 (0) | 4 (2) |
 | `mg` | 10 (5) | 9 (5) | 0 / 0 / 9 | 1 (0) | 0 (0) |
 | `zi` | 490 (175) | 488 (175) | 29 / 10 / 449 | 2 (0) | 11 (2) |
-| **all** | 55,841 (33,452) | 51,266 (30,871) | 16,142 / 26,356 / 8,768 | 4,575 (2,581) | 722 (481) |
+| **all** | 55,911 (33,465) | 51,302 (30,883) | 16,148 / 26,365 / 8,789 | 4,609 (2,582) | 728 (482) |
 
-As of 2026-12-23, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02`, `lid-g03`, `lid-g04` (and `lid-b01` on CPU). **HM**: `lid-g03` read the 17,451 HM recordings with no language (8.07 GPU-hours) and `lid-g04` the 8,563 with one (3.34 GPU-hours). 101 HM files are gone from HM's host (404, as in `chassidus/data/hosting/media_head`; queues now skip them) and 71 did not decode in the kernel; they are retried on the CPU lane (`lid-c01`, [runbook.md](runbook.md)). The 'overrides' column counts the windows' label against the projects' current catalog values; the channel's and chasidut's `speaker_majority` now mostly lapses, because HM's audio shows those speakers teaching in more than one language (Reb Zalman Gopin, speaker 40: 676 Yiddish, 520 Hebrew), so those rows count as new rather than overridden. **Niggunim:** HM's niggunim (`genre:niggun`) are songs, so their "spoken language" is what the detectors make of singing: 68 of the 112 HM overrides are niggunim in HM's English library (`hm_library_en`) heard as Yiddish or Hebrew, and 481 more niggunim got a first language from the audio. Whether songs should carry an audio language at all is open (owner).
+This table is what the windows heard, niggunim included (HM's 1,835 niggunim in `data/lang/`: their label is kept here, but no source carries it, [below](#niggunim-no-spoken-language)).
+
+As of 2026-12-23, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02`, `lid-g03`, `lid-g04`, `lid-c01` (and `lid-b01` on CPU). **HM**: `lid-g03` read the 17,451 HM recordings with no language (8.07 GPU-hours) and `lid-g04` the 8,563 with one (3.34 GPU-hours). 101 HM files are gone from HM's host (404, as in `chassidus/data/hosting/media_head`; queues now skip them) and 71 did not decode in the kernel (one of them since gone, 404). The other 70 were retried on the CPU lane with whole-range fetches (`lid-c01`, 2.27 h of CPU, [runbook.md](runbook.md)): all 70 decoded, the 15 MP4 files named .mp3 among them; 42 are niggunim, and the 28 talks all got a label (en 19, he 6, yi 3). The 'overrides' column counts the windows' label against the projects' current catalog values; the channel's and chasidut's `speaker_majority` now mostly lapses, because HM's audio shows those speakers teaching in more than one language (Reb Zalman Gopin, speaker 40: 676 Yiddish, 520 Hebrew), so those rows count as new rather than overridden. **Niggunim** have no spoken language (owner, 2026-12-22; [below](#niggunim-no-spoken-language)): `data/lang/` keeps what the detectors heard in them, but no source carries it.
 
 By method: `audio_lid` the large majority, `audio_tiebreak` and `audio_lid_v3` for the rest ([../data/lang_summary.json](../data/lang_summary.json) `methods`, `confs`). 2,468 rows are `mixed` (two windows heard different languages); most of them were then labelled by the tie-break or large-v3, the rest are open.
 
 ## Where the audio overrides the catalog
 
-After `lid-g04` (2026-12-23) the windows' label differs from the projects' current catalog value on 722 recordings (481 hours; table above). **583 are applied overrides**; 41 are **held** (3 otzer, 38 HM: [below](#held-the-sources-own-yiddish-against-audio-hebrew)); and 98 of the 102 otzer rows held earlier are settled by full transcripts as Yiddish, so they agree with the catalog. (The count was 775 before the audio was applied: the channel's and chasidut's `speaker_majority` and `series_majority` now draw on languages the audio set, so many rows they used to mislabel have no catalog value or one that already agrees. Every row is in `data/lang/`.) Per source and catalog method (catalog → audio):
+After `lid-c01` (2026-12-23) the windows' label differs from the projects' current catalog value on 728 recordings (482 hours; table above). **529 are applied overrides** (583 before niggunim lost their language: 60 of the differences are niggunim, now `none_niggun`); 41 are **held** (3 otzer, 38 HM: [below](#held-the-sources-own-yiddish-against-audio-hebrew)); and 98 of the 102 otzer rows held earlier are settled by full transcripts as Yiddish, so they agree with the catalog. (The count was 775 before the audio was applied: the channel's and chasidut's `speaker_majority` and `series_majority` now draw on languages the audio set, so many rows they used to mislabel have no catalog value or one that already agrees. Every row is in `data/lang/`.) Per source and catalog method (catalog → audio):
 
 | Source | Overrides |
 |---|---|
-| HM | `hm_library_en` en→yi 88, en→he 20 (68 of them niggunim); `otzer_match` he→yi 4 (and 38 he against `otzer_match` yi, held: below) |
+| HM | `hm_library_en` en→yi 39, en→he 15 (the windows also put 52 en→yi and 8 en→he niggunim against the library: those have no language now); `otzer_match` he→yi 4 (and 38 he against `otzer_match` yi, held: below) |
 | otzer | `otzer_lang` yi→he 102 (by the windows; settled by transcripts: 98 yi, 1 he, 3 held), he→yi 15, he→en 1, yi→en 1, en→he 1 |
 | channel | `series_majority` yi→he 127, yi→en 5; `youtube_de_nl` yi→en 16, yi→he 15; `speaker_majority` yi→he 11, he→yi 8, en→yi 8, yi→en 7, en→he 4; `text_language_word` yi→he 11, yi→en 5; `youtube_en_latin_title` en→yi 10; and a few more in pairs of 1–2 |
 | chasidut | `series_majority` yi→he 66, he→yi 2; `text_language_word` yi→he 60, yi→en 5; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4; `speaker_majority` yi→he 7, en→he 3, en→yi 2, he→yi 2 |
@@ -72,7 +74,7 @@ After `lid-g04` (2026-12-23) the windows' label differs from the projects' curre
 | baras | `inferred` en→yi 4 |
 | zichronos | `default_en` en→yi 9; `source` he→yi 1, he→en 1 |
 
-All applied overrides by pair: yi→he 312, en→yi 133, he→yi 52, yi→en 46, en→he 32, he→en 8. By method: `audio_lid` 464, `audio_tiebreak` 106, `audio_lid_v3` 12, `transcript_he_yi` 1. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the window-level counts.
+All applied overrides by pair: yi→he 312, en→yi 84, he→yi 52, yi→en 46, en→he 27, he→en 8. By method: `audio_lid` 419, `audio_tiebreak` 98, `audio_lid_v3` 11, `transcript_he_yi` 1. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the window-level counts.
 
 What they look like:
 - **Rules that spread a language over a speaker or a series** (`speaker_majority`, `series_majority`) account for most: a speaker who teaches in two languages gets one. Channel speaker 73 and 12 (labelled English by majority) have Yiddish classes: on 195 of the 202 channel en→yi rows checked on 2026-12-22, the Yiddish model's transcript of the middle minute had 20–50 Yiddish function words per 100 and no English (`yt:12273`, `yt:5429`, `yt:8742`).
@@ -127,6 +129,29 @@ Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is 
 | `rid:10034` | Reb Yoel Kahn | פרק יא - #2 | `audio_lid_v3` | --- / hhh |
 | `rid:10145` | Reb Yoel Kahn | פרק כז - #1 | `audio_lid_v3` | hyy / hh- |
 
+
+## Niggunim: no spoken language
+
+**Owner's decision, 2026-12-22: a niggun has no spoken language.** What the detectors "hear" in singing is noise: 68 of the 112 HM overrides after `lid-g04` were niggunim in HM's English library heard as Yiddish or Hebrew, and local transcripts of the songs whose three windows all heard one language (2026-12-22, Whisper small on the CPU, below) are vocables and hallucinations ("Yama mai yama mai", "Thank you for watching!", Croatian, Hungarian). So `scripts/lang_apply.py` rule 5: a row whose genres include `genre:niggun` and no genre of speech (`SPEECH_GENRES`: sicha, maamar, drasha, farbrengen, story, daily, yechidus, ideas; `genre:rebbe_voice` is not one, so the Rebbe singing is a song) gets `spoken_lang` null with method **`none_niggun`**, whatever the audio or the catalog says, `hm_library_en` included. That method tells "a song" from "not known" (null method). An owner's decision for the recording (`override`) still wins. The catalog's value stays in `spoken_lang_catalog`; the audio's reading stays in `data/lang/` `spoken_lang` (`applied_lang` null, `applied_lang_method` `none_niggun`, `override` false).
+
+**Where it applies.** All 1,875 `genre:niggun` rows are HM's (no other source has the genre). 1,837 are songs; before the rule 1,047 of them carried a language (en 846: 606 `hm_library_en`, 240 from the audio; yi 182; he 19), now none. They are not "open": `unified/data/summary.json` counts them as `spoken_lang_audio_hm_niggun` (1,837), apart from `..._hm_open` (1,762, was 3,186); `data/lang_summary.json` `niggun` counts the 1,835 of them the audio read. 141 hours.
+
+**Talks filed as niggunim keep a language.** Some `genre:niggun` rows are speech; the genre was fixed upstream in unified's genre rule, so that the language rule reads only the genre:
+
+| Rows | What they are | Why they had `genre:niggun` | Fix |
+|---|---|---|---|
+| 8705 (a sicha of the Rebbe on whistling in a niggun), 9313 (a story), 11703 and 11707 (Reb Mendel Wechter, ניגונים #19, #20: Yiddish talk with singing) | speech | HM's **topic** ניגונים (450), which says what the item is about | `unified/scripts/subjects.py`: a topic gives no `genre:niggun` |
+| 19619, 19620 (weekly shiurim at Heichal Menachem, hemshechim and Likkutei Torah), 19628 and 19648 (one audio: a Project Likutei Sichos shiur) | shiurim | HM filed them in Reb Yoel's niggun folder ניגונים שונים (26167); 19648 got it from its duplicate 19628 | `unified/data/overrides/recordings.json`: genre:maamar (19619, 19620, as their siblings in HM's folder 29149) and genre:sicha (19628, 19648) |
+| 10 Heichal Negina מקורות … lectures (10480–10483, 10496, 10512, 10549, 10580, 10594, 10797) and Nichoach #10's six `SPEACH n` tracks | lectures about niggunim | their album folder | `subjects.py`: a niggun whose title says it is a talk (`text_fields.is_talk`) also gets **`genre:drasha`** (Lecture), flag `from_title:genre`; 16 rows |
+| 22 narrated tracks of Nichoach #9 and #10 (both of HM's copies, English and Hebrew: 19050, 19052, 19055, 19057, 19059, 19062, 19064, 19065, 19255, 19257, 19260, 19262, 19264, 19267, 19269, 19270, 19272, 19276, 19278, 19281, 19283, 19285) | a Hebrew narrator introduces the next niggun (20–209 s); the title names the niggun | their album folder; no title rule can tell | `overrides/recordings.json`: genre:drasha beside genre:niggun, each checked by a local transcript |
+
+A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini-site) and has `audio_kind` `talk` (method `title`, or `override` for the 22), 38 rows. 8705 and 9313 already had a speech genre (sicha, story), so the rule alone would have kept their language; they lost the topic's genre anyway, being no niggun.
+
+**Checked by hand** (2026-12-22): the 184 `genre:niggun` rows over 10 minutes or with another genre or a talk-like title, and the 118 whose three windows all heard speech. 51 were transcribed locally (Whisper small, int8, on the CPU; 45 s at 20/50/80% of a long file, the first 90 s of a short one; no GPU quota): the narrations above, and songs. 47453 (Yossi Cohen Kapelle, שמחת בית השואבה, 76 min, speaker 219) is music throughout (no words at any stretch). Some of Heichal Negina's English tracks open with 15–30 s of spoken English (the niggun's name and where it comes from: 3145, 10089) and are songs. The long albums (Nonstop Chabad 75 min, the Zalman Goldstein instrumentals) are music.
+
+**Unsure** (left as songs, no language): 19091 and 19296 (Nichoach, אדון הסליחות: the piyut's words, sung or chanted, Whisper heard them at p 0.37); the rest were not checked one by one (of all 1,883 rows before the fixes, no window gave a language on 1,093, one on 422, two on 200, three on 118; 50 were not read). 19080 (Nichoach #10 `SPEACH 6`, 37 s), a talk filed in HM's English library, was one of the decode failures; `lid-c01` heard Hebrew, as its local transcript did, so it is now `he`.
+
+**Effects.** The queues leave niggunim out (`sources.py` `niggun`, `queue_build.live`): pass 2 and 3 (`gaps.open_rows`, `gaps.full_rows`), the LID, third-vote and tie-break queues. Before the rule the full-transcription queue held 1,881 niggunim (147.8 hours: 1,714 from unified's `transcript_priority`, as HM author-0 items under `speaker_unknown`, and 167 more as archive rows); the first-2-minutes queue 296 (23.6 h); the LID queue 48 (1.4 h). unified's `transcript_priority` no longer asks `speaker_unknown` of a niggun (a transcript of a song names no speaker): 8,839 rows before, 7,168 after. chasidut's and the channel's `speaker_majority` read unified's `spoken_lang`, now null on niggunim, so they no longer count them; their `series_majority` and `rows_majority` run on their own rows, none of them niggunim. One channel row, `yt:10821` (a copy of HM 7836, Reb Yoel's ניגון התוועדות, the channel's genre farbrengen), took its language from the HM row by `archive_match` and now has none.
 
 ## Doubts
 

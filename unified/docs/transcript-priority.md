@@ -23,7 +23,7 @@ Dropped before scoring:
 | `dup_ambiguous` | Whether a tier-B cross-site pair is one recording (per otzer class with tier-B files) | 5 | 1.0 | first_2min_both | 421 | 228.7 |
 | `hm_credit_no_match` | Which HM item, if any, a credited otzer file is (per class) | 4 | 0.8 | first_2min | 53 | 37.3 |
 | `speaker_conflict` | Who is speaking, where a file name, ID3 or identical bytes disagree with the catalog | 5 | 0.5 | first_2min | 57 | 37.7 |
-| `speaker_unknown` | Speaker of an otzer no-speaker class or an HM author-0 item | 2 | 0.5 | first_2min | 2,243 | 188.3 |
+| `speaker_unknown` | Speaker of an otzer no-speaker class or an HM author-0 item that is not a niggun (2026-12-22: a transcript of a song names no speaker) | 2 | 0.5 | first_2min | 2,243 | 188.3 |
 | `speaker_identity` | Whether two HM authors (Piekarski 14/70, Wolosow 217/218) are one person | 4 | 0.5 | first_2min_both | 2 | 1.4 |
 | `piece_dibur_only` | Which year's maamar it is (words match an HM piece, year or owner does not, or several do) | 3 | 1.0 (0.3 with ד"ה) | first_2min | 465 | 345.8 |
 | `piece_unmatched` | Which maamar or sicha it is | 3 | 1.0 (0.3 with ד"ה) | first_2min | 263 | 192.5 |
@@ -35,6 +35,8 @@ Dropped before scoring:
 | `possible_mislabel` | Which section a near pair filed in two places really is | 3 | 1.0 | full | 19 | 13.0 |
 
 Rows: 9,806. Need: first_2min 9,296, first_2min_both 491, full 19. Hours count each row's representative file once per reason.
+
+2026-12-22: niggunim (`genre:niggun` and no genre of speech, `../../transcripts/scripts/lang_apply.py` `is_niggun`) no longer get `speaker_unknown`: it fell from 2,242 rows to 568 (57.1 h), and the table from 8,839 rows to 7,168 (need first_2min 6,900, first_2min_both 257, full 11). The counts above are from an earlier build.
 
 ## Top 100
 

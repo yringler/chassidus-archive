@@ -35,8 +35,9 @@ STATED_LANG = {"otzer_lang", "hm_library_en", "otzer_match"}
 
 
 def live(ts):
-    """Targets worth a fetch: not a file the source's own HEAD capture found gone (sources.hm_gone)."""
-    return [t for t in ts if not t.get("gone")]
+    """Targets worth a fetch: not a file the source's own HEAD capture found gone (sources.hm_gone), and not a
+    niggun (sources `niggun`: a song has no spoken language and nothing to transcribe, owner 2026-12-22)."""
+    return [t for t in ts if not t.get("gone") and not t.get("niggun")]
 
 
 def live_targets():
@@ -222,7 +223,7 @@ def third_rows(srcs, exclude_runs=()):
     rows = []
     for q, r in outputs.merged(skip_runs=("smoke",)).items():
         t = by.get(q)
-        if not t or t["src"] not in srcs or not r.get("lid") or r.get("lid3") or q in skip:
+        if not t or not live([t]) or t["src"] not in srcs or not r.get("lid") or r.get("lid3") or q in skip:
             continue
         d = rule_lang.decide(r)
         lang = d["spoken_lang"]
@@ -249,7 +250,7 @@ def tiebreak_rows():
     by = sources.by_qid()
     rows = []
     for q, r in outputs.merged(skip_runs=("smoke",)).items():
-        if q not in by or not r.get("lid") or r["asr"]:
+        if q not in by or not live([by[q]]) or not r.get("lid") or r["asr"]:
             continue
         if rule_lang.decide(r)["spoken_lang"] is None:
             rows.append(qrow(by[q], ["tb"], why=f"tb:{by[q]['src']}"))
