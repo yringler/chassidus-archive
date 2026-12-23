@@ -13,6 +13,7 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check as C         # noqa: E402
+import guide as G         # noqa: E402
 import job as J           # noqa: E402
 import results as R       # noqa: E402
 import source_text as X   # noqa: E402
@@ -305,6 +306,56 @@ class Wanted(unittest.TestCase):
         jobs = [j for x in b.values() for j in x]
         self.assertEqual(sum(map(len, jobs)), 67)
         self.assertEqual([len(j) for j in jobs[:3]], [6, 1, 1])
+
+
+def chapter(e=300):
+    audio = lambda s, e: [{"qid": "rid:7", "s": s, "e": e, "role": "main"}]  # noqa: E731
+    pair = lambda *fs: {f"{f}_{x}": {"en": "A home below", "he": "דירה בתחתונים"}[x] for f in fs for x in ("en", "he")}  # noqa: E731
+    block = {"block_id": "b1", "kind": "mashal", "whose": ["teacher"], "audio": audio(0, e), **pair("title", "text"),
+             **{f"{f}_{x}": None for f in ("question", "source") for x in ("en", "he")}}
+    sec = {"section_id": "s1", "on_text": True, "audio": audio(0, e), "blocks": [block], **pair("title", "summary", "in_maamar")}
+    return {"n": 1, "text_links": [], "questions": [{"section_id": "s1", **pair("q")}], "terms": [], "sections": [sec], "omitted": [],
+            "flags_handled": [], **pair("title", "line", "overview")}
+
+
+class Guide(unittest.TestCase):
+    segs = {"rid:7": doc(minutes=5)["segments"]}
+    flag = {"s": 100, "e": 120, "level": "trim", "category": "politics"}
+
+    def errors(self, ch, flags=()):
+        return G.check(G.fill(ch, self.segs), self.segs, {"rid:7": list(flags)})[0]
+
+    def test_a_right_chapter_passes(self):
+        self.assertEqual(self.errors(chapter()), [])
+
+    def test_times_run_to_the_end_of_the_last_line(self):
+        a = G.snap({"qid": "rid:7", "s": 21, "e": 50, "role": "main"}, self.segs["rid:7"])
+        self.assertEqual((a["s"], a["e"]), (20.0, 60.0))
+        self.assertTrue(a["quote"].startswith("so 2 we learn"))
+
+    def test_class_left_out_must_be_named(self):
+        ch = chapter(e=100)
+        self.assertIn("omitted does not name it", self.errors(ch)[0])
+        ch["omitted"] = [{"qid": "rid:7", "s": 110, "e": 300, "reason": "logistics"}]
+        self.assertEqual(self.errors(ch), [])
+
+    def test_flags(self):
+        self.assertIn("flags_handled", self.errors(chapter(), [self.flag])[0])
+        self.assertIn("on hold", self.errors(chapter(), [dict(self.flag, level="hold")])[0])
+        self.assertEqual(self.errors(dict(chapter(), flags_handled=[{"qid": "rid:7", "s": 100, "e": 120}]), [self.flag]), [])
+
+    def test_both_languages_and_ids(self):
+        ch = chapter()
+        ch["sections"][0]["blocks"][0].update(text_he=None, block_id="s1")
+        e = self.errors(ch)
+        self.assertTrue(any("one language" in x for x in e) and any("used twice" in x for x in e))
+
+    def test_preview_escapes(self):
+        ch = chapter()
+        ch["sections"][0]["blocks"][0]["text_en"] = "<script>x</script> *bittul*"
+        page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
+        self.assertIn("&lt;script&gt;x&lt;/script&gt; <i>bittul</i>", page)
+        self.assertIn("https://a/x.mp3#t=0", page)
 
 
 class WholeRun(unittest.TestCase):

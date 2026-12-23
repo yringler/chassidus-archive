@@ -1,0 +1,57 @@
+# Study guides
+
+For whoever writes, checks or shows one. A study guide turns one teacher's series of classes on one text into pages to read, find one's way in and print, where every paragraph leads to the second of the recording it came from. It is there to connect a learner to the class, not to replace it. Plan: [plan.md](plan.md#2-what-people-get), feature 10.
+
+**State (v0.1, 2026-12-23):** a draft format, tried on one chapter: chapter 4 of Basi LeGani 5711 as taught by Reb Chaim Shalom Deitch (nine Hebrew classes, 5.7 hours, `rid` 1004111–1004119). The other chapters wait until this one has been read by a person, because in `shaar-hayichud-sections` about 45 chapters were rewritten when rules changed late. The shape comes from a UX review of that project's guides and of this one's material.
+
+**Why this series first:** it goes through the whole maamar in order, all nine classes have a reading, and the maamar is learned for 10 Shevat (January 18).
+
+## The files
+
+In the private repository, until a person has listened: `guides/<guide_id>/guide.json` and `chapter-NN.json`. Nothing in a guide goes on a site or in this repository before that. `*` is a pair, `_en` and `_he`, that says the same.
+
+| Level | Fields |
+|---|---|
+| Guide | `guide_id`, `teacher_id`, `piece_sid`, `title*`, `line*`, `overview*`, `text_links[]` (`site`, `url`), `classes[]` (`qid`, `n`, `audio_sha256`, `audio_url`, `title*`), `chapters[]`, `review_state` |
+| Chapter | `n`, `title*`, `line*`, `overview*`, `text_links[]`, `class_seconds`, `questions[]` (`q*`, `section_id`), `terms[]` (`term_id`, `term*`, `gloss*`), `sections[]`, `made`, `review_state` |
+| Section | `section_id`, `ord`, `on_text`, `title*`, `summary*`, `in_maamar*`, `opening_words_he`, `opening_words_method`, `audio[]`, `blocks[]` |
+| Block | `block_id`, `ord`, `kind`, `title*` (mashal, story), `question*` (question), `text*`, `whose[]`, `source*`, `audio[]`, `begins_class` |
+| Audio | `qid`, `s`, `e`, `role` (`main`, or `again` for a second telling), `quote` |
+| Private, never published | `omitted[]` (`qid`, `s`, `e`, `reason`, `note`), `flags_handled[]`, `notes[]`, and every `quote` |
+
+- `kind`: `explanation`, `question`, `mashal` (also a worked example), `story`, `practice`, `aside`.
+- `whose`: `source` (the text taught), `teacher`, `rebbe` (any Rebbe he quotes; the text says which), `other`, `unclear`.
+- `opening_words_he`: the first words of the printed text the section explains. They are taken from print, never from the transcript, so they are null until the print has been checked.
+- Ids are words, given once and never used again for something else.
+- `text` may hold `*italics*` for a transliterated term, and nothing else.
+
+## Writing one
+
+Start from the saved results of the classes: the outline gives the sections, the moments the blocks, the flags what to keep out. Then write from the transcript. The results are a map; a guide needs the steps between.
+
+1. **The text's chapters are the order**, and inside a chapter the order of the class. A story stays where he told it. A stretch of about four minutes or more away from the text is its own section with `on_text` false.
+2. **One block is one thought**, 40 to 110 words, a story up to 150. A chapter has 3 to 8 sections and up to 1,900 words. A page shows one section open.
+3. **`in_maamar`** says what the text itself claims, as this class teaches it. The blocks are the class. Never fill in from the printed text or from memory.
+4. **Write the text as it may be published.** Leave out what a reading flagged `trim`, or write around it, and say so in `flags_handled`. Nothing from a stretch on `hold`.
+5. **Name the teacher** when a "he" could be read as the Rebbe or as G-d.
+6. When a voice cannot be told apart, write "someone in the class".
+7. **Everything he taught is in a block or in `omitted`**, with a reason: `logistics`, `reading`, `repetition`, `unclear`, `sensitive`, `personal`, `other`.
+8. A set phrase the transcript garbles the same way each time is read by its commonest form, and noted in `notes` if anything rests on it.
+9. The questions at the top are the ones a learner would ask, and each opens the section that answers it. No quizzes.
+10. The rest is as in [format.md](format.md#3-writing-rules).
+
+For the times, give the second marks of the first and last line used. `guide.py fill` turns them into the start of the first line and the end of the last, and copies the opening words into `quote`.
+
+```bash
+python3 -I annotations/scripts/guide.py fill    <chapter.json> <transcripts folder>
+python3 -I annotations/scripts/guide.py check   <chapter.json> <transcripts folder> <results folder>
+python3 -I annotations/scripts/guide.py preview <chapter.json> <page.html>
+```
+
+The checker finds missing languages, times outside the class, class that nothing mentions, and flags nobody dealt with. It cannot tell whether a block is true. So a second agent, which did not write the chapter, compares every block with the transcript, and then a person listens.
+
+**What that second reading found in chapter 4 (26 blocks):** 5 with a claim or a speaker to correct, 14 with a smaller fix (most often a time that stopped before the last line), and 7 fully right. One section lacked a block for its own main point. All were corrected. No one has listened yet.
+
+## On the sites
+
+Agreed with the thread that places the transcript features: a guide lives on its teacher's mini-site, here `/reb-chaim-shalom/guides/basi-legani-5711/`, with a page for each chapter and one page for print. A teacher without a mini-site gets it under the course on the series site. The course, the maamar's page and each recording link to it. The page prints fields and decides nothing.

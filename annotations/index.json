@@ -7,7 +7,8 @@
   "TODO.md": "what waits for the transcripts, or for a person",
   "docs/plan.md": "features, method, order of work, owner decisions",
   "docs/format.md": "result fields, writing rules, public filter, checks, paths, rerun rules (draft)",
-  "docs/runbook.md": "how to run a batch and the test"
+  "docs/runbook.md": "how to run a batch and the test",
+  "docs/guides.md": "study guides: what one is, its fields, how it is written and checked"
  },
  "files": {
   "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; VERSION",
@@ -19,6 +20,7 @@
   "scripts/results.py": "paths, versions, the current result, joining long recordings",
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/job.py": "prepare, finish, push, status",
+  "scripts/guide.py": "study guides: fill the times, check, preview page",
   "scripts/test_annotations.py": "tests"
  }
 }
