@@ -23,6 +23,7 @@ const BUDGET: Record<string, number> = {
   'sections.ts': 0.6 * KB, // open the group a link points at, "Expand all"
   'seek.ts': 0.3 * KB, // a part's time link plays the page's player from there (zichronos installments)
   'live.ts': 0.8 * KB, // marks the part of a class being heard (docs/transcript-features.md)
+  'inside.ts': 6 * KB, // moments inside classes, on /search only (with search.ts, which it stands in)
   'wa.ts': 48 * KB, // stack.md: "about 41 KB for the first component" (the drawer is 43 KB)
 };
 
@@ -62,6 +63,7 @@ describe('client script budgets (gzip -9)', () => {
       'sections.ts': closure(b.meta.main, 'sections.ts'),
       'seek.ts': closure(b.meta.main, 'seek.ts'),
       'live.ts': closure(b.meta.main, 'live.ts'),
+      'inside.ts': closure(b.meta.main, 'inside.ts'),
       'wa.ts': closure(b.meta.main, 'wa.ts'),
     };
     console.table(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, { bytes: v, budget: BUDGET[k] }])));

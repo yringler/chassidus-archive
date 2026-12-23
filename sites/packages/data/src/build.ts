@@ -323,7 +323,13 @@ export function build(opts: BuildOptions): BuildResult {
   if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   emitAll(inp, model, policy, opts, files, warnings);
   const manifest = writeAll(inp, model, policy, opts, files);
-  if (opts.notesOut) writeNotes(opts.notesOut, manifest.build, notes);
+  if (opts.notesOut) {
+    writeNotes(opts.notesOut, manifest.build, notes, (id) => {
+      const d = byId.get(id)!;
+      const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
+      return of && of !== id ? of : null;
+    });
+  }
   return { manifest, warnings };
 }
 
