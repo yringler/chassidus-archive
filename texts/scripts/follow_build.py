@@ -32,7 +32,7 @@ OUT = os.path.join(DATA, "follow")
 VERSION = "1"
 SURE = {"he": 34, "yi": 26}          # a hit's score from which chance is ruled out (../docs/follow.md, "How sure")
 VISIT = 600                          # seconds: later than this, the same paragraph is a new visit
-SHORT = 14                           # letters: a shorter reading is as likely as not a common phrase said for itself
+SHORT = 24                           # letters, about six words: most doubtful readings in the samples were shorter
 SHARD = 240_000
 
 

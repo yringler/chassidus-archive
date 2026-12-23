@@ -113,9 +113,9 @@ const tanyaText: ModuleDef = {
     const head = pageHead(ctx, `<span class="ms-bignum">${bigNumber(s.n, '')}</span>${bi(s.label_en, s.label_he)}`, t('text'));
     return `${head}<div class="tn-follow" data-ms-follow="${esc(url)}">
 <div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${t('choose')} <span class="ms-n">${c.classes.length}</span></button></div>
-<p class="ms-note">${t('machine')}</p>
-<div class="tn-textbar"><label>${t('goTo')} <select data-f-goto ${aria('goTo')}><option value=""></option>${c.paras.map((x) => `<option>${x.p}</option>`).join('')}</select></label>
-<button type="button" class="ms-btn" data-f-points aria-pressed="true">${t('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
+<p class="tn-notice" role="note"><strong>${t('noticeLead')}</strong> ${t('notice')}</p>
+<div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true">${t('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
+<nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria('goTo')}>${c.paras.map((x) => `<a href="#p${x.p}">${x.p}</a>`).join('')}</nav>
 <article class="tn-text" dir="rtl" lang="he">${paras}</article>
 <p class="ms-note">${t('credit')} (${esc(c.copyright)}, ${esc(c.license)})</p>
 <dialog class="tn-sheet" data-f-sheet ${aria('choose')}></dialog>

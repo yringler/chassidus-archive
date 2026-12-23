@@ -23,7 +23,7 @@
 | 6 | **Daily companion**: "Rabbi X on today's Tanya" in three lines. One daily English Tanya series is 743 classes in only 173 h **[V]** | daily learners |
 | 7 | **English notes on Yiddish classes**, condensed, every paragraph tied to the audio. 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers |
 | 8 | **Pages for ideas** (bittul, dirah b'tachtonim): where each teacher spends longest on it | learners, teachers |
-| 9 | **Follow along with the text**: the class is now at this line. Tanya first (built 2026-12-23, off until a person has listened: [follow.md](../../texts/docs/follow.md)) | bochurim |
+| 9 | **Follow along with the text**: the class is now at this line. Tanya first (built 2026-12-23, Hebrew and Yiddish on, with a notice: [follow.md](../../texts/docs/follow.md)) | bochurim |
 | 10 | **Full study guides**, as in shaar-hayichud, for a few series | serious learners |
 | 11 | Word-for-word search in Hebrew and English | researchers |
 

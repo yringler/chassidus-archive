@@ -1,15 +1,15 @@
 # Where in the text a class is
 
-`data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not yet by listening, and the sites show a language only after a person who understands it has listened (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
+`data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not by listening. The site shows Hebrew and Yiddish, with a notice that mistakes are to be expected and that the spoken shiur is the authority (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
 
 ## The result (2026-12-23)
 
 | | Classes tried | With sure places | None found | Transcript unusable | Hours of the timed classes | Of them, sure reading |
 |---|---|---|---|---|---|---|
-| Hebrew | 4,200 | 4,109 | 91 | 0 | 2,362 | 267 |
-| Yiddish | 469 | 439 | 27 | 3 | 349 | 34 |
+| Hebrew | 4,200 | 4,103 | 97 | 0 | 2,358 | 250 |
+| Yiddish | 469 | 439 | 27 | 3 | 349 | 31 |
 
-49,309 stays on a paragraph, sure or not. The Tanya site could show 3,854 of these classes, if both languages were open; the rest are copies, or play from another file than the one timed.
+42,288 stays on a paragraph, sure or not. The Tanya site shows 3,849 of the timed classes, 3,621 of them Hebrew; the rest are copies, or play from another file than the one timed.
 
 ## What is derived, from what
 
@@ -38,7 +38,7 @@ So both sides become strings of consonants:
 
 ## How sure
 
-`sure` is what a page may show. A stay is sure when its best hit scores at least 34 (Hebrew) or 26 (Yiddish), and it is next to the last sure place, or has six words behind it, or the next stay is beside it. A reading of fewer than 14 letters is dropped: in the samples, errors were nearly all scraps of one or two words that are common everywhere.
+`sure` is what a page may show. A stay is sure when its best hit scores at least 34 (Hebrew) or 26 (Yiddish), and it is next to the last sure place, or has six words behind it, or the next stay is beside it. A reading of fewer than 24 letters, about six words, is dropped: a page shows nothing rather than a guess, and most doubtful readings in the first samples were shorter than that. It costs about one reading in five.
 
 **The scores against chance.** 20 classes a language were matched with their own chapter and with a wrong chapter of the same length, where every hit is a false one:
 
@@ -51,23 +51,25 @@ So both sides become strings of consonants:
 
 These classes were also used to choose the costs, so the true rates may be a little worse.
 
-**Read against the transcript.** Random sure readings, from classes not used for the counts or the costs, after the rules above were fixed: the marked words and what the transcript has at that second were compared by an AI agent, not by a person, and nobody listened.
+**Read against the transcript.** Random sure readings, from classes not used for the counts or the costs. An AI agent, not a person, compared the marked words with what the transcript has at that second. Nobody listened.
 
-| | From | Checked | Plainly the same words | Doubtful or wrong |
+| | Shortest reading kept | Checked | Plainly the same words | Doubtful or wrong |
 |---|---|---|---|---|
-| Hebrew | chasidut.net (`cn:`) | 50 | 46 | 4 |
-| | the other sources (`rid:`, `yt:`) | 40 | 35 | 5 |
-| Yiddish | chasidut.net | 40 | 37 | 3 |
-| | the other sources | 30 | 29 | 1 |
+| Hebrew, the rule as it is now | 24 letters | 50 | 48 | 2 |
+| Yiddish, the rule as it is now | 24 letters | 40 | 39 | 1 |
+| Hebrew, before | 14 letters | 90 | 81 | 9 |
+| Yiddish, before | 14 letters | 70 | 66 | 4 |
 
-What goes wrong, from those samples: a common phrase said for itself ("הכל בכתבי האר״י", in the middle of talk about the Arizal), and a teacher who retells a line in words close to it. What goes right includes lines that are hard to recognize in the transcript: "הלכך, גם בחינת המקום והזמן בטילים" is found where the transcript has "אם קילקור גם בחינש המוקוים והזמם בתהילים".
+The limit was raised after the first samples, and the 50 and the 40 were drawn afresh after that.
+
+What goes wrong, from those samples: a common phrase said for itself, and a teacher who retells a line in words close to it. What goes right includes lines that are hard to recognize in the transcript: "הלכך, גם בחינת המקום והזמן בטילים" is found where the transcript has "אם קילקור גם בחינש המוקוים והזמם בתהילים".
 
 **The chapter.** Taking the chapter with the most words read, over the classes not used for tuning:
 
 | | Classes | The catalog's chapter | The chapter beside it | Another chapter | The catalog gives none | No sure place |
 |---|---|---|---|---|---|---|
-| Hebrew | 4,098 | 3,744 | 105 | 68 | 91 | 90 |
-| Yiddish | 366 | 301 | 15 | 3 | 21 | 26 |
+| Hebrew | 4,098 | 3,738 | 107 | 68 | 89 | 96 |
+| Yiddish | 366 | 300 | 16 | 3 | 21 | 26 |
 
 Many of "another chapter" are classes that are filed under one chapter and read from several, or are filed wrongly:
 
@@ -77,41 +79,41 @@ In these the class reads at least 100 words of one chapter and has no sure place
 
 | Class | The catalogs say | It reads from | Words |
 |---|---|---|---|
-| `yt:5679` | likkutei_amarim:25 | igeres_hakodesh:25 | 700 |
-| `yt:6213` | likkutei_amarim:5 | likkutei_amarim:2 | 627 |
-| `rid:1004869` | shaar_hayichud:10 | shaar_hayichud:7 | 537 |
-| `rid:1004870` | shaar_hayichud:11 | shaar_hayichud:7 | 534 |
-| `rid:1004867` | shaar_hayichud:9 | shaar_hayichud:7 | 532 |
-| `rid:1004863` | shaar_hayichud:8 | shaar_hayichud:6 | 504 |
-| `cn:15042` | likkutei_amarim:12 | likkutei_amarim:14 | 500 |
-| `cn:11692` | likkutei_amarim:17 | likkutei_amarim:15 | 489 |
-| `cn:8782` | igeres_hakodesh:17 | igeres_hakodesh:15 | 440 |
-| `rid:1004872` | shaar_hayichud:12 | shaar_hayichud:7 | 433 |
-| `cn:8191` | likkutei_amarim:46 | likkutei_amarim:44 | 414 |
-| `cn:13440` | igeres_hakodesh:1 | igeres_hakodesh:29 | 390 |
-| `cn:13790` | likkutei_amarim:31 | likkutei_amarim:33 | 382 |
-| `cn:9566` | likkutei_amarim:44 | likkutei_amarim:46 | 367 |
-| `cn:278` | igeres_hakodesh:11 | igeres_hakodesh:26 | 336 |
-| `yt:5675` | likkutei_amarim:25 | igeres_hakodesh:25 | 313 |
-| `cn:13775` | likkutei_amarim:38 | likkutei_amarim:51 | 291 |
-| `cn:14857` | igeres_hakodesh:2 | igeres_hakodesh:12 | 274 |
-| `cn:1014` | likkutei_amarim:27 | likkutei_amarim:37 | 272 |
-| `cn:14140` | igeres_hateshuva:8 | likkutei_amarim:51 | 267 |
-| `yt:5687` | likkutei_amarim:25 | igeres_hakodesh:25 | 263 |
-| `cn:14706` | igeres_hakodesh:1 | igeres_hakodesh:8 | 262 |
-| `cn:372` | igeres_hakodesh:12 | igeres_hakodesh:7 | 260 |
-| `cn:9573` | likkutei_amarim:44 | likkutei_amarim:46 | 252 |
-| `cn:4760` | igeres_hakodesh:24 | igeres_hakodesh:22 | 246 |
-| `cn:5867` | igeres_hakodesh:1 | igeres_hakodesh:5 | 235 |
-| `yt:5164` | likkutei_amarim:46 | likkutei_amarim:48 | 231 |
+| `yt:5679` | likkutei_amarim:25 | igeres_hakodesh:25 | 692 |
+| `yt:6213` | likkutei_amarim:5 | likkutei_amarim:2 | 606 |
+| `rid:1004869` | shaar_hayichud:10 | shaar_hayichud:7 | 519 |
+| `rid:1004870` | shaar_hayichud:11 | shaar_hayichud:7 | 513 |
+| `rid:1004867` | shaar_hayichud:9 | shaar_hayichud:7 | 508 |
+| `rid:1004863` | shaar_hayichud:8 | shaar_hayichud:6 | 475 |
+| `cn:11692` | likkutei_amarim:17 | likkutei_amarim:15 | 460 |
+| `cn:15042` | likkutei_amarim:12 | likkutei_amarim:14 | 454 |
+| `rid:1004872` | shaar_hayichud:12 | shaar_hayichud:7 | 411 |
+| `cn:8191` | likkutei_amarim:46 | likkutei_amarim:44 | 408 |
+| `cn:8782` | igeres_hakodesh:17 | igeres_hakodesh:15 | 397 |
+| `cn:13440` | igeres_hakodesh:1 | igeres_hakodesh:29 | 385 |
+| `cn:13790` | likkutei_amarim:31 | likkutei_amarim:33 | 372 |
+| `cn:9566` | likkutei_amarim:44 | likkutei_amarim:46 | 341 |
+| `cn:278` | igeres_hakodesh:11 | igeres_hakodesh:26 | 332 |
+| `yt:5675` | likkutei_amarim:25 | igeres_hakodesh:25 | 299 |
+| `cn:13775` | likkutei_amarim:38 | likkutei_amarim:51 | 280 |
+| `cn:14857` | igeres_hakodesh:2 | igeres_hakodesh:12 | 268 |
+| `cn:1014` | likkutei_amarim:27 | likkutei_amarim:37 | 268 |
+| `yt:5687` | likkutei_amarim:25 | igeres_hakodesh:25 | 258 |
+| `cn:14140` | igeres_hateshuva:8 | likkutei_amarim:51 | 258 |
+| `cn:14706` | igeres_hakodesh:1 | igeres_hakodesh:8 | 256 |
+| `cn:372` | igeres_hakodesh:12 | igeres_hakodesh:7 | 255 |
+| `cn:9573` | likkutei_amarim:44 | likkutei_amarim:46 | 233 |
 | `cn:11861` | likkutei_amarim:31 | likkutei_amarim:29 | 231 |
-| `cn:8667` | igeres_hakodesh:1 | igeres_hakodesh:10 | 225 |
-| `cn:8178` | likkutei_amarim:42 | likkutei_amarim:44 | 206 |
+| `cn:8667` | igeres_hakodesh:1 | igeres_hakodesh:10 | 222 |
+| `cn:4760` | igeres_hakodesh:24 | igeres_hakodesh:22 | 221 |
+| `yt:5164` | likkutei_amarim:46 | likkutei_amarim:48 | 220 |
+| `cn:5867` | igeres_hakodesh:1 | igeres_hakodesh:5 | 208 |
 | `rid:1045920` | likkutei_amarim:47 | likkutei_amarim:31 | 201 |
-| `cn:46` | likkutei_amarim:39 | likkutei_amarim:29 | 194 |
-| `yt:5697` | likkutei_amarim:26 | igeres_hakodesh:25 | 190 |
-| `yt:5652` | likkutei_amarim:24 | igeres_hakodesh:24 | 179 |
-| `cn:2575` | likkutei_amarim:48 | likkutei_amarim:46 | 152 |
+| `cn:8178` | likkutei_amarim:42 | likkutei_amarim:44 | 196 |
+| `cn:46` | likkutei_amarim:39 | likkutei_amarim:29 | 191 |
+| `yt:5652` | likkutei_amarim:24 | igeres_hakodesh:24 | 171 |
+| `yt:5697` | likkutei_amarim:26 | igeres_hakodesh:25 | 170 |
+| `cn:2575` | likkutei_amarim:48 | likkutei_amarim:46 | 134 |
 
 ## What is not known
 
@@ -133,7 +135,6 @@ python3 texts/scripts/test_follow.py
 
 ## To show a language
 
-1. A person who understands it listens to random places (30 are enough to see whether it is good).
-2. Add the language to `langs` in `sites/config/follow.json`, and build.
+`langs` in `sites/config/follow.json`; each language is its own switch, and taking it out turns it off. Hebrew and Yiddish were put there on 2026-12-23. The owner decided that day that the transcript features go on with a clear notice, without waiting for someone to listen. That was said of the notes on Hebrew and English classes; applying it to this page, and to Yiddish, is a reading of it that the owner confirms by merging. A person listening to 30 random places would still tell more than any check so far.
 
 `FOLLOW_LANGS=he,yi npm run build:data` (in `sites/`) shows it on your own machine without that. What the page does: [sites/docs/minisites/tanya.md](../../sites/docs/minisites/tanya.md#follow-along).

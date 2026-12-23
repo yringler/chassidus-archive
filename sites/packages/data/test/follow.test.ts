@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildFollow, followLangs } from '../src/follow';
-import { followPath, type RecordingDetail } from '../src/types';
+import { buildFollow, followLangs, followPath } from '../src/follow';
+import type { RecordingDetail } from '../src/types';
 
 const top = mkdtempSync(join(tmpdir(), 'follow-'));
 const sites = join(top, 'sites');

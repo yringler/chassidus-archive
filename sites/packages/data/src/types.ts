@@ -65,11 +65,6 @@ export const DATA_FILES = {
  */
 export const SPEAKERS_RETIRED_FILE = 'speakers-retired.json';
 
-/** Path of a chapter's text with its classes' places (`FollowChapter`); the sid's own words, `:` and `/` as `.`. */
-export function followPath(sid: Sid): string {
-  return `follow/${sid.slice(4).replace(/[:/]/g, '.')}.json`;
-}
-
 /**
  * Most rows per slice part. A slice with more rows (or more than `SLICE_PART_BYTES` of them) is
  * paged: parts are numbered from 1, each holds at most this many rows in ordinal order, and every

@@ -358,7 +358,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |
 | `calendar/counts.json` | recordings per `cal` sid and per parsha, by role; per `cal` sid the ordinals with role `delivered` / `both` and the headline about/said counts | **[V]** 106 KB |
-| `follow/<work>.<section>.json` | a chapter's printed text and the classes' places in it; none while no language is open (d1-19, [Follow along](#follow-along)) | |
+| `follow/<work>.<section>.json` | a chapter's printed text and the classes' places in it; 119 with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
 | `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
 | `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
 | `transcripts/` | reserved; empty | 0 |
@@ -436,7 +436,7 @@ No site splits a label to get any of this. **[V]** `real.test.ts`: 30 Kislev 578
 
 `src/follow.ts` joins `../texts/data/follow/` (where in Tanya each class is, second by second; [../../texts/docs/follow.md](../../texts/docs/follow.md)) and the printed text into `follow/<work>.<section>.json`, one `FollowChapter` for each chapter: its paragraphs, and for each class its stays (`visits`: seconds, paragraph, characters) and when it leaves for another chapter (`away`). What gets in:
 
-- **Only languages in `config/follow.json` `langs`.** With none, no file is written, and no site shows a page or a link. A language is added after a person who understands it has listened. `FOLLOW_LANGS=he,yi npm run build:data` overrides it for a local preview.
+- **Only languages in `config/follow.json` `langs`.** With none, no file is written, and no site shows a page or a link. Each is its own switch; Hebrew and Yiddish are on. `FOLLOW_LANGS=he,yi npm run build:data` overrides it for a local preview.
 - **Only canonical recordings whose `play.url` is the `audio_url` that was timed.** Another upload of the same class may start at another second.
 - **Only `sure` stays.**
 

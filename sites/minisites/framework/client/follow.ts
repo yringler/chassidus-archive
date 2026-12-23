@@ -234,6 +234,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     for (const [p, x] of paras) {
       const n = read.get(p) ?? 0;
       x.e.classList.toggle('is-read', n > 0);
+      box.querySelector(`.tn-nums a[href="#p${p}"]`)?.classList.toggle('is-read', n > 0);
       x.e.classList.toggle('is-unread', !!sel && !n);
       x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${L('paragraph')} ${p}${sel ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
     }
@@ -361,12 +362,12 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     look();
     tick();
   }, on);
-  $<HTMLSelectElement>('[data-f-goto]').addEventListener('change', (e) => {
-    const s = e.target as HTMLSelectElement;
-    if (!s.value) return;
+  $('[data-f-goto]').addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a');
+    if (!a) return;
+    e.preventDefault();
     following = false;
-    document.getElementById(`p${s.value}`)?.scrollIntoView({ block: 'center' });
-    s.value = '';
+    document.getElementById(a.hash.slice(1))?.scrollIntoView({ block: 'center' });
     tick();
   }, on);
   sheet.addEventListener('click', (e) => {

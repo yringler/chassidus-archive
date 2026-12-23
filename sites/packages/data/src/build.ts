@@ -9,12 +9,12 @@ import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
-import { buildFollow, followLangs } from './follow';
+import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
-  DATA_FILES, SPEAKERS_RETIRED_FILE, followPath,
+  DATA_FILES, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
   FACETS,
   SCHEMA_VERSION,

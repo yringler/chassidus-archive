@@ -43,7 +43,7 @@ describe('tanya: the text page', () => {
     expect(html.match(/class="tn-p"/g)).toHaveLength(2);
     expect(html).toContain('א &lt;ב&gt;');
     expect(html).toContain('C &amp; D');
-    expect(html).toContain('Places found by computer');
+    expect(html).toContain('Expect mistakes');
     expect(JSON.stringify([...ctx.shards.values()])).toContain(r.id);
   });
 });

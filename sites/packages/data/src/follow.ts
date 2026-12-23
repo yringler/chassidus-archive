@@ -3,7 +3,7 @@
  * ../texts/docs/follow.md) and the text itself, as one file for each chapter.
  *
  * Two gates, both decided here and nowhere else:
- * - `config/follow.json` `langs`: only classes in a language that a person has listened to and passed. With none, no
+ * - `config/follow.json` `langs`: only classes in a language that the owner has switched on. With none, no
  *   file is written and no site shows anything. FOLLOW_LANGS=he,yi overrides it for a local preview.
  * - The file a site plays must be the very file that was timed (`audio_url`): a copy may open differently, and every
  *   mark would be off.
@@ -22,6 +22,11 @@ interface TextRow { work: string; section: string; p: number; text: string }
 
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
+
+/** Path of a chapter's text with its classes' places (`FollowChapter`); the sid's own words, `:` and `/` as `.`. */
+export function followPath(sid: Sid): string {
+  return `follow/${sid.slice(4).replace(/[:/]/g, '.')}.json`;
+}
 
 /** The languages whose places may be shown. */
 export function followLangs(sitesRoot: string, env: string | undefined = process.env['FOLLOW_LANGS']): LangCode[] {
