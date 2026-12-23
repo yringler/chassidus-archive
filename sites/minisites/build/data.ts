@@ -9,6 +9,7 @@ import {
   DATA_FILES,
   type CalendarCounts,
   type DetailChunk,
+  type FollowChapter,
   type HmCategory,
   type Luach,
   type Manifest,
@@ -45,6 +46,8 @@ export interface Model {
   tanyaYomi: TanyaYomi | null;
   /** `TanyaYomiPortion` by `tyid` (empty without `tanyaYomi`). */
   portionByTyid: Map<number, TanyaYomiPortion>;
+  /** `follow/<chapter>.json` by chapter sid: the text and the classes' places in it (empty while no language is open, and in stories and tests that build a Model by hand). */
+  follow?: Map<string, FollowChapter>;
   site: SiteConfig;
   policy: AudioPolicy;
 }
@@ -88,6 +91,7 @@ export function loadModel(dir: string): Model {
     counts: json<CalendarCounts>(join(dir, DATA_FILES.calendarCounts)),
     tanyaYomi,
     portionByTyid: new Map((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p])),
+    follow: new Map(manifest.files.filter((f) => f.path.startsWith('follow/')).map((f) => json<FollowChapter>(join(dir, f.path))).map((c) => [c.sid, c])),
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
     policy: json<AudioPolicy>(join(CONFIG_DIR, 'audio-policy.json')),
   };

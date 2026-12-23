@@ -364,6 +364,13 @@
    }
   },
   {
+   "path": "/likkutei-amarim/:n/text/",
+   "module": "site:text",
+   "params": {
+    "work": "work:tanya/likkutei_amarim"
+   }
+  },
+  {
    "path": "/shaar-hayichud/",
    "module": "site:toc",
    "params": {
@@ -424,6 +431,13 @@
       "58": "/reb-chaim-shalom/sefarim/tanya/shaar-hayichud/:n/"
      }
     }
+   }
+  },
+  {
+   "path": "/shaar-hayichud/:n/text/",
+   "module": "site:text",
+   "params": {
+    "work": "work:tanya/shaar_hayichud"
    }
   },
   {
@@ -490,6 +504,13 @@
    }
   },
   {
+   "path": "/igeres-hateshuva/:n/text/",
+   "module": "site:text",
+   "params": {
+    "work": "work:tanya/igeres_hateshuva"
+   }
+  },
+  {
    "path": "/igeres-hakodesh/",
    "module": "site:toc",
    "params": {
@@ -553,6 +574,13 @@
    }
   },
   {
+   "path": "/igeres-hakodesh/:n/text/",
+   "module": "site:text",
+   "params": {
+    "work": "work:tanya/igeres_hakodesh"
+   }
+  },
+  {
    "path": "/kuntres-acharon/",
    "module": "site:toc",
    "params": {
@@ -613,6 +641,13 @@
       "58": "/reb-chaim-shalom/sefarim/tanya/kuntres-acharon/:n/"
      }
     }
+   }
+  },
+  {
+   "path": "/kuntres-acharon/:n/text/",
+   "module": "site:text",
+   "params": {
+    "work": "work:tanya/kuntres_acharon"
    }
   },
   {

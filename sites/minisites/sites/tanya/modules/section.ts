@@ -18,11 +18,13 @@
  * Params: those of `section`, and `portions?: { day?: "/yomi/d/:cal/" }`.
  */
 import type { RecordingDetail, Subject, TanyaYomiPortion } from '@tlt/data/types';
-import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { afterPageHead, bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import section from '../../../framework/modules/section/index';
 import { dayHtml, group } from '../../../framework/modules/util';
 import { keyOf } from '../../../framework/modules/today/index';
 import { partHtml, portionId, portionsOf, workOf } from '../../../framework/modules/tanya';
+import { FOLLOW } from '../../../framework/shared/follow';
+import { textHref } from './text';
 import { num } from '../../../framework/shared/format';
 
 interface Data { sid?: string; extra?: unknown }
@@ -66,10 +68,12 @@ const tanyaSection: ModuleDef = {
   name: 'site:section',
   pages: (route, ctx) => section.pages(route, ctx),
   render(page, route, ctx) {
-    const html = section.render(page, route, ctx);
+    let html = section.render(page, route, ctx);
     const d = (page.data ?? {}) as Data;
     const sid = typeof d.sid === 'string' ? d.sid : typeof d.extra === 'string' ? d.extra : null;
     if (!sid) return html;
+    const text = textHref(ctx, sid);
+    if (text) html = afterPageHead(html, `<p class="tn-opentext"><a class="ms-btn" href="${esc(text)}">${bi(FOLLOW.openText[0], FOLLOW.openText[1])}</a></p>`);
     // the chapter's first page (or an outline's top page) only
     if (page.path !== route.path.replace(':n', ctx.sectionKey(sid))) return html;
     const p = (route.params ?? {}) as { portions?: { day?: string } };

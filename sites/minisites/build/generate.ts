@@ -167,6 +167,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     for (const p of mod.pages(route, ctx)) all.push([route, p]);
   }
   chrome.alternates = ctx.alternates;
+  if (ctx.shards.has('follow.json')) chrome.follow = `${base}/_/data/follow.json`;
   const seen = new Set<string>();
   const byPath = new Map<string, PageSpec>();
   for (const [, p] of all) if (!byPath.has(p.path)) byPath.set(p.path, p);

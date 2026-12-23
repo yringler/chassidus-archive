@@ -19,6 +19,7 @@ export const STRINGS = {
   listenAtSource: ['Listen at the source', 'האזנה באתר המקור'],
   details: ['Details', 'פרטים'],
   download: ['Download', 'הורדה'],
+  followText: ['Follow in the text', 'מעקב בפנים'],
   recordings: ['recordings', 'שיעורים'],
   recording: ['recording', 'שיעור'],
   hours: ['hours', 'שעות'],

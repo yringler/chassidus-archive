@@ -38,6 +38,7 @@ function typeOf(path: string): string {
   if (path.startsWith('recordings/detail/')) return 'DetailChunk';
   if (path.startsWith('slices/speaker/')) return 'SpeakerSlice';
   if (path.startsWith('slices/work/')) return 'WorkSlice';
+  if (path.startsWith('follow/')) return 'FollowChapter';
   throw new Error(`no type for ${path}`);
 }
 
