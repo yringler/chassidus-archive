@@ -2369,3 +2369,24 @@ export interface Passage {
   /** The parts of classes that are on it, by recording and then by time. */
   at: { id: RecordingId; s: number; title: TextPair; gist: TextPair | null; rough: boolean }[];
 }
+
+/**
+ * `dist/notes/v1/stories/index.json`: the stories told inside classes, by teller. Only a story told whole, that makes sense
+ * without its class (`NoteMoment.alone`, `extent` full). The stories of one teller are in `stories/<speaker id>.json`.
+ */
+export interface StoriesIndex {
+  build: string;
+  /** Most stories first. */
+  tellers: { sp: SpeakerId; n: number }[];
+}
+/** `dist/notes/v1/stories/<speaker id>.json`, by recording and then by time. */
+export interface ToldStory {
+  id: RecordingId;
+  s: number;
+  e: number;
+  title: TextPair;
+  gist: TextPair | null;
+  /** The lesson the teller draws, when he draws one. */
+  teaches: TextPair | null;
+  basis: NoteMoment['basis'];
+}

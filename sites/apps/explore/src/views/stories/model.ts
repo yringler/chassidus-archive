@@ -5,7 +5,7 @@
  * and Browse filter of a Hebrew day. Fields only: kinds, `cal` / `year` sids, `refs`, the
  * calendar subjects' slugs (`MM-DD`, the documented key of a `cal:` sid); no name is read.
  */
-import type { Bilingual, LuachDay, Subject, ZichronosSubject, ZichronosSubjectKind } from '@tlt/data/types';
+import type { Bilingual, LuachDay, SeriesId, Subject, ZichronosSubject, ZichronosSubjectKind } from '@tlt/data/types';
 
 export interface Kind {
   kind: ZichronosSubjectKind;
@@ -72,3 +72,31 @@ export function daySubjects(day: Pick<LuachDay, 'cal' | 'named'>, bySid: (sid: s
 
 /** The Browse filter of the stories of some calendar subjects: zichronos rows carrying any of them. */
 export const storyFilter = (subs: readonly Subject[]) => ({ calendar: subs.map((s) => s.i), src: ['zichronos'] });
+
+/** The URL segment of the stories told inside classes: `/stories/told/<speaker id>`. */
+export const TOLD = 'told';
+/** A longer list of one teller's stories is divided by series, and one series into parts of this many. */
+export const TOLD_MOST = 40;
+
+export interface ToldGroup<T> {
+  key: string;
+  se: SeriesId | null;
+  part: number;
+  of: number;
+  list: T[];
+}
+/** One teller's stories: one group when they fit, else by series, most stories first; those of no series last. */
+export function bySeries<T extends { id: string }>(list: readonly T[], seriesOf: (id: string) => SeriesId | null): ToldGroup<T>[] {
+  if (list.length <= TOLD_MOST) return list.length ? [{ key: 'all', se: null, part: 1, of: 1, list: [...list] }] : [];
+  const by = new Map<SeriesId | null, T[]>();
+  for (const x of list) {
+    const se = seriesOf(x.id);
+    by.set(se, [...(by.get(se) ?? []), x]);
+  }
+  return [...by]
+    .sort((a, b) => Number(a[0] === null) - Number(b[0] === null) || b[1].length - a[1].length)
+    .flatMap(([se, l]) => {
+      const of = Math.ceil(l.length / TOLD_MOST);
+      return Array.from({ length: of }, (_, i) => ({ key: `${se ?? ''} ${i}`, se, part: i + 1, of, list: l.slice(i * TOLD_MOST, (i + 1) * TOLD_MOST) }));
+    });
+}

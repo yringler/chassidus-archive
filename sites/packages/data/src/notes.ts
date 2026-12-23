@@ -2,7 +2,7 @@
  * Class notes: what the public build of `../annotations/` made from a recording's transcript (its card, timed
  * outline and moments), one JSON file a recording in `dist/notes/v1/<id>.json` with the number of parts of each in
  * `index.json`, the words of all of them in `search/` (`notes-search.ts`), and in
- * `passages.json` which parts of which classes are on each passage of a maamar. They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
+ * `stories/` the stories that stand alone, by teller, and in `passages.json` which parts of which classes are on each passage of a maamar. They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
  * prints the notes into its pages, and explore's Worker serves the files to itself and to the mini-sites
  * (docs/transcript-features.md).
  *
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { buildNotesSearch } from './notes-search';
-import type { LangCode, MomentKind, NoteMoment, NoteSection, NotesIndex, PassagesFile, PiecePassages, RecordingId, RecordingNotes, SectionKind, TextPair, UiLang } from './types';
+import type { LangCode, MomentKind, NoteMoment, NoteSection, NotesIndex, PassagesFile, PiecePassages, RecordingId, RecordingNotes, SectionKind, SpeakerId, StoriesIndex, TextPair, ToldStory, UiLang } from './types';
 
 type Texts<F extends string> = { [K in `${F}_${UiLang}`]?: string | null };
 interface CardRow extends Texts<'title' | 'line'> {
@@ -111,8 +111,20 @@ export function readPassages(dir: string, zichronosId: ReadonlyMap<number, strin
   return [...out.values()];
 }
 
+/** The stories to list on their own, by teller; a recording found under another one, or with no speaker, gives none. */
+export function toldStories(notes: Iterable<RecordingNotes>, teller: (id: RecordingId) => SpeakerId | null): Map<SpeakerId, ToldStory[]> {
+  const out = new Map<SpeakerId, ToldStory[]>();
+  for (const n of notes) {
+    const list = n.moments.filter((m) => m.kind === 'story' && m.alone && m.extent === 'full');
+    const sp = list.length ? teller(n.id) : null;
+    if (sp === null) continue;
+    out.set(sp, [...(out.get(sp) ?? []), ...list.map((m): ToldStory => ({ id: n.id, s: m.s, e: m.e, title: m.title, gist: m.gist, teaches: m.teaches, basis: m.basis }))]);
+  }
+  return new Map([...out].sort((a, b) => b[1].length - a[1].length || a[0] - b[0]));
+}
+
 /** Writes the files; `twin` names the recording that a copy (or a piece of a longer one) is found under. */
-export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null, passages: PassagesFile = []): void {
+export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null, passages: PassagesFile = [], teller: (id: RecordingId) => SpeakerId | null = () => null): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const [id, n] of notes) writeFileSync(join(out, `${id}.json`), JSON.stringify(n));
@@ -120,7 +132,13 @@ export function writeNotes(out: string, build: string, notes: ReadonlyMap<Record
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
   if (passages.length) writeFileSync(join(out, 'passages.json'), JSON.stringify(passages));
   if (!notes.size) return;
-  const { index: search, shards } = buildNotesSearch(build, [...notes.values()].filter((n) => !notes.has(twin(n.id) ?? '')));
+  const once = [...notes.values()].filter((n) => !notes.has(twin(n.id) ?? ''));
+  const stories = toldStories(once, teller);
+  mkdirSync(join(out, 'stories'));
+  const tellers: StoriesIndex = { build, tellers: [...stories].map(([sp, l]) => ({ sp, n: l.length })) };
+  writeFileSync(join(out, 'stories/index.json'), JSON.stringify(tellers));
+  for (const [sp, l] of stories) writeFileSync(join(out, `stories/${sp}.json`), JSON.stringify(l));
+  const { index: search, shards } = buildNotesSearch(build, once);
   mkdirSync(join(out, 'search'));
   writeFileSync(join(out, 'search/index.json'), JSON.stringify(search));
   shards.forEach((s, i) => writeFileSync(join(out, `search/${i}.json`), JSON.stringify(s)));

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { idOfQid, readNotes, readPassages, writeNotes } from '../src/notes';
+import { idOfQid, readNotes, readPassages, toldStories, writeNotes } from '../src/notes';
 import type { NotesIndex } from '../src/types';
 
 let dir: string;
@@ -56,6 +56,15 @@ describe('class notes', () => {
     const n = readNotes(join(dir, 'in'), new Map(), []);
     const p = readPassages(join(dir, 'in'), new Map(), n);
     expect(p).toEqual([{ piece: 'aa', passages: [{ id: 'one', title: ['The lamp', null], at: [{ id: 'y-10', s: 0, title: ['The wick', null], gist: null, rough: false }] }] }]);
+  });
+
+  it('lists by teller only the stories told whole that stand alone', () => {
+    const n = readNotes(join(dir, 'in'), new Map(), []).get('y-10')!;
+    const m = n.moments[0]!;
+    const story = { ...m, kind: 'story' as const };
+    const moments = [m, story, { ...story, alone: false }, { ...story, extent: 'brief' as const }];
+    const told = toldStories([{ ...n, moments }, { ...n, id: 'y-11', moments }], (id) => (id === 'y-10' ? 5 : null));
+    expect([...told]).toEqual([[5, [{ id: 'y-10', s: 20, e: 30, title: ['Oil', null], gist: ['g', null], teaches: null, basis: null }]]]);
   });
 
   it('is empty while nothing is published', () => {

@@ -329,7 +329,11 @@ export function build(opts: BuildOptions): BuildResult {
       const d = byId.get(id)!;
       const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
       return of && of !== id ? of : null;
-    }, readPassages(notesDir, zichronosId, notes));
+    }, readPassages(notesDir, zichronosId, notes), (id) => {
+      // Rabbi Seligson's recordings are stories themselves, with an index of their own.
+      const d = byId.get(id);
+      return d && d.src !== 'zichronos' ? d.speaker_id : null;
+    });
   }
   return { manifest, warnings };
 }

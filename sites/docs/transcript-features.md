@@ -30,7 +30,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 | Outline with its moments | **built**: one list; over 20 parts it is grouped by class or by hour | **built**: in the player | **built**: the panel, opened from a row |
 | The part being heard | **built**: marked, and named under the player | **built**: the player's second line, with "Next part" | **built**: marked in the panel |
 | Search at the right second | **built**: 3 best moments on `/search`, then a link to all of them | **built, its home**: `/search?q=` ([below](#search)) | no |
-| Stories | on the recording page only | later: the Stories view, one story at a time | sippurim is their home, not built |
+| Stories | on the recording page only | **built**: `/stories/told`, one story at a time ([below](#stories)) | later: sippurim |
 | Teachers side by side on one passage | no | no | **built**: maamarim, `/m/<key>/passages/` ([below](#passage-by-passage)); later a chapter of Tanya |
 | Today's Tanya in three lines | no | later: Today | later: yomi |
 | English notes on Yiddish classes | link under the card | link from the player | home: `/reb-yoel/notes/` |
@@ -63,6 +63,10 @@ Rules behind the table:
 - **Mark what is heard** (mini-sites): `data-ms-live="<recording id>"` on a box and `data-s="<second>"` on each part or paragraph in it; the one playing gets `aria-current` (`framework/client/live.ts`).
 - **"What's inside · N parts"**: a row whose recording has notes carries `data-n`; the browser adds the link and `framework/client/inside.ts` draws the panel. `?class=<id>` in the address is the open panel.
 - **"Something wrong?"**: `report_url` in `config/site.json` (`{id}` is replaced by the recording). It is null until the owner picks an address, and then the link appears at the end of every notice.
+
+## Stories
+
+Explore's `/stories/told` lists the tellers, and `/stories/told/<speaker id>` the stories of one, each playing from where it starts, with the lines and the lesson folded. Only stories told whole that make sense without their class are listed (`alone`, and `extent` full); the others stay on their recording's page. A teller with over 40 is divided by series. The data build writes them to `dist/notes/v1/stories/`, a file a teller. Not by person or by day yet: the notes have names and days as free text, not matched ids.
 
 ## Passage by passage
 
