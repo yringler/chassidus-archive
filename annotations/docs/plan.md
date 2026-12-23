@@ -182,7 +182,7 @@ A phrase now counts only if no other chapter of Tanya has it. The readers' own `
 | Four other batches (162 recordings, not used to set the numbers): classes that learn Tanya | 14 | 13 |
 | other classes | 20 | 0 |
 
-The 9 classes that lose the page mostly read a few lines of Tanya inside a class on something else, or are short of clear words.
+Nine classes that learn Tanya lose the page. Six of them are real Tanya classes, most of which move between two chapters or say few of the words clearly; the other three read some Tanya inside a class on something else.
 
 ## 4. Quality
 
