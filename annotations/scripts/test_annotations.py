@@ -306,6 +306,25 @@ class Checker(unittest.TestCase):
         items["citations"][0].update(s=500, quote="the soul number50 comes")        # the rest was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
+    def test_a_long_unreadable_ending_is_excused_only_when_it_is_nearly_empty(self):
+        d = doc()
+        d["segments"] = d["segments"][:30] + [[i * 100.0, i * 100.0 + 5, "thanks thanks please", -0.1, 0, 1] for i in range(3, 12)]
+        core, items = result()
+        items["moments"] = []
+        items["citations"][0].update(s=280, quote="the soul number28 comes")
+        self.assertTrue(any("last part" in e for e in C.check(d, core, items)[0]))
+        core["quality"]["garbled"] = [{"s": 300, "e": 1105, "note": "n"}]
+        self.assertFalse(any("last part" in e for e in C.check(d, core, items)[0]))
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))      # fifteen minutes of real speech
+
+    def test_an_unreadable_last_line_counts_from_its_rounded_time(self):
+        d = doc()
+        d["segments"] = d["segments"][:90] + [[1181.58, 1182.44, "ya", -0.1, 0, 1]]
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        core["quality"]["garbled"] = [{"s": 1182, "e": 1184, "note": "n"}]                  # the page shows 1182
+        self.assertFalse(any("last part" in e for e in C.check(d, core, items)[0]))
+
     def test_the_place_of_a_section_is_optional_and_must_be_said_in_it(self):
         core, items = result()                          # a result of v1.0 has no such field
         self.assertEqual(C.check(doc(), core, items)[0], [])

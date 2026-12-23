@@ -80,9 +80,9 @@ GAP = 60             # seconds an outline may leave between two sections
 END_SHARE = 0.05     # some copied words must come from this last part
 SHORT, MEDIUM = 5 * 60, 15 * 60
 QUIET = 10           # words a minute: under this a stretch is silence or a niggun, and nobody is asked to account for it
-SUNG = 40            # the same for the end of a recording that the outline calls a niggun or l'chaims
+SUNG = 40            # the same for the end of a recording that the outline calls a niggun or l'chaims, or a long unreadable ending
 
-TALK = 10 * 60       # seconds at the end, of talk after the class or of unreadable text, that need no copied words
+TALK = 10 * 60       # seconds at the end, of talk after the class or of unreadable text, that need no copied words, however dense
 
 
 def pace(segs, a, b):
@@ -344,21 +344,21 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         if n > soft:
             (err if n > most else warn).append(f"card.{k} has {n} words; at most {soft}")
     if length >= MEDIUM and not insufficient and segs:
-        words_end = segs[-1][1]
+        words_end = segs[-1][1]                 # below, line starts are rounded: the pages show whole seconds, and so do the sections
         sung = None
         for o in reversed(outline):             # an ending that is only sung, or l'chaims called out, has nothing to copy
             if o["kind"] not in ("niggun", "lchaim"):
                 break
             sung = o["s"]
         if sung is not None and pace(segs, sung, words_end) < SUNG:
-            words_end = max([s[1] for s in segs if s[0] < sung] or [lo])
+            words_end = max([s[1] for s in segs if round(s[0]) < sung] or [lo])
         o = outline[-1] if outline else None    # nor has talk or a dedication after the class, marked as such and as a part to cut off
         if o and o["kind"] in ("logistics", "dedication") and words_end - TALK <= o["s"] < words_end and any(
                 f["level"] in ("trim", "hold") and f["s"] < o["e"] and f["e"] > o["s"] for f in items["flags"]):
-            words_end = max([s[1] for s in segs if s[0] < o["s"]] or [lo])
+            words_end = max([s[1] for s in segs if round(s[0]) < o["s"]] or [lo])
         for g in core["quality"]["garbled"]:    # nor has an ending of scattered words that make no sense
-            if words_end - TALK <= g["s"] < words_end <= g["e"] + GAP:
-                words_end = max([s[1] for s in segs if s[0] < g["s"]] or [lo])
+            if g["s"] < words_end <= g["e"] + GAP and (words_end - TALK <= g["s"] or pace(segs, g["s"], words_end) < SUNG):
+                words_end = max([s[1] for s in segs if round(s[0]) < g["s"]] or [lo])
                 break
         if last < words_end - max(END_SHARE * length, 90):
             err.append(f"nothing was copied from the last part (after {words_end - max(END_SHARE * length, 90):.0f}). Read to the "
