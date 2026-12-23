@@ -11,7 +11,7 @@ It has to run on your computer: YouTube answers per-video requests from a cloud 
 - **What goes into R2:** an mp3 made from the video's audio stream (YouTube has no mp3): mono, 64 kbps, 44.1 kHz, method `derived_from_youtube_audio`. The downloaded stream itself is not kept.
 - **What is uploaded:** every video except those the audio confirms as copies of a chasidut.net item (chasidut's own copy is already in R2 under `chasidutnet/`). Copies of HM or otzer recordings are uploaded, and so are chasidut matches the audio does not confirm or is unsure of.
 - **Audio shorter than the listing** (2026-12-21): an mp3 more than 2 s or 1% shorter than the listed length is held back (state `compared`, retried next run). When it stays short on a second download, YouTube's own stream is short (the video runs on after the sound ends). With the owner's OK, upload it as is: `--only <n,...> --accept-short <n,...>`, which uploads it when the mp3 is as long as the stream and records `duration_note` `stream_shorter_than_listing`. The first five: n 7784, 8872, 8873, 8958, 8988.
-- **Where:** bucket `chassidus`, root prefix `ytchassidus/`. For now flat staging keys: `ytchassidus/staging/<video_id>.mp3`. They move to readable folders later with a server-side copy (INGESTING.md §4). The record in R2 is `ytchassidus/catalog/manifest.json`.
+- **Where:** bucket `chassidus`, root prefix `ytchassidus/`. A new upload goes to `ytchassidus/staging/<video_id>.mp3`; `r2_layout.py` and `r2_move.py` then move it to its readable folder under `ytchassidus/audio/` ([r2-layout.md](r2-layout.md)), where all 10,100 of 2026-12 are. The record in R2 is `ytchassidus/catalog/manifest.json`.
 
 ## 1. Once: prerequisites (Windows)
 
@@ -125,7 +125,8 @@ After 5 failed downloads in a row (`--max-fail`) the script also stops downloadi
 | `ytchassidus/data/audio_pass/` | one row per video: state, verdict, the candidates compared with their scores, R2 key, sha256, md5, bytes, format, method, YouTube's exact upload date | yes |
 | `ytchassidus/data/audio_checks/`, `audio_checks.json` | the sample's pairs with verdicts; rates, the estimate, calibration (rebuilt at the end of every run) | yes |
 | `ytchassidus/raw/audio_pass/state.json`, `runs.json` | progress after every video; one log entry per run | no (gitignored) |
-| R2 `ytchassidus/staging/<video_id>.mp3` | the mp3s | — |
+| `ytchassidus/data/r2/` | where each uploaded mp3 is (written with `audio_pass/`) | yes |
+| R2 `ytchassidus/staging/<video_id>.mp3` | new mp3s, until `r2_move.py` moves them to `ytchassidus/audio/` | — |
 | R2 `ytchassidus/catalog/manifest.json` | every uploaded or skipped video's record (the R2 copy of `audio_pass` for those), rewritten after every batch | — |
 | your scratch folder `batch-<k>\` | the batch's downloads; deleted at the end of the batch | never |
 

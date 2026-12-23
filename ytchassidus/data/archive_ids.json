@@ -57,7 +57,7 @@
   "series":"the video's playlist (its teacher's own, else the smallest) and its speaker, in playlist order; a series of more than 400 split by upload year",
   "dates":"chasidut's rules (description Gregorian date with an exact upload day; Hebrew date or year > 5752 in title or description; שנת; a farbrengen's short year), else the playlist's class year; the upload day (or the first capture listing the video) is only a ceiling",
   "language":"text_language_word, playlist_map / playlist_language_word, youtube_de_nl, youtube_en_latin_title, archive_match / chasidut_match, speaker_majority, series_majority",
-  "audio":"audio_pass r2_key under https://chassidus.torahlearningtools.com/ (uploaded rows only)"
+  "audio":"audio_status ok: the mp3 is in R2, at data/r2/ public_url"
  },
  "playlists":{
   "rule":380,

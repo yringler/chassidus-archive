@@ -8,7 +8,7 @@ Read-only: nothing here writes outside transcripts/. One target per recording th
             "zi:<key>" (zichronos recordings that have their own audio: not installments, not same_as)
   src       hm | otzer | yt | cn | gu | ba | mg | zi
   url       audio URL: HM chassidus/data/catalog/items audio_url; otzer otzer/data/catalog/media url;
-            channel archive_ids audio_url; chasidut chasidut/data/r2 public_url; gurari, baras,
+            channel and chasidut <project>/data/r2 public_url; gurari, baras,
             mgourarie audio/files public_url (R2); zichronos recordings audio_url
   dur, bytes, ext
   lang, lang_method      spoken language as the data has it now (null when none)
@@ -91,12 +91,13 @@ def targets():
             "piece_method": r["piece_method"], "year": r["year"] or [], "series_id": r["series_id"],
             "part_no": r["part_no"],
         })
+    yt_r2 = {r["key"]: r for r in jsonl("ytchassidus/data/r2/*.jsonl")}
     for r in jsonl("ytchassidus/data/archive_ids/*.jsonl"):
         held = held_by_main("yt", r)
-        if r["audio_status"] != "ok" or not r.get("audio_url") or (not held and (r.get("same_as_rid") or r.get("same_as_id"))):
+        if r["audio_status"] != "ok" or r["key"] not in yt_r2 or (not held and (r.get("same_as_rid") or r.get("same_as_id"))):
             continue
         copy_of.update({q: f"yt:{r['key']}" for q in held})
-        out.append(_side("yt", r, r["audio_url"], r.get("audio_bytes")))
+        out.append(_side("yt", r, yt_r2[r["key"]]["public_url"], r.get("audio_bytes")))
     r2 = {r["key"]: r for r in jsonl("chasidut/data/r2/*.jsonl")}
     for r in jsonl("chasidut/data/archive_ids/*.jsonl"):
         x = r2.get(r["key"]) or {}

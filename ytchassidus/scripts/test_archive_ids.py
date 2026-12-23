@@ -5,6 +5,7 @@
 import collections
 import os
 import sys
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
@@ -94,14 +95,17 @@ def test_committed():
     """The committed tables agree with the audio pass and the shard rules."""
     rows = shards.read_shards(os.path.join(DATA, 'archive_ids'))
     ap = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'audio_pass'))}
+    r2 = {r['key']: (r['r2_key'], r['public_url']) for r in shards.read_shards(os.path.join(DATA, 'r2'))}
     items = shards.read_shards(os.path.join(DATA, 'items'))
     eq(len(rows), len(items), 'one row per video')
+    eq(len(r2), sum(r['audio_status'] == 'ok' for r in rows), 'an R2 row per uploaded video')
     for r in rows:
         a = ap[r['key']]
         if a['state'] == 'skipped_copy':
             eq((r['same_as_src'], r['same_as_tier'], r['audio_status']), ('chasidut', 'A', 'copy'), f'{r["key"]} skipped copy')
         elif a['state'] == 'uploaded':
-            eq(r['audio_url'], 'https://chassidus.torahlearningtools.com/' + a['r2_key'], f'{r["key"]} url')
+            eq(r['audio_url_method'], 'r2_upload', f'{r["key"]} audio')
+            eq(r2[r['key']], (a['r2_key'], 'https://chassidus.torahlearningtools.com/' + quote(a['r2_key'], safe='/')), f'{r["key"]} url')
         else:
             eq('no_audio' in r['quality'], True, f'{r["key"]} held back: no_audio')
         if r['same_as_tier'] == 'A' and r['same_as_src'] in ('hm', 'otzer'):

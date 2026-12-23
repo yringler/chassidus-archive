@@ -866,9 +866,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null,
     };
   };
-  // a ytchassidus video's copy on R2 (`audio_url`, method `r2_staging`: the audio pass's upload); none for a copy or a held-back video
+  // a ytchassidus video's copy on R2: ../ytchassidus/data/r2 public_url (method `r2_upload`); none for a copy or a held-back video
+  const YR2URL = new Map(inp.ytchassidus.r2.rows.map((e) => [e.key, e.public_url]));
   const ytFile = (a: YArchiveIds): OwnFile | null => {
-    const url = a.audio_status === 'ok' && a.audio_url_method === 'r2_staging' ? httpsOrNull(a.audio_url) : null;
+    const url = a.audio_status === 'ok' && a.audio_url_method === 'r2_upload' ? httpsOrNull(YR2URL.get(a.key) ?? null) : null;
     return url === null ? null : {
       src: 'r2', url, mime: 'audio/mpeg',
       kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null,
@@ -1003,7 +1004,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         speaker_method: nz(a.speaker_method),
         ...(a.unified_speaker_id === null && a.speaker_title && a.speaker_title_method ? { speaker_name: { name: a.speaker_title, method: a.speaker_title_method } } : {}),
         subject_methods: a.subject_methods, quality: a.quality, audio_status: a.audio_status,
-        audio_url_method: a.audio_url_method === 'r2_staging' ? 'r2_staging' : null,
+        audio_url_method: a.audio_url_method === 'r2_upload' ? 'r2_upload' : null,
         same_as: a.same_as_id !== null && (a.same_as_tier === 'A' || a.same_as_tier === 'B')
           ? { src: a.same_as_src, id: a.same_as_id, rid: a.same_as_rid, method: a.same_as_method, tier: a.same_as_tier, score: a.same_as_score } : null,
       },
@@ -1845,7 +1846,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.mgourarie.files, inp.mgourarie.series, inp.mgourarie.place, inp.mgourarie.audio,
     inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
     ...(inp.chasidut.archiveIds.rows.length ? [inp.chasidut.items, inp.chasidut.archiveIds, inp.chasidut.series, inp.chasidut.r2] : []),
-    ...(inp.ytchassidus.archiveIds.rows.length ? [inp.ytchassidus.items, inp.ytchassidus.archiveIds, inp.ytchassidus.series] : []),
+    ...(inp.ytchassidus.archiveIds.rows.length ? [inp.ytchassidus.items, inp.ytchassidus.archiveIds, inp.ytchassidus.series, inp.ytchassidus.r2] : []),
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
     inp.recordingFacts, inp.recordingDates,
   ];

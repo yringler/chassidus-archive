@@ -66,15 +66,14 @@ def settle_qids():
 def maybe_copies():
     """Chasidut and channel rows that may be a copy of an archive recording (tier B): sources.targets() leaves them out, the
     archive's total counts them, and a transcript of both sides is what settles them."""
-    r2 = {r["key"]: r for r in sources.jsonl("chasidut/data/r2/*.jsonl")}
     for src, proj in (("cn", "chasidut"), ("yt", "ytchassidus")):
+        r2 = {r["key"]: r for r in sources.jsonl(f"{proj}/data/r2/*.jsonl")}
         for r in sources.jsonl(f"{proj}/data/archive_ids/*.jsonl"):
             if r["audio_status"] != "ok" or r.get("same_as_tier") != "B" or r.get("main_method"):
                 continue
             x = r2.get(r["key"]) or {}
-            url, size = (x.get("public_url"), x.get("bytes")) if src == "cn" else (r.get("audio_url"), r.get("audio_bytes"))
-            if url:
-                yield sources._side(src, r, url, size)
+            if x.get("public_url"):
+                yield sources._side(src, r, x["public_url"], x.get("bytes"))
 
 
 def rows():
