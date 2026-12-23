@@ -65,6 +65,15 @@ class SourceText(unittest.TestCase):
             scattered += [[n * 14.0 + i, n * 14.0 + i + 1, " ".join(w[i:i + 2]), 0] for i in range(0, 12, 2)]
         self.assertEqual(X.chapters(scattered), [])
 
+    def test_phrases_that_several_chapters_have_do_not_give_a_chapter(self):
+        """A class on Torah Or repeats what Tanya says in many places; that is not reading a chapter of it."""
+        words = [X.key(w) for w in T.norm(X.page([("tanya/shaar_hayichud", "7")]))[2:]]
+        common = [r for r in dict.fromkeys(zip(words, words[1:], words[2:])) if X.owners().get(r, 0) > 1][:60]
+        self.assertGreater(len(common), 20)
+        said = [[i * 8.0, i * 8.0 + 8, " ".join(r) + " קקקקק", 0] for i, r in enumerate(common)]
+        self.assertGreater(X.scores(said)[0][0], X.LEAST)
+        self.assertEqual(X.chapters(said), [])
+
 
 class Transcripts(unittest.TestCase):
     def test_words_are_compared_without_points_or_marks(self):

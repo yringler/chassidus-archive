@@ -7,12 +7,15 @@ text stays a second opinion on the catalog.
 The rule: pairs of neighbouring Hebrew words, spelled without vav and yud (the transcript spells fully, Tanya does not
 always). A pair counts by how few chapters have it, and once in ten minutes, however often it is said. A chapter's score
 is that of its best ten minutes. A class on another sefer that uses the same ideas scores a little in many chapters, all
-over the book, so the best chapter is compared with the best one that is not its neighbour. It is given from LEAST, if
+over the book, so the best chapter is compared with the best one that is not its neighbour. It also says the set phrases
+that Tanya shares with every maamar, and those are in several chapters, so only runs of three words that no other
+chapter has count as the chapter's own. The best chapter is given from LEAST, if
 
-- at least two runs of three words are in both the class and the chapter, and
-- it is AHEAD times that other chapter; or NEAR times, with RUNS such runs; or it scores CLEAR.
+- the class says OWN of the chapter's own runs, and it scores AHEAD times that other chapter; or
+- the class says MANY of them: a class that reads from two chapters has no clear first one.
 
-A neighbour is given beside it from ALSO, if it has three tenths of the best one's score.
+A neighbour is given beside it from ALSO, if it has three tenths of the best one's score. The numbers were set on 663
+recordings and hours that had been read, and tried on 162 others (../docs/plan.md, "The chapter beside the transcript").
 """
 import collections
 import functools
@@ -24,7 +27,7 @@ import re
 import transcript as T
 
 TEXTS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "texts", "data"))
-CLEAR, LEAST, AHEAD, NEAR, RUNS, ALSO, MOST = 40.0, 10.5, 1.5, 1.1, 6, 10.0, 4
+LEAST, AHEAD, OWN, MANY, ALSO, MOST = 10.5, 1.8, 3, 12, 10.0, 4
 STRETCH, REACH = 120, 5            # seconds; stretches in "ten minutes"
 
 
@@ -75,6 +78,12 @@ def runs(words, n=3):
     return {r for r in zip(*(words[i:] for i in range(n))) if sum(map(len, r)) >= 2.5 * n}
 
 
+@functools.lru_cache(maxsize=1)
+def owners():
+    """{run of three words: the number of chapters that have it}"""
+    return collections.Counter(r for paras in tanya()[0].values() for r in runs(T.norm(" ".join(paras))))
+
+
 def neighbours(a, b):
     return a[0] == b[0] and a[1].isdigit() and b[1].isdigit() and abs(int(a[1]) - int(b[1])) <= 1
 
@@ -86,8 +95,9 @@ def chapters(segments):
         return []
     top, best = s[0]
     other = max([x for x, k in s[1:] if not neighbours(best, k)] or [0])
-    shared = len(runs(T.norm(" ".join(x[2] for x in segments))) & runs(T.norm(" ".join(tanya()[0][best]))))
-    if shared < 2 or not (top >= CLEAR or top >= AHEAD * other or (top >= NEAR * other and shared >= RUNS)):
+    said = runs(T.norm(" ".join(x[2] for x in segments))) & runs(T.norm(" ".join(tanya()[0][best])))
+    own = sum(owners()[r] == 1 for r in said)
+    if not (own >= MANY or (own >= OWN and top >= AHEAD * other)):
         return []
     keep = {best} | {k for x, k in s[1:MOST] if neighbours(best, k) and x >= max(ALSO, 0.3 * top)}
     return [k for k in tanya()[0] if k in keep]
