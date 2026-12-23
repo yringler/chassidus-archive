@@ -1389,7 +1389,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5297,
+  "distinct": 5295,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1404,7 +1404,7 @@
   "otzar-reb-yoel.vercel.app": 11,
   "otzerhachassidus.com": 1,
   "podcasters.spotify.com": 140,
-  "video.chasidut.net": 475,
+  "video.chasidut.net": 473,
   "www.youtube.com": 157
  }
 }

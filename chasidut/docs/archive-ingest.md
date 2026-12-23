@@ -170,7 +170,7 @@ Nothing in this project's matcher changed: `SpeakerNames` reads unified's speake
 | `speaker_name_match` | 104 | a speaker set from a title's name by the 2026-12-18 rules, or on a row that is not a farbrengen: `<name> -> speaker <id> (<method>)`; the same by name in `archive_ids.json` `speaker_names.matches` |
 | `speaker_title_over_list` | 14 | the title credits another speaker than the teacher list (or the description) gave; the title won: `<name> -> speaker <id> (<method>); was <id> (<method>)` |
 | `speaker_name_ambiguous` | 78 | a title's name left without a speaker because two speakers fit, the first name is another's, or the texts give the bare surname with another first name: `<name>: <why> <candidate ids>`; by name in `speaker_names.ambiguous` |
-| `duplicate_override` | see `archive_ids.json` | a row data/overrides/duplicates.json names (70 since the audio checks of 2026-12-18, below) or transcript_duplicates.json names (9, "Transcript checks") |
+| `duplicate_override` | see `archive_ids.json` | a row data/overrides/duplicates.json names (70 since the audio checks of 2026-12-18, below) or transcript_duplicates.json names (78, "Transcript checks") |
 | `speaker_several` | 51 | the text names more than one speaker |
 | `title_work_differs` | 27 | the title names another work than the site's category |
 
@@ -292,4 +292,4 @@ The 131 `size_otzer_B` items (tier B: the file sizes fit loosely, so the archive
 
 **Check on the verdicts.** The rule never reads a title. Read by eye afterwards, all 51 different pairs name different texts or parts, and the 78 same pairs name the same class (in one course, תרומת הדשן, the two sites number the parts differently: chasidut's parts 3 to 5 are otzer's 2 to 4). No audio was played.
 
-**What is applied.** A verdict merges nothing. `data/overrides/transcript_duplicates.json` holds the pairs the owner approved (2026-12-23: the 9 Basi LeGani 5711 parts), and `archive_ids.py` makes each a tier-A copy, method `transcript_check`: the otzer recording stays the canonical one, the chasidut item is not counted again. The other 69 stay listed twice until the owner approves them; the 51 different ones stay in review as `probable_same` too.
+**What is applied.** A verdict merges nothing. `data/overrides/transcript_duplicates.json` holds the pairs the owner approved (2026-12-23: first the 9 Basi LeGani 5711 parts, then, after a report, the other 69), and `archive_ids.py` makes each a tier-A copy, method `transcript_check`: the otzer recording stays the canonical one, the chasidut item is not counted again. The 51 different ones and the 2 without a transcript stay in review as `probable_same`.
