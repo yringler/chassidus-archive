@@ -197,6 +197,7 @@ export function sourceSplit(ctx: SiteCtx, rows: RecordingDetail[], render: (rs: 
  */
 export function eventKeyOf(ctx: SiteCtx, r: RecordingDetail): string {
   if (r.event?.key) return `e:${r.event.key}`;
+  if (r.farbrengen?.key) return `c:${r.farbrengen.key}`; // a chazara: the farbrengen it reviews
   const idx = ctx.cache('mo:fev', () => {
     const m = new Map<string, string>();
     for (const e of ctx.events({ has: ['genre', 'genre:farbrengen'] })) for (const x of e.rows) m.set(x.id, `f:${e.key}`);
@@ -217,7 +218,7 @@ export function byEvent(ctx: SiteCtx, rows: RecordingDetail[]): RecordingDetail[
     if (l) l.push(r);
     else m.set(k, [r]);
   }
-  const day = (rs: RecordingDetail[]) => rs.map((r) => r.class_date?.recorded_date ?? '').filter(Boolean).sort()[0] ?? '~';
+  const day = (rs: RecordingDetail[]) => rs.map((r) => r.class_date?.recorded_date ?? r.farbrengen?.days[0]?.date ?? '').filter(Boolean).sort()[0] ?? '~';
   return [...m.values()].map((rs) => [...rs].sort(partOrder)).sort((a, b) => day(a).localeCompare(day(b)) || ((a[0] as RecordingDetail).speaker_id ?? 1e9) - ((b[0] as RecordingDetail).speaker_id ?? 1e9) || (a[0] as RecordingDetail).o - (b[0] as RecordingDetail).o);
 }
 
@@ -226,6 +227,8 @@ function eventHead(ctx: SiteCtx, rs: RecordingDetail[]): string {
   const r = rs[0] as RecordingDetail;
   const d = rs.map((x) => x.class_date?.recorded_date ?? '').filter(Boolean).sort()[0];
   const date = d ? ` <span class="ms-q">${civilDay(d)}</span>` : '';
+  const fb = r.farbrengen;
+  if (fb?.key) return `${ctx.speakerHtml(r.speaker_id)} <span class="ms-q">${t2(fb.label, fb.label_he || fb.label)}</span>${fb.days[0] ? ` <span class="ms-q">${civilDay(fb.days[0].date)}</span>` : ''}`;
   const hm = r.hm_event?.label ? ` <span class="ms-q"><bdi lang="he" dir="rtl">${esc(r.hm_event.label)}</bdi></span>` : '';
   return `${ctx.speakerHtml(r.speaker_id)}${date}${hm}`;
 }

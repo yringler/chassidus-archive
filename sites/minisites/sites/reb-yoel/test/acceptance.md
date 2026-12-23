@@ -29,3 +29,10 @@ Build: `npm run build:mini -- --site reb-yoel` → selection **4,787** recording
 - Seek-and-resume after reload was not re-tested here (framework player behaviour, tested by MF1).
 - The about page's biography is a draft for the owner.
 - `/sefarim/` gives Torah Or, Likkutei Torah and Likkutei Sichos (75–79 rows each) a flat shelf: their tocs are three levels deep and would need a section route per book.
+
+## Chazara section (2026-12-23, owner decision 20)
+
+- `/chazara/` counts 386 recordings, 346 h, 282 farbrengens: the site's canonical `genre:chazara` rows, blank tapes out. Its twelve years and "Year not known" add up to 386; `/farbrengens/` is at 410 and holds none of them.
+- Longest year page: 62 recordings (5745, 5746), closed under its months; no list is paged.
+- Looked at in a browser at 1280x800 and 375x812, English and Hebrew: index, 5745, undated, and the home's six doors. No sideways scrolling.
+- `/courses/` no longer shows the seven yearly chazara series.

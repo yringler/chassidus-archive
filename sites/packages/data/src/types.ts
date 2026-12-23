@@ -149,7 +149,7 @@ export type ClusterId = number;
  * speaker 73 like gurari) in pipeline d1-14;
  * `chasidut` (video.chasidut.net, `../chasidut/data/`: every item with audio, its derived ids in `archive_ids/`) in
  * pipeline d1-15; `ytchassidus` (the @chassidus YouTube channel, `../ytchassidus/data/`: every video, its derived ids in
- * `archive_ids/`) on 2026-12-21; `yoelchazara` (R' Yoel Kahn's chazaras: his podcast, a Google Drive of tapes and the index
+ * `archive_ids/`) on 2026-12-21; `yoelchazara` (R' Yoel Kahn's chazaras: a podcast of them, a Google Drive of tapes and the index
  * otzar-reb-yoel's own files, `../yoelchazara/data/`, ids `k-<n in base 36>`) on 2026-12-23.
  */
 export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara';
@@ -649,9 +649,7 @@ export interface PassFields {
  * site's subcategory `sub<id>`, and the upload day) and `occasion_upload_day_part_split`. */
 export interface EventFields {
   key: string;
-  method: 'occasion_year' | 'occasion_year_upload_day' | 'occasion_year_part_split' | 'occasion_upload_day' | 'occasion_upload_day_part_split' | 'from_chasidut_copy'
-    // a yoelchazara row: the Hebrew days of the farbrengen it reviews (`yc:8:5743-03-25`)
-    | 'farbrengen_day';
+  method: 'occasion_year' | 'occasion_year_upload_day' | 'occasion_year_part_split' | 'occasion_upload_day' | 'occasion_upload_day_part_split' | 'from_chasidut_copy';
 }
 
 export interface RecordingDetail {
@@ -844,20 +842,26 @@ export interface RecordingDetail {
   /** R' Yoel Kahn's chazaras: what each file reviews and where it comes from. Present only on yoelchazara rows. Added 2026-12-23. */
   yoelchazara?: YoelchazaraFields;
   /**
-   * The farbrengen a chazara reviews, day by day (Hebrew day, civil day): on yoelchazara rows and on the HM chazaras the audio
-   * found to be the same recording as one. Not when the chazara was given (`class_date`). Added 2026-12-23.
+   * The farbrengen a chazara reviews, day by day (Hebrew day, civil day): on yoelchazara rows and on Heichal Menachem's chazaras.
+   * What the recording is about, never an `event` it is part of. Not when the chazara was given (`class_date`). Added 2026-12-23.
    */
   farbrengen?: Farbrengen;
 }
 
 /** `RecordingDetail.farbrengen` (2026-12-23): ../yoelchazara/data/README.md `farbrengen_days`. */
 export interface Farbrengen {
+  /** One key for every chazara of the same farbrengen (`yc:8:5743-03-25`, its days); null where no day is known. */
+  key: string | null;
   /** The occasion as the source writes it ("Vayeishev", "Shavuos; Nasso"). */
   label: string;
+  /** The same, by the archive's Hebrew names (`וישב`). */
+  label_he: string;
+  /** How it is known: `title`, `audio_match` (the episode whose audio it shares), `audio_match_hm`, `tape_note` (the Drive's tape index), `file_name`, `folder_year`, `hm_file_name`; null none. */
+  method: 'title' | 'audio_match' | 'audio_match_hm' | 'tape_note' | 'file_name' | 'folder_year' | 'hm_file_name' | null;
   /** Each day: Hebrew year, `cal` day sid, the source's letter for one of several farbrengens that day (`''` none), civil day (ISO). */
   days: { year: number; cal: Sid; part: string; date: string }[];
-  /** `source_link` (the podcast links the day), `parsha_shabbos` (the Shabbos the parsha was read that year), `parsha_shabbos_over_link`, `occasion_day`; null with no day. */
-  days_method: 'source_link' | 'parsha_shabbos' | 'parsha_shabbos_over_link' | 'occasion_day' | null;
+  /** `source_link` (the podcast links the day), `parsha_shabbos` (the Shabbos the parsha was read that year), `parsha_shabbos_over_link`, `occasion_day`, `hm_file_date` (the Hebrew date HM's file name starts with); null with no day. */
+  days_method: 'source_link' | 'parsha_shabbos' | 'parsha_shabbos_over_link' | 'occasion_day' | 'hm_file_date' | null;
 }
 
 /** `RecordingDetail.yoelchazara` (2026-12-23): `../yoelchazara/data/README.md` "items" and "archive_ids". */
@@ -873,8 +877,6 @@ export interface YoelchazaraFields {
   youtube_ids: string[];
   /** Who gave the podcast the tape, as it says. */
   provided_by: string | null;
-  /** How the farbrengen is known: `title`, `audio_match` (the episode whose audio it shares), `audio_match_hm`, `tape_note` (the Drive's tape index), `file_name`, `folder_year`; null none. */
-  farbrengen_method: string | null;
   tape: { folder: string; no: number | null; name: string; side: 'A' | 'B'; note: string } | null;
   /** `partial`, `missing`, `missing_end`, `missing_beginning`, `incomplete`, `mostly_inaudible` (the source's words), `blank` (no speech above the tape's noise), `stub` (under 2 minutes of speech), `removed`. */
   quality: string[];
@@ -1355,7 +1357,8 @@ export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
 export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha'
   // 2026-12-23: an HM chazara given the parsha and days of the episode the audio found it the same as (../yoelchazara/data/links)
-  | 'yoelchazara_match';
+  // or that HM's own file name gives, where no episode is the same recording
+  | 'yoelchazara_match' | 'hm_file_name';
 export type AudioStatus = 'dead' | 'dead_has_copy';
 export interface Occasion {
   label: string;

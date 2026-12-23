@@ -6,7 +6,7 @@
  *    `title_speaker`), one group per name as the data spells it (`namedEvents`, anchors `#nm<i>`); then those with
  *    no name at all, by year (the 400-recording test and its decade pages count only these).
  *    A mashpia of more than 400 recordings (`LIST_MAX`) gets a decade grid linking
- *    `/who/<speaker id>/<decade>/`, each year there a closed group (owner decision 2); a decade itself over 250
+ *    `/who/<speaker id>/<decade>/`, each year there a closed group (owner decision 2); a decade itself over 400
  *    links `/who/<speaker id>/<decade>/<year>/`.
  *    A mashpia with a mini-site of his own links it (`params.own`, speaker id → site path).
  *  - `/who/` (no var): every mashpia, by number of recordings; those under 20 in two closed groups.
@@ -17,7 +17,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { group, type Params } from '../../../framework/modules/util';
-import { byDecade, datesNote, decadeDoors, decadeHtml, decadeText, decades, eventList, eventsBySpeaker, byYearDesc, groupIndex, heYear, langName, langsOf, nameHtml, namedEvents, NO_SPEAKER, NO_YEAR, NONE_TITLE, noneHtml, overDecade, overMax, pair, rowsOf, whoDecadeHref, whoEvents, whoHref, whoHtml, whoYearHref, yearDoors, yearGroups, yearHtml, recStats, recWord, type Ev } from './_lib';
+import { byDecade, datesNote, decadeDoors, decadeHtml, decadeText, decades, eventList, eventsBySpeaker, byYearDesc, groupIndex, heYear, langName, langsOf, nameHtml, namedEvents, NO_SPEAKER, NO_YEAR, NONE_TITLE, noneHtml, overMax, pair, rowsOf, whoDecadeHref, whoEvents, whoHref, whoHtml, whoYearHref, yearDoors, yearGroups, yearHtml, recStats, recWord, type Ev } from './_lib';
 
 /** Speakers by recordings, the speaker-less group last. */
 export function mashpiim(ctx: SiteCtx): [number | null, Ev[]][] {
@@ -49,8 +49,8 @@ const who: ModuleDef = {
       return pr ? { en: pr[1] ?? pr[0] ?? '', he: pr[0] ?? pr[1] ?? '' } : { en: NONE_TITLE[0], he: NONE_TITLE[1] };
     };
     if (route.path.includes(':year')) {
-      // Only the decades over 250 recordings (`overDecade`) have year pages.
-      return mashpiim(ctx).map(([sp]) => [sp, whoEvents(ctx, sp)] as const).filter(([, evs]) => overMax(evs)).flatMap(([sp, evs]) => byDecade(evs).filter(([, l]) => overDecade(l)).flatMap(([dec, l]) => byYearDesc(l).map(([y]) => {
+      // Only the decades over 400 recordings have year pages.
+      return mashpiim(ctx).map(([sp]) => [sp, whoEvents(ctx, sp)] as const).filter(([, evs]) => overMax(evs)).flatMap(([sp, evs]) => byDecade(evs).filter(([, l]) => overMax(l)).flatMap(([dec, l]) => byYearDesc(l).map(([y]) => {
         const key = sp === null ? NO_SPEAKER : String(sp);
         const t = title(sp);
         const yk = y === null ? NO_YEAR : String(y);
@@ -116,7 +116,7 @@ const who: ModuleDef = {
 };
 interface DecData { key: string; dec: string; y?: number | null }
 
-/** `/who/<speaker>/<decade>/`: one decade of a mashpia over 400 recordings, each year a closed group (or a page, over 250: `d.y`). */
+/** `/who/<speaker>/<decade>/`: one decade of a mashpia over 400 recordings, each year a closed group (or a page, over 400: `d.y`). */
 function decadePage(ctx: SiteCtx, d: DecData): string {
   const sp = d.key === NO_SPEAKER ? null : Number(d.key);
   const decs = byDecade(whoEvents(ctx, sp));
@@ -131,10 +131,10 @@ function decadePage(ctx: SiteCtx, d: DecData): string {
     const h = whoDecadeHref(ctx, sp, k);
     return h ? { href: h, label: decadeHtml(k) } : null;
   };
-  return `${pageHead(ctx, `${sp === null ? noneHtml() : whoHtml(ctx, sp)} · ${decadeHtml(d.dec)}`, sub)}${overDecade(evs) ? yearDoors(ctx, evs, (y) => whoYearHref(ctx, sp, y)) : yearGroups(ctx, evs, { who: false, when: true })}${up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every decade', 'כל העשורים')} →</a></p>` : ''}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
+  return `${pageHead(ctx, `${sp === null ? noneHtml() : whoHtml(ctx, sp)} · ${decadeHtml(d.dec)}`, sub)}${overMax(evs) ? yearDoors(ctx, evs, (y) => whoYearHref(ctx, sp, y)) : yearGroups(ctx, evs, { who: false, when: true })}${up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every decade', 'כל העשורים')} →</a></p>` : ''}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
 }
 
-/** `/who/<speaker>/<decade>/<year>/`: one year of a decade over 250 recordings (`all`, the decade's events). */
+/** `/who/<speaker>/<decade>/<year>/`: one year of a decade over 400 recordings (`all`, the decade's events). */
 function yearPage(ctx: SiteCtx, sp: number | null, dec: string, all: Ev[], y: number | null): string {
   const ys = byYearDesc(all);
   const i = ys.findIndex(([k]) => k === y);

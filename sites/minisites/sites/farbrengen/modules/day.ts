@@ -7,7 +7,7 @@
  *    grid and closed decade groups; a date of more than 400 recordings (`LIST_MAX`) links decade
  *    pages instead.
  *  - `/day/<MM-DD>/<decade>/` (`5770s`, `none`): one decade of such a date, each year a closed group; a decade
- *    itself over 250 recordings links a page per year instead.
+ *    itself over 400 recordings links a page per year instead.
  *  - `/day/<MM-DD>/<decade>/<year>/`: one year of such a decade.
  *  - `/days/` (no var): the month grid, one line per month: its dates as chips, the month name
  *    linking `/month/<MM>/`; a last line to `/days/other/`.
@@ -22,7 +22,7 @@ import type { Bilingual, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { group, MONTH_ORDER, numParam, secAllButton, type Params } from '../../../framework/modules/util';
-import { byDecade, byYearDesc, calHtml, calOrder, calText, datesNote, dayDecadeHref, dayHref, dayKey, dayYearHref, decadeDoors, decades, decadeHtml, decadeText, durHtml, eventHref, eventList, events, eventsByDay, evening, groupIndex, heYear, monthHref, niggunimStrip, NO_YEAR, otherHref, overDecade, overMax, pair, partsHtml, recStats, rowsOf, single, whoHtml, yearDoors, yearGroups, yearHtml, type Ev } from './_lib';
+import { byDecade, byYearDesc, calHtml, calOrder, calText, datesNote, dayDecadeHref, dayHref, dayKey, dayYearHref, decadeDoors, decades, decadeHtml, decadeText, durHtml, eventHref, eventList, events, eventsByDay, evening, groupIndex, heYear, monthHref, niggunimStrip, NO_YEAR, otherHref, overMax, pair, partsHtml, recStats, rowsOf, single, whoHtml, yearDoors, yearGroups, yearHtml, type Ev } from './_lib';
 
 const MONTH_RE = /^cal:\d\d$/;
 const DAY_RE = /^cal:\d\d-\d\d$/;
@@ -111,8 +111,8 @@ const day: ModuleDef = {
     }
     const byDay = [...eventsByDay(ctx).entries()];
     if (route.path.includes(':year')) {
-      // Only the decades over 250 recordings (`overDecade`) have year pages.
-      return byDay.filter(([, evs]) => overMax(evs)).flatMap(([sid, evs]) => byDecade(evs).filter(([, l]) => overDecade(l)).flatMap(([dec, l]) => byYearDesc(l).map(([y]) => {
+      // Only the decades over 400 recordings have year pages.
+      return byDay.filter(([, evs]) => overMax(evs)).flatMap(([sid, evs]) => byDecade(evs).filter(([, l]) => overMax(l)).flatMap(([dec, l]) => byYearDesc(l).map(([y]) => {
         const [en, he] = calText(ctx, sid);
         const key = y === null ? NO_YEAR : String(y);
         return { path: route.path.replace(':cal', dayKey(sid)).replace(':decade', dec).replace(':year', key), vars: { cal: dayKey(sid), decade: dec, year: key }, title: { en: `${en} · ${y ?? 'no year'}`, he: `${he} · ${y === null ? 'ללא שנה' : heYear(y)}` } satisfies Bilingual, data: { kind: 'year', sid, dec, y } satisfies YearData };
@@ -165,7 +165,7 @@ const day: ModuleDef = {
   },
 };
 
-/** `/day/<MM-DD>/<decade>/`: one decade of a date over 400 recordings, each year a closed group (or a page, over 250). */
+/** `/day/<MM-DD>/<decade>/`: one decade of a date over 400 recordings, each year a closed group (or a page, over 400). */
 function decadePage(ctx: SiteCtx, sid: Sid, dec: string): string {
   const all = eventsByDay(ctx).get(sid) ?? [];
   const decs = byDecade(all);
@@ -181,11 +181,11 @@ function decadePage(ctx: SiteCtx, sid: Sid, dec: string): string {
     const h = dayDecadeHref(ctx, sid, k);
     return h ? { href: h, label: decadeHtml(k) } : null;
   };
-  const body = overDecade(evs) ? yearDoors(ctx, evs, (y) => dayYearHref(ctx, sid, y)) : yearGroups(ctx, evs, { who: true });
+  const body = overMax(evs) ? yearDoors(ctx, evs, (y) => dayYearHref(ctx, sid, y)) : yearGroups(ctx, evs, { who: true });
   return `${head}${body}${upHtml}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
 }
 
-/** `/day/<MM-DD>/<decade>/<year>/`: one year of a date's decade that is over 250 recordings. */
+/** `/day/<MM-DD>/<decade>/<year>/`: one year of a date's decade that is over 400 recordings. */
 function yearPage(ctx: SiteCtx, sid: Sid, dec: string, y: number | null): string {
   const ys = byYearDesc(byDecade(eventsByDay(ctx).get(sid) ?? []).find(([k]) => k === dec)?.[1] ?? []);
   const i = ys.findIndex(([k]) => k === y);

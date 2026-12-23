@@ -9,7 +9,7 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 96
+   "pages": 100
   },
   {
    "href": "/maamarim/",
@@ -220,7 +220,7 @@
   {
    "href": "/maamarim/m/0deb1d092e/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -360,7 +360,7 @@
   {
    "href": "/maamarim/m/1b698d5cff/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -1088,7 +1088,7 @@
   {
    "href": "/maamarim/m/500a46c5f4/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -1642,7 +1642,7 @@
   {
    "href": "/maamarim/m/850efaaa69/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -1780,7 +1780,7 @@
   {
    "href": "/maamarim/m/918381376d/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -1901,7 +1901,7 @@
   {
    "href": "/maamarim/m/9c03283d87/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -2285,7 +2285,7 @@
   {
    "href": "/maamarim/m/b5a85caf45/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -2342,7 +2342,7 @@
   {
    "href": "/maamarim/m/b823a06f8b/",
    "from": [
-    "/parsha/acharei-kedoshim/",
+    "/parsha/acharei-kedoshim/page/2/",
     "/parsha/kedoshim/"
    ],
    "pages": 2
@@ -3247,12 +3247,12 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 96
+   "pages": 100
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7145,
+  "distinct": 7358,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3262,10 +3262,12 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3049,
-  "drive.google.com": 13,
+  "chassidus-content.com": 3129,
+  "drive.google.com": 23,
+  "otzar-reb-yoel.vercel.app": 4,
   "otzerhachassidus.com": 1,
+  "podcasters.spotify.com": 118,
   "video.chasidut.net": 911,
-  "www.youtube.com": 1517
+  "www.youtube.com": 1519
  }
 }

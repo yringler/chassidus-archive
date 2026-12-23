@@ -317,6 +317,9 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const yWeak = (d.ytchassidus?.quality ?? []).includes('stub');
     if (d.ytchassidus?.status === 'removed' && d.link !== null) bad(`${d.id}: removed from the channel but still links there`);
     if (yWeak !== d.flags.includes('ytchassidus_stub')) bad(`${d.id}: ytchassidus quality and flags disagree`);
+    // owner decision 20 (2026-12-23): a chazara is no farbrengen and no part of one, whichever source it is from
+    if (d.genre.includes('genre:chazara') && (d.genre.includes('genre:farbrengen') || d.event)) bad(`${d.id}: a chazara filed as a farbrengen`);
+    if (d.src === 'yoelchazara' && !d.genre.includes('genre:chazara')) bad(`${d.id}: a yoelchazara row without genre:chazara`);
     const kWeak = (d.yoelchazara?.quality ?? []).includes('stub');
     if (kWeak !== d.flags.includes('yoelchazara_stub')) bad(`${d.id}: yoelchazara quality and flags disagree`);
     if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak || kWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality / yoelchazara.quality`);

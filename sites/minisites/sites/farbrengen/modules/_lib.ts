@@ -262,7 +262,7 @@ function placePage(ctx: SiteCtx, e: Ev): string | null {
   const evs = eventsByDay(ctx).get(d) ?? [];
   if (!overMax(evs)) return dayHref(ctx, d);
   const dec = decadeOf(e.year);
-  return overDecade(evs.filter((x) => decadeOf(x.year) === dec)) ? dayYearHref(ctx, d, e.year) : dayDecadeHref(ctx, d, dec);
+  return overMax(evs.filter((x) => decadeOf(x.year) === dec)) ? dayYearHref(ctx, d, e.year) : dayDecadeHref(ctx, d, dec);
 }
 
 /** Where a link to the event goes: its own page, else its row. */
@@ -559,15 +559,6 @@ export function overMax(evs: Ev[]): boolean {
   return rowsOf(evs).length > LIST_MAX;
 }
 
-/**
- * Is a decade's list long enough for a page a year? Sooner than LIST_MAX: a playing row is up to 1.9 KB, and R' Yoel's
- * 5740s, one recording an evening, passed 450 KB a page when his chazaras came in (2026-12-23).
- */
-export function overDecade(evs: Ev[]): boolean {
-  return rowsOf(evs).length > DECADE_MAX;
-}
-const DECADE_MAX = 250;
-
 /** Years, newest first; no year last. */
 export function byYearDesc(evs: Ev[]): [number | null, Ev[]][] {
   const m = new Map<number | null, Ev[]>();
@@ -588,7 +579,7 @@ export function byDecade(evs: Ev[]): [string, Ev[]][] {
  * farbrengens and recordings (a count links to exactly what it counts).
  */
 export function decadeDoors(ctx: SiteCtx, evs: Ev[], href: (dec: string) => string | null, yearPage: (y: number | null) => string | null): string {
-  const over = new Set(byDecade(evs).filter(([, l]) => overDecade(l)).map(([k]) => k));
+  const over = new Set(byDecade(evs).filter(([, l]) => overMax(l)).map(([k]) => k));
   const cells = new Map<number, { n: number; href: string }>();
   for (const [y, list] of byYearDesc(evs)) {
     if (y === null) continue;

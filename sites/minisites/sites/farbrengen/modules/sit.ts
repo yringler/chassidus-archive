@@ -2,7 +2,7 @@
  * farbrengen `site:sit` (farbrengen.md, "Replan 2026-12" §3 and owner decision 4):
  *  - `/sit/` (no var): the "Sit down" button, which picks only evenings that play on the site, the whole
  *    list by speaker in a closed "Or choose one", and one door per length band with its count.
- *  - `/sit/<band>/` (`1h`, `1h15`, `1h30`, `2h`, `2h30`, `3h`, `3h30`, `4h`, `5h`): every complete farbrengen of the band with a
+ *  - `/sit/<band>/` (`1h`, `1h30`, `2h`, `2h30`, `3h`, `3h30`, `4h`, `5h`): every complete farbrengen of the band with a
  *    speaker named, newest first, by decade and year (a year grid and closed decade groups). A farbrengen of
  *    one recording is a row that plays in place (`#r<id>`, where "Sit down" lands); an evening that does not
  *    play here is marked "at the source".
@@ -22,8 +22,7 @@ const BANDS: { key: string; lo: number; hi: number; en: string; he: string }[] =
   { key: '2h30', lo: 2.5 * 3600, hi: 3 * 3600, en: 'Two and a half to three hours', he: 'שעתיים וחצי עד שלוש' },
   { key: '2h', lo: 2 * 3600, hi: 2.5 * 3600, en: 'Two to two and a half hours', he: 'שעתיים עד שעתיים וחצי' },
   { key: '1h30', lo: 1.5 * 3600, hi: 2 * 3600, en: 'An hour and a half to two hours', he: 'שעה וחצי עד שעתיים' },
-  { key: '1h15', lo: 1.25 * 3600, hi: 1.5 * 3600, en: 'An hour and a quarter to an hour and a half', he: 'שעה ורבע עד שעה וחצי' },
-  { key: '1h', lo: 3600, hi: 1.25 * 3600, en: 'One hour to an hour and a quarter', he: 'שעה עד שעה ורבע' },
+  { key: '1h', lo: 3600, hi: 1.5 * 3600, en: 'One hour to an hour and a half', he: 'שעה עד שעה וחצי' },
 ];
 
 function bandEvents(ctx: SiteCtx, key: string): Ev[] {

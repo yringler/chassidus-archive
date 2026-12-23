@@ -64,8 +64,9 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 400; lette
 .ms-hero .ms-tagline { font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); margin-block: var(--wa-space-xs); }
 .ry-intro { max-inline-size: 44rem; }
 
-/* The five doors: hard boxes with an offset shadow, on a strict grid. */
+/* The six doors: hard boxes with an offset shadow, on a strict grid; three to a row where they fit. */
 .ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--wa-space-m); }
+@media (min-width: 48rem) { .ms-doors ul { grid-template-columns: repeat(3, 1fr); } }
 .ms-door { border: var(--ms-rule); border-radius: 0; box-shadow: var(--wa-shadow-m); transition: none; }
 .ms-door:hover, .ms-door:focus-visible { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--wa-color-surface-border); }
 .ms-door-t { font-size: clamp(1.4rem, 2.4vw, 1.75rem); overflow-wrap: anywhere; font-weight: 400; line-height: 1.1; }
@@ -163,3 +164,7 @@ ms-player::part(play) { background: var(--ms-red); color: #ffffff; border-radius
 .ry-board-sub > li > a:hover .ry-board-t { text-decoration: underline; text-decoration-thickness: 2px; }
 :root[dir="rtl"] .ry-arr { display: inline-block; transform: scaleX(-1); }
 main[data-module="site:toc"] { --ms-cell: 4.25rem; }
+
+/* The chazaras: the farbrengen's name, then its dates. */
+.ry-ch-h { font-size: var(--wa-font-size-xl); border-block-end: var(--ms-rule); padding-block-end: 0.1em; margin-block: var(--wa-space-l) var(--wa-space-s); }
+.ry-ch-d { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }

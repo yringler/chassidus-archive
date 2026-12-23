@@ -5,9 +5,9 @@
  * The top block (`data-ms-today-content`) is what the home page's "Coming next" box loads for
  * the visitor's day through the Worker's today.json: the name, the coming date with every
  * named day on it, "Start with one" (one recording per language) and the two occasions after it.
- * Below it, six bands: the Rebbe's voice (by year), maamarim by ד"ה, farbrengens of chassidim
+ * Below it, seven bands: the Rebbe's voice (by year), maamarim by ד"ה, farbrengens of chassidim
  * (by year, `class_date.taught_year`, then farbrengen, `event.key`; with a link to the
- * `farbrengen` site), halachos of the day (`topic:halacha`, by teacher then series), classes and
+ * `farbrengen` site), chazaras of the Rebbe's farbrengens (by year, then `farbrengen.key`), halachos of the day (`topic:halacha`, by teacher then series), classes and
  * ideas (by teacher), stories. Daily-cycle rows are not in the selection: a day's page links to
  * that day on `yomi` (`/yomi/d/MM-DD/`).
  *
@@ -36,12 +36,13 @@ import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, itselfPages, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
 import { OPEN_MAX, allClosed, rowList, byYear, eventFlat, eventList, eventSecs, pieceKey, pieceLabel, seriesList, teacherBlock, teacherSecs, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
 
-export type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'halacha' | 'classes' | 'story';
-const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'halacha', 'classes', 'story'];
+export type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'chazara' | 'halacha' | 'classes' | 'story';
+const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'chazara', 'halacha', 'classes', 'story'];
 const BAND_T: Record<Band, [string, string]> = {
   rebbe: ["The Rebbe's voice", 'קול רבינו'],
   maamar: ['Maamarim, by ד"ה', 'מאמרים לפי ד"ה'],
   farbrengen: ['Farbrengens of chassidim', 'התוועדויות חסידים'],
+  chazara: ["Chazaras of the Rebbe's farbrengens", 'חזרות על התוועדויות הרבי'],
   halacha: ['Halachos of the day', 'הלכות היום'],
   classes: ['Classes and ideas', 'שיעורים ורעיונות'],
   story: ['Stories', 'סיפורים'],
@@ -55,6 +56,8 @@ export function bandOf(r: RecordingDetail): Band {
   if (r.speaker_id === REBBE) return 'rebbe';
   if (r.genre.includes('genre:story')) return 'story';
   if (r.genre.includes('genre:farbrengen')) return 'farbrengen';
+  // a chozer's review of a farbrengen of the Rebbe is no farbrengen (owner decision 20, 2026-12-23)
+  if (r.genre.includes('genre:chazara')) return 'chazara';
   if (r.piece_sid || r.genre.includes('genre:maamar')) return 'maamar';
   if (r.topics.includes('topic:halacha')) return 'halacha';
   return 'classes';
@@ -253,8 +256,8 @@ function bandSecs(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | 
     });
     return { top: '', secs };
   }
-  if (b === 'farbrengen') {
-    // Year (lib.rowYear: `taught_year`), then farbrengen (`event.key`), its parts in order.
+  if (b === 'farbrengen' || b === 'chazara') {
+    // Year (lib.rowYear: `taught_year`), then farbrengen (`event.key`; for a chazara `farbrengen.key`), its parts in order.
     const pages = node ? new Map([...node.kids.values()].map((k) => [k.year as number, ctx.base + k.path])) : undefined;
     const { grid, secs } = yearSecs(ctx, rows, { level: lv, ...(pages ? { pages } : { prefix: `${b}-` }), body: (rs, _y, h) => eventList(ctx, rs, h) });
     return { top: grid, secs };
@@ -350,7 +353,7 @@ function renderNode(ctx: SiteCtx, n: ONode, farb: string): string {
     return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: maamarX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Maamarim')}${rel}`;
   }
   // year: a farbrengen year by farbrengen, any other band by teacher
-  if (n.band === 'farbrengen') {
+  if (n.band === 'farbrengen' || n.band === 'chazara') {
     const flat = eventFlat(ctx, n.rows);
     if (flat) return `${rowsWrap(ctx, n.rows, flat, true)}${sibsOf(ctx, n, 'Years')}`;
     const secs = eventSecs(ctx, n.rows);

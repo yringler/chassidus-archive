@@ -9,7 +9,14 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 597
+   "pages": 608
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/reb-yoel/chazara/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/",
@@ -1361,12 +1368,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 597
+   "pages": 608
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5195,
+  "distinct": 5297,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1376,9 +1383,12 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3681,
+  "chassidus-content.com": 3596,
+  "drive.google.com": 39,
+  "otzar-reb-yoel.vercel.app": 11,
   "otzerhachassidus.com": 1,
+  "podcasters.spotify.com": 140,
   "video.chasidut.net": 475,
-  "www.youtube.com": 159
+  "www.youtube.com": 157
  }
 }

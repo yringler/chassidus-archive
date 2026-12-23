@@ -180,7 +180,7 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
   return { playable: false, html: '' };
 }
 
-function facts(ctx: Ctx, r: RecordingDetail, extra: readonly [string, string][] = []): string {
+function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [string, string][] = []): string {
   const rows: [string, string][] = [...extra];
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
   if (lang)
@@ -190,6 +190,13 @@ function facts(ctx: Ctx, r: RecordingDetail, extra: readonly [string, string][] 
     ]);
   else if (r.spoken_lang_method === 'none_niggun') rows.push([ctx.ui(...S.language), ctx.ui(...S.noLanguageNiggun)]);
   if (r.duration_s !== null) rows.push([ctx.ui(...S.duration), `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>`]);
+  // a chazara: the farbrengen of the Rebbe it reviews (what it is about, not when it was given)
+  const fb = r.farbrengen;
+  if (fb && r.genre.includes('genre:chazara')) {
+    const days = [...new Set(fb.days.map((d) => d.cal))].flatMap((sid) => { const s = model.subject(sid); return s ? [ctx.link(s)] : []; });
+    const year = fb.days[0] ? model.subject(`year:${fb.days[0].year}`) : undefined;
+    rows.push([ctx.ui('Reviews the Rebbe’s farbrengen of', 'חזרה על התוועדות הרבי'), [ctx.ui(ctx.esc(fb.label), ctx.esc(fb.label_he || fb.label)), days.join(', '), year ? ctx.link(year) : ''].filter(Boolean).join(' · ')]);
+  }
   const src = SRC_NAMES[r.src];
   if (src) rows.push([ctx.ui(...S.source), ctx.ui(...src)]);
   const t = r.teacher;
@@ -383,7 +390,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     tanyaPortion(ctx, model, r) +
     player +
     z.head +
-    facts(ctx, r, z.facts) +
+    facts(ctx, model, r, z.facts) +
     z.tail +
     (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
     classes(ctx, model, r) +

@@ -964,6 +964,7 @@ export interface KArchiveIds {
   genre: string[];
   subject_methods: Record<string, string>;
   farbrengen: string;
+  farbrengen_he: string;
   farbrengen_method: string;
   farbrengen_days: [number, string, string, string][];
   farbrengen_days_method: string;
@@ -1003,20 +1004,22 @@ export interface KArchiveIds {
   same_as_also: [string, number][];
   /** A copy: seconds it has that the main recording lacks. */
   own_audio_s: number | null;
-  event_key: string;
-  event_method: string;
+  farbrengen_key: string;
 }
 
-/** `../yoelchazara/data/links/`: the archive's other copies of these chazaras (`origin` `heichal`, `yt`, …), and what the episode each one matches says it reviews. */
+/** `../yoelchazara/data/links/`: the archive's other copies of these chazaras (`origin` `heichal`, `yt`, …), and what each reviews. */
 export interface KLink {
   key: number;
   origin: string;
   id: string;
   rid: number | null;
   farbrengen: string;
+  farbrengen_he: string;
+  /** `audio_match` (the episode it is the same recording as), `hm_file_name`, `''` none. */
+  farbrengen_method: string;
   farbrengen_days: [number, string, string, string][];
   farbrengen_days_method: string;
-  event_key: string;
+  farbrengen_key: string;
   parsha: string[];
   cal: string[];
 }

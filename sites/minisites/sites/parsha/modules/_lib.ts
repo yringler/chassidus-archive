@@ -126,18 +126,20 @@ export function chumashLabel(ctx: SiteCtx, c: Chumash): string {
 
 // --- bands ---------------------------------------------------------------------
 
-export type Band = 'rebbe' | 'maamarim' | 'sichos' | 'ideas' | 'more';
-export const BANDS: Band[] = ['rebbe', 'maamarim', 'sichos', 'ideas', 'more'];
+export type Band = 'rebbe' | 'maamarim' | 'sichos' | 'chazara' | 'ideas' | 'more';
+export const BANDS: Band[] = ['rebbe', 'maamarim', 'sichos', 'chazara', 'ideas', 'more'];
 export const BAND_TITLE: Record<Band, Bilingual> = {
   rebbe: { en: "The Rebbe's voice", he: 'קול רבינו' },
   maamarim: { en: 'Maamarim', he: 'מאמרים' },
   sichos: { en: 'Sichos', he: 'שיחות' },
+  chazara: { en: 'Chazaras', he: 'חזרות' },
   ideas: { en: 'Short ideas', he: 'רעיונות קצרים' },
   more: { en: 'More classes on the parsha', he: 'עוד שיעורים על הפרשה' },
 };
 export const BAND_SUB: Partial<Record<Band, Bilingual>> = {
   rebbe: { en: 'Maamarim and sichos in the Rebbe’s own voice', he: 'מאמרים ושיחות בקולו של הרבי' },
   maamarim: { en: 'One block per maamar (ד"ה), with every teacher who taught it', he: 'כל מאמר (ד"ה) בגוש אחד, עם כל מגידי השיעור עליו' },
+  chazara: { en: 'The Rebbe’s farbrengens of the parsha, reviewed by a chozer', he: 'התוועדויות הרבי של הפרשה, מפי חוזר' },
 };
 
 /** Work order inside the maamarim band (the spec's "By work" order). */
@@ -152,6 +154,8 @@ const realPiece = (r: RecordingDetail): string | null => (r.piece_sid && !r.piec
 export function bandOf(r: RecordingDetail): Band {
   if (r.speaker_id === REBBE) return 'rebbe';
   if (realPiece(r) || r.genre.includes('genre:maamar')) return 'maamarim';
+  // a chozer's review of a farbrengen of the Rebbe: no farbrengen and no sicha of his own (owner decision 20)
+  if (r.genre.includes('genre:chazara')) return 'chazara';
   if (r.genre.some((g) => g === 'genre:sicha' || g === 'genre:farbrengen' || g === 'genre:story')) return 'sichos';
   if (r.genre.includes('genre:ideas')) return 'ideas';
   return 'more';
@@ -176,7 +180,7 @@ export function readingGroups(ctx: SiteCtx, sids: Sid[]): { group: Group; rows: 
     // On a joined page a row tagged with both parshiyos is listed once, under the first.
     const rows = rowsOf(ctx, sid).filter((r) => !used.has(r.id));
     for (const r of rows) used.add(r.id);
-    const by: Record<Band, RecordingDetail[]> = { rebbe: [], maamarim: [], sichos: [], ideas: [], more: [] };
+    const by: Record<Band, RecordingDetail[]> = { rebbe: [], maamarim: [], sichos: [], chazara: [], ideas: [], more: [] };
     for (const r of rows) by[bandOf(r)].push(r);
     // The Rebbe: by year, then class order.
     by.rebbe = sortInClass(by.rebbe).sort((a, b) => (yearNum(a.year[0] ?? '') ?? 9999) - (yearNum(b.year[0] ?? '') ?? 9999));
@@ -192,13 +196,13 @@ export function readingGroups(ctx: SiteCtx, sids: Sid[]): { group: Group; rows: 
     }
     const sorted = [...blocks.values()].sort((a, b) => workRank(a.rows[0] as RecordingDetail) - workRank(b.rows[0] as RecordingDetail) || b.rows.length - a.rows.length || (a.rows[0] as RecordingDetail).o - (b.rows[0] as RecordingDetail).o);
     for (const b of sorted) out.push({ group: { p, band: 'maamarim', block: { ...b, rows: speakerOrder(b.rows) } }, rows: speakerOrder(b.rows) });
-    for (const band of ['sichos', 'ideas', 'more'] as const) if (by[band].length) out.push({ group: { p, band, block: null }, rows: speakerOrder(by[band]) });
+    for (const band of ['sichos', 'chazara', 'ideas', 'more'] as const) if (by[band].length) out.push({ group: { p, band, block: null }, rows: speakerOrder(by[band]) });
   });
   return out;
 }
 
 export function bandCounts(ctx: SiteCtx, sid: Sid): Record<Band, number> & { blocks: number } {
-  const c = { rebbe: 0, maamarim: 0, sichos: 0, ideas: 0, more: 0, blocks: 0 };
+  const c = { rebbe: 0, maamarim: 0, sichos: 0, chazara: 0, ideas: 0, more: 0, blocks: 0 };
   const pcs = new Set<string>();
   for (const r of rowsOf(ctx, sid)) {
     const b = bandOf(r);

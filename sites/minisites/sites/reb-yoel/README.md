@@ -1,6 +1,6 @@
 # reb-yoel: Reb Yoel Kahn
 
-The mini-site at `/reb-yoel/` (spec: [../../../docs/minisites/reb-yoel.md](../../../docs/minisites/reb-yoel.md)): everything he taught, by sefer and maamar, by sugya, by farbrengen, with his long series as courses. Look: a yeshiva notice board (black on white, Secular One headlines, hard rules and offset shadows, one red for the playing item).
+The mini-site at `/reb-yoel/` (spec: [../../../docs/minisites/reb-yoel.md](../../../docs/minisites/reb-yoel.md)): everything he taught, by sefer and maamar, by sugya, his chazaras and farbrengens, with his long series as courses. Look: a yeshiva notice board (black on white, Secular One headlines, hard rules and offset shadows, one red for the playing item).
 
 Build: `npm run build:mini -- --site reb-yoel` (in `sites/`). Acceptance notes: [test/acceptance.md](test/acceptance.md).
 
@@ -16,13 +16,14 @@ Build: `npm run build:mini -- --site reb-yoel` (in `sites/`). Acceptance notes: 
 
 | route | module | what |
 |---|---|---|
-| `/` | `site:home` | hero, continue listening, five doors, the long courses (complete cycles first) |
+| `/` | `site:home` | hero, continue listening, six doors, the long courses (complete cycles first) |
 | `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | numbered board of his sefarim; a sefer with a `toc` route links there, the rest to a shelf |
 | `/sefarim/tanya/` … `/:n/` | `site:toc`, `site:section` | Tanya by chapter; likewise Sefer HaMaamarim Melukat by part and Derech Mitzvosecha by mitzvah |
 | `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | the 30 series of 10 h or more, ordered, with hours, progress and the "Complete cycle" badge |
 | `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | his maamarim by Rebbe (or sefer) and year; "+N" links to the same maamar in `/maamarim/` |
 | `/sugyos/`, `/sugyos/:key/`, `/sugyos/all/` | `site:index` (by topic), `site:plus` | the sugya index; `/concepts/` (HM נושאים) and `/more/` (filed nowhere else) hang off it |
-| `/farbrengens/`, `/:year/` | `timeline` | by year, then month |
+| `/farbrengens/`, `/:year/` | `timeline` | the farbrengens he held, by year, then month |
+| `/chazara/`, `/:year/`, `/undated/` | `site:chazara` | his reviews of the Rebbe's farbrengens (`genre:chazara`, owner decision 20): by the year of the farbrengen, then the farbrengens in calendar order under their months; the ones with no day, year or name under headings that say so |
 | `/niggunim/`, `/niggunim/albums/…` | `site:plus` over `queue` | shuffle, or by album |
 | `/about/` | `prose` | |
 
@@ -36,6 +37,7 @@ All read their behaviour from route params; none names Reb Yoel.
 | `site:courses` | the courses board: series with `min_hours` or more, `complete` ones first, big hours figure, language, local progress (the framework's `[data-ms-course]` counter over an id shard per course) |
 | `site:course` | framework `course` (`by: "series"`) limited to the same long series, with cleaned titles, the complete badge in the header; `order: "section"` is the framework's (below) |
 | `site:index` | a numbered board of one facet (`by: "work" \| "topic"`, `where`, `min`, `skip`, `first`, `extra`) and, on a `:key` route, the framework `shelf` for each value it links to. With `maamar: "/maamarim/:piece/"`, a value over 400 classes (Sefer HaMaamarim, 748) becomes an outline by decade, each decade page listing its maamarim (linking the maamar's page where it holds exactly the classes counted) |
+| `site:chazara` | the chazaras (`where`) by the farbrengen each reviews (`RecordingDetail.farbrengen`: `key`, `days`, `label`, `label_he`); `intro` and `links` under the index's heading |
 | `site:toc`, `site:section` | framework `toc` / `section` with `drop` (leave out `piece:*` children), named cells in natural order, work-name prefixes stripped from cell labels, cleaned series headings, and a class's parts kept together |
 | `site:maamarim`, `site:piece` | the maamarim board by owner (`owners` order) and year, `drop`, `where`; `others` + `others_key` build the link to the sister site |
 | `site:plus` | any framework module (`inner`) with a line of `links` under its heading |

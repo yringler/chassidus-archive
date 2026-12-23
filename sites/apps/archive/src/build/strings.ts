@@ -77,7 +77,7 @@ export const SRC_NAMES: Record<import('@tlt/data/types').Src | 'r2', readonly [s
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט (chasidut.net)'],
   ytchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב \u200e@chassidus'],
-  yoelchazara: ['Reb Yoel Kahn’s chazaras (his podcast and Google Drive)', 'חזרות ר׳ יואל כהן (הפודקאסט וה־Google Drive)'],
+  yoelchazara: ['Reb Yoel Kahn’s chazaras (a podcast of them and a Google Drive)', 'החזרות של ר׳ יואל כהן (פודקאסט של החזרות ו־Google Drive)'],
   r2: ['this archive', 'הארכיון'],
 };
 

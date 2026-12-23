@@ -12,12 +12,14 @@ Every recording of his in the archive, arranged the way his students look for it
 - **[Courses](/reb-yoel/courses/)**: his long series as courses, in order, with your progress kept on this device. The four Tanya cycles he gave for the phone classes are complete.
 - **[Maamarim](/reb-yoel/maamarim/)**: the maamarim he explained, by Rebbe and year. Where other teachers taught a maamar too, a link leads to all of them in the [Maamarim](/maamarim/) collection.
 - **[Sugyos](/reb-yoel/sugyos/)**: concepts in Chassidus, one sugya at a time.
-- **[Farbrengens](/reb-yoel/farbrengens/)** by year: his own, and his chazaras of the Rebbe's farbrengens, most of them from 5741 to 5751, under the date the Rebbe held each one; and **[niggunim](/reb-yoel/niggunim/)** to shuffle or play by album.
+- **[Farbrengens](/reb-yoel/farbrengens/)**: the farbrengens he himself held, by year.
+- **[Chazara](/reb-yoel/chazara/)**: his reviews of the Rebbe's farbrengens, the sichos and maamarim repeated from memory, most of them of the farbrengens of 5741 to 5747. They are filed by the farbrengen each one reviews, year by year and in the order of the calendar.
+- **[Niggunim](/reb-yoel/niggunim/)** to shuffle or play by album.
 
 Many of his recordings are on more than one source site. Each is listed once here; if one copy fails to play, the player tries another. The counts on each page are computed from the archive's catalog when the site is built.
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net), the **@chassidus YouTube channel** and **Reb Yoel Kahn’s chazaras** (his podcast and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net), the **@chassidus YouTube channel** and **Reb Yoel Kahn’s chazaras** (from a podcast of them and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

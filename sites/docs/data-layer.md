@@ -236,14 +236,15 @@ Carried from unified `classes/`, `series/`, the new `placements/` (per recording
 - **`RecordingDetail.chasidut`** (`ChasidutFields`): `site_id`, `kind`, `status`, `last_seen`, `page_url`, `description`, `added`, `views`, `category`, `subcategory_id`, `speaker_method`, `subject_methods`, `quality`, `audio_status`, `audio_url_method`, `same_as`.
 
 <a id="yoelchazara"></a>
-### R' Yoel Kahn's chazaras (pipeline d1-17)
+### R' Yoel Kahn's chazaras (pipeline d1-17, the genre d1-18)
 
 [yoelchazara](../../yoelchazara/README.md): 719 files of his reviews of the Rebbe's farbrengens. Every archive field is computed in `../yoelchazara/data/archive_ids/` with its method ([columns](../../yoelchazara/data/README.md)) and carried through here.
 
 - **Rows.** `src` `yoelchazara`, id `k-<n in base 36>`. Series: one a year, id `k-<key b36>`.
 - **Clusters.** A file the same as another recording by audio joins its cluster, or makes one (`ClusterKind` `yoelchazara_match`; id the rid, or 6,000,000 + n between files of this source). The archive's recording stays canonical unless the row has `main_method` `event_audio_longer`: then it holds the other whole, and is.
-- **`RecordingDetail.farbrengen`** (`Farbrengen`): the farbrengen a chazara reviews, its days and how they are known. `event` has method `farbrengen_day`. `class_date` is the farbrengen's year only: no source gives the day of the chazara.
-- **Other rows filled.** An HM item or a video that the audio matched to an episode gets the episode's parsha, days and genre where it has none (`../yoelchazara/data/links/`): `fills` `yoelchazara_match`, 205 HM rows.
+- **`genre:chazara`** (d1-18, [owner decision 20](owner-decisions.md)): on every row, on Heichal Menachem's 279 and on 11 of the channel's. It comes from each project's data, not from this build. A chazara has no `event`.
+- **`RecordingDetail.farbrengen`** (`Farbrengen`): the farbrengen a chazara reviews: `key` (one for every chazara of that farbrengen), `label` and `label_he`, `method`, its `days` and `days_method`. `class_date` is the farbrengen's year only: no source gives the day of the chazara.
+- **Other rows filled.** HM's chazaras and the channel's get the parsha and days of the farbrengen they review where they have none (`../yoelchazara/data/links/`): `fills` `yoelchazara_match` from the episode the audio matched (133 rows), `hm_file_name` from HM's file name (57).
 - **Uncounted rows.** `yoelchazara_stub` (15 files: 14 blank tapes, also `yoelchazara_blank`, and one with a minute of speech) has index `dup` 1.
 - **Audio and link.** `play` is the R2 copy, byte for byte; one is `audio/mp4`. `link` is the file's page at its origin.
 - **`RecordingDetail.yoelchazara`** (`YoelchazaraFields`): `origin`, the title at the source, the tape, `quality`, `speech_s`, `same_as` with `own_audio_s`.

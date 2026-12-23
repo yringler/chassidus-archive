@@ -61,7 +61,7 @@ HM files its chazaras by month and year. `data/links/` says what farbrengen each
 
 chasidut.net, Otzer HaChassidus, Zichronos and the students' archives have none.
 
-**Not by R' Yoel, and counted:** four by R' Y. Y. Jacobson (YouTube y-5u5, y-6ag, y-6gp, y-89e) and one by R' Moshe Wolberg (y-8i4). Their titles say they review a dated sicha of the Rebbe.
+**Not by R' Yoel, and counted:** four by R' Y. Y. Jacobson (YouTube y-5u5, y-6ag, y-6gp, y-89e) and one by R' Yakov Moshe Wallberg (y-8i4). Their titles say they review a dated sicha of the Rebbe.
 
 **Not chazaras, though the word is near:** YouTube 9969, a farbrengen of 5.4 hours that holds a stretch of one; Heichal Menachem 2200, a review of a class; chasidut.net's review classes on Kuntres HaAvoda (`[חזרה`, 24 of them); talks about being a chozer; halacha classes on `שהייה וחזרה`; farbrengens R' Yoel held ("התוועדות עם החוזר").
 

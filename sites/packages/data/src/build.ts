@@ -103,7 +103,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-17';
+const PIPELINE_VERSION = 'd1-18';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -539,23 +539,23 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       },
     });
   }
-  // the archive's other copies of these chazaras, HM's and a few on YouTube, that the audio matched to an episode: the parsha, the
-  // days and the genre the episode gives, where the row has none (../yoelchazara/data/links; HM files them by month and year only)
+  // the archive's other chazaras of his, HM's and a few on YouTube: the parsha and the days of the farbrengen each reviews, where the
+  // row has none (../yoelchazara/data/links: the matched episode's, else HM's file name; HM files them by month and year only)
   const kTarget = (src: string, id: number): string => (src === 'yoelchazara' ? `k-${b36(id)}` : src === 'chasidut' ? `c-${b36(id)}` : src === 'yt' ? `y-${b36(id)}` : String(id));
   const KLINK = new Map(inp.yoelchazara.links.rows.filter((l) => l.farbrengen_days.length + l.parsha.length > 0)
     .map((l) => [kTarget(l.origin === 'heichal' ? 'hm' : l.origin, Number(l.id)), l]));
-  const kFilled = new Map<string, Record<string, 'yoelchazara_match'>>();
+  const kFilled = new Map<string, Record<string, 'yoelchazara_match' | 'hm_file_name'>>();
   for (const x of rows) {
     const l = KLINK.get(x.id);
     if (!l) continue;
     const add = (have: string[] | null | undefined, more: string[]): string[] => [...(have ?? []), ...more.filter((s) => SUB.has(s) && !(have ?? []).includes(s))];
     const parsha = (x.r.parsha ?? []).length ? (x.r.parsha ?? []) : add([], l.parsha);
     const cal = add(x.r.cal, l.cal);
-    const genre = add(x.r.genre, ['genre:farbrengen']);
-    const had = new Set([...(x.r.parsha ?? []), ...(x.r.cal ?? []), ...(x.r.genre ?? [])]);
-    const fills = Object.fromEntries([...parsha, ...cal, ...genre].filter((s) => !had.has(s)).map((s) => [s, 'yoelchazara_match' as const]));
+    const had = new Set([...(x.r.parsha ?? []), ...(x.r.cal ?? [])]);
+    const how = l.farbrengen_method === 'hm_file_name' ? 'hm_file_name' as const : 'yoelchazara_match' as const;
+    const fills = Object.fromEntries([...parsha, ...cal].filter((s) => !had.has(s)).map((s) => [s, how]));
     if (Object.keys(fills).length) kFilled.set(x.id, fills);
-    x.r = { ...x.r, parsha, cal, genre, cal_role: { ...(x.r.cal_role ?? {}), ...Object.fromEntries(cal.filter((c) => !(x.r.cal ?? []).includes(c)).map((c) => [c, 'occasion' as const])) } };
+    x.r = { ...x.r, parsha, cal, cal_role: { ...(x.r.cal_role ?? {}), ...Object.fromEntries(cal.filter((c) => !(x.r.cal ?? []).includes(c)).map((c) => [c, 'occasion' as const])) } };
   }
   rows.forEach((x, i) => (x.o = i));
   const ROW = new Map(rows.map((x) => [x.id, x]));
@@ -1096,9 +1096,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   };
 
   // RecordingDetail.yoelchazara and .farbrengen (2026-12-23): ../yoelchazara/data/ items, archive_ids and links carried through
-  const farbrengenOf = (a: Pick<KArchiveIds, 'farbrengen' | 'farbrengen_days' | 'farbrengen_days_method'>): { farbrengen?: Farbrengen } => (!a.farbrengen && !a.farbrengen_days.length ? {} : {
+  const farbrengenOf = (a: Pick<KArchiveIds, 'farbrengen' | 'farbrengen_he' | 'farbrengen_key' | 'farbrengen_method' | 'farbrengen_days' | 'farbrengen_days_method'>): { farbrengen?: Farbrengen } => (!a.farbrengen && !a.farbrengen_days.length ? {} : {
     farbrengen: {
-      label: a.farbrengen, days: a.farbrengen_days.map(([year, md, part, date]) => ({ year, cal: `cal:${md}`, part, date })),
+      key: nz(a.farbrengen_key), label: a.farbrengen, label_he: a.farbrengen_he, method: nz(a.farbrengen_method) as Farbrengen['method'],
+      days: a.farbrengen_days.map(([year, md, part, date]) => ({ year, cal: `cal:${md}`, part, date })),
       days_method: nz(a.farbrengen_days_method) as Farbrengen['days_method'],
     },
   });
@@ -1109,7 +1110,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...farbrengenOf(a),
       yoelchazara: {
         origin: a.origin, source_title: i.title, title_method: a.title_method, index_url: httpsOrNull(i.site_url), youtube_ids: i.youtube_ids, provided_by: nz(i.provided_by),
-        farbrengen_method: nz(a.farbrengen_method), tape: a.tape ? { folder: a.tape.folder, no: a.tape.tape, name: a.tape.name, side: a.tape.side, note: a.tape_note } : null,
+        tape: a.tape ? { folder: a.tape.folder, no: a.tape.tape, name: a.tape.name, side: a.tape.side, note: a.tape_note } : null,
         quality: a.quality, speech_s: a.speech_s, superseded: a.superseded, subject_methods: a.subject_methods, audio_status: a.audio_status,
         same_as: a.same_as_tier ? { src: a.same_as_src, ids: [...a.same_as_ids.map((n) => kTarget(a.same_as_src, n)), ...a.same_as_also.map(([src, n]) => kTarget(src, n))], method: a.same_as_method, own_audio_s: a.own_audio_s } : null,
       },
@@ -1243,8 +1244,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         : rd)(RD.get(r.rid as number), chasidutCopyOf.get(x.id))),
       ...(x.c ? passOf(x.c.arch) : x.y ? ytPassOf(x.y.arch) : passOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
       // the event is not copied onto a canonical row (2026-12-18): a canonical HM part's copy can name another evening's
-      // key than its sibling parts, and an HM row has no event of its own to agree with; only chasidut rows carry it
-      ...(x.c ? eventOf(x.c.arch) : x.y?.arch.event_key ? eventOf(x.y.arch) : eventOf(x.k ? x.k.arch : KLINK.get(x.id)?.event_key ? { event_key: KLINK.get(x.id)?.event_key ?? '', event_method: 'farbrengen_day' } : undefined)),
+      // key than its sibling parts, and an HM row has no event of its own to agree with; only chasidut rows carry it; a chazara is no part of the farbrengen it reviews (`farbrengen`)
+      ...(x.c ? eventOf(x.c.arch) : x.y?.arch.event_key ? eventOf(x.y.arch) : {}),
     };
   });
   const canon = details.filter((d) => d.canonical);
