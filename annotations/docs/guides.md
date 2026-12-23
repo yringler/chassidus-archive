@@ -21,7 +21,7 @@ In the private repository, until a person has listened: `guides/<guide_id>/guide
 
 - `kind`: `explanation`, `question`, `mashal` (also a worked example), `story`, `practice`, `aside`.
 - `whose`: `source` (the text taught), `teacher`, `rebbe` (any Rebbe he quotes; the text says which), `other`, `unclear`.
-- `opening_words_he`: the first words of the printed text the section explains. They are taken from print, never from the transcript, so they are null until the print has been checked.
+- `opening_words_he`: the first words of the printed text the section explains. At most six, taken from print (`print:chabadlibrary`), never from the transcript; null until the print has been checked.
 - Ids are words, given once and never used again for something else.
 - `text` may hold `*italics*` for a transliterated term, and nothing else.
 
@@ -31,7 +31,7 @@ Start from the saved results of the classes: the outline gives the sections, the
 
 1. **The text's chapters are the order**, and inside a chapter the order of the class. A story stays where he told it. A stretch of about four minutes or more away from the text is its own section with `on_text` false.
 2. **One block is one thought**, 40 to 110 words, a story up to 150. A chapter has 3 to 8 sections and up to 1,900 words. A page shows one section open.
-3. **`in_maamar`** says what the text itself claims, as this class teaches it. The blocks are the class. Never fill in from the printed text or from memory.
+3. **`in_maamar`** says what the text itself claims, as this class teaches it. The blocks are the class. Never fill in from the printed text or from memory: the print settles a misheard word, a name or a date he said, and nothing else.
 4. **Write the text as it may be published.** Leave out what a reading flagged `trim`, or write around it, and say so in `flags_handled`. Nothing from a stretch on `hold`.
 5. **Name the teacher** when a "he" could be read as the Rebbe or as G-d.
 6. When a voice cannot be told apart, write "someone in the class".
@@ -50,7 +50,7 @@ python3 -I annotations/scripts/guide.py preview <chapter.json> <page.html>
 
 The checker finds missing languages, times outside the class, class that nothing mentions, and flags nobody dealt with. It cannot tell whether a block is true. So a second agent, which did not write the chapter, compares every block with the transcript, and then a person listens.
 
-**What that second reading found in chapter 4 (26 blocks):** 5 with a claim or a speaker to correct, 14 with a smaller fix (most often a time that stopped before the last line), and 7 fully right. One section lacked a block for its own main point. All were corrected. No one has listened yet.
+**What that second reading found in chapter 4 (26 blocks):** 5 with a claim or a speaker to correct, 14 with a smaller fix (most often a time that stopped before the last line), and 7 fully right. One section lacked a block for its own main point. All were corrected, and the maamar's own claims were then checked against the printed chapter. No one has listened yet.
 
 ## On the sites
 

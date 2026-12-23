@@ -215,7 +215,8 @@ def preview(ch, classes=()):
                f'<h2>{L["qs"]}</h2><ul>' + "".join(f'<li><a href="#{x}-{q["section_id"]}">{inline(q["q_" + x])}</a></li>' for q in ch["questions"]) + "</ul>"]
         for i, s in enumerate(ch["sections"]):
             off = "" if s["on_text"] else f'<span class="k">{L["off"]}</span>'
-            inm = f'<div class="in"><span class="k">{L["in"]}</span>{inline(s["in_maamar_" + x])}</div>' if s["in_maamar_" + x] else ""
+            opens = f' <span class="quiet" dir="rtl" lang="he">({html.escape(s["opening_words_he"], quote=False)}…)</span>' if s.get("opening_words_he") else ""
+            inm = f'<div class="in"><span class="k">{L["in"]}</span>{inline(s["in_maamar_" + x])}{opens}</div>' if s["in_maamar_" + x] else ""
             out.append(f'<details id="{x}-{s["section_id"]}"{" open" if not i else ""}><summary>{off}<b>{inline(s["title_" + x])}</b>'
                        f'<span class="quiet">{inline(s["summary_" + x])} <bdi>{clock(s["audio"][0]["s"])}</bdi></span></summary><div class="body">{inm}'
                        + "".join(block(b, x) for b in s["blocks"]) + "</div></details>")
