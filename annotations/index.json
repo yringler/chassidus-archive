@@ -19,6 +19,8 @@
   "scripts/results.py": "paths, versions, the current result, joining long recordings",
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/job.py": "prepare, finish, push, status",
-  "scripts/test_annotations.py": "tests"
+  "scripts/test_annotations.py": "tests",
+  "scripts/check_repo.py": "checks everything saved in the private repository, without transcripts; run by that repository's workflow",
+  "scripts/test_check_repo.py": "its tests"
  }
 }

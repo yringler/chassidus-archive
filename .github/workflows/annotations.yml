@@ -1,0 +1,42 @@
+name: annotations
+
+# The tests of annotations/scripts/ (every test_*.py there): no network, no model, no secrets, a few seconds.
+# The results themselves are in the private repository, which runs annotations/scripts/check_repo.py in a workflow
+# of its own. Never check results here: this repository's logs are public.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'annotations/**'
+      - 'transcripts/scripts/**'
+      - 'texts/data/**'
+      - 'unified/scripts/**'
+      - 'unified/data/vocab/**'
+      - 'unified/data/speakers/**'
+      - '.github/workflows/annotations.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: annotations-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests
+        run: |
+          failed=0
+          for t in annotations/scripts/test_*.py; do
+            echo "== $t"
+            python3 "$t" || failed=1
+          done
+          exit $failed
