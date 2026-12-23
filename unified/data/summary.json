@@ -11,7 +11,7 @@
   "pieces":1266,
   "placements":31715,
   "recording_dates":35126,
-  "recording_facts":24330,
+  "recording_facts":24329,
   "recordings":35149,
   "review":855,
   "series":869,
@@ -20,7 +20,7 @@
   "subject_sources":16018,
   "subjects":4629,
   "tanya_yomi":744,
-  "transcript_priority":8839
+  "transcript_priority":7168
  },
  "tiers":{
   "class_matches":{
@@ -130,9 +130,9 @@
   }
  },
  "recordings_spoken_lang":{
-  "en":6370,
-  "he":5371,
-  "yi":21146
+  "en":5521,
+  "he":5358,
+  "yi":20966
  },
  "series":{
   "hm":655,
@@ -242,8 +242,8 @@
    "hours":707.0
   },
   "no_work":{
-   "rows":3304,
-   "hours":1305.9
+   "rows":3308,
+   "hours":1307.9
   },
   "piece_dibur_only":{
    "rows":244,
@@ -266,12 +266,12 @@
    "hours":0.4
   },
   "speaker_unknown":{
-   "rows":2242,
-   "hours":187.0
+   "rows":568,
+   "hours":57.1
   }
  },
  "transcripts_need":{
-  "first_2min":8571,
+  "first_2min":6900,
   "first_2min_both":257,
   "full":11
  },
@@ -408,6 +408,7 @@
   "flags_otzer_same_bytes_different_title":1,
   "flags_possible_mislabel":11,
   "flags_same_bytes_different_author":19,
+  "genre_drasha_talk_among_niggunim":16,
   "hayom_yom_adar_none":0,
   "hayom_yom_adar_regular":29,
   "hayom_yom_adar_second":29,
@@ -500,10 +501,10 @@
   "rec_facts_class_kind_summary_title":114,
   "rec_facts_class_kind_supplement_title":1,
   "rec_facts_fill_cluster_other_author_rows":14,
-  "rec_facts_fill_genre_cluster":340,
+  "rec_facts_fill_genre_cluster":339,
   "rec_facts_fill_genre_oz_subject_ideas":512,
-  "rec_facts_fill_genre_piece_rows":103,
-  "rec_facts_fill_genre_work_genre":183,
+  "rec_facts_fill_genre_piece_rows":104,
+  "rec_facts_fill_genre_work_genre":182,
   "rec_facts_fill_parsha_cluster":68,
   "rec_facts_fill_parsha_piece_rows":1042,
   "rec_facts_fill_parsha_title_parsha":110,
@@ -527,7 +528,7 @@
   "rec_facts_otzer_reordered_classes":62,
   "rec_facts_otzer_reordered_rows":1138,
   "rec_facts_rebbe_piece_owner":5,
-  "rec_facts_rows":24330,
+  "rec_facts_rows":24329,
   "rec_facts_title_part_hm_file_part":33,
   "rec_facts_title_strip_bidi":24,
   "rec_facts_title_strip_bidi_rlo_part":39,
@@ -537,7 +538,7 @@
   "recordings_class_hm_only":13722,
   "recordings_class_hm_primary":7882,
   "recordings_class_otzer_parts":7058,
-  "recordings_from_title":11568,
+  "recordings_from_title":11584,
   "recordings_hm":26178,
   "recordings_hm_hours":12849.5,
   "recordings_in_course":27742,
@@ -546,7 +547,7 @@
   "recordings_otzer_hours":6024.7,
   "recordings_series_ids_cluster":2764,
   "recordings_series_ids_cluster_no_own":590,
-  "recordings_talk":16,
+  "recordings_talk":38,
   "recordings_title_part_chelek":7513,
   "recordings_with_work":21199,
   "review_attribution":79,
@@ -611,11 +612,12 @@
   "speakers_source_held":7,
   "speakers_source_merged":8,
   "speakers_source_teacher":87,
-  "spoken_lang_audio_hm_audio_new":15168,
-  "spoken_lang_audio_hm_audio_override":112,
-  "spoken_lang_audio_hm_audio_same":7674,
+  "spoken_lang_audio_hm_audio_new":14932,
+  "spoken_lang_audio_hm_audio_override":58,
+  "spoken_lang_audio_hm_audio_same":7551,
   "spoken_lang_audio_hm_held":38,
-  "spoken_lang_audio_hm_open":3186,
+  "spoken_lang_audio_hm_niggun":1837,
+  "spoken_lang_audio_hm_open":1762,
   "spoken_lang_audio_otzer_audio_new":162,
   "spoken_lang_audio_otzer_audio_override":19,
   "spoken_lang_audio_otzer_audio_same":8086,
@@ -665,16 +667,16 @@
   "transcripts_lang_suspect":38,
   "transcripts_near_dup_within":66,
   "transcripts_no_section":2554,
-  "transcripts_no_work":3304,
+  "transcripts_no_work":3308,
   "transcripts_piece_dibur_only":244,
   "transcripts_piece_unmatched":165,
   "transcripts_possible_mislabel":11,
-  "transcripts_rows":8839,
+  "transcripts_rows":7168,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":24,
   "transcripts_speaker_conflict":64,
   "transcripts_speaker_identity":1,
-  "transcripts_speaker_unknown":2242,
+  "transcripts_speaker_unknown":568,
   "year_section_groups":4,
   "year_section_pieces":207,
   "year_section_recordings_piece":1818,
