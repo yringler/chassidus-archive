@@ -49,7 +49,7 @@ export function sourcesIn(bySrc: Partial<SrcCounts>, kind?: SourceInfo['kind']):
 /** "a, b and c" / "a, b וc"; `hePrefix` goes before every Hebrew item ("מ": "מa, מb ומc"). */
 export function joinNames(names: readonly Bi[], hePrefix = ''): Bi {
   const join = (xs: string[], and: string) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${and}${xs.at(-1)!}`);
-  return { en: join(names.map((n) => n.en), ' and '), he: join(names.map((n) => hePrefix + n.he), ' ו') };
+  return { en: join(names.map((n) => n.en), ' and '), he: join(names.map((n) => hePrefix + n.he), ' ו').replace(/ ו(?=\d)/g, ' ו־') };
 }
 
 /** Every source with rows as one phrase: the public ones by name, the students' archives together. */
