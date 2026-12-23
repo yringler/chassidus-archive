@@ -5,7 +5,7 @@
  "sorted_by":"rid",
  "shard_rows":200,
  "rows":24329,
- "bytes":7649071,
+ "bytes":7649068,
  "fields":["rid","part_no_method","class_ord","title_method","source_title","facet_fill_method","rebbe_method","source_rebbe","class_kind","class_kind_method","occasion","lesson","audio_status","audio_status_method"],
  "built_by":"scripts/recordings.py via scripts/build.py",
  "shards":[
@@ -57,7 +57,7 @@
   {"file":"ids-013416-018964.jsonl","rows":200,"key_min":13416,"key_max":18964,"bytes":68476,"sha256":"82e01a82471c1e79abd7fe6150f02c8f3654963711506870983e650c4537fe0a"},
   {"file":"ids-018965-019165.jsonl","rows":200,"key_min":18965,"key_max":19165,"bytes":56826,"sha256":"7f466cef521297681036ddc28b31a591ef411993e9c6e98a57513ab636e97673"},
   {"file":"ids-019166-019586.jsonl","rows":200,"key_min":19166,"key_max":19586,"bytes":58066,"sha256":"224b5ea8cd2ddf2d6e2a6097c06fd7741ee05e699f1f4a08af1ab18a632c7fe5"},
-  {"file":"ids-019587-020432.jsonl","rows":200,"key_min":19587,"key_max":20432,"bytes":65738,"sha256":"4a81bf2a26610cc56bc35d5d6f7d49810e42e52da49d5013cd81697ea42d6e26"},
+  {"file":"ids-019587-020432.jsonl","rows":200,"key_min":19587,"key_max":20432,"bytes":65735,"sha256":"942d94703af06cc6979619f33d63c978fd9409530003cebbac9c6cc176e15d03"},
   {"file":"ids-020433-020731.jsonl","rows":200,"key_min":20433,"key_max":20731,"bytes":56800,"sha256":"e2a6189042b3de140114545f7902f37ff7b773d1d08d150cbd9d60ab65c94e99"},
   {"file":"ids-020732-021035.jsonl","rows":200,"key_min":20732,"key_max":21035,"bytes":60990,"sha256":"9f3ac3ba480568f1fe6315768ea5cfa846e7ca20ddd489d7b9ac9c8d845ea356"},
   {"file":"ids-021039-021329.jsonl","rows":200,"key_min":21039,"key_max":21329,"bytes":66147,"sha256":"02e7826a10897b67c78318c5727c8ba7651d9d24682dc4feacd039f66469d22d"},

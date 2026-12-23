@@ -54,7 +54,7 @@ WEIGHTS = {'dup_ambiguous': 5, 'hm_credit_no_match': 4, 'speaker_conflict': 5, '
 NEED = {'dup_ambiguous': 'first_2min_both', 'speaker_identity': 'first_2min_both',
         'near_dup_within': 'first_2min_both', 'possible_mislabel': 'full'}
 NEED_RANK = {'first_2min': 0, 'first_2min_both': 1, 'full': 2}
-NO_SUBJECT_GENRES = {'genre:farbrengen', 'genre:niggun', 'genre:story', 'genre:rebbe_voice', 'genre:yechidus'}
+NO_SUBJECT_GENRES = {'genre:farbrengen', 'genre:chazara', 'genre:niggun', 'genre:story', 'genre:rebbe_voice', 'genre:yechidus'}
 SERIES_MIN = 3
 # how far a transcript's first minutes are trusted to settle each reason (the checker's proposal)
 TRUST = {'lang_suspect': 0.25, 'speaker_conflict': 0.5, 'speaker_unknown': 0.5, 'speaker_identity': 0.5,

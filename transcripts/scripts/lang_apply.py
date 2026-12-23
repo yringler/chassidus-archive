@@ -40,7 +40,7 @@ AUDIO_METHODS = ("audio_lid", "audio_tiebreak", "audio_lid_v3") + TRANSCRIPT_MET
 OWNER = {"override", "owner_override"}        # unified overrides/language.json (rid), chasidut spoken_lang.json
 SOURCE_OWN = {"otzer_lang", "otzer_match", "folder_name", "source"}
 NIGGUN_METHOD = "none_niggun"
-SPEECH_GENRES = {"genre:sicha", "genre:maamar", "genre:drasha", "genre:farbrengen", "genre:story", "genre:daily",
+SPEECH_GENRES = {"genre:sicha", "genre:maamar", "genre:drasha", "genre:farbrengen", "genre:chazara", "genre:story", "genre:daily",
                  "genre:yechidus", "genre:ideas"}
 
 _cache = {}

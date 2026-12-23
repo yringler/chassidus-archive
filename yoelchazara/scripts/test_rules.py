@@ -68,5 +68,20 @@ class Rules(unittest.TestCase):
         self.assertEqual([s for s, _ in R.hebrew_title('ויקרא - החודש')], ['parsha:vayikra', 'cal:parshas_hachodesh'])
 
 
+class HmFile(unittest.TestCase):
+    def test_names(self):
+        for name, year, day, parsha, how in (
+                ('40-5744_chazora_balak_5744_the_disagreement', 5744, '10-07', ['parsha:balak'], 'parsha_shabbos'),
+                ('42-5746_chazora_matos+_5746_matos_and_masei', 5746, '10-26', ['parsha:matos', 'parsha:masei'], 'parsha_shabbos'),
+                ('03-06-5745_chazora_shavuos_5745_what', 5745, '09-07', [], 'occasion_day'),
+                ('04-24-5745_chazora_24_tamuz,_5745_the', 5745, '10-24', ['parsha:pinchas'], 'hm_file_date'),
+                ('01-05-5743 - Chazora - Parshas Vayikra, 5743 - CHA080', 5743, '07-05', ['parsha:vayikra'], 'hm_file_date'),
+                ('12-18-5746 - Chazora - Shabbos after Purim, Parshas Para, Parshas Tzav, 5746 - CHA143', 5746, '06-18', ['parsha:tzav'], 'hm_file_date'),
+                ('06-16-5746 - Chazora -Shabbos before 18 Elul, Parshas Ki Seitzei, 5745 - CHA204', 5745, '12-14', ['parsha:ki_seitzei'], 'parsha_shabbos')):
+            f = R.hm_file(name, year)
+            self.assertEqual(([d[1] for d in f['days']], f['parsha'], f['date_method']), ([day], parsha, how), name)
+        self.assertIsNone(R.hm_file('19_kislev_5756_01_reb_yoel_kahn_his210_part_1', 5756))
+
+
 if __name__ == '__main__':
     unittest.main()

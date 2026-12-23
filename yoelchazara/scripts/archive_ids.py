@@ -120,8 +120,33 @@ def clusters(items, pairs):
     return out, {n: c for c in out for n in c['members']}
 
 
-def event_key(days):
+def farbrengen_key(days):
+    """The farbrengen a chazara reviews, one key for all that review it. Not an `event` it is part of: he did not hold it."""
     return f'yc:{SPEAKER}:' + '+'.join(dict.fromkeys(f'{d[0]}-{d[1]}' for d in days)) if days else ''
+
+
+
+def _names(L, f, day):
+    """What a farbrengen is called: the occasions its title names, else its parsha (a pair with a hyphen), else its named day, else the day."""
+    sids = [s for s, _ in f['what'] if s] or f['parsha'] or [c for c in f['cal'] if len(c) != 6]
+    out = ''
+    for a, b in zip([''] + sids, sids):
+        out += ('-' if a.startswith('parsha:') and b.startswith('parsha:') else '; ' if a else '') + L[b]
+    return out or (day(*f['days'][0][1].split('-')) if f['days'] else '')
+
+
+def name_en(L, f):
+    return _names(L, f, lambda m, d: L.get(f'cal:{m}-{d}') or f'{int(d)} {MONTH_EN[m]}')
+
+
+def name_he(L, f):
+    return _names(L, f, lambda m, d: L.get(f'cal:{m}-{d}') or f"{heb_num(int(d))} {'אדר א׳' if m == '13' else L['cal:' + m]}")
+
+
+def heb_num(n):
+    """27 -> כ"ז (a day of the month)."""
+    s = {15: 'טו', 16: 'טז'}.get(n) or 'יכל'[n // 10 - 1] * (n >= 10) + ('אבגדהוזחט'[n % 10 - 1] if n % 10 else '')
+    return s + '׳' if len(s) == 1 else s[:-1] + '"' + s[-1]
 
 
 def heb_year(y):
@@ -239,7 +264,9 @@ def write_layout(new, I):
 def main():
     sys.stdout.reconfigure(encoding='utf8')
     items, pairs = rd('yoelchazara', 'data', 'items'), rd('yoelchazara', 'data', 'audio_pairs')
-    LAB = {s['sid']: s['label_en'] for s in rd('unified', 'data', 'subjects')}
+    SUBJ = rd('unified', 'data', 'subjects')
+    LAB, LAB_HE = {s['sid']: s['label_en'] for s in SUBJ}, {s['sid']: s['label_he'] for s in SUBJ}
+    HMF = {i['id']: i['file_name'] or '' for i in rd('chassidus', 'data', 'catalog', 'items') if i['id'] in {int(x['id']) for x in items if x['origin'] == 'heichal'}}
     hm = {r['hm_item_id']: r for r in rd('unified', 'data', 'recordings') if r['src'] == 'hm'}
     RID = {k: r['rid'] for k, r in hm.items()}
     pairs = [settle(p) for p in pairs]
@@ -266,7 +293,7 @@ def main():
     named_as = {}                               # one farbrengen, one name (and one folder): the episode's
     for i in items:
         if i['origin'] == 'podcast' and V.F[i['n']]['days']:
-            named_as.setdefault(event_key(V.F[i['n']]['days']), V.F[i['n']]['label'])
+            named_as.setdefault(farbrengen_key(V.F[i['n']]['days']), V.F[i['n']]['label'])
     rows, series, layout = [], collections.defaultdict(list), {}
     for i in items:
         n = i['n']
@@ -278,13 +305,13 @@ def main():
         methods = {s: how if m == 'title' else m for s, m in f['methods'].items()}
         for s in f['parsha'] + f['cal'] + ([f'year:{year}'] if year else []):
             methods.setdefault(s, how)
-        methods['rebbe:rebbe'] = methods['genre:farbrengen'] = 'source'
+        methods['rebbe:rebbe'] = methods['genre:chazara'] = 'source'
         for s in methods:
             if s not in LAB:
                 raise ValueError(f'{i["title"]}: no subject {s} in unified')
         days = [[y, md, s, R.greg(y, md)] for y, md, s in f['days']]
         named = [s for s, _ in f['what'] if s] or f['parsha'] or [c for c in f['cal'] if len(c) != 6]
-        what = f.get('label') or named_as.get(event_key(f['days'])) or ' / '.join(dict.fromkeys(LAB[s] for s in named))
+        what = f.get('label') or named_as.get(farbrengen_key(f['days'])) or ' / '.join(dict.fromkeys(LAB[s] for s in named))
 
         # the recording it is the same as
         c = OF.get(n)
@@ -322,8 +349,8 @@ def main():
         ceiling = i['audio_uploaded'] or i['modified'] or None
         row = {'key': n, 'origin': i['origin'], 'title': title, 'title_method': tm, 'unified_speaker_id': SPEAKER, 'speaker_method': 'source',
                'rebbe': ['rebbe:rebbe'], 'work': [], 'section': [], 'parsha': f['parsha'], 'cal': f['cal'], 'year': [f'year:{year}'] if year else [],
-               'genre': ['genre:farbrengen'], 'topics': [], 'persons': [], 'piece': [], 'subject_methods': methods,
-               'farbrengen': what, 'farbrengen_method': how if what or year else '', 'farbrengen_days': days, 'farbrengen_days_method': f['date_method'],
+               'genre': ['genre:chazara'], 'topics': [], 'persons': [], 'piece': [], 'subject_methods': methods,
+               'farbrengen': what, 'farbrengen_he': name_he(LAB_HE, f), 'farbrengen_method': how if what or year else '', 'farbrengen_days': days, 'farbrengen_days_method': f['date_method'],
                'tape': tape, 'tape_note': note, 'tape_note_parts': note_parts, 'name_agrees': agrees,
                'series_key': key, 'series_method': 'farbrengen_year' if year else 'no_year', 'series_pos': None,
                'part_no': part, 'part_no_method': 'title_number' if part else '',
@@ -331,7 +358,7 @@ def main():
                'date_method': 'farbrengen_year' if year else '', 'date_ceiling': ceiling, 'date_ceiling_method': 'source_file_date' if ceiling else '',
                'spoken_lang': lang, 'spoken_lang_method': lm, 'spoken_lang_catalog': i['site_lang'], 'duration_s': round(i['duration_s']) if i['duration_s'] else None,
                'speech_s': speech[n], 'quality': quality, 'superseded': 'old' in marks, 'audio_status': 'pending', 'audio_url': '', 'audio_url_method': '', 'audio_bytes': i['bytes'], 'audio_mime': '', **same,
-               'event_key': event_key(days), 'event_method': 'farbrengen_day' if days else ''}
+               'farbrengen_key': farbrengen_key(days)}
         rows.append(row)
         first = min(d[3] for d in days) if days else f'{(year or 5760) - 3760}-12-31'
         series[key].append(((first, OWN.index(i['origin']), (tape or {}).get('tape') or 0, title, n), row))
@@ -339,7 +366,7 @@ def main():
     tapes = collections.defaultdict(list)               # the sides of one farbrengen's tapes, in the order he numbered them
     for r in rows:
         if r['tape'] and r['farbrengen']:
-            tapes[r['tape']['folder'], r['taught_year'], r['event_key'] or r['farbrengen']].append(r)
+            tapes[r['tape']['folder'], r['taught_year'], r['farbrengen_key'] or r['farbrengen']].append(r)
     for rs in tapes.values():
         for p, r in enumerate(sorted(rs, key=lambda r: (r['tape']['tape'] or 0, r['tape']['name'], r['tape']['side'], r['key'])), 1):
             r.update(part_no=p, part_no_method='tape_order')
@@ -363,52 +390,63 @@ def main():
         ser.append({'key': sid_key('yoelchazara:' + key), 'series_key': key, 'speaker_id': SPEAKER, 'year': y,
                     'name': 'חזרות מהתוועדויות הרבי, ' + (heb_year(y) if y else 'ללא שנה'),
                     'name_en': f"Chazaras of the Rebbe's farbrengens, {y or 'year unknown'}", 'name_method': 'built',
-                    'sids': ['rebbe:rebbe', 'genre:farbrengen'] + ([f'year:{y}'] if y else []), 'members': len(rs),
+                    'sids': ['rebbe:rebbe', 'genre:chazara'] + ([f'year:{y}'] if y else []), 'members': len(rs),
                     'hours': round(sum(r['duration_s'] or 0 for r in rs) / 3600, 1), 'order_method': 'farbrengen_day', 'shape': 'recurring', 'shape_method': 'source',
                     'work': '', 'lang': langs.most_common(1)[0][0] if langs else None, 'lang_method': 'rows_majority' if langs else ''})
     ser.sort(key=lambda s: s['key'])
     shards.write_shards(os.path.join(DATA, 'series'), ser, 'key', shard_rows=100, built_by=BY)
 
-    links = []
+    links, agree = [], collections.Counter()
     PV = {frozenset((p['a'], p['b'])): p for p in pairs}
     for i in [*items, *ext.values()]:
         c = OF.get(i['n'])
         if i['n'] in ext:                                   # another source's recording: what the episode it shares its audio with reviews
             eps = [m['n'] for m in sorted(met, key=lambda m: -m['our_hits']) if OTHER[m['src']] + m['id'] == i['n'] and m['verdict'] != 'overlap' and I[m['n']]['origin'] == 'podcast'][:1]
-            f = V.F[eps[0]] if eps else {'label': '', 'days': [], 'date_method': '', 'parsha': [], 'cal': []}
+            f = V.F[eps[0]] if eps else {'label': '', 'what': [], 'days': [], 'date_method': '', 'parsha': [], 'cal': []}
             days = [[y, md, s, R.greg(y, md)] for y, md, s in f['days']]
             links.append({'key': i['n'], 'origin': i['origin'], 'id': str(i['id']), 'rid': i['id'] if i['origin'] in ('hm', 'otzer') else None, 'method': 'audio_pairs', 'episodes': eps,
-                          'main': c['main'] if c else i['n'], 'farbrengen': f['label'], 'farbrengen_days': days, 'farbrengen_days_method': f['date_method'], 'event_key': event_key(days),
+                          'main': c['main'] if c else i['n'], 'farbrengen': f['label'], 'farbrengen_he': name_he(LAB_HE, f), 'farbrengen_method': 'audio_match' if eps else '', 'farbrengen_days': days, 'farbrengen_days_method': f['date_method'], 'farbrengen_key': farbrengen_key(days),
                           'parsha': f['parsha'], 'cal': f['cal'], 'own_audio_s': None})
         elif i['origin'] == 'heichal':
             # the episodes that are this recording, or parts of it, or that it is a part of: never one it only overlaps
             eps = sorted((m for _, m in V.shared[i['n']] if I[m]['origin'] == 'podcast' and PV[frozenset((i['n'], m))]['verdict'] != 'overlap'), key=lambda m: (min([d[2:] for d in V.F[m]['days']] or ['']), m))
-            fs = [V.F[m] for m in eps if V.F[m]['what']]
+            fs, how = [V.F[m] for m in eps if V.F[m]['what']], 'audio_match'
+            h = hm.get(int(i['id']))
+            said = R.hm_file(HMF[int(i['id'])], int(h['year'][0][5:]) if h and h['year'] else None)     # HM's own file name
+            if fs and said:
+                ok = bool({(d[0], d[1]) for d in said['days']} & {(d[0], d[1]) for f in fs for d in f['days']})
+                agree[ok] += 1
+                if not ok and '-v' in sys.argv:
+                    print(HMF[int(i['id'])][:90], said['days'], '; '.join(f['label'] for f in fs), [d for f in fs for d in f['days']], file=sys.stderr)
+            elif said and not fs:                       # no episode of the podcast is this recording
+                k = farbrengen_key(said['days'])
+                said['what'] = []
+                fs, how = [{**said, 'label': named_as.get(k) or name_en(LAB, said)}], 'hm_file_name'
             days = [[y, md, s, R.greg(y, md)] for y, md, s in dict.fromkeys(tuple(d) for f in fs for d in f['days'])]
             links.append({'key': i['n'], 'origin': 'heichal', 'id': i['id'], 'rid': RID.get(int(i['id'])), 'method': 'hm_item_id', 'episodes': eps, 'main': c['main'] if c else i['n'],
-                          'farbrengen': '; '.join(dict.fromkeys(f['label'] for f in fs)), 'farbrengen_days': days, 'farbrengen_days_method': fs[0]['date_method'] if fs else '', 'event_key': event_key(days),
+                          'farbrengen': '; '.join(dict.fromkeys(f['label'] for f in fs)), 'farbrengen_he': '; '.join(dict.fromkeys(name_he(LAB_HE, f) for f in fs)), 'farbrengen_method': how if fs else '', 'farbrengen_days': days, 'farbrengen_days_method': fs[0]['date_method'] if fs else '', 'farbrengen_key': farbrengen_key(days),
                           'parsha': list(dict.fromkeys(s for f in fs for s in f['parsha'])), 'cal': list(dict.fromkeys(s for f in fs for s in f['cal'])), 'own_audio_s': own_audio(i['n'], c)})
         elif i['origin'] == 'youtube':
             ep = [j['n'] for j in items if j['origin'] == 'podcast' and i['id'] in j['youtube_ids']]
             links.append({'key': i['n'], 'origin': 'youtube', 'id': i['id'], 'rid': None, 'method': 'same_title' if ep else '', 'episodes': ep, 'main': ep[0] if ep else i['n'],
-                          'farbrengen': '', 'farbrengen_days': [], 'farbrengen_days_method': '', 'event_key': '', 'parsha': [], 'cal': [], 'own_audio_s': None})
+                          'farbrengen': '', 'farbrengen_he': '', 'farbrengen_method': '', 'farbrengen_days': [], 'farbrengen_days_method': '', 'farbrengen_key': '', 'parsha': [], 'cal': [], 'own_audio_s': None})
     links.sort(key=lambda r: r['key'])
     shards.write_shards(os.path.join(DATA, 'links'), links, 'key', shard_rows=400, built_by=BY)
     write_layout(layout, I)
-    report(rows, CL, I, links)
+    report(rows, CL, I, links, agree)
 
 
 def tot(rs):
     return {'rows': len(rs), 'hours': round(sum(r['duration_s'] or 0 for r in rs) / 3600, 1), 'speech_h': round(sum(r['speech_s'] for r in rs) / 3600, 1)}
 
 
-def report(rows, CL, I, links):
+def report(rows, CL, I, links, agree):
     kinds = {'blank': lambda r: 'blank' in r['quality'], 'new': lambda r: not r['same_as_tier'] and 'blank' not in r['quality'], 'longer_than_the_archives': lambda r: bool(r['main_method']),
              'copy_of_hm': lambda r: r['same_as_src'] == 'hm' and not r['main_method'], 'copy_of_ours': lambda r: r['same_as_src'] == 'yoelchazara',
              'copy_of_other': lambda r: r['same_as_src'] not in ('', 'hm', 'yoelchazara') and not r['main_method']}
     fields = {'speaker': lambda r: r['unified_speaker_id'], 'spoken_lang': lambda r: r['spoken_lang'], 'taught_year': lambda r: r['taught_year'],
               'parsha_or_occasion': lambda r: r['parsha'] or [c for c in r['cal'] if len(c) != 6], 'farbrengen_day': lambda r: r['farbrengen_days'],
-              'series': lambda r: r['series_key'] != 'none', 'part_no': lambda r: r['part_no'], 'genre': lambda r: r['genre'], 'event': lambda r: r['event_key'],
+              'series': lambda r: r['series_key'] != 'none', 'part_no': lambda r: r['part_no'], 'genre': lambda r: r['genre'], 'farbrengen_key': lambda r: r['farbrengen_key'],
               'audio_copy': lambda r: r['audio_status'] == 'ok'}
     of = lambda o: [r for r in rows if r['origin'] == o]                    # noqa: E731
     count = lambda k: dict(collections.Counter(r[k] or 'none' for r in rows).most_common())      # noqa: E731
@@ -416,7 +454,9 @@ def report(rows, CL, I, links):
     out = {'built_by': BY, 'items': len(rows), 'hours': tot(rows)['hours'],
            'enter_as': {k: tot([r for r in rows if g(r)]) for k, g in kinds.items()},
            'enter_as_by_origin': {o: {k: tot([r for r in of(o) if g(r)]) for k, g in kinds.items()} for o in OWN},
-           'heichal_menachem': {'rows': sum(x['origin'] == 'heichal' for x in links), 'met_by_audio': len(hm_in), 'still_main': sum(I[c['main']]['origin'] == 'heichal' for c in CL)},
+           'heichal_menachem': {'rows': sum(x['origin'] == 'heichal' for x in links), 'met_by_audio': len(hm_in), 'still_main': sum(I[c['main']]['origin'] == 'heichal' for c in CL),
+                                'farbrengen_method': dict(collections.Counter(x['farbrengen_method'] or 'none' for x in links if x['origin'] == 'heichal')),
+                                'file_name_day_against_the_episodes': {'agree': agree[True], 'disagree': agree[False]}},
            'longer_adds_h': round(sum(r['adds_s'] or 0 for r in rows) / 3600, 1),
            'copies_with_audio_of_their_own': {'rows': sum((r['own_audio_s'] or 0) > 0 for r in rows + links), 'hours': round(sum(r['own_audio_s'] or 0 for r in rows + links) / 3600, 1),
                                               'longest_s': max(r['own_audio_s'] or 0 for r in rows + links)},

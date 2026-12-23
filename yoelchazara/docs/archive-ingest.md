@@ -12,13 +12,13 @@ Heichal Menachem's 278 and the 25 YouTube videos are not rows of this source. `d
 | Farbrengen | an episode's title (292 with the bucket's files); a tape's episode, by audio (380); the uploader's index of the tapes (34). 13 tapes name none |
 | Its day | the date in the link in the episode's description (632, with the tapes that share its audio). Six links were slips (another year's date): the Shabbos of the parsha is used. Else the Shabbos the parsha was read that year (22), or the occasion's day (22) |
 | Parsha, occasion, year | the farbrengen's, from the same words, as unified's subject ids |
-| Genre | `genre:farbrengen`. There is no genre for a review of a farbrengen (below) |
+| Genre | `genre:chazara`: the review of a farbrengen, never a farbrengen he held (below) |
 | Date taught | `taught_year` is the farbrengen's year. No source says the day the chazara was given, so no row has one |
 | Spoken language | Yiddish where HM's copy was heard to be (464), where the index says so (114), or by a file with the same audio (92). 49 have none: no language model was run here |
 | Series | one a year (5740 to 5751), in the order of the farbrengens, and one for the 30 files with no year |
 | Part | the number in an episode's title; for tapes, the order of the sides |
 | Same recording | by audio ([overlap.md](overlap.md)) |
-| Event | the farbrengen's day, `yc:8:<day>`, so its tapes and its episode are one event |
+| Farbrengen key | the farbrengen's day, `yc:8:<day>` (`farbrengen_key`), so its tapes, its episode and HM's copies are found together. It is no `event`: a chazara is not a part of the farbrengen |
 | Status | `quality`, from the source's words and the length of its speech |
 
 ## Coverage
@@ -47,10 +47,25 @@ What the gaps are:
 
 ## What it adds to recordings already here
 
-HM files its chazaras by month and year. Where the audio matched one to an episode, the episode's parsha, day and genre are carried to HM's row in the sites' build: 205 rows (`fills` `yoelchazara_match`, from `data/links/`). The few YouTube videos matched get the same.
+HM files its chazaras by month and year. `data/links/` says what farbrengen each of its 278 reviews: the matched episode's where the audio found one (205, `farbrengen_method` `audio_match`), else what HM's own file name says (73, `hm_file_name`: `42-5746_chazora_matos…` is Matos-Masei of 5746; `rules.py` `hm_file`). On the 205 rows that have both, the file name gives the day the audio gives 191 times and another 14 times, so a day from a file name is right about 93 times in 100. The sites' build fills the row's parsha and days from it where HM's has none (`fills` `yoelchazara_match` 133 rows, `hm_file_name` 57). The few YouTube videos matched get the same.
+
+## The genre (owner, 2026-12-23)
+
+"Not farbrengens. A new category. If anything, it's a shiur on a sicha." So `genre:chazara` (unified `data/vocab/genres.json`), with the sicha as its nearest relative, on every chazara the archive holds:
+
+| Source | rows / hours | How it is known |
+|---|---|---|
+| here | 719 / 612.9 | every file |
+| Heichal Menachem | 279 / 259.9 | HM's own categories `חזרות מהתוועדות רבינו` and `לקט חזרות מהתוועדות רבינו` (278), and item 19591 by its cluster with 2848 |
+| the @chassidus channel | 11 / 7.3 | 6 by audio (`yoelchazara_match`), 5 by the title (`title_chazara`) |
+
+chasidut.net, Otzer HaChassidus, Zichronos and the students' archives have none.
+
+**Not by R' Yoel, and counted:** four by R' Y. Y. Jacobson (YouTube y-5u5, y-6ag, y-6gp, y-89e) and one by R' Moshe Wolberg (y-8i4). Their titles say they review a dated sicha of the Rebbe.
+
+**Not chazaras, though the word is near:** YouTube 9969, a farbrengen of 5.4 hours that holds a stretch of one; Heichal Menachem 2200, a review of a class; chasidut.net's review classes on Kuntres HaAvoda (`[חזרה`, 24 of them); talks about being a chozer; halacha classes on `שהייה וחזרה`; farbrengens R' Yoel held ("התוועדות עם החוזר").
 
 ## Decisions taken, which the owner can change
 
-- **Genre.** They are filed as farbrengens, so they are on the farbrengen, moadim and parsha sites beside farbrengens R' Yoel held himself. A genre of their own (`genre:chazara`) would separate them.
 - **77 episodes replace HM's copy** as the main row, by the rule for the longer version. The difference is often a minute or two.
 - **Blank tapes are kept**, in R2 and as rows flagged `blank` and `stub`. The mini-sites leave them out.

@@ -135,7 +135,15 @@
  "heichal_menachem":{
   "rows":278,
   "met_by_audio":217,
-  "still_main":131
+  "still_main":131,
+  "farbrengen_method":{
+   "hm_file_name":73,
+   "audio_match":205
+  },
+  "file_name_day_against_the_episodes":{
+   "agree":191,
+   "disagree":14
+  }
  },
  "longer_adds_h":13.0,
  "copies_with_audio_of_their_own":{
@@ -229,7 +237,7 @@
     "hours":282.4,
     "speech_h":279.2
    },
-   "event":{
+   "farbrengen_key":{
     "rows":270,
     "hours":282.0,
     "speech_h":278.8
@@ -286,7 +294,7 @@
     "hours":321.6,
     "speech_h":233.3
    },
-   "event":{
+   "farbrengen_key":{
     "rows":412,
     "hours":311.0,
     "speech_h":225.6
@@ -343,7 +351,7 @@
     "hours":8.9,
     "speech_h":7.8
    },
-   "event":{
+   "farbrengen_key":{
     "rows":0,
     "hours":0.0,
     "speech_h":0.0

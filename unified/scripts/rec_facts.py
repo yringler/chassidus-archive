@@ -35,7 +35,7 @@ manifest size limits. Columns, in this order (null where the rule does not apply
   class_kind, class_kind_method   `summary` | `supplement` | `course_part` (gap 13); method `title`
                       (סיכום / Summation / Summary, השלמות), `hm_event_label` (a `סיכום` category), `class_parts`
                       (an otzer class of two or more parts, or an HM `#n` / `Part n` title)
-  occasion            a farbrengen's occasion (gap 15): {label, cal, method}. method `cal`: the row has exactly
+  occasion            a farbrengen's occasion, or that of the farbrengen a chazara reviews (gap 15): {label, cal, method}. method `cal`: the row has exactly
                       one day (a `cal` day or named-day sid, whatever its `cal_role`: a farbrengen is held on its
                       occasion); label is that subject's `label_he` (`סוכות`, `י"ט כסלו`), cal its sid. Else `hm_event_label`: the
                       event label less its Hebrew year (`מוצ״ש פרשת נח`, `י״ב-י״ג תמוז`), cal null; never a
@@ -489,10 +489,10 @@ def apply(ctx, rows):
         if r['class_kind']:
             c[f"class_kind_{r['class_kind']}_{r['class_kind_method']}"] += 1
 
-    # gap 15: a farbrengen's occasion
+    # gap 15: a farbrengen's occasion; on a chazara, the occasion of the farbrengen it reviews
     months = {v['label_he'] for k, v in subj.items() if re.fullmatch(r'cal:\d\d', k) and v['label_he']}
     for r in rows:
-        if 'genre:farbrengen' not in r['genre']:
+        if not {'genre:farbrengen', 'genre:chazara'} & set(r['genre']):
             continue
         cal = [s for s in r['cal'] or [] if re.fullmatch(r'cal:\d\d-\d\d|cal:[a-z_]+', s)]
         oc = cal[0] if len(cal) == 1 else None

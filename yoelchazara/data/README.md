@@ -40,9 +40,9 @@ One row per two files that share audio ([docs/overlap.md](../docs/overlap.md)). 
 |---|---|
 | `title`, `title_method` | `source`: the origin's title. `tape`: the farbrengen and the tape's number and side, for files that are only numbered |
 | `unified_speaker_id`, `speaker_method` | 8, R' Yoel Kahn, on every row (`source`) |
-| `farbrengen`, `farbrengen_method` | the farbrengen it reviews, as the source names it. `title`; `audio_match` (the episode it shares its audio with); `audio_match_hm` (the HM file it shares it with); `tape_note` (the uploader's index of the tapes); `file_name`; `folder_year` (only the year) |
+| `farbrengen`, `farbrengen_he`, `farbrengen_method` | the farbrengen it reviews, as the source names it, and the same in Hebrew by unified's names. `title`; `audio_match` (the episode it shares its audio with); `audio_match_hm` (the HM file it shares it with); `tape_note` (the uploader's index of the tapes); `file_name`; `folder_year` (only the year) |
 | `farbrengen_days`, `farbrengen_days_method` | `[Hebrew year, MM-DD, letter, civil day]`; the letter is the source's, for one of several farbrengens on a day. `source_link` (the link in the episode's description), `parsha_shabbos` (the Shabbos the parsha was read that year), `parsha_shabbos_over_link` (the link was a slip), `occasion_day` |
-| `parsha`, `cal`, `year`, `rebbe`, `genre`, `subject_methods` | unified's subject ids, each with its method. `year` is the farbrengen's |
+| `parsha`, `cal`, `year`, `rebbe`, `genre`, `subject_methods` | unified's subject ids, each with its method. `year` is the farbrengen's. `genre` is `genre:chazara` on every row |
 | `work`, `section`, `piece`, `topics`, `persons` | empty: no source says which sicha or maamar is where |
 | `tape`, `tape_note`, `tape_note_parts` | the Drive's folder, tape number (or name) and side; what the uploader's index says of that number |
 | `name_agrees` | whether that note or name agrees with the farbrengen the audio found; `null` where there is only one of them |
@@ -58,7 +58,7 @@ One row per two files that share audio ([docs/overlap.md](../docs/overlap.md)). 
 | `own_audio_s` | a copy: seconds it has that the main recording lacks (at most 300) |
 | `adds_s` | a longer main recording: seconds it has that the archive's best copy lacks |
 | `speech_s` | seconds that are not blank tape, by whole minutes |
-| `event_key`, `event_method` | one farbrengen: `yc:8:<year>-<MM-DD>`, from its days (`farbrengen_day`) |
+| `farbrengen_key` | one key for every chazara of the same farbrengen: `yc:8:<year>-<MM-DD>`, from its days; `''` with no day. What the row is about, not an `event` it is part of |
 | `audio_status`, `audio_url`, `audio_url_method`, `audio_bytes`, `audio_mime` | the R2 copy |
 
 `archive_ids.json`: what is new and what is a copy, by origin, the methods' counts, and the **coverage** of every field in rows and hours.
@@ -67,7 +67,7 @@ One row per two files that share audio ([docs/overlap.md](../docs/overlap.md)). 
 
 | File | What it holds |
 |---|---|
-| `links/` (key `n`) | the catalog's HM and YouTube rows and what they are here: `rid`, the `episodes` that are the same recording, the `main` file, and what those episodes say they review (`farbrengen`, `farbrengen_days`, `parsha`, `cal`, `event_key`), which HM does not. Also the YouTube channel's videos that matched (`origin` `yt`, `key` 50,000,000 + ytchassidus's key) |
+| `links/` (key `n`) | the catalog's HM and YouTube rows and what they are here: `rid`, the `episodes` that are the same recording, the `main` file, and the farbrengen reviewed (`farbrengen`, `farbrengen_he`, `farbrengen_days`, `farbrengen_key`, `parsha`, `cal`), which HM's catalog does not give. `farbrengen_method`: `audio_match`, what those episodes say (205 HM rows); `hm_file_name`, HM's file name, for a row no episode matches (73). With the latter `farbrengen_days_method` may be `hm_file_date` (the name starts with the Hebrew date). Also the YouTube channel's videos that matched (`origin` `yt`, `key` 50,000,000 + ytchassidus's key) |
 | `speech/` (key `n`) | seconds of each compared file that are not blank tape |
 | `series/` | one series a year, and one for the files with no year |
 | `r2_layout/` | the committed map from `n` to its key in R2. A key never changes |

@@ -57,6 +57,15 @@ def test_class_year_and_words():
     eq(IR.playlist_lang('התוועדות ה טבת'), None, 'no language')
 
 
+def test_chazara_title():
+    for t in ("Chazara by R' YY Jacobson  Yisro 22 Shevat 5750", "Chazara on Shoftim 5751 by R' YY Jacobson", 'Sicha Parshas Shlach, Chof Ches Sivan 5749, Chazara  by Rabbi Moshe Wolberg',
+              'חזרה מהתוועדות פרשת ויחי תשמ"ו, החוזר הרב יואל כהן ע"ה', 'חזרת החוזר הרב יואל כהן ע"ה  וירא'):
+        eq(IR.chazara_title(t), True, t)
+    for t in ("לקוטי אמרים תניא פרק כ' - חזרה, הרב הרב לימא וילהלם", 'חג השבועות בליבאוויטש , חזרה מהתוועדות שבועות של הרבי, ראיון עם נחמן שפירא',
+              'סדר חזרת השיחות אצל התוועדוית של הרבי, ראיון', 'הלכות שבת שהייה וחזרה', 'חזרת המאמר באתי לגני'):
+        eq(IR.chazara_title(t), False, t)
+
+
 def test_language():
     eq(IR.language_word('Thought for the Week Yiddishkeit Reward Based or Lishmah?'), None, 'Yiddishkeit is no language')
     eq(IR.language_word('התוועדות ה טבת בית רבקה אידיש תשעד'), 'yi', 'אידיש')

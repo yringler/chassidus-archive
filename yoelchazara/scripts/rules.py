@@ -200,6 +200,35 @@ def tape_name(path):
     return {'folder': folder, 'tape': int(base) if base.isdigit() else None, 'name': '' if base.isdigit() else base, 'side': 'B' if m else 'A'}
 
 
+HM_PARSHA = {'shelach': 'shlach', 'achreimos': 'acharei', 'terumah': 'terumah', 'kisisa': 'ki_sisa', 'vaera': 'vaera', 'miketz': 'miketz', 'kiseitzei': 'ki_seitzei'}     # HM's file names' own spellings
+
+
+def hm_file(name, year):
+    """The farbrengen a chazara at Heichal Menachem reviews, by its file name: '40-5744_chazora_balak_5744_...' (a parsha, or an
+    occasion of OCCASION) or '04-24-5745_chazora_24_tamuz,_5745_...', '01-05-5743 - Chazora - ...' (the Hebrew day, Nissan = 01; a
+    Shabbos brings its parsha). The year is the one HM files it under. -> farbrengen()'s dict, or None."""
+    m = re.match(r'(?:(\d\d)-(\d\d)|\d\d)-5\d\d\d[ab]?(?:_chazora_([^_+]+)(\+?)|\s*-\s*Chazora\b)', name)
+    if not m or not year:
+        return None
+    w = flat(m[3] or '')
+    if w in HM_PARSHA or w in PARSHA:
+        p = P + HM_PARSHA[w] if w in HM_PARSHA else PARSHA[w]
+        ps = next((ps for _, ps in CAL[str(year)]['shabbos'] if p in ps), [p]) if m[4] else [p]
+        return farbrengen(year, [(x, []) for x in ps], [])
+    if w in OCCASION:
+        return farbrengen(year, [OCCASION[w]], [])
+    if not m[1]:
+        return None
+    md = f"{(int(m[1]) + 5) % 12 + 1 if m[1] != '13' else 6:02d}-{m[2]}"         # 12 and 13 are both Adar II in a leap year here
+    ps = next((ps for d, ps in CAL[str(year)]['shabbos'] if d == md), [])
+    w = re.search(r'Shabbos.*\bParshas ([A-Za-z ]+),', name)
+    if not ps and w and flat(w[1]) in HM_PARSHA:             # one name whose day is no Shabbos of its year (CHA204: 16 Elul 5745)
+        return farbrengen(year, [(P + HM_PARSHA[flat(w[1])], [])], [])
+    f = farbrengen(year, [(x, []) for x in ps], [(year, md, '')])
+    f['methods'] = {s: 'shabbos_parsha' if s in ps else k for s, k in f['methods'].items()}
+    return {**f, 'date_method': 'hm_file_date'}
+
+
 def hebrew_title(t):
     """The occasions of one of the bucket's 21 titles ("אחרי - קדושים", "שמות — כי תשא": a chumash, then the parsha)."""
     s = re.sub(r'\s+\d$', '', t)

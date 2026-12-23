@@ -8,7 +8,7 @@
     "files": "719 of our own (podcast 271, gdrive 427, r2_archive 21), 612.9 h, 20.67 GB; also catalogued: heichal 278, youtube 25",
     "overlap": "by audio: new 113 (79.0 h), longer than the archive's copy 77 (89.2 h), copy of HM 369, copy of another of ours 144, copy of a YouTube recording 2, blank 14",
     "speaker": "8 (R' Yoel Kahn) on every row",
-    "archive_ingest": "pipeline d1-17: source yoelchazara, ids k-<n b36>, 13 series, one a year",
+    "archive_ingest": "pipeline d1-17: source yoelchazara, ids k-<n b36>, 13 series, one a year; genre:chazara since d1-18 (owner decision 20)",
     "stable_key": "items.n",
     "r2": "bucket chassidus, prefix yoelchazara/, 719 files byte for byte; public base https://chassidus.torahlearningtools.com/",
     "data_format": "sharded JSONL + manifest.json (otzer/scripts/shards.py)"

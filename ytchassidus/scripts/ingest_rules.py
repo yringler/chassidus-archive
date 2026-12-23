@@ -34,6 +34,8 @@ Data gaps closed 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites fo
   mitzva_section(title, sections)    the Derech Mitzvosecha mitzva a title names after מצות / מצוה (`title_mitzva`)
   work_alias(title)                  works a title names in words unified's classifier does not know (`title_work_alias`)
   story_words(text)                  memories of a person (זכרונות, Memories) as genre:story (`title_genre_word`)
+  chazara_title(title)               a chozer's review of the Rebbe's farbrengen, by the title's own word for itself
+                                     (`title_chazara`): Chazara in English, or a Hebrew title that opens with it
   name_less_speaker(title, ...)      a playlist title without the segment that names its teacher
                                      (`playlist_title_less_speaker`)
 
@@ -153,6 +155,16 @@ def playlist_class_year(title):
     if ly and ly > LATE_YEAR:
         ys.add(ly)
     return ys.pop() if len(ys) == 1 else None
+
+
+CHAZARA = re.compile(r"\bChazara\s+(?:by|on)\b|^\s*חזר[הת]\s+(?:מהתוועדות|הרב|החוזר)(?![א-ת])", re.I)
+
+
+def chazara_title(title):
+    """The title calls the video a chozer's review of the Rebbe's farbrengen: 'Chazara by R' YY Jacobson', 'חזרה מהתוועדות
+    פרשת ויחי'. Not the word alone: 'תניא פרק כ' - חזרה' reviews a class, 'שהייה וחזרה' is halacha, and an interview about
+    'חזרה מהתוועדות שבועות' does not open with it."""
+    return bool(CHAZARA.search(title or ''))
 
 
 def genre_words(text):

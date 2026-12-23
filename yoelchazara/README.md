@@ -5,6 +5,7 @@ R' Yoel Kahn's **chazaras**, the Rebbe's farbrengens of 5740 to 5751 as he repea
 - **Size:** 719 files, 612.9 hours (520 without the blank tape), 20.7 GB: 271 podcast episodes, 427 Drive tape sides, 21 files from the index's bucket. The index also lists 278 recordings of Heichal Menachem, which the archive has, and 25 YouTube videos that are the podcast's.
 - **New to the archive:** 113 files (79 hours) that nothing here shares, and 77 that hold more than the archive's copy. About **85 hours of speech** in all. The rest are copies, found by comparing every file with every other by audio.
 - **Named:** 706 of the 719 have the farbrengen or the year they review, 682 its Hebrew date.
+- **Category:** `genre:chazara`, by the owner's decision of 2026-12-23: a review of a farbrengen, not a farbrengen.
 - **Copied** to R2 byte for byte, in a folder for each farbrengen.
 - The podcast is still growing. The Drive has not changed since 2014.
 

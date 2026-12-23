@@ -41,7 +41,7 @@ CDATA = os.path.join(MONO, 'chasidut', 'data')
 PREFIX_FACET = CA.PREFIX_FACET
 FACETS = CA.FACETS
 # strongest first: a row's subject_method is the strongest method among its sids
-METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_year_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_day', 'title_work_alias',
+METHOD_RANK = ['yoelchazara_match', 'playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_year_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_chazara', 'title_day', 'title_work_alias',
                'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'ls_playlist', 'title_mitzva', 'hemshech_work', 'hemshech',
                'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
                'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'dibur_words_year', 'piece_section',
@@ -613,6 +613,9 @@ def build():
             'title': p['title'],
         }
 
+    with open(os.path.join(MONO, 'yoelchazara', 'data', 'other_matches.json'), encoding='utf8') as f:
+        # a long video that only holds a stretch of one (`joins` false) keeps its own genre
+        chazara_audio = {m['id'] for m in json.load(f)['matches'] if m['src'] == 'yt' and m['joins']}
     rows, review, hems, stats = [], [], [], collections.Counter()
     lang_check = collections.Counter()
     for it in sorted(items, key=lambda r: r['n']):
@@ -696,6 +699,13 @@ def build():
         for s in IR.genre_words(it['title']):
             if PREFIX_FACET[s.split(':', 1)[0]] not in have:
                 add(s, 'title_genre_word')
+        # a chazara (owner, 2026-12-23: a genre of its own, nearest to a class on a sicha, never a farbrengen): the audio
+        # is one of R' Yoel's chazaras (../yoelchazara/data/other_matches.json), else the title says so
+        cm = 'yoelchazara_match' if n in chazara_audio else 'title_chazara' if IR.chazara_title(it['title']) else ''
+        if cm:
+            for s in [x for x in sm if x in ('genre:sicha', 'genre:farbrengen')]:
+                del sm[s]
+            add('genre:chazara', cm)
         fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year)
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:

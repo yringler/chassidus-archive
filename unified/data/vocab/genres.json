@@ -3,7 +3,8 @@
  "genres":[
   {"id":"maamar","he":"מאמר","en":"Maamar","labels":["קול רבינו: מאמר","מאמרים"]},
   {"id":"sicha","he":"שיחה","en":"Sicha","labels":["קול רבינו: שיחה","לקט שיחות"]},
-  {"id":"farbrengen","he":"התוועדות","en":"Farbrengen","labels":["התוועדות חסידים","התוועדויות","התוועדות רבינו","לקט חזרות מהתוועדות רבינו","חזרות מהתוועדות רבינו"]},
+  {"id":"farbrengen","he":"התוועדות","en":"Farbrengen","labels":["התוועדות חסידים","התוועדויות","התוועדות רבינו"],"note":"A gathering held by the one who speaks. A review of one of the Rebbe's is genre:chazara."},
+  {"id":"chazara","he":"חזרה","en":"Chazara","near":"sicha","note":"A chozer's review of the Rebbe's farbrengen: its sichos and maamarim said over, in order. A class on a sicha if anything, never a farbrengen (owner, 2026-12-23): the farbrengen, its day and its year are what the recording is about.","labels":["לקט חזרות מהתוועדות רבינו","חזרות מהתוועדות רבינו"]},
   {"id":"niggun","he":"ניגון","en":"Niggun","labels":["ניגונים","niggunim","heichal negina english","heichal negina","היכל נגינה","ניח\"ח","nichoach"]},
   {"id":"story","he":"סיפור","en":"Story","labels":["סיפורים","stories","stories & history","סיפורי צדיקים"]},
   {"id":"yechidus","he":"יחידות","en":"Yechidus","labels":["יחידויות","יחידות כללית"]},
