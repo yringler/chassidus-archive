@@ -1,5 +1,5 @@
 {
- "rows":55911,
+ "rows":55921,
  "by_src":{
   "hm":{
    "yi":16974,
@@ -15,13 +15,13 @@
   },
   "yt":{
    "he":2872,
-   "undecided":261,
+   "undecided":268,
    "yi":3897,
    "en":1834
   },
   "cn":{
    "he":7983,
-   "undecided":607,
+   "undecided":610,
    "en":152,
    "yi":1905
   },
@@ -153,16 +153,16 @@
  "methods":{
   "audio_tiebreak":7274,
   "audio_lid":43082,
-  "none":4609,
+  "none":4619,
   "audio_lid_v3":946
  },
  "confs":{
   "medium":12898,
   "high":38404,
-  "none":4609
+  "none":4619
  },
  "mixed":4111,
- "override":529,
+ "override":489,
  "held":41,
  "niggun":1835
 }

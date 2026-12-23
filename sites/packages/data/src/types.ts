@@ -1200,7 +1200,7 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   // labels and rules above but not over an owner's decision for the recording
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
   // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
-  | 'transcript_he_yi'
+  | 'transcript_he_yi' | 'transcript_read'
   // owner 2026-12-22: a niggun (genre:niggun and no genre of speech) has no spoken language: spoken_lang null
   | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,

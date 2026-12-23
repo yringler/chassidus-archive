@@ -12,7 +12,8 @@ The rule (docs/apply.md, owner 2026-12-21: audio wins over catalog language tags
    audio says Hebrew, the catalog's value stays and the row is flagged held, until a longer transcript settles
    whether the teacher explains in Yiddish between passages read in Lashon Kodesh (docs/language.md "Held").
    A full transcript's verdict (`transcript_lang` in data/lang/, method transcript_he_yi, from
-   data/held_language.jsonl) settles it: it is the row's label, never held, over the windows' label.
+   data/held_language.jsonl) settles it: it is the row's label, never held, over the windows' label. So does a
+   transcript read as Yiddish (transcript_read, from data/lang_check.jsonl; owner 2026-12-23).
 4. Otherwise (the audio left the row open, or there is no audio row) the catalog's value stays.
 5. A niggun has no spoken language (owner, 2026-12-22): a row whose genres include `genre:niggun` and no genre of
    speech (SPEECH_GENRES: a sicha, maamar, lecture, farbrengen, story ... that is also filed as a niggun is speech)
@@ -35,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LANG_DIR = os.path.join(ROOT, "transcripts", "data", "lang")
 
-TRANSCRIPT_METHODS = ("transcript_he_yi",)
+TRANSCRIPT_METHODS = ("transcript_he_yi", "transcript_read")
 AUDIO_METHODS = ("audio_lid", "audio_tiebreak", "audio_lid_v3") + TRANSCRIPT_METHODS
 OWNER = {"override", "owner_override"}        # unified overrides/language.json (rid), chasidut spoken_lang.json
 SOURCE_OWN = {"otzer_lang", "otzer_match", "folder_name", "source"}
