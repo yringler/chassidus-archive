@@ -358,7 +358,7 @@ document.addEventListener('change',show);show();
 for(const p of document.querySelectorAll('audio'))p.addEventListener('play',()=>{{for(const q of document.querySelectorAll('audio'))if(q!==p)q.pause()}});
 document.getElementById('c').addEventListener('click',async ev=>{{const o=document.getElementById('o');o.select();try{{await navigator.clipboard.writeText(o.value);ev.target.textContent='Copied'}}catch(e){{ev.target.textContent='Copy it by hand'}}setTimeout(()=>ev.target.textContent='Copy',2000)}});</script></body></html>"""
     with open(os.path.join(RAW, "listen.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(page.replace("\ufffd", "&#xFFFD;"))     # a broken character in a transcript: publishing refuses it bare
     save(os.path.join(RAW, "listen-key.json"), key)
     print(len(items), "clips")
 
