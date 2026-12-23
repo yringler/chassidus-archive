@@ -127,23 +127,23 @@
   "audio_lid":8504,
   "audio_lid_v3":175,
   "audio_tiebreak":1312,
-  "none":494,
+  "none":436,
   "series_majority":57,
   "speaker_majority":15,
   "text_language_word":586,
-  "transcript_he_yi":5,
+  "transcript_he_yi":63,
   "transcript_read":66
  },
  "spoken_lang_audio":{
-  "audio_new":6299,
+  "audio_new":6357,
   "audio_override":169,
   "audio_same":3594,
-  "open":2042
+  "open":1984
  },
  "spoken_lang":{
   "en":146,
-  "he":8849,
-  "none":494,
+  "he":8907,
+  "none":436,
   "yi":2615
  },
  "same_as":{
