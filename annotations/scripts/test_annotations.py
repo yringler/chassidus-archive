@@ -274,6 +274,9 @@ class Checker(unittest.TestCase):
         items["citations"][0].update(s=880, quote="the soul number88 comes")
         core["outline"] = core["outline"][:3] + [dict(core["outline"][3], kind="niggun")]
         self.assertEqual(C.check(d, core, items)[0], [])
+        core["outline"][3]["kind"] = "lchaim"       # nor do l'chaims called across the room
+        self.assertEqual(C.check(d, core, items)[0], [])
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
         core["outline"][3]["kind"] = "explanation"
         self.assertTrue(any("last part" in e for e in C.check(d, core, items)[0]))
         core["outline"][3]["kind"] = "niggun"       # calling speech a niggun does not hide that it was not read
