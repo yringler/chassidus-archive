@@ -1,8 +1,3 @@
-{"key":757343744179,"kind":"event_audio","item_key":9038,"detail":"2 item(s) of 47:cal:03-19:5776 = hm 13011,13012: 8915 s against this side's 8905 s (+10 s, 0.1%); joins 13011; audio same","rids":[13011,13012]}
-{"key":757590271379,"kind":"no_subject","item_key":3195,"detail":"מה הסיבה שאדם חוזר בתשובה","rids":[]}
-{"key":760991961068,"kind":"speaker_list_differs","item_key":10046,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":761952897893,"kind":"no_subject","item_key":3989,"detail":"גילוי הנשמה לחבר פרלמנט בברזיל","rids":[]}
-{"key":762167810625,"kind":"speaker_list_differs","item_key":11182,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":762281617233,"kind":"speaker_name_match","item_key":7740,"detail":"גולדברג -> speaker 120 (title_surname_unique)","rids":[]}
 {"key":763061478435,"kind":"speaker_list_differs","item_key":10179,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":763647857234,"kind":"speaker_list_differs","item_key":10716,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -41,6 +36,7 @@
 {"key":780695749689,"kind":"speaker_name_match","item_key":13996,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":782263902608,"kind":"no_subject","item_key":15421,"detail":"גנזים באנגלית - 4","rids":[]}
 {"key":782404598452,"kind":"speaker_list_differs","item_key":13091,"detail":"site list says deutch; text names speaker 167","rids":[]}
+{"key":783134774229,"kind":"duplicate_override","item_key":2040,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004118]}
 {"key":783648114022,"kind":"no_subject","item_key":13724,"detail":"לימוד התורה עוסק בתורה - איך עושים את זה נכון? חלק ו הרב ווכטר שנת תשפ","rids":[]}
 {"key":784345183062,"kind":"speaker_title_none","item_key":14928,"detail":" -> speaker None ()","rids":[]}
 {"key":784352299537,"kind":"speaker_name_match","item_key":14607,"detail":"ברוך כהנא -> speaker 10073 (title_speaker_name)","rids":[]}
@@ -104,6 +100,7 @@
 {"key":834418834164,"kind":"speaker_title","item_key":14310,"detail":"דוד אבא זלמנוב -> speaker 10022 (title_speaker_name)","rids":[]}
 {"key":835364824639,"kind":"probable_same","item_key":4888,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004100]}
 {"key":835846481595,"kind":"no_subject","item_key":13219,"detail":"מה עושה אדם, כאשר גנב פרץ אל ביתו הרב יואל כהן","rids":[]}
+{"key":836002979064,"kind":"duplicate_override","item_key":2000,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004112]}
 {"key":837277169742,"kind":"no_subject","item_key":13207,"detail":"תבלין אחד יש לנו, ושבת שמו, סיפור מיוחד על ר לויק הרב יואל כהן","rids":[]}
 {"key":837813560565,"kind":"no_subject","item_key":13065,"detail":"מסירות הנפש של הרבי הרייצ הרב וועכטר שנת תשעט","rids":[]}
 {"key":837815579106,"kind":"probable_same","item_key":5745,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004090]}
@@ -124,6 +121,7 @@
 {"key":845423844756,"kind":"no_subject","item_key":14674,"detail":"גר שנתגייר כקטן שנולד דמו, סיפור מופתי מהרבי, הרב שלום חאריטאנאוו שנת תשפא","rids":[]}
 {"key":845708881204,"kind":"speaker_list_differs","item_key":11012,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":846063042348,"kind":"speaker_list_differs","item_key":11006,"detail":"site list says deutch; text names speaker 17","rids":[]}
+{"key":846838783703,"kind":"duplicate_override","item_key":2023,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004115]}
 {"key":847404015276,"kind":"no_subject","item_key":4055,"detail":"ההבדל בין מרירות ועצבות האם הוא חושב על הקבה אוי על עצמו","rids":[]}
 {"key":847757741166,"kind":"event_audio","item_key":13660,"detail":"2 item(s) of 13:cal:05-10:5780 = hm 13436,13437,13438: 11901 s against this side's 10751 s (+1150 s, 9.7%); joins 13436; audio same","rids":[13436,13437,13438]}
 {"key":848074067281,"kind":"no_subject","item_key":13322,"detail":"כינוס ברוכים הבאים לתלמידי התמימים שנת תשפ","rids":[]}
@@ -198,3 +196,5 @@
 {"key":892619633003,"kind":"no_subject","item_key":4377,"detail":"סוד הנסירה בחיי הנישואין","rids":[]}
 {"key":893300301949,"kind":"no_subject","item_key":13672,"detail":"מתי אנחנו עושים נחת רוח להקב״ה - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":895453742494,"kind":"speaker_list_differs","item_key":11135,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":895730107139,"kind":"no_subject","item_key":15450,"detail":"גנזים באנגלית - 33","rids":[]}
+{"key":895944409730,"kind":"speaker_name_match","item_key":14470,"detail":"English name in the title -> speaker 59 (text_name_en)","rids":[]}

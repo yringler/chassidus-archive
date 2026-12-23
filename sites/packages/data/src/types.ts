@@ -967,7 +967,7 @@ export interface ChasidutFields {
   /** `ok` (copied to R2: `play` is ../chasidut/data/r2 `public_url`), `pending` (not copied yet: no `play`, the row links to its page). */
   audio_status: string;
   audio_url_method: 'r2_upload' | null;
-  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm`, `audio_check`, `owner_override`, `event_parts` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). `event_parts` (2026-12-21, unified pairing.event_pairs): one farbrengen in parts on one side and whole or cut differently on the other; `rid` is the part this item overlaps most, `rids` every part. `event_audio` (2026-12-22, chasidut event_audio.py): the same, confirmed by the whole-file audio check; `rids` the parts its audio met. */
+  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm`, `audio_check`, `transcript_check`, `owner_override`, `event_parts` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). `event_parts` (2026-12-21, unified pairing.event_pairs): one farbrengen in parts on one side and whole or cut differently on the other; `rid` is the part this item overlaps most, `rids` every part. `event_audio` (2026-12-22, chasidut event_audio.py): the same, confirmed by the whole-file audio check; `rids` the parts its audio met. */
   same_as: { rid: number; rids: number[]; method: string; tier: 'A' | 'B' } | null;
 }
 

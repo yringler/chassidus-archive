@@ -170,7 +170,7 @@ Nothing in this project's matcher changed: `SpeakerNames` reads unified's speake
 | `speaker_name_match` | 104 | a speaker set from a title's name by the 2026-12-18 rules, or on a row that is not a farbrengen: `<name> -> speaker <id> (<method>)`; the same by name in `archive_ids.json` `speaker_names.matches` |
 | `speaker_title_over_list` | 14 | the title credits another speaker than the teacher list (or the description) gave; the title won: `<name> -> speaker <id> (<method>); was <id> (<method>)` |
 | `speaker_name_ambiguous` | 78 | a title's name left without a speaker because two speakers fit, the first name is another's, or the texts give the bare surname with another first name: `<name>: <why> <candidate ids>`; by name in `speaker_names.ambiguous` |
-| `duplicate_override` | see `archive_ids.json` | a row data/overrides/duplicates.json names (70 since the audio checks of 2026-12-18, below) |
+| `duplicate_override` | see `archive_ids.json` | a row data/overrides/duplicates.json names (70 since the audio checks of 2026-12-18, below) or transcript_duplicates.json names (9, "Transcript checks") |
 | `speaker_several` | 51 | the text names more than one speaker |
 | `title_work_differs` | 27 | the title names another work than the site's category |
 
@@ -275,3 +275,21 @@ By speaker (rows): R' Wechter he 334, review 445; R' Levin yi 361, review 128; n
 **R' Zalman Gopin.**
 - **Shaar HaYichud: different.** All 44 chasidut rows against the 51 otzer rows of the same chapter (245 pairs): no window above 0.51. The chasidut course (5773-5774) is another pass, not otzer's; its 4-15% longer lengths were not a lead-in.
 - **2 Iyar 5773: the same.** c-49i = HM 12022 (10 of 11 windows, r 0.97; HM 85 s longer at the start), c-49j = HM 12023 (9 of 11, r 0.95; the chasidut file has 424 s more at the start).
+
+## Transcript checks (2026-12-23)
+
+The 131 `size_otzer_B` items (tier B: the file sizes fit loosely, so the archive *may* have the recording) were recorded and not clustered, because a size is not the audio. Full machine transcripts now exist for both copies of 129, and two transcripts settle it. The question came from the Basi LeGani 5711 page of Reb Chaim Shalom Deitch, which listed 18 classes: nine parts, each from otzer and from chasidut.net.
+
+**Method** ([`../scripts/transcript_check.py`](../scripts/transcript_check.py); the rule and its thresholds are in its docstring). Two measures per pair: the share of five-word runs the transcripts have in common, and whether the segments they share start at the same moment in both files. The timing decides. Words alone do not: the model can hear two encodings of one recording quite differently (4883: 17% of the runs shared, yet 483 segments aligned at one offset), and where one copy was transcribed as Yiddish and the other as Hebrew no run is shared at all (6482: 85 aligned segments, 88% at one offset). Lengths alone do not either: every one of the 51 different pairs is within a second or so of the same length, which is how the size test found them.
+
+**Control.** 380 pairs of an item and the archive recording of one of the next three items, mostly the same teacher's and often the next part of the same course: at most 0.3% of runs shared, at most 3 segments aligned (a same pair needs 50).
+
+| Verdict | Items | |
+|---|---:|---|
+| same | 78 | the 9 Basi LeGani 5711 parts (5.7 h) and 69 more (38.8 h): 66 of Reb Chaim Shalom Deitch's, 2 of Reb Yoel Kahn's, 1 of speaker 40 |
+| different | 51 | sizes that fit by chance |
+| no transcript | 2 | 5461 and 5534, Reb Yoel Kahn's; the titles agree with the archive's |
+
+**Check on the verdicts.** The rule never reads a title. Read by eye afterwards, all 51 different pairs name different texts or parts, and the 78 same pairs name the same class (in one course, תרומת הדשן, the two sites number the parts differently: chasidut's parts 3 to 5 are otzer's 2 to 4). No audio was played.
+
+**What is applied.** A verdict merges nothing. `data/overrides/transcript_duplicates.json` holds the pairs the owner approved (2026-12-23: the 9 Basi LeGani 5711 parts), and `archive_ids.py` makes each a tier-A copy, method `transcript_check`: the otzer recording stays the canonical one, the chasidut item is not counted again. The other 69 stay listed twice until the owner approves them; the 51 different ones stay in review as `probable_same` too.

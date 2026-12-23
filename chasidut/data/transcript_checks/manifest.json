@@ -1,0 +1,14 @@
+{
+ "dataset":"transcript_checks",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":131,
+ "bytes":33602,
+ "fields":["key","rid","verdict","overlap","offset_s","timed","segments","words","archive_words","dur_diff","lang","archive_lang","content_id","archive_content_id"],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-000228-015081.jsonl","rows":131,"key_min":228,"key_max":15081,"bytes":33602,"sha256":"d4d91ca2c0b45560ff654260ee9f54e794a71b15848668b3bcc192fc5010a012"}
+ ]
+}
