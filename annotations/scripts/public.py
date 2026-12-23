@@ -2,25 +2,23 @@
 sites read, after the switches, the flags and the names have been applied. Nothing is copied that is not named here.
 
     python3 annotations/scripts/public.py                      writes ../data/public/: only what config/release.json allows
-    python3 annotations/scripts/public.py --release <tag>      the same, then puts the files in a GitHub release of this
-                                                               repository and writes ../data/public.json, the list the sites
-                                                               build from. This publishes them
     python3 annotations/scripts/public.py --preview <folder>   the same filter for every language, approved or not, for
                                                                looking at pages; never inside a repository
 
 Tables, one file a source (../data/README.md): cards (one row a recording), summaries, questions, outline (one a section),
-moments (one a moment). They are not in git, so that a text can be taken back: a release can be deleted, history can not.
+moments (one a moment); and passages-all, the passages of a maamar with the sections that are on each, from the private
+config/passages/. They are not in git: the sites' workflow makes them for each build from the private repository
+(../docs/runbook.md), so a text that is taken back is gone at the next deploy. In that workflow nothing this script prints may
+reach the log, which is public: the counts tell how much is held, and an error may quote a text.
 """
 import argparse
 import collections
 import glob
 import gzip
-import hashlib
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,13 +30,8 @@ import sources            # noqa: E402
 
 CONFIG = os.path.join(HERE, "..", "config")
 OUT = os.path.normpath(os.path.join(HERE, "..", "data", "public"))
-ABOUT = ("Titles, summaries, questions, outlines and moments of recorded classes. Written by AI, a best effort from computer transcripts that "
-         "are sometimes poor: expect mistakes. They are here to make it easier to listen; the spoken shiur is the authority. The sites are "
-         "built from these files (annotations/data/README.md).")
 REBBE = 87                       # unified speaker "The Rebbe": his own farbrengens get a map only
 LINE = 2000                      # characters a line
-LIST = os.path.join(HERE, "..", "data", "public.json")
-HOME = "yringler/chassidus-archive"  # its GitHub releases hold the files
 WHOLE = 0.5                      # a flag's public text stands for a section when the flag covers this much of it
 
 KIND = {"intro": ("Introduction", "פתיחה"), "dedication": ("Dedication", "הקדשה"), "logistics": ("Announcements", "הודעות"),
@@ -176,8 +169,24 @@ def keep(row, langs):
     return [keep(x, langs) for x in row] if isinstance(row, list) else row
 
 
+def passages(repo, shown):
+    """Rows of the passages table: each passage of config/passages/, with where its sections start in the recordings of
+    `shown` ({qid: outline as published}). A section shown by its kind only is on no passage, and a passage nobody is on is left out."""
+    for path in sorted(glob.glob(os.path.join(repo, "config", "passages", "*.json"))):
+        p = T.read_json(path)
+        at = {x["id"]: [] for x in p["passages"]}
+        for qid, starts in sorted(p["places"].items(), key=lambda x: (x[0].split(":")[0], int(x[0].split(":")[1]))):
+            for o in shown.get(qid, []):
+                on = [place for s, place in starts if s <= o["s"]]
+                if on and on[-1] and o["title_en"] != KIND[o["kind"]][0]:
+                    at[on[-1]].append([qid, o["s"]])
+        for x in p["passages"]:
+            if at[x["id"]]:
+                yield {"piece": p["piece"], "id": x["id"], **pair(x, "title"), "at": at[x["id"]]}
+
+
 def write(out, tables):
-    """The tables as files, and what a list of them says: name, rows, bytes, hash. The same rows give the same bytes."""
+    """The tables as files, and the name, rows and bytes of each. The same rows give the same bytes."""
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     files = []
@@ -186,12 +195,12 @@ def write(out, tables):
         data = gzip.compress("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows).encode("utf-8"), 9, mtime=0)
         with open(os.path.join(out, name), "wb") as f:
             f.write(data)
-        files.append({"file": name, "rows": len(rows), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+        files.append({"file": name, "rows": len(rows), "bytes": len(data)})
     return files
 
 
 def build(repo, out, release, off, allowed, facts, preview=False):
-    count, tables, approvals = collections.Counter(), collections.defaultdict(list), R.approved(repo)
+    count, tables, approvals, shown = collections.Counter(), collections.defaultdict(list), R.approved(repo), {}
     qids = sorted((f"{p.split(os.sep)[-3]}:{p.split(os.sep)[-1]}" for p in glob.glob(os.path.join(repo, "results", "*", "*", "*"))),
                   key=lambda q: (q.split(":")[0], int(q.split(":")[1])))
     for qid in qids:
@@ -214,6 +223,7 @@ def build(repo, out, release, off, allowed, facts, preview=False):
         if not (c or outline or moments):
             continue
         count["recordings"] += 1
+        shown[qid] = outline
         rows = [("cards", [{"qid": qid, "lang": lang, "langs": langs, "made": core["made"]["date"][:10], "map": rebbe, "rough": rough(core),
                             "sessions": core["recording"]["sessions"], "sections": len(outline), "moments": len(moments), **{k: v for k, v in (c or {"title_en": None, "title_he": None, "line_en": None, "line_he": None}).items()
                                                                             if k[:-3] in ("title", "line")}}]),
@@ -228,34 +238,19 @@ def build(repo, out, release, off, allowed, facts, preview=False):
                 tables[table, src].append(r)
             count[table] += len(rs)
         count[f"recordings in {lang}"] += 1
+    for r in passages(repo, shown):
+        if len(json.dumps(r, ensure_ascii=False)) > LINE:
+            raise ValueError(f"passages {r['piece']} {r['id']}: a row of over {LINE} characters")
+        tables["passages", "all"].append(r)
+        count["passages"] += 1
     return count, write(out, tables)
-
-
-def release(out, tag, count, files):
-    """Puts the files in a new release, and names them in ../data/public.json."""
-    r = json.loads(subprocess.run(["gh", "api", f"repos/{HOME}/releases", "-f", f"tag_name={tag}", "-f", f"name=Class notes, {tag}",
-                                   "-F", "prerelease=true", "-f", "body=" + ABOUT], check=True, capture_output=True).stdout)
-    up = f"https://uploads.github.com/repos/{HOME}/releases/{r['id']}/assets?name="
-    for f in files:
-        subprocess.run(["gh", "api", up + f["file"], "-X", "POST", "-H", "Content-Type: application/gzip", "--input", os.path.join(out, f["file"])],
-                       check=True, capture_output=True)
-        print("sent", f["file"], f["bytes"])
-    langs = {k.split()[-1]: v for k, v in sorted(count.items()) if k.startswith("recordings in ")}
-    with open(LIST, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"about": "The public tables the sites are built from, written by scripts/public.py --release (README.md). To take a text back, "
-                   "publish again without it, then delete the older release.",
-                   "url": f"https://github.com/{HOME}/releases/download/{tag}/", "recordings": count["recordings"], "by_language": langs, "files": files}, f, indent=1)
-        f.write("\n")
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--repo")
     a.add_argument("--preview", metavar="FOLDER")
-    a.add_argument("--release", metavar="TAG")
     a = a.parse_args()
-    if a.preview and a.release:
-        a.error("a preview is never published")
     out = OUT
     if a.preview:
         out = os.path.abspath(a.preview)
@@ -269,8 +264,6 @@ def main():
     for k, v in sorted(count.items()):
         print(f"{v:8d}  {k}")
     print(f"{sum(f['bytes'] for f in files):,} bytes in {len(files)} files")
-    if a.release:
-        release(out, a.release, count, files)
 
 
 if __name__ == "__main__":

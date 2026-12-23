@@ -26,6 +26,7 @@ import {
 } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { courseLike, entry, hrs, pieceHref, pieces, REBBE, s, S, sidKey, sortKey, teacherGroups, yearMark, type PieceInfo } from './lib';
+import { passagesHref } from './passages';
 import { seferOrder } from './sefer';
 
 /** Rows (the Rebbe's and the classes) that still fit as columns side by side. */
@@ -123,6 +124,8 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
   const at = bl?.maamarim.find((x) => x.piece === p.sid);
   const all = ctx.href('site:basi');
   if (bl && all && (at || p.sid === bl.hemshech)) facts.push(`<li>${at ? `<span class="pf-k">${bi(`Chapter ${at.chapter}`, `פרק ${gematriya(at.chapter)}`)}</span> ` : ''}<a href="${esc(all)}">${s('basiAll')}</a></li>`);
+  const by = passagesHref(ctx, p);
+  if (by) facts.push(`<li><a href="${esc(by)}">${s('passages')}</a> <span class="ms-n">(AI)</span></li>`);
   const st = ctx.stats(p.rows);
   const stats = [`${num(st.n)} ${st.n === 1 ? ctx.t('recording') : ctx.t('recordings')}`, st.h > 0 ? `${num(st.h)} ${ctx.t('hours')}` : '', st.speakers ? `${num(st.speakers)} ${st.speakers === 1 ? s('teacher1') : ctx.t('speakers')}` : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
   // Kicker: whose maamar it is: the Rebbe, or the sefer and its Rebbe, each linking to its index.
@@ -321,7 +324,7 @@ function pageChunks(ctx: SiteCtx, p: PieceInfo): Chunk<number>[][] {
 }
 
 /** Breadcrumb: the site, the Rebbe, then the sefer the maamar is in. */
-function trailOf(ctx: SiteCtx, p: PieceInfo): Crumb[] {
+export function trailOf(ctx: SiteCtx, p: PieceInfo): Crumb[] {
   const out: Crumb[] = [{ href: `${ctx.base}/`, label: ctx.b(ctx.site.name) }];
   if (p.rebbe) {
     const href = ctx.href('site:rebbe', () => true, { rebbe: sidKey(p.rebbe) });

@@ -216,3 +216,27 @@ main[data-module="prose"] { --ms-column: 52rem; }
 .bl-table td a { display: block; }
 @media (pointer: coarse) { .bl-table td a { padding-block: 0.35em; } }
 @media (min-width: 70rem) { .ms-doors ul { grid-template-columns: repeat(5, 1fr); } }
+
+/* Passage by passage: the list of passages, then a page a passage with a column a teacher. */
+.pv-by { max-inline-size: 75ch; padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-inline-start: 3px solid var(--wa-color-neutral-fill-loud); font-size: var(--wa-font-size-s); }
+.pv-how { max-inline-size: 75ch; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pv-list { padding-inline-start: 2em; margin: 0; columns: 2; column-gap: var(--wa-space-xl); }
+.pv-list li { break-inside: avoid; margin: 0; padding-block: var(--wa-space-2xs) var(--wa-space-xs); border-block-end: 1px solid var(--ms-rule); }
+.pv-list a { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); text-decoration: none; }
+.pv-list a:hover { text-decoration: underline; }
+.pv-who { display: block; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+@media (max-width: 48rem) { .pv-list { columns: 1; } }
+.pv-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: var(--wa-space-m) var(--wa-space-l); padding-block: var(--wa-space-xs) var(--wa-space-m); }
+.pv-col h3 { margin: 0; font-size: var(--wa-font-size-m); border-block-end: 1px solid var(--ms-rule); }
+.pv-class { margin: var(--wa-space-2xs) 0 0; font-size: var(--wa-font-size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-class a { color: var(--wa-color-text-quiet); }
+.pv-poor { color: var(--ms-ox); }
+.pv-parts { list-style: none; margin: 0; padding: 0; }
+.pv-parts li { display: grid; grid-template-columns: 4em 1fr; gap: var(--wa-space-2xs); align-items: baseline; margin: 0; }
+.pv-t { font-variant-numeric: tabular-nums; padding-block: 0.3em; }
+.pv-parts :is(summary, details p, li > span) { margin: 0; padding-block: 0.3em; }
+.pv-col details { border: 0; background: none; padding: 0; }
+.pv-parts summary, .pv-more > summary { cursor: pointer; padding-inline: 0; }
+.pv-parts details p { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pv-more > summary { padding-block: 0.3em; color: var(--ms-ox); font-size: var(--wa-font-size-s); }
+@media (pointer: coarse) { .pv-t, .pv-parts summary, .pv-more > summary { padding-block: 0.65em; } }

@@ -52,16 +52,19 @@ They need no network and no model, and include a whole run: a short class, a two
 ```bash
 python3 annotations/scripts/public.py --repo <private repository>                               # what config/release.json allows, to data/public/
 python3 annotations/scripts/public.py --repo <private repository> --preview /tmp/preview        # every language, to look at
-python3 annotations/scripts/public.py --repo <private repository> --release class-notes-<date>  # publishes: a GitHub release, and data/public.json
 ```
 
 Which languages are published is the owner's decision, kept in `config/release.json` (`"en": ["en", "he"]` publishes both written languages for classes in English). Hebrew and English are on since 2026-12-23, with the notice; Yiddish is off.
 
-1. Pull the private repository, so that its results and `config/names.json` are current.
-2. Run the third command with a tag that has not been used, for example `class-notes-2026-12-30`. It takes about a minute for 2,500 recordings.
-3. Commit `data/public.json`. The sites take the new texts when it reaches `main` ([../../sites/docs/transcript-features.md](../../sites/docs/transcript-features.md)).
+**Every build of the sites publishes what the private repository's `main` holds at that moment.** The job `notes` in `.github/workflows/sites.yml` checks that repository out, runs the first command above, and hands the filtered tables to the build; nothing else sees the private files. So:
 
-**The files are not in git.** All recordings would be about 950 MB of tables (280 MB as files), and a text in git's history can't be taken back. A release can be deleted. To take a text back: switch the recording off in `config/rights.json` (or correct it in the private repository's `overrides/`), publish again, merge, then delete the older release.
+- New results appear at the next deploy: a push to this repository that touches the sites or the data, or *Actions → sites → Run workflow* on `main`. A push to the private repository starts nothing here.
+- To take a text back: switch the recording off in `config/rights.json`, or correct it in the private repository's `overrides/`, and deploy. No copy of the tables is kept in git (all recordings would be about 950 MB); the workflow's own copy is deleted after 3 days.
+- The log is public, so the job shows only how many classes have notes. If the filter fails there, run the first command on your own machine to see why.
+
+**The key.** The job reads the private repository with a deploy key: the public half under *chassidus-annotations → Settings → Deploy keys*, without write access; the private half as the Actions secret `ANNOTATIONS_DEPLOY_KEY` of this repository. Without it a pull request builds the sites with no notes, and `main` fails before it deploys, so the sites stay as they were. To change the key, replace both halves.
+
+**Time.** The filter takes about 10 seconds for 1,000 classes, so 3 to 4 minutes for the 19,000 Hebrew and English ones.
 
 ## Not built yet
 

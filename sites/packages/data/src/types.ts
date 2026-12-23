@@ -2351,3 +2351,21 @@ export interface NotesIndex {
   /** Each recording that has notes, and the number of parts in its outline (0 when it has a card or moments only). */
   parts: Record<RecordingId, number>;
 }
+
+/**
+ * `dist/notes/v1/passages.json`: the maamarim whose passages are listed, so that every class on one passage can be put side
+ * by side (from the `passages` table of `../annotations/data/README.md`). Read by the mini-sites' page build only.
+ */
+export type PassagesFile = PiecePassages[];
+export interface PiecePassages {
+  /** `sha256(piece_sid)`, first 10 hex digits: the maamar's key in the address of its page. */
+  piece: string;
+  /** In the maamar's order. */
+  passages: Passage[];
+}
+export interface Passage {
+  id: string;
+  title: TextPair;
+  /** The parts of classes that are on it, by recording and then by time. */
+  at: { id: RecordingId; s: number; title: TextPair; gist: TextPair | null; rough: boolean }[];
+}

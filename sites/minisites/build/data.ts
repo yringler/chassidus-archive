@@ -14,6 +14,8 @@ import {
   type Luach,
   type Manifest,
   type NotesIndex,
+  type PassagesFile,
+  type PiecePassages,
   type Piece,
   type RecordingDetail,
   type Series,
@@ -53,6 +55,8 @@ export interface Model {
   policy: AudioPolicy;
   /** Recordings with class notes, and the parts in each outline (`dist/notes/v1/index.json`); empty while none are published. */
   notes: ReadonlyMap<string, number>;
+  /** The maamarim with a list of passages, by the key in their page's address (`dist/notes/v1/passages.json`). */
+  passages: ReadonlyMap<string, PiecePassages>;
 }
 
 function json<T>(path: string): T {
@@ -78,6 +82,7 @@ export function loadModel(dir: string): Model {
   for (const l of children.values()) l.sort((a, b) => a.ord - b.ord || a.sid.localeCompare(b.sid));
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? json<TanyaYomi>(join(dir, DATA_FILES.tanyaYomi)) : null;
   const notes = join(dir, '../../notes/v1/index.json');
+  const passages = join(dir, '../../notes/v1/passages.json');
   return {
     dir,
     manifest,
@@ -99,6 +104,7 @@ export function loadModel(dir: string): Model {
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
     // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
     notes: existsSync(notes) ? new Map(Object.entries(json<NotesIndex>(notes).parts)) : new Map<string, number>(),
+    passages: new Map((existsSync(passages) ? json<PassagesFile>(passages) : []).map((p) => [p.piece, p])),
     policy: json<AudioPolicy>(join(CONFIG_DIR, 'audio-policy.json')),
   };
 }

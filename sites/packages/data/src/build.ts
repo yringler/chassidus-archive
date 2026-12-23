@@ -10,7 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
 import { buildLuach } from './luach';
-import { readNotes, writeNotes } from './notes';
+import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
@@ -310,7 +310,8 @@ export function build(opts: BuildOptions): BuildResult {
   const files = new Map<string, unknown>();
   const model = buildModel(inp, policy, warnings);
   const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
-  const notes = readNotes(notesDir, new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id])), warnings);
+  const zichronosId = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
+  const notes = readNotes(notesDir, zichronosId, warnings);
   const byId = new Map(model.details.map((d) => [d.id, d]));
   for (const id of [...notes.keys()]) {
     const d = byId.get(id);
@@ -328,7 +329,7 @@ export function build(opts: BuildOptions): BuildResult {
       const d = byId.get(id)!;
       const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
       return of && of !== id ? of : null;
-    });
+    }, readPassages(notesDir, zichronosId, notes));
   }
   return { manifest, warnings };
 }

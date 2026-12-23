@@ -6,8 +6,8 @@ What the sites do with what is made from the transcripts ([../../annotations/](.
 
 ## How it gets to a page
 
-1. `annotations/scripts/public.py` copies an allowed list of fields out of the private results into files of a GitHub release, and lists them in `annotations/data/public.json` ([../../annotations/data/README.md](../../annotations/data/README.md)).
-2. `npm run build:data` downloads the files it lacks, checks their hashes and writes `dist/notes/v1/<id>.json`, one file a recording (`RecordingNotes` in `packages/data/src/types.ts`), and `index.json` with the number of parts in each. They are kept out of `dist/data/v1/`, which the archive and explore copy whole.
+1. `annotations/scripts/public.py` copies an allowed list of fields out of the private results into `annotations/data/public/` ([../../annotations/data/README.md](../../annotations/data/README.md)). The sites' workflow does it for each build, with a key to the private repository; the folder is not in git ([../../annotations/docs/runbook.md](../../annotations/docs/runbook.md#publish)).
+2. `npm run build:data` reads that folder, or builds without notes when there is none, and writes `dist/notes/v1/<id>.json`, one file a recording (`RecordingNotes` in `packages/data/src/types.ts`), and `index.json` with the number of parts in each. They are kept out of `dist/data/v1/`, which the archive and explore copy whole.
 3. The archive prints them into its recording pages. Explore's Worker serves them at `/notes/v1/`, to itself and, with `Access-Control-Allow-Origin: *`, to the mini-sites. So the files are published once, and the archive, already near its file limit, gets none.
 
 To look at every language, approved or not: `python3 annotations/scripts/public.py --repo <private> --preview /tmp/preview`, then `npm run build:data -- --annotations /tmp/preview`. Such a build is never deployed or committed. `--annotations none` builds without notes.
@@ -31,7 +31,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 | The part being heard | **built**: marked, and named under the player | **built**: the player's second line, with "Next part" | **built**: marked in the panel |
 | Search at the right second | **built**: 3 best moments on `/search`, then a link to all of them | **built, its home**: `/search?q=` ([below](#search)) | no |
 | Stories | on the recording page only | later: the Stories view, one story at a time | sippurim is their home, not built |
-| Teachers side by side on one passage | link | no | later: maamarim (a maamar), tanya (a chapter) |
+| Teachers side by side on one passage | no | no | **built**: maamarim, `/m/<key>/passages/` ([below](#passage-by-passage)); later a chapter of Tanya |
 | Today's Tanya in three lines | no | later: Today | later: yomi |
 | English notes on Yiddish classes | link under the card | link from the player | home: `/reb-yoel/notes/` |
 | Follow along with the text | link | link from the player | home: `/tanya/<part>/<chapter>/text/?class=<id>` |
@@ -63,6 +63,12 @@ Rules behind the table:
 - **Mark what is heard** (mini-sites): `data-ms-live="<recording id>"` on a box and `data-s="<second>"` on each part or paragraph in it; the one playing gets `aria-current` (`framework/client/live.ts`).
 - **"What's inside · N parts"**: a row whose recording has notes carries `data-n`; the browser adds the link and `framework/client/inside.ts` draws the panel. `?class=<id>` in the address is the open panel.
 - **"Something wrong?"**: `report_url` in `config/site.json` (`{id}` is replaced by the recording). It is null until the owner picks an address, and then the link appears at the end of every notice.
+
+## Passage by passage
+
+`/maamarim/m/<key>/passages/` lists the passages of a maamar in its order, and `…/passages/<id>/` puts what every teacher says on one of them side by side: titles, a few lines, and the second it starts at. Teachers are in alphabetical order (the English names, in both languages). The maamar's page links to it. The first is Basi LeGani 5724, 19 passages from 33 classes of 6 teachers.
+
+The list of passages, and from which second a class is on which, was made by AI from the outlines, and is a file in the private repository, `config/passages/<key>.json` (`places`: the class is on that passage from that second until the next one listed). The public build gives the parts whose text it publishes (`passages` in [../../annotations/data/README.md](../../annotations/data/README.md)), so a part that is held is on no passage. The headings are neutral: none is a teacher's own words. To add a maamar, add a file; the pages follow. A class read after the file was written has to be added to it.
 
 ## Basi LeGani
 
