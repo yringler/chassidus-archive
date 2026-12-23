@@ -352,8 +352,8 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
             sung = o["s"]
         if sung is not None and pace(segs, sung, words_end) < SUNG:
             words_end = max([s[1] for s in segs if s[0] < sung] or [lo])
-        o = outline[-1] if outline else None    # nor has talk after the class, marked as such and as a part to cut off
-        if o and o["kind"] == "logistics" and words_end - TALK <= o["s"] < words_end and any(
+        o = outline[-1] if outline else None    # nor has talk or a dedication after the class, marked as such and as a part to cut off
+        if o and o["kind"] in ("logistics", "dedication") and words_end - TALK <= o["s"] < words_end and any(
                 f["level"] in ("trim", "hold") and f["s"] < o["e"] and f["e"] > o["s"] for f in items["flags"]):
             words_end = max([s[1] for s in segs if s[0] < o["s"]] or [lo])
         for g in core["quality"]["garbled"]:    # nor has an ending of scattered words that make no sense

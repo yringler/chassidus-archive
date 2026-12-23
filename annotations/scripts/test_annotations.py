@@ -288,6 +288,8 @@ class Checker(unittest.TestCase):
         items["flags"] = [{"s": 900, "e": 1200, "category": "private", "level": "trim", "reason": "r", "touches": [], "public_title_en": "t",
                            "public_title_he": "כ", "public_text_en": "t", "public_text_he": "כ"}]
         self.assertEqual(C.check(doc(), core, items)[0], [])
+        core["outline"][3]["kind"] = "dedication"           # a wish for a private person at the end: its words are a name
+        self.assertEqual(C.check(doc(), core, items)[0], [])
         items["citations"][0].update(s=500, quote="the soul number50 comes")        # the class itself was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
