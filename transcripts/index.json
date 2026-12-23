@@ -16,6 +16,7 @@
  },
  "files": {
   "docs/bakeoff.md": "pass 0: speed, session facts, LID per classifier and the combined rule, ASR task accuracy per model, Yiddish samples",
+  "docs/yi-ab.md": "the Yiddish model test: turbo against large-v3, batched and sequential, on 16 recordings; how it is judged and run",
   "docs/language.md": "pass 1: method, counts by source, agreement with the data's languages, disagreements",
   "docs/openings.md": "pass 2 rules with right and wrong examples",
   "docs/apply.md": "which project field each result fills, with counts; the language is applied (lang_apply.py, held rule)",
@@ -25,6 +26,7 @@
   "data/lang/": "one row per recording with LID windows, key key (source code x 10^13 + id)",
   "data/lang_summary.json": "language counts and agreement with the data",
   "data/openings/": "one row per recording with an opening transcript, key key",
+  "data/yi_ab/": "sample.json: the recordings of the Yiddish model test; scores.json once it has run",
   "data/files/": "one row per transcript file in R2, one dataset per source, key n; columns in data/files/README.md (empty until the first upload)",
   "data/summary.json": "counts of this build",
   "raw/README.md": "recapture rules; outputs not committed",
@@ -72,6 +74,7 @@
   "scripts/vast/bundle.py": "makes the run's credentials on the owner's PC (clipboard)",
   "scripts/vast/r2temp.py": "temporary R2 credentials limited to a folder and to actions",
   "scripts/vast/test_controller.py": "tests of the controller and the agent in simulated time: kills, lost answers, bad hosts, money limits, sleeping sessions",
-  "scripts/vast/test_network.py": "tests behind a proxy that blocks what is not listed or shows its own certificate"
+  "scripts/vast/test_network.py": "tests behind a proxy that blocks what is not listed or shows its own certificate",
+  "scripts/yi_ab/": "the Yiddish model test: sample, Kaggle kernel, scores, listening sheet"
  }
 }

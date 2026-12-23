@@ -13,6 +13,7 @@ Also to Google Drive, checking a backup, putting lost files back: [docs/storage.
 | File | What |
 |---|---|
 | [docs/bakeoff.md](docs/bakeoff.md) | Pass 0: speed on a T4 (turbo 46–50× real time), Kaggle session facts, LID accuracy per classifier and the combined rule (85% labelled, 1.4% disagreeing with the catalog on 360 rows), ASR task accuracy per model, Yiddish samples |
+| [docs/yi-ab.md](docs/yi-ab.md) | The Yiddish model test: turbo (the archive's) against the full large-v3 (emunas's), on 16 recordings; `scripts/yi_ab/`, `data/yi_ab/` |
 | [docs/language.md](docs/language.md) | Pass 1: the primary spoken language of every recording: method (ECAPA + Whisper turbo windows, a he/yi transcript tie-break, Whisper large-v3 as a third vote), its calibration on 409 rows, counts and hours by source, the recordings where the audio and the catalog differ (owner: audio wins; after `lid-c01`: 529 applied, 41 held), and niggunim, which have no spoken language (owner, 2026-12-22: method `none_niggun`) |
 | [docs/openings.md](docs/openings.md) | Pass 2: the rules that read the first 2 minutes (piece, Likkutei Sichos, parsha, day, speaker), with right and wrong examples |
 | [docs/apply.md](docs/apply.md) | Which field of which project each result fills, with counts: the spoken language is applied (2026-12-22, `scripts/lang_apply.py`, with the held rule); the openings are not |

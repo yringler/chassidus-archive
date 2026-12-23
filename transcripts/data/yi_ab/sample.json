@@ -1,0 +1,149 @@
+{
+ "seed": 20261223,
+ "recordings": [
+  {
+   "id": "rid-1009356",
+   "from": "archive",
+   "title": "דרך מצותיך מצות אהבת ישראל – חלק ו'",
+   "speaker_id": 15,
+   "url": "https://us-east-1.linodeobjects.com/ba754db94f9340e79835a5550ed2f3c9/2014/06/דרך-מצותיך-מצות-אהבת-ישראל-הרב-שלמה-מאיעסקי-6.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "rid-1011406",
+   "from": "archive",
+   "title": "תניא פרק ט\"ו – חלק א'",
+   "speaker_id": 81,
+   "url": "https://us-east-1.linodeobjects.com/ba754db94f9340e79835a5550ed2f3c9/2015/01/לקוטי-אמרים-פרק-טו-הרב-וואלף-גרינגלאס-1.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "rid-1004884",
+   "from": "archive",
+   "title": "אגרת התשובה פרק ד' – חלק י\"ב",
+   "speaker_id": 8,
+   "url": "https://us-east-1.linodeobjects.com/ba754db94f9340e79835a5550ed2f3c9/2014/01/אגרת-התשובה-פרק-ד-ר-יואל-כהן-12.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "rid-1005933",
+   "from": "archive",
+   "title": "שער היחוד והאמונה פרק א' – חלק ג'",
+   "speaker_id": 36,
+   "url": "https://us-east-1.linodeobjects.com/ba754db94f9340e79835a5550ed2f3c9/2014/02/שער-היחוד-והאמונה-פרק-א-הרב-יוסף-יצחק-אופן-3.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "cn-8658",
+   "from": "archive",
+   "title": null,
+   "speaker_id": 40,
+   "url": "https://chassidus.torahlearningtools.com/chasidutnet/audio/Reb%20Zalman%20Gopin/Various%20Topics/Achdus%20Hashem/004%20-%20Achdus%20Hashem%20Al%20Pi%20Baal%20Shem%20Tov%20Rabbi%20Zalman%20Gopin%20%288658%29.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "cn-13422",
+   "from": "archive",
+   "title": null,
+   "speaker_id": 47,
+   "url": "https://chassidus.torahlearningtools.com/chasidutnet/audio/Reb%20Noson%20Gurary/Likkutei%20Amarim/Chapter%201/001%20-%20Likkutei%20Amarim%20Tanya%20Chapter%201%20Part%201%20Rabbi%20Noson%20Gurary%205780%20%2813422%29.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "yt-11346",
+   "from": "archive",
+   "title": null,
+   "speaker_id": 10005,
+   "url": "https://chassidus.torahlearningtools.com/ytchassidus/audio/Rabbi%20Naftali%20Erlanger/Yomim%20Tovim/Yom%20Kippur/002%20-%20Yom%20Kippur%20Biur%20HaChassidus%20-%20Rabbi%20Naftali%20Erlanger%20-%20Yiddish%205786%20%28YwqyqlKCr9A%29.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "yt-3387",
+   "from": "archive",
+   "title": null,
+   "speaker_id": 30,
+   "url": "https://chassidus.torahlearningtools.com/ytchassidus/audio/Reb%20Shmuel%20Chaim%20Bluming/Halacha/2021-04-11%20-%20Hilchos%20Sefiras%20HaOmer%20Dinei%20Morid%20HaTal%20V%27Ken%20V%27Beracha%20Rabbi%20Shmuel%20Chaim%20Bluming%205781%20%28WysXA4m2efA%29.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-simchos-bar-mitzvah-03-bar-mitzva-toldos",
+   "from": "emunas",
+   "title": "03 Bar Mitzva Toldos.mp3",
+   "sofer": true,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Simchos/Bar%20Mitzvah/03%20Bar%20Mitzva%20Toldos.mp3",
+   "start": 0,
+   "seconds": 606
+  },
+  {
+   "id": "y-sets-emunah-01-a-emunah-yiddish",
+   "from": "emunas",
+   "title": "01-a Emunah Yiddish.mp3",
+   "sofer": true,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2004%20Sets/01%20Emunah/01-a%20Emunah%20Yiddish.mp3",
+   "start": 0,
+   "seconds": 1376
+  },
+  {
+   "id": "y-parsha-sefer-shemois-04-06-beshalach",
+   "from": "emunas",
+   "title": "04-06 Beshalach.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2001%20Parsha/Y%2002%20Sefer%20Shemois/04-06%20Beshalach.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-sets-teffilah-03-a-tefilah",
+   "from": "emunas",
+   "title": "03-a Tefilah.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2004%20Sets/02%20Teffilah/03-a%20Tefilah.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-zemanim-elull-tishery-01-02-elul",
+   "from": "emunas",
+   "title": "01-02 Elul.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2002%20Zemanim/Y%20Zemanim%2001%20Elull-Tishery/01-02%20Elul.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-sets-new-tanya-06-tanya-new",
+   "from": "emunas",
+   "title": "06 tanya new.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2004%20Sets/New%20Tanya/06%20tanya%20new.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-sets-eretz-yisrael-03-ey-kedshous-e-y-17-tammuz-5767",
+   "from": "emunas",
+   "title": "03 EY Kedshous E Y 17 Tammuz 5767.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2004%20Sets/05%20Eretz%20Yisrael/03%20EY%20Kedshous%20E%20Y%2017%20Tammuz%205767.mp3",
+   "start": 300,
+   "seconds": 900
+  },
+  {
+   "id": "y-parsha-sefer-bereishes-02-06-noach",
+   "from": "emunas",
+   "title": "02-06 Noach.mp3",
+   "sofer": false,
+   "url": "https://media.emunas.com/01%20Harav%20Moshe%20Wolfson%20-%20Yiddish%20Shiurim/Y%2001%20Parsha/Y%2001%20Sefer%20Bereishes/02-06%20Noach.mp3",
+   "start": 300,
+   "seconds": 900
+  }
+ ]
+}
