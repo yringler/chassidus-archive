@@ -362,6 +362,13 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/330d59b9df/passages/",
+   "from": [
+    "/reb-yoel/maamarim/k1o2aysin/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/33adee16f6/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1360,6 +1367,15 @@
     "/reb-yoel/maamarim/k6hqccxkq/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/study-aids/",
+   "from": [
+    "/reb-yoel/",
+    "/reb-yoel/404.html",
+    "/reb-yoel/about/"
+   ],
+   "pages": 608
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",

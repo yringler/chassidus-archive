@@ -184,7 +184,7 @@ function swap(doc: Document, autoplay?: string): void {
     n.src = s.src;
     document.head.append(n);
   }
-  // Inline classic head scripts (the language snippet) run again, for a `?lang=` link.
+  // Inline classic head scripts run again. The one that reads `?lang=` is a file (lang.js), so ai.js does its part.
   for (const s of doc.head.querySelectorAll<HTMLScriptElement>('script:not([src])')) {
     if (s.type && !/javascript/.test(s.type)) continue;
     const n = document.createElement('script');

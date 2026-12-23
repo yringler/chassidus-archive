@@ -108,7 +108,7 @@ a { text-underline-offset: 0.18em; }
 /* Doors: cards with the cover band on top. */
 .ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--wa-space-s); }
 .ms-door { border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--ms-cover); border-radius: var(--wa-border-radius-m); }
-.wa-dark .ms-door, .wa-dark .rc-start { border-block-start-color: var(--wa-color-text-link); }
+.wa-dark .ms-door, .wa-dark .rc-start, .wa-dark .rcs-door { border-block-start-color: var(--wa-color-text-link); }
 .ms-door-t { font-family: var(--wa-font-family-heading); color: var(--wa-color-text-link); }
 
 /* Course cards: numbered in Hebrew letters (RTL) or digits, with the coverage ticks. */
@@ -222,9 +222,10 @@ ms-player::part(play) { background: var(--ms-ochre-text); color: #fff; }
 }
 
 /* ---- Built 2026-12: programs, grids, years (rcs-*) ---- */
-.rcs-home-doors, .rc-home-start, .rcs-strip, .rcs-more { margin-block: var(--wa-space-l); }
+.rcs-home-doors, .rc-home-start, .ms-guides, .rcs-strip, .rcs-more { margin-block: var(--wa-space-l); }
 .rcs-doors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--wa-space-s); }
 .rcs-doors > li { margin: 0; }
+.rcs-guides { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 .rcs-door {
   display: flex; flex-direction: column; gap: 0.2rem; block-size: 100%; box-sizing: border-box; padding: var(--wa-space-s) var(--wa-space-m);
   background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--ms-cover);
@@ -234,7 +235,7 @@ ms-player::part(play) { background: var(--ms-ochre-text); color: #fff; }
 .rcs-door:hover .rcs-door-t { text-decoration: underline; }
 .rcs-door-sub, .rcs-gsub, .rcs-note, .rcs-span, .rcs-months { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
 .rcs-door .ms-n, .rcs-door .rcs-span { font-size: var(--wa-font-size-s); }
-.rcs-strip h2, .rcs-home-doors h2, .rcs-h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-s); }
+.rcs-strip h2, .ms-guides h2, .rcs-home-doors h2, .rcs-h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-s); }
 .rcs-strip ol, .rcs-more ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); }
 .rcs-strip li, .rcs-more li { margin: 0; }
 .rcs-strip a, .rcs-more a, .rcs-chip {

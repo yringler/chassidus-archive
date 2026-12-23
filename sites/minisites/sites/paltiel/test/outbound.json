@@ -12,6 +12,15 @@
    "pages": 115
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/paltiel/",
+    "/paltiel/404.html",
+    "/paltiel/about/"
+   ],
+   "pages": 115
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/paltiel/",

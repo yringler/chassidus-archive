@@ -5,10 +5,11 @@
  * which no language is open has none at all. Design: docs/minisites/tanya.md "Follow along with the text".
  *
  * Params: `work`, the part's sid. Also writes `/_/data/text-<part>-<chapter>.json` (the classes) and, once for the site,
- * `/_/data/follow.json` (which recording is in which chapter from which second: the player's "Follow in the text").
+ * `/_/data/follow.json` (which recording is in which chapter from which second: the player's "Follow in the text", on every collection and in explore).
  */
 import type { FollowChapter, RecordingDetail, Subject } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { textPage } from '../../../build/texts';
 import { chapterName, workOf } from '../../../framework/modules/tanya';
 import { bigNumber } from '../../../framework/modules/util';
 import { FOLLOW, type FollowClass, type FollowIndex, type FollowKey, type FollowShard } from '../../../framework/shared/follow';
@@ -70,7 +71,9 @@ function writeIndex(ctx: SiteCtx): void {
   if (ctx.shards.has('follow.json') || !open(ctx).size) return;
   const pages: string[] = [];
   const at: FollowIndex['at'] = {};
-  for (const { c, path } of open(ctx).values()) {
+  for (const { c, s, path } of open(ctx).values()) {
+    // The rows of every collection link here by the ids alone (build/texts.ts).
+    if (textPage(ctx.model, s) !== ctx.base + path) throw new Error(`${ctx.site.slug}: the text of ${s.sid} is at ${ctx.base + path}, but rows link to ${textPage(ctx.model, s)}`);
     const n = pages.push(ctx.base + path) - 1;
     for (const k of c.classes) {
       const id = (ctx.model.rows[k.o] as RecordingDetail).id;
@@ -119,7 +122,6 @@ const tanyaText: ModuleDef = {
 <article class="tn-text" dir="rtl" lang="he">${paras}</article>
 <p class="ms-note">${t('credit')} (${esc(c.copyright)}, ${esc(c.license)})</p>
 <dialog class="tn-sheet" data-f-sheet ${aria('choose')}></dialog>
-<div class="tn-status" data-f-status hidden><span data-f-state></span><button type="button" class="ms-btn" data-f-back hidden>${t('back')}</button></div>
 </div>`;
   },
 };

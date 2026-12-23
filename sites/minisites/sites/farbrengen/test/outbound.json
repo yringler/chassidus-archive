@@ -154,6 +154,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/farbrengen/",
+    "/farbrengen/404.html",
+    "/farbrengen/about/"
+   ],
+   "pages": 1150
+  },
+  {
    "href": "/wechter/talks/farbrengens/",
    "from": [
     "/farbrengen/who/82/"

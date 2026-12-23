@@ -1,6 +1,7 @@
 /**
  * maamarim's Basi LeGani page (docs/transcript-features.md): the way in to the hemshech the Previous Rebbe gave for 10 Shevat
  * 5710 and to the maamar the Rebbe said on one of its chapters each year from 5711.
+ * - the study guides and the teachers side by side that there are on them (framework/modules/aids.ts);
  * - the chapter whose turn it is at the coming 10 Shevat, with the maamarim said on it;
  * - two places to begin: the first maamar (5711), and the one with the most classes in English;
  * - the chapters as a table, one row a chapter and one column each time round; a cell links to the maamar's page, and the
@@ -15,7 +16,7 @@ import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/
 import { chapterOf, coming } from '../../../framework/shared/cycle';
 import { num } from '../../../framework/shared/format';
 import { hebYear } from '../../../framework/modules/course/index';
-import { guideLine } from '../../../framework/modules/guide/index';
+import { aidRows, aidsOf } from '../../../framework/modules/aids';
 import { pieceHref, pieces, REBBE, yearHtml, type PieceInfo } from './lib';
 
 type Entry = BasiLegani['maamarim'][number];
@@ -48,9 +49,10 @@ function facts(p: PieceInfo): string {
 
 const chapter = (n: number): string => bi(`Chapter ${n}`, `פרק ${gematriya(n)}`);
 
+const nameOf = (e: Entry): [string, string] => [`Basi LeGani ${e.year}`, `באתי לגני ${hebYear(e.year)}`];
+
 function card(ctx: SiteCtx, head: string, p: PieceInfo, e: Entry, why: string): string {
-  const guide = guideLine(ctx, e.piece);
-  return `<li><a class="bl-card" href="${esc(pieceHref(ctx, p))}"><span class="bl-k">${head}</span><span class="bl-t">${bi(`Basi LeGani ${e.year}`, `באתי לגני ${hebYear(e.year)}`)}</span><span class="bl-n">${chapter(e.chapter)}${sep}${facts(p)}</span><span class="bl-n">${why}</span></a>${guide ? `<p class="bl-guide">${guide}</p>` : ''}</li>`;
+  return `<li><a class="bl-card" href="${esc(pieceHref(ctx, p))}"><span class="bl-k">${head}</span><span class="bl-t">${bi(...nameOf(e))}</span><span class="bl-n">${chapter(e.chapter)}${sep}${facts(p)}</span><span class="bl-n">${why}</span></a></li>`;
 }
 
 const basi: ModuleDef = {
@@ -70,6 +72,9 @@ const basi: ModuleDef = {
       `The Previous Rebbe gave this hemshech of ${b.chapters} chapters for 10 Shevat 5710, the day he passed away. Every year from ${b.first_year} the Rebbe said a maamar on the next chapter, and after chapter ${b.chapters} began again.`,
       `הרבי הריי"צ נתן המשך זה, בן ${b.chapters} פרקים, לי' שבט ה'תש"י, יום הסתלקותו. בכל שנה, החל מ${hebYear(b.first_year)}, אמר הרבי מאמר על הפרק הבא, ואחרי פרק ${gematriya(b.chapters)} התחיל שוב מפרק א'.`,
     )}</p>`);
+
+    // The study guides and comparisons there are, each with its year.
+    out.push(aidRows(ctx, have.flatMap(({ e }) => (aidsOf(ctx)?.subjects[e.piece] ?? []).map((aid) => ({ aid, of: nameOf(e) })))));
 
     const day = coming(ctx.model.luach.days, b.cal, new Date().toISOString().slice(0, 10));
     if (day) {

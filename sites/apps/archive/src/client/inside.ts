@@ -6,6 +6,7 @@
 import { NotesSearch, entriesOf, type EntryHit } from '@tlt/data/notes-search';
 import type { RecordingNotes } from '@tlt/data/types';
 import { MOMENT_KIND, NOTES_WORDS as W, notice, type Words } from '@tlt/ui/notes';
+import { NOTES_EVENT, notesMode, SETTING_WORDS } from '@tlt/ui/notes-setting';
 import { dur, h, tr } from './util';
 
 const BEST = 3;
@@ -23,7 +24,8 @@ export async function init(root: ParentNode): Promise<void> {
   const search = new NotesSearch((f) => file(`search/${f}`));
   // The search page's own script draws the box and the lists; this one stands between names and recordings.
   await import('./search').then((m) => m.page(root));
-  root.querySelector('.tlt-ents')?.after(box);
+  const off = root.querySelector<HTMLElement>('[data-ai-off]');
+  root.querySelector('.tlt-ents')?.after(box, ...(off ? [off] : []));
   const input = root.querySelector<HTMLInputElement>('[data-search-page] input[type=search]');
   if (!input) return;
 
@@ -32,7 +34,10 @@ export async function init(root: ParentNode): Promise<void> {
   const run = async (): Promise<void> => {
     const mine = ++seq;
     const q = input.value.trim();
-    const found = q ? await search.find(q).catch(() => null) : null;
+    // Switched off: say so in place of the results, and fetch nothing.
+    const isOff = notesMode() === 'off';
+    if (off) off.hidden = !q;
+    const found = q && !isOff ? await search.find(q).catch(() => null) : null;
     if (mine !== seq) return;
     box.hidden = !found?.total;
     if (!found?.total) return;
@@ -49,16 +54,20 @@ export async function init(root: ParentNode): Promise<void> {
     if (mine !== seq) return;
     box.replaceChildren(
       h('h2', null, tr('Inside classes', 'בתוך השיעורים')),
-      h('p', { class: 'cn-by' }, w(notice().short), ' ', h('a', { href: '/about#ai-notes' }, w(W.about))),
+      h('p', { class: 'cn-by' }, w(notice().short), ' ', h('a', { href: '/about#ai-notes' }, w(W.about)), ' · ', h('button', { type: 'button', class: 'cn-go', 'data-tlt-ai-go': 'off' }, w(SETTING_WORDS.turnOff))),
       h('ul', { class: 'recs' }, ...best.filter((x) => x !== null)),
       h('p', null, h('a', { href: `${new URL('/search', base).href}?q=${encodeURIComponent(q)}` },
         tr(`All ${found.total.toLocaleString()} moments in ${found.classes.length.toLocaleString()} classes, in Explore`, `כל ${found.total.toLocaleString()} הקטעים ב־${found.classes.length.toLocaleString()} שיעורים, בסייר`))),
     );
+    void import('./ai').then((m) => m.wire());
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(() => void run(), 300);
+  });
+  document.addEventListener(NOTES_EVENT, () => {
+    if (box.isConnected) void run();
   });
   void run();
 }

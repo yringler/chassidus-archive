@@ -2,7 +2,8 @@
  * <ms-player>: the docked player of every mini-site, a shell over @tlt/ui's PlayerCore
  * (position store, speed, Media Session, fallback through `alts`, `?t=`). It survives
  * <main> swaps, plays a queue through (the visible rows of the list it was started from),
- * and has a sleep timer. Parts: base, play, prev, next, back, fwd, title, meta, seek, time,
+ * and has a sleep timer. On its top edge is the line of the AI notes and the printed text (`<tlt-notes>`, @tlt/ui), with
+ * whatever the page puts beside it as `slot="state"` (the text page's "Reading here"). Parts: base, play, prev, next, back, fwd, title, meta, seek, time,
  * speed, sleep, link, close.
  */
 import { PlayerCore, formatTime, type Track } from '@tlt/ui/player';
@@ -10,7 +11,7 @@ import { clock } from '../shared/format';
 import { pushRecent, store, type RowLite } from './store';
 import { addDay } from './prefs';
 import { tr, uiLang } from './i18n';
-import type { FollowIndex } from '../shared/follow';
+import { defineNotes, type TltNotes } from '@tlt/ui/notes-element';
 
 const ICON = {
   play: 'M8 5v14l11-7z',
@@ -43,11 +44,18 @@ wa-slider { flex: 1; --track-size: 4px; }
 [part~="time"] { font-variant-numeric: tabular-nums; font-size: .85em; color: var(--wa-color-text-quiet); white-space: nowrap; }
 .opts { display: flex; gap: .25rem; align-items: center; }
 .opts select { font: inherit; font-size: .85em; background: var(--wa-color-surface-default); color: inherit; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s, 4px); padding: .2em .3em; }
-[part~="link"], [part~="text"] { color: var(--wa-color-text-link); font-size: .9em; }
+[part~="link"] { color: var(--wa-color-text-link); font-size: .9em; }
 [hidden] { display: none !important; }
+.strip { grid-column: 1 / -1; order: -2; display: flex; align-items: center; margin: -.6rem -1rem 0; border-block-end: 1px solid var(--wa-color-surface-border); }
+.strip:has(tlt-notes[data-empty]):not(:has(::slotted(*))) { border: 0; }
+tlt-notes { flex: 1 1 8rem; min-inline-size: 0; }
+tlt-notes[data-empty] { display: none; }
+::slotted([slot="state"]) { flex: 1 1 auto; min-block-size: 2.75rem; display: flex; align-items: center; justify-content: center; gap: .25rem .75rem; padding: .2rem .75rem; font-size: .9em; }
+::slotted([slot="state"][hidden]) { display: none; }
 /* A phone: the title and the seek bar have the whole width, then every control on one line. */
 @media (max-width: 40rem) {
   .bar { grid-template-columns: auto minmax(0, 1fr); gap: .25rem .25rem; padding: .5rem .75rem; }
+  .strip { margin: -.5rem -.75rem 0; }
   .info { grid-column: 1 / -1; order: -1; }
   .ctl { gap: 0; } .ctl button { inline-size: 2.1rem; } .ctl [part~="play"] { inline-size: 2.75rem; block-size: 2.75rem; }
   .opts { justify-content: flex-end; min-inline-size: 0; } .opts [part~="sleep"] { min-inline-size: 0; flex: 0 1 4.5rem; }
@@ -70,6 +78,7 @@ export class MsPlayer extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}</style>
 <div class="bar" part="base" role="region">
+  <div class="strip"><tlt-notes></tlt-notes><slot name="state"></slot></div>
   <div class="ctl">
     <button part="prev" data-a="prev">${svg(ICON.prev)}</button>
     <button part="back" data-a="back">${svg(ICON.back)}</button>
@@ -82,7 +91,6 @@ export class MsPlayer extends HTMLElement {
     <span part="meta"></span>
     <div class="seekrow"><wa-slider part="seek" min="0" max="1" step="1" value="0"></wa-slider><span part="time">0:00</span></div>
     <a part="link" target="_blank" rel="noopener" hidden></a>
-    <a part="text" data-a="text" hidden></a>
   </div>
   <div class="opts">
     <select part="speed" data-a="speed">${[0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => `<option value="${r}">${r}×</option>`).join('')}</select>
@@ -111,6 +119,7 @@ export class MsPlayer extends HTMLElement {
         s.value = Math.floor(d.time);
       }
       this.$<HTMLElement>('[part~="time"]').textContent = `${formatTime(d.time)} / ${d.duration ? formatTime(d.duration) : clock(this.queue[this.pos]?.d)}`;
+      this.notes.update();
     });
     c.addEventListener('next', (e) => {
       e.preventDefault();
@@ -128,21 +137,17 @@ export class MsPlayer extends HTMLElement {
     });
     c.addEventListener('fail', () => this.paint());
     c.addEventListener('speed', () => this.paint());
-    root.addEventListener('click', (ev) => {
-      const e = ev as MouseEvent;
+    root.addEventListener('click', (e) => {
       const a = (e.target as Element).closest('[data-a]')?.getAttribute('data-a');
-      if (a === 'play') void c.toggle();
+      if (a === 'play') this.press();
       else if (a === 'back') c.back();
       else if (a === 'fwd') c.forward();
       else if (a === 'next') this.go(this.pos + 1, true);
       else if (a === 'prev') (c.time > 5 ? c.seek(0) : this.go(this.pos - 1, true));
-      else if (a === 'text') {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        this.dispatchEvent(new CustomEvent('ms-text', { detail: this.textHref() }));
-      } else if (a === 'close') {
+      else if (a === 'close') {
         c.pause();
         this.hidden = true;
+        this.notes.update();
       }
     });
     root.addEventListener('change', (e) => {
@@ -176,7 +181,6 @@ export class MsPlayer extends HTMLElement {
     for (const o of Array.from(sl.options).slice(1, 4)) o.textContent = `${o.value} ${tr('minutes')}`;
     if (sl.options[4]) sl.options[4].textContent = tr('endOfTrack');
     this.$<HTMLElement>('[part~="link"]').textContent = tr('listenAtSource');
-    this.offerText();
     this.paint();
   }
 
@@ -234,24 +238,22 @@ export class MsPlayer extends HTMLElement {
     this.dispatchEvent(new CustomEvent('ms-track', { bubbles: true, detail: r.id }));
   }
 
-  /** Which text pages the playing recording is on (`site:text`); the link shows while there is one and it is not this page. */
-  private texts: FollowIndex | null = null;
-  offerText(index?: FollowIndex | null): void {
-    if (index !== undefined) this.texts = index;
-    const a = this.$<HTMLAnchorElement>('[part~="text"]');
-    if (!a) return;
-    const href = this.textHref();
-    a.hidden = !href || new URL(href, location.href).pathname === location.pathname;
-    if (href) a.href = href;
-    a.textContent = tr('followText');
+  get notes(): TltNotes {
+    return this.$<TltNotes>('tlt-notes');
   }
-  /** The page of the chapter he is in now; before his first place, of the one he comes to first. */
-  private textHref(): string | null {
-    const id = this.currentId;
-    const at = id ? this.texts?.at[id] : undefined;
-    if (!id || !at?.length) return null;
-    const now = at.filter(([s]) => s <= this.core.time).pop() ?? at[0];
-    return `${this.texts?.pages[now?.[1] ?? 0]}?with=${encodeURIComponent(id)}`;
+  /** The class loaded, as its row had it. */
+  get row(): RowLite | null {
+    return this.queue[this.pos] ?? null;
+  }
+  /** Playing, or about to. */
+  get on(): boolean {
+    return this.core.state === 'playing' || this.core.state === 'loading';
+  }
+  /** The visitor's own press of play or pause, which the "AI notes" setting may answer; the next class of a list is not one. */
+  press(): void {
+    const plays = this.core.audio.paused;
+    void this.core.toggle();
+    if (plays) this.notes.played();
   }
 
   get currentId(): string | null {
@@ -262,7 +264,7 @@ export class MsPlayer extends HTMLElement {
     if (!this.shadowRoot || !this.core) return;
     const c = this.core;
     const r = this.queue[this.pos];
-    const playing = c.state === 'playing' || c.state === 'loading';
+    const playing = this.on;
     const pb = this.$<HTMLElement>('[part~="play"]');
     pb.innerHTML = svg(playing ? ICON.pause : ICON.play);
     pb.setAttribute('aria-label', tr(playing ? 'pause' : 'play'));
@@ -288,9 +290,11 @@ export class MsPlayer extends HTMLElement {
     this.$<HTMLElement>('wa-slider').hidden = failed;
     this.$<HTMLButtonElement>('[part~="next"]').disabled = !this.queue[this.pos + 1];
     this.$<HTMLSelectElement>('[part~="speed"]').value = String(c.speed || 1);
+    this.notes.update();
   }
 }
 
 export function definePlayer(): void {
+  defineNotes();
   if (!customElements.get('ms-player')) customElements.define('ms-player', MsPlayer);
 }

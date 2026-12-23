@@ -10,8 +10,8 @@ import * as C from './check';
 import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
-  DATA_FILES, GUIDES_FILE, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type FollowChapter, type Guide, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
+  AIDS_FILE, DATA_FILES, GUIDES_FILE, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
+  type Aids, type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type FollowChapter, type Guide, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
@@ -123,6 +123,14 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
         }
       }
     }
+  }
+  // aids.json: what a page links to for its subject; every key is something the build has
+  if (manifest.files.some((f) => f.path === AIDS_FILE)) {
+    const aids = read<Aids>(AIDS_FILE);
+    check(C.AidsC, aids, AIDS_FILE);
+    const [sids, ids] = [new Set(subjects.map((s) => s.sid)), new Set(index.id)];
+    for (const s of Object.keys(aids.subjects)) if (!sids.has(s)) bad(`${AIDS_FILE}: ${s} is not a subject`);
+    for (const r of Object.keys(aids.recordings)) if (!ids.has(r)) bad(`${AIDS_FILE}: ${r} is not a recording`);
   }
   // team 4 (d1-12): courses.json, and every course row is a recording ordinal
   if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);

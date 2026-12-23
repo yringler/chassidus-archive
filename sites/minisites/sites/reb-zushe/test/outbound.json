@@ -349,6 +349,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/reb-zushe/",
+    "/reb-zushe/404.html",
+    "/reb-zushe/about/"
+   ],
+   "pages": 40
+  },
+  {
    "href": "/tanya/likkutei-amarim/1/",
    "from": [
     "/reb-zushe/more/"

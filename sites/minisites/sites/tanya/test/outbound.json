@@ -874,6 +874,15 @@
    "pages": 2
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/tanya/",
+    "/tanya/404.html",
+    "/tanya/about/"
+   ],
+   "pages": 464
+  },
+  {
    "href": "/yomi/",
    "from": [
     "/tanya/about/"

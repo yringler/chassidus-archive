@@ -1,5 +1,5 @@
 <!--
-  Stories told inside classes (docs/transcript-features.md#stories), from the class notes: `/stories/told` lists the tellers,
+  Stories from classes (docs/transcript-features.md#stories), from the class notes: `/stories/told` lists the tellers,
   `/stories/told/<speaker id>` one teller's stories, each playing from its own second. More than forty are divided by
   series, as closed groups. Only stories told whole that stand on their own (the data's `stories/`).
 -->
@@ -10,8 +10,8 @@
   import { data } from '../../lib/data.svelte';
   import { player } from '../../lib/player.svelte';
   import { place } from '../../lib/place.svelte';
-  import { nameOf, tr, ui } from '../../lib/i18n.svelte';
-  import { archiveUrl, NOTES_BASE, recordingPage } from '../../lib/config';
+  import { nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
+  import { archiveUrl, NOTES_BASE, recordingPage, STUDY_AIDS } from '../../lib/config';
   import { formatCount, formatTime } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import { TOLD, bySeries } from './model';
@@ -47,7 +47,7 @@
   const series = (id: string | null) => (id === null ? tr('Other classes', 'שיעורים אחרים') : data.seriesOf(id)?.name || id);
 
   const home = $derived({ href: '/stories', label: tr('Stories', 'סיפורים') });
-  const told = $derived({ href: `/stories/${TOLD}`, label: tr('Told in classes', 'סופרו בשיעורים') });
+  const told = $derived({ href: `/stories/${TOLD}`, label: tr('Stories from classes', 'סיפורים מתוך שיעורים') });
   $effect(() => {
     if (door) return;
     if (!teller) {
@@ -88,9 +88,13 @@
 {/snippet}
 
 {#if door}
-  {#if total}
-    <h2>{tr('Told in classes', 'סופרו בשיעורים')}</h2>
-    <p><a href={told.href} data-testid="stories-told">{tr(`${n(total)} stories`, `${n(total)} סיפורים`)}</a> <span class="quiet">{tr('told by the teachers in the middle of a class, each playing from where it starts, by teller.', 'שסיפרו מגידי השיעור באמצע השיעור. כל סיפור מושמע מתחילתו, לפי המספר.')} <abbr title={tr(...W.ai)}>AI</abbr></span></p>
+  <!-- Here from the first paint, before the count, so that nothing under it moves. -->
+  {#if !missing}
+    <section class="door">
+      <h2><a href={told.href} data-testid="stories-told">{told.label}</a> <abbr title={tr(...W.ai)}>AI</abbr></h2>
+      <p>{total ? tr(`${n(total)} stories`, `${n(total)} סיפורים`) : tr('Stories', 'סיפורים')} {tr('that teachers told in the middle of a class, by teller. Each plays from where it starts.', 'שסיפרו מגידי השיעור באמצע השיעור, לפי המספר. כל סיפור מושמע מתחילתו.')}</p>
+      <p class="quiet">{tr('More of this kind:', 'עוד מסוג זה:')} <a href={STUDY_AIDS.href}>{pick(STUDY_AIDS.label)}</a></p>
+    </section>
   {/if}
 {:else if missing}
   <h1>{told.label}</h1>
@@ -109,7 +113,7 @@
   <p>{tr('There are no stories of this teller yet.', 'אין עדיין סיפורים מפי מספר זה.')} <a href={told.href}>{told.label}</a></p>
 {:else}
   <h1><bdi dir="auto">{speaker(Number(teller))}</bdi></h1>
-  <p class="quiet">{#if list}{tr(`${n(list.length)} ${list.length === 1 ? 'story' : 'stories'} told in classes`, list.length === 1 ? 'סיפור אחד שסופר בשיעור' : `${n(list.length)} סיפורים שסופרו בשיעורים`)} ·{' '}{/if}<a href={`/speakers/${teller}`}>{tr('All recordings', 'כל ההקלטות')}</a></p>
+  <p class="quiet">{#if list}{tr(`${n(list.length)} ${list.length === 1 ? 'story' : 'stories'} from classes`, list.length === 1 ? 'סיפור אחד מתוך שיעור' : `${n(list.length)} סיפורים מתוך שיעורים`)} ·{' '}{/if}<a href={`/speakers/${teller}`}>{tr('All recordings', 'כל ההקלטות')}</a></p>
   {@render by()}
   {#if groups.length === 1}
     {@render rows(groups[0]!.list)}
@@ -145,6 +149,26 @@
   .by {
     max-width: 52rem;
     font-size: var(--wa-font-size-s);
+  }
+  .door {
+    max-width: 56rem;
+    margin-block: var(--wa-space-m);
+    padding: var(--wa-space-s) var(--wa-space-m);
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-l);
+    background: var(--wa-color-surface-raised);
+  }
+  .door h2,
+  .door p {
+    margin: 0 0 var(--wa-space-3xs);
+  }
+  .door abbr {
+    padding-inline: 0.3em;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.6em;
+    text-decoration: none;
+    vertical-align: middle;
   }
   .tellers {
     columns: 16rem;

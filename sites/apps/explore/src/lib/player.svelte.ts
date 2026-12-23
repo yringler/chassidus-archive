@@ -11,13 +11,12 @@
  * appends `nextAfter()` (class → series → section) and plays that; when there is none,
  * `complete` is set and the bar says the series is complete.
  */
-import type { Ordinal, RecordingDetail, RecordingId, RecordingNotes } from '@tlt/data/types';
+import type { Ordinal, RecordingDetail, RecordingId } from '@tlt/data/types';
 import { playback } from '@tlt/data-client';
 import { data } from './data.svelte';
 import { nextAfter, type NextReason } from './next';
 import { queue, type QueueItem } from './queue.svelte';
 import { PlayerCore, type PlayerState, type Track, type TrackRef } from './ui-kit';
-import { NOTES_BASE } from './config';
 import { nameOf } from './i18n.svelte';
 
 export interface NowPlaying {
@@ -36,8 +35,10 @@ class Player {
   duration = $state(0);
   speed = $state(1);
   now = $state.raw<NowPlaying | null>(null);
-  /** Class notes of the loaded recording, once fetched; of `notes.id`, which may still be the last one's. */
-  notes = $state.raw<RecordingNotes | null>(null);
+  /** `now` once its detail row is in (null detail: it could not be read); until then still the one before, so that what is drawn from it goes over to the next in one step. */
+  heard = $state.raw<NowPlaying | null>(null);
+  /** The recording the visitor pressed play on, until the notes have seen it; the next in the queue is nobody's press. */
+  pressed = $state<RecordingId | null>(null);
   /** The source page to offer when nothing can play (link-only row or every file failed). */
   failLink = $state<string | null>(null);
   /** Set when the last track ended and nothing follows (class, series and section ran out). */
@@ -120,6 +121,7 @@ class Player {
     if (!it) return;
     queue.add([it], 'now');
     this.reason = null;
+    this.pressed = it.id;
     await this.#load(true, opts.start);
   }
 
@@ -129,6 +131,7 @@ class Player {
    */
   async from(o: Ordinal, at: number): Promise<void> {
     if (this.now?.o === o && this.core.track?.id === this.now.id) {
+      this.pressed = this.now.id;
       this.core.seek(at);
       if (this.state !== 'playing' && this.state !== 'loading') await this.core.play();
       return;
@@ -140,11 +143,13 @@ class Player {
   async playAt(i: number): Promise<void> {
     if (!queue.jump(i)) return;
     this.reason = null;
+    this.pressed = queue.current?.id ?? null;
     await this.#load(true);
   }
 
   /** Next queue item; at the end of the queue, the computed next recording (when `auto`). */
   async next(auto = false): Promise<void> {
+    this.pressed = null;
     if (queue.hasNext) {
       queue.jump(queue.at + 1);
       this.reason = null;
@@ -170,12 +175,14 @@ class Player {
       this.core.seek(0);
       return;
     }
+    this.pressed = null;
     queue.jump(queue.at - 1);
     this.reason = null;
     await this.#load(true);
   }
 
   toggle(): void {
+    if (this.state !== 'playing' && this.state !== 'loading') this.pressed = this.now?.id ?? queue.current?.id ?? queue.items[0]?.id ?? null;
     if (!this.core.track) {
       if (queue.at < 0 && queue.items.length) queue.jump(0);
       void this.#load(true);
@@ -240,6 +247,7 @@ class Player {
     if (!detail || detail.id !== it.id) {
       this.failLink = null;
       this.state = 'error';
+      this.heard = this.now;
       return;
     }
     await data.load('speakers').catch(() => {});
@@ -255,7 +263,6 @@ class Player {
       prev: queue.hasPrev ? { id: queue.items[queue.at - 1]!.id } : null,
     };
     this.now = { id: detail.id, o: detail.o, title: detail.title, artist: track.artist ?? '', detail };
-    if (detail.transcript) void this.#fetchNotes(detail.id);
     const opts: { autoplay: boolean; start?: number } = { autoplay };
     if (start !== undefined) opts.start = start;
     this.core.load(track, opts);
@@ -263,15 +270,7 @@ class Player {
       this.time = this.core.time;
       this.duration = this.core.duration;
     }
-  }
-
-  /** Nothing waits for the notes, and a recording plays the same without them. */
-  async #fetchNotes(id: RecordingId): Promise<void> {
-    if (this.notes?.id === id) return;
-    const n = await fetch(`${NOTES_BASE}${encodeURIComponent(id)}.json?b=${data.build ?? ''}`)
-      .then((r) => (r.ok ? (r.json() as Promise<RecordingNotes>) : null))
-      .catch(() => null);
-    if (n && this.now?.id === id) this.notes = n;
+    this.heard = this.now;
   }
 
   /** The core only fires `next` at the end of a track that has one; give every track one, decided at the end. */

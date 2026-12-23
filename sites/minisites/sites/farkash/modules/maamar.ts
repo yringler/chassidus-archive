@@ -7,6 +7,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { subjectAids } from '../../../framework/modules/aids';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
 import { bookFullTitle, books, byPlace, maamarim, params, pieceKey, pieceOrd, placeTag, progress, SEP, type Book, type Maamar } from './lib';
 import { resolved } from './doors';
@@ -60,7 +61,7 @@ const maamar: ModuleDef = {
       return href ? { href, label: `<span dir="auto">${esc(n.label)}</span>` } : null;
     };
     const title = `<span dir="rtl" lang="he"><span class="fk-dh-pre">ד"ה</span> ${esc(m.label)}</span>`;
-    return `${pageHead(ctx, title, sub)}${line}${progress(ctx, `m-${b.key}-${pieceKey(ctx, m.sid)}`, m.rows)}${ctx.list(m.rows, { x })}${elsewhere}${prevNext(ctx, nav(list[i - 1]), nav(list[i + 1]))}`;
+    return `${pageHead(ctx, title, sub)}${subjectAids(ctx, m.sid)}${line}${progress(ctx, `m-${b.key}-${pieceKey(ctx, m.sid)}`, m.rows)}${ctx.list(m.rows, { x })}${elsewhere}${prevNext(ctx, nav(list[i - 1]), nav(list[i + 1]))}`;
   },
 };
 export default maamar;

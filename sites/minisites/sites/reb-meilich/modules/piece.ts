@@ -3,12 +3,14 @@
  * class order with an hours-heard bar. Links to the maamar's text online (`Piece.ext_url`), to
  * the same maamar in the `hemshechim` site (rows' `hemshech.maamar`) and in the `maamarim` site
  * when other teachers taught it (`Piece.speakers`).
+ * Under the title, the study guide and teachers side by side on it (framework/modules/aids.ts).
  * params:
  *   others?: "/maamarim/m/:piece/"   the sister site's maamar page (key: sha256(piece_sid), 10 hex)
  *   hemshech?: "/hemshechim/:hemshech/m/:maamar/"
  */
 import { createHash } from 'node:crypto';
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
+import { subjectAids } from '../../../framework/modules/aids';
 import { sections } from '../../../framework/modules/util';
 import { hours } from '../../../framework/shared/format';
 import { doorOf, params, pieceKey, pieceRows, pieceTitle, pieceTitleHtml, runBlock, runLabel, runs, shiurim, t2, twoCopiesNote, SEP } from './lib';
@@ -45,7 +47,7 @@ const piece: ModuleDef = {
     }
     const srcs = new Set(rs.map((x) => x.src));
     const sub = `${shiurim(ctx, rows)}${rs.length > 1 ? `${SEP}${rs.length} ${t2('runs', 'מהלכים')}` : ''}`;
-    const out = [pageHead(ctx, pieceTitleHtml(ctx, sid), sub)];
+    const out = [pageHead(ctx, pieceTitleHtml(ctx, sid), sub), subjectAids(ctx, sid)];
     if (links.length) out.push(`<p class="rm-links">${links.join(' ')}</p>`);
     if (srcs.size > 1) out.push(twoCopiesNote(ctx));
     if (rs.length === 1) out.push(runBlock(ctx, rs[0] as (typeof rs)[number]));

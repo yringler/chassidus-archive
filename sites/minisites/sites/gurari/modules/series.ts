@@ -11,6 +11,7 @@
  */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { subjectAids } from '../../../framework/modules/aids';
 import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, runSections, type Paging } from '../../../framework/modules/util';
 import { collectionHref, collectionOf, collectionTitle, normName } from './collections';
 import { bil, dt, feedLine, gapsHtml, oneTeacher, params, partX, numberedList, SEP, seriesName, seriesRows, seriesTrack, TRACKS, trackTag, writeFeed, withoutCopies, copies } from './lib';
@@ -115,7 +116,9 @@ const series: ModuleDef = {
     const note = d.rows.some((r) => r.download) ? `<span class="t-dlnote">${bi('Every class can be downloaded', 'אפשר להוריד כל שיעור')}</span>` : '';
     const dup = ctx0.rows.filter((r) => r.series_id === d.s.id && copies(ctx).has(r.id)).length;
     const dupNote = dup ? `<p class="ms-missing">${bi(`${dup} duplicate ${dup === 1 ? 'file' : 'files'} (the same recording uploaded twice) left out`, `${dup} קבצים כפולים (אותה הקלטה שהועלתה פעמיים) הושמטו`)}</p>` : '';
-    return `${head}${trackSwitch(ctx, t?.book, d.s.id)}${gapsHtml(ctx, d.s)}${dupNote}${feedLine(ctx, feed, note)}<div data-ms-queue data-ms-course>${progress}${playAll}${list}</div>${pagerHtml(ctx, d.paging)}`;
+    // A folder whose every class is on one maamar is that maamar's page.
+    const piece = first?.piece_sid && d.rows.every((r) => r.piece_sid === first.piece_sid) ? first.piece_sid : null;
+    return `${head}${piece ? subjectAids(ctx, piece) : ''}${trackSwitch(ctx, t?.book, d.s.id)}${gapsHtml(ctx, d.s)}${dupNote}${feedLine(ctx, feed, note)}<div data-ms-queue data-ms-course>${progress}${playAll}${list}</div>${pagerHtml(ctx, d.paging)}`;
   },
 };
 export default series;

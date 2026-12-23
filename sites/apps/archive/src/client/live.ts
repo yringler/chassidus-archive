@@ -1,6 +1,7 @@
 /**
- * live.js: while a recording with an outline plays, marks the part being heard and names it under the player, as a link
- * to its place in the outline. The page never scrolls by itself. Loaded by boot.js when a page has `[data-live]`.
+ * live.js: while a recording with an outline plays, marks the part being heard and names it in the line under the player
+ * (`[data-now]`), which until then gives the number of parts. Pressing the line goes to that part, or to the outline. The
+ * page never scrolls by itself. Loaded by boot.js when a page has `[data-live]`.
  */
 interface Core extends EventTarget {
   track: { id: string } | null;
@@ -8,19 +9,13 @@ interface Core extends EventTarget {
 }
 type Player = HTMLElement & { core?: Core | null };
 
-/** The part's title is AI's, and here it stands away from the notice. */
-function aiTag(): HTMLElement {
-  const b = document.createElement('small');
-  b.className = 'cn-ai';
-  b.textContent = 'AI';
-  return b;
-}
-
 export function init(root: ParentNode): void {
   const box = root.querySelector<HTMLElement>('[data-live]');
   if (!box) return;
   const parts = [...box.querySelectorAll<HTMLElement>('li[data-s]')];
   const now = root.querySelector<HTMLElement>('[data-now]');
+  const words = now?.querySelector<HTMLElement>('[data-now-part]');
+  const before = [...(words?.childNodes ?? [])];
   let on: HTMLElement | null = null;
 
   const mark = (t: number): void => {
@@ -29,20 +24,18 @@ export function init(root: ParentNode): void {
     on?.removeAttribute('aria-current');
     on = li;
     li?.setAttribute('aria-current', 'true');
-    if (!now) return;
-    now.hidden = !li;
     const name = li?.querySelector('.cn-n');
-    if (li && name) {
-      li.id ||= `part-${li.dataset['s']}`;
-      now.setAttribute('href', `#${li.id}`);
-      now.replaceChildren(aiTag(), ' ', ...[...name.childNodes].map((x) => x.cloneNode(true)));
-    }
+    words?.replaceChildren(...(name ? [...name.childNodes].map((x) => x.cloneNode(true)) : before));
   };
   now?.addEventListener('click', (e) => {
-    if (!on) return;
+    const to = on ?? document.getElementById(now.getAttribute('href')!.slice(1));
+    if (!to) return;
     e.preventDefault();
-    for (let g = on.closest<HTMLDetailsElement>('details.cn-g'); g; g = g.parentElement!.closest('details.cn-g')) g.open = true;
-    on.scrollIntoView({ block: 'center' });
+    for (let g = to.closest<HTMLDetailsElement>('details.cn-g'); g; g = g.parentElement!.closest('details.cn-g')) g.open = true;
+    to.scrollIntoView({ block: on ? 'center' : 'start' });
+    // The keyboard goes on from there.
+    to.tabIndex = -1;
+    to.focus({ preventScroll: true });
   });
 
   const hook = (p: Player): void => {

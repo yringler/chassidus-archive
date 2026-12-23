@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
+import { buildAids } from './aids';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
@@ -39,7 +40,9 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  AIDS_FILE,
   GUIDES_FILE,
+  type FollowChapter,
   type BasiLegani,
   type Hemshech,
   type HemshechPlace,
@@ -331,13 +334,20 @@ export function build(opts: BuildOptions): BuildResult {
     inp.fileHashes.push(sha256(JSON.stringify(guides)));
   }
   emitAll(inp, model, policy, opts, files, warnings);
+  const passages = readPassages(notesDir, zichronosId, notes);
+  const aids = buildAids({
+    details: model.details, subjects: model.subjects, speakers: model.speakers, guides, passages,
+    follow: [...files].filter(([p]) => p.startsWith('follow/')).map(([, c]) => c as FollowChapter),
+  });
+  files.set(AIDS_FILE, aids);
+  inp.fileHashes.push(sha256(JSON.stringify(aids)));
   const manifest = writeAll(inp, model, policy, opts, files);
   if (opts.notesOut) {
     writeNotes(opts.notesOut, manifest.build, notes, (id) => {
       const d = byId.get(id)!;
       const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
       return of && of !== id ? of : null;
-    }, readPassages(notesDir, zichronosId, notes), (id) => {
+    }, passages, (id) => {
       // Rabbi Seligson's recordings are stories themselves, with an index of their own.
       const d = byId.get(id);
       return d && d.src !== 'zichronos' ? d.speaker_id : null;

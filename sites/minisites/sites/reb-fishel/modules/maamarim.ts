@@ -5,7 +5,8 @@
  * - `index` (`/maamarim/`): the classes grouped by the year of the maamar, `params.first_year`
  *   first (the 5716 Tishrei–Kislev run), then by year; each class a ledger line to its page.
  * - `class` (`/maamarim/:unit/`): one class in its parts (`units[].ord`), play-through, with the
- *   other classes here on the same maamar and the maamar on the `maamarim` site.
+ *   other classes here on the same maamar and the maamar on the `maamarim` site; under the title, the study guide and
+ *   teachers side by side on it (framework/modules/aids.ts).
  *
  * A row in two HM classes (20 rows: HM files some parts twice) is listed under its primary class
  * (`UnitRef.primary`, unified `placements.class_uid`). Class titles are `Unit.title` (units whose HM
@@ -20,6 +21,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { subjectAids } from '../../../framework/modules/aids';
 import { hebYear, siblings, yearNum } from '../../../framework/modules/util';
 import { othersHref } from '../../reb-yoel/modules/maamarim';
 import { afterHead, courseBody, ledgerLine, note, ordIn, params, rowsOf, SEP, t2, taughtTag } from './lib';
@@ -110,7 +112,7 @@ function renderClass(page: PageSpec, route: Parameters<ModuleDef['render']>[1], 
   for (const p of k.pieces) tags.push(`<span class="rf-tag">${ctx.subjectHtml(p)}</span>`);
   const taught = taughtTag(ctx, k.rows);
   if (taught) tags.push(taught);
-  html = afterHead(html, `<p class="rf-tags">${tags.join(' ')}</p>`);
+  html = afterHead(html, `${k.pieces.map((p) => subjectAids(ctx, p)).join('')}<p class="rf-tags">${tags.join(' ')}</p>`);
   const ks = classes(ctx, firstYear(route));
   // The same maamar in other classes here (HM splits some maamarim over two folders).
   const same = ks.filter((x) => x.uid !== k.uid && x.pieces.some((p) => k.pieces.includes(p)));

@@ -8,14 +8,19 @@
  *   longer                  the bar alone, and how long ago
  *   before the first place, or in another chapter: nothing in the text; the status line says it
  * It never says that he is "explaining": all that is known is that he is not reading.
+ *
+ * The status line stands on the player, in one strip with the AI notes' line (`slot="state"` of <ms-player>).
+ * `?with=<id>` chooses a class. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
  */
 import type { FollowRead } from '@tlt/data/types';
 import { FOLLOW, placeAt, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
 import { clock } from '../shared/format';
+import { timeFromUrl } from '@tlt/ui/player';
 import { uiLang } from './i18n';
+import { wasPlaying } from './notes';
 import type { MsPlayer } from './player';
 import { teacher } from './prefs';
-import { ns, type RowLite } from './store';
+import { liteOf, ns } from './store';
 
 const POINTS = /[\u0591-\u05bd\u05bf-\u05c7]/g;
 
@@ -42,7 +47,6 @@ const button = (text: string, on: () => void, cls = 'ms-btn'): HTMLButtonElement
   return b;
 };
 
-const lite = (c: FollowClass): RowLite => ({ id: c.r.id, t: c.r.t, s: c.r.s, d: c.r.d, p: c.r.p, a: c.r.a, k: c.r.k });
 const who = (c: FollowClass): string => (c.r.s ? pick(c.r.s, true) : L('noTeacher'));
 
 /** Runs the page until its `<main>` is swapped out. */
@@ -54,9 +58,16 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const p = e.querySelector('p') as HTMLElement;
     return [Number(e.dataset['p']), { e, p, text: p.textContent ?? '' }] as const;
   }));
-  const status = $('[data-f-status]');
-  const state = $('[data-f-state]');
-  const back = $('[data-f-back]');
+  const state = el('span');
+  const back = button('', () => {
+    following = true;
+    scroll(true);
+    tick();
+  }, 'ms-tool');
+  const status = el('div');
+  status.slot = 'state';
+  status.append(state, back);
+  player.append(status);
   const sheet = $<HTMLDialogElement>('[data-f-sheet]');
   let points = pref.get('points') !== '0';
   let size = Number(pref.get('textsize') ?? 1) || 0;
@@ -64,6 +75,8 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   let sel: FollowClass | undefined;
   let following = true;
   let shown = '';
+  /** The class waits in the player and has not been started here. */
+  let held = false;
   let marked = 0;
   let panel: HTMLElement | null = null;
   let auto = 0;
@@ -98,7 +111,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const x = paras.get(marked);
     if (!x) return;
     const r = (x.p.querySelector('mark') ?? x.e).getBoundingClientRect();
-    const bottom = status.hidden ? innerHeight : status.getBoundingClientRect().top;
+    const bottom = player.hidden ? innerHeight : player.getBoundingClientRect().top;
     if (!force && r.top > bottom * 0.12 && Math.min(r.bottom, r.top + 80) < bottom * 0.75) return;
     auto = Date.now() + 900;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || Math.abs(r.top) > 2 * innerHeight;
@@ -143,7 +156,8 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       }
     }
     status.hidden = !line;
-    if (!status.hidden) box.style.setProperty('--tn-player', `${player.hidden ? 0 : player.offsetHeight}px`);
+    // The panel under a paragraph sticks 3.5rem above this (theme.css, from when the status line stood on top of the player).
+    box.style.setProperty('--tn-player', player.hidden ? '-3rem' : `calc(${player.offsetHeight}px - 3rem)`);
     if (key !== shown) {
       shown = key;
       const p = place?.k === 'here' ? place.p : 0;
@@ -191,7 +205,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       void player.core.play();
     } else {
       const q = queue(c);
-      player.playQueue(q.map(lite), q.indexOf(c), at === undefined ? {} : { start: at });
+      player.playQueue(q.map((x) => liteOf(x.r)), q.indexOf(c), at === undefined ? {} : { start: at });
     }
     tick();
     scroll(true);
@@ -205,6 +219,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const u = new URL(location.href);
     if (c) u.searchParams.set('with', c.r.id);
     else u.searchParams.delete('with');
+    u.searchParams.delete('t');
     history.replaceState(history.state, '', u);
     label();
   }
@@ -217,6 +232,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
 
   /** The words that depend on the class and the interface language. */
   function label(): void {
+    back.textContent = L('back');
     const line = $('[data-f-class]');
     line.replaceChildren();
     const n = el('span', 'ms-n', String(data.classes.length));
@@ -227,7 +243,8 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       name.dir = 'auto';
       const title = el('bdi', '', c.r.t);
       line.append(name, ' · ', title, ' · ', el('span', '', range(c)), ' ');
-      if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0])}\u2069`)}`, () => play(c, c.v[0]?.[0])));
+      if (held) line.append(button(L('playFrom', `\u2066${clock(player.core.time)}\u2069`), () => play(c)));
+      else if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0])}\u2069`)}`, () => play(c, c.v[0]?.[0])));
     }
     const read = new Map<number, number>();
     for (const v of sel?.v ?? []) read.set(v[2], (read.get(v[2]) ?? 0) + 1);
@@ -335,6 +352,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }
   function stop(): void {
     off.abort();
+    status.remove();
     void lock?.release();
     lock = null;
   }
@@ -345,11 +363,6 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   };
 
   $('[data-f-choose]').addEventListener('click', () => openSheet(), on);
-  back.addEventListener('click', () => {
-    following = true;
-    scroll(true);
-    tick();
-  }, on);
   $('[data-f-points]').addEventListener('click', () => {
     points = !points;
     pref.set('points', points ? '1' : '0');
@@ -386,7 +399,14 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }, { passive: true, ...on });
   addEventListener('scroll', letGo, { passive: true, ...on });
   player.core.addEventListener('time', tick, on);
-  player.core.addEventListener('state', tick, on);
+  player.core.addEventListener('state', () => {
+    if (held && player.on) {
+      held = false;
+      label();
+    }
+    tick();
+  }, on);
+  player.core.addEventListener('time', () => held && label(), on);
   player.addEventListener('ms-track', () => {
     // The queue went on to another class of this chapter: the page goes with it.
     const c = data.classes.find((x) => x.r.id === player.currentId);
@@ -416,7 +436,14 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     return;
   }
   const want = new URL(location.href).searchParams.get('with') ?? player.currentId;
+  const at = timeFromUrl();
   choose(data.classes.find((c) => c.r.id === want));
+  if (sel?.r.p && at !== null && !player.on && player.currentId !== sel.r.id) {
+    // From another host or collection: at that second, and playing on if it was playing there and the browser allows it.
+    const q = queue(sel);
+    held = true;
+    player.playQueue(q.map((x) => liteOf(x.r)), q.indexOf(sel), { start: at, autoplay: wasPlaying(sel.r.id) });
+  }
   label();
   tick();
   if (sel && marked) scroll(true);

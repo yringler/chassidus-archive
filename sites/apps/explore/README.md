@@ -26,7 +26,7 @@ src/main.ts              mounts the shell, starts the data store, the engine and
 src/App.svelte           header, view outlet (title, canonical link), player bar, queue drawer, link interception
 src/routes.ts            THE ROUTER TABLE and the view loaders (one chunk per view)
 src/sw.ts                the service worker
-src/shell/               player bar, queue drawer and list, the /queue page, nav labels
+src/shell/               player bar, the AI notes line on it (PlayerNotes) and their setting, queue drawer and list, the /queue page, nav labels
 src/lib/                 the store API below (import it from `src/lib/index.ts`)
 src/views/<name>/        one folder per view (X2–X5)
 test/unit/  test/e2e/    Vitest; Playwright
@@ -143,6 +143,8 @@ One `<audio>` element for the whole app, driven by `@tlt/ui`'s `PlayerCore` (the
 | `queue.add / jump / remove / move / clear`, `queue.export()`, `queue.import(json)` | edits (call `player.relink()` after editing the queue directly) and the export file |
 
 **Next** (`next.ts`, `nextAfter(ctx, o)`): the next part of the same class (`units.json` order); else the next recording of the series (`series.json` `r`: `part_no`, then id); else the first recording, by the same speaker, of the next section of the same work (`ord` + 1 under the same parent); else none. At the end of a track the player plays the next queue item, else appends `nextAfter` and plays it (`player.reason` says why), else sets `player.complete` ("The series is complete").
+
+**AI notes** ([../../docs/ai-notes-ux.md](../../docs/ai-notes-ux.md)): `PlayerNotes.svelte` puts the shared `<tlt-notes>` on the bar's top edge, for a class with notes (`transcript`, unless the bar lists its chapters) or one that can be followed in the printed Tanya (the collections' `/tanya/_/data/follow.json`, read only for a class on Tanya; the CSP names that host). The element's code, `notes/v1/index.json` and `follow.json` load with the first class that needs them (`ai.svelte.ts`, `class-aids.ts`). `player.pressed` is the visitor's own press of play, the only thing that may open the notes by itself; `player.heard` is `now` once its detail row is in. `ai.mode` is the setting, in the footer and the phone's menu; search loads nothing from inside classes while it is off.
 
 **Continue** (`continue.ts`, `<ContinueShelf />`): each class or series of a recently played recording that is not finished, with done/total, the next unfinished part and its saved position. A copy counts as finished when its canonical recording is.
 
