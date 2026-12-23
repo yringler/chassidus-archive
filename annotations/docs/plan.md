@@ -260,7 +260,7 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 
 **A first showcase:** Basi LeGani for 10 Shevat (January 18): 273 classes by 15 teachers, 189 h **[V]†**.
 
-No unattended runs and no review on Shabbos (Dec 25–26, Jan 1–2) unless the owner says otherwise. The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
+The run does not pause for Shabbos (owner, 2026-12-23). The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
 
 **If transcripts are late,** the time goes to the test, the texts, the lists and a study guide pilot, and the big run happens at normal limits. In shaar-hayichud about 45 chapters were rewritten three or four times because rules changed after the writing had spread **[V]**.
 
@@ -277,7 +277,7 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 3 | Who listens to the Yiddish pieces (20 of two minutes)? | The owner or someone the owner trusts; the person is not named yet. Until then Yiddish stays private |
 | 4 | Index farbrengens that were not meant for the public? | Only neutral headings and stories of earlier generations |
 | 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
-| 6 | Unattended runs over Shabbos? | No |
+| 6 | Unattended runs over Shabbos? | Yes (owner, 2026-12-23) |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
 
 ## 10. Main risks
