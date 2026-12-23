@@ -88,8 +88,15 @@ def kg(*args):
 
 
 def user():
-    m = re.search(r"^(\S+)/\S+", "\n".join(kg("kernels", "list", "--mine")[1].splitlines()[2:]), re.M)
-    return m.group(1)
+    """The account's name, asked once and kept in raw/yi_ab/."""
+    p = os.path.join(RAW, "account.json")
+    if not os.path.exists(p):
+        out = kg("kernels", "list", "--mine")[1]
+        m = re.search(r"^([\w-]+)/[\w-]+ ", out, re.M)
+        if not m:
+            raise SystemExit("Kaggle did not answer: " + out[-200:])
+        save(p, {"user": m.group(1)})
+    return load(p)["user"]
 
 
 def cmd_push(a):
@@ -100,8 +107,8 @@ def cmd_push(a):
     shutil.copy(SAMPLE, d)
     shutil.copy(os.path.join(SCRIPTS, "vast", "worker.py"), d)
     save(os.path.join(d, "dataset-metadata.json"), {"title": "yi-ab-input", "id": f"{u}/yi-ab-input", "licenses": [{"name": "other"}]})
-    there = "ready" in kg("datasets", "status", f"{u}/yi-ab-input")[1].lower()
-    if not (there and a.same_data):
+    if not a.same_data:
+        there = "ready" in kg("datasets", "status", f"{u}/yi-ab-input")[1].lower()
         code, out = kg("datasets", "version", "-p", d, "-m", "update") if there else kg("datasets", "create", "-p", d)
         print(out[-300:])
         if code:
@@ -309,7 +316,7 @@ def main():
     ap.add_argument("cmd", choices=["sample", "push", "status", "collect", "score", "sheet", "votes"])
     ap.add_argument("--emunas", default=os.path.join(PROJ, "..", "..", "emunas"))
     ap.add_argument("--smoke", action="store_true")
-    ap.add_argument("--same-data", action="store_true")
+    ap.add_argument("--same-data", action="store_true", help="push: the dataset is up already")
     ap.add_argument("--to", default="run")
     ap.add_argument("--answers", default="", help="votes: the line from the listening sheet")
     a = ap.parse_args()

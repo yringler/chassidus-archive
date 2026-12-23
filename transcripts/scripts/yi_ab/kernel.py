@@ -16,6 +16,7 @@ import sys
 import time
 import traceback
 import urllib.request
+from urllib.parse import quote
 
 CONFIG = None  # @@CONFIG@@
 CFG = {"deadline_s": 4500, "only": None, "seconds": None, **(CONFIG or {})}
@@ -97,7 +98,7 @@ def fetch(r):
     import numpy as np
     mp3, npy = f"{TMP}/{r['id']}.audio", f"{TMP}/{r['id']}.npy"
     try:
-        q = urllib.request.Request(r["url"], headers={"User-Agent": "chassidus-archive-asr/1.0"})
+        q = urllib.request.Request(quote(r["url"], safe="%:/?&=#+"), headers={"User-Agent": "chassidus-archive-asr/1.0"})
         with urllib.request.urlopen(q, timeout=180) as h, open(mp3, "wb") as f:
             f.write(h.read())
         raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", mp3, "-ss", str(r["start"]), "-t", str(r["seconds"]),
