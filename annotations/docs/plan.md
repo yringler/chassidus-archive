@@ -21,7 +21,7 @@
 | 4 | **Search that opens at the right second**, across languages: an English search finds a Yiddish class | everyone |
 | 5 | **Stories and meshalim**: who it is about, what it teaches, who told it and from whom, first-hand accounts, "told by nine teachers" | farbrengens, teachers, families |
 | 6 | **Daily companion**: "Rabbi X on today's Tanya" in three lines. One daily English Tanya series is 743 classes in only 173 h **[V]** | daily learners |
-| 7 | **English notes on Yiddish classes**, condensed, every paragraph tied to the audio. 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers |
+| 7 | **Notes on Yiddish classes, in English and Hebrew**, condensed, every paragraph tied to the audio ([notes.md](notes.md)). 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers, and Hebrew readers who don't know Yiddish |
 | 8 | **Pages for ideas** (bittul, dirah b'tachtonim): where each teacher spends longest on it | learners, teachers |
 | 9 | **Follow along with the text**: the class is now at this line. Tanya first | bochurim |
 | 10 | **Full study guides**, as in shaar-hayichud, for a few series | serious learners |
