@@ -8,7 +8,8 @@
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
 gurari files that are an HM row, chasidut and channel stubs, deleted items and copies are left out (the sites'
 headline rule, sites/packages/data/src/build.ts), and so is a recording inside a longer version (`copy_of`): each is heard
-once, in its longest version. The possible copies (tier B) are in: with them the hours are the archive's counted total. Copies of an archive recording never enter (../sources.py). Language: what the project applied (data/lang applied_lang), else the catalog's; a row with none
+once, in its longest version. Niggunim (songs: no spoken language, owner 2026-12-22) and files the source's HEAD capture
+found gone are left out, as in the Kaggle queues (queue_build.live). The possible copies (tier B) are in: with them the hours are the archive's counted total. Copies of an archive recording never enter (../sources.py). Language: what the project applied (data/lang applied_lang), else the catalog's; a row with none
 gets both the Hebrew and the Yiddish model ("he","yi").
 """
 import argparse
@@ -86,7 +87,7 @@ def rows():
     maybe = {t["qid"]: t for t in maybe_copies()}
     seen = {t["qid"] for t in sources.targets()}
     for t in [*sources.targets(), *(t for q, t in maybe.items() if q not in seen)]:
-        if t["qid"] in drop or t.get("copy_of"):
+        if t["qid"] in drop or t.get("copy_of") or t.get("niggun") or t.get("gone"):
             continue
         g = lang.get(t["qid"]) or {}
         lg = g.get("spoken_lang") or t["lang"]

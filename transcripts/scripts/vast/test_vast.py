@@ -174,6 +174,7 @@ class BulkQueue(unittest.TestCase):
         import sources
         by = sources.by_qid()
         self.assertFalse([x for x in q if (by.get(x) or {}).get("copy_of")])
+        self.assertFalse([x for x in q if (by.get(x) or {}).get("niggun") or (by.get(x) or {}).get("gone")])
         self.assertIn("cn:6071", q)           # the longer version
         self.assertNotIn("rid:12464", q)      # what it holds
         self.assertFalse(set(q) & self.B.not_counted())
