@@ -11,7 +11,8 @@
  * `/<slug>/today` redirect, or when it goes to one of the hosts in `config/site.json`. Every
  * recording row's Details link to the archive's `/r/<id>` is summarised under `archive_rows`,
  * and links to other hosts (source sites, the R2 audio host) are counted per host under
- * `source_links`. `npm run check:links` (test/cross-site.ts) resolves every listed href.
+ * `source_links`. Pages made from the class notes (`data-from-notes`) are left out: the notes are not in git, and a build
+ * may have none. `npm run check:links` (test/cross-site.ts) resolves every listed href.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -52,6 +53,8 @@ function outbound(slug: string): Outbound {
   for (const f of htmlFiles(join(DIST, slug))) {
     const from = '/' + f.slice(DIST.length + 1).replace(/\\/g, '/').replace(/index\.html$/, '');   // posix paths on Windows too
     const html = readFileSync(f, 'utf8');
+    // Made from the class notes, which are not in git: the committed file would differ with every new result.
+    if (html.includes(' data-from-notes')) continue;
     for (const m of html.matchAll(/\shref="([^"]+)"/g)) {
       const href = m[1]!.replace(/&amp;/g, '&');
       let leaves = false;

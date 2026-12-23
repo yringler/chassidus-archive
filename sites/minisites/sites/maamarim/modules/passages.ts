@@ -20,7 +20,7 @@ import { trailOf } from './piece';
 type Part = Passage['at'][number];
 
 /** Parts of one teacher on one passage that show before the rest fold. */
-const SHOWN = 3;
+const SHOWN = 2;
 
 const text = (t: TextPair | null): string => (t ? bi(t[0], t[1]) : '');
 const plural = (n: number, en: [string, string], he: [string, string]): string => bi(n === 1 ? en[0] : `${num(n)} ${en[1]}`, n === 1 ? he[0] : `${num(n)} ${he[1]}`);
@@ -81,7 +81,7 @@ const sep = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 /** The notice (transcript-features.md#the-notice): the headings and the choice of parts are AI's too, so both pages have it. */
 function byline(ctx: SiteCtx): string {
   const ai = notice();
-  return `<p class="pv-by" role="note"><strong>${bi(...ai.lead)}</strong> ${bi(...ai.full)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p>`;
+  return `<p class="pv-by" role="note" data-from-notes><strong>${bi(...ai.lead)}</strong> ${bi(...ai.full)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p>`;
 }
 
 function index(ctx: SiteCtx, p: PieceInfo, info: Info, base: string): string {
