@@ -191,6 +191,15 @@
    "pages": 11
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/geula/",
+    "/geula/404.html",
+    "/geula/about/"
+   ],
+   "pages": 110
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/geula/",

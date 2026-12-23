@@ -5,6 +5,7 @@
  */
 import { definePage } from '../build/contract';
 import { S } from '../build/strings';
+import { notesOff } from './a2/notes';
 
 const ENTRIES = [
   ['speakers', '/speakers'],
@@ -22,7 +23,7 @@ export default definePage<null>({
       `<h1>${ctx.ui(...S.search)}</h1>` +
       `<div data-search-page></div>` +
       (model.rows.some((r) => r.transcript)
-        ? `<div data-inside="${ctx.esc(`https://${model.site.sites.explore.host}/notes/v1/`)}" data-build="${ctx.esc(model.manifest.build)}" hidden></div>`
+        ? `<div data-inside="${ctx.esc(`https://${model.site.sites.explore.host}/notes/v1/`)}" data-build="${ctx.esc(model.manifest.build)}" data-ai-part hidden></div>${notesOff(ctx, ' hidden')}`
         : '') +
       `<div data-search-fallback>` +
       `<p>${ctx.ui(

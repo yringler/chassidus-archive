@@ -12,7 +12,7 @@ export default View;
 export const title: TitleFn = (r) => {
   if (r.params['kind'] === TOLD) {
     const s = r.params['key'] ? data.speaker(Number(r.params['key'])) : undefined;
-    return { en: `${s?.name_en ? `${s.name_en} · ` : ''}Stories told in classes`, he: `${s?.name_he ? `${s.name_he} · ` : ''}סיפורים שסופרו בשיעורים` };
+    return { en: `${s?.name_en ? `${s.name_en} · ` : ''}Stories from classes`, he: `${s?.name_he ? `${s.name_he} · ` : ''}סיפורים מתוך שיעורים` };
   }
   const k = kindBySlug(r.params['kind']);
   const z = k && r.params['key'] ? data.zichronos?.find((s) => String(s.key) === r.params['key']) : undefined;

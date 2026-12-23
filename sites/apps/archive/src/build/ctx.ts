@@ -3,6 +3,7 @@
  * recording rows and the page layout. Pure functions of the model and the built asset names.
  */
 import type { Facet, RecordingDetail, Series, Sid, Subject, SubjectIndex } from '@tlt/data/types';
+import { notesSettingHtml } from '@tlt/ui/notes-setting';
 import { otzerTermHasPage, type ChipOptions, type Crumb, type Ctx, type Entity, type Model, type PageSpec, type RecordingRowOptions, type SeriesTitleWithin } from './contract';
 import { esc, isHebrew, jsonScript, plain } from './html';
 import { FACET_NAMES, LANG_NAMES, S, type StringKey } from './strings';
@@ -281,9 +282,10 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
       `<main id="main">${p.main}</main>` +
       `<footer class="site-foot"><ul>` +
       `<li><a href="/about">${u('about')}</a></li><li><a href="/about/data">${u('data')}</a></li><li><a href="/about/credits">${u('credits')}</a></li>` +
+      `<li><a href="https://${esc(site.sites.mini.host)}/study-aids/">${u('studyAids')}</a></li>` +
       `<li><a id="explore-link" data-swap href="${esc(explore(p.explore))}">${u('exploreThis')}</a></li>` +
       `<li><a href="https://${esc(home.host)}/">${ui(esc(home.name.en), esc(home.name.he))}</a></li>` +
-      `</ul><p class="build">${u('dataBuild')} <code>${esc(model.manifest.build)}</code></p></footer>` +
+      `</ul><p class="foot-ai">${notesSettingHtml()}</p><p class="build">${u('dataBuild')} <code>${esc(model.manifest.build)}</code></p></footer>` +
       `</body></html>\n`
     );
   };

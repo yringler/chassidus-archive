@@ -3491,6 +3491,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/sippurim/",
+    "/sippurim/404.html",
+    "/sippurim/about-this-site/"
+   ],
+   "pages": 80
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/sippurim/",
@@ -3498,6 +3507,13 @@
     "/sippurim/about-this-site/"
    ],
    "pages": 80
+  },
+  {
+   "href": "https://explore.shiurim.torahlearningtools.com/stories/told",
+   "from": [
+    "/sippurim/"
+   ],
+   "pages": 1
   }
  ],
  "archive_rows": {

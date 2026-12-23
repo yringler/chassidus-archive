@@ -11,6 +11,8 @@
     "./icons": "./src/icons.ts",
     "./lang": "./src/lang.ts",
     "./notes": "./src/notes.ts",
+    "./notes-setting": "./src/notes-setting.ts",
+    "./notes-element": "./src/notes-element.ts",
     "./stats": "./src/stats.ts",
     "./node": "./src/node/build.ts",
     "./tokens/*": "./tokens/*",

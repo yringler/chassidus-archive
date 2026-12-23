@@ -28,6 +28,8 @@ export interface RowData {
   dl?: boolean;
   /** Parts in the outline of its class notes (docs/transcript-features.md); absent when it has none. */
   n?: number;
+  /** Its page of the printed text, when it can be followed there (build/texts.ts). */
+  f?: string;
 }
 
 /** Chrome strings the row needs: [en, he]. */
@@ -109,8 +111,9 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
       // with every source downloadable (owner decision 15) a link per row repeated each URL and pushed long
       // lists over the 450 KB page budget.
       'data-dl': r.dl && r.p ? true : null,
-      // The "What's inside" link is added in the browser too (client/page.ts addInsideLinks): it opens a panel only a script can draw.
+      // The "AI notes" button and the "Follow in the text" link are added in the browser too (client/page.ts addNotesLinks).
       'data-n': r.n ?? null,
+      'data-f': r.f ?? null,
       // Only what the DOM doesn't already hold (title, speaker, links are read back by rowLite).
       'data-row': r.p ? JSON.stringify(slimAudio(r)) : null,
     },

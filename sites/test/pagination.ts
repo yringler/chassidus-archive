@@ -11,7 +11,8 @@
  *   npm run check:pages -- --dir <path> [--dir <path> …]   (other built folders, e.g. a scratch build)
  *
  * Search pages are exempt (query results: `search.html` and anything under `search/`), and so
- * are `data/` folders (JSON, not pages). Exits 1 when anything is found, listing every case.
+ * are `data/` folders (JSON, not pages). So is the wording of the AI notes, marked `data-ai-text`: "36 more" there is
+ * the class speaking of 36 boxes of books, not the site hiding rows. The site's own words around it stay checked. Exits 1 when anything is found, listing every case.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -43,7 +44,7 @@ interface TextHit {
   text: string;
 }
 
-/** Text of `html` with tags removed, and for each character whether it sits inside an `<a>`. */
+/** Text of `html` with tags removed (`data-ai-text` elements left out), and for each character whether it sits inside an `<a>`. */
 export function textWithLinks(html: string): { text: string; inLink: boolean[] } {
   const body = html.replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
   let text = '';
@@ -51,6 +52,9 @@ export function textWithLinks(html: string): { text: string; inLink: boolean[] }
   let depth = 0;
   const re = /<\/?([a-zA-Z][\w-]*)\b[^>]*>/g;
   let last = 0;
+  // Inside a `data-ai-text` element: its tag name, and how many of that tag are open.
+  let quoted = '';
+  let open = 0;
   const push = (s: string) => {
     const t = s
       .replace(/&nbsp;|&#160;|&#xa0;/gi, ' ')
@@ -63,12 +67,24 @@ export function textWithLinks(html: string): { text: string; inLink: boolean[] }
     }
   };
   for (let m = re.exec(body); m; m = re.exec(body)) {
+    const tag = m[1]!.toLowerCase();
+    if (quoted) {
+      if (tag === quoted) open += m[0][1] === '/' ? -1 : 1;
+      if (open === 0) quoted = '';
+      last = re.lastIndex;
+      continue;
+    }
     push(body.slice(last, m.index));
     push(' ');
-    if (m[1]!.toLowerCase() === 'a') depth = m[0][1] === '/' ? Math.max(0, depth - 1) : m[0].endsWith('/>') ? depth : depth + 1;
+    if (m[0][1] !== '/' && /\sdata-ai-text[\s=>]/.test(m[0])) {
+      quoted = tag;
+      open = 1;
+      push('\u2026');
+    }
+    if (tag === 'a') depth = m[0][1] === '/' ? Math.max(0, depth - 1) : m[0].endsWith('/>') ? depth : depth + 1;
     last = re.lastIndex;
   }
-  push(body.slice(last));
+  if (!quoted) push(body.slice(last));
   return { text, inLink };
 }
 
@@ -135,4 +151,4 @@ function main(): void {
   if (pagers.length || texts.length) process.exit(1);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) main();

@@ -19,6 +19,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/reb-noson/",
+    "/reb-noson/404.html",
+    "/reb-noson/about/"
+   ],
+   "pages": 37
+  },
+  {
    "href": "/tanya/likkutei-amarim/1/",
    "from": [
     "/reb-noson/sefarim/"

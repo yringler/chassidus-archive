@@ -1,5 +1,5 @@
 /**
- * The collection's root index (package MF2): `/` and `/404.html`, the index's CSS and script
+ * The collection's root index (package MF2): `/`, `/study-aids/` (study-aids.ts), `/404.html`, the sitemap (sitemap.ts), the index's CSS and script
  * under `/_index/`, the Today strip's month files under `/_index/today/`, and the final
  * `/sites.json` (the framework's registry, checked, plus the calendar slot's rule).
  *
@@ -18,21 +18,26 @@ import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { build as esbuild } from 'esbuild';
+import { readStudyAids, type StudyAids } from '@tlt/data/aids';
 import { sourceList } from '@tlt/data/sources';
 import type { LuachEvent, Registry, RegistryEntry, SrcCounts } from '@tlt/data/types';
 import { STATS_SNIPPET, langSnippetFromConfig } from '@tlt/ui/node';
+import { NOTES_OFF_CSS } from '@tlt/ui/notes-setting';
 import { brandScale } from '../../build/brand-scale.mjs';
 import { copyFonts, fontFaces, fontRegistry } from '../../build/fonts';
 import { SCHEME_SCRIPT } from '../../build/layout';
 import { CONFIG_DIR, DEFAULT_DATA, DEFAULT_OUT, SITES_DIR, SITES_ROOT } from '../../build/paths';
 import { tokensOf } from '../../build/theme';
 import { dayEvents } from '../_lib/events';
+import { describe } from './describe';
+import { bi, esc, num, shellEnd, shellTop, type Bi, type Hosts, type Shell } from './shell';
+import { writeSitemap } from './sitemap';
+import { aidsCard, descriptions, gatherAids, renderStudyAids } from './study-aids';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_TAGLINE = 90;
 const MAX_SHORT = 22;
 
-type Bi = { en: string; he: string };
 /** A group of the index: `order` lists slugs to put first; `sort: "hours"` orders the whole group by `hours`, most first. */
 interface GroupCfg { key: string; name: Bi; blurb: Bi; order?: string[]; sort?: 'hours' }
 interface IndexConfig {
@@ -76,7 +81,6 @@ export interface RotateRule {
 
 export interface IndexResult { cards: number; groups: Record<string, string[]>; files: string[]; warnings: string[] }
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const hash = (s: string | Buffer): string => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 function put(f: string, data: string | Buffer, files: string[]): void {
@@ -405,11 +409,6 @@ function todayDays(out: string, data: string, cfg: IndexConfig, rot: Set<string>
 // HTML
 // ---------------------------------------------------------------------------
 
-const num = (n: number): string => n.toLocaleString('en-US');
-
-/** Chrome text in both languages: the shared CSS shows the one matching html[data-ui]. */
-const bi = (b: Bi, tag = 'span', attrs = ''): string =>
-  `<${tag} class="ui-en"${attrs}>${esc(b.en)}</${tag}><${tag} class="ui-he" lang="he" dir="rtl"${attrs}>${esc(b.he)}</${tag}>`;
 /** A site's name: English or Hebrew as the interface, each in its own language. */
 const nameBi = (b: Bi): string => `<span class="ui-en" lang="en">${esc(b.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(b.he)}</span>`;
 /** The other language's name, under the name. */
@@ -450,8 +449,6 @@ export function card(s: RegistryEntry, i: number, dark: boolean, compact = false
   );
 }
 
-interface Hosts { home: string; archive: string; explore: string; mini: Bi }
-
 function tile(slug: string, key: string, kicker: Bi, fallback: Bi, site: RegistryEntry | undefined, dark: boolean, extra = ''): string {
   if (!site) return '';
   return (
@@ -486,7 +483,7 @@ const COMPACT = new Set(['voices']);
 
 export function page(o: {
   cfg: IndexConfig; sites: RegistryEntry[]; groups: [GroupCfg, RegistryEntry[]][]; dark: Set<string>;
-  css: string; js: string; icon: string; lang: string; meta: string; hosts: Hosts; sources?: Bi; rotate: { before: string | null; otherwise: string | null };
+  css: string; js: string; icon: string; lang: string; meta: string; hosts: Hosts; sources?: Bi; study?: StudyAids; rotate: { before: string | null; otherwise: string | null };
 }): string {
   const { cfg, sites, hosts } = o;
   const bySlug = new Map(sites.map((s) => [s.slug, s]));
@@ -512,45 +509,17 @@ export function page(o: {
     `<ul class="ix-cards${COMPACT.has(g.key) ? ' ix-cards-s' : ''}" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug), COMPACT.has(g.key))).join('')}</ul></details></section>`).join('\n');
   const title: Bi = { en: `${cfg.title.en} · ${hosts.mini.en === cfg.title.en ? 'Chassidus shiurim' : hosts.mini.en}`, he: `${cfg.title.he} · שיעורי חסידות` };
   const explore = `https://${esc(hosts.explore)}`;
-  return `<!doctype html>
-<html lang="en" dir="ltr" data-ui="en" data-site="_index" class="ix">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title.en)}</title>
-<meta name="description" content="${esc(cfg.lede.en)}">
-<meta name="color-scheme" content="light dark">
-<meta name="tlt-ui" content="${esc(o.meta)}">
-<script>${o.lang}</script>
-<script>${STATS_SNIPPET}</script>
-<script>${SCHEME_SCRIPT}</script>
-<link rel="stylesheet" href="/_index/${o.css}">
-<script type="module" src="/_index/${o.js}"></script>
-<link rel="icon" href="/_index/${o.icon}" type="image/svg+xml">
-<link rel="alternate" type="application/json" href="/sites.json">
-</head>
-<body>
-<a class="ix-skip" href="#all">${bi({ en: 'Skip to the collections', he: 'דלג לאוספים' })}</a>
-<header class="ix-top">
-<a class="ix-home" href="https://${esc(hosts.home)}/">${bi({ en: 'Chassidus Shiurim', he: 'שיעורי חסידות' })}</a>
-<nav class="ix-tools" aria-label="Site">
-<a class="ix-wide" href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a>
-<a href="${explore}/">${bi({ en: 'Search', he: 'חיפוש' })}</a>
-<a class="ix-btn" href="?lang=he" data-ix-lang hreflang="he"><span class="ui-en" lang="he" dir="rtl">עברית</span><span class="ui-he" lang="en" dir="ltr">English</span></a>
-<button type="button" class="ix-btn" data-ix-scheme aria-label="Dark / light" data-he-label="כהה / בהיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
-</nav>
-</header>
-<main id="main" data-title-en="${esc(title.en)}" data-title-he="${esc(title.he)}">
+  return `${shellTop(o, { title, desc: cfg.lede, skip: { en: 'Skip to the collections', he: 'דלג לאוספים' }, skipTo: '#all', head: '<link rel="alternate" type="application/json" href="/sites.json">\n' })}
 <section class="ix-hero">
 <p class="ix-kicker">${bi(cfg.kicker)} · ${bi(fill(cfg.collections, sites.length))}</p>
 <h1>${bi(cfg.headline)}</h1>
 <div class="ix-hero-row">
 <p class="ix-lede">${bi(cfg.lede)}</p>
-<div class="ix-find" data-ix-find data-explore="${explore}"><a class="ix-find-all" href="${explore}/browse">${bi({ en: 'Search every recording', he: 'חיפוש בכל ההקלטות' })} <span aria-hidden="true" class="ix-arrow">→</span></a></div>
+<div class="ix-find" data-ix-find data-explore="${explore}"><a class="ix-find-all" href="${explore}/search">${bi({ en: 'Search every recording', he: 'חיפוש בכל ההקלטות' })} <span aria-hidden="true" class="ix-arrow">→</span></a></div>
 </div>
 </section>
 ${directory(cfg.directory, o.groups)}
-<section class="ix-today" aria-labelledby="today-h" data-ix-today>
+${aidsCard(o.study)}<section class="ix-today" aria-labelledby="today-h" data-ix-today>
 <div class="ix-today-head"><h2 id="today-h">${bi({ en: 'Today', he: 'היום' })}</h2><p class="ix-hdate" data-ix-hd></p><ul class="ix-events" data-ix-ev role="list" hidden></ul></div>
 <ul class="ix-tiles" role="list">${tiles}</ul>
 </section>
@@ -561,14 +530,7 @@ ${groups}
 <p>${bi({ en: 'Looking for one recording, a speaker or a date? The whole archive is searchable on Explore.', he: 'מחפשים הקלטה אחת, מגיד שיעור או תאריך? בסייר אפשר לחפש בכל הארכיון.' })}</p>
 <a class="ix-btn ix-btn-loud" href="${explore}/">${bi({ en: 'Search the archive', he: 'חיפוש בארכיון' })} <span aria-hidden="true" class="ix-arrow">→</span></a>
 </aside>
-</main>
-<footer class="ix-foot-page">
-<p>${o.sources?.en ? bi({ en: `The recordings come from ${o.sources.en}; every recording links to its source.`, he: `ההקלטות מגיעות מ${o.sources.he}; כל הקלטה מקשרת למקורה.` }) : bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
-<p><a href="https://${esc(hosts.home)}/">${esc(hosts.home)}</a> · <a href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a> · <a href="${explore}/">${bi({ en: 'Explore', he: 'סייר' })}</a></p>
-</footer>
-</body>
-</html>
-`;
+${shellEnd(o)}`;
 }
 
 function notFoundPage(o: { css: string; js: string; icon: string; lang: string; meta: string }): string {
@@ -642,7 +604,7 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   // CSS: the index's own layer, then every card's tokens and heading font.
   const cards = cardCss(sites);
   copyFonts(cards.fontFiles, join(out, '_shared'));
-  const css = `${readFileSync(join(HERE, 'index.css'), 'utf8')}\n/* cards: each site's tokens (light from sites.json, dark from its theme.css) */\n${cards.css}`;
+  const css = `${readFileSync(join(HERE, 'index.css'), 'utf8')}\n${NOTES_OFF_CSS}\n/* cards: each site's tokens (light from sites.json, dark from its theme.css) */\n${cards.css}`;
   const cssName = `index.${hash(css)}.css`;
   put(join(out, '_index', cssName), css, files);
 
@@ -678,8 +640,17 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   const manifest = join(data, 'manifest.json');
   const sources = existsSync(manifest) ? sourceList(readJson<{ counts?: { by_src?: Partial<SrcCounts> } }>(manifest).counts?.by_src ?? {}) : undefined;
   const rotate = { before: sites.find((s) => s.rotate?.when === 'before_yom_tov')?.slug ?? null, otherwise: sites.find((s) => s.rotate?.when === 'otherwise')?.slug ?? null };
-  put(join(out, 'index.html'), page({ cfg, sites, groups, dark: cards.dark, css: cssName, js: jsName, icon, lang: lang.snippet, meta, hosts, rotate, sources }), files);
+  const study = readStudyAids(data);
+  const shell: Shell = { css: cssName, js: jsName, icon, lang: lang.snippet, meta, hosts, study, ...(sources ? { sources } : {}) };
+  put(join(out, 'index.html'), page({ ...shell, cfg, sites, groups, dark: cards.dark, rotate }), files);
+  if (study.parts.length) {
+    const gathered = gatherAids(study, data);
+    put(join(out, 'study-aids/index.html'), renderStudyAids(shell, study, gathered), files);
+    warnings.push(...describe(out, descriptions(gathered)));
+  } else rmSync(join(out, 'study-aids'), { recursive: true, force: true });
   put(join(out, '404.html'), notFoundPage({ css: cssName, js: jsName, icon, lang: lang.snippet, meta }), files);
+
+  writeSitemap(out, siteCfg.sites['mini']?.host ?? 'collections.shiurim.torahlearningtools.com');
 
   return { cards: sites.length, groups: Object.fromEntries(groups.map(([g, ss]) => [g.key, ss.map((s) => s.slug)])), files, warnings };
 }

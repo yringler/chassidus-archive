@@ -21,6 +21,7 @@ const STRINGS = {
   about: ['About', 'אודות'],
   data: ['The data', 'הנתונים'],
   credits: ['Credits', 'קרדיטים'],
+  studyAids: ['Study aids (AI)', 'עזרי לימוד (AI)'],
   exploreThis: ['Explore this in the interactive site', 'לעיון באתר האינטראקטיבי'],
   dataBuild: ['Data build', 'גרסת נתונים'],
   skip: ['Skip to content', 'דלג לתוכן'],

@@ -252,7 +252,6 @@ export const S = {
   findHint: ['The list narrows as you type; nothing is sent anywhere.', 'הרשימה מצטמצמת תוך כדי הקלדה.'],
   basi: ['Basi LeGani', 'באתי לגני'],
   basiSub: ['The maamar of 10 Shevat: chapter by chapter, year by year', "המאמר של י' שבט: פרק אחר פרק, שנה אחר שנה"],
-  passages: ['Passage by passage: the teachers side by side', 'קטע אחר קטע: מגידי השיעור זה לצד זה'],
   basiAll: ['All the years of Basi LeGani, by chapter', 'כל שנות באתי לגני, לפי פרקים'],
   mostTaught: ['Most taught', 'הנלמדים ביותר'],
   mostTaughtSub: ['Maamarim with three or more voices: the Rebbe and teachers', 'מאמרים עם שלושה קולות ומעלה: הרבי ומגידי השיעור'],

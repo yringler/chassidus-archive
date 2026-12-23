@@ -33,6 +33,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/330d59b9df/passages/",
+   "from": [
+    "/klyne/maamarim/m-330d59b9df/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/40e0bf32fd/",
    "from": [
     "/klyne/maamarim/m-40e0bf32fd/"
@@ -80,6 +87,15 @@
     "/klyne/maamarim/m-f0ef605a80/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/study-aids/",
+   "from": [
+    "/klyne/",
+    "/klyne/404.html",
+    "/klyne/about/"
+   ],
+   "pages": 25
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",

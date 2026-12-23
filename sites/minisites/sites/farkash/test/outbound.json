@@ -423,6 +423,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/farkash/",
+    "/farkash/404.html",
+    "/farkash/about/"
+   ],
+   "pages": 145
+  },
+  {
    "href": "/tanya/igeres-hateshuva/7/",
    "from": [
     "/farkash/tanya/igeres-hateshuva/7/"

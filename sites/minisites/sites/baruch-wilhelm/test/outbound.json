@@ -20,6 +20,15 @@
    "pages": 2
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/baruch-wilhelm/",
+    "/baruch-wilhelm/404.html",
+    "/baruch-wilhelm/about/"
+   ],
+   "pages": 41
+  },
+  {
    "href": "/tanya/igeres-hakodesh/1/",
    "from": [
     "/baruch-wilhelm/tanya/igeres-hakodesh/"

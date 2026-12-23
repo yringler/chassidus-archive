@@ -4,7 +4,8 @@
  *
  * - `dist/data/v1/`: `manifest.json` counts, `calendar/luach.json`, and for labels and
  *   links `subjects.json`, `speakers.json`, `clusters.json`, `recordings/index.json`
- *   (the teachers' hours and languages);
+ *   (the teachers' hours and languages), and
+ *   for the study aids card `aids.json` with the notes beside the data (`dist/notes/v1/`);
  * - the mini-site registry `dist/mini/sites.json`;
  * - `config/site.json` (hosts, names, the interface-language policy).
  */
@@ -26,6 +27,7 @@ import type {
   TanyaPart,
   Src,
 } from '@tlt/data/types';
+import { readStudyAids, type StudyAids } from '@tlt/data/aids';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
 import { isYomTov, namedDays } from './holidays';
 
@@ -147,6 +149,8 @@ export interface PageModel {
   teachers: Teacher[];
   links: Links;
   mini: TodayMini;
+  /** What the collections' `/study-aids/` page holds; `parts` empty: no card. */
+  study: Pick<StudyAids, 'notes' | 'parts'>;
   months: TodayMonth[];
 }
 
@@ -163,7 +167,7 @@ export function loadModel(p: InputPaths): PageModel {
   const clusters = readJson<Cluster[]>(join(p.data, 'clusters.json'));
   const index = readJson<RecordingIndex>(join(p.data, 'recordings/index.json'));
   const luach = readJson<Luach>(join(p.data, 'calendar/luach.json'));
-  return deriveModel({ config, manifest, registry, subjects, speakers, clusters, index, luach });
+  return deriveModel({ config, manifest, registry, subjects, speakers, clusters, index, luach, study: readStudyAids(p.data) });
 }
 
 export interface RawInputs {
@@ -175,6 +179,7 @@ export interface RawInputs {
   clusters: Cluster[];
   index: RecordingIndex;
   luach: Luach;
+  study?: PageModel['study'];
 }
 
 export function deriveModel(r: RawInputs): PageModel {
@@ -222,6 +227,7 @@ export function deriveModel(r: RawInputs): PageModel {
     teachers: teachers(r),
     links,
     mini,
+    study: r.study ?? { notes: 0, parts: [] },
     months: todayMonths(r.luach, bySid, links),
   };
 }

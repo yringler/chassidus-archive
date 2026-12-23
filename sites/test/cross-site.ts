@@ -14,6 +14,9 @@
  *   (`apps/explore/src/lib/config.ts` `archiveUrl` over `Subject.path`, `Speaker.path`,
  *   `Series.path`, `/r/<id>`, `/seforim`): every such path in `dist/data/v1/` must be a file
  *   of `dist/archive`;
+ * - `aids.json` (the links to texts, study guides and teachers side by side that the archive, explore and
+ *   the mini-sites show): every `href` is a page of `dist/mini`, and a text's number of classes is
+ *   the number of classes on that page;
  * - links into explore (a single-page app: the Worker returns the shell for any path) must
  *   match a route of `apps/explore/src/routes.ts`, name an entity that exists, and for
  *   `/browse` every query key must be one explore reads and every value must resolve
@@ -27,7 +30,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { FACETS } from '@tlt/data/types';
-import type { Series, SiteConfig, Speaker, Subject, RecordingIndex } from '@tlt/data/types';
+import type { Aids, Series, SiteConfig, Speaker, Subject, RecordingIndex } from '@tlt/data/types';
 import { readBrowse, slugMap } from '../apps/explore/src/lib/browse';
 import { ROUTES } from '../apps/explore/src/routes';
 
@@ -238,6 +241,23 @@ for (const id of index.id) explorePaths.add(`/r/${encodeURIComponent(id)}`);
 // explore's header links (`siteUrl`): the other three sites' home pages
 for (const k of KEYS) if (k !== 'explore') check(`explore(shell)→${k}`, 'explore:App.svelte', '/', new URL(`https://${SITE.sites[k].host}/`), k);
 for (const p of explorePaths) check('explore(data)→archive', 'explore:data', p, new URL(`https://${SITE.sites.archive.host}${p}`), 'archive');
+
+// The aids: their addresses are composed in the data build (packages/data/src/aids.ts), the pages by the mini-sites.
+/** The classes a text page offers: those in the file the page names. */
+function classesOnTextPage(path: string): number {
+  const file = /\/tanya\/_\/data\/text-[^"?]+\.json/.exec(readFileSync(join(DIST, 'mini', path, 'index.html'), 'utf8'))?.[0];
+  return file ? (JSON.parse(readFileSync(join(DIST, 'mini', decodeURIComponent(file)), 'utf8')) as { classes: unknown[] }).classes.length : -1;
+}
+const aids = data<Aids>('aids.json');
+for (const [by, map] of Object.entries(aids)) for (const [key, list] of Object.entries(map as Aids['subjects'])) for (const a of list) {
+  const url = new URL(a.href, `https://${SITE.sites.mini.host}/`);
+  check(`aids.json(${by})→mini`, `aids.json:${key}`, a.href, url, 'mini');
+  // Only a subject's line has the number; an address that is broken is already reported.
+  const says = by === 'subjects' && a.kind === 'text' ? /(\d+) class/.exec(a.line[0])?.[1] : undefined;
+  if (says === undefined || !resolves('mini', url.pathname)) continue;
+  const has = classesOnTextPage(decodeURIComponent(url.pathname));
+  if (has !== Number(says)) broken.push({ from: `aids.json:${key} says ${says} classes, the page has ${has}`, href: a.href });
+}
 
 const report = { pages, outbound_json_links: outboundLinks, counts, broken: broken.length, sample: broken.slice(0, 50) };
 writeFileSync(join(ROOT, 'test/cross-site.report.json'), JSON.stringify(report, null, 1) + '\n');

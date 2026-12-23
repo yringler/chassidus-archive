@@ -96,7 +96,17 @@
 :where(.ms-row-t) { overflow-wrap: anywhere; }
 :where(.ms-row-meta) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: flex; flex-wrap: wrap; align-items: baseline; }
 :where(.ms-row-links) { display: flex; gap: var(--wa-space-xs); font-size: var(--wa-font-size-xs); white-space: nowrap; }
+:where(.ms-row-links) { align-items: center; }
 :where(.ms-row-links a) { color: var(--wa-color-text-quiet); }
+/* "AI notes" (client/page.ts addNotesLinks): 32 px high, 44 to the finger. */
+:where(a.ms-row-in) {
+  position: relative; display: inline-flex; align-items: center; block-size: 2rem; box-sizing: border-box; padding-inline: 0.7em; white-space: nowrap;
+  border: 1px solid var(--wa-color-brand-border-normal); border-radius: var(--wa-border-radius-m); color: var(--wa-color-text-link); font-size: var(--wa-font-size-s); text-decoration: none;
+}
+:where(a.ms-row-in)::before { content: ""; position: absolute; inset: -6px 0; }
+:where(a.ms-row-in:hover) { background: var(--wa-color-brand-fill-quiet); }
+:where(.ms-row-meta a.ms-row-in) { margin-inline-start: 0.75em; }
+:where(a.ms-row-txt) { color: var(--wa-color-text-link); }
 :where(.ms-play) {
   inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
   background: var(--ms-play-bg, var(--wa-color-brand-fill-loud)); color: var(--ms-play-fg, var(--wa-color-brand-on-loud));
@@ -307,16 +317,21 @@
 
 /* Footer */
 :where(.ms-footer) { padding: var(--wa-space-m) var(--wa-space-l); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-block-start: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-lowered); }
+:where(.tlt-ai-set:not([hidden])) { display: flex; align-items: center; gap: var(--wa-space-xs); margin: 0; font-size: inherit; }
+:where(.ms-footer) .tlt-ai-set select { inline-size: auto; min-block-size: 2.75rem; font-size: inherit; }
 /* Room for the player dock under the footer only while the dock is shown (it is hidden on arrival). */
-:where(body:has(ms-player:not([hidden])) .ms-footer) { padding-block-end: 7rem; }
+:where(body:has(ms-player:not([hidden])) .ms-footer) { padding-block-end: calc(var(--ms-dock, 7rem) + 1rem); }
 :where(.ms-footer-row) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-m); }
 :where(.ms-footer-row p) { margin: 0.3em 0; }
 :where(.ms-footer-links) { margin-inline-start: auto; }
 :where(.ms-footer ul) { list-style: none; padding: 0; margin: 0.3em 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-m); }
 
+/* The open panel of the AI notes (30rem wide) stands beside the page where there is room. */
+@media (min-width: 70rem) { .tlt-notes-open main { inline-size: calc(100% - 30rem - 2 * var(--wa-space-l)); margin-inline: var(--wa-space-l) auto; box-sizing: border-box; } }
+
 /* Player dock */
 :where(ms-player) { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 50; display: block; }
-:where(ms-player[hidden]) { display: none; }
+:is(ms-player, main section, .ms-listwrap)[hidden], ms-player [hidden] { display: none; }
 
 /* Dev stories */
 :where(.ms-story) { display: grid; gap: var(--wa-space-m); grid-template-columns: repeat(auto-fill, minmax(36rem, 1fr)); padding: var(--wa-space-m); }

@@ -10,7 +10,8 @@ import { attrJson } from '../build/html';
 import { speakerTarget } from './a2/list';
 import { sibs } from './a2/secs';
 import { partOf, portionId } from './a2/tanya';
-import { notesBlock } from './a2/notes';
+import { aidRows } from './a2/aids';
+import { notesBlock, notesLine } from './a2/notes';
 import { TANYA_CYCLE } from '../build/strings';
 import { recordingBlock as zichronosBlock, recordingCrumbs as zichronosCrumbs } from './a2/zichronos';
 
@@ -142,7 +143,11 @@ function prevNext(ctx: Ctx, model: Model, list: readonly Ordinal[], o: Ordinal):
   });
 }
 
-function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; playable: boolean } {
+/**
+ * The player. `line`: the class notes' line under it (a2/notes.ts `notesLine`). The two stay in view while it plays, and
+ * the source and download links stay behind in the page, so that nothing moves when play is pressed.
+ */
+function listen(ctx: Ctx, model: Model, r: RecordingDetail, line = ''): { html: string; playable: boolean } {
   const { next, prev } = neighbours(model, r);
   const { pb, track } = trackOf(model, ctx, r, next, prev);
   const first = pb.sources[0];
@@ -162,11 +167,11 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
     return {
       playable: true,
       html:
-        `<section class="listen"><h2 id="listen-h" class="vh">${ctx.ui('Listen', 'האזנה')}</h2>` +
+        `<section class="listen${line ? ' stick' : ''}"><h2 id="listen-h" class="vh">${ctx.ui('Listen', 'האזנה')}</h2>` +
         `<tlt-player data-track='${attrJson(track)}'>` +
         `<audio controls preload="none" src="${ctx.esc(first.url)}"></audio>` +
         `</tlt-player>` +
-        `<p class="listen-meta">${meta.join('')}</p></section>`,
+        (line ? `${line}</section><p class="listen-meta">${meta.join('')}</p>` : `<p class="listen-meta">${meta.join('')}</p></section>`),
     };
   }
   if (pb.link && httpsOnly(pb.link.url)) {
@@ -211,13 +216,6 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
     if (t.venue) rows.push([ctx.ui('Place', 'מקום'), ctx.text(t.venue)]);
   }
   return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
-}
-
-/** "Study guide: …": the guides made from this class, on their teacher's mini-site. */
-function studyGuides(ctx: Ctx, model: Model, r: RecordingDetail): string {
-  return model.guides(r.id)
-    .map((g) => `<p class="cn-facts"><a href="https://${model.site.sites.mini.host}/${ctx.esc(g.site)}/guides/${ctx.esc(g.slug)}/">${ctx.ui(`Study guide: ${ctx.esc(g.title[0] ?? '')}`, `מדריך לימוד: ${ctx.esc(g.title[1] ?? '')}`)}</a></p>`)
-    .join('');
 }
 
 /** Language, length and source in one line, for a page whose class notes come before the facts. */
@@ -402,18 +400,19 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     (r.part_no !== null ? `<span>${ctx.ui(...S.part)} ${r.part_no}</span>` : '') +
     `<span>${sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker)}</span>` +
     `</p>`;
-  const { html: player, playable } = listen(ctx, model, r);
   const teach = ctx.chips(r, { grouped: true });
   const z = zichronosBlock(ctx, model, r);
   const cn = notesBlock(ctx, model, r, n);
+  const { html: player, playable } = listen(ctx, model, r, n && cn ? notesLine(ctx, n) : '');
   const main =
     heading +
     (canon
       ? `<p class="note">${ctx.ui('This is a copy of another listing.', 'זהו עותק של רישום אחר.')} ${ctx.link(canon, ctx.ui('Main page', 'העמוד הראשי'))}</p>`
       : '') +
     tanyaPortion(ctx, model, r) +
-    (cn ? player.replace('</tlt-player>', '</tlt-player><a class="cn-now" data-now hidden></a>').replace('class="listen"', 'class="listen stick"') + factsLine(ctx, r) : player) +
-    studyGuides(ctx, model, r) +
+    player +
+    (cn ? factsLine(ctx, r) : '') +
+    aidRows(ctx, model, model.aids.recordings[r.id]) +
     cn +
     z.head +
     facts(ctx, model, r, z.facts, !!cn) +

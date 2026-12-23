@@ -307,7 +307,7 @@ The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source
 
 **Hebrew and Yiddish are on, each with its own switch** (`config/follow.json`). With no language there, there is no text page, no button on the chapter page and no link in the player. A text page always opens with the owner's notice (2026-12-23): the marked line was found by computer, expect mistakes, the spoken shiur is the authority. It cannot be closed. The words follow `notice()` in `packages/ui/src/notes.ts`.
 
-**Ways in.** "Open the text" on a chapter page; "Follow in the text" in the player, on a class that has places, which opens the chapter he is in at that second. `?with=<recording id>` names the class (`?class=` belongs to another panel).
+**Ways in.** "Follow along in the text" on a chapter page; "Follow in the text" in the player, on a class that has places, which opens the chapter he is in at that second. `?with=<recording id>` names the class (`?class=` belongs to another panel).
 
 **What it says, and what it does not.** The status line says "Reading here", "Last read here", "Last read here · 4 min ago", "Not reading yet · first reading at 3:10" or "Now in chapter 12". It never says that he is explaining a line, because the data knows only when he reads. Where the match is weak it marks nothing.
 
