@@ -34,6 +34,11 @@ def opt(t):
     return ("null or", t)
 
 
+def maybe(t):
+    """A field added after v1.0: results written before it do not have it."""
+    return ("absent or", t)
+
+
 def many(d, lo=0, hi=None):
     return ("rows", d, lo, hi)
 
@@ -48,7 +53,7 @@ CORE = {
     "covers": many({"s": N, "e": N, "work_heard": opt(S), "place_heard": opt(S), "guess": opt(S),
                     "mode": ("reads", "explains", "reviews"), "first_words": opt(S), "last_words": opt(S)}),
     "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "gist_he": S,
-                     "ideas": L, "on_words": opt(S), "depth": (1, 2, 3), "stands_alone": B}),
+                     "ideas": L, "on_words": opt(S), "place_heard": maybe(opt(S)), "depth": (1, 2, 3), "stands_alone": B}),
     "quality": {"score": (1, 2, 3, 4, 5), "garbled": many({"s": N, "e": N, "note": S}), "insufficient": B},
 }
 ITEMS = {
@@ -101,6 +106,8 @@ def fits(v, t, where, err):
             err.append(f"{where}: must be an object")
             return
         for k in t:
+            if k not in v and isinstance(t[k], tuple) and t[k][0] == "absent or":
+                continue
             if k not in v:
                 err.append(f"{where}: {k} is missing")
             else:
@@ -108,6 +115,9 @@ def fits(v, t, where, err):
         extra = sorted(set(v) - set(t))
         if extra:
             err.append(f"{where}: unknown field {', '.join(extra)}")
+        return
+    elif t[0] == "absent or":
+        fits(v, t[1], where, err)
         return
     elif t[0] == "null or":
         if v is not None:
@@ -248,6 +258,11 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for k, at in (("first_words", c["s"]), ("last_words", c["e"])):
             if c[k] and not words.find(c[k]):
                 c[k] = words.close(c[k], at) or c[k]
+    for i, o in enumerate(outline):             # a place he did not say in the section is not his: leave it out
+        q = o.get("place_heard")
+        if q and not any(o["s"] - NEAR <= t <= o["e"] + 1 for t in words.find(q)):
+            o["place_heard"] = None
+            warn.append(f"outline[{i}]: place_heard {q!r} is not said there; left out")
     last = 0.0
     for where, rows in (("moments", items["moments"]), ("citations", items["citations"])):
         for i, r in enumerate(rows):

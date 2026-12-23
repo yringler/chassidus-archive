@@ -194,6 +194,24 @@ class Checker(unittest.TestCase):
         items["citations"][0].update(s=500, quote="the soul number50 comes")        # the rest was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
+    def test_the_place_of_a_section_is_optional_and_must_be_said_in_it(self):
+        core, items = result()                          # a result of v1.0 has no such field
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        core["outline"][1]["place_heard"] = "soul number40"
+        core["outline"][2]["place_heard"] = "soul number40"             # said in the section before
+        core["outline"][3]["place_heard"] = "chapter 27"                # not said at all
+        err, warn, _ = C.check(doc(), core, items)
+        self.assertEqual(err, [])
+        self.assertEqual([o.get("place_heard") for o in core["outline"]], [None, "soul number40", None, None])
+        self.assertEqual(sum("place_heard" in w for w in warn), 2)
+        core["outline"][0]["place_heard"] = 27
+        self.assertTrue(any("place_heard" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_a_done_row_stays_done_when_only_the_minor_version_changes(self):
+        row = {"qid": "yt:1", "content_id": "a" * 16}
+        self.assertEqual(J.job_key(row, "v1.0", "opus"), J.job_key(row, "v1.1", "opus"))
+        self.assertNotEqual(J.job_key(row, "v1.0", "opus"), J.job_key(row, "v2.0", "opus"))
+
     def test_a_gap_without_speech_is_no_gap(self):
         def late(core, items):
             core["outline"][1]["s"] = 450

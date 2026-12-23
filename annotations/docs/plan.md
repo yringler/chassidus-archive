@@ -161,6 +161,14 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 
 **Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened.
 
+### v1.1: the place of a section (2026-12-23)
+
+`outline[].place_heard` holds the chapter, siman, se'if, daf, page or line a section is in, when the teacher says it there. It is null otherwise. Two trials with Opus came before it was used:
+
+- 8 recordings that had been read with v1.0 (5 Hebrew or Yiddish, 3 English) were read with v1.1. It gave 19 places. Each was looked up in the transcript: all are said in their section, and none is made up. Two of the 8 listed fewer rows in `covers` than v1.0 had.
+- 4 of the 8, the two with fewer rows among them, were read again twice: with v1.0, and with a clearer v1.1 that says the field changes nothing in `covers`. The second v1.0 reading of one recording also gave 2 rows where the first gave 4, so that difference is between any two readings. The clearer v1.1 gave as many rows as the second v1.0 reading or more in 3 of the 4 (4 and 2, 3 and 2, 9 and 6) and one less in the last (2 and 3). Sections, moments and citations stayed in the range of the v1.0 readings, or went a little past it either way.
+- Of its 13 places one is doubtful: the teacher names a se'if while saying where he had been, and it is not clear that the section is in it. The checker can tell that a place was said, not that it was meant.
+
 ## 4. Quality
 
 Code grades every transcript first: loops, empty stretches, words a minute, the language check, and the model's confidence against its own normal range. Confidence alone is not enough: the Hebrew model on Yiddish audio writes confident nonsense **[V]**.
