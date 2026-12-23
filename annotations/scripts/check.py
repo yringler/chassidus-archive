@@ -80,7 +80,7 @@ GAP = 60             # seconds an outline may leave between two sections
 END_SHARE = 0.05     # some copied words must come from this last part
 SHORT, MEDIUM = 5 * 60, 15 * 60
 QUIET = 10           # words a minute: under this a stretch is silence or a niggun, and nobody is asked to account for it
-SUNG = 40            # the same for the end of a recording that the outline calls a niggun
+SUNG = 40            # the same for the end of a recording that the outline calls a niggun or l'chaims
 
 TALK = 10 * 60       # seconds at the end, of talk after the class or of unreadable text, that need no copied words
 
@@ -346,8 +346,8 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
     if length >= MEDIUM and not insufficient and segs:
         words_end = segs[-1][1]
         sung = None
-        for o in reversed(outline):             # an ending that is only sung has nothing to copy
-            if o["kind"] != "niggun":
+        for o in reversed(outline):             # an ending that is only sung, or l'chaims called out, has nothing to copy
+            if o["kind"] not in ("niggun", "lchaim"):
                 break
             sung = o["s"]
         if sung is not None and pace(segs, sung, words_end) < SUNG:
