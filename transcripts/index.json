@@ -26,7 +26,7 @@
   "data/lang/": "one row per recording with LID windows, key key (source code x 10^13 + id)",
   "data/lang_summary.json": "language counts and agreement with the data",
   "data/openings/": "one row per recording with an opening transcript, key key",
-  "data/yi_ab/": "sample.json: the recordings of the Yiddish model test; scores.json once it has run",
+  "data/yi_ab/": "sample.json: the recordings of the Yiddish model test; scores.json: its results",
   "data/files/": "one row per transcript file in R2, one dataset per source, key n; columns in data/files/README.md (empty until the first upload)",
   "data/summary.json": "counts of this build",
   "raw/README.md": "recapture rules; outputs not committed",

@@ -192,6 +192,21 @@ def matched(ref, hyp):
     return {i for b in difflib.SequenceMatcher(None, ref, hyp, autojunk=False).get_matching_blocks() for i in range(b.a, b.a + b.size)}
 
 
+def left_out(seq, batch):
+    """The sequential text's segments of which the batched text covers less than 30% of the time: what batching passed over."""
+    n = int(max([s[1] for s in seq + batch], default=0) * 10) + 1
+    cov = [0] * n
+    for s in batch:
+        lo, hi = int(s[0] * 10), int(s[1] * 10)
+        cov[lo:hi] = [1] * (hi - lo)
+    out = []
+    for s in seq:
+        lo, hi = int(s[0] * 10), max(int(s[1] * 10), int(s[0] * 10) + 1)
+        if sum(cov[lo:hi]) < 0.3 * (hi - lo):
+            out.append(s)
+    return out
+
+
 def cmd_score(a):
     from compare import edits, norm
     from worker import is_loop
@@ -226,6 +241,10 @@ def cmd_score(a):
                 x[c].update(ref_words=len(ref), edits=edits(ref, w), lk=len(lk), lk_found=len(lk & ok))
         for p, q in (("turbo-batch", "large-batch"), ("turbo-seq", "large-seq"), ("turbo-batch", "large-seq"), ("large-batch", "large-seq")):
             x[f"{p} vs {q}"] = edits(words[q, r["id"]], words[p, r["id"]])
+        for m in ("turbo", "large"):
+            gap = left_out(*(res[f"{m}-{how}", r["id"]]["segs"] for how in ("seq", "batch")))
+            w = [z for z in norm(" ".join(s[2] for s in gap)) if re.search("[א-ת]", z)]
+            x[f"{m}: left out by batching"] = {"seconds": round(sum(s[1] - s[0] for s in gap)), "words": len(w), "unknown": sum(z not in known for z in w)}
         rows.append(x)
     summary = {}
     for grp in ("archive", "emunas", "all"):
@@ -244,6 +263,12 @@ def cmd_score(a):
                                    "sofer_lashon_kodesh_found_pct": round(100 * t["lk_found"] / t["lk"], 1)} if t["ref_words"] else {})}
         for k in [k for k in g[0] if " vs " in k]:
             summary[grp][k + " (words that differ, %)"] = round(100 * sum(x[k] for x in g) / sum(x[k.split(" vs ")[1]]["words"] for x in g), 1)
+        for m in ("turbo", "large"):
+            t = collections.Counter()
+            for x in g:
+                t.update(x[f"{m}: left out by batching"])
+            summary[grp][f"{m}: left out by batching"] = {"seconds_per_hour": round(t["seconds"] / hours), "words_per_hour": round(t["words"] / hours),
+                                                          "unknown_words_pct": round(100 * t["unknown"] / t["words"], 1)}
         better = [sum(x["large-" + m]["unknown"] / x["large-" + m]["hebrew_letters"] < x["turbo-" + m]["unknown"] / x["turbo-" + m]["hebrew_letters"]
                       for x in g) for m in ("batch", "seq")]
         summary[grp]["large has fewer unknown words in (batch, seq)"] = better

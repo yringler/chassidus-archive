@@ -1,0 +1,949 @@
+{
+ "summary": {
+  "archive": {
+   "recordings": 8,
+   "hours": 2.0,
+   "turbo-batch": {
+    "words_per_hour": 7358,
+    "unknown_words_pct": 20.1,
+    "loops_per_hour": 0.0,
+    "x_real_time": 43.3
+   },
+   "large-batch": {
+    "words_per_hour": 7390,
+    "unknown_words_pct": 14.9,
+    "loops_per_hour": 0.0,
+    "x_real_time": 14.1
+   },
+   "turbo-seq": {
+    "words_per_hour": 8314,
+    "unknown_words_pct": 22.4,
+    "loops_per_hour": 0.5,
+    "x_real_time": 9.1
+   },
+   "large-seq": {
+    "words_per_hour": 8338,
+    "unknown_words_pct": 16.7,
+    "loops_per_hour": 0.5,
+    "x_real_time": 1.7
+   },
+   "turbo-batch vs large-batch (words that differ, %)": 54.3,
+   "turbo-seq vs large-seq (words that differ, %)": 58.9,
+   "turbo-batch vs large-seq (words that differ, %)": 60.8,
+   "large-batch vs large-seq (words that differ, %)": 49.4,
+   "turbo: left out by batching": {
+    "seconds_per_hour": 254,
+    "words_per_hour": 890,
+    "unknown_words_pct": 24.0
+   },
+   "large: left out by batching": {
+    "seconds_per_hour": 306,
+    "words_per_hour": 937,
+    "unknown_words_pct": 17.6
+   },
+   "large has fewer unknown words in (batch, seq)": [
+    8,
+    8
+   ]
+  },
+  "emunas": {
+   "recordings": 8,
+   "hours": 2.05,
+   "turbo-batch": {
+    "words_per_hour": 7156,
+    "unknown_words_pct": 17.9,
+    "loops_per_hour": 0.0,
+    "x_real_time": 42.1,
+    "sofer_wer_pct": 57.1,
+    "sofer_lashon_kodesh_found_pct": 33.5
+   },
+   "large-batch": {
+    "words_per_hour": 7154,
+    "unknown_words_pct": 13.5,
+    "loops_per_hour": 0.0,
+    "x_real_time": 14.2,
+    "sofer_wer_pct": 53.0,
+    "sofer_lashon_kodesh_found_pct": 40.4
+   },
+   "turbo-seq": {
+    "words_per_hour": 7412,
+    "unknown_words_pct": 19.1,
+    "loops_per_hour": 0.0,
+    "x_real_time": 13.5,
+    "sofer_wer_pct": 57.3,
+    "sofer_lashon_kodesh_found_pct": 33.5
+   },
+   "large-seq": {
+    "words_per_hour": 7431,
+    "unknown_words_pct": 15.1,
+    "loops_per_hour": 0.0,
+    "x_real_time": 2.7,
+    "sofer_wer_pct": 52.6,
+    "sofer_lashon_kodesh_found_pct": 42.8
+   },
+   "turbo-batch vs large-batch (words that differ, %)": 40.7,
+   "turbo-seq vs large-seq (words that differ, %)": 43.6,
+   "turbo-batch vs large-seq (words that differ, %)": 44.0,
+   "large-batch vs large-seq (words that differ, %)": 31.5,
+   "turbo: left out by batching": {
+    "seconds_per_hour": 67,
+    "words_per_hour": 212,
+    "unknown_words_pct": 22.5
+   },
+   "large: left out by batching": {
+    "seconds_per_hour": 57,
+    "words_per_hour": 184,
+    "unknown_words_pct": 14.3
+   },
+   "large has fewer unknown words in (batch, seq)": [
+    8,
+    8
+   ]
+  },
+  "all": {
+   "recordings": 16,
+   "hours": 4.05,
+   "turbo-batch": {
+    "words_per_hour": 7256,
+    "unknown_words_pct": 19.0,
+    "loops_per_hour": 0.0,
+    "x_real_time": 42.7,
+    "sofer_wer_pct": 57.1,
+    "sofer_lashon_kodesh_found_pct": 33.5
+   },
+   "large-batch": {
+    "words_per_hour": 7270,
+    "unknown_words_pct": 14.2,
+    "loops_per_hour": 0.0,
+    "x_real_time": 14.2,
+    "sofer_wer_pct": 53.0,
+    "sofer_lashon_kodesh_found_pct": 40.4
+   },
+   "turbo-seq": {
+    "words_per_hour": 7857,
+    "unknown_words_pct": 20.8,
+    "loops_per_hour": 0.25,
+    "x_real_time": 10.9,
+    "sofer_wer_pct": 57.3,
+    "sofer_lashon_kodesh_found_pct": 33.5
+   },
+   "large-seq": {
+    "words_per_hour": 7879,
+    "unknown_words_pct": 15.9,
+    "loops_per_hour": 0.25,
+    "x_real_time": 2.1,
+    "sofer_wer_pct": 52.6,
+    "sofer_lashon_kodesh_found_pct": 42.8
+   },
+   "turbo-batch vs large-batch (words that differ, %)": 47.5,
+   "turbo-seq vs large-seq (words that differ, %)": 51.6,
+   "turbo-batch vs large-seq (words that differ, %)": 52.8,
+   "large-batch vs large-seq (words that differ, %)": 40.9,
+   "turbo: left out by batching": {
+    "seconds_per_hour": 160,
+    "words_per_hour": 547,
+    "unknown_words_pct": 23.7
+   },
+   "large: left out by batching": {
+    "seconds_per_hour": 180,
+    "words_per_hour": 556,
+    "unknown_words_pct": 17.1
+   },
+   "large has fewer unknown words in (batch, seq)": [
+    16,
+    16
+   ]
+  },
+  "large-seq windows": {
+   "n": 575,
+   "decoded_at_temperature_above_0": 243,
+   "kept_though_over_2.4": 88
+  }
+ },
+ "recordings": [
+  {
+   "id": "rid-1009356",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 2147,
+    "unknown": 491,
+    "hebrew_letters": 2147,
+    "loops": 0,
+    "secs": 21.4
+   },
+   "large-batch": {
+    "words": 2141,
+    "unknown": 343,
+    "hebrew_letters": 2140,
+    "loops": 0,
+    "secs": 68.5
+   },
+   "turbo-seq": {
+    "words": 2451,
+    "unknown": 567,
+    "hebrew_letters": 2438,
+    "loops": 0,
+    "secs": 121.8
+   },
+   "large-seq": {
+    "words": 2363,
+    "unknown": 433,
+    "hebrew_letters": 2362,
+    "loops": 0,
+    "secs": 468.6
+   },
+   "turbo-batch vs large-batch": 1103,
+   "turbo-seq vs large-seq": 1321,
+   "turbo-batch vs large-seq": 1434,
+   "large-batch vs large-seq": 1092,
+   "turbo: left out by batching": {
+    "seconds": 58,
+    "words": 223,
+    "unknown": 44
+   },
+   "large: left out by batching": {
+    "seconds": 70,
+    "words": 243,
+    "unknown": 41
+   }
+  },
+  {
+   "id": "rid-1011406",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1988,
+    "unknown": 401,
+    "hebrew_letters": 1988,
+    "loops": 0,
+    "secs": 22.1
+   },
+   "large-batch": {
+    "words": 1967,
+    "unknown": 320,
+    "hebrew_letters": 1967,
+    "loops": 0,
+    "secs": 68.9
+   },
+   "turbo-seq": {
+    "words": 2276,
+    "unknown": 546,
+    "hebrew_letters": 2262,
+    "loops": 0,
+    "secs": 118.7
+   },
+   "large-seq": {
+    "words": 2291,
+    "unknown": 408,
+    "hebrew_letters": 2283,
+    "loops": 0,
+    "secs": 527.5
+   },
+   "turbo-batch vs large-batch": 1275,
+   "turbo-seq vs large-seq": 1645,
+   "turbo-batch vs large-seq": 1664,
+   "large-batch vs large-seq": 1380,
+   "turbo: left out by batching": {
+    "seconds": 118,
+    "words": 441,
+    "unknown": 112
+   },
+   "large: left out by batching": {
+    "seconds": 130,
+    "words": 354,
+    "unknown": 83
+   }
+  },
+  {
+   "id": "rid-1004884",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1531,
+    "unknown": 448,
+    "hebrew_letters": 1531,
+    "loops": 0,
+    "secs": 20.1
+   },
+   "large-batch": {
+    "words": 1625,
+    "unknown": 353,
+    "hebrew_letters": 1625,
+    "loops": 0,
+    "secs": 56.5
+   },
+   "turbo-seq": {
+    "words": 1968,
+    "unknown": 612,
+    "hebrew_letters": 1958,
+    "loops": 0,
+    "secs": 112.0
+   },
+   "large-seq": {
+    "words": 1980,
+    "unknown": 461,
+    "hebrew_letters": 1972,
+    "loops": 0,
+    "secs": 638.1
+   },
+   "turbo-batch vs large-batch": 1223,
+   "turbo-seq vs large-seq": 1497,
+   "turbo-batch vs large-seq": 1530,
+   "large-batch vs large-seq": 1322,
+   "turbo: left out by batching": {
+    "seconds": 106,
+    "words": 337,
+    "unknown": 95
+   },
+   "large: left out by batching": {
+    "seconds": 103,
+    "words": 331,
+    "unknown": 65
+   }
+  },
+  {
+   "id": "rid-1005933",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1834,
+    "unknown": 297,
+    "hebrew_letters": 1834,
+    "loops": 0,
+    "secs": 20.7
+   },
+   "large-batch": {
+    "words": 1829,
+    "unknown": 219,
+    "hebrew_letters": 1829,
+    "loops": 0,
+    "secs": 61.4
+   },
+   "turbo-seq": {
+    "words": 1852,
+    "unknown": 315,
+    "hebrew_letters": 1849,
+    "loops": 0,
+    "secs": 63.5
+   },
+   "large-seq": {
+    "words": 1970,
+    "unknown": 267,
+    "hebrew_letters": 1969,
+    "loops": 0,
+    "secs": 402.8
+   },
+   "turbo-batch vs large-batch": 897,
+   "turbo-seq vs large-seq": 959,
+   "turbo-batch vs large-seq": 991,
+   "large-batch vs large-seq": 695,
+   "turbo: left out by batching": {
+    "seconds": 9,
+    "words": 39,
+    "unknown": 4
+   },
+   "large: left out by batching": {
+    "seconds": 37,
+    "words": 101,
+    "unknown": 20
+   }
+  },
+  {
+   "id": "cn-8658",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1714,
+    "unknown": 401,
+    "hebrew_letters": 1714,
+    "loops": 0,
+    "secs": 20.8
+   },
+   "large-batch": {
+    "words": 1736,
+    "unknown": 283,
+    "hebrew_letters": 1736,
+    "loops": 0,
+    "secs": 58.2
+   },
+   "turbo-seq": {
+    "words": 1838,
+    "unknown": 523,
+    "hebrew_letters": 1824,
+    "loops": 0,
+    "secs": 112.8
+   },
+   "large-seq": {
+    "words": 1911,
+    "unknown": 355,
+    "hebrew_letters": 1905,
+    "loops": 0,
+    "secs": 683.9
+   },
+   "turbo-batch vs large-batch": 1027,
+   "turbo-seq vs large-seq": 1351,
+   "turbo-batch vs large-seq": 1307,
+   "large-batch vs large-seq": 1109,
+   "turbo: left out by batching": {
+    "seconds": 63,
+    "words": 189,
+    "unknown": 60
+   },
+   "large: left out by batching": {
+    "seconds": 52,
+    "words": 160,
+    "unknown": 37
+   }
+  },
+  {
+   "id": "cn-13422",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1656,
+    "unknown": 255,
+    "hebrew_letters": 1656,
+    "loops": 0,
+    "secs": 19.1
+   },
+   "large-batch": {
+    "words": 1665,
+    "unknown": 181,
+    "hebrew_letters": 1665,
+    "loops": 0,
+    "secs": 59.1
+   },
+   "turbo-seq": {
+    "words": 1702,
+    "unknown": 271,
+    "hebrew_letters": 1701,
+    "loops": 0,
+    "secs": 45.7
+   },
+   "large-seq": {
+    "words": 1696,
+    "unknown": 201,
+    "hebrew_letters": 1696,
+    "loops": 0,
+    "secs": 163.1
+   },
+   "turbo-batch vs large-batch": 616,
+   "turbo-seq vs large-seq": 660,
+   "turbo-batch vs large-seq": 667,
+   "large-batch vs large-seq": 473,
+   "turbo: left out by batching": {
+    "seconds": 8,
+    "words": 15,
+    "unknown": 2
+   },
+   "large: left out by batching": {
+    "seconds": 10,
+    "words": 29,
+    "unknown": 3
+   }
+  },
+  {
+   "id": "yt-11346",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 2200,
+    "unknown": 412,
+    "hebrew_letters": 2200,
+    "loops": 0,
+    "secs": 24.0
+   },
+   "large-batch": {
+    "words": 2221,
+    "unknown": 310,
+    "hebrew_letters": 2221,
+    "loops": 0,
+    "secs": 77.8
+   },
+   "turbo-seq": {
+    "words": 2505,
+    "unknown": 539,
+    "hebrew_letters": 2498,
+    "loops": 1,
+    "secs": 122.8
+   },
+   "large-seq": {
+    "words": 2458,
+    "unknown": 393,
+    "hebrew_letters": 2453,
+    "loops": 0,
+    "secs": 649.1
+   },
+   "turbo-batch vs large-batch": 1172,
+   "turbo-seq vs large-seq": 1496,
+   "turbo-batch vs large-seq": 1509,
+   "large-batch vs large-seq": 1312,
+   "turbo: left out by batching": {
+    "seconds": 66,
+    "words": 261,
+    "unknown": 64
+   },
+   "large: left out by batching": {
+    "seconds": 73,
+    "words": 256,
+    "unknown": 37
+   }
+  },
+  {
+   "id": "yt-3387",
+   "from": "archive",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1646,
+    "unknown": 248,
+    "hebrew_letters": 1643,
+    "loops": 0,
+    "secs": 17.9
+   },
+   "large-batch": {
+    "words": 1595,
+    "unknown": 200,
+    "hebrew_letters": 1595,
+    "loops": 0,
+    "secs": 59.4
+   },
+   "turbo-seq": {
+    "words": 2035,
+    "unknown": 334,
+    "hebrew_letters": 2032,
+    "loops": 0,
+    "secs": 96.8
+   },
+   "large-seq": {
+    "words": 2008,
+    "unknown": 256,
+    "hebrew_letters": 1998,
+    "loops": 1,
+    "secs": 583.8
+   },
+   "turbo-batch vs large-batch": 709,
+   "turbo-seq vs large-seq": 890,
+   "turbo-batch vs large-seq": 1038,
+   "large-batch vs large-seq": 854,
+   "turbo: left out by batching": {
+    "seconds": 81,
+    "words": 274,
+    "unknown": 46
+   },
+   "large: left out by batching": {
+    "seconds": 138,
+    "words": 400,
+    "unknown": 44
+   }
+  },
+  {
+   "id": "y-simchos-bar-mitzvah-03-bar-mitzva-toldos",
+   "from": "emunas",
+   "seconds": 606,
+   "turbo-batch": {
+    "words": 1186,
+    "unknown": 239,
+    "hebrew_letters": 1186,
+    "loops": 0,
+    "secs": 14.0,
+    "ref_words": 1226,
+    "edits": 782,
+    "lk": 273,
+    "lk_found": 94
+   },
+   "large-batch": {
+    "words": 1208,
+    "unknown": 179,
+    "hebrew_letters": 1208,
+    "loops": 0,
+    "secs": 41.6,
+    "ref_words": 1226,
+    "edits": 750,
+    "lk": 273,
+    "lk_found": 109
+   },
+   "turbo-seq": {
+    "words": 1229,
+    "unknown": 262,
+    "hebrew_letters": 1227,
+    "loops": 0,
+    "secs": 33.7,
+    "ref_words": 1226,
+    "edits": 798,
+    "lk": 273,
+    "lk_found": 78
+   },
+   "large-seq": {
+    "words": 1241,
+    "unknown": 208,
+    "hebrew_letters": 1241,
+    "loops": 0,
+    "secs": 158.1,
+    "ref_words": 1226,
+    "edits": 727,
+    "lk": 273,
+    "lk_found": 119
+   },
+   "turbo-batch vs large-batch": 656,
+   "turbo-seq vs large-seq": 712,
+   "turbo-batch vs large-seq": 702,
+   "large-batch vs large-seq": 569,
+   "turbo: left out by batching": {
+    "seconds": 13,
+    "words": 46,
+    "unknown": 18
+   },
+   "large: left out by batching": {
+    "seconds": 1,
+    "words": 3,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "y-sets-emunah-01-a-emunah-yiddish",
+   "from": "emunas",
+   "seconds": 1376,
+   "turbo-batch": {
+    "words": 2761,
+    "unknown": 518,
+    "hebrew_letters": 2753,
+    "loops": 0,
+    "secs": 31.1,
+    "ref_words": 2897,
+    "edits": 1571,
+    "lk": 593,
+    "lk_found": 196
+   },
+   "large-batch": {
+    "words": 2771,
+    "unknown": 376,
+    "hebrew_letters": 2764,
+    "loops": 0,
+    "secs": 94.8,
+    "ref_words": 2897,
+    "edits": 1436,
+    "lk": 593,
+    "lk_found": 241
+   },
+   "turbo-seq": {
+    "words": 2983,
+    "unknown": 591,
+    "hebrew_letters": 2965,
+    "loops": 0,
+    "secs": 135.1,
+    "ref_words": 2897,
+    "edits": 1566,
+    "lk": 593,
+    "lk_found": 212
+   },
+   "large-seq": {
+    "words": 2961,
+    "unknown": 454,
+    "hebrew_letters": 2958,
+    "loops": 0,
+    "secs": 587.0,
+    "ref_words": 2897,
+    "edits": 1440,
+    "lk": 593,
+    "lk_found": 252
+   },
+   "turbo-batch vs large-batch": 1198,
+   "turbo-seq vs large-seq": 1372,
+   "turbo-batch vs large-seq": 1380,
+   "large-batch vs large-seq": 1009,
+   "turbo: left out by batching": {
+    "seconds": 48,
+    "words": 167,
+    "unknown": 41
+   },
+   "large: left out by batching": {
+    "seconds": 49,
+    "words": 138,
+    "unknown": 20
+   }
+  },
+  {
+   "id": "y-parsha-sefer-shemois-04-06-beshalach",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1649,
+    "unknown": 358,
+    "hebrew_letters": 1645,
+    "loops": 0,
+    "secs": 20.9
+   },
+   "large-batch": {
+    "words": 1619,
+    "unknown": 257,
+    "hebrew_letters": 1608,
+    "loops": 0,
+    "secs": 57.8
+   },
+   "turbo-seq": {
+    "words": 1667,
+    "unknown": 373,
+    "hebrew_letters": 1666,
+    "loops": 0,
+    "secs": 59.7
+   },
+   "large-seq": {
+    "words": 1655,
+    "unknown": 298,
+    "hebrew_letters": 1641,
+    "loops": 0,
+    "secs": 257.9
+   },
+   "turbo-batch vs large-batch": 631,
+   "turbo-seq vs large-seq": 700,
+   "turbo-batch vs large-seq": 693,
+   "large-batch vs large-seq": 470,
+   "turbo: left out by batching": {
+    "seconds": 1,
+    "words": 5,
+    "unknown": 1
+   },
+   "large: left out by batching": {
+    "seconds": 4,
+    "words": 16,
+    "unknown": 4
+   }
+  },
+  {
+   "id": "y-sets-teffilah-03-a-tefilah",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1874,
+    "unknown": 345,
+    "hebrew_letters": 1866,
+    "loops": 0,
+    "secs": 22.4
+   },
+   "large-batch": {
+    "words": 1878,
+    "unknown": 253,
+    "hebrew_letters": 1878,
+    "loops": 0,
+    "secs": 66.0
+   },
+   "turbo-seq": {
+    "words": 1881,
+    "unknown": 359,
+    "hebrew_letters": 1881,
+    "loops": 0,
+    "secs": 62.2
+   },
+   "large-seq": {
+    "words": 1923,
+    "unknown": 301,
+    "hebrew_letters": 1908,
+    "loops": 0,
+    "secs": 388.2
+   },
+   "turbo-batch vs large-batch": 607,
+   "turbo-seq vs large-seq": 679,
+   "turbo-batch vs large-seq": 691,
+   "large-batch vs large-seq": 498,
+   "turbo: left out by batching": {
+    "seconds": 5,
+    "words": 6,
+    "unknown": 0
+   },
+   "large: left out by batching": {
+    "seconds": 7,
+    "words": 20,
+    "unknown": 1
+   }
+  },
+  {
+   "id": "y-zemanim-elull-tishery-01-02-elul",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 2087,
+    "unknown": 358,
+    "hebrew_letters": 2085,
+    "loops": 0,
+    "secs": 23.8
+   },
+   "large-batch": {
+    "words": 2082,
+    "unknown": 289,
+    "hebrew_letters": 2081,
+    "loops": 0,
+    "secs": 71.5
+   },
+   "turbo-seq": {
+    "words": 2303,
+    "unknown": 412,
+    "hebrew_letters": 2300,
+    "loops": 0,
+    "secs": 76.1
+   },
+   "large-seq": {
+    "words": 2241,
+    "unknown": 327,
+    "hebrew_letters": 2240,
+    "loops": 0,
+    "secs": 384.1
+   },
+   "turbo-batch vs large-batch": 945,
+   "turbo-seq vs large-seq": 1056,
+   "turbo-batch vs large-seq": 1139,
+   "large-batch vs large-seq": 847,
+   "turbo: left out by batching": {
+    "seconds": 56,
+    "words": 167,
+    "unknown": 32
+   },
+   "large: left out by batching": {
+    "seconds": 37,
+    "words": 132,
+    "unknown": 24
+   }
+  },
+  {
+   "id": "y-sets-new-tanya-06-tanya-new",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1854,
+    "unknown": 271,
+    "hebrew_letters": 1853,
+    "loops": 0,
+    "secs": 22.1
+   },
+   "large-batch": {
+    "words": 1857,
+    "unknown": 208,
+    "hebrew_letters": 1854,
+    "loops": 0,
+    "secs": 63.9
+   },
+   "turbo-seq": {
+    "words": 1884,
+    "unknown": 321,
+    "hebrew_letters": 1883,
+    "loops": 0,
+    "secs": 85.5
+   },
+   "large-seq": {
+    "words": 1864,
+    "unknown": 216,
+    "hebrew_letters": 1860,
+    "loops": 0,
+    "secs": 430.0
+   },
+   "turbo-batch vs large-batch": 700,
+   "turbo-seq vs large-seq": 756,
+   "turbo-batch vs large-seq": 760,
+   "large-batch vs large-seq": 561,
+   "turbo: left out by batching": {
+    "seconds": 4,
+    "words": 16,
+    "unknown": 0
+   },
+   "large: left out by batching": {
+    "seconds": 7,
+    "words": 27,
+    "unknown": 1
+   }
+  },
+  {
+   "id": "y-sets-eretz-yisrael-03-ey-kedshous-e-y-17-tammuz-5767",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1541,
+    "unknown": 230,
+    "hebrew_letters": 1541,
+    "loops": 0,
+    "secs": 19.5
+   },
+   "large-batch": {
+    "words": 1507,
+    "unknown": 172,
+    "hebrew_letters": 1506,
+    "loops": 0,
+    "secs": 58.3
+   },
+   "turbo-seq": {
+    "words": 1453,
+    "unknown": 249,
+    "hebrew_letters": 1452,
+    "loops": 0,
+    "secs": 32.0
+   },
+   "large-seq": {
+    "words": 1537,
+    "unknown": 208,
+    "hebrew_letters": 1537,
+    "loops": 0,
+    "secs": 214.4
+   },
+   "turbo-batch vs large-batch": 548,
+   "turbo-seq vs large-seq": 625,
+   "turbo-batch vs large-seq": 569,
+   "large-batch vs large-seq": 338,
+   "turbo: left out by batching": {
+    "seconds": 2,
+    "words": 2,
+    "unknown": 1
+   },
+   "large: left out by batching": {
+    "seconds": 4,
+    "words": 10,
+    "unknown": 1
+   }
+  },
+  {
+   "id": "y-parsha-sefer-bereishes-02-06-noach",
+   "from": "emunas",
+   "seconds": 900,
+   "turbo-batch": {
+    "words": 1722,
+    "unknown": 308,
+    "hebrew_letters": 1722,
+    "loops": 0,
+    "secs": 21.6
+   },
+   "large-batch": {
+    "words": 1748,
+    "unknown": 239,
+    "hebrew_letters": 1745,
+    "loops": 0,
+    "secs": 66.7
+   },
+   "turbo-seq": {
+    "words": 1798,
+    "unknown": 335,
+    "hebrew_letters": 1795,
+    "loops": 0,
+    "secs": 61.8
+   },
+   "large-seq": {
+    "words": 1816,
+    "unknown": 281,
+    "hebrew_letters": 1808,
+    "loops": 0,
+    "secs": 320.7
+   },
+   "turbo-batch vs large-batch": 686,
+   "turbo-seq vs large-seq": 739,
+   "turbo-batch vs large-seq": 766,
+   "large-batch vs large-seq": 511,
+   "turbo: left out by batching": {
+    "seconds": 9,
+    "words": 26,
+    "unknown": 5
+   },
+   "large: left out by batching": {
+    "seconds": 7,
+    "words": 32,
+    "unknown": 3
+   }
+  }
+ ]
+}

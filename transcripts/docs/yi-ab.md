@@ -41,4 +41,20 @@ It needs `pip install kaggle numpy`, the token as in [runbook.md](runbook.md), a
 
 ## Results
 
-Not run yet.
+Run on 2026-12-23, all 64 transcripts ([scores.json](../data/yi_ab/scores.json)). **Listening has not been done, so the verdict is provisional.**
+
+| All 16 recordings, 4.05 h | `turbo-batch` (archive) | `large-batch` | `turbo-seq` | `large-seq` (emunas) |
+|---|---|---|---|---|
+| Unknown words | 19.0% | **14.2%** | 20.8% | 15.9% |
+| Words that differ from Sofer.ai (2 recordings) | 57.1% | 53.0% | 57.3% | **52.6%** |
+| Lashon Kodesh words found (same 2) | 33.5% | 40.4% | 33.5% | **42.8%** |
+| Words an hour | 7,256 | 7,270 | 7,857 | 7,879 |
+| Loops an hour | 0 | 0 | 0.25 | 0.25 |
+| Speed on a Kaggle T4, × real time | 43 | 14 | 11 | 2.1 |
+
+1. **The full large-v3 looks better.** It has fewer unknown words in all 16 recordings, 9 speakers, with either decoding, and is closer to Sofer.ai in both recordings that have one. The size of the gain is modest: about a quarter fewer unknown words, and 7 more Lashon Kodesh words found in every 100. Both models stay far from Sofer.ai.
+2. **Batching seems to skip speech, with either model.** The archive's settings return 8% fewer words than sequential decoding. On the archive's own recordings the sequential large-v3 text has 306 seconds an hour with (almost) no batched text beside them, on emunas's 57. The words there are unknown about as often as elsewhere (17.1% against 15.9%), so they read as speech, not invention; nobody has listened to them. The cause is not found. Unknown words are lower with batching, perhaps because the hard stretches are the ones left out.
+3. The two models' texts differ in 47.5% of words with the archive's settings; the noise floor for Yiddish is about 5% ([vast.md](vast.md)).
+4. Sequential large-v3 is slow because it retries: 243 of 575 windows were decoded again at a higher temperature, many of them set off by the loop check that misreads Hebrew letters.
+
+**What a redo would cost** (estimate): large-v3 with the archive's settings takes 3 times turbo's GPU time. With Yiddish turbo at 245 × real time on an RTX 5070 Ti at $0.20–0.25 an hour, large-v3 is about $2.50–3.10 per 1,000 hours, so $22–27 for the 8,899 hours known to be Yiddish on 2026-12-23. Sequential decoding would cost about 7 times that.
