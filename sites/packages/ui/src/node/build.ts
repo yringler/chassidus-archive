@@ -80,7 +80,7 @@ export function inlineImports(file: string, seen = new Set<string>()): string {
   if (seen.has(file)) return '';
   seen.add(file);
   let css = readFileSync(file, 'utf8');
-  if (file.endsWith('themes/awesome.css')) css = stripRemoteFontImport(css);
+  if (file.replaceAll('\\', '/').endsWith('themes/awesome.css')) css = stripRemoteFontImport(css);
   return css.replace(/@import url\('([^']+)'\);[^\n]*\n?/g, (_m, url: string) => {
     if (/^[a-z]+:|^\/\//i.test(url)) throw new Error(`@tlt/ui: remote @import in ${file}: ${url}`);
     return inlineImports(resolve(dirname(file), url), seen) + '\n';

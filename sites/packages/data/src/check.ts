@@ -129,7 +129,7 @@ export const YtchassidusFieldsC = obj({
     'title_work_alias', 'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'title_topic_class_on', 'ls_title', 'title_mitzva',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
     'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'title_year_over_playlist', 'dibur_words_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy')),
-  quality: arr(lit('stub', 'removed', 'no_audio')), audio_status: lit('ok', 'copy', 'none'), audio_url_method: nul(lit('r2_staging')),
+  quality: arr(lit('stub', 'removed', 'no_audio')), audio_status: lit('ok', 'copy', 'none'), audio_url_method: nul(lit('r2_upload')),
   same_as: nul(obj({ src: str, id: int, rid: nul(int), method: str, tier: lit('A', 'B'), score: nul(num) })),
 }, ['speaker_name']);
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
