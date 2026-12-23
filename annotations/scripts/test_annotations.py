@@ -363,7 +363,7 @@ class Guide(unittest.TestCase):
         ch["sections"][0]["blocks"][0]["text_en"] = "<script>x</script> *bittul*"
         page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
         self.assertIn("&lt;script&gt;x&lt;/script&gt; <i>bittul</i>", page)
-        self.assertIn("https://a/x.mp3#t=0", page)
+        self.assertIn("https://a/x.mp3#t=0,300", page)
 
     def test_preview_of_a_whole_guide(self):
         two = chapter()

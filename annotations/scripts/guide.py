@@ -198,7 +198,7 @@ def times(b, x, by_qid):
     for a in b["audio"]:
         c, at = by_qid.get(a["qid"]), clock(a["s"])
         if c:
-            url = html.escape(f"{c['audio_url']}#t={int(a['s'])}")
+            url = html.escape(f"{c['audio_url']}#t={int(a['s'])},{int(a['e'])}")
             at = f'<a href="{url}" target="_blank" rel="noopener">▶ {LABEL[x]["class"]} {c["n"]} · <bdi>{at}</bdi></a>'
         out.append((LABEL[x]["again"] + " " if a["role"] == "again" else "") + at)
     return '<span class="t">' + ", ".join(out) + "</span>"

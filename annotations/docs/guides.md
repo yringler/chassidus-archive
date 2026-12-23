@@ -22,6 +22,7 @@ In the private repository, until a person has listened: `guides/<guide_id>/guide
 - `kind`: `explanation`, `question`, `mashal` (also a worked example), `story`, `practice`, `aside`.
 - `whose`: `source` (the text taught), `teacher`, `rebbe` (any Rebbe he quotes; the text says which), `other`, `unclear`.
 - `opening_words_he`: the first words of the printed text the section explains. At most six, taken from print (`print:chabadlibrary`), never from the transcript; null until the print has been checked.
+- **What a player may play:** a block's `audio`, from `s` to `e`, stopping at `e`. A section's `audio` says where the section is, and may run across stretches that were left out: use only its start, or play the clips of its blocks.
 - Ids are words, given once and never used again for something else.
 - `text` may hold `*italics*` for a transliterated term, and nothing else.
 
@@ -69,7 +70,9 @@ The checker finds missing languages, times outside the class, class that nothing
 - **A clip that starts late or runs into the next subject.** End on the last line used.
 - **A title that says more than its section.**
 
-All were corrected in both languages. Words that rest on a garbled line, and names nobody could confirm, are listed in each chapter's `notes` with the time to listen at.
+All were corrected in both languages. The corrected parts of those eight chapters were then checked once more (154 items): none wrong, 24 with a small fix, half of them in the clips. Several clips played a name or a remark that the text had left out on purpose, so check the clip as well as the words.
+
+Words that rest on a garbled line, and names nobody could confirm, are listed in each chapter's `notes` with the time to listen at.
 
 ## On the sites
 
