@@ -179,7 +179,7 @@
   },
   "size_otzer_B":{
    "items":131,
-   "hours":73.0
+   "hours":67.3
   }
  },
  "same_as_demoted_speaker_differs":10,
@@ -402,12 +402,12 @@
  },
  "review":{
   "class_audio":1,
-  "duplicate_override":70,
+  "duplicate_override":79,
   "event_audio":66,
   "event_audio_longer":2,
   "hemshech_unplaced":5,
   "no_subject":482,
-  "probable_same":159,
+  "probable_same":148,
   "quality_deleted":37,
   "quality_no_audio":8,
   "quality_stub":42,

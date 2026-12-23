@@ -95,6 +95,10 @@ Reads whole files of the event groups (`event_audio.py groups`) from our own R2 
 - 2026-12-22, second round: the files of the class pairs and of the channel's second uploads (`class_groups`, `reuploads`), and the two groups the owner named: 821 more files (HM, otzer and R2; about 16 GB, 4 workers); 1,487 envelopes in all. The audio was deleted after each file.
 - Expected on a recapture: the same envelopes for files that did not change (np.save of the same float32 array); `build` then gives the same rows.
 
+## C12 `transcript_check.py fetch` (transcripts of the suspected copies, 2026-12-23)
+
+Reads the transcripts of both sides of every `size_otzer_B` pair from our own R2 (`https://chassidus.torahlearningtools.com/` + `r2_key` of `transcripts/data/files/`), 6 at a time, each checked against the listed sha256, into `raw/transcript_check/<sha256>.json.gz`. 256 files, about 8 seconds. Resumable; no other host.
+
 ## C9 `fetch.py update` (resync against the committed data, ~1,420 requests, ~8 min)
 
 Captures only what changed since the last sync into `raw/update/`, in the same formats as C1 to C4 (`site/`, `listings/<key>/<n>.html.gz` with `pages.json`, `items/{videos,audio}/<id>.html.gz`, `heads.jsonl`), plus `run.json` (mode, times, request counts, findings). The baseline is the committed `data/items/`, `categories.json` and `sync_state.json`, never older captures, so it runs in a fresh clone. Rule: the docstring of `scripts/resync.py`; runbook, costs and what each step catches: [`../docs/resync.md`](../docs/resync.md). Then `scripts/build.py update` (committed data + `raw/update/` → `data/`).

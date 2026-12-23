@@ -1,6 +1,4 @@
-{"key":127354964742,"kind":"duplicate_override","item_key":12620,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4553]}
 {"key":127375447674,"kind":"speaker_several","item_key":8821,"detail":"the text names speakers 115,144","rids":[]}
-{"key":127436530320,"kind":"probable_same","item_key":2036,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004117]}
 {"key":127486766585,"kind":"speaker_list_differs","item_key":11083,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":127655940405,"kind":"no_subject","item_key":12776,"detail":"שיחה לפורים קטן חלק ב שנת תשעט","rids":[]}
 {"key":129455379715,"kind":"speaker_list_differs","item_key":10004,"detail":"site list says deutch; text names speaker 10","rids":[]}
@@ -76,7 +74,6 @@
 {"key":177138417657,"kind":"speaker_list_differs","item_key":10848,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":177390673346,"kind":"speaker_title_several","item_key":11678,"detail":"זאב כץ / לייבל אלטיין -> speaker None ()","rids":[]}
 {"key":177716241200,"kind":"no_subject","item_key":3747,"detail":"מאיפה מגיע הגאווה אחרי תפילה בעבודה","rids":[]}
-{"key":179294726584,"kind":"probable_same","item_key":2007,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004113]}
 {"key":179403607410,"kind":"speaker_list_differs","item_key":10864,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":181200182988,"kind":"no_subject","item_key":13352,"detail":"טרדות הפרנסה -כמה צריך לעבוד חלק ד - הרב מנדל וועכטר שנת תשפ","rids":[]}
 {"key":181485417297,"kind":"no_subject","item_key":2016,"detail":"התוועדות חנוכת בית - חלק א","rids":[]}
@@ -180,7 +177,6 @@
 {"key":243727791409,"kind":"quality_deleted","item_key":15004,"detail":"נמחק","rids":[]}
 {"key":244081067773,"kind":"speaker_name_match","item_key":13619,"detail":"מנדל ווכטר -> speaker 82 (title_name_normalised)","rids":[]}
 {"key":245627298265,"kind":"speaker_name_match","item_key":13858,"detail":"מרדכי ביסטרצקי -> speaker 20019 (title_speaker_name)","rids":[]}
-{"key":245668251608,"kind":"probable_same","item_key":2040,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004118]}
 {"key":246008743024,"kind":"quality_no_audio","item_key":565,"detail":"אגרת הקודש סימן כח חלק א","rids":[]}
 {"key":246031441187,"kind":"speaker_name_ambiguous","item_key":8419,"detail":"לאזאר: several 143,20023","rids":[]}
 {"key":246136728840,"kind":"speaker_list_differs","item_key":10828,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -198,3 +194,7 @@
 {"key":254525509780,"kind":"speaker_list_differs","item_key":9995,"detail":"site list says deutch; text names speaker 10","rids":[]}
 {"key":254624234352,"kind":"probable_same","item_key":4914,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004101]}
 {"key":254972547553,"kind":"no_subject","item_key":14070,"detail":"מסירת נפש של ילד קטן באושוויץ - הרב שבתי סלבטיצקי שנת תשפ","rids":[]}
+{"key":254981478440,"kind":"no_subject","item_key":2022,"detail":"בבא סאלי","rids":[]}
+{"key":255447330691,"kind":"speaker_title","item_key":14677,"detail":"מענדל רסקין -> speaker 20016 (title_speaker_name)","rids":[]}
+{"key":257984191698,"kind":"no_subject","item_key":13471,"detail":"פרשת השבוע עם הרב סופר בנושא האם האבות קיים את כל התורה? שנת תשפ","rids":[]}
+{"key":258264305733,"kind":"speaker_list_differs","item_key":11292,"detail":"site list says deutch; text names speaker 59","rids":[]}

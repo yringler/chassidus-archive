@@ -1,7 +1,3 @@
-{"key":254981478440,"kind":"no_subject","item_key":2022,"detail":"בבא סאלי","rids":[]}
-{"key":255447330691,"kind":"speaker_title","item_key":14677,"detail":"מענדל רסקין -> speaker 20016 (title_speaker_name)","rids":[]}
-{"key":257984191698,"kind":"no_subject","item_key":13471,"detail":"פרשת השבוע עם הרב סופר בנושא האם האבות קיים את כל התורה? שנת תשפ","rids":[]}
-{"key":258264305733,"kind":"speaker_list_differs","item_key":11292,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":258784656619,"kind":"speaker_name_match","item_key":14342,"detail":"English name in the title -> speaker 65 (text_name_en)","rids":[]}
 {"key":258818296351,"kind":"probable_same","item_key":1935,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004053]}
 {"key":262206888611,"kind":"no_subject","item_key":15434,"detail":"גנזים באנגלית - 17","rids":[]}
@@ -45,6 +41,7 @@
 {"key":288205077911,"kind":"speaker_name_match","item_key":14574,"detail":"English name in the title -> speaker 66 (text_name_en)","rids":[]}
 {"key":288435465816,"kind":"quality_deleted","item_key":15007,"detail":"נמחק","rids":[]}
 {"key":288641419467,"kind":"no_subject","item_key":14383,"detail":"יהודי מקיים את רצון העליון אפילו הוא לא יכול לקיים את המצווה הרב שלמה קפלן שנת תשפא","rids":[]}
+{"key":289168237249,"kind":"duplicate_override","item_key":2036,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004117]}
 {"key":290096788118,"kind":"no_subject","item_key":13895,"detail":"ff","rids":[]}
 {"key":290142658171,"kind":"probable_same","item_key":5832,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003709]}
 {"key":291192076123,"kind":"speaker_list_differs","item_key":10765,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -198,3 +195,6 @@
 {"key":365665953522,"kind":"speaker_name_match","item_key":6947,"detail":"טווערסקי -> speaker 57 (title_speaker_surname)","rids":[]}
 {"key":365991923761,"kind":"no_subject","item_key":4516,"detail":"בעולם הזה חוגג החיצוניות","rids":[]}
 {"key":366422948828,"kind":"speaker_name_match","item_key":14209,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
+{"key":366557566260,"kind":"speaker_title_over_list","item_key":10963,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
+{"key":366625381425,"kind":"speaker_list_differs","item_key":10114,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":367258023940,"kind":"speaker_title_none","item_key":15140,"detail":" -> speaker None ()","rids":[]}

@@ -115,7 +115,7 @@ export const ChasidutFieldsC = obj({
     // 2026-12-21 (../chasidut/scripts/archive_rules.py memory_words, class_on_topics)
     'title_genre_word', 'title_chazara', 'yoelchazara_match', 'title_topic_class_on')),
   quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
-  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts', 'event_audio', 'event_audio_longer', 'class_audio'), tier: lit('A', 'B') })),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'transcript_check', 'event_parts', 'event_audio', 'event_audio_longer', 'class_audio'), tier: lit('A', 'B') })),
 }, ['speaker_title', 'speaker_name']);
 /** `RecordingDetail.ytchassidus` (2026-12-21). */
 export const YtchassidusFieldsC = obj({

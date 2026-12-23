@@ -1,5 +1,3 @@
-{"key":1037599016119,"kind":"speaker_list_differs","item_key":11001,"detail":"site list says deutch; text names speaker 143","rids":[]}
-{"key":1037889610315,"kind":"probable_same","item_key":5978,"detail":"size_otzer_A but the archive recording is speaker 58, this item 74: not clustered","rids":[1004010]}
 {"key":1037941705901,"kind":"no_subject","item_key":13294,"detail":"ליל ׳ דסליחות מוצש - הרב יוסף יצחק אופן","rids":[]}
 {"key":1038358785135,"kind":"speaker_list_differs","item_key":10125,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":1038531359436,"kind":"duplicate_override","item_key":9905,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3590]}
@@ -9,7 +7,6 @@
 {"key":1039763444185,"kind":"speaker_name_match","item_key":13604,"detail":"אהרן דוד גאנץ -> speaker 32 (title_name_hand)","rids":[]}
 {"key":1040345669738,"kind":"event_audio_longer","item_key":6071,"detail":"1 item(s) of 8:cal:01-15:5774 = hm 12464: 4126 s against this side's 5363 s (-1237 s, 23.1%); joins 12464; audio partial; this one is the main one, its extra audio at [[0, 154], [4289, 5365]] s","rids":[12464]}
 {"key":1040463613527,"kind":"no_subject","item_key":14632,"detail":"shofer15","rids":[]}
-{"key":1040962009751,"kind":"probable_same","item_key":1996,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004111]}
 {"key":1041526858848,"kind":"probable_same","item_key":1035,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003505]}
 {"key":1041726960698,"kind":"no_subject","item_key":13525,"detail":"עין טובה במשנת הבעשט כק הגהצ מצאנז זוועהיל שליטא שנת תשפ","rids":[]}
 {"key":1042688995018,"kind":"no_subject","item_key":14078,"detail":"למה תסתכל על הילד שלך באופן שלילי הרב יוסף פלטיאל","rids":[]}
@@ -98,6 +95,7 @@
 {"key":1091902303652,"kind":"no_subject","item_key":774,"detail":"סעודת הודיה על נס","rids":[]}
 {"key":1093117226342,"kind":"speaker_list_differs","item_key":11188,"detail":"site list says deutch; text names speaker 40","rids":[]}
 {"key":1094064894423,"kind":"speaker_name_ambiguous","item_key":5731,"detail":"גורביץ: several 127,191","rids":[]}
+{"key":1094696780548,"kind":"duplicate_override","item_key":2037,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004116]}
 {"key":1094787353599,"kind":"speaker_name_match","item_key":11741,"detail":"גנזבורג -> speaker 10026 (title_surname_unique)","rids":[]}
 {"key":1095159238413,"kind":"no_subject","item_key":15426,"detail":"גנזים באנגלית - 9","rids":[]}
 {"key":1095294609980,"kind":"no_subject","item_key":1660,"detail":"ב ענינים לעשות ולתקן בדוגמת נישואין וגירושין","rids":[]}

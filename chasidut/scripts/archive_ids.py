@@ -159,12 +159,14 @@ def deepest_work(sids):
 
 
 OVERRIDE_METHODS = ('owner_override', 'audio_check')
+DUPLICATE_METHODS = OVERRIDE_METHODS + ('transcript_check',)
 
 
 def read_overrides():
     """data/overrides/ (written by hand or by the audio-check pass; absent until then): spoken_lang/ (shards, the audio
     check's rows: key, lang, method audio_check, series) and spoken_lang.json (the owner's hand rows, which win) -> {item key:
-    (lang, method)}, duplicates.json -> {item key: {rid, of, method, reason}}. Each file is a JSON object with an `items`
+    (lang, method)}, duplicates.json and transcript_duplicates.json (the pairs transcript_check.py found the same and the
+    owner approved) -> {item key: {rid, of, method, reason}}. Each file is a JSON object with an `items`
     object keyed by item key, or a list of rows with `key`. A language row: `lang` (or `spoken_lang`) and `method`
     (owner_override, audio_check; default owner_override). A duplicate row: `rid` (the archive recording it is the same
     as: it joins that recording's cluster, tier A) or `of` (the chasidut item key it repeats: this item is flagged
@@ -188,10 +190,10 @@ def read_overrides():
         if v and m in OVERRIDE_METHODS:
             lang[int(r['key'])] = (v, m)
     dup = {}
-    for r in rows_of('duplicates.json'):
+    for r in rows_of('duplicates.json') + rows_of('transcript_duplicates.json'):
         m = r.get('method') or 'owner_override'
         rid = r.get('rid', r.get('same_as_rid'))
-        if m in OVERRIDE_METHODS and (rid is not None or r.get('of') is not None):
+        if m in DUPLICATE_METHODS and (rid is not None or r.get('of') is not None):
             dup[int(r['key'])] = {'rid': int(rid) if rid is not None else None, 'of': r.get('of'), 'method': m,
                                   'reason': r.get('reason') or r.get('note') or ''}
     return lang, dup
@@ -557,7 +559,7 @@ def build():
                 stats['demoted_speaker_differs'] += 1
                 review.append(('probable_same', it['key'], f'size_otzer_A but the archive recording is speaker '
                                f'{rec_spk[same_rid]}, this item {it["unified_speaker_id"]}: not clustered', same_rids))
-            elif same_tier == 'B':
+            elif same_tier == 'B' and (dup_ov.get(it['key']) or {}).get('rid') is None:     # else settled below
                 review.append(('probable_same', it['key'], f'{ov["method"]}: the archive probably has it; not clustered',
                                same_rids))
             elif ov['method'] == 'audio_hm' and len({cluster_of.get(r, r) for r in ov['rids']}) > 1:
@@ -572,7 +574,7 @@ def build():
         q = AR.quality(it, e['status'] if e else None,
                        short_ok=any(amap['categories'][c].get('short_ok') for c in it['categories']))
         dup = dup_ov.get(it['key'])
-        if dup:     # data/overrides/duplicates.json: the same class as another item or an archive recording
+        if dup:     # data/overrides/duplicates.json, transcript_duplicates.json: the same class as another item or an archive recording
             if dup['rid'] is not None:
                 same_rid, same_rids, same_method, same_tier = dup['rid'], [dup['rid']], dup['method'], 'A'
             else:
