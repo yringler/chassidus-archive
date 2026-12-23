@@ -1,0 +1,10 @@
+{
+ "project":"yoelchazara",
+ "site":"https://otzar-reb-yoel.vercel.app/",
+ "last_capture":"2026-12-23T12:14:09Z",
+ "resync":"docs/resync.md",
+ "written_by":"yoelchazara/scripts/catalog.py",
+ "captures":[
+  {"captured":"2026-12-23T12:14:09Z","kind":"full","what":"the index (chunk chazaros), the podcast feed, the Drive folder, the YouTube channel listing","source":"fetch.py site (raw/capture.json)"}
+ ]
+}
