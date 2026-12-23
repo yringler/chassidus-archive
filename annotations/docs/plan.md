@@ -266,6 +266,8 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 3. The rest of Hebrew and English.
 4. Yiddish, those same maamarim first (1,850 h †).
 
+The run stops before step 4 (owner, 2026-12-23): when Hebrew and English are read, the open work is merged and the owner is asked whether to go on. Batch b00506 is the last with no Yiddish, b00507 mixes the languages, and the rest is Yiddish (7,797 of the 27,111 recordings).
+
 **A first showcase:** Basi LeGani for 10 Shevat (January 18): 273 classes by 15 teachers, 189 h **[V]†**.
 
 The run does not pause for Shabbos (owner, 2026-12-23). The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
