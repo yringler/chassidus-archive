@@ -40,11 +40,12 @@ python -P transcripts/scripts/test_rules.py
 | 1 third vote | `third-g01` | gpu | 5,759 open, overriding or turbo-heard-English rows: large-v3 + tie-break | 2.92 h | done |
 | 1 language | `lid-g02` | gpu | 8,971 otzer rows, large-v3 as an extra vote | 4.53 h | done (16 fetch errors) |
 | 1 language | `lid-g03` | gpu | 17,451 HM rows with no language; multi-range fetch, large-v3 extra | 8.07 h | done: 17,335 read; 90 HTTP 404 (missing on HM's host, also 404 in `media_head`: not retryable), 27 not decoded in the kernel (ffmpeg returned nothing and the faster-whisper fallback failed on a PyAV argument; the files decode locally from one range: retryable) |
-| 1 language | `lid-g04` | gpu | 8,679: the 8,563 HM rows with a language and lid-g03's 116 errors | pushed 2026-12-22 21:06 UTC, deadline 5.5 h (~4 h expected) | running |
+| 1 language | `lid-g04` | gpu | 8,679: the 8,563 HM rows with a language and lid-g03's 116 errors | 3.34 h | done: 8,508 read; 101 HTTP 404 (all 404 in `media_head`: queues now skip them, `queue_build.live`); 71 not decoded (26 of lid-g03's 27 again) |
+| 1 language retry | `lid-c01` | cpu | the 70 decode failures, multi-range off, turbo + large-v3 on CPU (no GPU quota); 15 are MP4 files named .mp3, now decoded from a file and read whole (kernel `decode`, `_whole`) | pushed 2026-12-23 00:40 UTC, deadline 6 h | running |
 | 2 openings | later | gpu | `queue_build.py open --run open-g01` | | only with quota left after pass 1 |
 | 3 full | — | — | not on Kaggle (owner 2026-12-21): see below | | |
 
-**GPU quota used this week**: 23.4 hours to `lid-g03` (15.3 to `lid-g02` + 8.07; sum of the sessions' `elapsed_s`, which is what Kaggle counts), plus `lid-g04` (up to 5.5 h). The weekly allowance is shown on kaggle.com → Settings; the API does not report it.
+**GPU quota used this week**: 26.7 hours (15.3 to `lid-g02`, `lid-g03` 8.07, `lid-g04` 3.34; the sum of the sessions' `elapsed_s`, which is what Kaggle counts). Pass 1 on Kaggle is done; the CPU-lane retry uses no GPU quota.
 
 To pick up after `lid-g04`: `python -P transcripts/scripts/run.py collect --run lid-g04 --lane gpu` (if the waiter did not), then the rebuild in [apply.md](apply.md) (transcripts `build.py`, unified `build.py --accept-inputs`, chasidut and ytchassidus `archive_ids.py`, the four small builds, then transcripts `build.py` once more so `data/lang/` compares with the rebuilt catalogs).
 
