@@ -4,5 +4,5 @@
     "types": ["node"]
   },
   "include": ["src", "test", "scripts", "demo", "*.config.ts"],
-  "references": []
+  "references": [{ "path": "../data" }]
 }

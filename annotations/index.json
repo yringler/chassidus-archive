@@ -21,6 +21,11 @@
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/job.py": "prepare, finish, push, status",
   "scripts/guide.py": "study guides: fill the times, check, preview page",
+  "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/, and with --release publishes it",
+  "scripts/names.py": "which people a public text may name",
+  "config/release.json": "the languages the owner has switched on",
+  "config/rights.json": "sources, teachers and recordings switched off",
+  "data/public.json": "the public tables: where the files are, rows, hashes (data/README.md)",
   "scripts/test_annotations.py": "tests"
  }
 }

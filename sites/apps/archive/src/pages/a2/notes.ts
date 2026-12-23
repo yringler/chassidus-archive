@@ -1,0 +1,79 @@
+/**
+ * Class notes on a recording page (docs/transcript-features.md): the card, and one outline whose sections open to their
+ * gist and moments. Everything shown is a field of `RecordingNotes` (`dist/notes/v1/<id>.json`); a page with no notes
+ * gets nothing from here. The times are plain `?t=` links that work without JavaScript; seek.js plays them in place, and
+ * live.js marks the section being heard.
+ */
+import type { NoteMoment, NoteSection, RecordingDetail, RecordingNotes, TextPair } from '@tlt/data/types';
+import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, notice, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
+import type { Ctx, Model } from '../../build/contract';
+
+/** Questions listed before the rest is folded. */
+const QUESTIONS = 2;
+
+/** A text of the notes: both languages, or the one that is approved (in both interfaces, isolated). */
+export function words(ctx: Ctx, t: TextPair | null): string {
+  if (!t) return '';
+  return t[0] !== null && t[1] !== null ? ctx.ui(ctx.esc(t[0]), ctx.esc(t[1])) : ctx.text(t[0] ?? t[1], t[0] === null ? 'he' : 'en');
+}
+
+const filled = (t: TextPair | null): t is TextPair => !!t && (t[0] !== null || t[1] !== null);
+
+export function notesBlock(ctx: Ctx, model: Model, r: RecordingDetail, n: RecordingNotes | undefined): string {
+  if (!n) return '';
+  const ui = (w: Words): string => ctx.ui(w[0], w[1]);
+  const time = (s: number) =>
+    `<a class="cn-t" href="?t=${Math.floor(s)}" data-seek="${Math.floor(s)}" data-rec="${ctx.esc(r.id)}"><span class="vh">${ui(W.playFrom)} </span><bdi dir="ltr">${ctx.duration(s)}</bdi></a>`;
+
+  const momentBody = (m: NoteMoment): string =>
+    (filled(m.gist) ? `<p>${words(ctx, m.gist)}</p>` : '') +
+    (filled(m.answer) ? `<p><span class="cn-k">${ui(W.answer)}</span> ${words(ctx, m.answer)}</p>` : '') +
+    (filled(m.teaches) ? `<p><span class="cn-k">${ui(m.kind === 'mashal' ? W.nimshal : W.teaches)}</span> ${words(ctx, m.teaches)}</p>` : '');
+  const moment = (m: NoteMoment): string =>
+    `<li>${time(m.s)}<div><p><span class="cn-k">${ui(MOMENT_KIND[m.kind])}</span> <b>${words(ctx, m.title)}</b></p>${momentBody(m)}</div></li>`;
+
+  // Without an outline the moments are the list, so they fold like its parts.
+  const point = (m: NoteMoment): string => {
+    const t = `<span class="cn-n"><span class="cn-k">${ui(MOMENT_KIND[m.kind])}</span> ${words(ctx, m.title)}</span>`;
+    const body = momentBody(m);
+    return `<li data-s="${m.s}" data-e="${m.e}">${time(m.s)}${body ? `<details class="cn-d"><summary>${t}</summary>${body}</details>` : t}</li>`;
+  };
+  const { inside, loose } = placeMoments(n);
+  const section = (o: NoteSection): string => {
+    const ms = inside.get(o) ?? [];
+    const title = `<span class="cn-n">${words(ctx, o.title)}</span>`;
+    const body = (filled(o.gist) ? `<p>${words(ctx, o.gist)}</p>` : '') + (ms.length ? `<ul class="cn-m">${ms.map(moment).join('')}</ul>` : '');
+    return `<li data-s="${o.s}" data-e="${o.e}">${time(o.s)}${body ? `<details class="cn-d"><summary>${title}</summary>${body}</details>` : title}</li>`;
+  };
+
+  const groups = groupOutline(n);
+  const list = (l: NoteSection[]) => `<ol class="cn-o">${l.map(section).join('')}</ol>`;
+  const outline = n.outline.length
+    ? `<h2 id="outline-h">${ui(n.map ? W.map : W.outline)} <span class="count">${ctx.ui(`${n.outline.length} parts`, `${n.outline.length} חלקים`)}</span></h2>` +
+      (groups.length === 1
+        ? list(groups[0]!.list)
+        : groups.map((g) => `<details class="fold cn-g"><summary><h3>${g.head ? ui(g.head) : ''}</h3> <span class="count"><bdi dir="ltr">${ctx.duration(g.list[0]!.s)}–${ctx.duration(g.list.at(-1)!.e)}</bdi> · ${ctx.ui(`${g.list.length} parts`, `${g.list.length} חלקים`)}</span></summary>${list(g.list)}</details>`).join(''))
+    : loose.length
+      ? `<h2 id="outline-h">${ui(W.inside)} <span class="count">${loose.length}</span></h2><ol class="cn-o">${loose.map(point).join('')}</ol>`
+      : '';
+
+  const ask = (q: RecordingNotes['questions'][number]) => `<li>${time(q.s)}<span>${words(ctx, q.q)}</span></li>`;
+  const card =
+    (filled(n.title) ? `<h2 id="notes-card-h">${words(ctx, n.title)}</h2>` : '') +
+    (filled(n.summary) ? `<p class="cn-sum">${words(ctx, n.summary)}</p>` : filled(n.line) ? `<p class="cn-sum">${words(ctx, n.line)}</p>` : '') +
+    (n.questions.length
+      ? `<ul class="cn-q">${n.questions.slice(0, QUESTIONS).map(ask).join('')}</ul>` +
+        (n.questions.length > QUESTIONS
+          ? `<details class="cn-more"><summary>${ctx.ui(`${n.questions.length - QUESTIONS} more questions`, `עוד ${n.questions.length - QUESTIONS} שאלות`)}</summary><ul class="cn-q">${n.questions.slice(QUESTIONS).map(ask).join('')}</ul></details>`
+          : '')
+      : '');
+  if (!card && !outline) return '';
+  const report = model.site.report_url;
+  const only = onlyIn(n);
+  const ai = notice(n);
+  const by =
+    `<p class="cn-by" role="note"><strong>${ui(ai.lead)}</strong> ${ui(ai.full)}${only ? ` ${ui(only)}` : ''}` +
+    (report ? ` <a href="${ctx.esc(report.replace('{id}', encodeURIComponent(r.id)))}" rel="noopener" data-no-swap>${ui(W.wrong)}</a>` : '') +
+    `</p>`;
+  return `<section class="cn" data-live="${ctx.esc(r.id)}">${by}${card}${outline}</section>`;
+}

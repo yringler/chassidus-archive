@@ -151,6 +151,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     base,
     langSnippet: o.langSnippet,
     progress: null,
+    notes: model.notes.size ? `https://${model.site.sites.explore.host}/notes/v1/` : null,
   };
   if (site.progress) {
     // One id list per section of the work that has recordings in the selection.

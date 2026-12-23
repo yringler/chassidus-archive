@@ -177,6 +177,7 @@ export class SiteCtx {
       r: this.archiveUrl(r.id),
       x: x ?? null,
       dl: r.download && r.play !== null,
+      ...(this.model.notes.has(r.id) ? { n: this.model.notes.get(r.id) as number } : {}),
     };
   }
 

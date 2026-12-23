@@ -194,3 +194,25 @@ main[data-module="prose"] { --ms-column: 52rem; }
   .dh-find input { font-size: var(--wa-font-size-l); padding-block: 0.2em; }
   .home-most .cat-list { columns: 3; column-gap: var(--wa-space-xl); }
 }
+
+/* Basi LeGani */
+.bl > section { margin-block-start: var(--wa-space-xl); }
+.bl-lead { max-inline-size: 60ch; }
+.bl-now { border: 1px solid var(--ms-rule); border-inline-start: 4px solid var(--ms-ox); background: var(--wa-color-surface-raised); padding: var(--wa-space-m); margin-block: var(--wa-space-l); }
+.bl-now h2 { margin-block-start: 0; }
+.bl :is(.bl-links, .bl-cards) { list-style: none; margin: 0; padding: 0; }
+.bl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--wa-space-m); }
+.bl-cards li { margin: 0; }
+.bl-card { display: grid; gap: var(--wa-space-2xs); block-size: 100%; box-sizing: border-box; padding: var(--wa-space-m); border: 1px solid var(--ms-rule); background: var(--wa-color-surface-raised); color: inherit; text-decoration: none; }
+.bl-card:hover { border-color: var(--ms-ox); }
+.bl-k, .bl-n, .bl-none { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.bl-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--ms-ox); }
+.bl-table { inline-size: auto; min-inline-size: min(36rem, 100%); }
+.bl-table :is(th, td) { padding: 0.25em 1em; text-align: start; }
+.bl-table tbody th { font-weight: 400; }
+.bl-on { background: var(--wa-color-brand-fill-quiet); }
+.bl-on th { font-weight: 700 !important; }
+.bl-f { white-space: nowrap; }
+.bl-table td a { display: block; }
+@media (pointer: coarse) { .bl-table td a { padding-block: 0.35em; } }
+@media (min-width: 70rem) { .ms-doors ul { grid-template-columns: repeat(5, 1fr); } }

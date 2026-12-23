@@ -8,7 +8,7 @@
 2. **Each recording is read once, carefully, and everything found is written down.** Matching to our ids, tables, pages and search are code, run later and as often as we like.
 3. **Then one read per subject.** For a maamar, a chapter, a story or an idea, an agent reads the stored results of every teacher and writes the page that sets them side by side. It never goes back to the transcripts.
 4. **Raw results are private. The public repository gets a filtered copy.**
-5. **Each language earns its way.** Nothing from a language is published until someone who understands it has listened and checked.
+5. **A notice, not a gate.** Hebrew and English are published with a notice on every page that shows them: AI, a best effort, expect mistakes, the spoken shiur is the authority (owner, 2026-12-23, decision 8 in section 9). Until then the rule was that someone listens first. Yiddish waits for the owner's word.
 6. **Settle the instructions first.** A mistake in them costs the whole archive again. A late start costs a few days.
 
 ## 2. What people get
@@ -159,7 +159,7 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 - **The checker cost more than it caught.** It sent back 9 of 43 Opus readings, and nearly all its complaints were about silence, singing at the end, a line cut by a window, or a quote one word short. Each correction reads the recording again, 20% more in all. Code now settles these.
 - **Usage for an hour of audio:** Opus 125,000 tokens and 23,000 more for those corrections; Sonnet 143,000 and 3,000. The transcripts that are up (27,426 recordings, 18,904 hours) would take about 2.4 billion with Opus.
 
-**Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened.
+**Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened (changed the same day: decision 8 in section 9).
 
 ## 4. Quality
 
@@ -279,12 +279,13 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
 | 6 | Unattended runs over Shabbos? | No |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
+| 8 | Switch the built features on before anyone has listened? (2026-12-23) | **Yes**, for Hebrew and English: "make it clear that this is a best effort AI on sometimes low quality transcripts. They are here in the hope that they are helpful, but expect mistakes. They are provided only to make it easier to listen to the shiur, and the spoken shiur is the authority". Private and disputed remarks and names are held as before |
 
 ## 10. Main risks
 
 | Risk | Answer |
 |---|---|
-| Yiddish summaries that read well and are wrong | nothing public before someone listens |
+| Yiddish summaries that read well and are wrong | Yiddish is off until the owner decides on its run; everywhere, the notice, and a stronger line where the transcript is poor |
 | A saying credited to the wrong person, above all to the Rebbe | whose idea it is is a field; the display rule in section 5; guesses stay private until matched |
 | A private person or a painful remark made easy to find | approved names, three levels, the off switch |
 | A field we forgot, found after the big run | screens before the freeze; the agent always writes every field |

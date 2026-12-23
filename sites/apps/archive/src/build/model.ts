@@ -20,6 +20,7 @@ import {
   type Piece,
   type Registry,
   type RecordingDetail,
+  type RecordingNotes,
   type RecordingIndex,
   type Series,
   type SiteConfig,
@@ -104,6 +105,8 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
 
+  // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
+  const notesDir = join(dataDir, '../../notes/v1');
   const byId = new Map(rows.map((r) => [r.id, r]));
   const speakerById = new Map(speakers.map((s) => [s.id, s]));
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -166,6 +169,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
     seriesRetired,
     speakersRetired,
     miniPages: (id) => mini.get(id) ?? EMPTY,
+    notes: (id) => (byId.get(id)?.transcript ? readJson<RecordingNotes>(join(notesDir, `${id}.json`)) : undefined),
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
     subject,

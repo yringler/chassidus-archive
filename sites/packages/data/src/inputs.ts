@@ -513,6 +513,15 @@ export interface HemshechVocab {
   }[];
 }
 
+/** `../unified/data/vocab/basi_legani.json`: the Rebbe's Basi LeGani maamarim by chapter of the hemshech. */
+export interface BasiLeganiVocab {
+  hemshech: string;
+  cal: string;
+  first_year: number;
+  chapters: number;
+  maamarim: { year: number; chapter: number; piece: string }[];
+}
+
 /** `../zichronos/data/recordings/` (pipeline d1-11; columns in ../zichronos/data/README.md), as far as the pipeline reads it. */
 export interface ZRecording {
   key: number;
@@ -1205,6 +1214,7 @@ export interface Inputs {
   recordingDates: Dataset<URecordingDates>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
+  basiLegani: BasiLeganiVocab;
   /** `../unified/data/vocab/work_relations.json` (hand-made, data gap 17): how two works a row carries together relate. Empty when absent. */
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
@@ -1290,6 +1300,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     recordingDates: ds('../unified/data/recording_dates'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
+    basiLegani: vocabFile<BasiLeganiVocab>('basi_legani'),
     workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', barasId, bSync.artist),

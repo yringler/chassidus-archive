@@ -1,0 +1,5 @@
+{
+ "about": "What the public build (scripts/public.py) may publish. approved: spoken language -> the written languages that are published for it. The owner switched Hebrew and English on on 2026-12-23, before anyone had listened, with a notice on every page that shows the texts (docs/plan.md, owner decision 8). Yiddish stays off until the owner decides on the Yiddish run. recordings: single recordings published before their language is: {qid: [written languages]}.",
+ "approved": {"he": ["en", "he"], "yi": [], "en": ["en", "he"]},
+ "recordings": {}
+}

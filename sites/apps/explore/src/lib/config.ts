@@ -9,6 +9,9 @@ export const SITE: SiteConfig = __TLT_SITE__;
 /** URL folder of `dist/data/v1/` as copied into this site's assets. */
 export const DATA_BASE = '/data/v1/';
 
+/** Class notes, one file a recording (`dist/notes/v1/` as copied into this site's assets). */
+export const NOTES_BASE = '/notes/v1/';
+
 /** `https://<archive host><path>`; `path` starts with `/` (the archive paths in the data do). */
 export function archiveUrl(path: string): string {
   return `https://${SITE.sites.archive.host}${path.startsWith('/') ? path : '/' + path}`;
