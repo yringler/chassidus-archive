@@ -358,7 +358,7 @@ function teachers(m: PageModel): string {
 function teacherNames(m: PageModel, l: 'en' | 'he', host?: 'archive' | 'mini'): string {
   const ns = m.teachers.filter((x) => !host || x.host === host).map((x) => esc(x.name[l]));
   if (ns.length < 2) return ns.join('');
-  return l === 'en' ? `${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}` : `${ns.slice(0, -1).join(', ')} ו${ns.at(-1)}`;
+  return l === 'en' ? `${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}` : `${ns.slice(0, -1).join(', ')} ו${/^\d/.test(ns.at(-1) ?? '') ? '־' : ''}${ns.at(-1)}`;
 }
 
 function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
