@@ -1,0 +1,254 @@
+"""Build data/follow/: where in Tanya each class is, second by second (../docs/follow.md; the method is in follow.py).
+
+    python3 texts/scripts/follow_build.py place --cache DIR [--part 1/4]     # one file for each class in DIR/placed; goes on where it stopped
+    python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/
+    python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
+
+`place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
+Classes are chosen by the catalogs (work:tanya) and need a full transcript by the model of the language spoken. English
+transcripts spell Hebrew in English letters, so English classes have no row.
+"""
+import argparse
+import collections
+import glob
+import json
+import os
+import re
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+sys.path[:0] = [HERE, os.path.join(ROOT, "annotations", "scripts")]
+import follow as F            # noqa: E402
+import job                    # noqa: E402
+import transcript as T        # noqa: E402
+import wanted                 # noqa: E402  (also puts transcripts/scripts on the path)
+import sources                # noqa: E402
+
+DATA = os.path.join(ROOT, "texts", "data")
+OUT = os.path.join(DATA, "follow")
+VERSION = "1"
+SURE = {"he": 34, "yi": 26}          # a hit's score from which chance is ruled out (../docs/follow.md, "How sure")
+VISIT = 600                          # seconds: later than this, the same paragraph is a new visit
+SHORT = 24                           # letters, about six words: most doubtful readings in the samples were shorter
+SHARD = 240_000
+
+
+def chapters():
+    """{(work, section): [paragraph rows]} in the order of the book."""
+    out = collections.OrderedDict()
+    for x in T.read_json(os.path.join(DATA, "manifest.json"))["texts"]["tanya"]["files"]:
+        for line in T.read(os.path.join(DATA, x["file"])).splitlines():
+            r = json.loads(line)
+            out.setdefault((r["work"], r["section"]), []).append(r)
+    return out
+
+
+def background(lang):
+    m = T.read_json(os.path.join(OUT, f"model-{lang}.json"))
+    return F.Background(m["heard"], m["often"], m["counts"], m["total"])
+
+
+def classes():
+    """[(catalog row, transcript row)]: every recording on Tanya with a transcript that can be used."""
+    spoken = T.spoken_langs()
+    files, _ = wanted.choose(list(sources.jsonl("transcripts/data/files/*/*.jsonl")), spoken)
+    return sorted(((t, files[t["qid"]]) for t in sources.targets()
+                   if any(w.split("/")[0] == "work:tanya" for w in t["work"]) and t["qid"] in files
+                   and files[t["qid"]]["lang"] in F.DROP and "genre:rebbe_voice" not in t["genre"]), key=lambda x: x[0]["qid"])
+
+
+class Book:
+    def __init__(self, lang):
+        self.lang, self.bg, self.chapters = lang, background(lang), chapters()
+        self.keys = list(self.chapters)
+        self.texts = {k: F.Text(v, lang, self.bg) for k, v in self.chapters.items()}
+        self.index = F.index(self.texts)
+
+    def candidates(self, codes, sections):
+        """The catalog's chapters and their neighbours, and the three that share most with what is said."""
+        at = {i for i, k in enumerate(self.keys) if f"sec:{k[0]}:{k[1]}" in sections}
+        if len(at) > 12:                     # a class filed under a whole part of the book says nothing
+            at = set()
+        at |= {i + d for i in at for d in (-1, 1) if 0 <= i + d < len(self.keys)}
+        points = F.seeds(codes, self.index)
+        size = {k: len(t.codes) ** 0.5 for k, t in self.texts.items()}
+        at |= {self.keys.index(k) for k in sorted(points, key=lambda k: -points[k] / size[k])[:3]}
+        return [self.keys[i] for i in sorted(at)]
+
+    def place(self, doc, sections):
+        """-> visits: [{s, e, sec, p, score, reads: [[s, e, c0, c1]]}]. c0..c1 are characters of the paragraph's `text`."""
+        codes, times = F.spoken(doc["segments"], self.lang)
+        text = F.Text([p for k in self.candidates(codes, sections) for p in self.chapters[k]], self.lang, self.bg)
+        rows = F.readings(codes, times, text, F.chain(F.hits(codes, text)))
+        return visits(rows, text.paragraphs)
+
+
+def spans(text):
+    """Where each word of a paragraph is, by the same cut as follow.Text: at spaces, line ends and maqafs."""
+    return [m.span() for m in re.finditer(r"[^\s\u05be־]+", text)]
+
+
+def visits(rows, paragraphs):
+    out = []
+    for r in rows:
+        p = paragraphs[r["i"]]
+        w = spans(p["text"])
+        read = [round(r["s"], 1), round(r["e"], 1), w[r["w0"]][0], w[r["w1"]][1]]
+        sec = f"{p['work']}:{p['section']}"
+        last = out[-1] if out else None
+        if last and (last["sec"], last["p"]) == (sec, p["p"]) and r["s"] - last["e"] <= VISIT and len(last["reads"]) < 60:
+            last["e"] = read[1]
+            last["score"] = max(last["score"], r["score"])
+            last["words"] += r["w1"] - r["w0"] + 1
+            last["reads"].append(read)
+        else:
+            out.append({"s": read[0], "e": read[1], "sec": sec, "p": p["p"], "score": r["score"],
+                        "words": r["w1"] - r["w0"] + 1, "reads": [read]})
+    return out
+
+
+def lasting(vs, texts):
+    """The visits without their readings of a word or two; a visit that has no other goes too."""
+    out = []
+    for v in vs:
+        text = texts[v["sec"], v["p"]]
+        reads = [r for r in v["reads"] if len(re.findall("[א-ת]", text[r[2]:r[3]])) >= SHORT]
+        if reads:
+            out.append({**v, "s": reads[0][0], "e": reads[-1][1], "reads": reads,
+                        "words": sum(len(spans(text[r[2]:r[3]])) for r in reads)})
+    return out
+
+
+def moves(vs, lang):
+    """Mark each visit `sure` or not. A page moves its mark only to a sure one: the match is beyond chance, and a jump
+    away from where the class was has six words behind it or is borne out by the next visit."""
+    at = None
+    for n, v in enumerate(vs):
+        near = at and at[0] == v["sec"] and abs(at[1] - v["p"]) <= 1
+        after = vs[n + 1] if n + 1 < len(vs) else None
+        held = after and after["sec"] == v["sec"] and abs(after["p"] - v["p"]) <= 1 and after["score"] >= SURE[lang]
+        v["sure"] = bool(v["score"] >= SURE[lang] and (near or held or v["words"] >= 6))
+        if v["sure"]:
+            at = (v["sec"], v["p"])
+    return vs
+
+
+def place(a):
+    n, of = map(int, a.part.split("/"))
+    folder = os.path.join(a.cache, "placed")
+    os.makedirs(folder, exist_ok=True)
+    books, done = {}, 0
+    for t, f in classes()[n - 1::of]:
+        out = os.path.join(folder, f"{t['qid'].replace(':', '-')}.json")
+        if os.path.exists(out) and T.read_json(out)["content_id"] == f["content_id"]:
+            continue
+        doc, content = T.load(job.fetch(f, os.path.join(a.cache, "tr")))
+        lang = f["lang"]
+        books.setdefault(lang, None)
+        books[lang] = books[lang] or Book(lang)
+        grade, _ = T.grade(doc)
+        vs = [] if grade == "D" else books[lang].place(doc, t["section"])
+        with open(out + ".part", "w", encoding="utf-8") as h:
+            json.dump({"qid": t["qid"], "content_id": content, "lang": lang, "grade": grade, "audio_url": doc["audio"]["url"],
+                       "audio_sha256": doc["audio"]["sha256"], "audio_s": round(doc["audio"]["duration_s"], 1),
+                       "catalog": [s[4:] for s in t["section"]], "visits": vs}, h, ensure_ascii=False)
+        os.replace(out + ".part", out)
+        done += 1
+    print(f"part {a.part}: {done} placed")
+
+
+def shards(name, rows):
+    for p in glob.glob(os.path.join(OUT, f"{name}-*.jsonl")):
+        os.remove(p)
+    files, part, size = [], [], 0
+
+    def flush():
+        file = f"{name}-{len(files) + 1:03d}.jsonl"
+        with open(os.path.join(OUT, file), "w", encoding="utf-8", newline="\n") as f:
+            f.write("".join(part))
+        files.append({"file": file, "rows": len(part)})
+
+    for r in rows:
+        line = json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n"
+        assert len(line) <= 2000, r["qid"]
+        if part and size + len(line.encode()) > SHARD:
+            flush()
+            part, size = [], 0
+        part.append(line)
+        size += len(line.encode())
+    if part:
+        flush()
+    return files
+
+
+def write(a):
+    heads, rows, count = [], [], collections.Counter()
+    texts = {(f"{k[0]}:{k[1]}", x["p"]): x["text"] for k, v in chapters().items() for x in v}
+    for p in sorted(glob.glob(os.path.join(a.cache, "placed", "*.json"))):
+        d = T.read_json(p)
+        vs = moves(lasting(d["visits"], texts), d["lang"])
+        sure = [v for v in vs if v["sure"]]
+        secs = collections.OrderedDict()
+        for v in sure:
+            secs.setdefault(v["sec"], {}).setdefault(v["p"], v["s"])
+        read = sum(r[1] - r[0] for v in sure for r in v["reads"])
+        status = "timed" if sure else "unusable" if d["grade"] == "D" else "none"
+        heads.append({"qid": d["qid"], "status": status, "lang": d["lang"], "content_id": d["content_id"],
+                      "audio_url": d["audio_url"], "audio_sha256": d["audio_sha256"], "audio_s": d["audio_s"],
+                      "first": sure[0]["s"] if sure else None, "read_s": round(read), "visits": len(vs),
+                      "chapters": [{"sec": k, "paras": len(v), "p0": min(v), "p1": max(v), "s": min(v.values())} for k, v in secs.items()],
+                      "catalog_agrees": (any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None)})
+        count[d["lang"], status] += 1
+        for v in vs if sure else []:
+            rows.append({"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}})
+    files = {"classes": shards("classes", heads), "visits": shards("visits", rows)}
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"version": VERSION, "text": "tanya", "sure": SURE,
+                   "counts": {f"{k[0]}_{k[1]}": v for k, v in sorted(count.items())}, "files": files}, f, indent=1)
+        f.write("\n")
+    print(dict(count), len(rows), "visits")
+
+
+def learn(a):
+    """Count how printed letters come out, over hits beyond doubt in classes placed before, and how often each word is said."""
+    for lang in a.langs.split(","):
+        book, heard = Book(lang), np.zeros((22, 22), int)
+        said, often = collections.Counter(), np.zeros(22, int)
+        chosen = [x for x in classes() if x[1]["lang"] == lang]
+        chosen = chosen[::max(1, len(chosen) // a.classes)][:a.classes]
+        for t, f in chosen:
+            doc, _ = T.load(job.fetch(f, os.path.join(a.cache, "tr")))
+            codes, _ = F.spoken(doc["segments"], lang)
+            often += np.bincount(codes, minlength=22)
+            said.update(x for s in doc["segments"] for x in (F.letters(w, lang) for w in s[2].split()) if x)
+            text = F.Text([p for k in book.candidates(codes, t["section"]) for p in book.chapters[k]], lang, book.bg)
+            for h in F.chain(F.hits(codes, text)):
+                if h[0] >= 100:
+                    for i, j in F.path(codes, text, h):
+                        heard[text.codes[j], codes[i]] += 1
+        save_model(lang, heard, often, said, len(chosen))
+
+
+def save_model(lang, heard, often, said, n):
+    total = int(sum(said.values()))
+    keep = {w: k for w, k in sorted(said.items()) if k * 4000 >= total}         # rarer words are worth full marks anyway
+    with open(os.path.join(OUT, f"model-{lang}.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"note": "made by follow_build.py learn", "classes": n, "letters": F.LETTERS, "total": total,
+                   "often": np.asarray(often).tolist(), "heard": np.asarray(heard).tolist(), "counts": keep},
+                  f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("do", choices=["place", "write", "learn"])
+    ap.add_argument("--cache", required=True)
+    ap.add_argument("--part", default="1/1")
+    ap.add_argument("--classes", type=int, default=60, help="learn: how many classes of each language")
+    ap.add_argument("--langs", default="he,yi")
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    {"place": place, "write": write, "learn": learn}[a.do](a)

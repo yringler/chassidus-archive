@@ -64,10 +64,11 @@ One-time setup:
 2. **Repository secrets** (*Settings → Secrets and variables → Actions → New repository secret*):
    - `CLOUDFLARE_API_TOKEN`: the token.
    - `CLOUDFLARE_ACCOUNT_ID`: `e322efb12ac128e7a8205351af2aea08`.
-   The job's first step fails with a clear message if either is missing.
+   - `ANNOTATIONS_DEPLOY_KEY`: the private half of the deploy key that reads the class notes' repository ([../../annotations/docs/runbook.md](../../annotations/docs/runbook.md#publish)). Without it `main` fails in the job `notes`.
+   The job's first step fails with a clear message if one is missing.
 3. **Optional approval gate.** The job uses the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production*.
 
-A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change. A deploy that fails half-way leaves the Workers already deployed on the new version and the rest on the old; rerun the job (unchanged assets are not uploaded again) or roll back as below.
+A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change. A deploy that fails half-way leaves the Workers already deployed on the new version and the rest on the old; rerun the job (unchanged assets are not uploaded again) or roll back as below. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds and deploys all four, whatever its change was. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
 
 <a id="downloader-files"></a>
 ## The downloader files (`/download`)

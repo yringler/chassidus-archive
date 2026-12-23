@@ -35,7 +35,7 @@ export interface ClientBuild {
 }
 
 /** The source modules, for tests: `client/<name>.ts`. */
-export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa', 'sections', 'seek'] as const;
+export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa', 'sections', 'seek', 'live', 'inside'] as const;
 
 export async function buildClient(opts: ClientBuildOptions): Promise<ClientBuild> {
   const pub = (opts.publicPath ?? '/assets/').replace(/\/?$/, '/');

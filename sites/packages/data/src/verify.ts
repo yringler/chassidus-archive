@@ -10,8 +10,8 @@ import * as C from './check';
 import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
-  DATA_FILES, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
+  DATA_FILES, GUIDES_FILE, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
+  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type FollowChapter, type Guide, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
@@ -106,6 +106,24 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
+  if (manifest.files.some((f) => f.path === DATA_FILES.basiLegani)) check(C.BasiLeganiC, read(DATA_FILES.basiLegani), DATA_FILES.basiLegani);
+  // study guides: every class a recording, every clip a stretch of it, each question opening a section
+  if (manifest.files.some((f) => f.path === GUIDES_FILE)) {
+    const guides = read<Guide[]>(GUIDES_FILE);
+    check(C.arr(C.GuideC), guides, GUIDES_FILE);
+    for (const g of guides) {
+      if (!pieces.some((p) => p.sid === g.piece_sid)) bad(`${GUIDES_FILE}: ${g.id}: no piece ${g.piece_sid}`);
+      const mine = new Set(g.classes.map((c) => c.id));
+      for (const c of g.chapters) {
+        const keys = new Set(c.sections.map((s) => s.key));
+        for (const q of c.questions) if (!keys.has(q.section)) bad(`${GUIDES_FILE}: ${g.id} ${c.n}: no section ${q.section}`);
+        for (const b of c.sections.flatMap((s) => s.blocks)) {
+          if (!b.text && !b.audio.some((a) => a.role === 'unclear')) bad(`${GUIDES_FILE}: ${b.key} has neither text nor an unclear clip`);
+          for (const a of b.audio) if (!mine.has(a.id) || a.e <= a.s) bad(`${GUIDES_FILE}: ${b.key}: clip ${a.id} ${a.s}-${a.e}`);
+        }
+      }
+    }
+  }
   // team 4 (d1-12): courses.json, and every course row is a recording ordinal
   if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);
   // row 26: series-retired.json, each `to` a series of series.json and no `id` one
@@ -280,6 +298,20 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   for (const s of [...Object.keys(calCounts.cal), ...Object.keys(calCounts.parsha)]) if (!sidSet.has(s)) bad(`calendar counts: ${s} is not a subject`);
   // ---- d1-10: Tanya Yomi portions. Every chapter sid is a subject; a portion's rows are daily-Tanya rows that
   // name it in `tanya_portion`; by_sid indexes exactly the portions that cover each sid; a luach portion is a portion.
+  // follow/<chapter>.json: every class is a playable recording, every place a real stretch of a real paragraph, in order
+  for (const p of expected.filter((x) => x.startsWith('follow/'))) {
+    const c = read<FollowChapter>(p);
+    check(C.FollowChapterC, c, p);
+    if (!subjects.some((s) => s.sid === c.sid)) bad(`${p}: ${c.sid} is not a subject`);
+    const len = new Map(c.paras.map((x) => [x.p, x.text.length]));
+    for (const k of c.classes) {
+      if (!details[k.o]?.play) bad(`${p}: class ${k.o} does not play`);
+      k.visits.forEach((v, i) => {
+        if (v.e < v.s || (i > 0 && v.s < (k.visits[i - 1]?.s ?? 0))) bad(`${p}: class ${k.o}: times out of order at ${v.s}`);
+        if (v.reads.some(([a, b, x, y]) => b < a || x >= y || y > (len.get(v.p) ?? 0))) bad(`${p}: class ${k.o}: a place outside paragraph ${v.p}`);
+      });
+    }
+  }
   if (tanyaYomi) {
     const byTyid = new Map(tanyaYomi.portions.map((p) => [p.tyid, p]));
     for (const p of tanyaYomi.portions) {

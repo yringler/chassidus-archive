@@ -1,10 +1,11 @@
 <!--
   Stories (concept-interactive.md §8): zichronos.app, Zichronos of the Rebbe, told by Rabbi
-  Michoel A. Seligson. Three levels:
+  Michoel A. Seligson. Its levels:
 
   - `/stories`: the stories for this week (each luach day's `cal` and `named` sids; the stories of a
     day are the zichronos rows carrying one, each recording once), the whole month's, and Rabbi
     Seligson's index by kind;
+  - `/stories/told`, `/stories/told/<speaker id>`: the stories teachers told inside classes (Told.svelte);
   - `/stories/<kind>`: the index subjects of one kind (`ZichronosSubject.kind`), each with its
     number of references;
   - `/stories/<kind>/<key>`: one subject's references in the index's order, with the index's note,
@@ -25,7 +26,8 @@
   import { formatCount, formatHours, formatTime } from '../../lib/format';
   import { chaptersOf, pieceStart } from '../../lib/chapters';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
-  import { KINDS, daySubjects, kindBySlug, kindOf, storyFilter, subjectsOf } from './model';
+  import Told from './Told.svelte';
+  import { KINDS, TOLD, daySubjects, kindBySlug, kindOf, storyFilter, subjectsOf } from './model';
 
   let { route }: ViewProps = $props();
 
@@ -130,7 +132,9 @@
 </script>
 
 <section class="st" data-view="stories">
-  {#if route.params['kind'] && !kind}
+  {#if route.params['kind'] === TOLD}
+    <Told teller={key} />
+  {:else if route.params['kind'] && !kind}
     <h1>{tr('Stories', 'סיפורים')}</h1>
     <p>{tr('There is no such part of the index.', 'אין חלק כזה במפתח.')} <a href="/stories">{tr('Stories', 'סיפורים')}</a></p>
   {:else if data.status.zichronos === 'ready' && !index}
@@ -145,6 +149,8 @@
       {#if all}<a href={look ? browseHref({ filter: { src: ['zichronos'] } }, look) : '/browse?src=zichronos'} data-testid="stories-all">{fmt(all.n)} {tr('recordings', 'הקלטות')}</a> · {formatHours(all.h, ui.lang)} {tr('hours', 'שעות')}.{/if}
       {tr('Many are told in chapters; open a story from the index below to play any chapter.', 'רבים מסופרים בפרקים; פתחו סיפור מהמפתח למטה כדי לנגן כל פרק.')}
     </p>
+
+    <Told door />
 
     <h2>{tr('This week', 'השבוע')}</h2>
     <div class="week" data-testid="stories-week">

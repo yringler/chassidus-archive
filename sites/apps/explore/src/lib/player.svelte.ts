@@ -11,12 +11,13 @@
  * appends `nextAfter()` (class → series → section) and plays that; when there is none,
  * `complete` is set and the bar says the series is complete.
  */
-import type { Ordinal, RecordingDetail, RecordingId } from '@tlt/data/types';
+import type { Ordinal, RecordingDetail, RecordingId, RecordingNotes } from '@tlt/data/types';
 import { playback } from '@tlt/data-client';
 import { data } from './data.svelte';
 import { nextAfter, type NextReason } from './next';
 import { queue, type QueueItem } from './queue.svelte';
 import { PlayerCore, type PlayerState, type Track, type TrackRef } from './ui-kit';
+import { NOTES_BASE } from './config';
 import { nameOf } from './i18n.svelte';
 
 export interface NowPlaying {
@@ -35,6 +36,8 @@ class Player {
   duration = $state(0);
   speed = $state(1);
   now = $state.raw<NowPlaying | null>(null);
+  /** Class notes of the loaded recording, once fetched; of `notes.id`, which may still be the last one's. */
+  notes = $state.raw<RecordingNotes | null>(null);
   /** The source page to offer when nothing can play (link-only row or every file failed). */
   failLink = $state<string | null>(null);
   /** Set when the last track ended and nothing follows (class, series and section ran out). */
@@ -252,6 +255,7 @@ class Player {
       prev: queue.hasPrev ? { id: queue.items[queue.at - 1]!.id } : null,
     };
     this.now = { id: detail.id, o: detail.o, title: detail.title, artist: track.artist ?? '', detail };
+    if (detail.transcript) void this.#fetchNotes(detail.id);
     const opts: { autoplay: boolean; start?: number } = { autoplay };
     if (start !== undefined) opts.start = start;
     this.core.load(track, opts);
@@ -259,6 +263,15 @@ class Player {
       this.time = this.core.time;
       this.duration = this.core.duration;
     }
+  }
+
+  /** Nothing waits for the notes, and a recording plays the same without them. */
+  async #fetchNotes(id: RecordingId): Promise<void> {
+    if (this.notes?.id === id) return;
+    const n = await fetch(`${NOTES_BASE}${encodeURIComponent(id)}.json?b=${data.build ?? ''}`)
+      .then((r) => (r.ok ? (r.json() as Promise<RecordingNotes>) : null))
+      .catch(() => null);
+    if (n && this.now?.id === id) this.notes = n;
   }
 
   /** The core only fires `next` at the end of a track that has one; give every track one, decided at the end. */

@@ -10,6 +10,7 @@ This project holds the design and the code of four public websites built from th
 |---|---|
 | The static archive site: every page type, its URL, the fields it shows, navigation, search, player, Hebrew/RTL, page counts | [docs/concept-static.md](docs/concept-static.md) |
 | The interactive site: the seven experiences, what data each uses and how it is computed, framework and size budgets | [docs/concept-interactive.md](docs/concept-interactive.md) |
+| What the sites show from the transcripts, where each feature sits, and the parts they share | [docs/transcript-features.md](docs/transcript-features.md) |
 | The landing page and its slot for featured mini-sites | [docs/concept-landing.md](docs/concept-landing.md) |
 | The mini-site collection (designed separately): the sites, their framework, themes and routing | [docs/concept-minisites.md](docs/concept-minisites.md) |
 | The shared build step: inputs, the normalized model, every output file and its size, search, the calendar file, the audio policy, **the contract mini-sites consume** | [docs/data-layer.md](docs/data-layer.md) |

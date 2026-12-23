@@ -5,9 +5,11 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | Part | What |
 |---|---|
 | [data/](data/README.md) | `tanya-*.jsonl`: all of Tanya, one row for each paragraph, keyed by the archive's own section ids |
+| `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md) |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
 | `scripts/fetch.py`, `scripts/build.py`, `scripts/link_*.py`, `scripts/toc.py` | the download, the text, the links, the tables of contents |
+| `scripts/follow.py`, `scripts/follow_build.py`, `scripts/test_follow.py` | the matching, its build, its tests |
 
 **Source and license.** Sefaria's copy of the Kehot edition, © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit Kehot and Sefaria.
 
@@ -27,4 +29,4 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 
 In all, 869 of the 1,266 maamarim and sichos have a link, 812 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,247 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
 
-**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript.
+**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript; and by the Tanya mini-site, to follow along with the text ([docs/follow.md](docs/follow.md)).

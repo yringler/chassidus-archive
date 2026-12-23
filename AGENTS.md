@@ -31,7 +31,9 @@ The owner works data-first. **The data is the most important part of this reposi
 
 ## Central value: consumable, navigable, discoverable
 
-Every page on every site (archive, explore, mini-sites) has to be **consumable** (a reader can take it in: a desktop page more than about 3 screens tall needs a better way in, such as a section index, collapsible sections, narrower pages, or a grid that shows how the items relate) and **navigable**: a clear taxonomy (sefer → part → chapter, speaker → subject → series, year → month → day) that a reader can dig deeper into, always knowing where they are (breadcrumbs, the current level named) and seeing other places to go (parent, siblings, related speakers, works or days). **Discoverable** comes out of those two: a reader finds what's here because each page is small enough to read and well linked enough to move through. Weigh every design choice against this.
+Every page on every site (archive, explore, mini-sites) has to be **consumable** (a reader can take it in: a desktop page more than about 3 screens tall needs a better way in, such as a section index, collapsible sections, narrower pages, or a grid that shows how the items relate; this limit is for index and list pages, not for one continuous text, see below) and **navigable**: a clear taxonomy (sefer → part → chapter, speaker → subject → series, year → month → day) that a reader can dig deeper into, always knowing where they are (breadcrumbs, the current level named) and seeing other places to go (parent, siblings, related speakers, works or days). **Discoverable** comes out of those two: a reader finds what's here because each page is small enough to read and well linked enough to move through. Weigh every design choice against this.
+
+**One continuous text may run long** (owner, 2026-12-23: long pages of text make sense, because it is one long thing, as against an index page that lists a great many separate classes). A chapter of Tanya with its text is one page, however tall: don't split it or fold it to meet the height limit. The limit is for pages that list separate things.
 
 ## Pagination and counts (all sites: archive, explore, mini-sites)
 

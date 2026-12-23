@@ -49,6 +49,8 @@ export const DATA_FILES = {
   calendarCounts: 'calendar/counts.json',
   /** The maamarim of each hemshech, in order (`Hemshech`). Added in pipeline d1-6; absent in older builds and the fixture. */
   hemshechim: 'hemshechim.json',
+  /** The Rebbe's Basi LeGani maamarim by chapter (`BasiLegani`). Added 2026-12-23; absent in older builds and the fixture. */
+  basiLegani: 'basi-legani.json',
   /** Every Tanya Yomi portion with the chapters it covers and its daily recordings (`TanyaYomi`). Added in pipeline d1-10; absent in older builds and the fixture. */
   tanyaYomi: 'calendar/tanya-yomi.json',
   /** Rabbi Seligson's subject index of zichronos.app with its calendar/year sids and references (`ZichronosSubject[]`). Added in pipeline d1-11; absent in older builds and the fixture. */
@@ -385,7 +387,7 @@ export interface RecordingIndex {
   u: (UnitId | null)[];
   /** 1 when `play` is not null. */
   pl: (0 | 1)[];
-  /** 1 when a transcript exists (all 0 today). */
+  /** 1 when the recording has class notes (`RecordingNotes`), made from its transcript and approved for publishing. */
   tr: (0 | 1)[];
   /**
    * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
@@ -781,6 +783,7 @@ export interface RecordingDetail {
   download: boolean;
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
+  /** The recording has class notes (`RecordingNotes`; index `tr`). */
   transcript: boolean;
   /**
    * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
@@ -1163,6 +1166,19 @@ export interface Hemshech {
   maamarim: HemshechMaamar[];
 }
 
+/** `basi-legani.json`: hand-made in `../../unified/data/vocab/basi_legani.json`. Every `piece` is in `pieces.json`. */
+export interface BasiLegani {
+  /** The Previous Rebbe's hemshech of 5710. */
+  hemshech: Sid;
+  /** The day it is learned: 10 Shevat. */
+  cal: Sid;
+  /** The year of chapter 1; the count goes round after `chapters` years. */
+  first_year: number;
+  chapters: number;
+  /** By year. */
+  maamarim: { year: number; chapter: number; piece: Sid }[];
+}
+
 // ---------------------------------------------------------------------------
 // speakers.json
 // ---------------------------------------------------------------------------
@@ -1383,6 +1399,28 @@ export interface TanyaPortion {
   tyid: number;
   /** In book order; two when the portion spans a chapter boundary. */
   chapters: TanyaChapter[];
+}
+
+/** From second `[0]` to second `[1]` the class says characters `[2]`..`[3]` of the paragraph's `text`. */
+export type FollowRead = [s: number, e: number, c0: number, c1: number];
+
+/** One stay of a class on a paragraph: `s` its first reading, `e` the end of its last. What follows until the next stay is explanation, or anything else. */
+export interface FollowVisit { s: number; e: number; p: number; reads: FollowRead[] }
+
+/**
+ * `follow/<work>.<section>.json` (2026-12-23): a chapter's printed text and the classes that read from it, with their
+ * places, found by code in machine transcripts (../texts/docs/follow.md). Only sure places, only languages in
+ * `config/follow.json`, only classes whose playing file is the one that was timed. No files when no language is open.
+ */
+export interface FollowChapter {
+  sid: Sid;
+  source: string;
+  copyright: string;
+  license: string;
+  /** The paragraphs, in order, with points; `\n` is a line break in print. */
+  paras: { p: number; text: string }[];
+  /** `o`: the recording. `away`: when it moves to another chapter, and which. */
+  classes: { o: number; visits: FollowVisit[]; away: [number, Sid][] }[];
 }
 
 /**
@@ -2245,6 +2283,8 @@ export interface SiteConfig {
   sites: Record<SiteKey, SiteEntry>;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
+  /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */
+  report_url?: string | null;
   ui: UiLanguagePolicy;
 }
 
@@ -2259,4 +2299,182 @@ export interface UiLanguagePolicy {
   available: UiLang[];
   query_param: string;
   cookie: { name: string; domain: string; max_age_days: number };
+}
+
+// ---------------------------------------------------------------------------
+// Class notes: dist/notes/v1/ (packages/data/src/notes.ts, docs/transcript-features.md)
+// ---------------------------------------------------------------------------
+
+/** One text in the two interface languages, [English, Hebrew]. A side is null while that language is not approved. */
+export type TextPair = readonly [en: string | null, he: string | null];
+
+/** `outline[].kind` of `../annotations/docs/format.md`. */
+export type SectionKind = 'intro' | 'dedication' | 'logistics' | 'reading' | 'explanation' | 'discussion' | 'story' | 'questions' | 'recap'
+  | 'sicha' | 'maamar' | 'niggun' | 'lchaim' | 'unclear';
+/** `moments[].kind` of the same. */
+export type MomentKind = 'story' | 'mashal' | 'example' | 'question' | 'definition' | 'vort' | 'custom' | 'practical' | 'textual_note';
+
+/** A stretch of the outline. Times are whole or tenth seconds of the recording's own file. */
+export interface NoteSection {
+  s: number;
+  e: number;
+  kind: SectionKind;
+  title: TextPair;
+  /** Null when only the title may be shown. */
+  gist: TextPair | null;
+}
+
+export interface NoteMoment {
+  s: number;
+  e: number;
+  kind: MomentKind;
+  title: TextPair;
+  gist: TextPair | null;
+  /** The lesson as the speaker drew it, or what a mashal stands for. */
+  teaches: TextPair | null;
+  /** Of a question. */
+  answer: TextPair | null;
+  /** Of a story: how fully it is told, and how the teller knows it. */
+  extent: 'full' | 'brief' | 'alluded' | null;
+  basis: 'was_there' | 'heard_from' | 'read' | 'not_said' | null;
+  /** Makes sense outside its class: only these go in lists beyond the recording's own page. */
+  alone: boolean;
+  /** The speaker says he is not sure. */
+  hedged: boolean;
+}
+
+/** `dist/notes/v1/<id>.json`. */
+export interface RecordingNotes {
+  id: RecordingId;
+  /** The language spoken, as transcribed. */
+  lang: LangCode;
+  /** The interface languages that may be shown. */
+  langs: UiLang[];
+  /** Times and kinds only: the Rebbe's own voice. */
+  map: boolean;
+  /** The transcript is poor: the notice says so. */
+  rough: boolean;
+  /** The day the transcript was read, `YYYY-MM-DD`. */
+  made: string;
+  /** Where each class starts, when the recording holds more than one. */
+  sessions: number[];
+  title: TextPair | null;
+  line: TextPair | null;
+  summary: TextPair | null;
+  questions: { s: number; q: TextPair }[];
+  outline: NoteSection[];
+  moments: NoteMoment[];
+}
+
+// ---------------------------------------------------------------------------
+// guides.json: study guides (packages/data/src/guides.ts, ../../annotations/docs/guides.md)
+// ---------------------------------------------------------------------------
+
+/** Published study guides (`Guide[]`); not in `DATA_FILES`: only the site builds read it. Absent in older builds and the fixture. */
+export const GUIDES_FILE = 'guides.json';
+
+/** Play `s` to `e` and stop there. `unclear`: the transcript lost the words; the page says so and offers the clip. */
+export interface GuideClip { id: RecordingId; s: number; e: number; role: 'main' | 'again' | 'unclear' }
+
+export interface GuideBlock {
+  key: string;
+  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside';
+  title: TextPair | null;
+  question: TextPair | null;
+  /** Null when the whole thought is lost: then a clip has the role `unclear`. May hold `*italics*`. */
+  text: TextPair | null;
+  source: TextPair | null;
+  audio: GuideClip[];
+}
+
+export interface GuideSection {
+  key: string;
+  /** False: a stretch of the class away from the text. */
+  on_text: boolean;
+  title: TextPair;
+  summary: TextPair | null;
+  /** What the text itself says; null away from it. */
+  in_maamar: TextPair | null;
+  /** The first printed words the section explains. */
+  opening: string | null;
+  starts: { id: RecordingId; s: number };
+  blocks: GuideBlock[];
+}
+
+export interface GuideTerm { key: string; term: TextPair; gloss: TextPair }
+
+export interface GuideChapter {
+  n: number;
+  title: TextPair;
+  line: TextPair;
+  overview: TextPair;
+  links: { site: string; url: string }[];
+  /** Class time spent on this chapter. */
+  seconds: number;
+  questions: { q: TextPair; section: string }[];
+  terms: GuideTerm[];
+  sections: GuideSection[];
+}
+
+export interface Guide {
+  id: string;
+  /** Its home is `/<site>/guides/<slug>/` on the mini-sites. */
+  site: string;
+  slug: string;
+  speaker_id: SpeakerId;
+  piece_sid: Sid;
+  title: TextPair;
+  line: TextPair;
+  overview: TextPair;
+  links: { site: string; url: string }[];
+  /** `rough`: the transcript of this class is poor. */
+  classes: { id: RecordingId; n: number; title: TextPair; rough: boolean }[];
+  chapters: GuideChapter[];
+}
+
+/** `dist/notes/v1/index.json`. */
+export interface NotesIndex {
+  /** `manifest.build` of the data build that wrote them. */
+  build: string;
+  /** Each recording that has notes, and the number of parts in its outline (0 when it has a card or moments only). */
+  parts: Record<RecordingId, number>;
+}
+
+/**
+ * `dist/notes/v1/passages.json`: the maamarim whose passages are listed, so that every class on one passage can be put side
+ * by side (from the `passages` table of `../annotations/data/README.md`). Read by the mini-sites' page build only.
+ */
+export type PassagesFile = PiecePassages[];
+export interface PiecePassages {
+  /** `sha256(piece_sid)`, first 10 hex digits: the maamar's key in the address of its page. */
+  piece: string;
+  /** In the maamar's order. */
+  passages: Passage[];
+}
+export interface Passage {
+  id: string;
+  title: TextPair;
+  /** The parts of classes that are on it, by recording and then by time. */
+  at: { id: RecordingId; s: number; title: TextPair; gist: TextPair | null; rough: boolean }[];
+}
+
+/**
+ * `dist/notes/v1/stories/index.json`: the stories told inside classes, by teller. Only a story told whole, that makes sense
+ * without its class (`NoteMoment.alone`, `extent` full). The stories of one teller are in `stories/<speaker id>.json`.
+ */
+export interface StoriesIndex {
+  build: string;
+  /** Most stories first. */
+  tellers: { sp: SpeakerId; n: number }[];
+}
+/** `dist/notes/v1/stories/<speaker id>.json`, by recording and then by time. */
+export interface ToldStory {
+  id: RecordingId;
+  s: number;
+  e: number;
+  title: TextPair;
+  gist: TextPair | null;
+  /** The lesson the teller draws, when he draws one. */
+  teaches: TextPair | null;
+  basis: NoteMoment['basis'];
 }

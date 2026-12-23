@@ -7,7 +7,9 @@
  * - `details[data-sec]` groups, `[data-fold]` folds        → sections.js
  * - `[data-today]` block (home)                            → today.js
  * - `a[data-seek]` time links (a recording's parts)         → seek.js
+ * - `[data-live]` outline of a recording                    → live.js
  * - `[data-search-page]` (the /search page)                → search.js, page mode
+ * - `[data-inside]` on it, when there are class notes       → inside.js, moments inside classes
  * - first focus of a `[data-search-box]` form (the header) → search.js, suggestions
  * - the first `playing` of an `<audio>` on the page         → nav.js (audio across pages)
  *
@@ -20,7 +22,9 @@ const scan = (root: ParentNode): void => {
   if (root.querySelector('[data-sec],[data-fold]')) void import('./sections').then((m) => m.init(root));
   if (root.querySelector('[data-today]')) void import('./today').then((m) => m.init(root));
   if (root.querySelector('[data-seek]')) void import('./seek').then((m) => m.init(root));
+  if (root.querySelector('[data-live]')) void import('./live').then((m) => m.init(root));
   if (root.querySelector('[data-search-page]')) void import('./search').then((m) => m.page(root));
+  if (root.querySelector('[data-inside]')) void import('./inside').then((m) => m.init(root));
 };
 
 const box = (t: EventTarget | null): void => {

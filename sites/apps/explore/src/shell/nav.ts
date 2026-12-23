@@ -19,5 +19,6 @@ export const VIEW_TITLE: Record<ViewName, Bilingual> = {
   speaker: { en: 'Speakers', he: 'מגידי שיעור' },
   timeline: { en: 'Timeline', he: 'ציר זמן' },
   stories: { en: 'Stories', he: 'סיפורים' },
+  search: { en: 'Search', he: 'חיפוש' },
   queue: { en: 'Queue', he: 'תור' },
 };

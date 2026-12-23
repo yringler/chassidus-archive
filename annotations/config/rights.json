@@ -1,0 +1,4 @@
+{
+ "about": "Switches that turn a source, a teacher or a recording off in the public build (docs/format.md section 5). sources: qid prefixes (rid, yt, cn, gu, ba, mg, zi, yk). speakers: unified speaker ids. recordings: qids.",
+ "off": {"sources": [], "speakers": [], "recordings": []}
+}

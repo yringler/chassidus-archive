@@ -30,7 +30,7 @@ function typeOf(path: string): string {
     [DATA_FILES.speakers]: 'Speaker[]', [DATA_FILES.subjects]: 'Subject[]', [DATA_FILES.series]: 'Series[]',
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
-    [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
+    [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]', [DATA_FILES.basiLegani]: 'BasiLegani',
     [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]', [SPEAKERS_RETIRED_FILE]: 'RetiredSpeaker[]',
   };
   const t = fixed[path];
@@ -38,6 +38,8 @@ function typeOf(path: string): string {
   if (path.startsWith('recordings/detail/')) return 'DetailChunk';
   if (path.startsWith('slices/speaker/')) return 'SpeakerSlice';
   if (path.startsWith('slices/work/')) return 'WorkSlice';
+  if (path === 'guides.json') return 'Guide[]';
+  if (path.startsWith('follow/')) return 'FollowChapter';
   throw new Error(`no type for ${path}`);
 }
 

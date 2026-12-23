@@ -280,6 +280,26 @@ export const CourseC = obj({
   key: str, subject: nul(str), year: nul(str), name_en: nul(str), name_en_method: nul(lit('subject_label', 'work_year_label')), cycle: str,
 }, ['key', 'subject', 'year', 'name_en', 'name_en_method', 'cycle']);
 
+export const BasiLeganiC = obj({ hemshech: str, cal: str, first_year: int, chapters: int, maamarim: arr(obj({ year: int, chapter: int, piece: str })) });
+
+const textPair = arr(nul(str));
+const links = arr(obj({ site: str, url: str }));
+export const GuideC = obj({
+  id: str, site: str, slug: str, speaker_id: int, piece_sid: str, title: textPair, line: textPair, overview: textPair, links,
+  classes: arr(obj({ id: str, n: int, title: textPair, rough: bool })),
+  chapters: arr(obj({
+    n: int, title: textPair, line: textPair, overview: textPair, links, seconds: num, questions: arr(obj({ q: textPair, section: str })),
+    terms: arr(obj({ key: str, term: textPair, gloss: textPair })),
+    sections: arr(obj({
+      key: str, on_text: bool, title: textPair, summary: nul(textPair), in_maamar: nul(textPair), opening: nul(str), starts: obj({ id: str, s: num }),
+      blocks: arr(obj({
+        key: str, kind: lit('explanation', 'question', 'mashal', 'story', 'practice', 'aside'), title: nul(textPair), question: nul(textPair), text: nul(textPair), source: nul(textPair),
+        audio: arr(obj({ id: str, s: num, e: num, role: lit('main', 'again', 'unclear') })),
+      })),
+    })),
+  })),
+});
+
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,
   maamarim: arr(obj({ key: str, he: str, en: str, year: nul(int), when: nul(bilingual), basis: nul(str), uncertain: nul(str) })),
@@ -318,6 +338,13 @@ export const TanyaYomiC = obj({
     tyid: int, cycle: lit('regular', 'leap'), ord: int, cal: arr(str), from: str, until: nul(str), chapters: arr(tanyaChapter), r: arr(int),
   })),
   by_sid: rec(arr(int)),
+});
+
+export const FollowChapterC = obj({
+  sid: str, source: str, copyright: str, license: str, paras: arr(obj({ p: int, text: str })),
+  classes: arr(obj({
+    o: int, visits: arr(obj({ s: num, e: num, p: int, reads: arr(arr(num)) })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sid]', v))),
+  })),
 });
 
 export const CalendarCountsC = obj({
