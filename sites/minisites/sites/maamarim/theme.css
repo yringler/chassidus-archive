@@ -196,7 +196,6 @@ main[data-module="prose"] { --ms-column: 52rem; }
 }
 
 /* Basi LeGani */
-.bl-guide { margin: 0; padding: var(--wa-space-xs) var(--wa-space-m); border: 1px solid var(--ms-rule); border-block-start: 0; background: var(--wa-color-surface-raised); }
 .bl > section { margin-block-start: var(--wa-space-xl); }
 .bl-lead { max-inline-size: 60ch; }
 .bl-now { border: 1px solid var(--ms-rule); border-inline-start: 4px solid var(--ms-ox); background: var(--wa-color-surface-raised); padding: var(--wa-space-m); margin-block: var(--wa-space-l); }
@@ -218,7 +217,7 @@ main[data-module="prose"] { --ms-column: 52rem; }
 @media (pointer: coarse) { .bl-table td a { padding-block: 0.35em; } }
 @media (min-width: 70rem) { .ms-doors ul { grid-template-columns: repeat(5, 1fr); } }
 
-/* Passage by passage: the list of passages, then a page a passage with a column a teacher. */
+/* Teachers side by side: the list of passages, then a page a passage with a column a teacher. */
 .pv-by { max-inline-size: 75ch; padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-inline-start: 3px solid var(--wa-color-neutral-fill-loud); font-size: var(--wa-font-size-s); }
 .pv-how { max-inline-size: 75ch; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
 .pv-list { padding-inline-start: 2em; margin: 0; columns: 2; column-gap: var(--wa-space-xl); }

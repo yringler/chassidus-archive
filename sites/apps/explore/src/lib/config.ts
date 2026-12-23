@@ -23,6 +23,14 @@ export function recordingPage(id: RecordingId, t?: number | null): string {
   return archiveUrl(`/r/${encodeURIComponent(id)}${s}`);
 }
 
+/** `https://<collections host><path>`; `path` starts with `/`, or is empty for the origin. */
+export function collectionsUrl(path: string): string {
+  return `https://${SITE.sites.mini.host}${path}`;
+}
+
+/** The page that gathers what AI made from the classes (docs/ai-notes-ux.md F). */
+export const STUDY_AIDS = { href: collectionsUrl('/study-aids/'), label: { en: 'Study aids (AI)', he: 'עזרי לימוד (AI)' } };
+
 /** Absolute URL of another of the four sites' home pages. */
 export function siteUrl(key: keyof SiteConfig['sites']): string {
   return `https://${SITE.sites[key].host}/`;

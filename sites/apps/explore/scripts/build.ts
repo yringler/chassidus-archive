@@ -94,7 +94,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' ${ui.hash} ${statsCspHash()} ${STATS_ORIGIN}`,
   "worker-src 'self'",
-  `connect-src 'self' ${STATS_ORIGIN}`,
+  // The collections' index of Tanya classes that can be followed in the text (src/lib/ai.svelte.ts).
+  `connect-src 'self' https://${site.sites.mini.host} ${STATS_ORIGIN}`,
   "font-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -143,7 +144,8 @@ writeFileSync(
 // 6. Sizes. Budgets: the first view's JS (shell + Today) 90 KB gzip; the shell's CSS (the @tlt/ui
 // sheet and the app's own) 20 KB; each view 30 KB of JS, counting what it imports statically and
 // every lazy sub-chunk it can load (Speaker's index and page), with the CSS of those chunks reported
-// beside it. A chunk shared with the shell is the shell's. Speaker has 32 KB: its recording list carries
+// beside it. A chunk shared with the shell is the shell's, and so is one the shell loads itself: the AI notes element
+// (<tlt-notes>), 10 KB, which comes with the first class that has notes, whatever the view. Speaker has 32 KB: its recording list carries
 // the outline and the paged remainder of the pagination rule (AGENTS.md; owner decision 13).
 const viewBudget = (k: string): number => (k === 'views/speaker' ? 32 : 30);
 const gz = (file: string) => gzipSync(readFileSync(join(OUT_DIR, file)), { level: 9 }).length;
@@ -156,6 +158,8 @@ const closure = (keys: string[], seen = new Set<string>()): Set<string> => {
   }
   return seen;
 };
+const shell = closure([entryKey]);
+const notShell = (keys: Set<string>) => new Set([...keys].filter((c) => !shell.has(c)));
 const viewKeys = Object.keys(manifest).filter((k) => /^src\/(views\/[^/]+\/index\.ts|shell\/queue-view\.ts)$/.test(k));
 /**
  * A view's chunks for its heaviest route: its static closure plus the largest of the lazy chunks
@@ -167,7 +171,7 @@ const viewClosure = (k: string, size: (keys: Set<string>) => number): { route: S
   const all = new Set(base);
   const branches: Set<string>[] = [];
   const lazy = (from: Set<string>): string[] => [...from].flatMap((c) => manifest[c]?.dynamicImports ?? []).filter((d) => !viewKeys.includes(d));
-  for (const d of new Set(lazy(base))) {
+  for (const d of new Set(lazy(notShell(base)))) {
     const b = closure([d]);
     for (const x of lazy(b)) for (const c of closure([x])) b.add(c);
     for (const c of base) b.delete(c);
@@ -180,11 +184,9 @@ const viewClosure = (k: string, size: (keys: Set<string>) => number): { route: S
 const jsOf = (keys: Set<string>) => [...keys].map((k) => manifest[k]!.file).filter((f) => f.endsWith('.js'));
 const cssOf = (keys: Set<string>) => [...new Set([...keys].flatMap((k) => manifest[k]!.css ?? []))];
 const sum = (fs: string[]) => fs.reduce((a, f) => a + gz(f), 0);
-const shell = closure([entryKey]);
 const views: Record<string, number> = {};
 const viewsCss: Record<string, number> = {};
 const viewsAll: Record<string, number> = {};
-const notShell = (keys: Set<string>) => new Set([...keys].filter((c) => !shell.has(c)));
 for (const k of viewKeys) {
   const { route, all } = viewClosure(k, (x) => sum(jsOf(notShell(x))));
   const name = k.replace(/^src\//, '').replace(/\/index\.ts$|\.ts$/, '');
@@ -194,6 +196,7 @@ for (const k of viewKeys) {
 }
 const todayKey = viewKeys.find((k) => k.includes('views/today/'))!;
 const firstView = new Set([...shell, ...closure([todayKey])]);
+const notesKey = Object.keys(manifest).find((k) => k.endsWith('/notes-element.ts'))!;
 const workerFile = assetFiles.find((f) => /\/worker-[\w-]+\.js$/.test(f));
 const cssFiles = assetFiles.filter((f) => f.endsWith('.css'));
 // The shell's CSS: the @tlt/ui sheet (linked from index.html) and the entry chunk's own.
@@ -202,6 +205,7 @@ const sizes = {
   build: version,
   first_view_js_gzip: sum(jsOf(firstView)),
   shell_js_gzip: sum(jsOf(shell)),
+  notes_js_gzip: sum(jsOf(notShell(closure([notesKey])))),
   views_js_gzip: views,
   views_all_js_gzip: viewsAll,
   views_css_gzip: viewsCss,
@@ -216,7 +220,7 @@ writeFileSync(join(SITES_ROOT, 'dist/explore.sizes.json'), JSON.stringify(sizes,
 const kb = (n: number | null) => (n === null ? '—' : `${(n / 1024).toFixed(1)} KB`);
 console.log(`@tlt/explore: dist/explore/ in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${sizes.files} files`);
 console.log(
-  `  first view JS ${kb(sizes.first_view_js_gzip)} gzip (budget 90 KB); shell ${kb(sizes.shell_js_gzip)}; worker ${kb(sizes.worker_js_gzip)}; ` +
+  `  first view JS ${kb(sizes.first_view_js_gzip)} gzip (budget 90 KB); shell ${kb(sizes.shell_js_gzip)}; AI notes ${kb(sizes.notes_js_gzip)} (budget 10 KB); worker ${kb(sizes.worker_js_gzip)}; ` +
     `shell CSS ${kb(sizes.shell_css_gzip)} (budget 20 KB); all CSS ${kb(sizes.css_gzip)}`,
 );
 for (const [k, v] of Object.entries(views))
@@ -224,6 +228,7 @@ for (const [k, v] of Object.entries(views))
 
 const over: string[] = [];
 if (sizes.first_view_js_gzip > 90 * 1024) over.push('first-view JS over 90 KB gzip');
+if (sizes.notes_js_gzip > 10 * 1024) over.push('AI notes JS over 10 KB gzip');
 if (sizes.shell_css_gzip > 20 * 1024) over.push('shell CSS over 20 KB gzip');
 for (const [k, v] of Object.entries(views)) if (v > viewBudget(k) * 1024) over.push(`${k} over ${viewBudget(k)} KB gzip`);
 if (over.length && !process.argv.includes('--no-budget')) {

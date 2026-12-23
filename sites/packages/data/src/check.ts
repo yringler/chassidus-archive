@@ -340,6 +340,9 @@ export const TanyaYomiC = obj({
   by_sid: rec(arr(int)),
 });
 
+const aids = rec(arr(obj({ kind: lit('text', 'guide', 'side'), href: str, name: arr(str), line: arr(str) })));
+export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids });
+
 export const FollowChapterC = obj({
   sid: str, source: str, copyright: str, license: str, paras: arr(obj({ p: int, text: str })),
   classes: arr(obj({

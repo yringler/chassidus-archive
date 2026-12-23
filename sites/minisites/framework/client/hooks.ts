@@ -36,17 +36,18 @@ import { ns, slug, store } from './store';
 // --- small helpers -------------------------------------------------------------------
 
 /** Both chrome strings in spans (CSS shows one); `{a}`-style slots filled from `vars`. */
-export function biNode(k: StringKey, vars: Record<string, string | number> = {}, doc: Document = document): DocumentFragment {
+export function biNode(k: StringKey | readonly [string, string], vars: Record<string, string | number> = {}, doc: Document = document): DocumentFragment {
   const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, x: string) => String(vars[x] ?? ''));
+  const [en, he] = typeof k === 'string' ? STRINGS[k] : k;
   const f = doc.createDocumentFragment();
   const a = doc.createElement('span');
   a.className = 'ui-en';
-  a.textContent = fill(STRINGS[k][0]);
+  a.textContent = fill(en);
   const b = doc.createElement('span');
   b.className = 'ui-he';
   b.lang = 'he';
   b.dir = 'rtl';
-  b.textContent = fill(STRINGS[k][1]);
+  b.textContent = fill(he);
   f.append(a, b);
   return f;
 }

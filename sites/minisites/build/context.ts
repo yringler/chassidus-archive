@@ -11,6 +11,7 @@ import type { RouteConfig, SiteJson } from './config';
 import type { Model } from './data';
 import { deriveAlbums, deriveEvents, type Album, type DayCopy, type FEvent } from './derive';
 import { compile, type EvalEnv, type Expr } from './select';
+import { textPages } from './texts';
 
 export { esc };
 
@@ -165,6 +166,7 @@ export class SiteCtx {
   }
 
   rowData(r: RecordingDetail, x?: [string, string] | null): RowData {
+    const f = textPages(this.model).get(r.o);
     return {
       id: r.id,
       t: r.title.trim() || r.id,
@@ -179,6 +181,7 @@ export class SiteCtx {
       x: x ?? null,
       dl: r.download && r.play !== null,
       ...(this.model.notes.has(r.id) ? { n: this.model.notes.get(r.id) as number } : {}),
+      ...(f ? { f } : {}),
     };
   }
 

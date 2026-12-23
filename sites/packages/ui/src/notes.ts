@@ -21,6 +21,18 @@ export const NOTES_WORDS = {
   onlyEn: ['In English only for now.', 'באנגלית בלבד לעת עתה.'],
   onlyHe: ['In Hebrew only for now.', 'בעברית בלבד לעת עתה.'],
   wrong: ['Something wrong?', 'מצאתם טעות?'],
+  /** The name of the feature, on every button and heading. */
+  name: ['AI notes', 'סיכום AI'],
+  hide: ['Hide', 'הסתרה'],
+  close: ['Close', 'סגירה'],
+  now: ['Now', 'עכשיו'],
+  playThis: ['Play this class', 'השמעת השיעור'],
+  loading: ['Loading…', 'טוען…'],
+  fail: ['The notes could not be loaded.', 'לא ניתן לטעון את הסיכום.'],
+  page: ["The class's page", 'דף השיעור'],
+  /** The Tanya text pages (the printed text; AI marks the place). */
+  follow: ['Follow in the text', 'לעקוב בפנים'],
+  followShort: ['Text', 'בפנים'],
   outline: ['Outline', 'תוכן השיעור'],
   map: ['Map of the recording', 'מפת ההקלטה'],
   inside: ['In this class', 'בשיעור זה'],
@@ -98,3 +110,6 @@ export function sectionAt<T extends { s: number }>(outline: readonly T[], t: num
   for (const o of outline) if (o.s <= t + 0.5) on = o;
   return on;
 }
+
+/** "11 parts". */
+export const partsOf = (n: number): Words => (n === 1 ? ['1 part', 'חלק אחד'] : [`${n} parts`, `${n} חלקים`]);

@@ -1590,6 +1590,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/ofen/",
+    "/ofen/404.html",
+    "/ofen/about/"
+   ],
+   "pages": 151
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/ofen/",

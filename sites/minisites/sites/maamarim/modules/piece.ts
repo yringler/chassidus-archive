@@ -1,6 +1,7 @@
 /**
  * maamarim's piece page (maamarim.md, "Pages"): one maamar.
  * - a catalogue-card header: the ד"ה large, the year small, whose it is, parsha and occasion;
+ *   the study guide and the teachers side by side, where there are any (framework/modules/aids.ts);
  *   a breadcrumb (the sefer or Rebbe it belongs to) and prev / next among that owner's maamarim;
  * - the Rebbe's own recording first, with the date it was said and links to the farbrengen it
  *   was said at (else that date) and that year in `kol-rabbeinu`;
@@ -25,9 +26,8 @@ import {
   chunkGroups, dayHtml, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partStrip, secId, sectionIndex, siblings, sortInClass, whoTable, yearNum, type Chunk, type Paging, type Teach,
 } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
-import { guideLine } from '../../../framework/modules/guide/index';
+import { subjectAids } from '../../../framework/modules/aids';
 import { courseLike, entry, hrs, pieceHref, pieces, REBBE, s, S, sidKey, sortKey, teacherGroups, yearMark, type PieceInfo } from './lib';
-import { passagesHref } from './passages';
 import { seferOrder } from './sefer';
 
 /** Rows (the Rebbe's and the classes) that still fit as columns side by side. */
@@ -125,10 +125,6 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
   const at = bl?.maamarim.find((x) => x.piece === p.sid);
   const all = ctx.href('site:basi');
   if (bl && all && (at || p.sid === bl.hemshech)) facts.push(`<li>${at ? `<span class="pf-k">${bi(`Chapter ${at.chapter}`, `פרק ${gematriya(at.chapter)}`)}</span> ` : ''}<a href="${esc(all)}">${s('basiAll')}</a></li>`);
-  const guide = guideLine(ctx, p.sid);
-  if (guide) facts.push(`<li>${guide}</li>`);
-  const by = passagesHref(ctx, p);
-  if (by) facts.push(`<li><a href="${esc(by)}">${s('passages')}</a> <span class="ms-n">(AI)</span></li>`);
   const st = ctx.stats(p.rows);
   const stats = [`${num(st.n)} ${st.n === 1 ? ctx.t('recording') : ctx.t('recordings')}`, st.h > 0 ? `${num(st.h)} ${ctx.t('hours')}` : '', st.speakers ? `${num(st.speakers)} ${st.speakers === 1 ? s('teacher1') : ctx.t('speakers')}` : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
   // Kicker: whose maamar it is: the Rebbe, or the sefer and its Rebbe, each linking to its index.
@@ -144,7 +140,7 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
     kick.push(href ? `<a href="${esc(href)}">${ctx.subjectHtml(p.rebbe)}</a>` : ctx.subjectHtml(p.rebbe));
   }
   const kicker = kick.length ? `<p class="piece-kicker">${kick.join(' <span class="ms-sep" aria-hidden="true">·</span> ')}</p>` : '';
-  return `<header class="piece-head ms-pagehead">${kicker}<h1><span class="piece-dh" dir="auto">${esc(p.label)}</span>${yearMark(p, 'piece-y')}</h1><p class="ms-sub"><span class="ms-stats">${stats}</span></p>${facts.length ? `<ul class="piece-facts">${facts.join('')}</ul>` : ''}</header>`;
+  return `<header class="piece-head ms-pagehead">${kicker}<h1><span class="piece-dh" dir="auto">${esc(p.label)}</span>${yearMark(p, 'piece-y')}</h1><p class="ms-sub"><span class="ms-stats">${stats}</span></p>${facts.length ? `<ul class="piece-facts">${facts.join('')}</ul>` : ''}</header>${subjectAids(ctx, p.sid)}`;
 }
 
 function diburNote(ctx: SiteCtx, p: PieceInfo): string {

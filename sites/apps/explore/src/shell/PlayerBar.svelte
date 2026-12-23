@@ -11,7 +11,7 @@
   import { recordingPage } from '../lib/config';
   import Icon from '../lib/Icon.svelte';
   import { data } from '../lib/data.svelte';
-  import PlayerOutline from './PlayerOutline.svelte';
+  import PlayerNotes from './PlayerNotes.svelte';
   import { chapterAt, chaptersOf, pieceStart } from '../lib/chapters';
 
   let { onqueue }: { onqueue: () => void } = $props();
@@ -24,14 +24,21 @@
 
   // The bar's height as `--xp-player-h` on :root (0 when hidden), so floating controls clear it.
   let bar = $state<HTMLElement | null>(null);
+  /** The same without the bar's own padding: what ends above the player ends here. */
+  let top = $state(0);
+  let noted = $state(false);
   $effect(() => {
     const root = document.documentElement.style;
     const el = bar;
     if (!el || !show) {
       root.setProperty('--xp-player-h', '0px');
+      top = 0;
       return;
     }
-    const ro = new ResizeObserver(() => root.setProperty('--xp-player-h', `${el.offsetHeight}px`));
+    const ro = new ResizeObserver(() => {
+      root.setProperty('--xp-player-h', `${el.offsetHeight}px`);
+      top = el.offsetHeight - (el.firstElementChild as HTMLElement).offsetTop;
+    });
     ro.observe(el);
     return () => {
       ro.disconnect();
@@ -49,7 +56,6 @@
     return p && o !== undefined ? { o, at: p.at, title: data.row(o)?.title ?? '' } : null;
   });
   let chOpen = $state(false);
-  let outOpen = $state(false);
 
   function onSeek(e: Event) {
     player.seek(Number((e.currentTarget as HTMLInputElement).value));
@@ -61,8 +67,9 @@
   fixed element inserted on Play is not painted by WebKit (iOS Safari) until the page scrolls,
   so the bar keeps its own layer from the first paint and only its transform changes.
 -->
-<div class="xp-bar" class:shown={show} class:out={outOpen} data-state={player.state} bind:this={bar} aria-hidden={!show} inert={!show}>
+<div class="xp-bar" class:shown={show} class:noted data-state={player.state} bind:this={bar} aria-hidden={!show} inert={!show}>
     <div class="tlt-p" role="group" aria-label={tr('Player', 'נגן')}>
+      <PlayerNotes bottom={top} bind:shown={noted} />
       <button class="tlt-p-prev" onclick={() => player.prev()} aria-label={tr('Previous', 'הקודם')} disabled={!queue.hasPrev && !player.now}>
         <Icon name="previous" />
       </button>
@@ -140,8 +147,6 @@
             {/each}
           </ol>
         </details>
-      {:else if player.now && player.notes?.id === player.now.id && player.notes.outline.length > 1}
-        <PlayerOutline notes={player.notes} bind:open={outOpen} />
       {/if}
       {#if inFull}
         <p class="xp-ch" data-testid="bar-infull">
@@ -248,8 +253,11 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  /* Open, the bar is a panel, not a pill. */
-  .xp-bar.out .tlt-p,
+  /* With a line on top, or a list open, the bar is a panel, not a pill. */
+  .xp-bar.noted .tlt-p {
+    padding-block-start: 0;
+  }
+  .xp-bar.noted .tlt-p,
   .xp-bar:has(details.xp-ch[open]) .tlt-p {
     border-radius: var(--wa-border-radius-l);
   }

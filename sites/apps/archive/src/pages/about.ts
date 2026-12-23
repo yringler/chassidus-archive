@@ -5,6 +5,7 @@ import { definePage, type Ctx, type Model } from '../build/contract';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
 import { SOURCES, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
 import { NOTES_WORDS, notice } from '@tlt/ui/notes';
+import { MODE_WORDS, notesSettingHtml } from '@tlt/ui/notes-setting';
 import { S, SRC_NAMES } from '../build/strings';
 
 type Which = 'about' | 'data' | 'credits';
@@ -13,6 +14,27 @@ const GURARI_SPEAKER_ID = 73;
 
 /** "Heichal Menachem (chassidus.com)". */
 const withSite = (s: SourceInfo) => ({ en: s.name.en + (s.site ? ` (${s.site})` : ''), he: s.name.he + (s.site ? ` (${s.site})` : '') });
+
+/** The "AI notes" setting, and what each choice does here and on the other sites. */
+function aiSetting(ctx: Ctx): string {
+  const does: readonly [keyof typeof MODE_WORDS, string, string][] = [
+    ['line', 'the notes are shown, and while a class plays, one line names the part you are hearing.', 'הסיכומים מוצגים, ובעת ההשמעה שורה אחת מציינת את החלק הנשמע.'],
+    [
+      'open',
+      'in Explore and the collections the notes also open by themselves when you press play. Here in the archive they are already on the recording’s page, so there is nothing to open.',
+      'בסייר ובאוספים הסיכום גם נפתח מעצמו בלחיצה על השמעה. כאן בארכיון הוא כבר מופיע בדף ההקלטה, ואין מה לפתוח.',
+    ],
+    [
+      'off',
+      'the notes, the line under the player and the moments from inside classes in search are hidden. Links to study guides, stories and the text stay: they open only when you press them.',
+      'הסיכומים, השורה שמתחת לנגן והקטעים מתוך השיעורים בחיפוש מוסתרים. הקישורים למדריכי הלימוד, לסיפורים ולטקסט נשארים, ונפתחים רק בלחיצה.',
+    ],
+  ];
+  return (
+    `<p>${ctx.ui('You can choose how much of this you see. Your choice holds on all four of our sites: the home page, the archive, Explore and the collections.', 'אפשר לבחור כמה מזה יוצג. הבחירה חלה על כל ארבעת האתרים שלנו: דף הבית, הארכיון, הסייר והאוספים.')}</p>` +
+    `<p>${notesSettingHtml()}</p><ul>${does.map(([m, en, he]) => `<li><strong>${ctx.ui(...MODE_WORDS[m])}</strong>: ${ctx.ui(en, he)}</li>`).join('')}</ul>`
+  );
+}
 
 function about(ctx: Ctx, model: Model): string {
   const ai = notice();
@@ -30,6 +52,7 @@ function about(ctx: Ctx, model: Model): string {
     )}</p>` +
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
     `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
+    aiSetting(ctx) +
     `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li></ul>`
   );
 }

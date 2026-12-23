@@ -12,9 +12,11 @@
  *   tellers?: {href: "/tellers/", notes?: {"<speaker id | null>": {he,en}}, rebbe_href?: "/rebbe/"}
  *   others_min?: 3                                   other persons with a page of their own
  */
+import { readStudyAids, STUDY_PARTS } from '@tlt/data/aids';
 import type { Bilingual } from '@tlt/data/types';
-import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { langChips, numParam, type Params } from '../../../framework/modules/util';
+import { num } from '../../../framework/shared/format';
 import { MORE, persons } from './about';
 import { CHAIN, collectionLabel, memoryOf, memStats, rand, rowHtml, storyPart, storyStats, tellers as tellerRows, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
@@ -41,6 +43,7 @@ const T = {
   tellers: { en: 'The storytellers', he: 'המספרים' },
   allTellers: { en: 'All storytellers', he: 'כל המספרים' },
   ways: { en: 'Other ways in', he: 'דרכים נוספות' },
+  told: { en: 'Told in the middle of a class, found by AI', he: 'סופרו באמצע שיעור, ואותרו בבינה מלאכותית' },
 };
 
 /**
@@ -164,6 +167,11 @@ ${langChips(ctx, ctx.rows)}
       if (d.memories) rows = rows.filter((r) => memoryOf(ctx, r));
       return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${d.memories ? memStats(ctx, rows) : storyStats(ctx, rows)}</span></a></li>`;
     });
+    // The stories AI found in the middle of classes are explore's, not recordings of this site.
+    const { stories } = readStudyAids(ctx.model.dir);
+    if (stories.told) {
+      doors.push(`<li><a class="ms-door" href="https://${esc(ctx.model.site.sites.explore.host)}/stories/told"><span class="ms-door-t">${bi(...STUDY_PARTS.stories)}</span><span class="ms-door-sub">${ctx.b(T.told)}</span><span class="ms-door-n">${bi(`${num(stories.told)} stories · ${stories.tellers} teachers`, `${num(stories.told)} סיפורים · ${stories.tellers} מגידי שיעור`)}</span></a></li>`);
+    }
     if (doors.length) out.push(`<section class="sp-ways"><h2>${ctx.b(T.ways)}</h2><nav class="ms-doors"><ul>${doors.join('')}</ul></nav></section>`);
     // The Zichronos card beside the doors (one row on a wide screen).
     if (z.length && zHref) out.push('</div>');

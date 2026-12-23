@@ -7,11 +7,11 @@ import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 import { timeFromUrl } from '@tlt/ui/player';
 import { definePlayer, type MsPlayer } from './player';
 import { initPage, markCurrent, refreshHeard, rowLite } from './page';
-import { markLive } from './live';
 import { pickRandom, randomHref, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
-import type { FollowIndex } from '../shared/follow';
+import { initNotes } from './notes';
+import { wireNotesSetting } from '@tlt/ui/notes-setting';
 
 definePlayer();
 const html = document.documentElement;
@@ -42,6 +42,8 @@ function relabel(): void {
   const t = he ? m?.dataset['titleHe'] : m?.dataset['titleEn'];
   if (t) document.title = t;
   document.dispatchEvent(new Event('ms-lang'));
+  const p = policy();
+  if (p) wireNotesSetting(document, p, uiLang);
 }
 
 document.addEventListener('click', (e) => {
@@ -86,11 +88,13 @@ document.addEventListener('click', (e) => {
     const li = play.closest('.ms-row');
     if (!li) return;
     if (player.currentId === li.getAttribute('data-id')) {
-      void player.core.toggle();
+      player.hidden = false;
+      player.press();
       return;
     }
     const q = queueOf(li);
     start(q, q.indexOf(li));
+    player.notes.played();
     return;
   }
   // A chapter of a recording (`data-ms-seek="<seconds>"` with `data-ms-for="<recording id>"`): play
@@ -125,6 +129,7 @@ document.addEventListener('click', (e) => {
     // Rows sharing data-ms-run (a story and its next parts) stay together, in page order.
     if (all.hasAttribute('data-ms-shuffle')) q = shuffleRuns(q);
     start(q, 0);
+    player.notes.played();
     return;
   }
   const go = t.closest('[data-ms-random-go]');
@@ -190,58 +195,42 @@ player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
 // A recording played to its end (also the last of a queue): refresh counters and next-up.
 player.addEventListener('ms-heard', () => setTimeout(() => refreshHeard(), 0));
 
-// --- "What's inside" ------------------------------------------------------------
+// --- the AI notes and the printed text ------------------------------------------
 
-player.core.addEventListener('time', (e) => markLive(document, player.currentId, (e as CustomEvent<{ time: number }>).detail.time));
-
-/** The recording whose panel the address names (`?class=<id>`). */
-const classOf = (u: URL): string | null => u.searchParams.get('class');
-let shown: string | null = null;
-
-/** Opens or closes the panel to match the address. */
-async function syncInside(): Promise<void> {
-  const id = classOf(new URL(location.href));
-  if (id === shown) return;
-  shown = id;
-  const m = await import('./inside');
-  if (id !== shown) return;
-  if (id) await m.openInside(id, document.getElementById(`r${id}`), () => showInside(null));
-  else m.closeInside();
-}
-
-function showInside(id: string | null): void {
-  const u = new URL(location.href);
-  if (id) u.searchParams.set('class', id);
-  else u.searchParams.delete('class');
-  // Opening is a step Back undoes; from one class to the next, and closing, are not.
-  if (id && !shown) history.pushState({ ms: 1 }, '', u);
-  else history.replaceState(history.state, '', u);
-  void syncInside();
-}
+const notes = initNotes(player, {
+  policy: policy() ?? { cookie: { name: '', domain: location.hostname, max_age_days: 365 } },
+  play: (li, s) => {
+    const q = queueOf(li);
+    start(q, q.indexOf(li), { start: s });
+  },
+  go: (u) => {
+    if (!u.pathname.startsWith(base)) return false;
+    void swap(u, true);
+    return true;
+  },
+});
 
 document.addEventListener('click', (e) => {
-  const li = (e.target as Element).closest('.ms-row-in')?.closest('.ms-row');
-  if (!li || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element).closest('.ms-row-in, .ms-row-txt');
+  const id = a?.closest('.ms-row')?.getAttribute('data-id');
+  if (!a || !id || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.matches('.ms-row-in')) player.notes.open(id, 'row');
+  else {
+    // The class in the player goes to where he is now; any other, to its first place, by the link itself.
+    const now = player.hidden ? null : notes.text(id);
+    if (!now) return;
+    notes.goText(now);
+  }
   e.preventDefault();
-  showInside(li.getAttribute('data-id'));
 });
 
-// --- follow along with the text ---------------------------------------------------
-// The text page's own code is a chunk of its own; the player's link asks an index which page a recording is on.
-
+/** The text page's own code is a chunk of its own. */
 function follow(m: HTMLElement): void {
+  player.querySelector('[slot="state"]')?.remove();
   const box = m.querySelector<HTMLElement>('[data-ms-follow]');
   if (box) void import('./follow').then((x) => x.initFollow(box, player));
-  player.offerText();
+  player.notes.update();
 }
-let index: Promise<FollowIndex | null> | null = null;
-player.addEventListener('ms-track', () => {
-  const url = html.dataset['follow'];
-  if (!url) return;
-  index ??= fetch(url).then((r) => (r.ok ? (r.json() as Promise<FollowIndex>) : null)).catch(() => null);
-  void index.then((x) => player.offerText(x));
-});
-player.addEventListener('ms-text', (e) => void swap(new URL((e as CustomEvent<string>).detail, location.href), true));
 
 // --- router: swap <main>, keep the player ---------------------------------------
 
@@ -289,7 +278,7 @@ async function swap(u: URL, push: boolean): Promise<void> {
     const nav = doc.querySelector('.ms-nav');
     if (nav) document.querySelector('.ms-nav')?.replaceWith(document.importNode(nav, true));
     if (push) history.pushState({ ms: 1 }, '', u);
-    void syncInside();
+    notes.sync(true);
     relabel();
     const m = document.querySelector('main') as HTMLElement;
     initPage(m, player.currentId);
@@ -315,7 +304,7 @@ document.addEventListener('click', (e) => {
 });
 addEventListener('popstate', () => {
   const u = new URL(location.href);
-  if (pageOf(u) === here) void syncInside();
+  if (pageOf(u) === here) notes.sync(false);
   else void swap(u, false);
 });
 
@@ -333,4 +322,4 @@ if (location.hash.startsWith('#r')) {
     start(q, q.indexOf(li), t !== null ? { start: t, autoplay: false } : { autoplay: false });
   }
 }
-void syncInside();
+notes.sync(true);

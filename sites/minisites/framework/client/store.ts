@@ -1,5 +1,6 @@
 /** Listening state per mini-site in localStorage (no accounts): @tlt/ui's PositionStore plus a "recent" list. */
 import { PositionStore } from '@tlt/ui';
+import type { RowData } from '../shared/row';
 
 export interface RowLite {
   id: string;
@@ -9,7 +10,12 @@ export interface RowLite {
   p: { u: string; m: string } | null;
   a: { u: string; m: string }[];
   k: string | null;
+  /** As in `RowData`: the parts of its AI notes, and its page of the printed text. In the queue too, for after a page change. */
+  n?: number;
+  f?: string;
 }
+
+export const liteOf = (r: RowData): RowLite => ({ id: r.id, t: r.t, s: r.s, d: r.d, p: r.p, a: r.a, k: r.k, ...(r.n === undefined ? {} : { n: r.n }), ...(r.f ? { f: r.f } : {}) });
 
 export interface Recent extends RowLite {
   /** Page the row was played from. */

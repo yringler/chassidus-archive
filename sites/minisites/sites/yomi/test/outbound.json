@@ -75,6 +75,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/yomi/",
+    "/yomi/404.html",
+    "/yomi/about/"
+   ],
+   "pages": 489
+  },
+  {
    "href": "/tanya/",
    "from": [
     "/yomi/about/"

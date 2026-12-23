@@ -25,6 +25,7 @@ import { page, type Chrome } from './layout';
 import { select, type EvalEnv } from './select';
 import { buildTheme } from './theme';
 import { STRINGS } from '../framework/shared/i18n';
+import { FOLLOW_INDEX } from './texts';
 import { bi } from './context';
 
 export interface Built {
@@ -152,6 +153,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     langSnippet: o.langSnippet,
     progress: null,
     notes: model.notes.size ? `https://${model.site.sites.explore.host}/notes/v1/` : null,
+    follow: model.follow?.size ? FOLLOW_INDEX : null,
   };
   if (site.progress) {
     // One id list per section of the work that has recordings in the selection.
@@ -171,7 +173,6 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   const paged = new Set(all.map(([r]) => r));
   chrome.nav = site.routes.filter((r) => r.nav && paged.has(r)).map((r) => ({ href: base + r.path, label: r.nav as { he: string; en: string } }));
   chrome.alternates = ctx.alternates;
-  if (ctx.shards.has('follow.json')) chrome.follow = `${base}/_/data/follow.json`;
   const seen = new Set<string>();
   const byPath = new Map<string, PageSpec>();
   for (const [, p] of all) if (!byPath.has(p.path)) byPath.set(p.path, p);

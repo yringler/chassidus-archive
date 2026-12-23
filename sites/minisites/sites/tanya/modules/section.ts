@@ -15,16 +15,16 @@
  *   part of this chapter it is, and the other chapter it spans; its classes are `portion.r`.
  * The block goes on the chapter's first page (and on an outline's top page), with a link to it
  * under the page head.
+ * Under the head, before that link: the chapter's text to follow along in (framework/modules/aids.ts).
  * Params: those of `section`, and `portions?: { day?: "/yomi/d/:cal/" }`.
  */
 import type { RecordingDetail, Subject, TanyaYomiPortion } from '@tlt/data/types';
-import { afterPageHead, bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import section from '../../../framework/modules/section/index';
 import { dayHtml, group } from '../../../framework/modules/util';
 import { keyOf } from '../../../framework/modules/today/index';
 import { partHtml, portionId, portionsOf, workOf } from '../../../framework/modules/tanya';
-import { FOLLOW } from '../../../framework/shared/follow';
-import { textHref } from './text';
+import { withAids } from '../../../framework/modules/aids';
 import { num } from '../../../framework/shared/format';
 
 interface Data { sid?: string; extra?: unknown }
@@ -68,12 +68,11 @@ const tanyaSection: ModuleDef = {
   name: 'site:section',
   pages: (route, ctx) => section.pages(route, ctx),
   render(page, route, ctx) {
-    let html = section.render(page, route, ctx);
+    const html0 = section.render(page, route, ctx);
     const d = (page.data ?? {}) as Data;
     const sid = typeof d.sid === 'string' ? d.sid : typeof d.extra === 'string' ? d.extra : null;
-    if (!sid) return html;
-    const text = textHref(ctx, sid);
-    if (text) html = afterPageHead(html, `<p class="tn-opentext"><a class="ms-btn" href="${esc(text)}">${bi(FOLLOW.openText[0], FOLLOW.openText[1])}</a></p>`);
+    if (!sid) return html0;
+    const html = withAids(ctx, sid, html0);
     // the chapter's first page (or an outline's top page) only
     if (page.path !== route.path.replace(':n', ctx.sectionKey(sid))) return html;
     const p = (route.params ?? {}) as { portions?: { day?: string } };

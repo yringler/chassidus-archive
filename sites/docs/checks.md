@@ -38,7 +38,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 
 ## Lists: none past 2 pages
 
-`npm run check:pages` ([../test/pagination.ts](../test/pagination.ts)) walks every built HTML page of the archive and the collection, fails on any `/page/N/` folder past 2 for one list, and on any "and N more", "the N largest of" or "the N with the most" that is not a link. Last run: 61,177 pages, 0 lists over 2 pages, 0 unlinked. The rule and its one exception (rows no tag can split may be paged, with a note saying why) are in [../../AGENTS.md](../../AGENTS.md) and owner decisions 10–12. Explore builds its lists at run time, so its speaker view is covered by a unit test (`apps/explore/test/unit/speaker-outline.test.ts`) instead; its only paged lists are the "No work tagged" remainders (speaker 8: 722 rows, speaker 50: 405).
+`npm run check:pages` ([../test/pagination.ts](../test/pagination.ts)) walks every built HTML page of the archive and the collection, fails on any `/page/N/` folder past 2 for one list, and on any "and N more", "the N largest of" or "the N with the most" that is not a link. The wording of the AI notes (`data-ai-text`) is left out: a class may well say "and 12 more". Last run: 61,177 pages, 0 lists over 2 pages, 0 unlinked. The rule and its one exception (rows no tag can split may be paged, with a note saying why) are in [../../AGENTS.md](../../AGENTS.md) and owner decisions 10–12. Explore builds its lists at run time, so its speaker view is covered by a unit test (`apps/explore/test/unit/speaker-outline.test.ts`) instead; its only paged lists are the "No work tagged" remainders (speaker 8: 722 rows, speaker 50: 405).
 
 ## Sources: every page names what it shows
 

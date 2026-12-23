@@ -1,6 +1,6 @@
 /**
  * The header on phones and tablets: one row of brand, queue and menu (at most 56 px at 390×844), the
- * six destinations and the tools in the menu sheet (a modal dialog: Escape closes it and returns focus
+ * destinations and the tools in the menu sheet (a modal dialog: Escape closes it and returns focus
  * to its button). In the family app (window.TLTFamily set) the brand goes on phones, so the row is
  * about 48 px. Desktop keeps the full row (86 px at 1280×800; the menu button stays hidden).
  */
@@ -110,7 +110,7 @@ test.describe('desktop (1280x800)', () => {
   test('the full row is unchanged: links and tools inline, no menu button, about 86 px', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('header nav')).toBeVisible();
-    await expect(page.locator('header nav a')).toHaveCount(6);
+    await expect(page.locator('header nav a')).toHaveCount(7);
     await expect(page.getByTestId('lang')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
     await expect(page.locator('#xp-menu')).toBeHidden(); // the closed sheet is not drawn below the row

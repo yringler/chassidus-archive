@@ -11,8 +11,10 @@
  * `immutable` (stack.md `_headers`). Nothing else is written.
  */
 import { build, type Metafile } from 'esbuild';
+import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { SiteConfig } from '@tlt/data/types';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -35,7 +37,7 @@ export interface ClientBuild {
 }
 
 /** The source modules, for tests: `client/<name>.ts`. */
-export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa', 'sections', 'seek', 'live', 'inside'] as const;
+export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa', 'sections', 'seek', 'live', 'inside', 'ai'] as const;
 
 export async function buildClient(opts: ClientBuildOptions): Promise<ClientBuild> {
   const pub = (opts.publicPath ?? '/assets/').replace(/\/?$/, '/');
@@ -50,6 +52,8 @@ export async function buildClient(opts: ClientBuildOptions): Promise<ClientBuild
     logLevel: 'warning' as const,
     charset: 'utf8' as const,
   };
+  // Where the language and the "AI notes" setting are kept (client/ai.ts).
+  const { ui } = JSON.parse(readFileSync(join(HERE, '../../../../config/site.json'), 'utf8')) as SiteConfig;
   const w = await build({
     ...common,
     entryPoints: { 'search.worker': join(HERE, 'search.worker.ts') },
@@ -64,7 +68,7 @@ export async function buildClient(opts: ClientBuildOptions): Promise<ClientBuild
     chunkNames: 'c.[hash]',
     format: 'esm',
     splitting: true,
-    define: { __WORKER_URL__: JSON.stringify(pub + workerFile) },
+    define: { __WORKER_URL__: JSON.stringify(pub + workerFile), __UI_POLICY__: JSON.stringify(JSON.stringify(ui)) },
   });
   const outs = (mf: Metafile) => Object.keys(mf.outputs).filter((f) => !f.endsWith('.map'));
   const boot = outs(m.metafile).find((f) => m.metafile.outputs[f]!.entryPoint?.endsWith('boot.ts'))!;

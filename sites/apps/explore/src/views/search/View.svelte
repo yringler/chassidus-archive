@@ -1,7 +1,8 @@
 <!--
   Search inside classes (docs/transcript-features.md#search): moments grouped by recording, each playing from its own
   second, with the people, sefarim and series of that name above them. The whole state is the query string: `q`, `kind`,
-  `sp`, `language`, `se`. While no class notes are published, only names and titles are searched.
+  `sp`, `language`, `se`. While no class notes are published, or with the "AI notes" setting off, only names and titles
+  are searched.
 -->
 <svelte:options css="injected" />
 <script lang="ts">
@@ -9,13 +10,15 @@
   import { NotesSearch, entriesOf, sortClasses, type NoteEntry, type NotesFound } from '@tlt/data/notes-search';
   import type { LangCode, Ordinal, RecordingNotes, TextPair } from '@tlt/data/types';
   import { MOMENT_KIND, NOTES_WORDS as W, notice } from '@tlt/ui/notes';
+  import { SETTING_WORDS, setNotesMode } from '@tlt/ui/notes-setting';
   import type { ViewProps } from '../../lib/view';
+  import { ai } from '../../lib/ai.svelte';
   import { data } from '../../lib/data.svelte';
   import { engine } from '../../lib/engine.svelte';
   import { player } from '../../lib/player.svelte';
   import { router } from '../../lib/router.svelte';
   import { nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
-  import { archiveUrl, NOTES_BASE, recordingPage } from '../../lib/config';
+  import { archiveUrl, NOTES_BASE, recordingPage, SITE } from '../../lib/config';
   import { formatCount, formatTime } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
@@ -49,8 +52,10 @@
   let busy = $state(false);
   let step = $state(1);
 
+  /** What is marked `data-ai-part` is hidden by the site's CSS; nothing is loaded for it either. */
+  const off = $derived(ai.mode === 'off');
   $effect(() => {
-    if (!data.build) return;
+    if (!data.build || off) return;
     search.index().then((x) => (covered = x.ids.length), () => (none = true));
   });
   $effect(() => {
@@ -66,7 +71,7 @@
       return;
     }
     busy = true;
-    const inside = none ? Promise.resolve() : search.find(text).then((r) => void (stale || (found = r)), () => void (stale || none || (failed = true)));
+    const inside = none || off ? Promise.resolve() : search.find(text).then((r) => void (stale || (found = r)), () => void (stale || none || (failed = true)));
     const named = engine.entities(text, 4).then((r) => void (stale || (names = r)));
     const titled = engine.query({ text, limit: 10 }).then((r) => void (stale || (titles = { total: r.total, rows: r.rows })));
     void Promise.allSettled([inside, named, titled]).then(() => stale || (busy = false));
@@ -148,11 +153,13 @@
   <h1>{tr('Search', 'חיפוש')}</h1>
   <form role="search" onsubmit={(e) => { e.preventDefault(); typed(true); }}>
     <input bind:this={input} type="search" name="q" value={q} oninput={() => typed()} autocomplete="off"
-      aria-label={tr('Search inside classes', 'חיפוש בתוך השיעורים')} placeholder={tr('An idea, a story, a question', 'רעיון, סיפור, שאלה')} />
+      aria-label={off ? tr('Search', 'חיפוש') : tr('Search inside classes', 'חיפוש בתוך השיעורים')} placeholder={off ? tr('A title, a teacher, a sefer', 'כותרת, מגיד שיעור, ספר') : tr('An idea, a story, a question', 'רעיון, סיפור, שאלה')} />
   </form>
   {#if covered}
-    <p class="quiet">{tr(`Searches inside ${n(covered)} recordings; the rest by title.`, `החיפוש הוא בתוך ${n(covered)} הקלטות; בשאר לפי הכותרת.`)}</p>
+    <p class="quiet" data-ai-part>{tr(`Searches inside ${n(covered)} recordings; the rest by title.`, `החיפוש הוא בתוך ${n(covered)} הקלטות; בשאר לפי הכותרת.`)}</p>
   {/if}
+
+  <p class="quiet" data-ai-off>{tr('AI notes are off', 'סיכומי ה-AI כבויים')} · <button class="more" onclick={() => setNotesMode('line', SITE.ui)}>{tr(...SETTING_WORDS.turnOn)}</button></p>
 
   {#if chips.length}
     <ul class="chips" aria-label={tr('People, sefarim and series', 'אנשים, ספרים וסדרות')}>
@@ -162,22 +169,23 @@
 
   {#if q}
     <p role="status" class="sum">
-      {#if res && classes.length}
+      {#if !off && res && classes.length}
         <strong>{tr(`${n(res.moments)} moments in ${n(classes.length)} classes`, `${n(res.moments)} קטעים ב־${n(classes.length)} שיעורים`)}</strong>
-      {:else if failed}
+      {:else if !off && failed}
         {tr('Search inside classes is not available right now.', 'החיפוש בתוך השיעורים אינו זמין כעת.')}
       {:else if busy}
         {tr('Searching…', 'מחפש…')}
-      {:else if found && !titles.total && !chips.length}
+      {:else if (off || found) && !titles.total && !chips.length}
         {tr('Nothing found. Try fewer words.', 'לא נמצא דבר. נסו פחות מילים.')}
-      {:else if found}
+      {:else if !off && found}
         {tr('Nothing found inside classes.', 'לא נמצא דבר בתוך השיעורים.')}
       {/if}
-      {#if found?.common.length}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
+      {#if !off && found?.common.length}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
     </p>
   {/if}
 
   {#if res && found?.total}
+    <div data-ai-part>
     <div class="filters">
       {@render pickOne('kind', tr('Kind', 'סוג'), tr('All kinds', 'כל הסוגים'), by.kind, res.kinds, (k: KindKey) => tr(KINDS[k].label[0], KINDS[k].label[1]))}
       {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), res.speakers, speaker)}
@@ -230,12 +238,13 @@
         </ul>
       </section>
     {/if}
+    </div>
   {/if}
 
   {#if titles.total}
     <section aria-labelledby="sx-titles">
-      <h2 id="sx-titles"><a href={`/browse?q=${encodeURIComponent(q)}`}>{tr(`${n(titles.total)} recordings by title`, `${n(titles.total)} הקלטות לפי הכותרת`)}</a></h2>
-      {#if !classes.length}{#each titles.rows as o (o)}<RecordingRow {o} />{/each}{/if}
+      <h2 id="sx-titles"><a href={`/browse?q=${encodeURIComponent(q)}`}>{tr(`${n(titles.total)} ${titles.total === 1 ? 'recording' : 'recordings'} by title`, `${n(titles.total)} הקלטות לפי הכותרת`)}</a></h2>
+      {#if off || !classes.length}{#each titles.rows as o (o)}<RecordingRow {o} />{/each}{/if}
     </section>
   {/if}
 </div>
@@ -395,8 +404,10 @@
   .more,
   .off {
     width: auto;
+    max-width: 100%;
     height: auto;
     min-height: 2.75rem;
+    white-space: normal;
     padding: 0 var(--wa-space-xs);
     font-size: var(--wa-font-size-s);
     color: var(--wa-color-text-link);
