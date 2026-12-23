@@ -10,6 +10,7 @@ import { attrJson } from '../build/html';
 import { speakerTarget } from './a2/list';
 import { sibs } from './a2/secs';
 import { partOf, portionId } from './a2/tanya';
+import { notesBlock } from './a2/notes';
 import { TANYA_CYCLE } from '../build/strings';
 import { recordingBlock as zichronosBlock, recordingCrumbs as zichronosCrumbs } from './a2/zichronos';
 
@@ -215,7 +216,7 @@ export function fold(ctx: Ctx, id: string, head: string, n: number | null, body:
   return `<details class="fold"><summary><h2 id="${id}">${head}</h2>${n !== null ? ` <span class="count">${ctx.count(n)}</span>` : ''}</summary>${body}</details>`;
 }
 
-function classes(ctx: Ctx, model: Model, r: RecordingDetail): string {
+function classes(ctx: Ctx, model: Model, r: RecordingDetail, folded = false): string {
   // An HM item filed in several leaf categories is one class: the same members, or the same title,
   // speaker and length (a folder cross-listed under several months). Each is shown once; the other
   // listings are folded into "Also listed as".
@@ -260,13 +261,18 @@ function classes(ctx: Ctx, model: Model, r: RecordingDetail): string {
           `${ctx.ui('Courtesy of', 'באדיבות')} ` +
             (httpsOnly(u.courtesy_url) ? `<a href="${ctx.esc(u.courtesy_url)}" rel="noopener external">${ctx.text(u.courtesy)}</a>` : ctx.text(u.courtesy)),
         );
-      return (
-        `<section class="class"><h2 id="u-${uid}">${ctx.ui('Class', 'שיעור')}: ${ctx.link(u)} <span class="count">${ctx.ui(`part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span></h2>` +
+      // With class notes on the page the parts wait behind their heading: the series' previous and next stay in view.
+      const body =
         `<ol class="recs parts" start="${from + 1}">${rows}</ol>` +
         (to - from < u.r.length ? `<p class="more"><a href="${ctx.esc(u.path)}">${ctx.ui(`All ${u.r.length} parts`, `כל ${u.r.length} החלקים`)}</a></p>` : '') +
         (also.length ? `<p class="count">${ctx.ui('Also listed as', 'מופיע גם כ')}: ${also.join(', ')}</p>` : '') +
         (extra.length ? `<p>${extra.join(' · ')}</p>` : '') +
-        (others.length ? `<p class="count">${ctx.ui('Also in', 'גם ב')}:</p><ul class="also">${others.join('')}</ul>` : '') +
+        (others.length ? `<p class="count">${ctx.ui('Also in', 'גם ב')}:</p><ul class="also">${others.join('')}</ul>` : '');
+      if (folded)
+        return `<details class="fold"><summary><h2 id="u-${uid}">${ctx.ui('Class', 'שיעור')}: ${ctx.label(u)}</h2> <span class="count">${ctx.ui(`part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span></summary>${body}</details>`;
+      return (
+        `<section class="class"><h2 id="u-${uid}">${ctx.ui('Class', 'שיעור')}: ${ctx.link(u)} <span class="count">${ctx.ui(`part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span></h2>` +
+        body +
         `</section>`
       );
     })
@@ -382,18 +388,20 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
   const { html: player, playable } = listen(ctx, model, r);
   const teach = ctx.chips(r, { grouped: true });
   const z = zichronosBlock(ctx, model, r);
+  const cn = notesBlock(ctx, model, r, model.notes(r.id));
   const main =
     heading +
     (canon
       ? `<p class="note">${ctx.ui('This is a copy of another listing.', 'זהו עותק של רישום אחר.')} ${ctx.link(canon, ctx.ui('Main page', 'העמוד הראשי'))}</p>`
       : '') +
     tanyaPortion(ctx, model, r) +
-    player +
+    (cn ? player.replace('</tlt-player>', '</tlt-player><a class="cn-now" data-now hidden></a>').replace('class="listen"', 'class="listen stick"') : player) +
+    cn +
     z.head +
     facts(ctx, model, r, z.facts) +
     z.tail +
-    (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
-    classes(ctx, model, r) +
+    (teach && cn ? fold(ctx, 'teach-h', ctx.ui('What it teaches', 'במה עוסק השיעור'), null, teach + moreBy(ctx, model, r)) : teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
+    classes(ctx, model, r, !!cn) +
     series(ctx, model, r) +
     sameRecording(ctx, model, r) +
     morePiece(ctx, model, r) +

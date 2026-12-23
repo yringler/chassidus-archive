@@ -10,6 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
 import { buildLuach } from './luach';
+import { readNotes, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
@@ -94,6 +95,10 @@ export interface BuildOptions {
   luachYears?: number;
   /** Override policy modes (for the link-mode acceptance run); config/ is never edited. */
   modeOverride?: Partial<Record<AudioSource, AudioMode>>;
+  /** The public annotation tables; default `../annotations/data/public`. A preview folder is given here to look at pages before their release. */
+  annotations?: string;
+  /** Where the class notes go; none are written without it. */
+  notesOut?: string;
 }
 
 export interface BuildResult {
@@ -303,8 +308,21 @@ export function build(opts: BuildOptions): BuildResult {
   const warnings: string[] = [];
   const files = new Map<string, unknown>();
   const model = buildModel(inp, policy, warnings);
+  const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
+  const notes = readNotes(notesDir, new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id])), warnings);
+  const byId = new Map(model.details.map((d) => [d.id, d]));
+  for (const id of [...notes.keys()]) {
+    const d = byId.get(id);
+    if (d) d.transcript = true;
+    else {
+      warnings.push(`annotations: recording ${id} is not in this build`);
+      notes.delete(id);
+    }
+  }
+  if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   emitAll(inp, model, policy, opts, files, warnings);
   const manifest = writeAll(inp, model, policy, opts, files);
+  if (opts.notesOut) writeNotes(opts.notesOut, manifest.build, notes);
   return { manifest, warnings };
 }
 
@@ -1792,7 +1810,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     c: details.map((d) => (d.canonical ? null : (ordOf.get(d.cluster?.canonical ?? '') ?? null))),
     u: details.map((d) => d.units[0]?.uid ?? null),
     pl: details.map((d) => (d.play ? 1 : 0)),
-    tr: details.map(() => 0),
+    tr: details.map((d) => (d.transcript ? 1 : 0)),
     dup: details.map((d) => (m.duplicates.has(d.id) ? 1 : 0)),
     pc: details.map((d) => (d.zichronos?.piece_of ? (ordOf.get(d.zichronos.piece_of.id) ?? null) : null)),
   };

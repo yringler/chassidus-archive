@@ -339,6 +339,152 @@
     vertical-align: -0.125em;
   }
 
+  /* Class notes (docs/transcript-features.md): the card, then the outline with each part's moments inside it */
+  .cn {
+    margin-block: var(--wa-space-m);
+  }
+  .cn > h2 {
+    margin-block: var(--wa-space-l) var(--wa-space-2xs);
+  }
+  .cn > h2:first-child {
+    margin-block-start: 0;
+    text-wrap: balance;
+  }
+  .cn p {
+    margin-block: 0 var(--wa-space-2xs);
+  }
+  .cn-sum {
+    max-inline-size: 44rem;
+  }
+  .cn ul,
+  .cn ol {
+    list-style: none;
+    margin: 0 !important;
+    padding: 0;
+  }
+  .cn-q li,
+  .cn-m > li,
+  .cn-o > li {
+    display: grid;
+    grid-template-columns: 4.75rem 1fr;
+    align-items: baseline;
+  }
+  .cn-t {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--wa-font-size-s);
+    text-decoration: none;
+    padding-block: 0.35em;
+  }
+  .cn-t:hover {
+    text-decoration: underline;
+  }
+  .cn-by,
+  .cn-more > summary {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .cn .cn-by {
+    margin-block-start: var(--wa-space-2xs);
+  }
+  .cn-more,
+  .cn-d {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .cn-more::details-content,
+  .cn-d::details-content {
+    padding: 0;
+  }
+  .cn-more > summary,
+  .cn-d > summary {
+    padding: 0.35em 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .cn-more > summary {
+    justify-content: flex-start;
+    padding-inline-start: 4.75rem;
+  }
+  .cn-o > li {
+    border-block-end: 1px solid var(--wa-color-surface-border);
+    line-height: 1.4;
+  }
+  .cn-o > li > .cn-n {
+    padding-block: 0.35em;
+  }
+  .cn-o > li[aria-current] {
+    background: var(--wa-color-brand-fill-quiet);
+    box-shadow: inset 3px 0 0 var(--wa-color-brand-border-loud);
+  }
+  html[dir='rtl'] .cn-o > li[aria-current] {
+    box-shadow: inset -3px 0 0 var(--wa-color-brand-border-loud);
+  }
+  .cn-o > li:has(> .cn-t:first-child) > .cn-t {
+    padding-inline-start: 0.5em;
+  }
+  .cn-d[open] > summary {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .cn-m {
+    font-size: var(--wa-font-size-s);
+    margin-block-end: var(--wa-space-s) !important;
+    padding-inline-end: var(--wa-space-s);
+    border-inline-start: 2px solid var(--wa-color-surface-border);
+    padding-inline-start: var(--wa-space-s) !important;
+  }
+  .cn-m.cn-top {
+    border: 0;
+    padding: 0 !important;
+    font-size: inherit;
+  }
+  .cn-k {
+    color: var(--wa-color-text-quiet);
+    font-size: 0.9em;
+    margin-inline-end: 0.3em;
+  }
+  .cn-g > summary > h3 {
+    margin: 0;
+    font-size: 1.05em;
+  }
+  /* The player stays in view while its recording plays. */
+  .stick:has(tlt-player:is([data-state='playing'], [data-state='loading'], [data-state='paused'])) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    background: var(--wa-color-surface-default);
+  }
+  .stick:has(tlt-player:is([data-state='playing'], [data-state='loading'])) .listen-meta {
+    display: none;
+  }
+  .cn-now {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: var(--wa-space-2xs) 0;
+    font-size: var(--wa-font-size-s);
+  }
+  .cn-now[hidden] {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .cn-t,
+    .cn-d > summary,
+    .cn-more > summary,
+    .cn-o > li > .cn-n {
+      padding-block: 0.7em;
+    }
+  }
+  @media (max-width: 40rem) {
+    .cn-q li,
+    .cn-m > li,
+    .cn-o > li {
+      grid-template-columns: 4rem 1fr;
+    }
+  }
+
   .nav-pn {
     justify-content: space-between;
     gap: var(--wa-space-s);

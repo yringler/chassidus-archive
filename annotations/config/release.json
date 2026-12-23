@@ -1,0 +1,5 @@
+{
+ "about": "What the public build (scripts/public.py) may publish. approved: spoken language -> the written languages a person has checked for it. Empty until someone who understands the language has listened to a sample (docs/plan.md, owner decision 2). recordings: single recordings a person has listened to, published before their language is: {qid: [written languages]}.",
+ "approved": {"he": [], "yi": [], "en": []},
+ "recordings": {}
+}

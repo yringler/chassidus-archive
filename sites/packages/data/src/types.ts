@@ -385,7 +385,7 @@ export interface RecordingIndex {
   u: (UnitId | null)[];
   /** 1 when `play` is not null. */
   pl: (0 | 1)[];
-  /** 1 when a transcript exists (all 0 today). */
+  /** 1 when the recording has class notes (`RecordingNotes`), made from its transcript and approved for publishing. */
   tr: (0 | 1)[];
   /**
    * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
@@ -781,6 +781,7 @@ export interface RecordingDetail {
   download: boolean;
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
+  /** The recording has class notes (`RecordingNotes`; index `tr`). */
   transcript: boolean;
   /**
    * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
@@ -2245,6 +2246,8 @@ export interface SiteConfig {
   sites: Record<SiteKey, SiteEntry>;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
+  /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */
+  report_url?: string | null;
   ui: UiLanguagePolicy;
 }
 
@@ -2259,4 +2262,74 @@ export interface UiLanguagePolicy {
   available: UiLang[];
   query_param: string;
   cookie: { name: string; domain: string; max_age_days: number };
+}
+
+// ---------------------------------------------------------------------------
+// Class notes: dist/notes/v1/ (packages/data/src/notes.ts, docs/transcript-features.md)
+// ---------------------------------------------------------------------------
+
+/** One text in the two interface languages, [English, Hebrew]. A side is null while that language is not approved. */
+export type TextPair = readonly [en: string | null, he: string | null];
+
+/** `outline[].kind` of `../annotations/docs/format.md`. */
+export type SectionKind = 'intro' | 'dedication' | 'logistics' | 'reading' | 'explanation' | 'discussion' | 'story' | 'questions' | 'recap'
+  | 'sicha' | 'maamar' | 'niggun' | 'lchaim' | 'unclear';
+/** `moments[].kind` of the same. */
+export type MomentKind = 'story' | 'mashal' | 'example' | 'question' | 'definition' | 'vort' | 'custom' | 'practical' | 'textual_note';
+
+/** A stretch of the outline. Times are whole or tenth seconds of the recording's own file. */
+export interface NoteSection {
+  s: number;
+  e: number;
+  kind: SectionKind;
+  title: TextPair;
+  /** Null when only the title may be shown. */
+  gist: TextPair | null;
+}
+
+export interface NoteMoment {
+  s: number;
+  e: number;
+  kind: MomentKind;
+  title: TextPair;
+  gist: TextPair | null;
+  /** The lesson as the speaker drew it, or what a mashal stands for. */
+  teaches: TextPair | null;
+  /** Of a question. */
+  answer: TextPair | null;
+  /** Of a story: how fully it is told, and how the teller knows it. */
+  extent: 'full' | 'brief' | 'alluded' | null;
+  basis: 'was_there' | 'heard_from' | 'read' | 'not_said' | null;
+  /** Makes sense outside its class: only these go in lists beyond the recording's own page. */
+  alone: boolean;
+  /** The speaker says he is not sure. */
+  hedged: boolean;
+}
+
+/** `dist/notes/v1/<id>.json`. */
+export interface RecordingNotes {
+  id: RecordingId;
+  /** The language spoken, as transcribed. */
+  lang: LangCode;
+  /** The interface languages that may be shown. */
+  langs: UiLang[];
+  /** Times and kinds only: the Rebbe's own voice. */
+  map: boolean;
+  /** The day the transcript was read, `YYYY-MM-DD`. */
+  made: string;
+  /** Where each class starts, when the recording holds more than one. */
+  sessions: number[];
+  title: TextPair | null;
+  line: TextPair | null;
+  summary: TextPair | null;
+  questions: { s: number; q: TextPair }[];
+  outline: NoteSection[];
+  moments: NoteMoment[];
+}
+
+/** `dist/notes/v1/index.json`. */
+export interface NotesIndex {
+  /** `manifest.build` of the data build that wrote them. */
+  build: string;
+  ids: RecordingId[];
 }

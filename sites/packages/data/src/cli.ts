@@ -2,12 +2,16 @@
  * `npm run build:data [-- --fixture | --out <dir> --luach-from YYYY-MM-DD --audio hm=link,otzer=link]`
  * and `npm run verify [-- --dir <dir>]`.
  *
+ * `--annotations DIR` reads the class notes from another folder than `../annotations/data/public` (a preview made by
+ * `annotations/scripts/public.py --preview`, of text nobody has checked: never deploy or commit what is built from it).
+ * They are written to `--notes-out`, by default `dist/notes/v1/`.
+ *
  * `--audio` overrides policy modes for one run (the link-mode acceptance check) without
  * editing config/audio-policy.json. The luach starts on the first day of the current UTC
  * month unless `--luach-from` is given, so builds within one month are byte-identical.
  */
 import { cpSync, existsSync, rmSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build';
 import type { AudioMode, AudioSource } from './types';
@@ -40,7 +44,9 @@ if (command === 'build' && args.includes('--fixture')) {
   }
   const out = resolve(opt('--out') ?? defaultOut);
   const t0 = Date.now();
-  const { manifest, warnings } = build({ sitesRoot, out, luachFrom, modeOverride });
+  const annotations = opt('--annotations');
+  const notesOut = resolve(opt('--notes-out') ?? (opt('--out') ? join(out, '../../notes/v1') : resolve(sitesRoot, 'dist/notes/v1')));
+  const { manifest, warnings } = build({ sitesRoot, out, luachFrom, modeOverride, notesOut, ...(annotations ? { annotations: resolve(annotations) } : {}) });
   for (const w of warnings.slice(0, 20)) console.warn(`warning: ${w}`);
   if (warnings.length > 20) console.warn(`… ${warnings.length - 20} more warnings`);
   console.log(`built ${manifest.files.length + 1} files into ${out} in ${((Date.now() - t0) / 1000).toFixed(1)} s, build ${manifest.build}`);

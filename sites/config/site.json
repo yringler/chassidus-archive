@@ -7,6 +7,7 @@
   "mini": {"worker": "shiurim-collections", "host": "collections.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "אוספים", "en": "Collections"}}
  },
  "audio_host": "chassidus.torahlearningtools.com",
+ "report_url": null,
  "ui": {
   "default": "en",
   "available": ["en", "he"],
