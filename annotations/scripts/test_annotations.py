@@ -1,4 +1,5 @@
 """python3 annotations/scripts/test_annotations.py      (no network, no model; writes only to a temporary folder)"""
+import collections
 import copy
 import gzip
 import hashlib
@@ -14,6 +15,8 @@ from contextlib import redirect_stdout
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check as C         # noqa: E402
 import job as J           # noqa: E402
+import names as N         # noqa: E402
+import public as P        # noqa: E402
 import results as R       # noqa: E402
 import source_text as X   # noqa: E402
 import transcript as T    # noqa: E402
@@ -50,6 +53,76 @@ def result(lo=0, hi=1200, card=True):
              "citations": [{"s": late * 10, "quote": f"the soul number{late} comes", "heard": "h", "guess": None, "role": "quoted", "conf": "low"}],
              "mentions": [], "terms_heard": [], "flags": []}
     return core, items
+
+
+class PublicBuild(unittest.TestCase):
+    """What leaves the private repository. Names and texts are invented."""
+    FLAG = {"s": 100, "e": 130, "level": "hold", "touches": ["moments", "outline"], "public_title_en": None, "public_title_he": None,
+            "public_text_en": None, "public_text_he": None}
+
+    def show(self, change=lambda core, items: None, rebbe=False, allowed=frozenset({"plony"})):
+        core, items = result()
+        change(core, items)
+        return P.show(core, items, allowed, rebbe, collections.Counter())
+
+    def test_only_listed_fields_come_out(self):
+        card, outline, moments = self.show()
+        self.assertEqual(set(outline[0]), {"s", "e", "kind", "title_en", "title_he", "gist_en", "gist_he"})
+        self.assertFalse({"quote", "persons", "whose", "heard_from", "ideas"} & set(moments[0]))
+        self.assertEqual(set(card), {"title_en", "title_he", "line_en", "line_he", "summary_en", "summary_he", "questions"})
+
+    def test_a_held_stretch_loses_its_moment_and_its_section_text(self):
+        def change(core, items):
+            items["flags"] = [{**self.FLAG, "s": 15, "e": 25}]
+        _, outline, moments = self.show(change)
+        self.assertEqual(moments, [])
+        self.assertEqual((outline[0]["title_en"], outline[0]["gist_en"]), ("Explanation", None))
+        self.assertEqual(outline[1]["title_en"], "A home below")
+
+    def test_a_trim_shows_its_public_text_and_a_note_changes_nothing(self):
+        trim = {**self.FLAG, "s": 15, "e": 25, "level": "trim", "public_title_en": "pt", "public_title_he": "פ", "public_text_en": "px", "public_text_he": "פפ"}
+        moments = self.show(lambda c, i: i.update(flags=[trim]))[2]
+        self.assertEqual((moments[0]["title_en"], moments[0]["gist_en"]), ("pt", "px"))
+        moments = self.show(lambda c, i: i.update(flags=[{**trim, "level": "note"}]))[2]
+        self.assertEqual(moments[0]["title_en"], "a")
+
+    def test_a_flag_on_the_card_takes_the_card(self):
+        self.assertIsNone(self.show(lambda c, i: i.update(flags=[{**self.FLAG, "touches": ["card"]}]))[0])
+
+    def test_a_name_on_no_list_holds_the_text(self):
+        def name(who):
+            return lambda c, i: i["moments"][0].update(persons=[who], gist_en=f"Reb {who} said it.")
+        self.assertEqual(self.show(name("Almony"))[2], [])
+        self.assertEqual(len(self.show(name("Plony"))[2]), 1)
+        self.assertEqual(self.show(lambda c, i: i["moments"][0].update(gist_en="Mr. Almony said it."))[2], [])      # not listed under persons
+        self.assertEqual(self.show(lambda c, i: c["outline"][0].update(gist_he="סיפור על ר' אלמוני"))[1][0]["title_en"], "Explanation")
+
+    def test_the_rebbes_voice_and_a_private_table_are_maps(self):
+        for args in ({"rebbe": True}, {"change": lambda c, i: c["recording"].update(setting="private_farbrengen")}):
+            card, outline, moments = self.show(**args)
+            self.assertIsNone(card)
+            self.assertEqual(moments, [])
+            self.assertEqual({o["title_en"] for o in outline}, {"Explanation"})
+
+    def test_an_unreadable_one_gives_nothing(self):
+        self.assertEqual(self.show(lambda c, i: c["quality"].update(insufficient=True)), (None, [], []))
+
+    def test_an_unapproved_language_is_taken_out(self):
+        self.assertEqual(P.keep({"s": 1, "title_en": "a", "title_he": "א", "questions": [{"q_en": "b", "q_he": "ב"}]}, ["en"]),
+                         {"s": 1, "title_en": "a", "questions": [{"q_en": "b"}]})
+
+    def test_nothing_is_approved_until_someone_listened(self):
+        """A language goes in config/release.json only when a person has listened: change this test with it."""
+        r = P.config("release")
+        self.assertEqual((r["approved"], r["recordings"]), ({"he": [], "yi": [], "en": []}, {}))
+
+    def test_without_the_private_list_fewer_names_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertNotIn("plony", N.load(d))
+            os.makedirs(os.path.join(d, "config"))
+            with open(os.path.join(d, "config", "names.json"), "w", encoding="utf-8") as f:
+                json.dump({"names": ["Reb Plony"], "as_misheard": [], "roles": [], "not_names": []}, f)
+            self.assertIn("plony", N.load(d))
 
 
 class SourceText(unittest.TestCase):

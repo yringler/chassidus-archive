@@ -44,7 +44,13 @@ wa-slider { flex: 1; --track-size: 4px; }
 .opts select { font: inherit; font-size: .85em; background: var(--wa-color-surface-default); color: inherit; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s, 4px); padding: .2em .3em; }
 [part~="link"] { color: var(--wa-color-text-link); font-size: .9em; }
 [hidden] { display: none !important; }
-@media (max-width: 40rem) { .bar { grid-template-columns: 1fr auto; } .ctl { grid-column: 1 / -1; justify-content: center; order: 3; } .opts { order: 2; } }
+/* A phone: the title and the seek bar have the whole width, then every control on one line. */
+@media (max-width: 40rem) {
+  .bar { grid-template-columns: auto minmax(0, 1fr); gap: .25rem .25rem; padding: .5rem .75rem; }
+  .info { grid-column: 1 / -1; order: -1; }
+  .ctl { gap: 0; } .ctl button { inline-size: 2.1rem; } .ctl [part~="play"] { inline-size: 2.75rem; block-size: 2.75rem; }
+  .opts { justify-content: flex-end; min-inline-size: 0; } .opts [part~="sleep"] { min-inline-size: 0; flex: 0 1 4.5rem; }
+}
 `;
 
 export class MsPlayer extends HTMLElement {

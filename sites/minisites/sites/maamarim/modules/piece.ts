@@ -18,7 +18,8 @@
  * params: none
  */
 import type { RecordingDetail } from '@tlt/data/types';
-import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { gematriya } from '@hebcal/core';
+import { bi, esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import {
   chunkGroups, dayHtml, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partStrip, secId, sectionIndex, siblings, sortInClass, whoTable, yearNum, type Chunk, type Paging, type Teach,
@@ -117,6 +118,11 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
     facts.push(`<li><span class="pf-k">${s('text')}</span> <a href="${esc(p.extUrl)}" rel="external noopener">${s('readAt')} ${host}</a></li>`);
   }
   if (p.occ.length) facts.push(`<li><span class="pf-k">${s('occasion')}</span> ${p.occ.map((x) => (/^cal:\d\d-\d\d$/.test(x) ? dayHtml(ctx, x) : ctx.subjectHtml(x))).join(', ')}</li>`);
+  // One of the Basi LeGani maamarim: its chapter, and the page of all of them.
+  const bl = ctx.model.basiLegani;
+  const at = bl?.maamarim.find((x) => x.piece === p.sid);
+  const all = ctx.href('site:basi');
+  if (bl && all && (at || p.sid === bl.hemshech)) facts.push(`<li>${at ? `<span class="pf-k">${bi(`Chapter ${at.chapter}`, `פרק ${gematriya(at.chapter)}`)}</span> ` : ''}<a href="${esc(all)}">${s('basiAll')}</a></li>`);
   const st = ctx.stats(p.rows);
   const stats = [`${num(st.n)} ${st.n === 1 ? ctx.t('recording') : ctx.t('recordings')}`, st.h > 0 ? `${num(st.h)} ${ctx.t('hours')}` : '', st.speakers ? `${num(st.speakers)} ${st.speakers === 1 ? s('teacher1') : ctx.t('speakers')}` : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
   // Kicker: whose maamar it is: the Rebbe, or the sefer and its Rebbe, each linking to its index.

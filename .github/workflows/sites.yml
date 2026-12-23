@@ -40,7 +40,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: data-v1
-          path: sites/dist/data/v1
+          path: |   # the artifact's root is their common folder, sites/dist
+            sites/dist/data/v1
+            sites/dist/notes/v1
           retention-days: 3
 
   build:
@@ -60,7 +62,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: data-v1
-          path: sites/dist/data/v1
+          path: sites/dist
       - run: npm run build:${{ matrix.site }}
       - uses: actions/upload-artifact@v4
         with:
@@ -85,7 +87,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: data-v1
-          path: sites/dist/data/v1
+          path: sites/dist
       - uses: actions/download-artifact@v4
         with:
           name: site-mini
@@ -112,7 +114,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: data-v1
-          path: sites/dist/data/v1
+          path: sites/dist
       - uses: actions/download-artifact@v4
         with:
           pattern: site-*

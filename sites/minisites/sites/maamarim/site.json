@@ -19,6 +19,7 @@
     {"path": "/sefer/", "module": "site:sefer", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"}},
     {"path": "/sefer/:work/", "module": "site:sefer"},
     {"path": "/alef-beis/", "module": "site:alefbeis", "title": {"he": "א-ב", "en": "Alef-beis"}, "nav": {"he": "א-ב", "en": "Alef-beis"}},
+    {"path": "/basi-legani/", "module": "site:basi", "title": {"he": "באתי לגני", "en": "Basi LeGani"}, "nav": {"he": "באתי לגני", "en": "Basi LeGani"}},
     {"path": "/most-taught/", "module": "site:most", "params": {"min": 3}, "title": {"he": "הנלמדים ביותר", "en": "Most taught"}, "nav": {"he": "הנלמדים ביותר", "en": "Most taught"}},
     {"path": "/week/:parsha/", "module": "site:week", "title": {"he": "מאמרי השבוע", "en": "This week's maamarim"}},
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

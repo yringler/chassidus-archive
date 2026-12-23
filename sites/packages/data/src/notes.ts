@@ -1,6 +1,6 @@
 /**
  * Class notes: what the public build of `../annotations/` made from a recording's transcript (its card, timed
- * outline and moments), one JSON file a recording in `dist/notes/v1/<id>.json` with the ids that have one in
+ * outline and moments), one JSON file a recording in `dist/notes/v1/<id>.json` with the number of parts of each in
  * `index.json`. They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
  * prints the notes into its pages, and explore's Worker serves the files to itself and to the mini-sites
  * (docs/transcript-features.md).
@@ -89,7 +89,7 @@ export function writeNotes(out: string, build: string, notes: ReadonlyMap<Record
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const [id, n] of notes) writeFileSync(join(out, `${id}.json`), JSON.stringify(n));
-  const index: NotesIndex = { build, ids: [...notes.keys()] };
+  const index: NotesIndex = { build, parts: Object.fromEntries([...notes].map(([id, n]) => [id, n.outline.length])) };
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
 }
 

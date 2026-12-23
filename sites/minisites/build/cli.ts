@@ -158,7 +158,7 @@ async function main(): Promise<void> {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self' ${STATS_ORIGIN}`,
+    `connect-src 'self' ${STATS_ORIGIN}${model.notes.size ? ` https://${model.site.sites.explore.host}` : ''}`,
     `media-src ${[...media].sort().join(' ') || "'none'"}`,
     "frame-src 'self'",
   ].join('; ');

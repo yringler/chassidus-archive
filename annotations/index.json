@@ -19,6 +19,11 @@
   "scripts/results.py": "paths, versions, the current result, joining long recordings",
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/job.py": "prepare, finish, push, status",
+  "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/",
+  "scripts/names.py": "which people a public text may name",
+  "config/release.json": "the languages a person has listened to and approved",
+  "config/rights.json": "sources, teachers and recordings switched off",
+  "data/public/": "the public tables (none while no language is approved)",
   "scripts/test_annotations.py": "tests"
  }
 }

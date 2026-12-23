@@ -343,6 +343,17 @@
   .cn {
     margin-block: var(--wa-space-m);
   }
+  .cn-h1 {
+    font-size: 2.2rem;
+  }
+  .cn-facts {
+    margin-block: var(--wa-space-2xs) 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .cn ~ details.fold {
+    margin-block-start: var(--wa-space-s);
+  }
   .cn > h2 {
     margin-block: var(--wa-space-l) var(--wa-space-2xs);
   }
@@ -373,7 +384,7 @@
     font-variant-numeric: tabular-nums;
     font-size: var(--wa-font-size-s);
     text-decoration: none;
-    padding-block: 0.35em;
+    padding-block: 0.2em;
   }
   .cn-t:hover {
     text-decoration: underline;
@@ -399,7 +410,7 @@
   }
   .cn-more > summary,
   .cn-d > summary {
-    padding: 0.35em 0;
+    padding: 0.2em 0;
     margin: 0;
     cursor: pointer;
   }
@@ -412,7 +423,7 @@
     line-height: 1.4;
   }
   .cn-o > li > .cn-n {
-    padding-block: 0.35em;
+    padding-block: 0.2em;
   }
   .cn-o > li[aria-current] {
     background: var(--wa-color-brand-fill-quiet);
@@ -433,11 +444,6 @@
     padding-inline-end: var(--wa-space-s);
     border-inline-start: 2px solid var(--wa-color-surface-border);
     padding-inline-start: var(--wa-space-s) !important;
-  }
-  .cn-m.cn-top {
-    border: 0;
-    padding: 0 !important;
-    font-size: inherit;
   }
   .cn-k {
     color: var(--wa-color-text-quiet);
@@ -481,7 +487,7 @@
     .cn-q li,
     .cn-m > li,
     .cn-o > li {
-      grid-template-columns: 4rem 1fr;
+      grid-template-columns: 4.75rem 1fr;
     }
   }
 

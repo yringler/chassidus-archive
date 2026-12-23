@@ -7,6 +7,7 @@ import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 import { timeFromUrl } from '@tlt/ui/player';
 import { definePlayer, type MsPlayer } from './player';
 import { initPage, markCurrent, refreshHeard, rowLite } from './page';
+import { markLive } from './live';
 import { pickRandom, randomHref, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
@@ -146,6 +147,42 @@ player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
 // A recording played to its end (also the last of a queue): refresh counters and next-up.
 player.addEventListener('ms-heard', () => setTimeout(() => refreshHeard(), 0));
 
+// --- "What's inside" ------------------------------------------------------------
+
+player.core.addEventListener('time', (e) => markLive(document, player.currentId, (e as CustomEvent<{ time: number }>).detail.time));
+
+/** The recording whose panel the address names (`?class=<id>`). */
+const classOf = (u: URL): string | null => u.searchParams.get('class');
+let shown: string | null = null;
+
+/** Opens or closes the panel to match the address. */
+async function syncInside(): Promise<void> {
+  const id = classOf(new URL(location.href));
+  if (id === shown) return;
+  shown = id;
+  const m = await import('./inside');
+  if (id !== shown) return;
+  if (id) await m.openInside(id, document.getElementById(`r${id}`), () => showInside(null));
+  else m.closeInside();
+}
+
+function showInside(id: string | null): void {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set('class', id);
+  else u.searchParams.delete('class');
+  // Opening is a step Back undoes; from one class to the next, and closing, are not.
+  if (id && !shown) history.pushState({ ms: 1 }, '', u);
+  else history.replaceState(history.state, '', u);
+  void syncInside();
+}
+
+document.addEventListener('click', (e) => {
+  const li = (e.target as Element).closest('.ms-row-in')?.closest('.ms-row');
+  if (!li || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  showInside(li.getAttribute('data-id'));
+});
+
 // --- router: swap <main>, keep the player ---------------------------------------
 
 function internal(a: HTMLAnchorElement, e: MouseEvent): URL | null {
@@ -157,6 +194,14 @@ function internal(a: HTMLAnchorElement, e: MouseEvent): URL | null {
   if (u.pathname === location.pathname && u.search === location.search && u.hash) return null;
   return u;
 }
+
+/** The address without the open panel: when only that changes, the page stays. */
+function pageOf(u: URL): string {
+  const x = new URL(u);
+  x.searchParams.delete('class');
+  return x.pathname + x.search;
+}
+let here = pageOf(new URL(location.href));
 
 async function swap(u: URL, push: boolean): Promise<void> {
   let res: Response;
@@ -179,10 +224,12 @@ async function swap(u: URL, push: boolean): Promise<void> {
   }
   const apply = () => {
     cur.replaceWith(document.importNode(next, true));
+    here = pageOf(u);
     // The header marks the current section (build/layout.ts): take the new page's nav as built.
     const nav = doc.querySelector('.ms-nav');
     if (nav) document.querySelector('.ms-nav')?.replaceWith(document.importNode(nav, true));
     if (push) history.pushState({ ms: 1 }, '', u);
+    void syncInside();
     relabel();
     const m = document.querySelector('main') as HTMLElement;
     initPage(m, player.currentId);
@@ -204,7 +251,11 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   void swap(u, true);
 });
-addEventListener('popstate', () => void swap(new URL(location.href), false));
+addEventListener('popstate', () => {
+  const u = new URL(location.href);
+  if (pageOf(u) === here) void syncInside();
+  else void swap(u, false);
+});
 
 // --- first load -------------------------------------------------------------------
 
@@ -219,3 +270,4 @@ if (location.hash.startsWith('#r')) {
     start(q, q.indexOf(li), t !== null ? { start: t, autoplay: false } : { autoplay: false });
   }
 }
+void syncInside();

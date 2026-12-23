@@ -5,6 +5,7 @@
  * 2. The service worker `/sw.js`, with the shell's file list and its hash filled in.
  * 3. A copy of `dist/data/v1/` without `slices/` and `sources/` (data-layer.md: each Worker
  *    serves its own copy) under `/data/v1/`, but with `sources/zichronos-subjects.json` (the Stories view).
+ *    The class notes `dist/notes/v1/` go to `/notes/v1/`, which the mini-sites read too (any origin).
  * 4. `_headers` (cache rules and the CSP, whose media hosts come from the data's play URLs)
  *    and `robots.txt` (only `/` is crawlable; the archive is the indexed copy).
  * 5. `apps/explore/wrangler.jsonc`, generated from config/site.json (gitignored).
@@ -17,7 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { STATS_ORIGIN, statsCspHash } from '@tlt/ui/node';
 import type { AudioIndex, SiteConfig } from '@tlt/data/types';
-import { APP_ROOT, DATA_SRC, OUT_DIR, SITES_ROOT, readSite, viteConfig } from './vite';
+import { APP_ROOT, DATA_SRC, NOTES_SRC, OUT_DIR, SITES_ROOT, readSite, viteConfig } from './vite';
 
 const t0 = Date.now();
 if (!existsSync(join(DATA_SRC, 'manifest.json'))) {
@@ -79,6 +80,9 @@ cpSync(DATA_SRC, dataOut, {
   },
 });
 
+// The class notes, one file a recording: read by explore and, across hosts, by the mini-sites.
+if (existsSync(NOTES_SRC)) cpSync(NOTES_SRC, join(OUT_DIR, 'notes/v1'), { recursive: true });
+
 // 4. Headers and robots.
 const site = readSite() as SiteConfig;
 const audio = JSON.parse(readFileSync(join(DATA_SRC, 'recordings/audio.json'), 'utf8')) as AudioIndex;
@@ -103,6 +107,9 @@ writeFileSync(
     '  Cache-Control: public, max-age=31536000, immutable',
     '/data/*',
     '  Cache-Control: public, max-age=300, stale-while-revalidate=86400',
+    '/notes/*',
+    '  Cache-Control: public, max-age=300, stale-while-revalidate=86400',
+    '  Access-Control-Allow-Origin: *',
     '/sw.js',
     '  Cache-Control: no-cache',
     '/*',

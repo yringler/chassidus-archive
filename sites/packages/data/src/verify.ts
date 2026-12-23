@@ -106,6 +106,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
+  if (manifest.files.some((f) => f.path === DATA_FILES.basiLegani)) check(C.BasiLeganiC, read(DATA_FILES.basiLegani), DATA_FILES.basiLegani);
   // team 4 (d1-12): courses.json, and every course row is a recording ordinal
   if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);
   // row 26: series-retired.json, each `to` a series of series.json and no `id` one

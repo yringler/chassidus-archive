@@ -37,6 +37,7 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  type BasiLegani,
   type Hemshech,
   type HemshechPlace,
   type TanyaYomi,
@@ -1885,6 +1886,11 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     })),
   }));
   files.set(DATA_FILES.hemshechim, hemshechim);
+  const bl = inp.basiLegani;
+  const pieceSids = new Set(m.pieces.map((p) => p.sid));
+  for (const sid of [bl.hemshech, ...bl.maamarim.map((x) => x.piece)]) if (!pieceSids.has(sid)) warnings.push(`vocab/basi_legani.json: ${sid} is not in pieces.json`);
+  const basiLegani: BasiLegani = { hemshech: bl.hemshech, cal: bl.cal, first_year: bl.first_year, chapters: bl.chapters, maamarim: bl.maamarim };
+  files.set(DATA_FILES.basiLegani, basiLegani);
   files.set(DATA_FILES.zichronosSubjects, m.zichronosSubjects);
 
   // search/entities.json

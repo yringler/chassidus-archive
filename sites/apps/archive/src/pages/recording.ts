@@ -181,16 +181,18 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
   return { playable: false, html: '' };
 }
 
-function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [string, string][] = []): string {
+function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [string, string][] = [], short = false): string {
   const rows: [string, string][] = [...extra];
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
-  if (lang)
+  if (short) {
+    // factsLine() under the player has the language, the length and the source
+  } else if (lang)
     rows.push([
       ctx.ui(...S.language),
       `${ctx.ui(...lang)}${r.spoken_lang ? '' : ` <span class="count">(${ctx.ui(...S.listedAs)}${r.lang && r.lang !== r.l ? ` ${ctx.text(r.lang)}` : ''})</span>`}`,
     ]);
   else if (r.spoken_lang_method === 'none_niggun') rows.push([ctx.ui(...S.language), ctx.ui(...S.noLanguageNiggun)]);
-  if (r.duration_s !== null) rows.push([ctx.ui(...S.duration), `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>`]);
+  if (r.duration_s !== null && !short) rows.push([ctx.ui(...S.duration), `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>`]);
   // a chazara: the farbrengen of the Rebbe it reviews (what it is about, not when it was given)
   const fb = r.farbrengen;
   if (fb && r.genre.includes('genre:chazara')) {
@@ -199,7 +201,7 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
     rows.push([ctx.ui('Reviews the Rebbe’s farbrengen of', 'חזרה על התוועדות הרבי'), [ctx.ui(ctx.esc(fb.label), ctx.esc(fb.label_he || fb.label)), days.join(', '), year ? ctx.link(year) : ''].filter(Boolean).join(' · ')]);
   }
   const src = SRC_NAMES[r.src];
-  if (src) rows.push([ctx.ui(...S.source), ctx.ui(...src)]);
+  if (src && !short) rows.push([ctx.ui(...S.source), ctx.ui(...src)]);
   const t = r.teacher;
   if (t) {
     if (t.collection) rows.push([ctx.ui('Collection', 'אוסף'), ctx.text(t.collection)]);
@@ -209,6 +211,13 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
     if (t.venue) rows.push([ctx.ui('Place', 'מקום'), ctx.text(t.venue)]);
   }
   return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
+}
+
+/** Language, length and source in one line, for a page whose class notes come before the facts. */
+function factsLine(ctx: Ctx, r: RecordingDetail): string {
+  const lang = r.l ? LANG_NAMES[r.l] : undefined;
+  const src = SRC_NAMES[r.src];
+  return `<p class="cn-facts">${[lang ? ctx.ui(...lang) : '', r.duration_s !== null ? `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>` : '', src ? ctx.ui(...src) : ''].filter(Boolean).join(' · ')}</p>`;
 }
 
 /** A closed section (C9 fold): the heading and its count in the summary, the body on demand. */
@@ -379,8 +388,9 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
   const sp = model.speaker(r.speaker_id);
   const canon = r.cluster && !r.canonical ? model.recording(r.cluster.canonical) : undefined;
   const titleText = r.title || `#${r.id}`;
+  const n = model.notes(r.id);
   const heading =
-    `<h1 dir="${/[\u05d0-\u05ea]/.test(r.title) && r.l !== 'en' ? 'rtl' : 'ltr'}">${ctx.label(r)}</h1>` +
+    `<h1${n ? ' class="cn-h1"' : ''} dir="${/[\u05d0-\u05ea]/.test(r.title) && r.l !== 'en' ? 'rtl' : 'ltr'}">${ctx.label(r)}</h1>` +
     `<p class="lede">` +
     (r.part_no !== null ? `<span>${ctx.ui(...S.part)} ${r.part_no}</span>` : '') +
     `<span>${sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker)}</span>` +
@@ -388,17 +398,17 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
   const { html: player, playable } = listen(ctx, model, r);
   const teach = ctx.chips(r, { grouped: true });
   const z = zichronosBlock(ctx, model, r);
-  const cn = notesBlock(ctx, model, r, model.notes(r.id));
+  const cn = notesBlock(ctx, model, r, n);
   const main =
     heading +
     (canon
       ? `<p class="note">${ctx.ui('This is a copy of another listing.', 'זהו עותק של רישום אחר.')} ${ctx.link(canon, ctx.ui('Main page', 'העמוד הראשי'))}</p>`
       : '') +
     tanyaPortion(ctx, model, r) +
-    (cn ? player.replace('</tlt-player>', '</tlt-player><a class="cn-now" data-now hidden></a>').replace('class="listen"', 'class="listen stick"') : player) +
+    (cn ? player.replace('</tlt-player>', '</tlt-player><a class="cn-now" data-now hidden></a>').replace('class="listen"', 'class="listen stick"') + factsLine(ctx, r) : player) +
     cn +
     z.head +
-    facts(ctx, model, r, z.facts) +
+    facts(ctx, model, r, z.facts, !!cn) +
     z.tail +
     (teach && cn ? fold(ctx, 'teach-h', ctx.ui('What it teaches', 'במה עוסק השיעור'), null, teach + moreBy(ctx, model, r)) : teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
     classes(ctx, model, r, !!cn) +

@@ -47,6 +47,15 @@ python3 annotations/scripts/test_annotations.py
 
 They need no network and no model, and include a whole run: a short class, a two-part one, a wrong answer corrected and failed, a rough transcript skipped, and two sessions pushing.
 
+## Publish
+
+```bash
+python3 annotations/scripts/public.py --repo <private repository>                          # what config/release.json approves
+python3 annotations/scripts/public.py --repo <private repository> --preview /tmp/preview   # everything, to look at; never committed
+```
+
+A person listens first, then a language goes in `config/release.json` (`"en": ["en", "he"]` approves both written languages for classes in English), or one recording under `recordings`. The first command rewrites `data/public/` whole. All 27,111 recordings would be about 950 MB of tables, so decide where they live before approving a whole language. Then the sites pick them up ([../../sites/docs/transcript-features.md](../../sites/docs/transcript-features.md)).
+
 ## Not built yet
 
-The public build (filter, tables), matching to ids, moving times to a new transcript, subject reads.
+Matching to ids, moving times to a new transcript, subject reads.

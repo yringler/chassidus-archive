@@ -49,6 +49,8 @@ export const DATA_FILES = {
   calendarCounts: 'calendar/counts.json',
   /** The maamarim of each hemshech, in order (`Hemshech`). Added in pipeline d1-6; absent in older builds and the fixture. */
   hemshechim: 'hemshechim.json',
+  /** The Rebbe's Basi LeGani maamarim by chapter (`BasiLegani`). Added 2026-12-23; absent in older builds and the fixture. */
+  basiLegani: 'basi-legani.json',
   /** Every Tanya Yomi portion with the chapters it covers and its daily recordings (`TanyaYomi`). Added in pipeline d1-10; absent in older builds and the fixture. */
   tanyaYomi: 'calendar/tanya-yomi.json',
   /** Rabbi Seligson's subject index of zichronos.app with its calendar/year sids and references (`ZichronosSubject[]`). Added in pipeline d1-11; absent in older builds and the fixture. */
@@ -1162,6 +1164,19 @@ export interface Hemshech {
   years: Bilingual;
   /** In delivery order (a draft for owner review). */
   maamarim: HemshechMaamar[];
+}
+
+/** `basi-legani.json`: hand-made in `../../unified/data/vocab/basi_legani.json`. Every `piece` is in `pieces.json`. */
+export interface BasiLegani {
+  /** The Previous Rebbe's hemshech of 5710. */
+  hemshech: Sid;
+  /** The day it is learned: 10 Shevat. */
+  cal: Sid;
+  /** The year of chapter 1; the count goes round after `chapters` years. */
+  first_year: number;
+  chapters: number;
+  /** By year. */
+  maamarim: { year: number; chapter: number; piece: Sid }[];
 }
 
 // ---------------------------------------------------------------------------
@@ -2331,5 +2346,6 @@ export interface RecordingNotes {
 export interface NotesIndex {
   /** `manifest.build` of the data build that wrote them. */
   build: string;
-  ids: RecordingId[];
+  /** Each recording that has notes, and the number of parts in its outline (0 when it has a card or moments only). */
+  parts: Record<RecordingId, number>;
 }
