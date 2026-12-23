@@ -6,8 +6,13 @@ text stays a second opinion on the catalog.
 
 The rule: pairs of neighbouring Hebrew words, spelled without vav and yud (the transcript spells fully, Tanya does not
 always). A pair counts by how few chapters have it, and once in ten minutes, however often it is said. A chapter's score
-is that of its best ten minutes. The best chapter is given from CLEAR, or from LEAST when it is AHEAD times the next one;
-another is given beside it from ALSO, if it has three tenths of the best one's score.
+is that of its best ten minutes. A class on another sefer that uses the same ideas scores a little in many chapters, all
+over the book, so the best chapter is compared with the best one that is not its neighbour. It is given from LEAST, if
+
+- at least two runs of three words are in both the class and the chapter, and
+- it is AHEAD times that other chapter; or NEAR times, with RUNS such runs; or it scores CLEAR.
+
+A neighbour is given beside it from ALSO, if it has three tenths of the best one's score.
 """
 import collections
 import functools
@@ -19,7 +24,7 @@ import re
 import transcript as T
 
 TEXTS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "texts", "data"))
-CLEAR, LEAST, AHEAD, ALSO, MOST = 16.0, 10.5, 1.3, 10.0, 4
+CLEAR, LEAST, AHEAD, NEAR, RUNS, ALSO, MOST = 40.0, 10.5, 1.5, 1.1, 6, 10.0, 4
 STRETCH, REACH = 120, 5            # seconds; stretches in "ten minutes"
 
 
@@ -65,12 +70,26 @@ def scores(segments):
     return sorted(out, reverse=True)
 
 
+def runs(words, n=3):
+    words = [key(w) for w in words if T.HEB.search(w)]
+    return {r for r in zip(*(words[i:] for i in range(n))) if sum(map(len, r)) >= 2.5 * n}
+
+
+def neighbours(a, b):
+    return a[0] == b[0] and a[1].isdigit() and b[1].isdigit() and abs(int(a[1]) - int(b[1])) <= 1
+
+
 def chapters(segments):
     """The chapters to give, in the order of the book; [] when the class reads no chapter clearly."""
     s = scores(segments)
-    if not s or s[0][0] < LEAST or (s[0][0] < CLEAR and len(s) > 1 and s[0][0] < AHEAD * s[1][0]):
+    if not s or s[0][0] < LEAST:
         return []
-    keep = {s[0][1]} | {k for x, k in s[1:MOST] if x >= max(ALSO, 0.3 * s[0][0])}
+    top, best = s[0]
+    other = max([x for x, k in s[1:] if not neighbours(best, k)] or [0])
+    shared = len(runs(T.norm(" ".join(x[2] for x in segments))) & runs(T.norm(" ".join(tanya()[0][best]))))
+    if shared < 2 or not (top >= CLEAR or top >= AHEAD * other or (top >= NEAR * other and shared >= RUNS)):
+        return []
+    keep = {best} | {k for x, k in s[1:MOST] if neighbours(best, k) and x >= max(ALSO, 0.3 * top)}
     return [k for k in tanya()[0] if k in keep]
 
 

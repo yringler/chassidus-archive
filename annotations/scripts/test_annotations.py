@@ -59,6 +59,11 @@ class SourceText(unittest.TestCase):
         self.assertEqual(X.chapters(said), [("tanya/likkutei_amarim", "36")])
         self.assertEqual(X.chapters([[0, 9, "אמר רבי אלעזר בן עזריה הרי אני כבן שבעים שנה", 0]] * 40), [])
         self.assertEqual(X.chapters(doc()["segments"]), [])
+        scattered = []                          # a few words of many chapters, as a class on another sefer has
+        for n in range(1, 41):
+            w = T.norm(X.page([("tanya/likkutei_amarim", str(n))]))[40:52]
+            scattered += [[n * 14.0 + i, n * 14.0 + i + 1, " ".join(w[i:i + 2]), 0] for i in range(0, 12, 2)]
+        self.assertEqual(X.chapters(scattered), [])
 
 
 class Transcripts(unittest.TestCase):
@@ -165,6 +170,18 @@ class Checker(unittest.TestCase):
         core["outline"][3]["kind"] = "explanation"
         self.assertTrue(any("last part" in e for e in C.check(d, core, items)[0]))
         core["outline"][3]["kind"] = "niggun"       # calling speech a niggun does not hide that it was not read
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_talk_after_the_class_has_nothing_to_copy(self):
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        core["outline"][3]["kind"] = "logistics"
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        items["flags"] = [{"s": 900, "e": 1200, "category": "private", "level": "trim", "reason": "r", "touches": [], "public_title_en": "t",
+                           "public_title_he": "כ", "public_text_en": "t", "public_text_he": "כ"}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        items["citations"][0].update(s=500, quote="the soul number50 comes")        # the class itself was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
 
     def test_a_gap_without_speech_is_no_gap(self):
