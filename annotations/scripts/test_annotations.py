@@ -314,7 +314,7 @@ def chapter(e=300):
     block = {"block_id": "b1", "kind": "mashal", "whose": ["teacher"], "audio": audio(0, e), **pair("title", "text"),
              **{f"{f}_{x}": None for f in ("question", "source") for x in ("en", "he")}}
     sec = {"section_id": "s1", "on_text": True, "audio": audio(0, e), "blocks": [block], **pair("title", "summary", "in_maamar")}
-    return {"n": 1, "text_links": [], "questions": [{"section_id": "s1", **pair("q")}], "terms": [], "sections": [sec], "omitted": [],
+    return {"n": 1, "text_links": [], "covers": [{"qid": "rid:7", "s": 0, "e": 300}], "questions": [{"section_id": "s1", **pair("q")}], "terms": [], "sections": [sec], "omitted": [],
             "flags_handled": [], **pair("title", "line", "overview")}
 
 
@@ -332,6 +332,14 @@ class Guide(unittest.TestCase):
         a = G.snap({"qid": "rid:7", "s": 21, "e": 50, "role": "main"}, self.segs["rid:7"])
         self.assertEqual((a["s"], a["e"]), (20.0, 60.0))
         self.assertTrue(a["quote"].startswith("so 2 we learn"))
+
+    def test_filling_again_changes_nothing(self):
+        a = G.snap({"qid": "rid:7", "s": 21, "e": 39, "role": "main"}, self.segs["rid:7"])
+        self.assertEqual(G.snap(a, self.segs["rid:7"]), a)
+
+    def test_only_the_part_covered_must_be_accounted_for(self):
+        ch = dict(chapter(e=100), covers=[{"qid": "rid:7", "s": 0, "e": 120}])
+        self.assertEqual(self.errors(ch), [])
 
     def test_class_left_out_must_be_named(self):
         ch = chapter(e=100)
@@ -356,6 +364,15 @@ class Guide(unittest.TestCase):
         page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
         self.assertIn("&lt;script&gt;x&lt;/script&gt; <i>bittul</i>", page)
         self.assertIn("https://a/x.mp3#t=0", page)
+
+    def test_preview_of_a_whole_guide(self):
+        two = chapter()
+        two.update(n=2, terms=[{"term_id": "bittul", "term_en": "bittul", "term_he": "ביטול", "gloss_en": "yielding", "gloss_he": "התבטלות"}])
+        two["sections"][0]["blocks"][0]["block_id"] = "b2"
+        guide = {"title_en": "G", "title_he": "ג", "line_en": "l", "line_he": "ש", "overview_en": "o", "overview_he": "ס", "text_links": []}
+        page = G.preview([chapter(), two], (), guide)
+        for x in ('id="en-front"', 'href="#en-ch2"', 'href="#he-b2"', "yielding", 'id="he-ch1"'):
+            self.assertIn(x, page)
 
 
 class WholeRun(unittest.TestCase):

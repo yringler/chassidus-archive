@@ -2,7 +2,7 @@
 
 For whoever writes, checks or shows one. A study guide turns one teacher's series of classes on one text into pages to read, find one's way in and print, where every paragraph leads to the second of the recording it came from. It is there to connect a learner to the class, not to replace it. Plan: [plan.md](plan.md#2-what-people-get), feature 10.
 
-**State (v0.1, 2026-12-23):** a draft format, tried on one chapter: chapter 4 of Basi LeGani 5711 as taught by Reb Chaim Shalom Deitch (nine Hebrew classes, 5.7 hours, `rid` 1004111–1004119). The other chapters wait until this one has been read by a person, because in `shaar-hayichud-sections` about 45 chapters were rewritten when rules changed late. The shape comes from a UX review of that project's guides and of this one's material.
+**State (v0.1, 2026-12-23):** the first guide is written: Basi LeGani 5711 as taught by Reb Chaim Shalom Deitch (nine Hebrew classes, 5.7 hours, `rid` 1004111–1004119), nine chapters in English and Hebrew. Chapter 4 came first and settled the format, because in `shaar-hayichud-sections` about 45 chapters were rewritten when rules changed late. Every chapter was compared with its transcripts by an agent that did not write it. Nobody has listened yet. The shape comes from a UX review of that project's guides and of this one's material.
 
 **Why this series first:** it goes through the whole maamar in order, all nine classes have a reading, and the maamar is learned for 10 Shevat (January 18).
 
@@ -13,7 +13,7 @@ In the private repository, until a person has listened: `guides/<guide_id>/guide
 | Level | Fields |
 |---|---|
 | Guide | `guide_id`, `teacher_id`, `piece_sid`, `title*`, `line*`, `overview*`, `text_links[]` (`site`, `url`), `classes[]` (`qid`, `n`, `audio_sha256`, `audio_url`, `title*`), `chapters[]`, `review_state` |
-| Chapter | `n`, `title*`, `line*`, `overview*`, `text_links[]`, `class_seconds`, `questions[]` (`q*`, `section_id`), `terms[]` (`term_id`, `term*`, `gloss*`), `sections[]`, `made`, `review_state` |
+| Chapter | `n`, `title*`, `line*`, `overview*`, `text_links[]`, `class_seconds`, `covers[]` (`qid`, `s`, `e`: the part of each class this chapter takes up, since a class can end one chapter and begin the next), `questions[]` (`q*`, `section_id`), `terms[]` (`term_id`, `term*`, `gloss*`), `sections[]`, `made`, `review_state` |
 | Section | `section_id`, `ord`, `on_text`, `title*`, `summary*`, `in_maamar*`, `opening_words_he`, `opening_words_method`, `audio[]`, `blocks[]` |
 | Block | `block_id`, `ord`, `kind`, `title*` (mashal, story), `question*` (question), `text*`, `whose[]`, `source*`, `audio[]`, `begins_class` |
 | Audio | `qid`, `s`, `e`, `role` (`main`, or `again` for a second telling), `quote` |
@@ -40,17 +40,36 @@ Start from the saved results of the classes: the outline gives the sections, the
 9. The questions at the top are the ones a learner would ask, and each opens the section that answers it. No quizzes.
 10. The rest is as in [format.md](format.md#3-writing-rules).
 
-For the times, give the second marks of the first and last line used. `guide.py fill` turns them into the start of the first line and the end of the last, and copies the opening words into `quote`.
+For the times, give the second marks of the first and last line used. `guide.py fill` turns them into the start of the first line and the end of the last, and copies the opening words into `quote`. An entry that has a `quote` is left alone: to change a time, remove the `quote` and give second marks again.
 
 ```bash
 python3 -I annotations/scripts/guide.py fill    <chapter.json> <transcripts folder>
 python3 -I annotations/scripts/guide.py check   <chapter.json> <transcripts folder> <results folder>
-python3 -I annotations/scripts/guide.py preview <chapter.json> <page.html>
+python3 -I annotations/scripts/guide.py preview <chapter.json or guide.json> <page.html>
 ```
+
+With `guide.json`, `preview` makes one file of the whole guide: a front page with the chapters, stories, meshalim and terms, then one chapter at a time on the screen, and all of it in print.
 
 The checker finds missing languages, times outside the class, class that nothing mentions, and flags nobody dealt with. It cannot tell whether a block is true. So a second agent, which did not write the chapter, compares every block with the transcript, and then a person listens.
 
-**What that second reading found in chapter 4 (26 blocks):** 5 with a claim or a speaker to correct, 14 with a smaller fix (most often a time that stopped before the last line), and 7 fully right. One section lacked a block for its own main point. All were corrected, and the maamar's own claims were then checked against the printed chapter. No one has listened yet.
+**What that second reading found.** Hardly a chapter passes untouched, so do not skip it:
+
+| | Blocks | Wrong claim, speaker or place | Smaller fix | Right |
+|---|---|---|---|---|
+| Chapter 4 | 26 | 5 | 14 | 7 |
+| The other eight | 127 | 10 | 91 | 25 |
+
+(One block had only a time to correct.) The faults that came back most, to look for while writing:
+
+- **A question told as an answer.** Someone in the class asks, and the block states it as taught. Read on to what is answered.
+- **A hedge dropped.** "I heard", "I think", "I don't remember where" belong in the text, not in `notes`.
+- **The point of a story missing**, because he says it a few lines after the story ends.
+- **A section with no block for its own main point**, usually because that stretch was marked `repetition` or `reading` in `omitted`. Read those stretches again before finishing.
+- **English and Hebrew that say different things**, most often in a title or a summary.
+- **A clip that starts late or runs into the next subject.** End on the last line used.
+- **A title that says more than its section.**
+
+All were corrected in both languages. Words that rest on a garbled line, and names nobody could confirm, are listed in each chapter's `notes` with the time to listen at.
 
 ## On the sites
 
