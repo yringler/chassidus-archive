@@ -10,7 +10,10 @@ Pass 2 (`open_rows`, the first 2 minutes), in this order:
      no_day            genre:farbrengen and no cal
      no_speaker        no unified speaker id
 Pass 3 (`full_rows`): transcript_priority by rank (need full first), then every other
-recording: the channel and chasidut, then HM and otzer, longest-waiting sites first.
+recording: the channel and chasidut, the Drive sources (gurari, baras, mgourarie) and zichronos, then HM
+and otzer, longest-waiting sites first.
+
+Both leave out what queue_build.live does: files gone from the host, and niggunim (no spoken language).
 
 The route (which ASR model) is the spoken language: the data's own, else this project's pass-1
 label (data/lang), else none (the kernel runs LID on the row and transcribes with every
@@ -24,7 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import sources  # noqa: E402
-from queue_build import done_tasks, qrow  # noqa: E402
+from queue_build import done_tasks, live, live_targets, qrow  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
@@ -80,7 +83,7 @@ def open_rows():
     seen, rows = set(), []
 
     def add(t, why):
-        if t is None or t["qid"] in seen or "open" in done.get(t["qid"], ()):
+        if t is None or not live([t]) or t["qid"] in seen or "open" in done.get(t["qid"], ()):
             return
         seen.add(t["qid"])
         route = _route(t, p1)
@@ -94,7 +97,7 @@ def open_rows():
         if p["need"] == "first_2min_both":
             for ref in p.get("refs") or []:
                 add(by.get(f"rid:{ref}"), "priority:pair_ref")
-    side = [t for t in sources.targets() if side_gaps(t)]
+    side = [t for t in live_targets() if side_gaps(t)]
     side.sort(key=lambda t: (t["src"] != "yt", t["qid"]))
     for t in side:
         add(t, "gap:" + "+".join(side_gaps(t)))
@@ -110,13 +113,13 @@ def full_rows():
     pr.sort(key=lambda r: (r["need"] != "full", r["rank"], r["rid"]))
     for p in pr:
         t = by.get(f"rid:{p['rid']}")
-        if not t or t["qid"] in seen or "full" in done.get(t["qid"], ()):
+        if not t or not live([t]) or t["qid"] in seen or "full" in done.get(t["qid"], ()):
             continue
         seen.add(t["qid"])
         route = _route(t, p1)
         rows.append(qrow(t, ["full"] if route else ["lid", "full"], route=route, why=f"priority:{p['need']}"))
-    order = {"yt": 0, "cn": 1, "hm": 2, "otzer": 3}
-    rest = [t for t in sources.targets() if t["qid"] not in seen and "full" not in done.get(t["qid"], ())]
+    order = {"yt": 0, "cn": 1, "gu": 2, "ba": 2, "mg": 2, "zi": 2, "hm": 3, "otzer": 4}
+    rest = [t for t in live_targets() if t["qid"] not in seen and "full" not in done.get(t["qid"], ())]
     rest.sort(key=lambda t: (order[t["src"]], t["qid"]))
     for t in rest:
         route = _route(t, p1)

@@ -172,6 +172,43 @@ def test_lang_apply():
     del lang_apply._cache["zz"]
 
 
+def test_niggun_has_no_language():
+    D, N = lang_apply.decide, lang_apply.is_niggun
+    # a niggun: genre:niggun and no genre of speech (the Rebbe's voice singing is still a song)
+    assert N(["genre:niggun"]) and N(["genre:niggun", "genre:rebbe_voice"])
+    assert not N(["genre:niggun", "genre:sicha"]) and not N(["genre:niggun", "genre:drasha"])
+    assert not N(["genre:sicha"]) and not N([]) and not N(None)
+    # null, method none_niggun, whatever the audio or the catalog says (hm_library_en included) ...
+    assert D(("yi", "audio_lid"), "en", "hm_library_en", True) == (None, "none_niggun", False)
+    assert D(None, "en", "hm_library_en", True) == (None, "none_niggun", False)
+    assert D(("he", "audio_lid"), "yi", "otzer_match", True) == (None, "none_niggun", False)    # not held
+    assert D(("yi", "transcript_he_yi"), None, None, True) == (None, "none_niggun", False)
+    # ... but an owner's decision for that recording still wins
+    assert D(("he", "audio_lid"), "yi", "override", True) == ("yi", "override", False)
+    assert D(None, "en", "owner_override", True) == ("en", "owner_override", False)
+    # apply_rows: the catalog's value kept, a niggun counted apart from the open rows
+    lang_apply._cache["zn"] = {1: ("yi", "audio_lid")}
+    rows = [{"rid": 1, "genre": ["genre:niggun"], "spoken_lang": "en", "spoken_lang_method": "hm_library_en"},
+            {"rid": 2, "genre": ["genre:niggun"], "spoken_lang": None, "spoken_lang_method": None},
+            {"rid": 3, "genre": ["genre:niggun", "genre:drasha"], "spoken_lang": None, "spoken_lang_method": None},
+            {"rid": 4, "genre": ["genre:niggun"], "spoken_lang": "he", "spoken_lang_method": "override"}]
+    c = lang_apply.apply_rows(rows, "zn", id_field="rid", genres_of=lambda r: r["genre"])
+    assert [(r["spoken_lang"], r["spoken_lang_method"]) for r in rows] == \
+        [(None, "none_niggun"), (None, "none_niggun"), (None, None), ("he", "override")]
+    assert (rows[0]["spoken_lang_catalog"], rows[0]["spoken_lang_catalog_method"]) == ("en", "hm_library_en")
+    assert c == {"niggun": 2, "open": 1, "owner": 1}
+    # without genres (a source with no genre column) nothing changes
+    rows = [{"rid": 1, "spoken_lang": "en", "spoken_lang_method": "hm_library_en"}]
+    assert lang_apply.apply_rows(rows, "zn", id_field="rid") == {"audio_override": 1}
+    del lang_apply._cache["zn"]
+
+
+def test_queue_skips_niggunim():
+    import queue_build
+    ts = [{"qid": "rid:1", "niggun": True}, {"qid": "rid:2", "niggun": False, "gone": False}]
+    assert [t["qid"] for t in queue_build.live(ts)] == ["rid:2"]
+
+
 def test_queue_skips_gone_files():
     import queue_build
     import sources

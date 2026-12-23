@@ -188,6 +188,7 @@ function facts(ctx: Ctx, r: RecordingDetail, extra: readonly [string, string][] 
       ctx.ui(...S.language),
       `${ctx.ui(...lang)}${r.spoken_lang ? '' : ` <span class="count">(${ctx.ui(...S.listedAs)}${r.lang && r.lang !== r.l ? ` ${ctx.text(r.lang)}` : ''})</span>`}`,
     ]);
+  else if (r.spoken_lang_method === 'none_niggun') rows.push([ctx.ui(...S.language), ctx.ui(...S.noLanguageNiggun)]);
   if (r.duration_s !== null) rows.push([ctx.ui(...S.duration), `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>`]);
   const src = SRC_NAMES[r.src];
   if (src) rows.push([ctx.ui(...S.source), ctx.ui(...src)]);

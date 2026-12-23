@@ -74,7 +74,7 @@ export interface URecording {
   mitzvos_method?: 'title' | null;
   /** `talk` on a niggun whose title says so (unified; text_fields.is_talk). */
   audio_kind?: 'talk' | null;
-  audio_kind_method?: 'title' | null;
+  audio_kind_method?: 'title' | 'override' | null;
   /** unified `tanya_cycle` (HM daily-Tanya rows); absent on teacher rows built here. */
   tanya_cycle?: TanyaCycle | null;
   /** unified `hm_event` (HM rows); absent on teacher rows built here. */

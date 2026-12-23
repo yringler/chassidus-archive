@@ -85,11 +85,11 @@ def transcript_cols(v):
             "transcript_lang_conf": v.get("spoken_lang_conf") if v else None}
 
 
-def applied(d, cat, cmeth, tr=None):
+def applied(d, cat, cmeth, tr=None, genres=None):
     audio = lang_apply.label_of({**d, **(tr or {})})
-    lang, meth, held = lang_apply.decide(audio, cat, cmeth)
+    lang, meth, held = lang_apply.decide(audio, cat, cmeth, lang_apply.is_niggun(genres))
     return {"applied_lang": lang, "applied_lang_method": meth,
-            "override": bool(audio and cat and lang != cat), "held": held}
+            "override": bool(audio and cat and lang != cat and meth != lang_apply.NIGGUN_METHOD), "held": held}
 
 
 def lang_rows(recs, by, lanes):
@@ -118,7 +118,7 @@ def lang_rows(recs, by, lanes):
             **(tr := transcript_cols(verdicts.get(q))),
             # owner 2026-12-21: audio wins; open rows keep the catalog's; lang_apply.py holds a source's own
             # Yiddish against audio Hebrew until a full transcript settles it (transcript_lang)
-            **applied(d, data_lang, t["lang_method"], tr),
+            **applied(d, data_lang, t["lang_method"], tr, t.get("genre")),
             "run": lid_run,
         })
     rows.sort(key=lambda x: x["key"])
@@ -224,7 +224,8 @@ def opening_rows(recs, by, langs):
 def lang_summary(rows):
     s = {"rows": len(rows), "by_src": {}, "agreement": {}, "methods": collections.Counter(),
          "confs": collections.Counter(), "mixed": sum(1 for r in rows if r["mixed"]),
-         "override": sum(1 for r in rows if r["override"]), "held": sum(1 for r in rows if r["held"])}
+         "override": sum(1 for r in rows if r["override"]), "held": sum(1 for r in rows if r["held"]),
+         "niggun": sum(1 for r in rows if r["applied_lang_method"] == lang_apply.NIGGUN_METHOD)}
     for r in rows:
         b = s["by_src"].setdefault(r["src"], collections.Counter())
         b[r["spoken_lang"] or "undecided"] += 1

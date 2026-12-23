@@ -30,6 +30,7 @@ const STRINGS = {
   duration: ['Duration', 'משך'],
   language: ['Language', 'שפה'],
   listedAs: ['listed as', 'כפי שצוין'],
+  noLanguageNiggun: ['none: a niggun', 'אין: ניגון'],
   source: ['Source', 'מקור'],
   recordings: ['recordings', 'הקלטות'],
   copies: ['copies', 'עותקים'],

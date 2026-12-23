@@ -367,7 +367,8 @@ export interface RecordingIndex {
   sp: (SpeakerId | null)[];
   /** Duration in whole seconds. */
   d: (number | null)[];
-  /** `spoken_lang` when set, else the source label mapped to a code. */
+  /** `spoken_lang` when set, else the source label mapped to a code; null for a niggun (`spoken_lang_method`
+   *  `none_niggun`: a song has no spoken language, so the site's library label is not one). */
   l: (LangCode | null)[];
   src: Src[];
   /** Subject indexes of every facet value and the piece, ascending. */
@@ -789,10 +790,11 @@ export interface RecordingDetail {
    */
   mitzvos?: { p: number[]; n: number[]; method: 'title' };
   /**
-   * `talk` on a niggun that is a spoken talk, not a song (unified `audio_kind`, method `title`).
+   * `talk` on a niggun that is a spoken talk, not a song (unified `audio_kind`: method `title` from the title,
+   * `override` where overrides/recordings.json gave the niggun genre:drasha).
    * Present only on those rows. Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  audio_kind?: { kind: 'talk'; method: 'title' };
+  audio_kind?: { kind: 'talk'; method: 'title' | 'override' };
   /**
    * When the class was given (gap 1, team 2): unified `recordings.taught_year`, `recorded_date`,
    * `recorded_cal`, `date_precision`, `date_method`, `date_ceiling`, `date_ceiling_method`
@@ -1125,6 +1127,8 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
   // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
   | 'transcript_he_yi'
+  // owner 2026-12-22: a niggun (genre:niggun and no genre of speech) has no spoken language: spoken_lang null
+  | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)
   | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en';

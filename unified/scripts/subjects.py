@@ -1417,6 +1417,7 @@ def run(ctx):
     item_facets = {}
     title_work = {}
     adar_i_topic = 0
+    talk_niggun = 0
     for it in inp.hm_items:
         sts = [cat_state[c] for c in it['category_ids'] if c in cat_state]
         d = merge(sts)
@@ -1428,6 +1429,10 @@ def run(ctx):
                 # an HM topic says what the item is about, not whose text it is: no rebbe (author) from a topic
                 for sid in ts['state'].f['topics'] + [x for f in FACETS if f not in ('topics', 'rebbe')
                                                       for x in ts['state'].f[f]]:
+                    if sid == 'genre:niggun':
+                        # the topic ניגונים says the item is about niggunim, not that it is one (a sicha on
+                        # whistling in a niggun, a story): no genre:niggun from a topic (owner 2026-12-22)
+                        continue
                     fac = PREFIX_FACET[sid.split(':')[0]]
                     if sid not in d[fac]:
                         d[fac] = sorted(d[fac] + [sid])
@@ -1436,6 +1441,12 @@ def run(ctx):
         bases = {S.base for S in sts if S.base}
         title = (it['title'] or '') + ' ' + (it['subtitle'] if it['subtitle'] not in (None, 'None') else '')
         item_facets[it['id']] = fill_from_title(d, title, base=next(iter(bases)) if len(bases) == 1 else None)
+        if 'genre:niggun' in d['genre'] and 'genre:drasha' not in d['genre'] and text_fields.is_talk(it['title']):
+            # a talk among the niggunim (Heichal Negina's 'מקורות …' lectures, Nichoach's 'SPEACH n'): a lecture
+            # about niggunim, so it keeps a spoken language (transcripts/scripts/lang_apply.py is_niggun)
+            d['genre'] = sorted(d['genre'] + ['genre:drasha'])
+            d['from_title'].append('genre')            # the flag from_title:genre marks it
+            talk_niggun += 1
         tw = extract_title(V, C, title).get('work')
         if tw in V.works:           # row 24: the work the title names, for rec_facts' `title_work` fill
             title_work[it['id']] = tw
@@ -1445,6 +1456,7 @@ def run(ctx):
         if adar_i_from_topics(d, sts, topic_cal):
             adar_i_topic += 1
     ctx.fact('cal_adar_i_from_topic', adar_i_topic)
+    ctx.fact('genre_drasha_talk_among_niggunim', talk_niggun)
     for key in row_ov:
         if key in row_ov_seen:
             ctx.overrides.applied('recordings', key, row_ov_seen[key])

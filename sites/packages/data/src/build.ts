@@ -362,7 +362,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // ---- rows: unified, then baras, then gurari (uploaded files only), each by key
   const rows: Row[] = [];
   for (const r of [...inp.recordings.rows].sort((a, b) => a.rid - b.rid)) {
-    const l = r.spoken_lang ? (LANG[r.spoken_lang] ?? null) : r.lang ? (LANG[r.lang] ?? null) : null;
+    // a niggun has no spoken language (spoken_lang_method none_niggun, owner 2026-12-22): no fallback to the label
+    const l = r.spoken_lang ? (LANG[r.spoken_lang] ?? null)
+      : r.lang && r.spoken_lang_method !== 'none_niggun' ? (LANG[r.lang] ?? null) : null;
     rows.push({ id: String(r.rid), kind: 'u', r, l, folder: null, o: 0 });
   }
   const extraPieces = new Map<Sid, string>();

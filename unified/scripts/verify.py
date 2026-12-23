@@ -103,6 +103,18 @@ def check_recordings():
         errs.append(f'recordings: {got_oz} otzer rows, expected {n_oz}')
     if got_hm != n_hm:
         errs.append(f'recordings: {got_hm} HM rows, expected {n_hm}')
+    # owner 2026-12-22: a niggun has no spoken language (transcripts/scripts/lang_apply.py is_niggun); a talk among
+    # the niggunim is a lecture (genre:drasha), so it keeps one
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'transcripts', 'scripts'))
+    from lang_apply import NIGGUN_METHOD, OWNER, is_niggun
+    for r in rec:
+        song = is_niggun(r['genre'])
+        if song and r['spoken_lang_method'] not in OWNER | {NIGGUN_METHOD}:
+            errs.append(f"recordings: rid {r['rid']} is a niggun with spoken_lang_method {r['spoken_lang_method']}")
+        if r['spoken_lang_method'] == NIGGUN_METHOD and (not song or r['spoken_lang'] is not None):
+            errs.append(f"recordings: rid {r['rid']} has {NIGGUN_METHOD} but is not a niggun or has a language")
+        if r['audio_kind'] == 'talk' and 'genre:drasha' not in r['genre']:
+            errs.append(f"recordings: rid {r['rid']} is a talk among niggunim with no genre:drasha")
     return errs
 
 

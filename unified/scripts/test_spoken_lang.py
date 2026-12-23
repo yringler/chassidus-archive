@@ -66,23 +66,30 @@ def test_apply_audio():
              {'src': 'hm', 'src_id': 7, 'spoken_lang': None, 'spoken_lang_method': None},
              {'src': 'otzer', 'src_id': 1000001, 'spoken_lang': 'he', 'spoken_lang_method': 'audio_lid'},
              {'src': 'otzer', 'src_id': 1000002, 'spoken_lang': 'yi', 'spoken_lang_method': 'audio_lid_v3'}]
+    audio.append({'src': 'hm', 'src_id': 8, 'spoken_lang': 'yi', 'spoken_lang_method': 'audio_lid'})
     rows = [
         {'rid': 5, 'src': 'hm', 'spoken_lang': 'yi', 'spoken_lang_method': 'otzer_match', 'x': 1},   # held
         {'rid': 6, 'src': 'hm', 'spoken_lang': None, 'spoken_lang_method': None, 'x': 1},            # new
         {'rid': 7, 'src': 'hm', 'spoken_lang': 'en', 'spoken_lang_method': 'hm_library_en', 'x': 1},  # no audio
+        {'rid': 8, 'src': 'hm', 'spoken_lang': 'en', 'spoken_lang_method': 'hm_library_en', 'x': 1,
+         'genre': ['genre:niggun']},                                                                  # a song
         {'rid': 1000001, 'src': 'otzer', 'spoken_lang': 'he', 'spoken_lang_method': 'override', 'x': 2},  # owner
         {'rid': 1000002, 'src': 'otzer', 'spoken_lang': 'he', 'spoken_lang_method': 'otzer_lang', 'x': 2},  # audio
     ]
+    for r in rows:
+        r.setdefault('genre', [])
     ctx = Ctx([])
     ctx.inputs = type('I', (), {'tr_lang': audio})()
     SL.apply_audio(ctx, rows)
     assert [(r['spoken_lang'], r['spoken_lang_method'], r['spoken_lang_catalog'], r['spoken_lang_held'])
             for r in rows] == [('yi', 'otzer_match', 'yi', True), ('en', 'audio_tiebreak', None, False),
-                               ('en', 'hm_library_en', 'en', False), ('he', 'override', 'he', False),
+                               ('en', 'hm_library_en', 'en', False), (None, 'none_niggun', 'en', False),
+                               ('he', 'override', 'he', False),
                                ('yi', 'audio_lid_v3', 'he', False)]
     assert list(rows[0]) == ['rid', 'src', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog',
-                             'spoken_lang_catalog_method', 'spoken_lang_held', 'x']
+                             'spoken_lang_catalog_method', 'spoken_lang_held', 'x', 'genre']
     assert ctx.facts['spoken_lang_audio_hm_held'] == 1 and ctx.facts['spoken_lang_audio_otzer_owner'] == 1
+    assert ctx.facts['spoken_lang_audio_hm_niggun'] == 1 and ctx.facts['spoken_lang_audio_hm_open'] == 1
 
 
 if __name__ == '__main__':
