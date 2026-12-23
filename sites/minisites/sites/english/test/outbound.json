@@ -9,7 +9,7 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 180
+   "pages": 179
   },
   {
    "href": "/baras/",
@@ -583,12 +583,12 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 180
+   "pages": 179
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4431,
+  "distinct": 4421,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10050",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -598,7 +598,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 2169,
+  "chassidus-content.com": 2159,
   "drive.google.com": 535,
   "otzerhachassidus.com": 1,
   "t.me": 10,
