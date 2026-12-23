@@ -1,5 +1,3 @@
-{"key":895730107139,"kind":"no_subject","item_key":15450,"detail":"גנזים באנגלית - 33","rids":[]}
-{"key":895944409730,"kind":"speaker_name_match","item_key":14470,"detail":"English name in the title -> speaker 59 (text_name_en)","rids":[]}
 {"key":896593602964,"kind":"speaker_title_several","item_key":13260,"detail":"שלמה זרחי / יקותיאל פלדמן -> speaker None ()","rids":[]}
 {"key":896844788728,"kind":"probable_same","item_key":8292,"detail":"audio_hm_unclear: the archive probably has it; not clustered","rids":[13450]}
 {"key":897186665789,"kind":"speaker_several","item_key":13642,"detail":"the text names speakers 33,35","rids":[]}
@@ -198,3 +196,5 @@
 {"key":1036780837151,"kind":"duplicate_override","item_key":11363,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3878]}
 {"key":1036869711967,"kind":"no_subject","item_key":10849,"detail":"התעניינות הרבי בתלמידי הישיבה","rids":[]}
 {"key":1037562462689,"kind":"speaker_list_differs","item_key":11102,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":1037599016119,"kind":"speaker_list_differs","item_key":11001,"detail":"site list says deutch; text names speaker 143","rids":[]}
+{"key":1037889610315,"kind":"probable_same","item_key":5978,"detail":"size_otzer_A but the archive recording is speaker 58, this item 74: not clustered","rids":[1004010]}

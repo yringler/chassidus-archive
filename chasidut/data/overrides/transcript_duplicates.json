@@ -1,0 +1,14 @@
+{
+ "about": "chasidut items the owner approved joining to the archive recording they are the same as, each found the same by comparing the two full transcripts (data/transcript_checks/, verdict same); read by scripts/archive_ids.py read_overrides (rid: a tier-A copy, the archive recording stays canonical). Written by hand: add a pair only once the owner has approved it. Rule and counts: docs/archive-ingest.md \"Transcript checks (2026-12-23)\".",
+ "items": {
+  "1996": {"rid": 1004111, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2000": {"rid": 1004112, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2007": {"rid": 1004113, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2011": {"rid": 1004114, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2023": {"rid": 1004115, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2036": {"rid": 1004117, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2037": {"rid": 1004116, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2040": {"rid": 1004118, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"},
+  "2043": {"rid": 1004119, "method": "transcript_check", "approved": "2026-12-23", "reason": "same recording as the archive file, by their transcripts"}
+ }
+}

@@ -1,6 +1,3 @@
-{"key":489498099586,"kind":"no_subject","item_key":514,"detail":"baderechlashiur","rids":[]}
-{"key":489633038904,"kind":"speaker_list_differs","item_key":9036,"detail":"site list says deutch; text names speaker 59","rids":[]}
-{"key":490216196555,"kind":"probable_same","item_key":1976,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004058]}
 {"key":490443417996,"kind":"speaker_list_differs","item_key":11772,"detail":"site list says deutch; text names speaker 167","rids":[]}
 {"key":491393198584,"kind":"probable_same","item_key":228,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1005092]}
 {"key":492344608925,"kind":"no_subject","item_key":15460,"detail":"770 - מחלקות הספריה","rids":[]}
@@ -36,7 +33,6 @@
 {"key":509143280348,"kind":"speaker_list_differs","item_key":10615,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":511657687805,"kind":"event_audio","item_key":9041,"detail":"2 item(s) of 47:cal:03-19:5776 = hm 13011,13012: 8915 s against this side's 8905 s (+10 s, 0.1%); joins 13012; audio same","rids":[13011,13012]}
 {"key":512029397929,"kind":"speaker_several","item_key":10967,"detail":"the text names speakers 33,35","rids":[]}
-{"key":512129912230,"kind":"probable_same","item_key":11333,"detail":"audio_hm_unclear: the archive probably has it; not clustered","rids":[3866]}
 {"key":512481118911,"kind":"speaker_name_match","item_key":14398,"detail":"זושא וואלף -> speaker 10006 (title_name_normalised)","rids":[]}
 {"key":513271144475,"kind":"quality_stub","item_key":13606,"detail":"לימוד התורה - תורה ירושה לכל אחד מישראל הרב מנדל ווכטר חלק א שנת תשפ","rids":[]}
 {"key":514735876696,"kind":"speaker_name_match","item_key":13971,"detail":"שניאור זלמן לבקובסקי -> speaker 20017 (title_speaker_name)","rids":[]}
@@ -44,6 +40,7 @@
 {"key":515803548308,"kind":"probable_same","item_key":10450,"detail":"audio_hm_unclear: the archive probably has it; not clustered","rids":[13490]}
 {"key":515822005267,"kind":"event_audio_longer","item_key":14052,"detail":"1 item(s) of 42:cal:10-03:5780 = hm 12214: 2767 s against this side's 8941 s (-6174 s, 69.0%); joins 12214; audio partial; this one is the main one, its extra audio at [[0, 94], [2861, 8942]] s","rids":[12214]}
 {"key":516251582830,"kind":"no_subject","item_key":14618,"detail":"מהותה של יהודי - ומהותה של חסידות, הרב יואל כהן","rids":[]}
+{"key":516403066425,"kind":"duplicate_override","item_key":2007,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004113]}
 {"key":516939171157,"kind":"title_work_differs","item_key":14211,"detail":"title names tanya/igeres_hateshuva; the site files it under kuntres_hatefila","rids":[]}
 {"key":517460534426,"kind":"speaker_name_match","item_key":13343,"detail":"נחום גרינוואלד -> speaker 10033 (title_speaker_name)","rids":[]}
 {"key":517866311321,"kind":"quality_deleted","item_key":14990,"detail":"נמחק","rids":[]}
@@ -146,7 +143,6 @@
 {"key":581786639441,"kind":"no_subject","item_key":13088,"detail":"הנקודת היהודות הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":582910962795,"kind":"duplicate_override","item_key":11781,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3874]}
 {"key":583174304934,"kind":"probable_same","item_key":1931,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004052]}
-{"key":583225650135,"kind":"probable_same","item_key":2023,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004115]}
 {"key":583259997837,"kind":"speaker_name_match","item_key":14318,"detail":"צבי ווייס -> speaker 1557 (title_first_name_alias)","rids":[]}
 {"key":583388306601,"kind":"speaker_list_differs","item_key":11157,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":583462219864,"kind":"speaker_list_differs","item_key":10784,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -198,3 +194,7 @@
 {"key":612484301078,"kind":"no_subject","item_key":14646,"detail":"עניין השמחה היעד, שמחה! הרב מענדל ווכטר שנת תשפא","rids":[]}
 {"key":613261538183,"kind":"speaker_list_differs","item_key":11010,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":613476496375,"kind":"no_subject","item_key":15423,"detail":"גנזים באנגלית - 6","rids":[]}
+{"key":614714951760,"kind":"no_subject","item_key":15429,"detail":"גנזים באנגלית - 12","rids":[]}
+{"key":615157010198,"kind":"no_subject","item_key":14839,"detail":"בענין בית המקדש ע׳׳פ סוד","rids":[]}
+{"key":616593329357,"kind":"no_subject","item_key":14089,"detail":"Siyum Harambam Rabbi Yosef Yitzchak Groner 5780","rids":[]}
+{"key":620088536611,"kind":"speaker_list_differs","item_key":11240,"detail":"site list says deutch; text names speaker 82","rids":[]}

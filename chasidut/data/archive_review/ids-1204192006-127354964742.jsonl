@@ -45,7 +45,6 @@
 {"key":26867113558,"kind":"speaker_list_differs","item_key":10776,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":27047449793,"kind":"no_subject","item_key":14298,"detail":"18p4","rids":[]}
 {"key":29542184380,"kind":"speaker_list_differs","item_key":10229,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":29582076803,"kind":"probable_same","item_key":2043,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004119]}
 {"key":30579883694,"kind":"speaker_list_differs","item_key":9952,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":31403111637,"kind":"speaker_several","item_key":11678,"detail":"the text names speakers 9,137","rids":[]}
 {"key":31613212904,"kind":"speaker_list_differs","item_key":11177,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -62,6 +61,7 @@
 {"key":39245333005,"kind":"no_subject","item_key":14387,"detail":"מהות תורת החסידות והשייכות לכל יהודי חלק א הרב מענדל ווכטר שנת תשפא","rids":[]}
 {"key":39300462455,"kind":"no_subject","item_key":15431,"detail":"גנזים באנגלית - 14","rids":[]}
 {"key":39810976148,"kind":"event_audio","item_key":10648,"detail":"2 item(s) of 13:cal:07-11:5777 = hm 11982,11983,11984: 12731 s against this side's 11297 s (+1434 s, 11.3%); joins 11982; audio same","rids":[11982,11983,11984]}
+{"key":39881785934,"kind":"duplicate_override","item_key":1996,"detail":"transcript_check: same recording as the archive file, by their transcripts","rids":[1004111]}
 {"key":39891388124,"kind":"speaker_name_match","item_key":14230,"detail":"English name in the title -> speaker 44 (text_name_en)","rids":[]}
 {"key":40624502006,"kind":"speaker_name_match","item_key":14104,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":41449262539,"kind":"no_subject","item_key":13800,"detail":"השגחה פרטית - הכל זה מלמעלה הרב מנדל ווכטר שנת תשפ","rids":[]}
@@ -171,7 +171,6 @@
 {"key":110738020810,"kind":"probable_same","item_key":5511,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004243]}
 {"key":110746699697,"kind":"speaker_name_match","item_key":8796,"detail":"מנחם דוברוסקין -> speaker 1547 (title_name_normalised)","rids":[]}
 {"key":110956880725,"kind":"speaker_list_differs","item_key":10176,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":112706204468,"kind":"probable_same","item_key":2000,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004112]}
 {"key":112814221969,"kind":"speaker_list_differs","item_key":9921,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":114178205564,"kind":"probable_same","item_key":5689,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004591]}
 {"key":114485120450,"kind":"probable_same","item_key":335,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1006777]}
@@ -198,3 +197,4 @@
 {"key":125440816624,"kind":"event_audio","item_key":14049,"detail":"1 item(s) of 42:cal:10-03:5780 = hm 12211,12212,12213: 11519 s against this side's 11422 s (+97 s, 0.8%); joins 12211; audio partial","rids":[12211,12212,12213]}
 {"key":125610548128,"kind":"speaker_list_differs","item_key":10256,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":126754184650,"kind":"speaker_several","item_key":14676,"detail":"the text names speakers 33,35","rids":[]}
+{"key":127354964742,"kind":"duplicate_override","item_key":12620,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4553]}

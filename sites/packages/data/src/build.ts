@@ -670,7 +670,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     memberCluster.set(g.id, cid ?? xw.unified_rid);
   }
   // chasidut items the same as an archive recording at tier A (archive_ids `same_as_tier`: `size_otzer_A`, `audio_hm`,
-  // `audio_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most), `event_audio` (the
+  // `audio_check`, `transcript_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most), `event_audio` (the
   // same, confirmed by the whole-file audio check)):
   // they join that recording's cluster, or make one with it (kind `chasidut_match`); the archive recording stays canonical.
   for (const x of rows) {

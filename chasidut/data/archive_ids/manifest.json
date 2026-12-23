@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":12104,
- "bytes":20006281,
+ "bytes":20006317,
  "fields":[
   "key","kind","id","unified_speaker_id","speaker_method","speaker_title","speaker_title_method","speaker_name","speaker_name_method","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods",
   "subject_method","piece_method","hemshech_key","hemshech_maamar","hemshech_method","hemshech_matched","area","area_method","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method",
@@ -23,7 +23,7 @@
   {"file":"ids-001280-001489.jsonl","rows":156,"key_min":1280,"key_max":1489,"bytes":261349,"sha256":"a51470b86e572bfd4df52fbf3e5ee53a154474fb691e42af6ff2e500ea6cb918"},
   {"file":"ids-001490-001665.jsonl","rows":158,"key_min":1490,"key_max":1665,"bytes":261562,"sha256":"d5201a0552263dc437f41006679e5f876ebf9080743e0f9ee7dbc7e1eb4402bd"},
   {"file":"ids-001666-001900.jsonl","rows":157,"key_min":1666,"key_max":1900,"bytes":262134,"sha256":"78e1c89bbd5258ccd08d2f82b6650c8d84ce8f371e67f0b2e64345414ccf11a3"},
-  {"file":"ids-001902-002100.jsonl","rows":156,"key_min":1902,"key_max":2100,"bytes":261237,"sha256":"0ac6cf29e6bbb29f6818515c76ced92625ebd90b7840c7f43366c56fe78ac39e"},
+  {"file":"ids-001902-002100.jsonl","rows":156,"key_min":1902,"key_max":2100,"bytes":261273,"sha256":"4efb3476d4d2f4391f2c53c639b3973a61b111ad5769051aea8295543450be24"},
   {"file":"ids-002101-002307.jsonl","rows":158,"key_min":2101,"key_max":2307,"bytes":261428,"sha256":"ffe1967108ebaf036c696b8461a56c6eb3e9843888c3dca61c15bb883a8b8859"},
   {"file":"ids-002308-002764.jsonl","rows":161,"key_min":2308,"key_max":2764,"bytes":261572,"sha256":"99af59d6406712a1a8855d98bd44dd39325ba05543b3903377e3ffa0844aef2f"},
   {"file":"ids-002765-003251.jsonl","rows":164,"key_min":2765,"key_max":3251,"bytes":261161,"sha256":"b2ccd1ae046f30db4026942a871ef5cb8759fb71fe0e552dd23879eae47f8bbe"},

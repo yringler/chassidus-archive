@@ -1,0 +1,26 @@
+{
+ "built_by":"chasidut/scripts/transcript_check.py",
+ "checked":["size_otzer_B"],
+ "pairs":131,
+ "verdicts":{
+  "different":51,
+  "no_transcript":2,
+  "same":78
+ },
+ "rule":{
+  "gram":5,
+  "same":0.1,
+  "different":0.05,
+  "timed":0.8,
+  "segments":50,
+  "time_s":1.0,
+  "length_s":15,
+  "min_words":100
+ },
+ "control":{
+  "pairs":380,
+  "median":0.0,
+  "max":0.003,
+  "aligned_max":3
+ }
+}
