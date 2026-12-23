@@ -2,6 +2,15 @@
 
 `data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not yet by listening, and the sites show a language only after a person who understands it has listened (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
 
+## The result (2026-12-23)
+
+| | Classes tried | With sure places | None found | Transcript unusable | Hours of the timed classes | Of them, sure reading |
+|---|---|---|---|---|---|---|
+| Hebrew | 4,200 | 4,109 | 91 | 0 | 2,362 | 267 |
+| Yiddish | 469 | 439 | 27 | 3 | 349 | 34 |
+
+49,309 stays on a paragraph, sure or not. The Tanya site could show 3,854 of these classes, if both languages were open; the rest are copies, or play from another file than the one timed.
+
 ## What is derived, from what
 
 | | |
@@ -44,16 +53,65 @@ These classes were also used to choose the costs, so the true rates may be a lit
 
 **Read against the transcript.** Random sure readings, from classes not used for the counts or the costs, after the rules above were fixed: the marked words and what the transcript has at that second were compared by an AI agent, not by a person, and nobody listened.
 
-| | Checked | Plainly the same words | Doubtful or wrong |
-|---|---|---|---|
-| Hebrew | 50 | 46 | 4 |
-| Yiddish | 40 | 37 | 3 |
+| | From | Checked | Plainly the same words | Doubtful or wrong |
+|---|---|---|---|---|
+| Hebrew | chasidut.net (`cn:`) | 50 | 46 | 4 |
+| | the other sources (`rid:`, `yt:`) | 40 | 35 | 5 |
+| Yiddish | chasidut.net | 40 | 37 | 3 |
+| | the other sources | 30 | 29 | 1 |
 
 What goes wrong, from those samples: a common phrase said for itself ("הכל בכתבי האר״י", in the middle of talk about the Arizal), and a teacher who retells a line in words close to it. What goes right includes lines that are hard to recognize in the transcript: "הלכך, גם בחינת המקום והזמן בטילים" is found where the transcript has "אם קילקור גם בחינש המוקוים והזמם בתהילים".
 
 **The chapter.** Taking the chapter with the most words read, over the classes not used for tuning:
 
-(filled in with the data)
+| | Classes | The catalog's chapter | The chapter beside it | Another chapter | The catalog gives none | No sure place |
+|---|---|---|---|---|---|---|
+| Hebrew | 4,098 | 3,744 | 105 | 68 | 91 | 90 |
+| Yiddish | 366 | 301 | 15 | 3 | 21 | 26 |
+
+Many of "another chapter" are classes that are filed under one chapter and read from several, or are filed wrongly:
+
+## Classes that may be filed under the wrong chapter
+
+In these the class reads at least 100 words of one chapter and has no sure place at all in the one the catalogs give. A mistake in the catalog is the likeliest reason; a file with another class's audio is another. Nobody has listened, and nothing in the catalogs was changed.
+
+| Class | The catalogs say | It reads from | Words |
+|---|---|---|---|
+| `yt:5679` | likkutei_amarim:25 | igeres_hakodesh:25 | 700 |
+| `yt:6213` | likkutei_amarim:5 | likkutei_amarim:2 | 627 |
+| `rid:1004869` | shaar_hayichud:10 | shaar_hayichud:7 | 537 |
+| `rid:1004870` | shaar_hayichud:11 | shaar_hayichud:7 | 534 |
+| `rid:1004867` | shaar_hayichud:9 | shaar_hayichud:7 | 532 |
+| `rid:1004863` | shaar_hayichud:8 | shaar_hayichud:6 | 504 |
+| `cn:15042` | likkutei_amarim:12 | likkutei_amarim:14 | 500 |
+| `cn:11692` | likkutei_amarim:17 | likkutei_amarim:15 | 489 |
+| `cn:8782` | igeres_hakodesh:17 | igeres_hakodesh:15 | 440 |
+| `rid:1004872` | shaar_hayichud:12 | shaar_hayichud:7 | 433 |
+| `cn:8191` | likkutei_amarim:46 | likkutei_amarim:44 | 414 |
+| `cn:13440` | igeres_hakodesh:1 | igeres_hakodesh:29 | 390 |
+| `cn:13790` | likkutei_amarim:31 | likkutei_amarim:33 | 382 |
+| `cn:9566` | likkutei_amarim:44 | likkutei_amarim:46 | 367 |
+| `cn:278` | igeres_hakodesh:11 | igeres_hakodesh:26 | 336 |
+| `yt:5675` | likkutei_amarim:25 | igeres_hakodesh:25 | 313 |
+| `cn:13775` | likkutei_amarim:38 | likkutei_amarim:51 | 291 |
+| `cn:14857` | igeres_hakodesh:2 | igeres_hakodesh:12 | 274 |
+| `cn:1014` | likkutei_amarim:27 | likkutei_amarim:37 | 272 |
+| `cn:14140` | igeres_hateshuva:8 | likkutei_amarim:51 | 267 |
+| `yt:5687` | likkutei_amarim:25 | igeres_hakodesh:25 | 263 |
+| `cn:14706` | igeres_hakodesh:1 | igeres_hakodesh:8 | 262 |
+| `cn:372` | igeres_hakodesh:12 | igeres_hakodesh:7 | 260 |
+| `cn:9573` | likkutei_amarim:44 | likkutei_amarim:46 | 252 |
+| `cn:4760` | igeres_hakodesh:24 | igeres_hakodesh:22 | 246 |
+| `cn:5867` | igeres_hakodesh:1 | igeres_hakodesh:5 | 235 |
+| `yt:5164` | likkutei_amarim:46 | likkutei_amarim:48 | 231 |
+| `cn:11861` | likkutei_amarim:31 | likkutei_amarim:29 | 231 |
+| `cn:8667` | igeres_hakodesh:1 | igeres_hakodesh:10 | 225 |
+| `cn:8178` | likkutei_amarim:42 | likkutei_amarim:44 | 206 |
+| `rid:1045920` | likkutei_amarim:47 | likkutei_amarim:31 | 201 |
+| `cn:46` | likkutei_amarim:39 | likkutei_amarim:29 | 194 |
+| `yt:5697` | likkutei_amarim:26 | igeres_hakodesh:25 | 190 |
+| `yt:5652` | likkutei_amarim:24 | igeres_hakodesh:24 | 179 |
+| `cn:2575` | likkutei_amarim:48 | likkutei_amarim:46 | 152 |
 
 ## What is not known
 
