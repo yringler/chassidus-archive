@@ -9,6 +9,8 @@
  * the shared CSS shows the set matching `html[data-ui]`.
  */
 
+import { NOTES_COOKIE } from './notes-setting';
+
 /** The shape of `UiLanguagePolicy` in `@tlt/data` types.ts (config/site.json `ui`). */
 export interface LangPolicy {
   default: string;
@@ -39,7 +41,9 @@ export function langSnippet(p: LangPolicy): string {
     `if(/^(${re})$/.test(l)){h=location.hostname;d.cookie='${name}='+l+';path=/;max-age=${age};samesite=lax'+` +
     `(h=='${bare}'||h.slice(-${dom.length})=='${dom}'?';domain=${dom}':'')}` +
     `else{m=d.cookie.match(/(?:^|; )${name}=(${re})(?:;|$)/);l=m?m[1]:'${p.default}'}` +
-    `h=d.documentElement;h.setAttribute('data-ui',l);h.lang=l;h.dir=l=='he'?'rtl':'ltr'` +
+    `h=d.documentElement;h.setAttribute('data-ui',l);h.lang=l;h.dir=l=='he'?'rtl':'ltr';` +
+    // The "AI notes" setting (notes-setting.ts), so that what is switched off is never painted first.
+    `m=d.cookie.match(/(?:^|; )${NOTES_COOKIE}=(open|off)(?:;|$)/);if(m)h.setAttribute('data-ai',m[1])` +
     `})(document)`
   );
 }
