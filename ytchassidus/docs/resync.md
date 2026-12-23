@@ -18,7 +18,9 @@ From the monorepo root, on the owner's computer: watch pages and audio need a ho
 | 5 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox` | 1 watch page + audio per new video; no archive requests (not compared, below) | ~20 s a video | R2 `ytchassidus/staging/`, `data/audio_pass/`, `data/audio_checks*`, `raw/yt_meta/` |
 | 6 | `python ytchassidus/scripts/meta_pass.py --cookies-from-browser firefox` | 1 watch page per live video that still has no watch-page record (usually none: step 5 records every video it downloads) | ~4.5 s a video | `raw/yt_meta/` |
 | 7 | `python ytchassidus/scripts/build.py meta` | none | ~20 s | the new videos' exact dates, descriptions, chapters into `data/` |
-| 8 | `python ytchassidus/scripts/test_build.py`, `test_rules.py`, `test_audio_check.py`; `python ytchassidus/scripts/shards.py verify ytchassidus/data/items …` | none | ~1 min | |
+| 8 | `python -I -X utf8 ytchassidus/scripts/archive_ids.py`, then `python -I -X utf8 ytchassidus/scripts/r2_layout.py` | none | ~5 min | the new videos' archive fields (`data/archive_ids/`, `series/`, `archive_review/`) and their readable R2 keys (`data/r2_layout/`) |
+| 9 | `python -X utf8 ytchassidus/scripts/r2_move.py plan`, then `copy`, `record`, `delete` ([r2-layout.md](r2-layout.md): commit after `record`, deploy before `delete`) | R2 only | ~10 videos a second | the mp3s from R2 `staging/` to `audio/`; `data/audio_pass/`, `data/r2/` |
+| 10 | `python ytchassidus/scripts/test_r2_layout.py`, `test_archive_ids.py`, `test_build.py`, `test_rules.py`, `test_audio_check.py`; `python ytchassidus/scripts/shards.py verify ytchassidus/data/items …` | none | ~1 min | |
 
 Then commit `ytchassidus/data/` (step 5 asks for a commit after each batch; one batch is enough for a few hundred new videos).
 
@@ -74,4 +76,4 @@ A video the channel no longer lists keeps its row with `status: removed` and `re
 - `build.py update` prints the sync record: `new` should match what the channel shows since the last sync (the top of the Videos tab), and `removed` should be small.
 - `audio_check.py run --dry-run` before step 5: `videos_left` equals the new videos, and `states` shows everything else done.
 - After step 7, `summary.json` `upload_date_methods` should show `listing_relative` only for videos the audio pass has not reached.
-- The tests in step 8 pass.
+- The tests in step 10 pass.
