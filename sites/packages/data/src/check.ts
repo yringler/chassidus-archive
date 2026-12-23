@@ -280,6 +280,8 @@ export const CourseC = obj({
   key: str, subject: nul(str), year: nul(str), name_en: nul(str), name_en_method: nul(lit('subject_label', 'work_year_label')), cycle: str,
 }, ['key', 'subject', 'year', 'name_en', 'name_en_method', 'cycle']);
 
+export const BasiLeganiC = obj({ hemshech: str, cal: str, first_year: int, chapters: int, maamarim: arr(obj({ year: int, chapter: int, piece: str })) });
+
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,
   maamarim: arr(obj({ key: str, he: str, en: str, year: nul(int), when: nul(bilingual), basis: nul(str), uncertain: nul(str) })),

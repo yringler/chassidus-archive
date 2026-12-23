@@ -11,6 +11,7 @@
   import { recordingPage } from '../lib/config';
   import Icon from '../lib/Icon.svelte';
   import { data } from '../lib/data.svelte';
+  import PlayerOutline from './PlayerOutline.svelte';
   import { chapterAt, chaptersOf, pieceStart } from '../lib/chapters';
 
   let { onqueue }: { onqueue: () => void } = $props();
@@ -48,6 +49,7 @@
     return p && o !== undefined ? { o, at: p.at, title: data.row(o)?.title ?? '' } : null;
   });
   let chOpen = $state(false);
+  let outOpen = $state(false);
 
   function onSeek(e: Event) {
     player.seek(Number((e.currentTarget as HTMLInputElement).value));
@@ -59,7 +61,7 @@
   fixed element inserted on Play is not painted by WebKit (iOS Safari) until the page scrolls,
   so the bar keeps its own layer from the first paint and only its transform changes.
 -->
-<div class="xp-bar" class:shown={show} data-state={player.state} bind:this={bar} aria-hidden={!show} inert={!show}>
+<div class="xp-bar" class:shown={show} class:out={outOpen} data-state={player.state} bind:this={bar} aria-hidden={!show} inert={!show}>
     <div class="tlt-p" role="group" aria-label={tr('Player', 'נגן')}>
       <button class="tlt-p-prev" onclick={() => player.prev()} aria-label={tr('Previous', 'הקודם')} disabled={!queue.hasPrev && !player.now}>
         <Icon name="previous" />
@@ -138,6 +140,8 @@
             {/each}
           </ol>
         </details>
+      {:else if player.now && player.notes?.id === player.now.id && player.notes.outline.length > 1}
+        <PlayerOutline notes={player.notes} bind:open={outOpen} />
       {/if}
       {#if inFull}
         <p class="xp-ch" data-testid="bar-infull">
@@ -196,6 +200,10 @@
   .xp-bar .tlt-p-title {
     text-align: match-parent;
   }
+  /* The shared CSS mirrors the archive's one arrow for "next"; here "next" has an icon of its own. */
+  .xp-bar :global(.tlt-p-next svg) {
+    scale: none;
+  }
   .xp-bar button:disabled {
     opacity: 0.4;
   }
@@ -241,6 +249,7 @@
     white-space: nowrap;
   }
   /* Open, the bar is a panel, not a pill. */
+  .xp-bar.out .tlt-p,
   .xp-bar:has(details.xp-ch[open]) .tlt-p {
     border-radius: var(--wa-border-radius-l);
   }

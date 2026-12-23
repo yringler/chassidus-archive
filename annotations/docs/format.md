@@ -83,12 +83,12 @@ Categories: shaar-hayichud's nine (women, other religions, other groups, named p
 
 ## 5. The public build
 
-Copies an allowed list of fields and nothing else. Never public: `flags`, `quote`, `guess`, `reason`, unmatched mentions. Then, in order:
+Copies an allowed list of fields, and `rough` (the transcript is poor: grade C, or `quality.score` of 2 or less), and nothing else. Never public: `flags`, `quote`, `guess`, `reason`, unmatched mentions. Then, in order:
 
 1. Obey the switches (`annotations/config/rights.json`: by source, teacher, recording) and the grade.
 2. `trim`: publish `public_text_en` and `public_text_he`. `hold`: publish the neutral title and the times, so the outline has no hole.
-3. Hold any prose that names a person not on the approved list.
-4. For `setting: private farbrengen`, publish neutral outline titles and stories of earlier generations only.
+3. Hold any prose that names a person not on the approved list (`scripts/names.py`; the longer list is `config/names.json` in the private repository).
+4. For `setting: private farbrengen`, publish neutral outline titles only (the first build leaves out the stories of earlier generations too). The Rebbe's own voice: the same.
 5. Public lists show only moments with `stands_alone`.
 
 Committed tables follow the repository's limits (256 KB a shard, 2,000 characters a line, 40 KB a manifest). Split them by source from the start: one table of every section would pass the manifest limit about ten times over.

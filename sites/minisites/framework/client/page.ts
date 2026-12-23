@@ -12,7 +12,7 @@ import { normalize } from '@tlt/data-client';
 import { recent, store, type RowLite } from './store';
 import { tr } from './i18n';
 import { initPrefs, langChip, pick, updateProgress } from './prefs';
-import { inRange, initCountdowns, initIO, initMarks, initNext, initTables, updateCounters } from './hooks';
+import { biNode, inRange, initCountdowns, initIO, initMarks, initNext, initTables, updateCounters } from './hooks';
 
 const LABELS = {
   play: [...STRINGS.play] as [string, string],
@@ -73,9 +73,24 @@ export function addDownloadLinks(root: ParentNode): void {
   }
 }
 
+/** Adds "What's inside · N parts" to every row that has class notes (`data-n`); main.ts opens the panel. */
+export function addInsideLinks(root: ParentNode): void {
+  for (const li of Array.from(root.querySelectorAll('.ms-row[data-n]'))) {
+    const links = li.querySelector('.ms-row-links');
+    if (!links || links.querySelector('.ms-row-in')) continue;
+    const n = Number(li.getAttribute('data-n'));
+    const a = document.createElement('a');
+    a.className = 'ms-row-in';
+    a.href = `?class=${encodeURIComponent(li.getAttribute('data-id') ?? '')}`;
+    a.append(n > 0 ? biNode('insideParts', { n }) : biNode('inside'));
+    links.prepend(a);
+  }
+}
+
 export function markHeard(root: ParentNode): void {
   updateProgress();
   addDownloadLinks(root);
+  addInsideLinks(root);
   for (const li of Array.from(root.querySelectorAll('.ms-row[data-id]'))) {
     li.classList.toggle('is-heard', store.isDone(li.getAttribute('data-id') ?? ''));
   }

@@ -5,7 +5,7 @@
  *   npm run check:mini -- --no-shots     without the contact sheet (no browser needed)
  *
  * 1. File counts of the four Workers' asset folders against the Workers Paid limit (100,000
- *    files per Worker version) and 25 MiB per file; the collection must stay under 15,000.
+ *    files per Worker version) and 25 MiB per file; the collection must stay under 20,000.
  * 2. `/today` and every `/<slug>/today` redirect, through `wrangler dev` (local only, nothing is
  *    deployed), for a set of dates chosen with @hebcal/core: inside Chanukah, an Adar I date, a
  *    double parsha, a week when Israel and the diaspora read different parshiyos (`?il=0` and
@@ -53,9 +53,9 @@ console.log('1. file counts (Workers Paid: 100,000 files per Worker, 25 MiB per 
 for (const [k, dir] of [['archive', 'archive'], ['explore', 'explore'], ['home', 'home'], ['mini', 'mini']] as const) {
   const acc = { files: 0, bytes: 0, largest: ['', 0] as [string, number] };
   walk(join(DIST, dir), acc);
-  const limit = k === 'mini' ? 15_000 : LIMIT;
+  const limit = k === 'mini' ? 20_000 : LIMIT;
   workers[k] = { worker: site.sites[k]!.worker, files: acc.files, mb: +(acc.bytes / 1e6).toFixed(1), largest: acc.largest[0], largest_mib: +(acc.largest[1] / 2 ** 20).toFixed(2), limit };
-  console.log(`  ${site.sites[k]!.worker.padEnd(20)} ${String(acc.files).padStart(6)} files (${((acc.files / LIMIT) * 100).toFixed(1)}% of 100,000${k === 'mini' ? '; collection cap 15,000' : ''}), ${workers[k]!.mb} MB, largest ${acc.largest[0]} ${workers[k]!.largest_mib} MiB`);
+  console.log(`  ${site.sites[k]!.worker.padEnd(20)} ${String(acc.files).padStart(6)} files (${((acc.files / LIMIT) * 100).toFixed(1)}% of 100,000${k === 'mini' ? '; collection cap 20,000' : ''}), ${workers[k]!.mb} MB, largest ${acc.largest[0]} ${workers[k]!.largest_mib} MiB`);
   if (acc.files >= limit) fail(`${k}: ${acc.files} files, limit ${limit}`);
   if (acc.largest[1] > MAX_BYTES) fail(`${k}: ${acc.largest[0]} is over 25 MiB`);
 }

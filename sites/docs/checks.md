@@ -94,7 +94,7 @@ General changes, which every site gets:
 | `shiurim-archive` | 54,474 (2026-12-14; 53,620 on 2026-12-10) | 54% | 692 MB | `data/v1/recordings/index.json`, 4.1 MiB |
 | `shiurim-explore` | 160 | 0.2% | 60 MB | the same, 4.1 MiB |
 | `shiurim-home` | 57 | 0.1% | 1.2 MB | `index.html`, 0.15 MiB |
-| `shiurim-collections` | 11,759 (cap 15,000; 2026-12-14, 31 sites) | 12% (59% of Free's 20,000) | 377 MB | `gurari/feed.xml`, 0.55 MiB |
+| `shiurim-collections` | 11,759 (cap 15,000 then, 20,000 since 2026-12-23; 2026-12-14, 31 sites) | 12% (59% of Free's 20,000) | 377 MB | `gurari/feed.xml`, 0.55 MiB |
 
 `_headers` is one of the files and is not uploaded as an asset. `wrangler deploy --dry-run` prints "Read 52,325 files" for the archive and 17,646 for the collection: Wrangler 4.173 counts folders in that message (`readdir` with `recursive`), but leaves them out of the asset manifest it uploads and checks (read in `node_modules/wrangler/wrangler-dist/cli.js`, `buildAssetManifest`). The dry runs pass for all four.
 

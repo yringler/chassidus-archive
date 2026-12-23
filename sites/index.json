@@ -354,6 +354,10 @@
       "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
     },
     {
+      "path": "docs/transcript-features.md",
+      "about": "which site shows which transcript feature, how the notes reach a page (dist/notes/v1/), the shared parts"
+    },
+    {
       "path": "docs/text-parsing-audit.md",
       "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipelines d1-5 and d1-6 (with the script each rule lives in), what remains with the field that would replace it, and what is allowed and why"
     },

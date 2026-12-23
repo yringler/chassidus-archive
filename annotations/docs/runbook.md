@@ -47,6 +47,25 @@ python3 annotations/scripts/test_annotations.py
 
 They need no network and no model, and include a whole run: a short class, a two-part one, a wrong answer corrected and failed, a rough transcript skipped, and two sessions pushing.
 
+## Publish
+
+```bash
+python3 annotations/scripts/public.py --repo <private repository>                               # what config/release.json allows, to data/public/
+python3 annotations/scripts/public.py --repo <private repository> --preview /tmp/preview        # every language, to look at
+```
+
+Which languages are published is the owner's decision, kept in `config/release.json` (`"en": ["en", "he"]` publishes both written languages for classes in English). Hebrew and English are on since 2026-12-23, with the notice; Yiddish is off.
+
+**Every build of the sites publishes what the private repository's `main` holds at that moment.** The job `notes` in `.github/workflows/sites.yml` checks that repository out, runs the first command above, and hands the filtered tables to the build; nothing else sees the private files. So:
+
+- New results appear at the next deploy: a push to this repository that touches the sites or the data, or *Actions → sites → Run workflow* on `main`. A push to the private repository starts nothing here.
+- To take a text back: switch the recording off in `config/rights.json`, or correct it in the private repository's `overrides/`, and deploy. No copy of the tables is kept in git (all recordings would be about 950 MB); the workflow's own copy is deleted after 3 days.
+- The log is public, so the job shows only how many classes have notes. If the filter fails there, run the first command on your own machine to see why.
+
+**The key.** The job reads the private repository with a deploy key: the public half under *chassidus-annotations → Settings → Deploy keys*, without write access; the private half as the Actions secret `ANNOTATIONS_DEPLOY_KEY` of this repository. Without it a pull request builds the sites with no notes, and `main` fails before it deploys, so the sites stay as they were. To change the key, replace both halves.
+
+**Room to grow.** The filter takes about 10 seconds for 1,000 classes, so 3 to 4 minutes for the 19,000 Hebrew and English ones. Measured on 2026-12-23 with 19,000 classes (copies of the first 2,586): the data build takes 97 seconds instead of 20, the archive's build 40 seconds; explore goes from 2,934 to 20,190 files and the archive stays at about 86,000, of the 100,000 a Worker may have; no file is over the 25 MB limit.
+
 ## Not built yet
 
-The public build (filter, tables), matching to ids, moving times to a new transcript, subject reads.
+Matching to ids, moving times to a new transcript, subject reads.

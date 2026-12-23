@@ -10,6 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
 import { buildLuach } from './luach';
+import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
@@ -36,6 +37,7 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  type BasiLegani,
   type Hemshech,
   type HemshechPlace,
   type TanyaYomi,
@@ -94,6 +96,10 @@ export interface BuildOptions {
   luachYears?: number;
   /** Override policy modes (for the link-mode acceptance run); config/ is never edited. */
   modeOverride?: Partial<Record<AudioSource, AudioMode>>;
+  /** The public annotation tables; default `../annotations/data/public`. A preview folder is given here to look at pages before their release. */
+  annotations?: string;
+  /** Where the class notes go; none are written without it. */
+  notesOut?: string;
 }
 
 export interface BuildResult {
@@ -303,8 +309,32 @@ export function build(opts: BuildOptions): BuildResult {
   const warnings: string[] = [];
   const files = new Map<string, unknown>();
   const model = buildModel(inp, policy, warnings);
+  const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
+  const zichronosId = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
+  const notes = readNotes(notesDir, zichronosId, warnings);
+  const byId = new Map(model.details.map((d) => [d.id, d]));
+  for (const id of [...notes.keys()]) {
+    const d = byId.get(id);
+    if (d) d.transcript = true;
+    else {
+      warnings.push(`annotations: recording ${id} is not in this build`);
+      notes.delete(id);
+    }
+  }
+  if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   emitAll(inp, model, policy, opts, files, warnings);
   const manifest = writeAll(inp, model, policy, opts, files);
+  if (opts.notesOut) {
+    writeNotes(opts.notesOut, manifest.build, notes, (id) => {
+      const d = byId.get(id)!;
+      const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
+      return of && of !== id ? of : null;
+    }, readPassages(notesDir, zichronosId, notes), (id) => {
+      // Rabbi Seligson's recordings are stories themselves, with an index of their own.
+      const d = byId.get(id);
+      return d && d.src !== 'zichronos' ? d.speaker_id : null;
+    });
+  }
   return { manifest, warnings };
 }
 
@@ -1792,7 +1822,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     c: details.map((d) => (d.canonical ? null : (ordOf.get(d.cluster?.canonical ?? '') ?? null))),
     u: details.map((d) => d.units[0]?.uid ?? null),
     pl: details.map((d) => (d.play ? 1 : 0)),
-    tr: details.map(() => 0),
+    tr: details.map((d) => (d.transcript ? 1 : 0)),
     dup: details.map((d) => (m.duplicates.has(d.id) ? 1 : 0)),
     pc: details.map((d) => (d.zichronos?.piece_of ? (ordOf.get(d.zichronos.piece_of.id) ?? null) : null)),
   };
@@ -1867,6 +1897,11 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     })),
   }));
   files.set(DATA_FILES.hemshechim, hemshechim);
+  const bl = inp.basiLegani;
+  const pieceSids = new Set(m.pieces.map((p) => p.sid));
+  for (const sid of [bl.hemshech, ...bl.maamarim.map((x) => x.piece)]) if (!pieceSids.has(sid)) warnings.push(`vocab/basi_legani.json: ${sid} is not in pieces.json`);
+  const basiLegani: BasiLegani = { hemshech: bl.hemshech, cal: bl.cal, first_year: bl.first_year, chapters: bl.chapters, maamarim: bl.maamarim };
+  files.set(DATA_FILES.basiLegani, basiLegani);
   files.set(DATA_FILES.zichronosSubjects, m.zichronosSubjects);
 
   // search/entities.json

@@ -287,6 +287,8 @@ A page with no interaction runs 0.3 KB of script.
 
 ## Room for transcripts
 
+**Built 2026-12-23, off until a language is approved: [transcript-features.md](transcript-features.md).** What follows was the plan before it.
+
 - `recordings/index.json` has a `tr` column (0 today). `transcripts/<chunk>.json` is reserved in the data layer.
 - The recording template has the transcript section and a "jump to this point" hook in the player (`seek(seconds)`).
 - Metadata search stays as it is. Full-text search over transcripts is a second, chunked index loaded on demand, because 18,875 hours of text cannot be one file; its design waits for the first transcripts.

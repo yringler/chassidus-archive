@@ -22,6 +22,7 @@ import type {
   OtzerTerm,
   Piece,
   RecordingDetail,
+  RecordingNotes,
   RecordingId,
   RecordingIndex,
   Series,
@@ -128,6 +129,8 @@ export interface Model {
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;
+  /** The class notes of a recording (`dist/notes/v1/<id>.json`, read when asked for); undefined when it has none. */
+  notes(id: RecordingId): RecordingNotes | undefined;
   speaker(id: SpeakerId | null | undefined): Speaker | undefined;
   /** A subject by sid or index. */
   subject(s: Sid | SubjectIndex | null | undefined): Subject | undefined;

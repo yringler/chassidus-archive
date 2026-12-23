@@ -3,15 +3,19 @@
  * `@tlt/data`'s types. Build-time only; the mini-site build never reads another
  * project's folder.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   DATA_FILES,
+  type BasiLegani,
   type CalendarCounts,
   type DetailChunk,
   type HmCategory,
   type Luach,
   type Manifest,
+  type NotesIndex,
+  type PassagesFile,
+  type PiecePassages,
   type Piece,
   type RecordingDetail,
   type Series,
@@ -41,12 +45,18 @@ export interface Model {
   hmCats: Map<number, HmCategory>;
   luach: Luach;
   counts: CalendarCounts;
+  /** `basi-legani.json`; null in older builds and the fixture. */
+  basiLegani: BasiLegani | null;
   /** `calendar/tanya-yomi.json` (every Tanya Yomi portion); null when the manifest does not list it (older builds, the fixture). */
   tanyaYomi: TanyaYomi | null;
   /** `TanyaYomiPortion` by `tyid` (empty without `tanyaYomi`). */
   portionByTyid: Map<number, TanyaYomiPortion>;
   site: SiteConfig;
   policy: AudioPolicy;
+  /** Recordings with class notes, and the parts in each outline (`dist/notes/v1/index.json`); empty while none are published. */
+  notes: ReadonlyMap<string, number>;
+  /** The maamarim with a list of passages, by the key in their page's address (`dist/notes/v1/passages.json`). */
+  passages: ReadonlyMap<string, PiecePassages>;
 }
 
 function json<T>(path: string): T {
@@ -71,6 +81,8 @@ export function loadModel(dir: string): Model {
   }
   for (const l of children.values()) l.sort((a, b) => a.ord - b.ord || a.sid.localeCompare(b.sid));
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? json<TanyaYomi>(join(dir, DATA_FILES.tanyaYomi)) : null;
+  const notes = join(dir, '../../notes/v1/index.json');
+  const passages = join(dir, '../../notes/v1/passages.json');
   return {
     dir,
     manifest,
@@ -86,9 +98,13 @@ export function loadModel(dir: string): Model {
     hmCats: new Map(json<HmCategory[]>(join(dir, DATA_FILES.hmCategories)).map((c) => [c.id, c])),
     luach: json<Luach>(join(dir, DATA_FILES.luach)),
     counts: json<CalendarCounts>(join(dir, DATA_FILES.calendarCounts)),
+    basiLegani: manifest.files.some((f) => f.path === DATA_FILES.basiLegani) ? json<BasiLegani>(join(dir, DATA_FILES.basiLegani)) : null,
     tanyaYomi,
     portionByTyid: new Map((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p])),
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
+    // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
+    notes: existsSync(notes) ? new Map(Object.entries(json<NotesIndex>(notes).parts)) : new Map<string, number>(),
+    passages: new Map((existsSync(passages) ? json<PassagesFile>(passages) : []).map((p) => [p.piece, p])),
     policy: json<AudioPolicy>(join(CONFIG_DIR, 'audio-policy.json')),
   };
 }

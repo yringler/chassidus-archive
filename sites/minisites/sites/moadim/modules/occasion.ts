@@ -401,7 +401,9 @@ const occasion: ModuleDef = {
     // A day's daily study (Tanya, Hayom Yom) is on yomi, not here: its day page.
     const dm = /^cal:(\d\d-\d\d)$/.exec(o.sid);
     const yomi = dm ? `<p class="mo-yomi"><a href="${esc(`/yomi/d/${dm[1]}/`)}">${t2("The day's Tanya and Hayom Yom", 'התניא וה״היום יום״ של היום')} →</a> <span class="ms-q">${t2('in Yomi', 'ביומי')}</span></p>` : '';
-    return wrap(`${crumb}${head}${heroHtml(ctx, o, iso)}${yomi}<h2 class="mo-all-h">${t2('All recordings', 'כל ההקלטות')}</h2>${renderNode(ctx, n, farb)}<div class="mo-season">${season}</div>`);
+    // 10 Shevat: the maamarim said on it have a page of their own, by chapter (the day is the data's, basi-legani.json).
+    const basi = ctx.model.basiLegani?.cal === o.sid ? `<p class="mo-yomi"><a href="/maamarim/basi-legani/">${t2('Basi LeGani, chapter by chapter', 'באתי לגני, פרק אחר פרק')} →</a> <span class="ms-q">${t2('in Maamarim', 'במאמרים')}</span></p>` : '';
+    return wrap(`${crumb}${head}${heroHtml(ctx, o, iso)}${basi}${yomi}<h2 class="mo-all-h">${t2('All recordings', 'כל ההקלטות')}</h2>${renderNode(ctx, n, farb)}<div class="mo-season">${season}</div>`);
   },
 };
 export default occasion;

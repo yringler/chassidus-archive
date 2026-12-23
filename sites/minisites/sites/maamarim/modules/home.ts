@@ -54,6 +54,7 @@ const home: ModuleDef = {
       { mod: 'site:rebbe', t: 'lineage', sub: 'lineageSub' },
       { mod: 'site:sefer', t: 'sefarim', sub: 'sefarimSub' },
       { mod: 'site:alefbeis', t: 'alefBeis', sub: 'alefBeisSub' },
+      ...(ctx.model.basiLegani ? [{ mod: 'site:basi', t: 'basi', sub: 'basiSub' }] as const : []),
       { mod: 'site:most', t: 'mostTaught', sub: 'mostTaughtSub' },
     ] as const;
     const cells = doors.map((d) => {
