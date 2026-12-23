@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type YItem } from './inputs';
+import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -73,6 +73,8 @@ import {
   type ZichronosFields,
   type ChasidutFields,
   type YtchassidusFields,
+  type YoelchazaraFields,
+  type Farbrengen,
   type StatedDateMethod,
   type PassFields,
   type EventFields,
@@ -99,9 +101,9 @@ export interface BuildResult {
   warnings: string[];
 }
 
-const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus'];
+const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-16';
+const PIPELINE_VERSION = 'd1-17';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -269,7 +271,7 @@ export function channelAsTeacher(c: Channel, speakerId: number, warnings: string
 /** A row of the model before its detail fields are assembled. */
 interface Row {
   id: string;
-  kind: 'u' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus';
+  kind: 'u' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara';
   /** Unified shape (teacher files are converted to it). */
   r: Omit<URecording, 'src' | 'rid' | 'speaker_method' | 'piece_method'> & {
     rid: number | null;
@@ -285,6 +287,8 @@ interface Row {
   c?: { item: CItem; arch: CArchiveIds };
   /** A @chassidus YouTube video (2026-12-21): its row and the archive's ids for it (../ytchassidus/data/archive_ids). */
   y?: { item: YItem; arch: YArchiveIds };
+  /** One of R' Yoel Kahn's chazaras (2026-12-23): its row and the archive's ids for it (../yoelchazara/data/archive_ids). */
+  k?: { item: KItem; arch: KArchiveIds };
   /** Teacher folder series id (a chasidut row: its chasidut series id). */
   folder: string | null;
   o: number;
@@ -506,6 +510,53 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       },
     });
   }
+  // R' Yoel Kahn's chazaras (2026-12-23): every file of ../yoelchazara/data/archive_ids (podcast, Drive tapes, the index's
+  // bucket), by key, as `k-<n in base 36>`. What it reviews, its series, date, language, audio and the recording it is the
+  // same as are that table's columns, each with its method (yoelchazara/scripts/archive_ids.py).
+  const KITEM = new Map(inp.yoelchazara.items.rows.map((i) => [i.n, i]));
+  const KSER = new Map(inp.yoelchazara.series.rows.map((s) => [s.series_key, s.key]));
+  for (const arch of [...inp.yoelchazara.archiveIds.rows].sort((a, b) => a.key - b.key)) {
+    const item = KITEM.get(arch.key);
+    if (!item) throw new Error(`yoelchazara ${arch.key}: no items row`);
+    const known = (xs: string[]): string[] => {
+      const out = [...new Set(xs)].filter((x) => SUB.has(x));
+      if (out.length !== new Set(xs).size) warnings.push(`yoelchazara ${arch.key}: dropped unknown sids in ${xs.join(';')}`);
+      return out;
+    };
+    const cal = known(arch.cal);
+    const sk = KSER.get(arch.series_key);
+    rows.push({
+      id: `k-${b36(arch.key)}`, kind: 'yoelchazara', l: arch.spoken_lang ? (LANG[arch.spoken_lang] ?? null) : null, k: { item, arch },
+      folder: sk === undefined ? null : `k-${b36(sk)}`, o: 0,
+      r: {
+        rid: null, src: 'yoelchazara', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
+        title: arch.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source',
+        lang: arch.spoken_lang, spoken_lang: arch.spoken_lang, spoken_lang_method: (arch.spoken_lang_method || null) as SpokenLangMethod | null,
+        duration_s: arch.duration_s, part_no: arch.part_no,
+        rebbe: known(arch.rebbe), work: [], section: [], parsha: known(arch.parsha), cal, year: known(arch.year), genre: known(arch.genre), topics: [], persons: [],
+        cal_role: Object.fromEntries(cal.map((c) => [c, 'occasion' as const])),
+        piece_sid: null, piece_method: null, series_id: null, cluster_id: null, xmatch_tier: null, flags: [],
+      },
+    });
+  }
+  // the archive's other copies of these chazaras, HM's and a few on YouTube, that the audio matched to an episode: the parsha, the
+  // days and the genre the episode gives, where the row has none (../yoelchazara/data/links; HM files them by month and year only)
+  const kTarget = (src: string, id: number): string => (src === 'yoelchazara' ? `k-${b36(id)}` : src === 'chasidut' ? `c-${b36(id)}` : src === 'yt' ? `y-${b36(id)}` : String(id));
+  const KLINK = new Map(inp.yoelchazara.links.rows.filter((l) => l.farbrengen_days.length + l.parsha.length > 0)
+    .map((l) => [kTarget(l.origin === 'heichal' ? 'hm' : l.origin, Number(l.id)), l]));
+  const kFilled = new Map<string, Record<string, 'yoelchazara_match'>>();
+  for (const x of rows) {
+    const l = KLINK.get(x.id);
+    if (!l) continue;
+    const add = (have: string[] | null | undefined, more: string[]): string[] => [...(have ?? []), ...more.filter((s) => SUB.has(s) && !(have ?? []).includes(s))];
+    const parsha = (x.r.parsha ?? []).length ? (x.r.parsha ?? []) : add([], l.parsha);
+    const cal = add(x.r.cal, l.cal);
+    const genre = add(x.r.genre, ['genre:farbrengen']);
+    const had = new Set([...(x.r.parsha ?? []), ...(x.r.cal ?? []), ...(x.r.genre ?? [])]);
+    const fills = Object.fromEntries([...parsha, ...cal, ...genre].filter((s) => !had.has(s)).map((s) => [s, 'yoelchazara_match' as const]));
+    if (Object.keys(fills).length) kFilled.set(x.id, fills);
+    x.r = { ...x.r, parsha, cal, genre, cal_role: { ...(x.r.cal_role ?? {}), ...Object.fromEntries(cal.filter((c) => !(x.r.cal ?? []).includes(c)).map((c) => [c, 'occasion' as const])) } };
+  }
   rows.forEach((x, i) => (x.o = i));
   const ROW = new Map(rows.map((x) => [x.id, x]));
   // zichronos copies (index `dup`) and pieces (index `pc`): left out of headline totals
@@ -622,14 +673,37 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     memberCluster.set(x.id, cid ?? nid);
   }
+  // R' Yoel Kahn's chazaras (2026-12-23; ../yoelchazara archive_ids `same_as_*`, by audio): a file joins the recording it is
+  // the same as (HM's, or another file of this source), which stays canonical unless the row's `main_method` says otherwise
+  // (below). A new cluster's id is the rid (HM, otzer), 4e6 / 5e6 + the key (chasidut, ytchassidus), or 6e6 + the main file's key.
+  const kLater = (x: Row): number => (x.k?.arch.same_as_src === 'yoelchazara' ? 1 : 0);        // the main files' own clusters first
+  for (const x of [...rows].sort((a, b) => kLater(a) - kLater(b))) {
+    const a = x.k?.arch;
+    const first = a?.same_as_ids[0];
+    if (!a || a.same_as_tier !== 'A' || first === undefined) continue;
+    const target = kTarget(a.same_as_src, first);
+    if (!ROW.has(target)) {
+      warnings.push(`${x.id}: same as ${a.same_as_src} ${first}, which is not a recording here`);
+      continue;
+    }
+    const cid = memberCluster.get(target);
+    if (cid !== undefined) (clusters.get(cid) as Cluster).members.push(x.id);
+    else {
+      const nid = first + (a.same_as_src === 'yoelchazara' ? 6_000_000 : a.same_as_src === 'yt' ? 5_000_000 : a.same_as_src === 'chasidut' ? 4_000_000 : 0);
+      if (clusters.has(nid)) throw new Error(`${x.id}: cluster id ${nid} is taken`);
+      clusters.set(nid, { id: nid, kind: 'yoelchazara_match', members: [target, x.id], canonical: target, authors_differ: false, langs_differ: false });
+      memberCluster.set(target, nid);
+    }
+    memberCluster.set(x.id, cid ?? memberCluster.get(target) as number);
+  }
   // the longer version is the main one (archive_ids `main_method` `event_audio_longer`, owner 2026-12-22): a chasidut item or
   // a video that holds the whole of every recording it is the same as (`same_as_rids` / `same_as_ids`) and more. All of
   // them join its cluster and it is the canonical row; the pipeline decided it, this only reads the field.
   for (const x of rows) {
-    const a = x.c?.arch ?? x.y?.arch;
+    const a = x.c?.arch ?? x.y?.arch ?? x.k?.arch;
     const cl = a?.main_method ? clusters.get(memberCluster.get(x.id) ?? -1) : undefined;
     if (!a || !cl) continue;
-    const ids = x.c ? x.c.arch.same_as_rids.map(String)
+    const ids = x.k ? [...x.k.arch.same_as_ids.map((i) => kTarget(x.k?.arch.same_as_src ?? '', i)), ...x.k.arch.same_as_also.map(([src, i]) => kTarget(src, i))] : x.c ? x.c.arch.same_as_rids.map(String)
       : (x.y?.arch.same_as_ids ?? []).map((i) => (x.y?.arch.same_as_src === 'chasidut' ? `c-${b36(i)}` : String(i)));
     for (const id of ids) {
       const other = memberCluster.get(id);
@@ -874,7 +948,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null,
     };
   };
-  const OWN = new Map(rows.map((x) => [x.id, x.z ? zichronosFile(x.z.rec) : x.c ? chasidutFile(x.c.arch) : x.y ? ytFile(x.y.arch) : ownFile(x)]));
+  // a chazara's copy on R2 (`audio_url`, method `r2_upload`), an mp3 or an m4a (`audio_mime`)
+  const chazaraFile = (a: KArchiveIds): OwnFile | null => {
+    const url = a.audio_status === 'ok' && a.audio_url_method === 'r2_upload' ? httpsOrNull(a.audio_url) : null;
+    return url === null ? null : { src: 'r2', url, mime: a.audio_mime, kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null };
+  };
+  const OWN = new Map(rows.map((x) => [x.id, x.z ? zichronosFile(x.z.rec) : x.c ? chasidutFile(x.c.arch) : x.y ? ytFile(x.y.arch) : x.k ? chazaraFile(x.k.arch) : ownFile(x)]));
   const ZREC = new Map(inp.zichronos.recordings.rows.map((z) => [z.id, z]));
   const linkOf = (x: Row): SourceLink | null => {
     if (x.z) {
@@ -884,6 +963,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       const page = (r: ZRecording | undefined): string | null => (r && r.page_opens_id ? httpsOrNull(r.page_url) : null);
       const url = page(z) ?? page(z.same_id ? ZREC.get(z.same_id) : undefined) ?? httpsOrNull(z.spotify_url);
       return url ? { src: 'zichronos', url } : null;
+    }
+    if (x.k) {
+      // the episode's page, the tape in the Drive, or (the index's own files) its page on the index; none once it is gone
+      const url = httpsOrNull(x.k.item.page_url) ?? httpsOrNull(x.k.item.site_url);
+      return x.k.item.status !== 'removed' && url ? { src: 'yoelchazara', url } : null;
     }
     if (x.y) {
       // the video on YouTube; none once the channel has removed it (the recording stays, playing from our R2 copy)
@@ -932,7 +1016,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const h = hemshechOf(x);
     // a zichronos row in a hemshech's work is a story or overview ABOUT the hemshech (its index topic), not a study of one of its maamarim
     // a chasidut row is not placed yet: it is in ../chasidut/data/archive_review (`hemshech_unplaced`)
-    if (!h && !x.z && !x.c && !x.y && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
+    if (!h && !x.z && !x.c && !x.y && !x.k && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
     return h ? { hemshech: h } : {};
   };
 
@@ -1010,6 +1094,27 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     };
   };
 
+  // RecordingDetail.yoelchazara and .farbrengen (2026-12-23): ../yoelchazara/data/ items, archive_ids and links carried through
+  const farbrengenOf = (a: Pick<KArchiveIds, 'farbrengen' | 'farbrengen_days' | 'farbrengen_days_method'>): { farbrengen?: Farbrengen } => (!a.farbrengen && !a.farbrengen_days.length ? {} : {
+    farbrengen: {
+      label: a.farbrengen, days: a.farbrengen_days.map(([year, md, part, date]) => ({ year, cal: `cal:${md}`, part, date })),
+      days_method: nz(a.farbrengen_days_method) as Farbrengen['days_method'],
+    },
+  });
+  const chazaraField = (x: Row): { yoelchazara?: YoelchazaraFields; farbrengen?: Farbrengen } => {
+    if (!x.k) return KLINK.has(x.id) ? farbrengenOf(KLINK.get(x.id) as KLink) : {};
+    const { item: i, arch: a } = x.k;
+    return {
+      ...farbrengenOf(a),
+      yoelchazara: {
+        origin: a.origin, source_title: i.title, title_method: a.title_method, index_url: httpsOrNull(i.site_url), youtube_ids: i.youtube_ids, provided_by: nz(i.provided_by),
+        farbrengen_method: nz(a.farbrengen_method), tape: a.tape ? { folder: a.tape.folder, no: a.tape.tape, name: a.tape.name, side: a.tape.side, note: a.tape_note } : null,
+        quality: a.quality, speech_s: a.speech_s, superseded: a.superseded, subject_methods: a.subject_methods, audio_status: a.audio_status,
+        same_as: a.same_as_tier ? { src: a.same_as_src, ids: [...a.same_as_ids.map((n) => kTarget(a.same_as_src, n)), ...a.same_as_also.map(([src, n]) => kTarget(src, n))], method: a.same_as_method, own_audio_s: a.own_audio_s } : null,
+      },
+    };
+  };
+
   // Data gaps (team 3): unified `recording_facts/` carried as is, each key only where set.
   const factFields = (f: URecordingFacts | undefined): Partial<RecordingDetail> => {
     if (!f) return {};
@@ -1078,7 +1183,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
       tanya_cycle: r.tanya_cycle ?? null, hm_event: r.hm_event ?? null, tanya_portion: r.tanya_portion ?? null,
-      series_id: x.teacher || x.c || x.y ? x.folder : r.series_id === null ? null : String(r.series_id),
+      series_id: x.teacher || x.c || x.y || x.k ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
       canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
       flags: [
@@ -1087,6 +1192,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         ...(x.c?.arch.quality ?? []).filter((q) => q === 'stub' || q === 'deleted' || q === 'duplicate').map((q) => `chasidut_${q}`),
         ...(x.c?.item.status === 'removed' ? ['chasidut_removed'] : []),
         ...(x.y?.arch.quality ?? []).map((q) => `ytchassidus_${q}`),
+        ...(x.k?.arch.quality ?? []).map((q) => `yoelchazara_${q}`),
       ],
       units: rowUnits.get(x.id) ?? [],
       ...placementFields(x.kind === 'u' && r.rid !== null ? PL.get(r.rid) : undefined),
@@ -1111,6 +1217,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...zichronosField(x),
       ...chasidutField(x),
       ...ytField(x),
+      ...chazaraField(x),
+      ...(x.k && x.k.arch.series_pos !== null && x.folder !== null ? { series_pos: x.k.arch.series_pos } : {}),
+      ...(x.k && x.k.arch.part_no !== null && x.k.arch.part_no_method ? { part_no_method: x.k.arch.part_no_method as PartNoMethod } : {}),
       ...(x.y && x.y.arch.series_pos !== null && x.folder !== null ? { series_pos: x.y.arch.series_pos } : {}),
       ...(x.y && x.y.arch.part_no !== null && x.y.arch.part_no_method ? { part_no_method: x.y.arch.part_no_method as PartNoMethod } : {}),
       ...(x.c && x.c.arch.series_pos !== null && x.folder !== null ? { series_pos: x.c.arch.series_pos } : {}),
@@ -1119,7 +1228,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
-      ...factFields(x.teacher || x.z || x.c || x.y ? undefined : RF.get(r.rid as number)),
+      ...((f) => (kFilled.has(x.id) ? { ...f, fills: { ...(f.fills ?? {}), ...kFilled.get(x.id) } } : f))(factFields(x.teacher || x.z || x.c || x.y || x.k ? undefined : RF.get(r.rid as number))),
       // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
       ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {
         class_date: {
@@ -1127,14 +1236,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           precision: dt.date_precision, method: dt.date_method,
           ceiling: dt.date_ceiling, ceiling_method: dt.date_ceiling_method,
         },
-      } : {})(x.teacher || x.z ? undefined : x.c ? chasidutDates(x.c.arch) : x.y ? chasidutDates(x.y.arch) : ((rd, cp) => rd?.taught_year == null && cp?.date_method
+      } : {})(x.teacher || x.z ? undefined : x.c ? chasidutDates(x.c.arch) : x.y ? chasidutDates(x.y.arch) : x.k ? chasidutDates(x.k.arch) : ((rd, cp) => rd?.taught_year == null && cp?.date_method
         ? { ...chasidutDates(cp), date_method: 'from_chasidut_copy' as StatedDateMethod,
           ...(rd?.date_ceiling ? { date_ceiling: rd.date_ceiling, date_ceiling_method: rd.date_ceiling_method } : {}) }
         : rd)(RD.get(r.rid as number), chasidutCopyOf.get(x.id))),
       ...(x.c ? passOf(x.c.arch) : x.y ? ytPassOf(x.y.arch) : passOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
       // the event is not copied onto a canonical row (2026-12-18): a canonical HM part's copy can name another evening's
       // key than its sibling parts, and an HM row has no event of its own to agree with; only chasidut rows carry it
-      ...(x.c ? eventOf(x.c.arch) : x.y ? eventOf(x.y.arch) : {}),
+      ...(x.c ? eventOf(x.c.arch) : x.y?.arch.event_key ? eventOf(x.y.arch) : eventOf(x.k ? x.k.arch : KLINK.get(x.id)?.event_key ? { event_key: KLINK.get(x.id)?.event_key ?? '', event_method: 'farbrengen_day' } : undefined)),
     };
   });
   const canon = details.filter((d) => d.canonical);
@@ -1150,7 +1259,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const cWeak = rows.filter((x) => x.c?.arch.quality.some((q) => q === 'stub' || q === 'deleted' || q === 'duplicate')).map((x) => x.id);
   // ytchassidus stubs (under 2 minutes, outside a short-by-nature playlist) likewise (archive_ids `quality` `stub`)
   const yWeak = rows.filter((x) => x.y?.arch.quality.includes('stub')).map((x) => x.id);
-  const dups = new Set([...duplicateOf.keys(), ...zCopyOf.keys(), ...cWeak, ...yWeak]);
+  const kWeak = rows.filter((x) => x.k?.arch.quality.includes('stub')).map((x) => x.id);
+  const dups = new Set([...duplicateOf.keys(), ...zCopyOf.keys(), ...cWeak, ...yWeak, ...kWeak]);
   const uncounted = new Set([...dups, ...zPieceOf.keys()]);
   const counted = details.filter((d) => d.canonical && !dups.has(d.id));
   const DET = new Map(details.map((d) => [d.id, d]));
@@ -1187,7 +1297,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id: s.id, name_he: s.name_he, name_en: s.name_en, name_en_method: s.name_en_method, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
       total: totalsOf(cs.filter((d) => !dups.has(d.id) && (!zPieceOf.has(d.id) || fullOf(d)?.speaker_id !== d.speaker_id))),
-      by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, chasidut: 0, ytchassidus: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
+      by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, chasidut: 0, ytchassidus: 0, yoelchazara: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
       otzer_term_ids: s.otzer_term_ids, hm_author_ids: s.hm_author_ids, otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     };
   });
@@ -1424,6 +1534,23 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       path: `/series/${id}`, teacher: null, lang: ys.lang ? (LANG[ys.lang] ?? null) : null, segments: null, series_no: null, series_note: null,
       name, name_method: name ? (ys.name_method as SeriesNameMethod) : null,
       ...(ys.shape ? { shape: ys.shape as SeriesShape, shape_method: (ys.shape_method || null) as 'playlist_map' | 'playlist_rule' | null } : {}),
+      start_section: null, end_section: null, sections_covered: null, span_recordings: null, span_method: null,
+      series_ord: null, series_ord_method: null,
+    });
+  }
+
+  // ---- yoelchazara series (2026-12-23): the chazaras of one year's farbrengens, ../yoelchazara/data/series; members in
+  // `series_pos` order (by the farbrengen's day)
+  for (const ks of [...inp.yoelchazara.series.rows].sort((a, b) => a.key - b.key)) {
+    const id = `k-${b36(ks.key)}`;
+    const ds = bySeries.get(id) ?? [];
+    if (ds.length === 0) continue;
+    series.push({
+      id, kind: 'series', src: 'yoelchazara', speaker_id: ks.speaker_id, work: null, section_scope: [], label: ks.name, label_parts: [ks.name],
+      hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)),
+      r: [...ds].sort((a, b) => (a.series_pos ?? 0) - (b.series_pos ?? 0) || a.o - b.o).map((d) => d.o), order: 'part', links: [],
+      path: `/series/${id}`, teacher: null, lang: ks.lang ? (LANG[ks.lang] ?? null) : null, segments: null, series_no: null, series_note: null,
+      name: ks.name, name_method: ks.name_method as SeriesNameMethod, shape: ks.shape as SeriesShape, shape_method: ks.shape_method as 'source',
       start_section: null, end_section: null, sections_covered: null, span_recordings: null, span_method: null,
       series_ord: null, series_ord_method: null,
     });
@@ -1846,6 +1973,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
     ...(inp.chasidut.archiveIds.rows.length ? [inp.chasidut.items, inp.chasidut.archiveIds, inp.chasidut.series, inp.chasidut.r2] : []),
     ...(inp.ytchassidus.archiveIds.rows.length ? [inp.ytchassidus.items, inp.ytchassidus.archiveIds, inp.ytchassidus.series] : []),
+    ...(inp.yoelchazara.archiveIds.rows.length ? [inp.yoelchazara.items, inp.yoelchazara.archiveIds, inp.yoelchazara.series, inp.yoelchazara.links] : []),
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
     inp.recordingFacts, inp.recordingDates,
   ];

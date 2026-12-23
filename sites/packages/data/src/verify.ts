@@ -2,7 +2,7 @@
  * `npm run verify`: checks `dist/data/v1/` (docs/data-layer.md#verify, build-plan.md D1).
  * Returns the problems found (empty = pass) and prints the counts.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { AUDIO_MARKERS, audioHosts } from './audio';
@@ -158,6 +158,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     .filter((a) => a.audio_status !== 'lost' && a.audio_status !== 'failed');
   // 2026-12-21: every video of the @chassidus channel, and the ytchassidus series that hold one
   const yRows = readDataset<{ series_key: string }>(sitesRoot, '../ytchassidus/data/archive_ids').rows;
+  // 2026-12-23: every file of R' Yoel Kahn's chazaras, and its series
+  const kRows = existsSync(join(sitesRoot, '../yoelchazara/data/archive_ids/manifest.json')) ? readDataset<{ series_key: string }>(sitesRoot, '../yoelchazara/data/archive_ids').rows : [];
   const unifiedSids = readDataset<USubject>(sitesRoot, '../unified/data/subjects').rows.map((s) => s.sid);
   const n = index.n;
   const k = manifest.counts;
@@ -176,6 +178,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     chasidutSeries: new Set(cKept.map((a) => a.series_key).filter((x) => x)).size,
     ytchassidus: yRows.length,
     ytchassidusSeries: new Set(yRows.map((a) => a.series_key).filter((x) => x)).size,
+    yoelchazara: kRows.length,
+    yoelchazaraSeries: new Set(kRows.map((a) => a.series_key)).size,
   };
   const eq = (what: string, got: number, exp: number): void => {
     report.push(`${what.padEnd(28)} ${String(got).padStart(7)}   expected ${exp}${got === exp ? '' : '   MISMATCH'}`);
@@ -188,13 +192,15 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('mgourarie files (not gurari)', k.by_src.mgourarie ?? 0, want.mgourarie);
   eq('chasidut items (audio not lost)', k.by_src.chasidut ?? 0, want.chasidut);
   eq('ytchassidus videos', k.by_src.ytchassidus ?? 0, want.ytchassidus);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus);
+  eq('yoelchazara files', k.by_src.yoelchazara ?? 0, want.yoelchazara);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus + want.yoelchazara);
   // Rabbi Baras and the other source teachers are unified rows since 2026-12-21 (unified/scripts/source_speakers.py)
   eq('unified speakers', speakers.length, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
   eq('unified subjects', unifiedPresent, want.subjects);
-  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus').length, want.series);
+  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara').length, want.series);
+  eq('yoelchazara series', series.filter((s) => s.kind === 'series' && s.src === 'yoelchazara').length, want.yoelchazaraSeries);
   eq('ytchassidus series', series.filter((s) => s.kind === 'series' && s.src === 'ytchassidus').length, want.ytchassidusSeries);
   eq('chasidut series', series.filter((s) => s.kind === 'series' && s.src === 'chasidut').length, want.chasidutSeries);
   eq('teacher folders', series.filter((s) => s.kind === 'teacher_folder').length, want.folders);
@@ -311,7 +317,9 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const yWeak = (d.ytchassidus?.quality ?? []).includes('stub');
     if (d.ytchassidus?.status === 'removed' && d.link !== null) bad(`${d.id}: removed from the channel but still links there`);
     if (yWeak !== d.flags.includes('ytchassidus_stub')) bad(`${d.id}: ytchassidus quality and flags disagree`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality`);
+    const kWeak = (d.yoelchazara?.quality ?? []).includes('stub');
+    if (kWeak !== d.flags.includes('yoelchazara_stub')) bad(`${d.id}: yoelchazara quality and flags disagree`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak || kWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality / yoelchazara.quality`);
   }
   // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
   // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.
