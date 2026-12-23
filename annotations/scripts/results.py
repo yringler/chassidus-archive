@@ -107,7 +107,7 @@ def current(repo, qid, approvals=None):
 def join(parts):
     """[(from, owned_to, core, items)] in order -> (core with card null, items). An item belongs to the window it starts in."""
     core = {"recording": dict(parts[0][2]["recording"]), "card": None, "covers": [], "outline": [],
-            "quality": {"score": min(p[2]["quality"]["score"] for p in parts), "garbled": [],
+            "quality": {"score": min([p[2]["quality"]["score"] for p in parts if not p[2]["quality"]["insufficient"]] or [1]), "garbled": [],
                         "insufficient": all(p[2]["quality"]["insufficient"] for p in parts)}}
     items = {"moments": [], "citations": [], "mentions": [], "terms_heard": [], "flags": []}
     for k in ("teacher", "occasion"):       # said once, in whichever part

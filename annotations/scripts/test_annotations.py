@@ -346,6 +346,28 @@ class WholeRun(unittest.TestCase):
         self.assertIsNotNone(core["card"])
         self.assertIn("0 agents to start", self.run_job("prepare", "--rows", rows))   # nothing is done twice
 
+    def test_an_hour_without_speech_needs_no_agent(self):
+        d = doc(180, qid="yt:9")
+        d["segments"] = [x for x in d["segments"] if not 3590 <= x[0] < 7330]
+        d["speech_s"] = 7060.0
+        rows = os.path.join(self.tmp.name, "rows.json")
+        with open(rows, "w", encoding="utf-8") as f:
+            json.dump([[self.row(d)]], f)
+        self.assertIn("2 agents to start", self.run_job("prepare", "--rows", rows))
+        tasks = T.read_json(os.path.join(self.work, "tasks.json"))
+        self.assertEqual(["goes on" in t["prompt"] for t in tasks], [True, False])
+        self.answer("yt-9-w00", *result(0, 3600, card=False))
+        core, items = result(7200, 10800, card=False)
+        core["outline"][0]["s"] = 7330
+        items["moments"][0].update(s=7400, e=7430, quote="soul number740 comes down")
+        self.answer("yt-9-w02", core, items)
+        self.assertIn("'cards to write': 1", self.run_job("finish"))
+        again = T.read_json(os.path.join(self.work, "again.json"))
+        with open(os.path.join(again[0]["folders"][0], "card.json"), "w", encoding="utf-8") as f:
+            json.dump(result()[0]["card"], f)
+        self.assertIn("'saved': 1", self.run_job("finish"))
+        self.assertEqual(R.load(self.repo, "yt:9", R.current(self.repo, "yt:9"))[0]["quality"]["score"], 5)
+
     def test_two_sessions_push(self):
         g = lambda *a, cwd=None: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)  # noqa: E731
         bare = os.path.join(self.tmp.name, "bare.git")
