@@ -1,0 +1,1004 @@
+{
+ "n": 3,
+ "title_en": "The seventh is dear, and everything he has comes from the first",
+ "title_he": "השביעי חביב, וכל מה שיש לו בא מן הראשון",
+ "line_en": "What the seventh generation was given without earning it, and what is asked of it.",
+ "line_he": "מה ניתן לדור השביעי בלי שעבד על כך, ומה תובעים ממנו.",
+ "overview_en": "Moshe was dear because he was seventh, which is something a person is born to and does not earn. Seventh means seventh to the first, to Avraham, who made others call in G-d's name and never went looking for *mesiras nefesh*, giving one's life. So the seventh should use what he was given without limit, and know that it isn't his own. The Rebbe says this of our generation. It didn't choose its place, and its work is to finish bringing the Shechinah down.",
+ "overview_he": "משה היה חביב מפני שהוא שביעי, וזה דבר שנולדים בו ואין עובדים עליו. שביעי פירושו שביעי לראשון, לאברהם, שעשה שגם אחרים יקראו בשם ה' ולא חיפש מסירת נפש. לכן צריך השביעי לנצל בלי הגבלה את מה שניתן לו, ולדעת שאין זה משלו. הרבי אומר זאת על הדור שלנו. הוא לא בחר את מקומו, ועבודתו היא לגמור את המשכת השכינה למטה.",
+ "text_links": [
+  {
+   "site": "chabadorg",
+   "url": "https://www.chabad.org/115098"
+  },
+  {
+   "site": "chabadlibrary",
+   "url": "https://chabadlibrary.org/books/1500370034"
+  }
+ ],
+ "class_seconds": 3348,
+ "questions": [
+  {
+   "section_id": "ch3-born-seventh",
+   "q_en": "Why is the seventh dear, if he did nothing for it?",
+   "q_he": "למה השביעי חביב, אם לא עשה לזה כלום?"
+  },
+  {
+   "section_id": "ch3-avrahams-way",
+   "q_en": "What was special in Avraham's mesiras nefesh?",
+   "q_he": "מה היה מיוחד במסירת הנפש של אברהם?"
+  },
+  {
+   "section_id": "ch3-means-and-goal",
+   "q_en": "Is it wrong to want mesiras nefesh?",
+   "q_he": "האם לא טוב לרצות מסירת נפש?"
+  },
+  {
+   "section_id": "ch3-two-nevertheless",
+   "q_en": "How can a person know his own worth without pride?",
+   "q_he": "איך אדם יכול לדעת את מעלתו בלי להתגאות?"
+  },
+  {
+   "section_id": "ch3-our-generation",
+   "q_en": "What is asked of the seventh generation?",
+   "q_he": "מה תובעים מן הדור השביעי?"
+  }
+ ],
+ "terms": [
+  {
+   "term_id": "mesiras-nefesh",
+   "term_en": "mesiras nefesh",
+   "term_he": "מסירת נפש",
+   "gloss_en": "giving one's life, or being ready to, for G-d",
+   "gloss_he": "נכונות למסור את הנפש על קידוש ה'"
+  },
+  {
+   "term_id": "shluchim",
+   "term_en": "shluchim",
+   "term_he": "שלוחים",
+   "gloss_en": "emissaries",
+   "gloss_he": "מי שנשלחו לקיים את רצון המשלח"
+  },
+  {
+   "term_id": "rasha",
+   "term_en": "rasha",
+   "term_he": "רשע",
+   "gloss_en": "a wicked person",
+   "gloss_he": "מי שעובר על רצון ה'"
+  },
+  {
+   "term_id": "shoteh",
+   "term_en": "shoteh",
+   "term_he": "שוטה",
+   "gloss_en": "a fool; here, one who thinks that everything depends on him",
+   "gloss_he": "כאן, מי שחושב שהכל תלוי בו"
+  },
+  {
+   "term_id": "nesius",
+   "term_en": "nesius",
+   "term_he": "נשיאות",
+   "gloss_en": "the leadership of the Rebbe",
+   "gloss_he": "הנהגת הרבי את הדור"
+  }
+ ],
+ "sections": [
+  {
+   "section_id": "ch3-born-seventh",
+   "ord": 1,
+   "on_text": true,
+   "title_en": "The seventh is dear because he is seventh, and he did nothing to earn it",
+   "title_he": "השביעי חביב מפני שהוא שביעי, והוא לא עשה לזה כלום",
+   "summary_en": "From the order of the Sages' words the maamar learns what comes first, the being seventh or the being dear.",
+   "summary_he": "מסדר המילים בדברי חז\"ל לומד המאמר מה קודם למה: היותו שביעי או חביבותו.",
+   "in_maamar_en": "The Sages say \"all sevenths are dear\", not \"all who are dear are sevenths\". So the main quality is that he is seventh, and this is why he is dear. It does not depend on his choice, will or work. It comes to him by birth.",
+   "in_maamar_he": "חז\"ל אמרו \"כל השביעין חביבין\", ולא \"כל החביבין שביעין\". מוכח שעיקר המעלה הוא זה שהוא שביעי, ומפני זה הוא חביב. אין זה תלוי בבחירתו, ברצונו ובעבודתו, אלא בא מצד התולדה.",
+   "opening_words_he": "מוכח מזה שעיקר המעלה הוא זה",
+   "starts": {
+    "qid": "rid:1004113",
+    "s": 753.5
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-which-first",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Suppose the Sages had said that all who are dear are sevenths. Then a person's dearness would be the cause, some work of his own that made him dear, and being seventh would follow. They said it the other way: all sevenths are dear. Being seventh is the cause and dearness is the result. And who makes himself seventh? He was born so. There is such a thing, then, as being dear without having put anything into it.",
+     "text_he": "אילו אמרו חז\"ל שכל החביבין שביעין, היתה החביבות הסיבה: יש איזו עבודה שעבד כדי להיות חביב, והיותו שביעי הוא התוצאה. אבל הם אמרו להיפך, כל השביעין חביבין. היותו שביעי הוא הסיבה, והחביבות היא התוצאה. ומי עושה את עצמו שביעי? כך הוא נולד. יש אם כן מושג של חביבות שאינה באה מפני שהאדם השקיע בזה משהו.",
+     "source_en": "The Sages",
+     "source_he": "חז\"ל",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 753.5,
+       "e": 903.4,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-seventh-to-first",
+   "ord": 2,
+   "on_text": true,
+   "title_en": "To be seventh means to be seventh from the first",
+   "title_he": "להיות שביעי פירושו להיות שביעי לראשון",
+   "summary_en": "So the praise of the seventh turns out to be praise of the first, and he did have to work.",
+   "summary_he": "נמצא שמעלת השביעי מראה על מעלת הראשון. והראשון היה צריך לעבוד.",
+   "in_maamar_en": "The previous Rebbe explained that even in \"all sevenths are dear\" one sees the quality of the first, since all that seventh means is seventh to the first. The first was Avraham, and his quality came from his work.",
+   "in_maamar_he": "הרבי הקודם ביאר שגם בענין \"השביעין חביבין\" ניכרת מעלת הראשון, שהרי כל ענין שביעי הוא שהוא שביעי לראשון. והראשון הוא אברהם אבינו, ומעלתו היא מפני עבודתו.",
+   "opening_words_he": "שהרי כל ענין שביעי הוא שהוא",
+   "starts": {
+    "qid": "rid:1004113",
+    "s": 937.4
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-seventh-to-whom",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "You say his quality is that he is seventh. Seventh to whom? To the first. So the quality of the seventh shows the quality of the first as well. It shows more than that, as the maamar says further on: this is where the seventh gets his strength. The first is the one who gave him the strength to be seventh.",
+     "text_he": "אם אומרים שהמעלה היא שהוא שביעי, שביעי למי? לראשון. נמצא שמעלת השביעי מראה גם על מעלת הראשון. ולא רק מראה, אלא, כפי שנאמר בהמשך, מזה בא לו הכוח. הראשון הוא שנתן את הכוח להיות שביעי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 937.4,
+       "e": 986.4,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-why-not-second",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "The second and third led to the seventh too. Why credit the first?",
+     "question_he": "גם השני והשלישי הביאו לשביעי. למה דווקא הראשון?",
+     "text_en": "The second also had a part in there being a seventh, someone once asked, and so did the third. Why point only to the first? Perhaps each one does add something, says Reb Chaim Shalom, but this is the answer he thought of. Why is the second called second? Only because there was a first. The third takes from the second, and the second from the first. In the end they all benefit from there having been a first, who gave the others the strength to follow.",
+     "text_he": "מישהו שאל פעם: גם השני גרם לשביעי, וגם השלישי. למה מצביעים דווקא על הראשון? יכול להיות שכל אחד מוסיף, אומר ר' חיים שלום, אבל זו התשובה שחשב עליה. למה נקרא השני שני? רק מפני שהיה ראשון. השלישי מקבל מן השני, והשני מן הראשון. בסך הכל כולם נהנים מזה שיש ראשון, שנתן את הכוח לבאים אחריו.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 994.6,
+       "e": 1077.0,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-firstborn",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": "How the same is said of the firstborn among children",
+     "title_he": "כיצד אותו דבר נאמר על הבכור שבבנים",
+     "question_en": null,
+     "question_he": null,
+     "text_en": null,
+     "text_he": null,
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1077.1,
+       "e": 1096.2,
+       "role": "unclear"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-terach",
+     "ord": 4,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Where did Avraham get it from?",
+     "question_he": "מאיפה לקח אברהם?",
+     "text_en": "The second and the third have their quality from the first. They worked too, but that isn't what made them second and third. The first had no one to take it from. His father was Terach. He came to it alone, he searched, and that is how it began. A beginning has to be work. It isn't like being a firstborn, which a person simply is by birth. So all of it, down to the seventh, begins with the work of the first.",
+     "text_he": "מעלת השני והשלישי באה מן הראשון. גם הם עבדו, אבל לא זו היתה מעלתם בתור שני ושלישי. לראשון לא היה ממי לקחת. אבא שלו היה תרח. הוא הגיע לבדו, חקר, וכך זה התחיל. ההתחלה חייבת להיות עם עבודה. אין זה כמו בכור, שכך נולד. נמצא שכל המעלות, עד השביעי, מתחילות מן העבודה של הראשון.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1114.9,
+       "e": 1205.1,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-avrahams-way",
+   "ord": 3,
+   "on_text": true,
+   "title_en": "Avraham never went looking for mesiras nefesh",
+   "title_he": "אברהם אבינו לא חיפש מסירת נפש",
+   "summary_en": "His work was to make others call in G-d's name. If giving his life was needed on the way, that was there too.",
+   "summary_he": "עבודתו היתה שגם אחרים יקראו בשם ה'. ואם בדרך נצרכה מסירת נפש, גם זה היה.",
+   "in_maamar_en": "Rabbi Akiva sought *mesiras nefesh*: \"When will it come to my hand, that I may fulfill it?\" Avraham's came by the way. His main work was to have others call in G-d's name. So great was this that even Moshe merited to have the Torah given through him only because he was seventh to Avraham.",
+   "in_maamar_he": "רבי עקיבא חיפש מסירת נפש: \"מתי יבוא לידי ואקיימנו\". אצל אברהם היתה המסירת נפש בדרך אגב, כי ידע שעיקר העבודה היא \"ויקרא\", ושגם הזולת יקרא. וכל כך גדלה מעלתו, שגם משה זכה שניתנה תורה על ידו מפני שהוא שביעי לראשון.",
+   "opening_words_he": "משא\"כ באברהם הנה המס\"נ שלו הי'",
+   "starts": {
+    "qid": "rid:1004113",
+    "s": 1208.0
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-furnace",
+     "ord": 1,
+     "kind": "story",
+     "title_en": "Avraham tells Nimrod's people that it is nonsense",
+     "title_he": "אברהם אומר לאנשי נמרוד שזה שטויות",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Sages tell how Avraham went about making G-d known in the world. He told everyone under Nimrod's rule that what they believed in was nonsense. Nimrod put him in the furnace, and by a miracle he was not burned. This is what the previous Rebbe means: Avraham's was not ordinary work but work with *mesiras nefesh*.",
+     "text_he": "בחז\"ל מסופר שאברהם אבינו הלך ופרסם אלקות בעולם. הוא אמר לכל הכפופים לנמרוד שמה שהם מאמינים בו הוא שטויות. נמרוד שם אותו בכבשן האש, ונעשה לו נס שלא נשרף. זה מה שאומר הרבי הקודם: עבודתו של אברהם לא היתה סתם עבודה, אלא עבודה במסירת נפש.",
+     "source_en": "The Sages",
+     "source_he": "חז\"ל",
+     "whose": [
+      "source",
+      "rebbe"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1212.5,
+       "e": 1257.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-an-extra-line",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Why add a point that seems not to belong?",
+     "question_he": "למה להוסיף דבר שלכאורה אינו נוגע?",
+     "text_en": "The previous Rebbe says that Avraham's work was with *mesiras nefesh*, and then adds that he did not go looking for it, and that this is the difference between him and Rabbi Akiva. The maamar remarks that this seems not to touch the subject. If it doesn't, why did he add it? It is just the other way around, says Reb Chaim Shalom. That he added it shows that it matters very much.",
+     "text_he": "הרבי הקודם אומר שעבודתו של אברהם היתה במסירת נפש, ומוסיף שלא חיפש אותה, ושזה ההפרש בינו לבין רבי עקיבא. על זה נאמר במאמר שלכאורה אין זה נוגע לגוף הענין. אם אין זה נוגע, למה הוסיף? בדיוק הפוך, אומר ר' חיים שלום. מזה שהוסיף זאת משמע שהדבר חשוב מאוד.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1259.3,
+       "e": 1312.6,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-others-call",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Sages say: do not read \"he called\" in G-d's name, but \"he caused others to call\". When a person calls out loud, others hear. Avraham wanted more than that. He wanted the others to call out too. He had *shluchim*, as Reb Chaim Shalom puts it: he didn't only make G-d known, he sent others to make Him known. This was his work. If *mesiras nefesh* was needed on the way, he had that as well, and made no story of it.",
+     "text_he": "אמרו חכמים: אל תקרי \"ויקרא\" אלא \"ויקריא\". כשאדם קורא בקול, אחרים שומעים. אברהם רצה יותר: שגם האחרים יקראו. היו לו שלוחים, אומר ר' חיים שלום. לא רק שפרסם אלקות, אלא שלח שלוחים לפרסם אלקות. זו היתה עבודתו. ואם בדרך אגב נצרכה מסירת נפש, גם זה היה, ולא עושים מזה סיפור.",
+     "source_en": "The Sages",
+     "source_he": "חז\"ל",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1322.2,
+       "e": 1393.0,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-means-and-goal",
+   "ord": 4,
+   "on_text": false,
+   "title_en": "What is wrong with wanting mesiras nefesh?",
+   "title_he": "מה רע בזה שאדם מחפש מסירת נפש?",
+   "summary_en": "The class argues it through at length. The answer offered in the end is about not making a goal out of what is only a means.",
+   "summary_he": "בשיעור מתווכחים על זה באריכות. התשובה שמוצעת לבסוף: לא לעשות יעד ממה שהוא רק אמצעי.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004113",
+    "s": 1398.1
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-needs-doing",
+     "ord": 1,
+     "kind": "practice",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "It is a real quality when a person does good without looking to do a good deed. It has to be done, so he does it, and there is nothing in it for himself. Some people do good and know it. Others do good and don't even know that they are doing anything.",
+     "text_he": "יש מעלה בזה שאדם עושה דבר טוב ואינו מחפש לעשות דבר טוב. צריך לעשות את זה, אז הוא עושה, ואין בזה שום דבר לעצמו. יש אנשים שעושים דברים טובים ויודעים מזה. ויש שעושים דברים טובים, ואפילו אינם יודעים שהם עושים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1398.1,
+       "e": 1457.8,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-am-i-worse",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Am I less good than the next person?",
+     "question_he": "האם אני פחות טוב מן השני?",
+     "text_en": "Someone in the class won't let it go. G-d wants *mesiras nefesh*. Would it be good if Avraham wished it for others? Then why is it a fault to wish it for himself? A person who worries only about his own herring is looking after himself. But if he cares about spiritual things, both his own and the other person's, why should he count for less than the other person?",
+     "text_he": "בשיעור אין מניחים לשאלה. הקב\"ה רוצה מסירת נפש. אילו רצה אברהם שלאחרים תהיה מסירת נפש, האם היה זה טוב? ואם כן, למה זה חיסרון לרצות זאת לעצמו? מי שדואג רק לעצמו לדג מלוח, באמת דואג לעצמו. אבל מי שדואג לרוחניות, גם שלו וגם של הזולת, למה יהיה הוא עצמו גרוע מן השני?",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1551.3,
+       "e": 1661.5,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004113",
+       "s": 1782.5,
+       "e": 1802.3,
+       "role": "again"
+      },
+      {
+       "qid": "rid:1004113",
+       "s": 2065.9,
+       "e": 2085.8,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-only-a-means",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The main point, in the answer given here, seems to be that *mesiras nefesh* is a means. You can see it from the mitzvah in *Shema*. What it asks is to know that G-d is one, and to know it so well that you would give your life for it. The knowing is the goal. Taking a means and making it the goal is a lesser level. This doesn't make *mesiras nefesh* bad. It is a rule about every means.",
+     "text_he": "עיקר הנקודה, לפי התשובה שניתנת כאן, הוא כנראה שמסירת נפש היא אמצעי. רואים זאת מן המצווה שבקריאת שמע. המצווה היא לדעת אחדות ה', עד כדי כך שתדע זאת גם אם תידרש לכך מסירת נפש. הידיעה היא התכלית. ומי שלוקח אמצעי כיעד, זו מדריגה פחותה. אין פירושו שמסירת נפש היא דבר לא טוב. זהו כלל בכל האמצעים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1838.5,
+       "e": 1899.6,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-taste-of-food",
+     "ord": 4,
+     "kind": "mashal",
+     "title_en": "Food has to taste good, and one doesn't eat for the taste",
+     "title_he": "האוכל צריך להיות טעים, ואין אוכלים בשביל הטעם",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Food needs a taste, or a person would not eat. What is it for? That he should eat and be healthy. If he goes after the good taste that is in the food, he has taken the means for the goal, and that isn't good. In the army they speak of holding fast to the goal: you don't stop in the middle for the means.",
+     "text_he": "אוכל צריך שיהיה לו טעם, אחרת האדם לא יאכל. ומה התכלית? שיאכל ויהיה בריא. אם הוא מחפש את הטעם הטוב שבאוכל, הוא לקח את האמצעי, וזה לא טוב. בצבא יש מושג של דבקות במטרה: לא עוצרים באמצע בשביל האמצעים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1901.9,
+       "e": 1942.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-rabbi-akiva",
+     "ord": 5,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "None of this makes Rabbi Akiva's level small. It is written that because he went to *mesiras nefesh*, no creature can enter his chamber above. To go to *mesiras nefesh* is a merit, and it is told that the Beis Yosef was to have it, and because of a certain thing it was taken from him. Still, for Avraham it was not the goal at all. That his level is the higher one is agreed here; the question is only why.",
+     "text_he": "אין בזה כדי להקטין את מדריגתו של רבי עקיבא. כתוב שמפני שהלך למסירת נפש, אין כל בריה יכולה להיכנס להיכלו. זו זכות ללכת למסירת נפש, ומסופר על הבית יוסף שהיה עומד לזכות בה, ובגלל דבר מסוים לקחו אותה ממנו. ומכל מקום, אצל אברהם לא היה זה היעד כלל. שמדריגתו גבוהה יותר, על זה מסכימים כאן, והשאלה היא רק למה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 1974.5,
+       "e": 2030.3,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004113",
+       "s": 2035.5,
+       "e": 2063.5,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-not-feeling-self",
+     "ord": 6,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Another answer is given. What is the virtue in its coming by the way? That a person doesn't feel his own \"I\" in it. *Mesiras nefesh* means putting the self aside.",
+     "text_he": "ניתנת גם תשובה אחרת. מה המעלה בזה שהיא באה בדרך אגב? שאין מרגישים את ה\"אני\". מסירת נפש היא ביטול העצמי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 2129.8,
+       "e": 2144.3,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004113",
+       "s": 2146.0,
+       "e": 2158.5,
+       "role": "unclear"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-trained-others",
+     "ord": 7,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Avraham trained others for *mesiras nefesh* too, someone says, for when something stood in their way. Yes, comes the reply, but he did not train them to go looking for it. The one asking isn't satisfied. If Avraham cared about the *mesiras nefesh* of others as well, the fault can't be that a person is thinking of himself. So what is wrong with looking for it?",
+     "text_he": "אברהם חינך גם אחרים למסירת נפש, אומרים בשיעור, אם יהיו להם הפרעות בדרך. כן, באה התשובה, אבל הוא לא חינך אותם לחפש אותה. השואל אינו מסתפק בזה. אם אברהם דאג גם למסירת הנפש של אחרים, אין החיסרון בזה שאדם דואג לעצמו. אם כן, מה רע בזה שיחפש?",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004113",
+       "s": 2202.3,
+       "e": 2227.4,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-two-nevertheless",
+   "ord": 5,
+   "on_text": true,
+   "title_en": "Use what you were given, and know that it isn't yours",
+   "title_he": "לנצל את המעלה שיש לך, ולדעת שהיא אינה משלך",
+   "summary_en": "The maamar says \"nevertheless\" twice. The first time it lifts a person up, and the second time it keeps him in his place.",
+   "summary_he": "פעמיים אומר המאמר \"מכל מקום\". הראשון מרומם את האדם, והשני מעמיד אותו במקומו.",
+   "in_maamar_en": "The seventh is dear without choice or work. Nevertheless this isn't only for a chosen few. Every Jew, even a servant, can reach *ruach hakodesh* (Divine inspiration), and each must say, \"When will my deeds reach the deeds of my fathers, Avraham, Yitzchak and Yaakov?\" And nevertheless one must not fool himself: \"Do not stand in the place of the great.\" His quality is that he can carry out the first one's work and mission.",
+   "in_maamar_he": "חביבות השביעי אינה על ידי בחירה ועבודה. מכל מקום אין בזה הגבלה ליחידי סגולה. כל ישראל, ואפילו עבד ואפילו שפחה, יכולים להגיע להשראת רוח הקודש, וכל אחד חייב לומר \"מתי יגיעו מעשי למעשי אבותי אברהם יצחק ויעקב\". ומכל מקום אסור לו להטעות את עצמו: \"במקום גדולים אל תעמוד\". מעלתו היא שהוא יכול לבצע את עבודת הראשון ושליחותו.",
+   "opening_words_he": "מ\"מ אין בזה הגבלה שנאמר שנפלאת",
+   "starts": {
+    "qid": "rid:1004114",
+    "s": 32.0
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-great-ones",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "It was Moshe who merited that the Torah be given through him. Even so G-d told him, \"Do not stand in the place of the great\", and \"the great\" means Avraham. Moshe should honor him, for what he had as the seventh was by Avraham's merit. Did Avraham, someone asks, become first thanks to the seventh? No. The first doesn't need the seventh in order to be first. What is special about Avraham is that he began.",
+     "text_he": "דווקא משה זכה שתינתן תורה על ידו. ואף על פי כן אמר לו הקב\"ה \"במקום גדולים אל תעמוד\", והכוונה לאברהם. שיכבד את אברהם, כי מה שהוא שביעי הוא גם כן בזכותו. האם אברהם נהיה ראשון בזכות השביעי, שואלים בשיעור? לא. הראשון אינו צריך את השביעי בשביל להיות ראשון. זה המיוחד של אברהם, שהוא התחיל.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 45.1,
+       "e": 140.6,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-first-nevertheless",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "If he didn't earn it, isn't something missing?",
+     "question_he": "אם לא עבד על זה, האם לא חסר כאן משהו?",
+     "text_en": "If the seventh didn't work for it, one could say that something is missing, and that such a quality can't be for everyone. To this comes the first \"nevertheless\". It isn't from his own work, and even so there is no limit in it. Reb Chaim Shalom adds that the Rebbe is speaking here of himself and of our generation, the seventh from the Alter Rebbe, as he says openly further on.",
+     "text_he": "אם השביעי לא עבד על זה, היה אפשר לומר שיש כאן חלישות, ושהמעלה הזאת לא תגיע לכולם. על זה בא ה\"מכל מקום\" הראשון: אף על פי שזה בא מצד התולדה, אין בזה הגבלה. ר' חיים שלום מוסיף שהרבי מדבר כאן על עצמו ועל הדור שלנו, דור שביעי מאדמו\"ר הזקן, כפי שהוא אומר בהמשך במפורש.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 196.4,
+       "e": 292.1,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004114",
+       "s": 488.1,
+       "e": 501.1,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-second-nevertheless",
+     "ord": 3,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "If there is no limit, may he think himself greater than the first?",
+     "question_he": "אם אין הגבלה, האם יכול הוא לחשוב שהוא חשוב מן הראשון?",
+     "text_en": "He is given it without limit, and everyone can say, \"When will my deeds reach those of Avraham, Yitzchak and Yaakov?\" So he might raise himself up, and think that he already matters more than the first. To this comes the second \"nevertheless\": don't fool yourself. Know that all you have is because you are seventh to the first. A person has to recognize the quality, and know that it isn't to his own credit.",
+     "text_he": "הוא מקבל בלי הגבלה, וכל אחד יכול לומר \"מתי יגיעו מעשי למעשי אבותי\". אם כן הוא עלול להתרומם, ולחשוב שהוא כבר חשוב יותר מן הראשון. על זה בא ה\"מכל מקום\" השני: אל תרמה את עצמך. תדע שכל מה שיש לך הוא מפני שאתה שביעי לראשון. צריך להכיר את המעלה, וצריך לדעת שהמעלה אינה בזכותי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 383.4,
+       "e": 413.7,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004114",
+       "s": 503.5,
+       "e": 514.7,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-wise-man",
+     "ord": 4,
+     "kind": "mashal",
+     "title_en": "The man who knows that he is wise",
+     "title_he": "מי שמכיר שהוא חכם",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Every quality has its plus and its minus. A humble man thinks he deserves nothing, so he has no drive to work. A proud man has the drive, and he has the pride. Someone who knows he is wise usually makes use of it, and grows proud of it. Someone who doesn't know it isn't proud, and doesn't use it either. The Rebbe wants the two together: use the quality, and know that it doesn't come from you. It comes from the first.",
+     "text_he": "לכל דבר יש פלוס ומינוס. מי שיש לו ענווה חושב שלא מגיע לו, וממילא אין לו מוטיבציה לעבוד. מי שיש לו גאווה, יש לו מוטיבציה, אבל זו גאווה. אדם שמכיר שהוא חכם מנצל את זה, אבל בדרך כלל גם מתגאה. מי שאינו מכיר בזה אינו מתגאה, אבל גם אינו מנצל. הרבי רוצה את שני הדברים יחד: לנצל את המעלה, ולדעת שהיא אינה ממך אלא מן הראשון.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 307.6,
+       "e": 450.3,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-yo-yo",
+   "ord": 6,
+   "on_text": false,
+   "title_en": "Work not to be wicked, then work not to be a fool, and back again",
+   "title_he": "לעבוד לא להיות רשע, ואז לא להיות שוטה, וחוזר חלילה",
+   "summary_en": "A saying of the Alter Rebbe about going back and forth between knowing how much you matter and knowing that you are nothing.",
+   "summary_he": "פתגם של אדמו\"ר הזקן על עבודה שהולכת וחוזרת, בין לדעת כמה אתה חשוב לבין לדעת שאתה כלום.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004114",
+    "s": 514.7
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-two-directions",
+     "ord": 1,
+     "kind": "practice",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Alter Rebbe says that a person must always be working in two directions. So as not to be a *rasha* (wicked), he has to know his importance, and how much every act of his touches the worlds above. This holds him back. But it can make him a *shoteh* (fool), who thinks that everything depends on him. So he works on that: I am nothing. Now he may slip toward being a *rasha* again, and has to remember his importance. It goes back and forth, like a yo-yo, as Reb Chaim Shalom puts it.",
+     "text_he": "אדמו\"ר הזקן אומר שאדם צריך לעבוד כל הזמן בשני כיוונים. כדי לא להיות רשע הוא צריך לדעת את החשיבות שלו, וכמה כל פעולה שלו נוגעת למעלה. זה עוצר אותו. אבל מזה הוא עלול להיות שוטה, שחושב שהכל תלוי בו. אז הוא עובד על זה: אני כלום. ועכשיו הוא עלול להיות שוב רשע, וצריך להיזכר בחשיבותו. זה הולך וחוזר, כמו יו-יו, בלשונו של ר' חיים שלום.",
+     "source_en": "The Alter Rebbe",
+     "source_he": "אדמו\"ר הזקן",
+     "whose": [
+      "rebbe",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 514.7,
+       "e": 632.1,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-mountain",
+     "ord": 2,
+     "kind": "aside",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Someone once pointed to the Mount of Olives across the way and asked: do you know who is lying there? All the people who thought that without them the world would fall apart. And yet, says Reb Chaim Shalom, that very thought is what keeps a person going. If he says only \"who am I, and what am I\", he won't guard himself and he won't have the drive to work. So he needs them both. Something like this, he says, is happening in the maamar too.",
+     "text_he": "מישהו הצביע פעם על הר הזיתים שממול ושאל: אתה יודע מי נמצא שם? כל האנשים שחשבו שאם הם לא יהיו, העולם ייחרב. ובכל זאת, אומר ר' חיים שלום, בזכות המחשבה הזאת אדם מחזיק מעמד. אם יאמר רק \"מי אני ומה אני\", לא ישמור על עצמו, ולא תהיה לו מוטיבציה לעבוד. לכן צריך את שניהם. משהו כזה, הוא אומר, קורה גם כאן במאמר.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 663.0,
+       "e": 716.8,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-first-year",
+   "ord": 7,
+   "on_text": false,
+   "title_en": "The year the Rebbe refused, and how small he was in his own eyes",
+   "title_he": "השנה שבה סירב הרבי, וכמה היה שפל בעיני עצמו",
+   "summary_en": "\"Seventh\" and \"not in the place of the great\" were said by someone who lived them. Stories of the year before this maamar and the years after it.",
+   "summary_he": "\"שביעי\" ו\"במקום גדולים אל תעמוד\" אמר מי שחי אותם. סיפורים מן השנה שלפני המאמר ומן השנים שאחריו.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004114",
+    "s": 766.8
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-other-half",
+     "ord": 1,
+     "kind": "story",
+     "title_en": "\"And what about the other half of the story?\"",
+     "title_he": "\"ומה עם החצי השני של הסיפור?\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "For a whole year people begged the Rebbe to accept the leadership, and he refused, saying it had nothing to do with him. Groups went in to persuade him. One of them was Reb Yosef Weinberg, who knew a saying from an earlier Rebbe who had also not wanted it: if you are asked, you must accept. He told this to the Rebbe. The Rebbe answered, \"And what about the other half of the story?\" The other half is that first one must come to complete lowliness, and only then can he accept. This was what the Rebbe was waiting for. So it was understood, though Reb Chaim Shalom no longer remembers by whom. When the year was over he said this maamar, and they knew that he had accepted.",
+     "text_he": "שנה שלמה התחננו לפני הרבי שיקבל את הנשיאות, והוא סירב ואמר שזה לא שייך אליו. נכנסו קבוצות לשדל אותו. ביניהם היה ר' יוסף ויינברג, שידע אמרה מאחד הרביים הקודמים, שגם הוא לא רצה: אם מבקשים ממך, אתה צריך לקבל. הוא סיפר זאת לרבי. אמר לו הרבי: \"ומה עם החצי השני של הסיפור?\" החצי השני הוא שמקודם צריך להיות בתכלית השיפלות, ואז אפשר לקבל את הנשיאות. לזה חיכה הרבי. כך הבינו זאת, ור' חיים שלום כבר אינו זוכר מי. אחרי שנה אמר את המאמר הזה, וידעו שקיבל.",
+     "source_en": "Heard in the name of Reb Yosef Weinberg",
+     "source_he": "שמועה בשם ר' יוסף ויינברג",
+     "whose": [
+      "rebbe",
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 769.9,
+       "e": 813.4,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004114",
+       "s": 834.6,
+       "e": 971.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-shehecheyanu",
+     "ord": 2,
+     "kind": "story",
+     "title_en": "A chassid climbs on the table and makes a blessing",
+     "title_he": "חסיד עולה על השולחן ומברך",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "After the Rebbe said the maamar, one of the chassidim got up on the table and said the blessing *Shehecheyanu*, \"Who has given us life\", with G-d's name.",
+     "text_he": "אחרי שאמר הרבי את המאמר, עלה אחד החסידים על השולחן ובירך \"שהחיינו\" בשם ומלכות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 813.6,
+       "e": 823.9,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-what-he-saw",
+     "ord": 3,
+     "kind": "story",
+     "title_en": "Most people saw a general",
+     "title_he": "רוב האנשים ראו גנרל",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A chassid whom Reb Chaim Shalom knows spent several months near the Rebbe, and speaks again and again of what took hold of him there. Most people noticed how the Rebbe walked in, like a general. He noticed something else: how low the Rebbe was in his own eyes. To this day he has stayed attached.",
+     "text_he": "חסיד אחד שר' חיים שלום מכיר הסתובב כמה חודשים אצל הרבי, והוא מספר שוב ושוב מה תפס אותו שם. רוב האנשים הבחינו איך הרבי נכנס, כמו גנרל. הוא הבחין בדבר אחר: כמה הרבי שפל בעיני עצמו. ועד היום הוא נשאר קשור.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1000.9,
+       "e": 1092.6,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-king-worm",
+     "ord": 4,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "It is just what we find with King David. He, the model of a king of Israel, said, \"I am a worm and not a man.\" It is known in Kabbalah that *malchus* (kingship) is bound up with being exalted, and also with being low. Leadership is exaltedness, and what comes before it is complete lowliness.",
+     "text_he": "זה בדיוק מה שמצינו אצל דוד המלך. הוא, הדוגמה של מלך ישראל, אמר \"ואנכי תולעת ולא איש\". ידוע בקבלה שמידת המלכות שייכת לרוממות, והיא שייכת גם לשיפלות. נשיאות היא רוממות, וההקדמה לזה היא תכלית השיפלות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1095.0,
+       "e": 1127.7,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004114",
+       "s": 958.7,
+       "e": 984.6,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-his-emissary",
+     "ord": 5,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Whatever the Rebbe did, he said that the previous Rebbe was doing it, and that he himself was only his emissary. This was never so with any other Rebbe, Reb Chaim Shalom says. It is just what is written here. All the quality of the seventh is that he is seventh to the first, and can carry out the first one's work and mission.",
+     "text_he": "על כל מה שעשה אמר הרבי שהרבי הקודם עושה זאת, ושהוא עצמו רק שליח שלו. דבר כזה, אומר ר' חיים שלום, לא היה אצל אף רבי. וזה בדיוק מה שכתוב כאן: כל מעלת השביעי היא שהוא שביעי לראשון, ויכול לבצע את עבודת הראשון ושליחותו.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "rebbe"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1140.1,
+       "e": 1187.4,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-wept",
+     "ord": 6,
+     "kind": "story",
+     "title_en": "Each time he mentioned the Alter Rebbe",
+     "title_he": "בכל פעם שהזכיר את אדמו\"ר הזקן",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Yitzchak Groner was very close to the Rebbe before he became Rebbe, almost like a friend. It is told in his name that in the first years, every time the Rebbe mentioned the Alter Rebbe, he would weep. Reb Chaim Shalom isn't sure whether this means the first years of the *nesius* or the time before it.",
+     "text_he": "ר' יצחק גרונר היה מקורב מאוד לרבי עוד לפני הנשיאות, כמעט כמו חבר. מספרים בשמו שבשנים הראשונות, בכל פעם שהיה הרבי מזכיר את אדמו\"ר הזקן, היה בוכה. ר' חיים שלום אינו בטוח אם הכוונה לשנים הראשונות של הנשיאות או לזמן שלפניה.",
+     "source_en": "Told in the name of Reb Yitzchak Groner",
+     "source_he": "מסופר בשם ר' יצחק גרונר",
+     "whose": [
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1190.1,
+       "e": 1243.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch3-inner-movement",
+     "ord": 7,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "This is the first maamar the Rebbe said as the seventh, and he keeps stressing both sides. All sevenths are dear, and the seventh is dear only as seventh to the first. Here, says Reb Chaim Shalom, one sees what was going on inside the Rebbe when he accepted the leadership. But would anyone think, someone asks, that he wanted to take the place of the first? No, and neither did Moshe. The point is that the seventh should know that he has no standing of his own next to the first.",
+     "text_he": "זה המאמר הראשון שאמר הרבי כרבי שביעי, והוא מדגיש בו כל הזמן את שני הצדדים. כל השביעין חביבין, והחביבות היא מפני שהוא שביעי לראשון. כאן רואים, אומר ר' חיים שלום, את ההילוך הפנימי שהיה אצל הרבי בזמן שקיבל את הנשיאות. וכי יש הוה אמינא, שואלים בשיעור, שרצה לקחת את מקומו של הראשון? לא, וגם משה לא. הכוונה היא שהשביעי ידע שאין לו ערך לגבי הראשון.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1513.5,
+       "e": 1590.4,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch3-our-generation",
+   "ord": 8,
+   "on_text": true,
+   "title_en": "We didn't choose to be the seventh generation, and the work is ours",
+   "title_he": "לא בחרנו להיות הדור השביעי, והעבודה היא שלנו",
+   "summary_en": "The Rebbe turns to everyone listening and says what the seventh generation is for.",
+   "summary_he": "הרבי פונה לכל אחד ואומר מהי העבודה של הדור השביעי.",
+   "in_maamar_en": "This is asked of each one of us, the seventh generation. That we are the seventh is not by our choice or work, and in some ways perhaps not as we would want. Still, all sevenths are dear. We are at the very end of the time before Moshiach, and must finish drawing the main Shechinah into the lower world.",
+   "in_maamar_he": "זה תובעים מכל אחד ואחד מאתנו, דור השביעי. זה שאנחנו בדור השביעי אינו על פי בחירתנו ועבודתנו, ובכמה ענינים אפשר שלא כפי רצוננו. מכל מקום כל השביעין חביבין. נמצאים אנחנו בסיום של עקבתא דמשיחא, והעבודה היא לגמור את המשכת עיקר השכינה, ובתחתונים דווקא.",
+   "opening_words_he": "זה תובעים מכאו\"א מאתנו דור השביעי",
+   "starts": {
+    "qid": "rid:1004114",
+    "s": 1623.7
+   },
+   "blocks": [
+    {
+     "block_id": "ch3-finish-it",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "This is what makes the seventh dear: he is the one who draws the Shechinah down. More than that, he draws down the main Shechinah, and more still, he draws it into the lower world. All of it is by the strength of the first. Then the maamar says this to us. We did not choose our place. But the sevenths are dear, and the work of this generation is to finish drawing down the Shechinah, the main Shechinah, into this lower world.",
+     "text_he": "זוהי החביבות של השביעי, שהוא הממשיך את השכינה. ולא עוד אלא שהוא ממשיך את עיקר השכינה, ועוד יותר, שהוא ממשיך בתחתונים. וכל זה בכוח הראשון. ואז אומר זאת המאמר לנו. לא אנחנו בחרנו את מקומנו. אבל כל השביעין חביבין, והעבודה של הדור הזה היא לגמור את המשכת השכינה, עיקר השכינה, ובתחתונים דווקא.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004114",
+       "s": 1623.7,
+       "e": 1664.1,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004114",
+       "s": 1678.8,
+       "e": 1694.2,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

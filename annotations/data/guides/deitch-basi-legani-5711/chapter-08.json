@@ -1,0 +1,700 @@
+{
+ "n": 8,
+ "title_en": "Avraham taught beginners that the world and G-dliness are one",
+ "title_he": "אברהם לימד מתחילים שעולם ואלקות הם כולא חד",
+ "line_en": "What the first did, and why the seventh doesn't wait with the deepest things.",
+ "line_he": "מה עשה הראשון, ולמה השביעי אינו מחכה עם הדברים העמוקים ביותר.",
+ "overview_en": "The previous Rebbe's passing was a terrible loss, and yet, the class explains, such a passing also gives strength. For what? For what the first did. The first here is the Alter Rebbe, who looked for nothing for himself, and the maamar compares him to Avraham. Avraham went to places where people didn't know an *alef-beis* and made them call out *Kel olam*: the world isn't something separate that G-d rules from outside, but the world and G-dliness are one. We are to do the same. The class adds stories of beginners who were reached by just these deep things.",
+ "overview_he": "הסתלקותו של הרבי הקודם היתה דבר קשה מאוד, ובכל זאת, כפי שמבואר בשיעור, הסתלקות כזאת היא גם נתינת כוח. למה? למה שעשה הראשון. הראשון כאן הוא אדמו\"ר הזקן, שלא חיפש לעצמו כלום, והמאמר מדמה אותו לאברהם אבינו. אברהם הלך למקומות שלא ידעו שם אלף-בית, ועשה שיקראו \"אל עולם\": העולם אינו דבר לעצמו שהקב\"ה מושל עליו, אלא עולם ואלקות הם כולא חד. כך צריכים לעשות גם אנחנו. ובשיעור נוספים סיפורים על מתחילים, שדווקא הדברים העמוקים האלה נגעו בהם.",
+ "text_links": [
+  {
+   "site": "chabadorg",
+   "url": "https://www.chabad.org/115149"
+  },
+  {
+   "site": "chabadlibrary",
+   "url": "https://chabadlibrary.org/books/1500370034"
+  }
+ ],
+ "class_seconds": 2634,
+ "questions": [
+  {
+   "section_id": "ch8-not-only-loss",
+   "q_en": "What good can come from a tzaddik's passing?",
+   "q_he": "איזה דבר טוב יכול לבוא מהסתלקות של צדיק?"
+  },
+  {
+   "section_id": "ch8-nothing-for-himself",
+   "q_en": "Did \"the first\" want anything for himself?",
+   "q_he": "האם חיפש \"הראשון\" משהו לעצמו?"
+  },
+  {
+   "section_id": "ch8-kel-olam",
+   "q_en": "What is the difference between Kel olam and \"G-d of the world\"?",
+   "q_he": "מה ההבדל בין \"אל עולם\" ל\"אל העולם\"?"
+  },
+  {
+   "section_id": "ch8-not-too-soon",
+   "q_en": "Can I speak about deep things with someone who knows nothing?",
+   "q_he": "האם אפשר לדבר על דברים עמוקים עם מי שאינו יודע כלום?"
+  },
+  {
+   "section_id": "ch8-mixed-up-world",
+   "q_en": "Is it all right to skip steps?",
+   "q_he": "האם מותר לדלג על שלבים?"
+  }
+ ],
+ "terms": [
+  {
+   "term_id": "kel-olam",
+   "term_en": "Kel olam",
+   "term_he": "אל עולם",
+   "gloss_en": "the name Avraham called out; Chassidus reads it as: the world itself is one with G-d",
+   "gloss_he": "השם שקרא בו אברהם; ובחסידות: העולם ואלקות הם אחד"
+  },
+  {
+   "term_id": "histalkus",
+   "term_en": "histalkus",
+   "term_he": "הסתלקות",
+   "gloss_en": "the passing of a tzaddik; here, also a lofty light that is drawn down",
+   "gloss_he": "פטירת צדיק; כאן, גם אור נעלה שנמשך למטה"
+  },
+  {
+   "term_id": "achdus",
+   "term_en": "achdus Hashem",
+   "term_he": "אחדות ה'",
+   "gloss_en": "G-d's oneness: there is nothing besides Him",
+   "gloss_he": "שאין עוד מלבדו"
+  },
+  {
+   "term_id": "mesiras-nefesh",
+   "term_en": "mesiras nefesh",
+   "term_he": "מסירת נפש",
+   "gloss_en": "giving one's life, or being ready to, for G-d",
+   "gloss_he": "נכונות למסור את הנפש על קידוש ה'"
+  },
+  {
+   "term_id": "shaliach",
+   "term_en": "shliach",
+   "term_he": "שליח",
+   "gloss_en": "an emissary of the Rebbe",
+   "gloss_he": "שלוחו של הרבי"
+  },
+  {
+   "term_id": "chiddushim",
+   "term_en": "chiddushim",
+   "term_he": "חידושים",
+   "gloss_en": "new insights in Torah",
+   "gloss_he": "דברים חדשים בתורה"
+  }
+ ],
+ "sections": [
+  {
+   "section_id": "ch8-not-only-loss",
+   "ord": 1,
+   "on_text": true,
+   "title_en": "The hardest loss of all is there for the sake of a greater light",
+   "title_he": "הדבר הקשה ביותר בא בשביל גילוי גדול יותר",
+   "summary_en": "The maamar was said in the first year of the Rebbe's leadership, after the previous Rebbe's passing. What can such a loss be for?",
+   "summary_he": "המאמר נאמר בשנה הראשונה לנשיאותו של הרבי, אחרי הסתלקותו של הרבי הקודם. מה יכולה להיות התכלית של דבר כזה?",
+   "in_maamar_en": "There had already been concealments and hard questions, and it was not enough. For the lofty revelation of G-d's glory in all the worlds there had to be the passing of tzaddikim as well, which is harder even than the destruction. The aim of it is that revelation.",
+   "in_maamar_he": "כבר היו כמה העלמות והסתרים, וקושיות, וכל זה לא הספיק. כדי שיהיה \"אסתלק יקרא דקוב\"ה בכולהו עלמין\" היה גם ענין סילוקם של צדיקים, שקשה יותר מן החורבן. ותכלית הכוונה בזה היא אותו גילוי.",
+   "opening_words_he": "וזהו ענין צדיקא דאתפטר, דאף שכבר",
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 37.8
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-strength-to-do",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "In one way the passing of a tzaddik is the gravest thing there is, graver than the destruction of the Beis Hamikdash. That is the loss in it. But the word *histalkus* also means a new and lofty flow of light that comes down here. This is a giving of strength, so that we can do what is asked of us: to draw the Shechinah down below. What it is all for is something good.",
+     "text_he": "מצד אחד סילוקם של צדיקים הוא הדבר החמור ביותר, יותר מחורבן בית המקדש. זה החיסרון שיש בזה. אבל המילה הסתלקות פירושה גם שפע חדש, שפע גבוה שנמשך כאן למטה. זו נתינת כוח, שנוכל לקיים את מה שתובעים מאיתנו: להמשיך את השכינה למטה. תכלית הכוונה היא דווקא ענין טוב.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 46.4,
+       "e": 140.8,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 186.8,
+       "e": 204.6,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 206.5,
+       "e": 209.7,
+       "role": "unclear"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch8-nothing-for-himself",
+   "ord": 2,
+   "on_text": true,
+   "title_en": "The first looked for nothing for himself, and that is what shines in the seventh",
+   "title_he": "הראשון לא חיפש לעצמו כלום, וזה מה שמאיר בשביעי",
+   "summary_en": "If seventh means seventh to the first, we need to know what the first one did.",
+   "summary_he": "אם שביעי הוא שביעי לראשון, צריך לדעת מה עשה הראשון.",
+   "in_maamar_en": "The seventh generation's whole quality is being seventh to the first. The first sought nothing for himself, not even *mesiras nefesh*, for he knew that all he was there for was to call in the name of G-d. This is like Avraham our father.",
+   "in_maamar_he": "כל מעלתו של דור השביעי היא שהוא שביעי לראשון. הנהגת הראשון היתה שלא חיפש לעצמו כלום, ואפילו לא מסירת נפש, כי ידע שכל ענינו הוא \"ויקרא שם בשם הוי' אל עולם\". וזוהי דוגמת הנהגתו של אברהם אבינו.",
+   "opening_words_he": "שהנהגת הראשון הי' שלא חיפש לעצמו",
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 218.3
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-shines-in-seventh",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "This is asked of each one of us: to know that we are in the seventh generation. What is special about the seventh? That the way of the first shines in him. The first didn't look for anything for himself. He looked only to proclaim G-dliness and make it known in the world.",
+     "text_he": "זה נתבע מכל אחד מאיתנו: לדעת שאנחנו נמצאים בדור השביעי. מהי המעלה של השביעי? שמאירה בו ההנהגה של הראשון. הראשון לא חיפש לעצמו. הוא חיפש רק להכריז ולפרסם אלקות בעולם.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 218.3,
+       "e": 275.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-who-is-first",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Who is \"the first\"?",
+     "question_he": "מיהו הראשון?",
+     "text_en": "The maamar says \"like Avraham our father\", so it seems that someone else is meant, of whom Avraham is the likeness. The seventh generation is seventh from the Alter Rebbe. He is the first here, and his whole purpose too was to call in the name of G-d.",
+     "text_he": "במאמר כתוב \"דוגמת אברהם אבינו\", וכנראה מדובר במישהו אחר, שאברהם הוא הדוגמה שלו. הדור השביעי הוא שביעי מאדמו\"ר הזקן. הוא הראשון כאן, וגם אצלו כל ענינו היה \"ויקרא שם בשם הוי'\".",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 279.5,
+       "e": 334.6,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-souls-in-charan",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom saw this in a sichah of the Rebbe for 24 Teves, the Alter Rebbe's yahrzeit. Two things filled the Alter Rebbe's life. One was Torah, both the revealed part and Chassidus. The other was \"the souls they made in Charan\", the work of bringing people close, which was Avraham's. The Rebbe said there, as something received from the previous Rebbe, that the second was the main one.",
+     "text_he": "ר' חיים שלום ראה זאת בשיחה של הרבי לכ\"ד טבת, יום ההילולא של אדמו\"ר הזקן. שני דברים מילאו את חייו של אדמו\"ר הזקן. האחד תורה, נגלה וחסידות. והשני \"הנפש אשר עשו בחרן\", לקרב אנשים, שהיא עבודתו של אברהם. הרבי אמר שם, כדבר שמקובל מן הרבי הקודם, שהשני היה עיקר ענינו.",
+     "source_en": "The Rebbe, sichah for 24 Teves",
+     "source_he": "הרבי, שיחה לכ\"ד טבת",
+     "whose": [
+      "rebbe",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 385.4,
+       "e": 532.0,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-knowing-is-dwelling",
+     "ord": 4,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Is a dwelling for G-d made only by mitzvos of action?",
+     "question_he": "האם דירה בתחתונים נעשית רק על ידי מצוות מעשיות?",
+     "text_en": "In Tanya the stress is on mitzvos done with physical things. But at the end of chapter 33 there is another side, which someone once pointed out to Reb Chaim Shalom. The Rebbe asked children to learn by heart the passage \"Let Israel rejoice in its Maker\", on G-d's rejoicing in His dwelling in the lower world. A few lines further on, the chapter speaks of a Jew's *emunah* that G-d is one. So when a Jew here in this world recognizes G-d's oneness, that too is called a dwelling below. And this, it is written, was the Alter Rebbe's whole toil: to root G-d's oneness in our hearts.",
+     "text_he": "בתניא מודגשות המצוות המעשיות. אבל בסוף פרק ל\"ג יש צד נוסף, שמישהו העיר עליו פעם לר' חיים שלום. הרבי ביקש שילדים ישננו את הקטע \"ישמח ישראל בעושיו\", שהקב\"ה שש ושמח בדירתו בתחתונים. כמה שורות אחר כך מדובר שם על האמונה של יהודי באחדות ה'. נמצא שגם זה שיהודי בעולם הזה מכיר באחדות ה' נקרא דירה בתחתונים. וזו, כך כתוב, היתה כל היגיעה של אדמו\"ר הזקן: להשריש בלבנו אחדות ה'.",
+     "source_en": "Tanya, chapter 33",
+     "source_he": "תניא, פרק ל\"ג",
+     "whose": [
+      "source",
+      "teacher",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 558.2,
+       "e": 671.0,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 535.0,
+       "e": 552.9,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch8-two-readings",
+   "ord": 3,
+   "on_text": true,
+   "title_en": "If you want your own calling to succeed, make someone else call",
+   "title_he": "אם אתה רוצה שה\"ויקרא\" שלך יצליח, צריך שיהיה \"ויקריא\"",
+   "summary_en": "Did Avraham call, or did he make others call? Both, and the first depends on the second.",
+   "summary_he": "האם אברהם קרא, או שעשה שאחרים יקראו? שניהם, והראשון תלוי בשני.",
+   "in_maamar_en": "Avraham came to places where nobody knew even an *alef-beis*, and there he put himself aside. The Sages read \"he called\" as \"he made others call\", and both readings stand. For his own calling to succeed, a person must see that the other one calls too.",
+   "in_maamar_he": "אברהם אבינו בא למקומות שלא ידעו שם אפילו אלף-בית, ושם הניח את עצמו הצידה. ובלימוד \"אל תקרי ויקרא אלא ויקריא\" שתי הקריאות קיימות. אם הוא רוצה שהוויקרא יצליח, מוכרח להיות הוויקריא: לראות שגם השני יקרא.",
+   "opening_words_he": "שבהלימוד במדת אל תקרא, שתי הקריאות",
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 680.0
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-both-stand",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Did Avraham call, or did he make others call?",
+     "question_he": "האם אברהם קרא, או הקריא אחרים?",
+     "text_en": "\"Do not read it so\" doesn't come to cancel the plain meaning. The Torah says that Avraham called, and he did. How do the two fit together? The maamar explains in Yiddish: if he wants his own calling to succeed, he must make others call. You have to see to it that the other person doesn't only know, but calls out as well.",
+     "text_he": "\"אל תקרי\" אינו בא לשלול את הפירוש הפשוט. בתורה מפורש שאברהם קרא, והוא קרא. איך שני הדברים מסתדרים יחד? המאמר מבאר ביידיש: אם הוא רוצה שהוויקרא יצליח, מוכרח להיות הוויקריא. צריך לראות שהשני לא רק ידע, אלא גם יקרא.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 719.2,
+       "e": 773.8,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 855.7,
+       "e": 874.5,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-goes-down-well",
+     "ord": 2,
+     "kind": "mashal",
+     "title_en": "When good food doesn't go down well",
+     "title_he": "כשהאוכל הטוב לא בא לו",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Yiddish word that the maamar uses for \"succeed\" is an everyday one. Something is weighing on a person, and he is given food. People say that it doesn't go down well with him. The thing itself may be good, but when what is around it isn't good, he doesn't get out of it all that he could. That is the word used here: without making others call, his own calling won't succeed.",
+     "text_he": "המילה ביידיש שהמאמר משתמש בה במובן \"להצליח\" היא מילה של יום יום. יש לאדם דבר שמעיק עליו, ונותנים לו לאכול. אומרים על זה שזה לא בא לו. הדבר עצמו אולי טוב, אבל כשהסביבה אינה טובה, הוא אינו ממצה את כל מה שאפשר למצות ממנו. זו המילה שנאמרה כאן: בלי \"ויקריא\", ה\"ויקרא\" שלו לא יצליח.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 777.7,
+       "e": 830.9,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch8-kel-olam",
+   "ord": 4,
+   "on_text": true,
+   "title_en": "The world isn't a thing in itself that has an owner: the world and G-dliness are one",
+   "title_he": "העולם אינו דבר לעצמו שיש לו בעל הבית: עולם ואלקות הם אחד",
+   "summary_en": "One small letter makes the difference between \"G-d of the world\" and *Kel olam*.",
+   "summary_he": "אות אחת מבדילה בין \"אל העולם\" ל\"אל עולם\".",
+   "in_maamar_en": "See to it that he calls out \"*Kel olam*\", and not \"*Kel ha'olam*\", G-d of the world. That would mean that G-dliness is one thing and the world another, which G-d rules. The truth is that the world and G-dliness are entirely one.",
+   "in_maamar_he": "צריך לראות שהשני יקרא \"אל עולם\", ולא \"אל העולם\". \"אל העולם\" פירושו שאלקות היא ענין בפני עצמו ועולם ענין בפני עצמו, אלא שאלקות מושלת על העולם. והאמת היא שעולם ואלקות הם כולא חד.",
+   "opening_words_he": "שעולם ואלקות הוא כולא חד",
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 878.0
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-owner",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "\"G-d of the world\" would mean: there is a world, and G-d is over it. The world exists, it just has an owner. *Kel olam* says that the world isn't something in itself at all. What the world really is, is G-dliness. And this is what the verse says that Avraham called out. He was so successful that people knew not only that the world has an owner, but that it is one with Him.",
+     "text_he": "\"אל העולם\" פירושו: יש עולם, ויש מי שמושל עליו. העולם הוא מציאות, רק שיש בעל הבית למציאות. \"אל עולם\" אומר שהעולם בכלל אינו מציאות לפני עצמו. המציאות של העולם היא אלקות. ועל זה אומר הפסוק שאברהם קרא. עד כדי כך הצליח, שידעו לא רק שיש בעל הבית לעולם, אלא שהכל אחד.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 884.5,
+       "e": 970.8,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-satisfied",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Rambam writes that Avraham made it known that there is a G-d at all, to people who did not know. One could be satisfied with that. But no, the verse says *Kel olam*. The other person has known nothing until this moment, and from here on he should be calling out that the world and G-dliness are one. Avraham did this, and he teaches us that we have to do the same. And he didn't go only to the thinkers of his time. It is written that he made a place where passers-by could eat, and when he had fed them he told them to say a blessing.",
+     "text_he": "הרמב\"ם כותב שאברהם פרסם שיש אלוקה, לאנשים שלא ידעו מזה כלל. היה אפשר להסתפק בזה. אבל לא, \"אל עולם\". עד עכשיו לא ידע השני כלום, ומכאן ואילך שיקרא שעולם ואלקות הם כולא חד. אברהם עשה כך, והוא מורה לנו שגם אנחנו צריכים לעשות כך. והוא לא הלך רק אל אנשי הדעת של זמנו. כתוב שהוא עשה מקום לאוכל לעוברים ושבים, ואחרי שנתן להם לאכול אמר להם לברך.",
+     "source_en": "Rambam",
+     "source_he": "רמב\"ם",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1383.6,
+       "e": 1410.6,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2452.3,
+       "e": 2481.8,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2553.7,
+       "e": 2560.4,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2563.7,
+       "e": 2566.5,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch8-not-too-soon",
+   "ord": 5,
+   "on_text": false,
+   "title_en": "Don't tell a beginner to wait for the deep things",
+   "title_he": "לא לומר למתחיל לחכות עם הדברים העמוקים",
+   "summary_en": "Stories from the class about people who had barely begun, and what it was that reached them.",
+   "summary_he": "סיפורים מן השיעור על אנשים שרק התחילו, ומה נגע בהם.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 1056.2
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-dont-stop-there",
+     "ord": 1,
+     "kind": "practice",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A shliach who teaches newcomers all day long spoke sharply about this at a gathering. It isn't enough that someone puts on tefillin and begins to keep a few things. He should be taught Chassidus in depth, and its melodies, and sit in yeshivah late on a Thursday night. Reb Chaim Shalom, who heard about it, says that this is just what is written here.",
+     "text_he": "שליח שמלמד מתחילים כל היום דיבר על זה בחריפות בכנס. לא מספיק שמישהו מניח תפילין ומתחיל לשמור כמה דברים. צריך ללמד אותו חסידות עמוקה וניגונים, ושיהיה ער בליל שישי ויישב בישיבה. ר' חיים שלום, ששמע על כך, אומר: זה בדיוק מה שכתוב כאן.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1056.2,
+       "e": 1058.1,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 1075.0,
+       "e": 1105.1,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 1327.4,
+       "e": 1350.0,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-bochur",
+     "ord": 2,
+     "kind": "story",
+     "title_en": "\"You couldn't know me\"",
+     "title_he": "\"אתה לא יכול להכיר אותי\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "At a birthday gathering a bochur of about eighteen was singing chassidic melodies with such inwardness that Reb Chaim Shalom was sure his father had learned with him in yeshivah. He asked who his father was. \"You don't know the name,\" the bochur said. \"You couldn't know me.\" A good while later he was by the Rebbe for a Gimmel Tammuz that fell on Shabbos, and saw someone still davening at two or three in the afternoon, slowly and with a melody, like the old chassidim. He kept looking. It was the same bochur, with a beard now. It was perhaps three or four years, no more, since he had first learned that there is such a thing as Modeh Ani. This, he says, is what that shliach was talking about.",
+     "text_he": "ביום הולדת אחד שר בחור כבן שמונה עשרה ניגונים בפנימיות כזאת, שר' חיים שלום היה בטוח שאביו למד איתו בישיבה. הוא שאל אותו מי אביו. \"את השם אתה לא מכיר\", אמר הבחור, \"אתה לא יכול להכיר אותי\". כעבור זמן היה ר' חיים שלום אצל הרבי בג' תמוז שחל בשבת, וראה מישהו שעדיין מתפלל בשתיים או בשלוש אחרי הצהריים, באריכות ובניגון, כמו חסידים זקנים. הוא הסתכל והסתכל. זה היה אותו בחור, כבר עם זקן. עברו אולי שלוש או ארבע שנים, לא יותר, מאז שנודע לו בכלל שיש מודה אני. זה, הוא אומר, מה שהשליח ההוא דיבר עליו.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1171.9,
+       "e": 1208.5,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 1226.7,
+       "e": 1310.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-english",
+     "ord": 3,
+     "kind": "story",
+     "title_en": "What Reb Mendel heard through a door that was a little open",
+     "title_he": "מה ששמע ר' מענדל דרך דלת פתוחה קצת",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom once heard that Reb Mendel Futerfas told when it was that he \"saw a Rebbe\". He was standing near the Rebbe's room, and the door was a little open. He heard the Rebbe explaining to a student, in English, the first three chapters of Shaar HaYichud VehaEmunah. The student didn't even know Hebrew, and what did the Rebbe find to explain to him? The chapters on G-d's oneness.",
+     "text_he": "ר' חיים שלום שמע פעם שר' מענדל פוטערפאַס סיפר מתי \"ראה רבי\". הוא עמד ליד חדרו של הרבי, והדלת היתה קצת פתוחה. הוא שמע את הרבי מסביר לסטודנט, באנגלית, את שלושת הפרקים הראשונים של שער היחוד והאמונה. אדם שאינו יודע אפילו עברית, ומה מצא הרבי להסביר לו? את הפרקים של אחדות ה'.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1455.5,
+       "e": 1513.3,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-every-moment",
+     "ord": 4,
+     "kind": "story",
+     "title_en": "What he heard at a festival stand",
+     "title_he": "מה ששמע בדוכן בפסטיבל",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A man told how he had come to *teshuvah*. At an India-style festival, long before he was observant, there was a Chabad stand, and there he was told that G-d didn't create the world once, thousands of years ago. He creates it at every moment. It was just this that stayed with him for months, until he did *teshuvah*.",
+     "text_he": "אדם סיפר איך הגיע לתשובה. בפסטיבל בסגנון הודו, הרבה לפני שהיה שומר מצוות, היה דוכן חב\"ד, ושם אמרו לו שהקב\"ה לא ברא את העולם פעם אחת, לפני כמה אלפי שנים, אלא בכל רגע ורגע. דווקא זה הלך איתו חודשים, עד שחזר בתשובה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1566.9,
+       "e": 1611.8,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-then-and-there",
+     "ord": 5,
+     "kind": "practice",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The maamar says \"though until now he knew nothing\". So it seems that you speak of *Kel olam* while he is still a beginner, and don't wait. He came for the food? Speak with him right then, about the deepest things. Of course it takes time before he truly grasps it. But one shouldn't say that it doesn't belong to him now, and that we won't speak of it yet.",
+     "text_he": "במאמר כתוב \"הגם שעד עכשיו לא ידע מכלום\". משמע שמדברים איתו על \"אל עולם\" כשהוא עדיין בתחילת הדרך, ולא מחכים. הוא בא בשביל האוכל? תדבר איתו אז, על הדברים העמוקים ביותר. כמובן, לתפוס את זה באמת, צריך זמן. אבל אין לומר שעכשיו זה לא שייך אליו, ושעדיין לא נדבר איתו על זה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1658.9,
+       "e": 1678.7,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2598.4,
+       "e": 2627.6,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch8-mixed-up-world",
+   "ord": 6,
+   "on_text": false,
+   "title_en": "In a mixed-up world, one can start from the greatest",
+   "title_he": "בעולם מבולבל אפשר להתחיל מן הגדול ביותר",
+   "summary_en": "The old order was to go step by step. The class talks about why it no longer always works like that, and how to use it for good.",
+   "summary_he": "הסדר של פעם היה שלב אחרי שלב. בשיעור מדברים על כך שהיום לא תמיד זה כך, ואיך לנצל זאת לטובה.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004119",
+    "s": 1823.2
+   },
+   "blocks": [
+    {
+     "block_id": "ch8-riches",
+     "ord": 1,
+     "kind": "mashal",
+     "title_en": "Rich overnight",
+     "title_he": "עשיר בן לילה",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Once, to become rich a person needed capital to start with, and he had it from his parents. Today there are people who began with nothing and in a short time became very rich, perhaps even richer than the heirs. The world is mixed up, and a mix-up can also be used well. One of the best pieces of advice is to begin from the greatest. Still, Reb Chaim Shalom heard, when a crisis comes, those who built slowly stand more firmly.",
+     "text_he": "פעם, כדי להתעשר היה אדם צריך הון להתחיל בו, וההון בא בירושה. היום יש כאלה שהתחילו מכלום, ובתקופה קצרה התעשרו מאוד, אולי אפילו יותר מן היורשים. זה עולם מבולבל, ואת הבלבול אפשר לנצל בצורה טובה. אחת העצות הטובות היא להתחיל מן הגדול ביותר. ובכל זאת, כך שמע ר' חיים שלום, כשבא משבר, מי שהלך לאט לאט מבוסס יותר.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1823.2,
+       "e": 1888.4,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2110.4,
+       "e": 2153.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-chiddushim",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom heard in the name of the Chofetz Chaim: it used to be that a person learned for years and knew Shas or *poskim* before he said anything new in Torah. Now youngsters who have hardly learned a few pages already say *chiddushim*. Why? G-d wanted the young to have pleasure in learning Torah, and gave them this even before they are really fit for it. G-d has done the same, Reb Chaim Shalom says, in Yiddishkeit as a whole. People who have only just begun already teach Torah, give talks and daven at length, and it goes on to influence others.",
+     "text_he": "ר' חיים שלום שמע בשם החפץ חיים: פעם היה הסדר שאדם למד כמה שנים וידע ש\"ס או פוסקים, ורק אז התחיל לחדש בתורה. היום צעירים שבקושי למדו כמה דפים כבר מחדשים. למה? הקב\"ה רצה שלצעירים יהיה תענוג בלימוד התורה, ונתן להם את האפשרות לחדש עוד לפני שהם ראויים לזה באמת. וכך, אומר ר' חיים שלום, עשה הקב\"ה גם ביידישקייט בכלל: אנשים שרק התחילו כבר מלמדים תורה, אומרים הרצאות ומתפללים באריכות, וזה משפיע הלאה.",
+     "source_en": "In the name of the Chofetz Chaim, as he heard it",
+     "source_he": "בשם החפץ חיים, כפי ששמע",
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 1919.2,
+       "e": 2002.1,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004119",
+       "s": 2085.2,
+       "e": 2108.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch8-few-buttons",
+     "ord": 3,
+     "kind": "mashal",
+     "title_en": "Sums at the press of a few buttons",
+     "title_he": "חשבונות בכמה לחיצות",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom himself heard the Rebbe say it. Changes in the physical world show that there are such changes in the spiritual too. Doing accounts used to take a long time. Now you press a few buttons and it's done. In spiritual things too, what once took much time and toil can be reached quickly today.",
+     "text_he": "זאת שמע ר' חיים שלום מן הרבי בעצמו. השינויים שיש בעולם בגשמיות מראים שגם ברוחניות יש שינויים כאלה. לעשות חשבונות היה לוקח פעם הרבה זמן. היום לוחצים כמה לחיצות, וזה גמור. גם ברוחניות, דברים שפעם היו צריכים להם הרבה זמן ויגיעה, אפשר להגיע אליהם היום מהר.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "rebbe",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004119",
+       "s": 2253.3,
+       "e": 2298.4,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

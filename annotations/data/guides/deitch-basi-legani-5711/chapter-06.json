@@ -1,0 +1,666 @@
+{
+ "n": 6,
+ "title_en": "Turning the boiling of the animal soul into holy folly",
+ "title_he": "להפוך את הקאָך של נפש הבהמית לשטות דקדושה",
+ "line_en": "What the Mishkan's wood asks of us, and how the Rebbeim did themselves what they asked of others.",
+ "line_he": "מה דורשים מאתנו עצי השיטים, ואיך הרביים קיימו בעצמם את מה שתבעו מאחרים.",
+ "overview_en": "The Mishkan was built of *shittim* wood, from *shtus*, folly. The folly of the other side, and the boiling of the animal soul, have to be turned around, to serve G-d beyond what reason asks. The Gemara knows of a sage whose folly raised him. What the Rebbeim asked of others they also did themselves, and the maamar tells a story of each one's love for a fellow Jew. In the class a story is added, about the night before the Rebbe said these words.",
+ "overview_he": "המשכן נבנה מעצי שיטים, מלשון שטות. את השטות דלעומת זה, ואת הקאָך של נפש הבהמית, צריך להפוך, לעבוד את ה' יותר ממה שהשכל מחייב. הגמרא מספרת על זקן שהשטות שלו העלתה אותו. מה שתבעו הרביים מאחרים קיימו גם בעצמם, והמאמר מביא מכל אחד סיפור של אהבת ישראל. ובשיעור נוסף סיפור, על הלילה שלפני שאמר הרבי את הדברים.",
+ "text_links": [
+  {
+   "site": "chabadorg",
+   "url": "https://www.chabad.org/115147"
+  },
+  {
+   "site": "chabadlibrary",
+   "url": "https://chabadlibrary.org/books/1500370034"
+  }
+ ],
+ "class_seconds": 1943,
+ "questions": [
+  {
+   "section_id": "ch6-shittim",
+   "q_en": "What does shittim wood have to do with folly?",
+   "q_he": "מה הקשר בין עצי שיטים לשטות?"
+  },
+  {
+   "section_id": "ch6-dancing-sage",
+   "q_en": "How do I know if I am being holy or just foolish?",
+   "q_he": "איך אדע אם זו קדושה או סתם שטות?"
+  },
+  {
+   "section_id": "ch6-they-did-it",
+   "q_en": "Why did the Rebbeim let us know what they did in private?",
+   "q_he": "למה גילו לנו הרביים מה שעשו בהצנע?"
+  },
+  {
+   "section_id": "ch6-that-night",
+   "q_en": "What did the Rebbe do on the night before this maamar?",
+   "q_he": "מה עשה הרבי בלילה שלפני המאמר?"
+  },
+  {
+   "section_id": "ch6-not-just-kindness",
+   "q_en": "What makes these acts more than kindness?",
+   "q_he": "במה המעשים האלה הם יותר מגמילות חסדים?"
+  }
+ ],
+ "terms": [
+  {
+   "term_id": "shtus",
+   "term_en": "shtus",
+   "term_he": "שטות",
+   "gloss_en": "folly: acting without reason, below it or above it",
+   "gloss_he": "הנהגה שלא לפי השכל, למטה ממנו או למעלה ממנו"
+  },
+  {
+   "term_id": "shtus-dikdushah",
+   "term_en": "shtus dik'dushah",
+   "term_he": "שטות דקדושה",
+   "gloss_en": "holy folly: serving G-d beyond what reason asks",
+   "gloss_he": "עבודת ה' שלמעלה מטעם ודעת"
+  },
+  {
+   "term_id": "kach",
+   "term_en": "kach",
+   "term_he": "קאָך",
+   "gloss_en": "Yiddish for boiling: excitement, desire at a boil",
+   "gloss_he": "רתיחה: התלהבות, חשק מתבשל"
+  },
+  {
+   "term_id": "nefesh-habehamis",
+   "term_en": "nefesh habehamis",
+   "term_he": "נפש הבהמית",
+   "gloss_en": "the animal soul",
+   "gloss_he": "הנפש המחיה את הגוף, שממנה התאוות והכעס"
+  },
+  {
+   "term_id": "yechidus",
+   "term_en": "yechidus",
+   "term_he": "יחידות",
+   "gloss_en": "a private meeting with the Rebbe",
+   "gloss_he": "כניסה ביחיד אל הרבי"
+  },
+  {
+   "term_id": "ahavas-yisrael",
+   "term_en": "ahavas Yisrael",
+   "term_he": "אהבת ישראל",
+   "gloss_en": "love of a fellow Jew",
+   "gloss_he": "אהבה לכל אחד מישראל"
+  }
+ ],
+ "sections": [
+  {
+   "section_id": "ch6-shittim",
+   "ord": 1,
+   "on_text": true,
+   "title_en": "The Mishkan was made of shittim wood, to turn folly into holiness",
+   "title_he": "המשכן נעשה מעצי שיטים, כדי להפוך שטות לקדושה",
+   "summary_en": "The class passes to the end of the previous Rebbe's maamar, the point all the explanations were leading to.",
+   "summary_he": "בשיעור עוברים לסיום המאמר של הרבי הקודם, לתכלית שאליה מכוונים כל הביאורים.",
+   "in_maamar_en": "The Shechinah below was revealed mainly in the Beis Hamikdash. That is why the Mishkan was made of *shittim* wood. The aim is to turn the folly of the other side, and the boil of the animal soul, into the folly of holiness: service and self-nullification above reason.",
+   "in_maamar_he": "עיקר גילוי השכינה בתחתונים היה בבית המקדש. לכן היה המשכן דווקא מעצי שיטים, כי הכוונה היא להפוך את השטות דלעומת זה, ואת הקאָך של נפש הבהמית, לשטות דקדושה: עבודה וביטול שלמעלה מטעם ודעת.",
+   "opening_words_he": "שהמשכן הי' מעצי שטים דוקא",
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 37.2
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-goal-at-the-end",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Until now the Rebbe dealt with the beginning of the previous Rebbe's maamar, its first chapter, the one that belongs to the year in which he said these words. Now he moves to the end of that maamar. The end is not that year's part. But it is the goal of the whole maamar, and all the explanations are there to bring out this point. *Shittim* is from the word *shtus*, folly.",
+     "text_he": "עד עכשיו דיבר הרבי על ההתחלה של מאמר הרבי הקודם, על הפרק הראשון, ששייך לשנה שבה אמר את הדברים. עכשיו הוא עובר לסיום של אותו מאמר. אין זה החלק ששייך לאותה שנה, אבל זוהי המטרה של כל המאמר, וכל הביאורים הם כדי להביא את התכלית הזאת. שיטים הוא מלשון שטות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 80.9,
+       "e": 128.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-kach",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Tanya describes the animal soul as showing itself in several forms, craving in one and anger in another. What is its *kach*? The word means cooking, boiling. With food, *kach* is the finish, when the dish is done. In a person's character it is not the finish. It is the craving itself, and not just a wish but a wish at a boil. This *kach* is what has to be turned into the folly of holiness.",
+     "text_he": "בתניא מבואר שנפש הבהמית מופיעה בכמה צורות, בצורה של תאווה ובצורה של כעס. מהו הקאָך שלה? פירוש המילה הוא בישול, רתיחה. באוכל, הקאָך הוא הגמר של האוכל. במידות אין זה הגמר, אלא התאווה עצמה, ולא סתם חשק אלא חשק מתבשל, התלהבות. את הקאָך הזה צריך להפוך לשטות דקדושה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 139.0,
+       "e": 214.9,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-dancing-sage",
+   "ord": 2,
+   "on_text": true,
+   "title_en": "A sage's foolishness turned out to be what raised him",
+   "title_he": "השטות של הזקן היא שהעלתה אותו",
+   "summary_en": "The Gemara's own case of holy folly. The class asks how anyone can tell the real thing.",
+   "summary_he": "הדוגמה של הגמרא לשטות דקדושה. בשיעור שואלים איך יודעים מה אמיתי.",
+   "in_maamar_en": "The Sages say, \"His folly served the old man well.\" This is the folly of holiness, service above reason.",
+   "in_maamar_he": "וכמאמר חז\"ל \"אהני ליה שטותיה לסבא\". זוהי שטות דקדושה, עבודה שלמעלה מטעם ודעת.",
+   "opening_words_he": "עבודה ובטול שלמעלה מטעם ודעת",
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 249.7
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-myrtle",
+     "ord": 1,
+     "kind": "story",
+     "title_en": "The old man who danced with a myrtle branch",
+     "title_he": "הזקן שרקד עם בד של הדס",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "One of the sages used to take a myrtle branch and dance with it before the bride. His colleagues did not like it. \"The old man is shaming us,\" Rav Zeira told him. After he passed away they saw a pillar of fire in the form of a myrtle, and they understood that this custom of his was what had raised him so high. And the same Rav Zeira then said, \"His folly served the old man well.\" By reason it looked improper. He did more than reason asked of him.",
+     "text_he": "אחד החכמים היה לוקח בד של הדס ומרקד בו לפני הכלה. לחכמים שבזמנו לא מצאה ההנהגה הזאת חן, ואמר לו רב זירא: \"קא מכסיף לן סבא\", הזקן מבייש אותנו. אחרי הסתלקותו ראו עמוד אש בצורה של הדס, והבינו שהמנהג הזה הוא שהעלה אותו כל כך. ואותו רב זירא אמר אז: \"אהני ליה שטותיה לסבא\", השטות שלו עזרה לו. על פי שכל נראה שזה לא ראוי, והוא עשה יותר ממה שהשכל מחייב.",
+     "source_en": "Gemara",
+     "source_he": "גמרא",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 249.7,
+       "e": 326.2,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004117",
+       "s": 531.6,
+       "e": 547.2,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-going-with-truth",
+     "ord": 2,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "How does a person know that his folly is the holy kind?",
+     "question_he": "איך אדם יודע שהשטות שלו היא של קדושה?",
+     "text_en": "In his lifetime they said it was wrong, and only afterwards was it seen to be good. So he went with his own truth, someone says, even when it looked like foolishness. Yes, but not every time. Someone in the room knew a man who told everybody their faults and called it going with the truth, and woe to whoever told him the truth. A person can't check this alone. That is why the Rebbe always said, \"Make yourself a rav\", so that somebody else will tell you. Self-interest fools a person, and these things are very fine. Sometimes a whole life goes by and nobody knows for sure. Still, the Gemara tells us this story so that we should know.",
+     "text_he": "בחייו אמרו עליו שזה לא טוב, ורק אחר כך התברר שזה טוב. אם כן, אומרים בשיעור, הוא הלך עם האמת שלו גם כשזה נראה כשטות. נכון, אבל לא תמיד. מישהו בשיעור סיפר שהכיר אדם שהיה אומר לכל אחד את חסרונותיו וקרא לזה ללכת עם האמת, ואוי למי שהיה אומר לו את האמת. לבד אי אפשר לבדוק את זה. לכן אמר הרבי תמיד \"עשה לך רב\", שמישהו אחר יאמר לך. הנגיעה העצמית מרמה את האדם, ואלה דברים דקים מאוד. יש פעמים שכל החיים עוברים ולא יודעים בדיוק. ובכל זאת הגמרא מספרת לנו את זה, כדי שאנחנו נדע.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "other",
+      "rebbe"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 563.4,
+       "e": 674.3,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-our-times",
+   "ord": 3,
+   "on_text": false,
+   "title_en": "Why was this path revealed only in the later generations?",
+   "title_he": "למה התגלתה הדרך הזאת רק בדורות המאוחרים?",
+   "summary_en": "The Mishkan is much older than the Gemara. If its wood teaches holy folly, why did nobody say so before?",
+   "summary_he": "המשכן קדם הרבה לגמרא. אם העצים שלו מלמדים על שטות דקדושה, למה לא אמרו זאת קודם?",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 677.4
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-kept-for-later",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "If the Mishkan teaches this, why didn't the Sages learn it from there?",
+     "question_he": "אם המשכן מלמד זאת, למה לא למדו זאת חז\"ל משם?",
+     "text_en": "It isn't so simple, is the answer. It became clear only once the previous Rebbe came with these maamarim. Where the first source is that says the *shittim* wood is about folly, Reb Chaim Shalom does not know. But it was revealed, he says, in the later generations. The previous Rebbe said more than once that there were things kept hidden until the generation needed them. There were matters his father told him with the words, \"A time will come when you'll know that this has to be revealed.\" Chai Elul, 18 Elul, was a special day known among the Rebbeim and not among the chassidim, until he made it known in 5703.",
+     "text_he": "התשובה היא שזה לא פשוט. זה התברר רק אחרי שבא הרבי הקודם עם המאמרים האלה. היכן המקור הראשון שאומר שעצי שיטים הם על שם שטות, ר' חיים שלום אינו יודע. אבל זוהי, לדבריו, התגלות של הדורות המאוחרים. הרבי הקודם אמר בכמה הזדמנויות שהיו דברים נעלמים, ובגלל צורך הדור גילו אותם. היו דברים שגילה לו אביו ואמר לו: יגיע הזמן שתדע שצריך לגלות את זה. ח\"י אלול היה יום מיוחד שידעו עליו הרביים ולא החסידים, עד שגילה אותו בשנת תש\"ג.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 677.4,
+       "e": 784.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-not-in-the-lawbook",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "It appears that our generation needs just this kind of service, and we have to take it up more than earlier generations did. Someone compares it to medicines that are discovered now and did not exist before. It is certainly dangerous too. These are very, very delicate things, and Reb Chaim Shalom does not think they can be put into the book of laws.",
+     "text_he": "כפי הנראה הדור הזה זקוק דווקא לעבודה מסוג זה, וצריך לאמץ את הדרך הזאת בימינו יותר מאשר בדורות הקודמים. מישהו משווה זאת לתרופות שמתגלות היום ולא היו פעם. ודאי שזה גם מסוכן. אלה דברים עדינים מאוד מאוד, ור' חיים שלום אינו חושב שאפשר להכניס את זה לספר החוקים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 792.3,
+       "e": 863.3,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-folly-question",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": "A question from the class about this folly, and the answer",
+     "title_he": "שאלה מן השומעים על השטות הזאת, והתשובה",
+     "question_en": null,
+     "question_he": null,
+     "text_en": null,
+     "text_he": null,
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 870.6,
+       "e": 923.4,
+       "role": "unclear"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-they-did-it",
+   "ord": 4,
+   "on_text": true,
+   "title_en": "What the Rebbeim asked of others they did themselves",
+   "title_he": "מה שתבעו הרביים מאחרים, עשו בעצמם",
+   "summary_en": "It was meant to stay private. They let us know so that it would be easier for us.",
+   "summary_he": "זה היה צריך להישאר בהצנע. גילו לנו כדי שיהיה לנו קל יותר.",
+   "in_maamar_en": "Everything that the previous Rebbe asked of us, and the other Rebbeim too, they kept themselves, as the Sages say of G-d: what He does He tells Israel to do, and what He commands Israel He does. They revealed it to us so that it would be easier for us to do the same.",
+   "in_maamar_he": "כל הענינים שתבע מאתנו הרבי הקודם, וכן שאר הנשיאים, קיימו בעצמם, על דרך מאמר חז\"ל שמה שהקב\"ה עושה הוא אומר לישראל לעשות, ומה שהוא מצווה לישראל הוא עושה. ומה שגילו לנו שקיימו זאת הוא כדי שיהיה לנו נקל יותר לקיימם.",
+   "opening_words_he": "ומה שגילו לנו שקיימו זה, הוא",
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 951.8
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-easier",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "They didn't only ask. They did it themselves. Really it should have stayed hidden, and nobody would have had to know. The one reason they told us is that when we know they did it too, it is easier for us to do. Otherwise, says Reb Chaim Shalom, it would have been kept quiet to this day.",
+     "text_he": "הם לא רק ביקשו מאיתנו, הם גם קיימו בעצמם. בעצם היה זה צריך להישאר בהסתר, ואף אחד לא היה צריך לדעת. מה שבכל זאת גילו לנו הוא כדי שנדע שגם הם עשו זאת, ויהיה לנו קל יותר. אחרת, אומר ר' חיים שלום, היה זה נשאר בהצנע עד היום.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 960.9,
+       "e": 1002.5,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004117",
+       "s": 1470.6,
+       "e": 1491.5,
+       "role": "again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-that-night",
+   "ord": 5,
+   "on_text": false,
+   "title_en": "The night before this maamar, the Rebbe leaves his books to visit a sick person",
+   "title_he": "בלילה שלפני המאמר, הרבי משאיר את הספרים והולך לבקר חולה",
+   "summary_en": "A story told in the class about the Rebbe himself, from the very days this maamar belongs to.",
+   "summary_he": "סיפור שמסופר בשיעור על הרבי עצמו, מן הימים שבהם נאמר המאמר.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 1082.2
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-phone",
+     "ord": 1,
+     "kind": "story",
+     "title_en": "\"Time is very precious\"",
+     "title_he": "\"הזמן יקר מאוד\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Someone in the class tells this. Reb Leib Groner's brother used to visit him in the Rebbe's office, and never answered the phone there. On the night of 10 Shevat 5711 his brother had stepped out, the phone rang, and it came to him to pick it up. It was the Rebbe, asking if he could come to his home. Books of Chassidus from all the Rebbeim lay open on the table. Time is very precious, the Rebbe told him, as if apologizing. Could he keep dialing a hospital until he got through? It took twenty minutes. The Rebbe left to visit a sick person. He would be back in an hour and a half, he said, and he left a list of places, so that the books would be open when he returned. When he came back he thanked him, and apologized again: time was so precious.",
+     "text_he": "מישהו בשיעור מספר: אחיו של ר' לייב גרונר היה מבקר אותו במזכירות, ואף פעם לא היה מרים שם את הטלפון. בליל י' שבט תשי\"א יצא אחיו לכמה דקות, הטלפון צלצל, ובאה לו מחשבה להרים. זה היה הרבי, ששאל אם הוא יכול לבוא אליו הביתה. על השולחן היו פתוחים ספרי חסידות של כל הרביים. הזמן יקר מאוד, אמר לו הרבי, כאילו מתנצל. האם יוכל לחייג לבית רפואה עד שיענו? זה לקח עשרים דקות. הרבי יצא לבקר חולה. הוא יחזור בעוד שעה וחצי, אמר, והשאיר רשימה של מראי מקומות, שהספרים יהיו פתוחים כשיחזור. כשחזר הודה לו, ושוב התנצל, שהזמן יקר מאוד.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1082.2,
+       "e": 1273.5,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-minutes",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "How long does it take to open a book, when you know it well and know the page? A few minutes. He was sorry to lose even those. And yet he gave up an hour and a half to visit a sick person. The next night he said the maamar, in which he tells that the Rebbeim did themselves what they asked of others. He had just done the same.",
+     "text_he": "כמה זמן לוקח לפתוח ספר, כשמכירים אותו ויודעים בדיוק באיזה דף? דקות ספורות. גם עליהן היה לו חבל. ויחד עם זה נתן שעה וחצי כדי לבקר חולה. ובלילה שאחריו אמר את המאמר, שבו הוא אומר שמה שתבעו הרביים מאחרים עשו בעצמם. וגם הוא עצמו עשה כך.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1274.4,
+       "e": 1347.3,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-each-rebbe",
+   "ord": 6,
+   "on_text": true,
+   "title_en": "The Rebbeim's love for a fellow Jew, a story from each",
+   "title_he": "אהבת ישראל של הרביים, סיפור מכל אחד",
+   "summary_en": "The maamar brings a story of each one. The class looks for what in them is above reason.",
+   "summary_he": "המאמר מביא סיפור מכל אחד. בשיעור מחפשים מה בהם למעלה מטעם ודעת.",
+   "in_maamar_en": "On loving a fellow Jew there are stories of every one of the Rebbeim. The maamar tells of the Alter Rebbe, the Mitteler Rebbe, the Tzemach Tzedek, the Rebbe Maharash and the Rebbe Rashab, and then speaks of the previous Rebbe.",
+   "in_maamar_he": "בענין אהבת ישראל יש כמה וכמה סיפורים מכל אחד מן הנשיאים. המאמר מביא סיפורים מאדמו\"ר הזקן, מאדמו\"ר האמצעי, מהצמח צדק, ממהר\"ש ומהרש\"ב, ואחר כך מדבר על הרבי הקודם.",
+   "opening_words_he": "וכמו בהענין דאהבת ישראל שיש בזה",
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 1559.8
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-soup",
+     "ord": 1,
+     "kind": "story",
+     "title_en": "The Alter Rebbe chops wood and cooks soup",
+     "title_he": "אדמו\"ר הזקן קוצץ עצים ומבשל מרק",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Alter Rebbe stopped in the middle of his davening, went and chopped wood, cooked a soup, and himself fed a woman who had just given birth, because there was nobody else in the house. In the class it is pointed out that, as it is written, this was on Yom Kippur.",
+     "text_he": "אדמו\"ר הזקן הפסיק באמצע תפילתו, הלך וקצץ עצים, בישל מרק והאכיל בעצמו יולדת, מפני שלא היו אנשים בבית. בשיעור מעירים שכתוב שזה היה ביום כיפור.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1559.8,
+       "e": 1582.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-arm",
+     "ord": 2,
+     "kind": "story",
+     "title_en": "The Mitteler Rebbe bares his arm",
+     "title_he": "אדמו\"ר האמצעי מגלה את זרועו",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A man came to the Mitteler Rebbe in *yechidus* and complained of the spiritual matters that young men complain of. The Mitteler Rebbe bared his arm. \"See how my skin has shrunk on my bones,\" he said, and all this is from your failings. He was far above such matters. But his bond with his chassidim was so strong that what was not right with them weakened his own health.",
+     "text_he": "אחד נכנס לאדמו\"ר האמצעי ליחידות והתאונן על ענינים רוחניים שאברכים מתאוננים עליהם. גילה אדמו\"ר האמצעי את זרועו ואמר לו: הלא תראה ש\"צפד עורי על עצמי\", וכל זה מן החסרונות שלך. הוא עצמו היה מרומם לגמרי מדברים כאלה. אבל ההתקשרות שלו עם החסידים היתה כל כך חזקה, שמה שלא היה אצלם כראוי פעל עליו חלישות הבריאות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1583.5,
+       "e": 1660.8,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-loan",
+     "ord": 3,
+     "kind": "story",
+     "title_en": "\"What have I done? He needs it now\"",
+     "title_he": "\"מה עשיתי? הוא צריך את זה עכשיו\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A simple man came to the Tzemach Tzedek for a loan that his living depended on, and was told to come after davening. When the Tzemach Tzedek began to daven he said to himself: what have I done? He needs it now, and I told him to come later. So he went first and gave the loan. Someone asks what is above reason here, since it makes good sense. Reb Chaim Shalom says that he doesn't know.",
+     "text_he": "איש פשוט בא לצמח צדק לבקש גמ\"ח שהיה נוגע לפרנסתו, ונאמר לו לבוא אחרי התפילה. כשהתחיל הצמח צדק להתפלל אמר: מה עשיתי? הוא צריך את זה עכשיו, ואני אמרתי לו לבוא אחר כך. והלך קודם התפילה לעשות לו את הגמ\"ח. שואלים בשיעור: מה כאן למעלה מטעם ודעת, הרי זה מובן בשכל? ר' חיים שלום אומר שאינו יודע.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1699.0,
+       "e": 1733.4,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-paris",
+     "ord": 4,
+     "kind": "story",
+     "title_en": "One sentence to a young man in Paris",
+     "title_he": "משפט אחד לאברך בפריז",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Rebbe Maharash once made a special journey to Paris, and there he met a young man. \"Young man,\" he told him, \"forbidden wine dulls the mind and the heart. Be a Jew.\" The young man went home and had no rest until he came to the Rebbe Maharash. He did *teshuvah*, and a G-d-fearing family came from him. The Rebbe Maharash's time was so precious that he even said Chassidus briefly, and at certain times he had finished davening by eight in the morning. For one young man he made a long journey, and stayed there for a while.",
+     "text_he": "אדמו\"ר מהר\"ש נסע פעם במיוחד לפריז, ופגש שם אברך אחד. אמר לו: יונגערמאַן, יין נסך מטמטם את המוח והלב, זיי אַ איד. האברך הלך לביתו ולא שקט עד שבא לאדמו\"ר מהר\"ש. הוא חזר בתשובה, ויצאה ממנו משפחת יראים וחרדים. הזמן היה יקר מאוד אצל אדמו\"ר מהר\"ש, עד שגם אמירת החסידות היתה בקיצור, ובזמנים ידועים היה בשמונה בבוקר כבר אחרי התפילה. ובשביל אברך אחד נסע נסיעה רחוקה ושהה שם זמן.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1735.3,
+       "e": 1803.0,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-moscow",
+     "ord": 5,
+     "kind": "story",
+     "title_en": "The brother who knew the language offers to go",
+     "title_he": "האח שידע את השפה מציע לנסוע",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "When the Rebbe Rashab had just become Rebbe, a new decree was issued and someone had to go to Moscow about it. His older brother, the Raza, said to him: your time is precious, you don't know the language well, and you would have to look for contacts. I'll go, and do whatever you tell me. The Rebbe Rashab didn't agree. He went himself, and he succeeded. This one, says Reb Chaim Shalom, is clearly above reason. By reason, the one who knows the language would have done better.",
+     "text_he": "בתחילת נשיאותו של הרבי הרש\"ב נגזרה גזירה חדשה, והיה צריך לנסוע בגללה למוסקבה. אמר לו אחיו הגדול, הרז\"א: הזמן יקר אצלך, אינך יודע היטב את שפת המדינה, וגם תצטרך לחפש היכרות. אסע אני, ואעשה כפי הוראותיך. הרבי הרש\"ב לא הסכים. הוא נסע בעצמו והצליח. כאן זה ברור, אומר ר' חיים שלום, שזה למעלה מטעם ודעת. לפי השכל, מי שיודע את השפה היה מצליח יותר.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1806.0,
+       "e": 1842.7,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch6-not-just-kindness",
+   "ord": 7,
+   "on_text": true,
+   "title_en": "What these stories are doing in a maamar about folly",
+   "title_he": "מה עושים הסיפורים האלה במאמר על שטות",
+   "summary_en": "Kindness is one thing. Setting yourself aside for someone else is another.",
+   "summary_he": "לעשות טובה זה דבר אחד. להניח את עצמך בשביל הזולת זה דבר אחר.",
+   "in_maamar_en": "The previous Rebbe went to great lengths to do good even to one private person, in material things and in spiritual things. For this he set aside not only his material affairs but his spiritual ones too, though the other person was not at all on his level.",
+   "in_maamar_he": "הרבי הקודם השתדל לעשות טובה אפילו לאיש פרטי, ברוחניות או בגשמיות. והניח את עצמו על זה, לא רק את הגשמיות שלו אלא גם את הרוחניות שלו, אף שזה שהיטיב עמו לא היה בערכו כלל.",
+   "opening_words_he": "לא רק הגשמיות שלו כ\"א גם",
+   "starts": {
+    "qid": "rid:1004117",
+    "s": 1676.5
+   },
+   "blocks": [
+    {
+     "block_id": "ch6-why-here",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Why does a maamar on holy folly tell stories of kindness?",
+     "question_he": "למה מביא מאמר על שטות דקדושה סיפורים על אהבת ישראל?",
+     "text_en": "The maamar was speaking of holy folly, and suddenly it turns to loving a fellow Jew, which isn't quite in the previous Rebbe's maamar. If these were only stories of kindness, what are they doing here? The connection is in an explanation he brings from another rav: this is a love of a fellow Jew that goes above reason. To care for the spiritual good of someone not at all on his level, and to set aside even his own spiritual affairs for it, is apparently also a kind of *kach*. It is not just kindness. It is part of the folly of holiness.",
+     "text_he": "המאמר מדבר על שטות דקדושה, ופתאום עובר לאהבת ישראל, דבר שאינו מופיע בדיוק במאמר של הרבי הקודם. אילו היו אלה רק סיפורים על אהבת ישראל, מה מקומם כאן? הקשר הוא לפי ביאור שהוא מביא מרב אחר: זוהי אהבת ישראל שלמעלה מטעם ודעת. לדאוג לרוחניות של מי שאינו בערכו כלל, ולהניח בשביל זה גם את הרוחניות שלו, גם זה כנראה בגדר של קאָך. זו לא סתם אהבת ישראל, אלא חלק משטות דקדושה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1676.5,
+       "e": 1692.6,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004117",
+       "s": 1845.1,
+       "e": 1912.9,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004117",
+       "s": 1014.4,
+       "e": 1020.5,
+       "role": "again"
+      }
+     ]
+    },
+    {
+     "block_id": "ch6-against-nature",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Rebbe's own accepting of the leadership, it is said in the class, was also out of love for his fellow Jews. Those who knew him before that said that to be busy with people went completely against his nature. He had kept very much to himself.",
+     "text_he": "גם מה שקיבל הרבי את הנשיאות, נאמר בשיעור, היה מצד אהבת ישראל. מי שהכירו אותו מקודם אמרו שלהתעסק עם אנשים היה ממש נגד הטבע שלו. הוא היה סגור מאוד בתוך עצמו.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004117",
+       "s": 1917.3,
+       "e": 1940.0,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

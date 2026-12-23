@@ -1,0 +1,749 @@
+{
+ "n": 5,
+ "title_en": "Our work here reaches what no higher world can",
+ "title_he": "העבודה כאן מגיעה למקום ששום עולם עליון אינו מגיע",
+ "line_en": "Why even Atzilus is not the purpose, and what the higher worlds do for us.",
+ "line_he": "למה גם אצילות אינה התכלית, ומה נותנים לנו העולמות העליונים.",
+ "overview_en": "Even the vessels of Atzilus are not truly something from nothing, so the purpose isn't there. The light our mitzvos add above is only being kept for the world below. What G-d wants is found only where there is a *yetzer hara* to hold back and turn around, and then He dwells here with His very essence, as a person lives in his home. And the higher worlds? They give us the bit of light and enjoyment without which nobody can do the work.",
+ "overview_he": "גם הכלים דאצילות אינם יש מאין ממש, ולכן אין התכלית שם. האור שהמצוות שלנו מוסיפות למעלה רק נשמר בשביל העולם התחתון. מה שהקב\"ה רוצה נמצא רק במקום שיש יצר הרע לכפות ולהפוך, ואז הוא דר כאן בעצמותו, כמו אדם בדירתו. ומה נותנים העולמות העליונים? את מעט הגילוי והגעשמאק, שבלעדיהם אי אפשר לעבוד.",
+ "text_links": [
+  {
+   "site": "chabadorg",
+   "url": "https://www.chabad.org/115146"
+  },
+  {
+   "site": "chabadlibrary",
+   "url": "https://chabadlibrary.org/books/1500370034"
+  }
+ ],
+ "class_seconds": 1862,
+ "questions": [
+  {
+   "section_id": "ch5-something-new",
+   "q_en": "What is new in this world that isn't in Atzilus?",
+   "q_he": "איזה דבר חדש יש בעולם הזה שאין באצילות?"
+  },
+  {
+   "section_id": "ch5-in-a-box",
+   "q_en": "What happens to the light of a mitzvah?",
+   "q_he": "מה קורה עם האור של המצווה?"
+  },
+  {
+   "section_id": "ch5-why-not-above",
+   "q_en": "Was the world made for the sake of the yetzer hara?",
+   "q_he": "האם העולם נברא בשביל היצר הרע?"
+  },
+  {
+   "section_id": "ch5-worlds-between",
+   "q_en": "If only our world counts, why are there others?",
+   "q_he": "אם העיקר הוא העולם שלנו, למה יש עולמות אחרים?"
+  },
+  {
+   "section_id": "ch5-worlds-between",
+   "q_en": "Is it still serving G-d if I enjoy it?",
+   "q_he": "האם זו עבודת ה' גם כשנהנים ממנה?"
+  }
+ ],
+ "terms": [
+  {
+   "term_id": "oros-kelim",
+   "term_en": "oros and kelim",
+   "term_he": "אורות וכלים",
+   "gloss_en": "the lights and the vessels of the *sefiros*",
+   "gloss_he": "האורות שבספירות, והכלים שהם מתלבשים בהם"
+  },
+  {
+   "term_id": "giluy-hahelem",
+   "term_en": "giluy hahe'elem",
+   "term_he": "גילוי ההעלם",
+   "gloss_en": "the revealing of what was hidden, as opposed to something new",
+   "gloss_he": "התגלות של דבר שהיה נעלם, ולא דבר חדש"
+  },
+  {
+   "term_id": "reshimu",
+   "term_en": "reshimu",
+   "term_he": "רשימו",
+   "gloss_en": "the trace left after the light withdrew",
+   "gloss_he": "מה שנשאר מן האור אחרי הסילוק"
+  },
+  {
+   "term_id": "iskafya",
+   "term_en": "iskafya",
+   "term_he": "אתכפיא",
+   "gloss_en": "restraining one's nature",
+   "gloss_he": "כפיית הטבע"
+  },
+  {
+   "term_id": "ishapcha",
+   "term_en": "is'hapcha",
+   "term_he": "אתהפכא",
+   "gloss_en": "transforming one's nature into its opposite",
+   "gloss_he": "הפיכת הטבע להיפכו"
+  },
+  {
+   "term_id": "kabbalas-ol",
+   "term_en": "kabbalas ol",
+   "term_he": "קבלת עול",
+   "gloss_en": "accepting the yoke: doing what G-d asks because He asks it",
+   "gloss_he": "קיום רצון ה' מפני שהוא רצונו"
+  },
+  {
+   "term_id": "partzuf",
+   "term_en": "partzuf",
+   "term_he": "פרצוף",
+   "gloss_en": "a face: a level that has something of all the others in it",
+   "gloss_he": "מדריגה הכלולה מכל המדריגות"
+  },
+  {
+   "term_id": "geshmak",
+   "term_en": "geshmak",
+   "term_he": "געשמאק",
+   "gloss_en": "taste, enjoyment",
+   "gloss_he": "טעם ותענוג"
+  }
+ ],
+ "sections": [
+  {
+   "section_id": "ch5-something-new",
+   "ord": 1,
+   "on_text": true,
+   "title_en": "Only here below is there something truly new",
+   "title_he": "רק כאן למטה יש דבר חדש באמת",
+   "summary_en": "Can Atzilus, the highest world, be the purpose after all? Its vessels are sometimes called something from nothing. The maamar shows that this is only in comparison with the light.",
+   "summary_he": "אולי בכל זאת אצילות היא התכלית? הרי גם הכלים שלה נקראים לפעמים יש מאין. המאמר מראה שזה רק ביחס לאור.",
+   "in_maamar_en": "The Tzemach Tzedek brings two views on the vessels of Atzilus: that they too are only a revealing of what was hidden, or that they are something from nothing. Even the second view means this only in comparison with the light. In comparison with the *reshimu* they come from, they too are a revealing of what was hidden. So the purpose is not the higher worlds but our work here, *iskafya* and *is'hapcha*.",
+   "in_maamar_he": "אדמו\"ר הצמח צדק מביא שתי שיטות בכלים דאצילות: שגם הם גילוי ההעלם, או שהם בריאה יש מאין. וגם לשיטה השנייה זהו רק לגבי האור, אבל לגבי הרשימו שממנו הם באים, גם הם גילוי ההעלם. נמצא שאין הכוונה בעולמות העליונים, כי אם בעבודה בעולם הזה, אתכפיא ואתהפכא.",
+   "opening_words_he": "והנה לא מיבעי להשיטה שמביא אדמו\"ר",
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 120.7
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-hidden-mind",
+     "ord": 1,
+     "kind": "mashal",
+     "title_en": "A mind that came to light after many years",
+     "title_he": "השכל שהתגלה אחרי הרבה שנים",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Why is the main intent here below? Because here there is something from nothing, and that means something new. A man can live for many years without knowing that he has a mind for things, and one day it shows. Where was it all that time? It was hidden, and now it came out. We don't call that a new thing. The higher worlds are like this. What was hidden there has been revealed.",
+     "text_he": "למה עיקר הכוונה הוא כאן למטה? מפני שכאן זה יש מאין, ויש מאין פירושו דבר חדש. אדם יכול לחיות הרבה שנים ולא לדעת שיש לו שכל, ופתאום רואים. איפה היה השכל כל הזמן? בהעלם, ועכשיו התגלה. אין זה נקרא דבר חדש. כך הם העולמות העליונים: מה שהיה בהעלם בא לידי גילוי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 183.2,
+       "e": 221.9,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-newborn",
+     "ord": 2,
+     "kind": "mashal",
+     "title_en": "A newborn child",
+     "title_he": "הרך הנולד",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A newborn child is different. He comes from the strength G-d gave his father and mother. But a soul has entered him, and a whole world has come to be. That is like a new thing, not something hidden that came out. In the higher worlds too one speaks of a father and mother, *chochmah* and *binah*, whose son and daughter are *chesed* and *gevurah*. But there nothing comes from nothing. That happens only in this world, by the power of G-d's essence.",
+     "text_he": "ילד שנולד הוא משהו אחר. אמנם הוא בא מן הכוח שנתן הקב\"ה לאביו ולאמו, אבל באה בו נשמה, ונעשה עולם שלם. זה כמו דבר חדש, ולא גילוי ההעלם. גם בעולמות העליונים מדברים על אבא ואימא, חכמה ובינה, ועל בן ובת, חסד וגבורה. אבל שם אין זה יש מאין. יש מאין הוא רק בעולם הזה, ורק בכוח העצמות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 224.6,
+       "e": 305.3,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-vessels",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "In the *sefiros* of Atzilus there are lights and there are vessels. That the lights only reveal what was hidden is known. About the vessels there are two views. The one that calls them something from nothing has a reason. When the light withdrew in the first *tzimtzum*, a trace of it, the *reshimu*, was left, and the vessels come from that trace, which is itself hidden. A hidden source is one of the marks of something from nothing. But they are called that only beside the light. It is not truly something from nothing. So whichever view one takes, one cannot say that the purpose is Atzilus.",
+     "text_he": "בספירות דאצילות יש אורות ויש כלים. שהאורות הם גילוי ההעלם, זה ידוע. בכלים יש שתי שיטות. והשיטה שקוראת להם יש מאין, יש לה טעם. בצמצום הראשון נסתלק האור ונשאר ממנו רשימו, והכלים באים מן הרשימו, שהוא עצמו העלם. וזה אחד היסודות של יש מאין, שהמקור נעלם. אבל הם נקראים כך רק לגבי האור, ואין זה יש מאין ממש. ולכן, לפי כל השיטות, אי אפשר לומר שהתכלית היא אצילות.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 308.8,
+       "e": 478.9,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch5-in-a-box",
+   "ord": 2,
+   "on_text": true,
+   "title_en": "The light of our mitzvos is kept above, for us",
+   "title_he": "האור של המצוות שלנו נשמר למעלה, בשבילנו",
+   "summary_en": "Each mitzvah adds light in Atzilus. Doesn't that mean that the main thing happens up there?",
+   "summary_he": "כל מצווה מוסיפה אור באצילות. האם אין זה אומר שהעיקר נעשה שם למעלה?",
+   "in_maamar_en": "Even now, when mitzvos add lights in Atzilus, the main intent is this world. The Rebbe Maharash explains that those lights lie there as if in a box. They aren't for Atzilus and aren't revealed there. They are for the lower world.",
+   "in_maamar_he": "אף שעכשיו מוסיפים אורות באצילות על ידי עשיית המצוות, עיקר הכוונה הוא עולם הזה. ועל זה מבאר אדמו\"ר מהר\"ש שאורות אלו הם שם כמונחים בקופסא. אינם בשביל אצילות, ואינם מתגלים שם, אלא הם לצורך עולם התחתון.",
+   "opening_words_he": "שאורות אלו באצי' הם שם כמונחים",
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 481.4
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-main-union",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "If the main effect of a mitzvah is above, how can the purpose be below?",
+     "question_he": "אם עיקר הפעולה של המצווה היא למעלה, איך התכלית היא למטה?",
+     "text_en": "Kabbalah says that every mitzvah adds light in Atzilus. The Tanya says that the main union brought about by a mitzvah is high above, and from there the other worlds receive. So it seems the effect of what we do is mainly up there. How can we say that the purpose is here?",
+     "text_he": "על פי קבלה, כל מצווה שעושים מוסיפה אור באצילות. ובתניא נאמר שעיקר הייחוד שנעשה על ידי המצווה הוא למעלה מעלה, ומשם מקבלים שאר העולמות. נמצא לכאורה שעיקר הפעולה היא שם. ואיך אומרים שהתכלית היא כאן?",
+     "source_en": "Tanya, chapter 40",
+     "source_he": "תניא, פרק מ'",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 481.4,
+       "e": 589.2,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-safe",
+     "ord": 2,
+     "kind": "mashal",
+     "title_en": "Lights in a safe",
+     "title_he": "אורות בכספת",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The Rebbe Maharash answers that these lights are not for Atzilus. They are for the world below. The lights that a Jew makes with the mitzvos he does here are kept there, as if in a safe. When will they be revealed? In the time to come. All the lights we have gathered in Atzilus will be revealed later on, here.",
+     "text_he": "על זה מבאר אדמו\"ר מהר\"ש שהאורות האלה אינם בשביל אצילות, אלא לצורך העולם התחתון. האורות שיהודי פועל כאן בעשיית המצוות הם שם כמו בכספת. שומרים אותם. ומתי יתגלו? לעתיד לבוא. כל האורות שאספנו באצילות יתגלו אחר כך כאן.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 594.8,
+       "e": 634.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-only-a-ray",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "And meanwhile? Meanwhile only a ray of the mitzvah can be revealed, a glow of it. The mitzvah itself will be revealed only in the time to come. \"There is no reward for a mitzvah in this world\" is explained in this way: the world is not able to take the reward in.",
+     "text_he": "ובינתיים? בינתיים יכול להתגלות מן המצווה רק הזיו שלה, הארה ממנה. עיקר המצווה יתגלה רק לעתיד לבוא. \"שכר מצווה בהאי עלמא ליכא\" מוסבר כך: העולם אינו מסוגל לקבל את שכר המצווה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 636.4,
+       "e": 673.5,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch5-why-not-above",
+   "ord": 3,
+   "on_text": true,
+   "title_en": "The struggle with the yetzer hara is only here",
+   "title_he": "המלחמה עם היצר היא רק כאן",
+   "summary_en": "The Rebbe Rashab explains why the higher worlds are not the purpose. And one thing is beyond doubt: a *yetzer hara* to fight is found only here.",
+   "summary_he": "אדמו\"ר הרש\"ב מבאר למה אין התכלית בעולמות העליונים. ודבר אחד בטוח: יצר הרע שצריך להילחם בו יש רק כאן.",
+   "in_maamar_en": "The Rebbe Rashab explains that the higher worlds are revelations, and that is a descent; and the essence is beyond revelations altogether. The purpose is this lowest world, where holding back the other side and turning darkness into light gives G-d pleasure.",
+   "in_maamar_he": "אדמו\"ר הרש\"ב מבאר שעולמות העליונים ענינם גילויים, וזוהי ירידה, וגם שהעצמות מובדל מענין הגילויים. התכלית היא עולם הזה התחתון, ונחת הרוח לפניו יתברך היא כשכופים את הסטרא אחרא והופכים חושך לאור.",
+   "opening_words_he": "אלא התכלית הוא עוה\"ז התחתון",
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 710.8
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-what-is-added",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "What do the Rebbe Rashab's words add?",
+     "question_he": "מה מוסיפים דברי הרבי הרש\"ב?",
+     "text_en": "The maamar has been saying all along that the higher worlds are a descent. What do the Rebbe Rashab's words add? Two things together: the whole matter of those worlds is revelation, and G-d's essence is apart from revelations.",
+     "text_he": "הרי כל הזמן נאמר במאמר שלעולמות העליונים זוהי ירידה. מה מוסיפים דברי הרבי הרש\"ב? שני דברים יחד: שכל ענינם של העולמות האלה הוא גילויים, ושהעצמות מובדל מן הגילויים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 750.0,
+       "e": 780.0,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-printed-note",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": "A printed note on what the Rebbe Rashab adds to the Alter Rebbe",
+     "title_he": "הערה בדפוס על מה שהרבי הרש\"ב מוסיף על דברי אדמו\"ר הזקן",
+     "question_en": null,
+     "question_he": null,
+     "text_en": null,
+     "text_he": null,
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 788.6,
+       "e": 815.9,
+       "role": "unclear"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-only-here",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "One can ask whether the purpose is here or there. But one thing is certain: a *yetzer hara* exists only here, and *iskafya* exists only here. If that is the purpose, it has to be in this world. As the previous Rebbe's maamar explains, all our work is to turn the folly of the other side into the folly of holiness. Someone in the class asks: is this why it says that \"very good\" is the *yetzer hara*? Then was the whole world made for the sake of the *yetzer hara*? Yes, comes the answer.",
+     "text_he": "אפשר לשאול אם התכלית היא כאן או שם. אבל דבר אחד בטוח: יצר הרע יש רק כאן, ואתכפיא יש רק כאן. אם זוהי התכלית, היא חייבת להיות בעולם הזה. וכמו שמבואר במאמר של הרבי הקודם, כל העבודה היא להפוך את השטות דלעומת זה לשטות דקדושה. מישהו בשיעור שואל: זהו הפשט במה שכתוב ש\"טוב מאוד\" זה יצר הרע? אם כן, כל העולם נברא בשביל היצר הרע? כן, באה התשובה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher",
+      "other"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 831.5,
+       "e": 874.5,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-commander",
+     "ord": 4,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "Who is the commander in the war with the yetzer hara?",
+     "question_he": "מי הרמטכ\"ל במלחמה עם היצר הרע?",
+     "text_en": "As Reb Chaim Shalom remembers, the Rebbe always said of Tzivos Hashem: we are an army fighting the *yetzer hara*, and who is the commander in chief? G-d Himself. It comes out that He is the one fighting. This was hard to take in. That G-d helps a person against the *yetzer hara* we know, for without His help one could not prevail. This week's parsha also says that G-d fought for the Jews in Egypt. But is there a source for saying that He is the commander in this war? The answer given in the class is that here it makes even more sense, since the whole world was made for this.",
+     "text_he": "כפי שזוכר ר' חיים שלום, היה הרבי אומר תמיד על צבאות השם: אנחנו צבא שנלחם עם היצר הרע, ומי הרמטכ\"ל? הקב\"ה עצמו. יוצא מזה שהוא זה שנלחם. היה קשה להבין זאת. שהקב\"ה עוזר לאדם נגד היצר, ידוע: אלמלא הקב\"ה עוזרו אינו יכול לו. וגם בפרשת השבוע כתוב שה' נלחם להם במצרים. אבל האם יש מקור לביטוי שהוא הרמטכ\"ל במלחמה הזאת? התשובה שניתנת בשיעור היא שכאן זה מסתבר עוד יותר, שהרי כל העולם נברא בשביל זה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "rebbe",
+      "teacher",
+      "unclear"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 884.7,
+       "e": 994.7,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch5-dwelling",
+   "ord": 4,
+   "on_text": true,
+   "title_en": "A home is where all of a person lives",
+   "title_he": "דירה היא המקום שבו גר האדם כולו",
+   "summary_en": "What makes a place a home, and why the maamar says \"not only revelations\".",
+   "summary_he": "מה עושה מקום לדירה, ולמה אומר המאמר \"לא רק גילויים\".",
+   "in_maamar_en": "A person lives in his home with his whole self. So too when the lower world is a dwelling for G-d: what is drawn into it is not only revelations; G-d's very essence is found there. This is the purpose for which the worlds were created.",
+   "in_maamar_he": "בדירה האדם דר בכל עצמותו ומהותו. כך הוא גם בתחתונים, שהם דירה לו יתברך: ממשיכים לא רק גילויים, אלא נמצא בהם עצמות אין סוף ברוך הוא. וזוהי תכלית בריאת העולמות.",
+   "opening_words_he": "וכמו הדירה הרי האדם דר בה",
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 998.9
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-not-only",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Through turning folly around, G-d has pleasure: \"I spoke, and My will was done.\" This is what makes Him a dwelling in the lower world. Look at how carefully it is put, says Reb Chaim Shalom: \"not only revelations\". That means revelations too. The point of the dwelling is to draw down the essence, but it is complete only when both are there.",
+     "text_he": "על ידי הפיכת השטות נעשה נחת רוח לפניו יתברך, \"שאמרתי ונעשה רצוני\", ועל ידי זה נעשית לו דירה בתחתונים. ראו איך הלשון מדויקת, אומר ר' חיים שלום: \"לא רק גילויים\". משמע שגם גילויים. העיקר הוא להמשיך את העצמות, אבל שלימות הדירה היא כשיש את שני הדברים.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 998.9,
+       "e": 1031.8,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1790.1,
+       "e": 1809.8,
+       "role": "again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch5-worlds-between",
+   "ord": 5,
+   "on_text": false,
+   "title_en": "Then what are the higher worlds for?",
+   "title_he": "אם כן, למה צריך את העולמות העליונים?",
+   "summary_en": "Our work reaches G-d's essence. But no one gets there dry. Some light, some enjoyment, has to be mixed in, and that comes from above.",
+   "summary_he": "העבודה שלנו מגיעה עד העצמות. אבל אי אפשר להגיע לשם ביובש. צריך תערובת של גילוי, של געשמאק, וזה בא מלמעלה.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 1036.1
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-why-between",
+     "ord": 1,
+     "kind": "question",
+     "title_en": null,
+     "title_he": null,
+     "question_en": "If the purpose is here, why have all the worlds in between?",
+     "question_he": "אם התכלית היא כאן, למה צריך את כל העולמות שבאמצע?",
+     "text_en": "Someone in the class asks: for the higher worlds it is only a descent, and what matters depends on the Creator's power alone. He could have made this world at once. So why all the worlds in between? It seems to Reb Chaim Shalom that this question is asked somewhere in just these words. He recalls the answer too, but not where it is written. The purpose is indeed the essence. But one cannot come to the work that brings us near it except through revelations. And we are not as cut off as we seem: the higher worlds have an influence on us.",
+     "text_he": "מישהו בשיעור שואל: לעולמות העליונים זוהי רק ירידה, והתכלית תלויה רק בכוח הבורא. הוא היה יכול לברוא את העולם הזה מיד. בשביל מה כל העולמות שבאמצע? נדמה לו לר' חיים שלום ששואלים זאת ממש בנוסח הזה, והוא אינו זוכר היכן. גם את התשובה הוא זוכר, אבל לא היכן היא כתובה. נכון שהתכלית היא העצמות, אבל אי אפשר להגיע לעבודה שמקרבת אותנו לעצמות אלא על ידי גילויים. ואיננו מנותקים כל כך כמו שנראה: העולמות העליונים משפיעים עלינו.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1036.1,
+       "e": 1111.3,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1152.0,
+       "e": 1192.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-whole-face",
+     "ord": 2,
+     "kind": "mashal",
+     "title_en": "Even accepting the yoke needs a face",
+     "title_he": "גם לקבלת עול צריך פנים",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Kabbalah speaks of a point, a line and a *partzuf*, a face. A face has eyes, ears, a nose and a mouth together. Even *malchus*, which in us is accepting the yoke, needs a whole face: some *chesed* in it, some *gevurah*, a moment of love and a moment of awe. If it is only dry obedience, it isn't considered built. Love is a feeling, and so is awe, and feeling is already revelation.",
+     "text_he": "בקבלה מדברים על נקודה, קו ופרצוף. בפנים יש יחד עיניים, אוזניים, אף ופה. גם מלכות, שהיא אצלנו קבלת עול, צריכה פרצוף שלם: חסד שבמלכות, גבורה שבמלכות, רגע של אהבה ורגע של יראה. אם יש רק קבלת עול יבשה, זה לא נקרא בנין המלכות. אהבה היא רגש, וגם יראה היא רגש, ורגש הוא כבר גילוי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1195.7,
+       "e": 1304.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-awakening",
+     "ord": 3,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A person cannot come to work that truly reaches the essence unless some revelation comes first. In plain words, that means an awakening. Getting out of bed is *iskafya*. But there has to be some *geshmak* mixed in with it, and that is the revelation.",
+     "text_he": "אי אפשר להגיע לעבודה שבאמת נוגעת בעצמות, אלא אם כן קודם לה גילוי. ובלשון פשוטה: התעוררות. לקום מהמיטה זו אתכפיא. אבל חייבת להיות בזה תערובת של איזה געשמאק, וזהו הגילוי.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1306.3,
+       "e": 1351.3,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1326.1,
+       "e": 1333.2,
+       "role": "unclear"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-coffee",
+     "ord": 4,
+     "kind": "mashal",
+     "title_en": "A cup of hot coffee for getting up at Chatzos",
+     "title_he": "כוס קפה חם למי שקם לחצות",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom quotes it from the Baal Shem Tov: a person should tell himself, get up for Chatzos, and we'll give you a cup of hot coffee. Is it still *iskafya* if he got up for the coffee? Nobody gets up in the night for that, not even a drunkard. It is always *iskafya*, but something has to be mixed into it. Sometimes that is an enjoyment of the spirit, and sometimes a plain, physical one, like the cholent on Shabbos. In the end that too adds to Yiddishkeit.",
+     "text_he": "ר' חיים שלום מביא בשם הבעל שם טוב: שיאמר אדם לעצמו, קום לחצות, וניתן לך כוס קפה חם. האם זו עדיין אתכפיא, אם קם בשביל הקפה? אין דבר כזה, אפילו שיכור לא קם בשביל זה. תמיד זו אתכפיא, אבל צריך להכניס לתוכה תערובת. לפעמים זה געשמאק רוחני, ולפעמים געשמאק של למטה, כמו הטשאלנט בשבת. סוף סוף גם זה מוסיף ביידישקייט.",
+     "source_en": "The Baal Shem Tov, as he quotes it",
+     "source_he": "הבעל שם טוב, כפי שהוא מביא",
+     "whose": [
+      "source",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1357.5,
+       "e": 1428.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-kugel",
+     "ord": 5,
+     "kind": "story",
+     "title_en": "\"See that they eat more kugel\"",
+     "title_he": "\"תדאג שיאכלו יותר קוגל\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Reb Chaim Shalom heard that two rebbes once met, and one of them complained that the young people were dropping away. The other told him: see to it that they eat more kugel, and everything will be all right. So sometimes even a physical enjoyment helps, and in any case enjoyment of the spirit is the regular way. Revelations have to take part. Without them people will not come to *iskafya* and *is'hapcha*.",
+     "text_he": "ר' חיים שלום שמע שפעם נפגשו שני רביים, ואחד מהם התאונן שהנוער נושר. אמר לו השני: תדאג שיאכלו יותר קוגל, והכל יהיה בסדר. הרי שלפעמים גם געשמאק גשמי מסייע, ועל כל פנים געשמאק ברוחניות, זהו הסדר. חייבת להיות השתתפות של גילויים, ובלעדיהם לא יגיעו לאתכפיא ואתהפכא.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1431.4,
+       "e": 1435.9,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1449.4,
+       "e": 1490.7,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-who-spoke",
+     "ord": 6,
+     "kind": "story",
+     "title_en": "\"Who was speaking from your mouth?\"",
+     "title_he": "\"מי דיבר מן הפה שלך?\"",
+     "question_en": null,
+     "question_he": null,
+     "text_en": "A mashpia always urged people to put *geshmak*, enjoyment, into their davening and their mitzvos. A bochur came to him to complain. What we need is accepting the yoke, and that means without pleasure. One Purim morning, when they came with *mishloach manos*, the mashpia gave him his answer. \"Who was speaking from your mouth? The *yetzer hara*. He wants you to lose the enjoyment, so he tells you that the main thing is the yoke. Once you've gone over to that, he already knows how to manage the rest.\"",
+     "text_he": "משפיע אחד היה תמיד מעודד להכניס געשמאק בתפילה ובמצוות. בא אליו בחור להתאונן: הרי צריך קבלת עול, וקבלת עול היא דווקא בלי תענוג. בבוקר של פורים אחד, כשבאו עם משלוח מנות, השיב לו המשפיע: \"מי דיבר מן הפה שלך? היצר הרע. הוא רוצה שתאבד את הגעשמאק, אז הוא אומר לך שהעיקר הוא קבלת עול. אחרי שתעבור לזה, הוא כבר יודע איך להסתדר הלאה.\"",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "other",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1495.0,
+       "e": 1569.9,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-minimum",
+     "ord": 7,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "Once a person comes to *iskafya* and *is'hapcha*, it already reaches the essence. But for a Jew to do it he must have some revelation, at least a minimum of enjoyment. And every enjoyment is a revelation. Mainly this means enjoyment in the spirit, and that is what the higher worlds are needed for. But a physical enjoyment, when it is for the sake of the spiritual, is a help too.",
+     "text_he": "ברגע שמגיעים לאתכפיא ואתהפכא, זה כבר מגיע עד העצמות. אבל כדי שיהודי יעשה זאת, חייב להיות לו איזה גילוי, לפחות מינימום של געשמאק. וכל געשמאק הוא גילוי. העיקר הוא געשמאק ברוחניות, ובשביל זה צריך את העולמות העליונים. אבל גם געשמאק בגשמיות, כשהוא בשביל הרוחניות, הוא עזרה.",
+     "source_en": null,
+     "source_he": null,
+     "whose": [
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1574.1,
+       "e": 1596.6,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1606.3,
+       "e": 1631.8,
+       "role": "main"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "ch5-korach",
+   "ord": 6,
+   "on_text": false,
+   "title_en": "One reason on the outside, another inside: enjoying Torah, and Korach",
+   "title_he": "סיבה בחיצוניות וסיבה בפנימיות: התענוג בתורה, וקורח",
+   "summary_en": "The Rebbe often says that a thing has an outer reason and an inner one. Two examples: the pleasure of learning Torah, and Korach's quarrel.",
+   "summary_he": "הרבי אומר פעמים רבות שיש לדבר סיבה חיצונית וסיבה פנימית. שתי דוגמאות: התענוג בלימוד התורה, והמחלוקת של קורח.",
+   "in_maamar_en": null,
+   "in_maamar_he": null,
+   "opening_words_he": null,
+   "starts": {
+    "qid": "rid:1004116",
+    "s": 1636.2
+   },
+   "blocks": [
+    {
+     "block_id": "ch5-pleasure-in-torah",
+     "ord": 1,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "In a maamar for Tu BiShvat, as Reb Chaim Shalom tells it, the Rebbe says the day is about pleasure in Yiddishkeit. In mitzvos the main thing is accepting the yoke, and in Torah it is pleasure. But isn't the pleasure of learning just the pleasure of a good idea? On the outside, yes. Inside, a Jew enjoys learning because of the G-dliness that is in it.",
+     "text_he": "במאמר של ט\"ו בשבט, כפי שמספר ר' חיים שלום, אומר הרבי שענינו של היום הוא תענוג ביהדות. במצוות העיקר הוא קבלת עול, ובתורה העיקר הוא תענוג. אבל הרי התענוג בלימוד בא לכאורה מן השכל? בחיצוניות, כן. בפנימיות, הגעשמאק שיש ליהודי בתורה הוא מצד האלקות שבה.",
+     "source_en": "The Rebbe, a maamar for Tu BiShvat",
+     "source_he": "הרבי, מאמר לט\"ו בשבט",
+     "whose": [
+      "rebbe",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1636.2,
+       "e": 1706.3,
+       "role": "main"
+      }
+     ]
+    },
+    {
+     "block_id": "ch5-korach-wanted",
+     "ord": 2,
+     "kind": "explanation",
+     "title_en": null,
+     "title_he": null,
+     "question_en": null,
+     "question_he": null,
+     "text_en": "The plain story of Korach is that he was jealous. The Rebbe, as Reb Chaim Shalom tells it, says that this was the outside. Inside, Korach held that the service of G-d should be only essence, without revelation. That is why he said, \"The whole congregation is holy, and G-d is among them, so why do you raise yourselves up?\" And this was his mistake. He thought that only the essence matters. The truth is that the essence itself has to be revealed.",
+     "text_he": "על קורח כתובים דברים פשוטים, שהיתה לו קנאה. הרבי מסביר, כפי שמספר ר' חיים שלום, שזה היה בחיצוניות. בפנימיות סבר קורח שעבודת ה' צריכה להיות רק עצמות, בלי גילוי. לכן אמר \"כל העדה כולם קדושים ובתוכם ה', ומדוע תתנשאו\". וזו היתה הטעות שלו. הוא חשב רק עצמות, והאמת היא שהעצמות צריך להיות בגילוי.",
+     "source_en": "The Rebbe, as he tells it",
+     "source_he": "הרבי, כפי שהוא מספר",
+     "whose": [
+      "rebbe",
+      "teacher"
+     ],
+     "audio": [
+      {
+       "qid": "rid:1004116",
+       "s": 1719.9,
+       "e": 1773.5,
+       "role": "main"
+      },
+      {
+       "qid": "rid:1004116",
+       "s": 1814.4,
+       "e": 1825.0,
+       "role": "again"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

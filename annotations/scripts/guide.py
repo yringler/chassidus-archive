@@ -1,9 +1,11 @@
 """Study guides (../docs/guides.md): fill the times of a chapter from its transcripts, check it, and make a page to
-read it on. Guides are in the private repository, guides/<guide_id>/chapter-NN.json.
+read it on, and write what the sites may show. Guides are in the private repository, guides/<guide_id>/chapter-NN.json.
 
     python3 -I annotations/scripts/guide.py fill    <chapter.json> <transcripts folder>
     python3 -I annotations/scripts/guide.py check   <chapter.json> <transcripts folder> <results folder>
     python3 -I annotations/scripts/guide.py preview <chapter.json or guide.json> <page.html>
+    python3 -I annotations/scripts/guide.py publish <guide.json>    writes ../data/guides/<guide_id>/, when config/release.json
+                                                                    names the guide
 
 The transcripts folder holds <id>.json.gz, <id> being the number of the qid. Nothing here judges whether a block is
 true to the class: that takes a reader who has the transcript, and a person who listens.
@@ -26,6 +28,9 @@ WORDS = {"block": 110, "story": 150, "overview": (50, 110), "summary": 35, "in_m
 GAP = 45                                        # seconds of class that may go unmentioned
 PAIRS = {"chapter": ("title", "line", "overview"), "section": ("title", "summary", "in_maamar"),
          "block": ("title", "question", "text", "source"), "question": ("q",), "term": ("term", "gloss")}
+CLIPS = ("main", "again", "unclear")            # unclear: the class speaks here, and the transcript does not say what
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.normpath(os.path.join(HERE, "..", "data", "guides"))
 HEB = re.compile(r"[\u0590-\u05ff]")
 
 
@@ -132,7 +137,14 @@ def check(ch, segs, flags):
                 warn.append(f"{where}: {count(b['text_en'])} words")
             if not b["audio"]:
                 err.append(f"{where}: no audio")
+            unclear = any(a["role"] == "unclear" for a in b["audio"])
+            if not b["text_en"] and not (unclear and (b["title_en"] or b["question_en"])):
+                err.append(f"{where}: no text; a place that is not clear has a title and a clip with the role unclear")
+            if b["text_en"] and all(a["role"] == "unclear" for a in b["audio"]):
+                err.append(f"{where}: its text rests only on a place that is not clear")
             for a in b["audio"]:
+                if a["role"] not in CLIPS:
+                    err.append(f"{where}: role {a['role']}")
                 for f in flags.get(a["qid"], ()):
                     if f["level"] == "note" or f["e"] <= a["s"] or f["s"] >= a["e"]:
                         continue
@@ -171,12 +183,14 @@ LABEL = {"en": {"mashal": "Mashal", "story": "Story", "practice": "In practice",
                 "in": "In the maamar", "qs": "Questions this chapter answers", "terms": "Terms", "read": "Read chapter {n}",
                 "ch": "Chapter {n}", "made": "Machine-made from the recorded classes. The recording is the source. Draft: nobody has listened to check it yet.",
                 "again": "again", "class": "Class", "whole": "Read the whole maamar", "chapters": "Chapters", "contents": "Contents",
-                "stories": "Stories", "meshalim": "Meshalim", "before": "Before", "after": "Next"},
+                "stories": "Stories", "meshalim": "Meshalim", "before": "Before", "after": "Next",
+                "unclear": "The transcript wasn't clear enough here."},
          "he": {"mashal": "משל", "story": "סיפור", "practice": "בעבודה", "aside": "הערה", "off": "מחוץ לפנים המאמר",
                 "in": "במאמר", "qs": "שאלות שהפרק עונה עליהן", "terms": "מושגים", "read": "לקריאת פרק {n}",
                 "ch": "פרק {n}", "made": "נעשה במחשב מתוך השיעורים המוקלטים. ההקלטה היא המקור. טיוטה: עדיין לא נבדק בהאזנה.",
                 "again": "שוב", "class": "שיעור", "whole": "לקריאת המאמר כולו", "chapters": "פרקים", "contents": "תוכן",
-                "stories": "סיפורים", "meshalim": "משלים", "before": "הקודם", "after": "הבא"}}
+                "stories": "סיפורים", "meshalim": "משלים", "before": "הקודם", "after": "הבא",
+                "unclear": "התמלול לא היה ברור מספיק כאן."}}
 SITE = {"chabadorg": "chabad.org", "chabadlibrary": "chabadlibrary.org"}
 STYLE = """:root{--bg:#fbf9f4;--ink:#1d1b16;--quiet:#5c5649;--line:#ddd6c6;--link:#3b3f9e}
 @media(prefers-color-scheme:dark){:root{--bg:#17160f;--ink:#ece7da;--quiet:#a8a08c;--line:#3a372b;--link:#aab0ff}}
@@ -193,9 +207,11 @@ summary b{font-size:1.12rem;font-weight:600;line-height:1.3}summary .quiet{displ
 @media print{body{background:#fff;color:#000;font-size:11pt}nav,button{display:none}.page[hidden]{display:block}html[lang=en] .he[hidden],html[lang=he] .en[hidden]{display:none}.page+.page{break-before:page}.b{break-inside:avoid}}"""
 
 
-def times(b, x, by_qid):
+def times(b, x, by_qid, unclear=False):
     out = []
     for a in b["audio"]:
+        if (a["role"] == "unclear") != unclear:
+            continue
         c, at = by_qid.get(a["qid"]), clock(a["s"])
         if c:
             url = html.escape(f"{c['audio_url']}#t={int(a['s'])},{int(a['e'])}")
@@ -209,7 +225,10 @@ def block_html(b, x, by_qid):
     head = b["question_" + x] or b["title_" + x]
     head = f"<b>{inline(head)}</b>" if head else ""
     top = f"<p>{lab}{head}</p>" if lab or head else ""
-    return f'<div class="b {b["kind"]}" id="{x}-{b["block_id"]}">{top}<p>{inline(b["text_" + x])} {times(b, x, by_qid)}</p></div>'
+    text = f'<p>{inline(b["text_" + x])} {times(b, x, by_qid)}</p>' if b["text_" + x] else ""
+    if any(a["role"] == "unclear" for a in b["audio"]):
+        text += f'<p class="quiet">{LABEL[x]["unclear"]} {times(b, x, by_qid, True)}</p>'
+    return f'<div class="b {b["kind"]}" id="{x}-{b["block_id"]}">{top}{text}</div>'
 
 
 def reads(row, x):
@@ -282,12 +301,83 @@ show(q('.page.en')[0]);addEventListener('hashchange',go);go();addEventListener('
             f'<button id="a">Open or close all / פתח או סגור הכל</button></nav>{both}</main><script>{script}</script></body></html>')
 
 
+def pairs(row, kind):
+    return {f"{f}_{x}": row.get(f"{f}_{x}") for f in PAIRS[kind] for x in ("en", "he")}
+
+
+def shown(ch):
+    """A chapter as it may be published: these fields and no others (../data/README.md)."""
+    def block(b):
+        return {"block_id": b["block_id"], "ord": b["ord"], "kind": b["kind"], **pairs(b, "block"), "whose": b["whose"],
+                "audio": [{k: a[k] for k in ("qid", "s", "e", "role")} for a in b["audio"]]}
+
+    def section(s):
+        return {"section_id": s["section_id"], "ord": s["ord"], "on_text": s["on_text"], **pairs(s, "section"),
+                "opening_words_he": s.get("opening_words_he"), "starts": {k: s["audio"][0][k] for k in ("qid", "s")},
+                "blocks": [block(b) for b in s["blocks"]]}
+    return {"n": ch["n"], **pairs(ch, "chapter"), "text_links": [{k: t[k] for k in ("site", "url")} for t in ch["text_links"]],
+            "class_seconds": ch["class_seconds"], "questions": [{"section_id": q["section_id"], **pairs(q, "question")} for q in ch["questions"]],
+            "terms": [{"term_id": t["term_id"], **pairs(t, "term")} for t in ch["terms"]], "sections": [section(s) for s in ch["sections"]]}
+
+
+def texts(row, where=""):
+    """Every written text of a published chapter, with the id it stands under."""
+    if isinstance(row, list):
+        for x in row:
+            yield from texts(x, where)
+    elif isinstance(row, dict):
+        where = row.get("block_id") or row.get("section_id") or row.get("term_id") or where
+        for k, v in row.items():
+            if isinstance(v, str) and k[-3:] in ("_en", "_he"):
+                yield where, v
+            elif isinstance(v, (list, dict)):
+                yield from texts(v, where)
+
+
+def publish(folder, out=OUT):
+    """-> what stops it, or [] when the guide is written to `out`. A person who is not on an approved list stops it."""
+    import names as N
+    import public as P
+    import results as R
+    guide = T.read_json(os.path.join(folder, "guide.json"))
+    gid, off = guide["guide_id"], P.config("rights")["off"]
+    if gid not in P.config("release")["guides"]:
+        return [f"{gid} is not in guides in config/release.json"]
+    if guide["teacher_id"] in off["speakers"] or any(c["qid"] in off["recordings"] or c["qid"].split(":")[0] in off["sources"] for c in guide["classes"]):
+        return [f"{gid}: its teacher, a class or a source is switched off in config/rights.json"]
+    repo = os.path.abspath(os.path.join(folder, "..", ".."))
+    allowed, read = N.load(repo) | {N.key(n) for n in guide["names_checked"]["names"]}, {}
+    for c in guide["classes"]:
+        read[c["qid"]] = R.load(repo, c["qid"], R.current(repo, c["qid"], R.approved(repo)))
+    chapters = [shown(T.read_json(os.path.join(folder, f"chapter-{n:02d}.json"))) for n in guide["chapters"]]
+    top = {"guide_id": gid, "teacher_id": guide["teacher_id"], "piece_sid": guide["piece_sid"], **pairs(guide, "chapter"),
+           "text_links": [{k: t[k] for k in ("site", "url")} for t in guide["text_links"]],
+           "classes": [{"qid": c["qid"], "n": c["n"], "title_en": c["title_en"], "title_he": c["title_he"], "rough": P.rough(read[c["qid"]][0])} for c in guide["classes"]],
+           "chapters": guide["chapters"]}
+    people = P.Names({k: [x for _, items in read.values() for x in items[k]] for k in ("mentions", "moments")}, allowed)
+    held = [f"{gid} {where}: names a person who is not on an approved list: {text[:120]}" for row in [top, *chapters] for where, text in texts(row) if people.held(text)]
+    if held:
+        return held
+    os.makedirs(os.path.join(out, gid), exist_ok=True)
+    for name, row in [("guide", top), *((f"chapter-{c['n']:02d}", c) for c in chapters)]:
+        with open(os.path.join(out, gid, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(row, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    return []
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=("fill", "check", "preview"))
+    p.add_argument("command", choices=("fill", "check", "preview", "publish"))
     p.add_argument("chapter")
-    p.add_argument("rest", nargs="+")
+    p.add_argument("rest", nargs="*")
     a = p.parse_args()
+    if a.command == "publish":
+        stops = publish(os.path.dirname(os.path.abspath(a.chapter)))
+        print("\n".join(stops) or "written")
+        return 1 if stops else 0
+    if len(a.rest) != {"preview": 1, "fill": 1, "check": 2}[a.command]:
+        p.error("see the top of this file for what each command takes")
     ch = T.read_json(a.chapter)
     if a.command == "preview":
         folder = os.path.dirname(a.chapter)

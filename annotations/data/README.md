@@ -25,3 +25,21 @@
 | `moments` | a moment | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`, `teaches_*`, `answer_*`, `extent`, `basis`, `stands_alone`, `hedged` |
 
 `*` is `en` and `he`; a language that is not approved is left out of the row. Times are seconds.
+
+## guides/
+
+Study guides ([../docs/guides.md](../docs/guides.md)), one folder a guide, written by `../scripts/guide.py publish`. Never edit them here: correct the guide in the private repository and publish again. The warning above holds for them too.
+
+`guide.json`: `guide_id`, `teacher_id` (unified speaker), `piece_sid` (the text taught), `title_*`, `line_*`, `overview_*`, `text_links` (`site`, `url`), `classes` (`qid`, `n`, `title_*`, `rough` as in `cards`), `chapters` (numbers, in order).
+
+`chapter-NN.json`: `n`, `title_*`, `line_*`, `overview_*`, `text_links`, `class_seconds` (class time on this chapter), `questions` (`q_*`, `section_id` that answers it), `terms` (`term_id`, `term_*`, `gloss_*`), and `sections`:
+
+| Level | Columns |
+|---|---|
+| section | `section_id`, `ord`, `on_text` (false: away from the text), `title_*`, `summary_*`, `in_maamar_*` (what the text itself says; null away from it), `opening_words_he` (printed words the section begins at), `starts` (`qid`, `s`), `blocks` |
+| block | `block_id`, `ord`, `kind` (`explanation`, `question`, `mashal`, `story`, `practice`, `aside`), `title_*`, `question_*`, `text_*`, `whose` (`source`, `teacher`, `rebbe`, `other`, `unclear`), `source_*`, `audio` |
+| audio | `qid`, `s`, `e`, `role`: `main`, `again` (a second telling), `unclear` |
+
+- Play a clip from `s` to `e` and stop at `e`: what follows may have been left out on purpose.
+- A clip with the role `unclear` marks words the transcript lost. The page says so there and offers the clip. A block that is only that has no `text_*`.
+- A text may hold `*italics*` for a transliterated term, and nothing else.

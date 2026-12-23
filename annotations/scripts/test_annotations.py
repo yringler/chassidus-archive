@@ -445,6 +445,29 @@ class Guide(unittest.TestCase):
         e = self.errors(ch)
         self.assertTrue(any("one language" in x for x in e) and any("used twice" in x for x in e))
 
+    def test_a_place_that_is_not_clear_is_named(self):
+        ch = chapter()
+        b = ch["sections"][0]["blocks"][0]
+        b.update(kind="explanation", text_en=None, text_he=None)
+        self.assertIn("no text", self.errors(ch)[0])
+        b["audio"][0]["role"] = "unclear"
+        self.assertEqual(self.errors(ch), [])
+        page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
+        self.assertIn("The transcript wasn't clear enough here.", page)
+        self.assertNotIn("None", page)
+        b.update(text_en="So he said.", text_he="כך אמר.")
+        self.assertIn("rests only on", self.errors(ch)[0])
+
+    def test_published_fields_only(self):
+        ch = dict(G.fill(chapter(), self.segs), class_seconds=300, notes=["private"], made={}, omitted=[{"note": "private"}])
+        ch["sections"][0].update(ord=1, opening_words_method="private")
+        ch["sections"][0]["blocks"][0].update(ord=1, begins_class="private")
+        out = G.shown(ch)
+        self.assertFalse({"notes", "made", "omitted", "flags_handled", "covers"} & set(out))
+        self.assertNotIn("private", json.dumps(out))
+        self.assertNotIn("quote", json.dumps(out))
+        self.assertIn(("b1", "A home below"), list(G.texts(out)))
+
     def test_preview_escapes(self):
         ch = chapter()
         ch["sections"][0]["blocks"][0]["text_en"] = "<script>x</script> *bittul*"
