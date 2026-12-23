@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebYear } from '../../../framework/modules/course/index';
+import { guideLine } from '../../../framework/modules/guide/index';
 import { sections, sortInClass, type Sec, onMaamarimSite } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { params, strList, type Params } from './lib';
@@ -111,7 +112,8 @@ const ryMaamarim: ModuleDef = {
     const intro = p['intro'] ? `<p class="ry-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
     const sub = `${num(m.size)} ${ctx.b({ en: 'maamarim', he: 'מאמרים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
     const legend = p['others'] ? `<p class="ry-legend" id="ry-oth">${ctx.b({ en: '+N: other teachers have classes on this maamar; the link opens all of them in the Maamarim collection.', he: '+N: מגידי שיעור נוספים לימדו מאמר זה; הקישור פותח את כל השיעורים עליו באוסף המאמרים.' })}</p>` : '';
-    return `${pageHead(ctx, ctx.b(page.title), sub)}${intro}${legend}${body}`;
+    const guide = [...m.keys()].map((sid) => guideLine(ctx, sid)).filter(Boolean).map((g) => `<p class="ry-intro">${g}</p>`).join('');
+    return `${pageHead(ctx, ctx.b(page.title), sub)}${intro}${guide}${legend}${body}`;
   },
 };
 export default ryMaamarim;

@@ -74,7 +74,7 @@ Explore's `/stories/told` lists the tellers, and `/stories/told/<speaker id>` th
 
 What a guide is and how one is made: [../../annotations/docs/guides.md](../../annotations/docs/guides.md). The published files (`annotations/data/public/guides/`, made for each build with the class notes) become `guides.json` in the data build (`Guide` in `packages/data/src/types.ts`), and the framework module `guide` (`minisites/framework/modules/guide/`) prints them: the list, a guide's front page, a page a chapter, and the whole guide for print. A site gets the guides that name it in `site`; its `site.json` needs the four routes at the top of the module.
 
-- The first: `/reb-chaim-shalom/guides/basi-legani-5711/`. Ways in: his home, the maamar's page on his site and on maamarim, "Begin here" on `/maamarim/basi-legani/`, and the archive page of each of the nine recordings.
+- The first: `/reb-chaim-shalom/guides/basi-legani-5711/`. Ways in: his home (a section of its own after "Start here", `guideShelf`), his menu, his Maamarim list, the maamar's page on his site and on maamarim, "Begin here" on `/maamarim/basi-legani/`, and the archive page of each of the nine recordings.
 - Every page has the notice before the text. Where the transcript lost the words, the page says "The transcript wasn’t clear enough here." and offers the clip.
 - Sections start closed: their titles and summaries are the chapter's index, and no page passes 3 screens (UX review, 2026-12-23).
 

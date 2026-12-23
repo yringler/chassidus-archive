@@ -38,6 +38,7 @@ const W = {
   again: ['again', 'ושוב'],
   read: ['Read the maamar', 'לקריאת המאמר'],
   readChapter: ['Read this chapter in the maamar', 'לקריאת הפרק במאמר'],
+  uses: ['AI-written notes on the classes, to read, listen along with and print', 'סיכום השיעורים שנכתב בבינה מלאכותית, לקריאה, להאזנה ולהדפסה'],
   print: ['Print the whole guide', 'להדפסת המדריך כולו'],
   printNow: ['Print', 'הדפסה'],
   printNote: ['The whole guide is long (almost 50 pages for nine chapters). It prints in the language you are reading now. To print one chapter, print its own page.', 'המדריך כולו ארוך (יותר מ־40 עמודים לתשעה פרקים). הוא יודפס בשפה שבה אתם קוראים עכשיו. להדפסת פרק אחד, הדפיסו את העמוד שלו.'],
@@ -74,6 +75,15 @@ export function guidePath(g: Guide, chapter?: number | 'print'): string {
 /** "Study guide: …", a line linking to the guides on a maamar; empty when there is none. For the pages of any mini-site. */
 export function guideLine(ctx: SiteCtx, piece: string): string {
   return ctx.model.guides.filter((g) => g.piece_sid === piece).map((g) => `<a class="ms-guide" href="${esc(guidePath(g))}">${w(W.guide)}: ${words(g.title)}</a>`).join(' ');
+}
+
+/** The site's guides as cards under a heading, for its home page; empty when it has none. `cls` styles the list, a card and its title. */
+export function guideShelf(ctx: SiteCtx, cls: { list: string; card: string; title: string; sub: string }): string {
+  const all = guides(ctx);
+  if (!all.length) return '';
+  const card = (g: Guide): string => `<li><a class="${cls.card}" href="${esc(guidePath(g))}"><span class="${cls.title}">${words(g.title)}</span><span class="${cls.sub}">${words(g.line)}</span>`
+    + `<span class="ms-n">${[bi(`${g.chapters.length} chapters`, `${g.chapters.length} פרקים`), w(W.uses)].join(SEP)}</span></a></li>`;
+  return `<section class="ms-guides"><h2><a href="${esc(`${ctx.base}/guides/`)}">${w(W.guides)}</a></h2><ul class="${cls.list}">${all.map(card).join('')}</ul></section>`;
 }
 
 const CSS = `
