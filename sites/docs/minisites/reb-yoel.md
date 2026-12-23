@@ -97,3 +97,7 @@ Concept items 1–5. Specific: the `topic:sugya_*` subjects with labels; series 
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 5,055 → 5,252 recordings, 3,743 → 3,994 h. The [V] counts above are from before. Of the new rows, 120 go to `/maamarim/` and 77 to `/farbrengens/`.
+
+## Chazara section (2026-12-23)
+
+The owner decided that a chazara is not a farbrengen and that this site should have a section for it ([owner decision 20](../owner-decisions.md)). `/chazara/`, `/chazara/<year>/` and `/chazara/undated/` hold his 386 reviews of the Rebbe's farbrengens (346 h), by the farbrengen each reviews; `/farbrengens/` keeps the 410 recordings (487 h) of farbrengens he held. The home has six doors and the navigation eight entries. How it is laid out: [yoelchazara-default.md](yoelchazara-default.md#the-chazara-section-of-reb-yoel).

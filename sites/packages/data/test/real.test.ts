@@ -117,7 +117,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
     // chasidut stubs and deleted items (d1-15) are left out like duplicates
     // and so are ytchassidus stubs (d1-16)
-    const weak = (d: { flags: string[] }): boolean => d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted') || d.flags.includes('ytchassidus_stub');
+    const weak = (d: { flags: string[] }): boolean => d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted') || d.flags.includes('ytchassidus_stub') || d.flags.includes('yoelchazara_stub');
     expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of && !weak(d)).length);
     // `canonical` counts the rows that carry work:tanya itself, duplicates included; the total drops the duplicates
     // and adds rows that carry only a Tanya part or chapter. Since unified adds a section's parent work to the row
@@ -173,7 +173,7 @@ describe.skipIf(!haveData)('the real build', () => {
 
   it('d1-9: series span and rank carried from unified', () => {
     const series = JSON.parse(readFileSync(join(a, DATA_FILES.series), 'utf8')) as Series[];
-    const unified = series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus');
+    const unified = series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara');
     // series_ord: 1..N over the unified series once each; null on teacher folders
     expect(unified.map((s) => s.series_ord).sort((x, y) => (x ?? 0) - (y ?? 0))).toEqual(unified.map((_, i) => i + 1));
     expect(series.filter((s) => s.kind === 'teacher_folder').every((s) => s.series_ord === null && s.span_method === null)).toBe(true);
@@ -216,7 +216,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const z = idx.src.flatMap((s, o) => (s === 'zichronos' ? [o] : []));
     expect(z.length).toBe(916);
     // the zichronos rows come last but for the chasidut rows (d1-15) and the ytchassidus rows (d1-16), z-<site id>
-    const nC = idx.src.filter((s) => s === 'chasidut' || s === 'ytchassidus').length;
+    const nC = idx.src.filter((s) => s === 'chasidut' || s === 'ytchassidus' || s === 'yoelchazara').length;
     expect(z[0]).toBe(idx.n - 916 - nC);
     expect(idx.id[z[0] as number]).toMatch(/^z-[a-z0-9-]+$/);
     // 405 pieces point at their full recording; 19 copies are dup rows

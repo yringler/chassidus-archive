@@ -6,7 +6,9 @@ One issue a week: the maamarim of Torah Or and Likkutei Torah on the week's pars
 
 - **The Rebbe's voice**: maamarim and sichos in the Rebbe's own voice, by year.
 - **Maamarim**: one block per maamar (its opening words, the ד"ה), listing every teacher who taught it. Open a block to hear the classes; the link under it opens the maamar in the [Maamarim](/maamarim/) collection.
-- **Sichos**, **short ideas** and **more classes** on the parsha.
+- **Sichos** on the parsha.
+- **Chazaras**: Reb Yoel Kahn's reviews of the Rebbe's farbrengens of that Shabbos.
+- **Short ideas** and **more classes** on the parsha.
 
 The length buttons narrow a page to classes under 20 minutes, classes of about an hour, or parts of a longer series.
 
@@ -16,6 +18,6 @@ The length buttons narrow a page to classes under 20 minutes, classes of about a
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com), **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The calendar is computed with Hebcal.
+Recordings from **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com), **chasidut.net** (video.chasidut.net), the **@chassidus YouTube channel** and **Reb Yoel Kahn’s chazaras** (from a podcast of them and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The calendar is computed with Hebcal.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are listed on the [collections page](/).

@@ -1,0 +1,15 @@
+{
+ "dataset":"r2_layout",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":400,
+ "rows":719,
+ "bytes":150507,
+ "fields":["key","origin","id","r2_key","layout_version"],
+ "built_by":"yoelchazara/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-000001-000400.jsonl","rows":400,"key_min":1,"key_max":400,"bytes":86398,"sha256":"47922f12eea9f6f511c797ea213e0aecb4b8bdb663e690cdda31636771d68ec7"},
+  {"file":"ids-000401-000719.jsonl","rows":319,"key_min":401,"key_max":719,"bytes":64109,"sha256":"3f6045ec629874244c471edd7d61dbeee1d9a7a0f0d8c2f8616888119180c661"}
+ ]
+}

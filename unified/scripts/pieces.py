@@ -93,7 +93,7 @@ def validate_override(ctx, name, d):
         return 'decision must be a list of piece sids or an object'
     return None
 
-BLOCK_GENRES = ('genre:niggun', 'genre:story', 'genre:farbrengen', 'genre:yechidus', 'genre:daily')
+BLOCK_GENRES = ('genre:niggun', 'genre:story', 'genre:farbrengen', 'genre:chazara', 'genre:yechidus', 'genre:daily')
 SERIES_LABEL = re.compile(r'series\s*#', re.I)
 # words of a label that names numbered divisions, not a maamar (`כמה פרקים`, `מאמר א - מאמר כח`, `אות ו`)
 DIVISION_WORDS = {'פרק', 'פרקים', 'אות', 'אותיות', 'מאמר', 'מאמרים', 'סימן', 'סימנים', 'חלק', 'חלקים', 'שיעור',

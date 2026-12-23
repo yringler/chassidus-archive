@@ -98,6 +98,7 @@ export const STRINGS = {
   srcMgourarie: ["Bais Levi Yitzchok of Pomona's Telegram channel", 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   srcChasidut: ['chasidut.net', 'חסידות.נט'],
   srcYtchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב \u200e@chassidus'],
+  srcYoelchazara: ['Reb Yoel Kahn’s chazaras', 'החזרות של ר׳ יואל כהן'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

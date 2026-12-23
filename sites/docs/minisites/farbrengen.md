@@ -351,3 +351,7 @@ Data build `ecb833bca9a7d81a` (commit ca069ac6). The event pairs settled by audi
 **Acceptance (measured):** `test/acceptance.md`, all met: 4,484 rows / 6,161 h, all on a page; 813 `/e/` pages, none with one recording; 19 Kislev's pages list 1,060; largest page 392 KB; 1,254 files; every old address lands.
 
 **Data gaps:** 295 channel farbrengens name no speaker (G4); only 2 channel rows carry a `speaker_name`; 104 rows have no language; 209 farbrengens have no date or month.
+
+## Chazaras left the site (2026-12-23)
+
+R' Yoel Kahn's reviews of the Rebbe's farbrengens are `genre:chazara` now ([owner decision 20](../owner-decisions.md)), so this site's selection no longer takes them: 4,530 recordings and 6,150 hours became 4,144 and 5,805. That includes Heichal Menachem's chazaras, which stood here under his name before the new source came. The about page points to the [Chazara section of reb-yoel](yoelchazara-default.md#the-chazara-section-of-reb-yoel).

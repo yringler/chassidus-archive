@@ -2,7 +2,7 @@
  * parsha's issue page: one parsha (`/parsha/<parsha>/`) or a joined double parsha
  * (`/parsha/vayakhel-pekudei/`), as a weekly magazine: a masthead in the chumash's colour,
  * the Shabbosos it is read on (diaspora by default, Israel where it differs), then the bands
- * (the Rebbe's voice; maamarim grouped by ד"ה; sichos; short ideas; more classes), each band a
+ * (the Rebbe's voice; maamarim grouped by ד"ה; sichos; chazaras; short ideas; more classes), each band a
  * closed group (C2, `g-<part>-<band>`; the Rebbe's opens when it holds 10 rows or fewer on a
  * single parsha), under the page's own index.
  * Long pages split at `<path>page/<n>/` like the framework's lists, saying why (`data-paged-why`).

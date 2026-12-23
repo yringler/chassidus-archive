@@ -44,7 +44,7 @@ def not_counted():
     for x in sources.jsonl("gurari/data/crosswalk/hm/*.jsonl"):
         if x.get("tier") == "A" and x.get("unified_rid") is not None and x.get("drive_id") in drive:
             drop.add(f"gu:{drive[x['drive_id']]}")
-    for src, proj, bad in (("cn", "chasidut", {"stub", "deleted", "duplicate"}), ("yt", "ytchassidus", {"stub"})):
+    for src, proj, bad in (("cn", "chasidut", {"stub", "deleted", "duplicate"}), ("yt", "ytchassidus", {"stub"}), ("yk", "yoelchazara", {"stub"})):
         for r in sources.jsonl(f"{proj}/data/archive_ids/*.jsonl"):
             if bad & set(r.get("quality") or []):
                 drop.add(f"{src}:{r['key']}")
@@ -52,7 +52,7 @@ def not_counted():
 
 
 def settle_qids():
-    """Both sides of every event_parts.to_settle group."""
+    """Both sides of every event_parts.to_settle group, and the chazaras whose farbrengen is to be checked."""
     out = set()
     for src, proj, letter in (("cn", "chasidut", "c"), ("yt", "ytchassidus", "y")):
         with open(os.path.join(sources.ROOT, proj, "data", "archive_ids.json"), encoding="utf-8") as f:
@@ -60,6 +60,8 @@ def settle_qids():
                 for x in [*g["copies"], *g["targets"]]:
                     out.add(f"rid:{x}" if isinstance(x, int) or str(x).isdigit() else
                             f"{ {'c': 'cn', 'y': 'yt'}[x[0]]}:{int(x[2:], 36)}")
+    with open(os.path.join(sources.ROOT, "yoelchazara", "data", "archive_ids.json"), encoding="utf-8") as f:
+        out |= {f"rid:{g['rid']}" for g in json.load(f)["farbrengens"]["to_settle"]}
     return out
 
 

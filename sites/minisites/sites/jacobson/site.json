@@ -152,7 +152,7 @@
     "where": {
      "all": [
       {"all": [{"eq": ["l", "en"]}, {"not": {"in": ["series_id", ["55898", "56022"]]}}]},
-      {"any": [{"has": ["genre", "genre:sicha"]}, {"has": ["work", "work:likkutei_sichos"]}]},
+      {"any": [{"has": ["genre", "genre:sicha"]}, {"has": ["genre", "genre:chazara"]}, {"has": ["work", "work:likkutei_sichos"]}]},
       {
        "not": {"any": [{"has": ["genre", "genre:farbrengen"]}, {"any": [{"has": ["genre", "genre:maamar"]}, {"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:toras_menachem"]}]}]}
       }
@@ -177,7 +177,7 @@
         "any": [
          {"has": ["genre", "genre:farbrengen"]},
          {"any": [{"has": ["genre", "genre:maamar"]}, {"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:toras_menachem"]}]},
-         {"any": [{"has": ["genre", "genre:sicha"]}, {"has": ["work", "work:likkutei_sichos"]}]}
+         {"any": [{"has": ["genre", "genre:sicha"]}, {"has": ["genre", "genre:chazara"]}, {"has": ["work", "work:likkutei_sichos"]}]}
         ]
        }
       }

@@ -1,0 +1,75 @@
+{
+ "built_by":"yoelchazara/scripts/other_overlap.py",
+ "compared":{
+  "recordings":10343,
+  "of_him":6837,
+  "our_files":715
+ },
+ "lengths":{
+  "within_1s":{
+   "files_with_an_equal_length":622,
+   "control_shifted":{
+    "-90":627,
+    "-60":627,
+    "-40":632,
+    "-20":624,
+    "20":629,
+    "40":627,
+    "60":621,
+    "90":627
+   }
+  },
+  "within_2s":{
+   "files_with_an_equal_length":657,
+   "control_shifted":{
+    "-90":658,
+    "-60":670,
+    "-40":670,
+    "-20":666,
+    "20":664,
+    "40":671,
+    "60":662,
+    "90":668
+   }
+  },
+  "within_5s":{
+   "files_with_an_equal_length":694,
+   "control_shifted":{
+    "-90":689,
+    "-60":699,
+    "-40":697,
+    "-20":698,
+    "20":695,
+    "40":696,
+    "60":694,
+    "90":696
+   }
+  }
+ },
+ "candidates":63,
+ "by_reason":{
+  "file_name":1,
+  "title":8,
+  "farbrengen_year":46,
+  "year_no_work":8
+ },
+ "by_status":{
+  "heard":63
+ },
+ "with_a_match":[
+  {"src":"hm","id":19591,"title":"חזרת מהתוועדות רבינו - תשמ''ו","why":"title","duration_s":1764,"status":"heard","matches":[{"n":774,"verdict":"same","r":1.0,"other":[57,57],"ours":[57,57]}]},
+  {"src":"yt","id":8164,"title":"חזרה מהתוועדות פרשת ויחי' תשמ\"ז, החוזר הרב יואל כהן ע\"ה","why":"title","duration_s":3432,"status":"heard","matches":[{"n":158,"verdict":"same","r":0.913,"other":[113,113],"ours":[113,113]}]},
+  {"src":"yt","id":8173,"title":"חזרה מהתוועדות פרשת ויחי תשמ\"ו, החוזר הרב יואל כהן ע\"ה","why":"title","duration_s":2913,"status":"heard","matches":[{"n":578,"verdict":"other_holds_ours","r":0.97,"other":[60,93],"ours":[59,61]},{"n":977,"verdict":"overlap","r":0.973,"other":[87,93],"ours":[85,91]},{"n":122,"verdict":"same","r":0.92,"other":[93,93],"ours":[92,92]},{"n":579,"verdict":"other_holds_ours","r":0.972,"other":[32,93],"ours":[32,34]}]},
+  {"src":"yt","id":8407,"title":"חזרת הרב יואל כהן ע\"ה ור' אברהם שם טוב יתרו, כ\"ב שבט תשמ\"ט | R' Yoel's Chazara Yisro 22 Shevat 5749","why":"title","duration_s":599,"status":"heard","matches":[{"n":184,"verdict":"other_holds_ours","r":0.949,"other":[11,16],"ours":[10,12]}]},
+  {"src":"yt","id":8766,"title":"חזרת החוזר הרב יואל כהן ע\"ה  וירא כף מח תשמ\"ג  ביאור על קאפיטל קכ\"ג","why":"title","duration_s":904,"status":"heard","matches":[{"n":952,"verdict":"ours_holds_other","r":0.9,"other":[27,29],"ours":[25,109]},{"n":60,"verdict":"ours_holds_other","r":0.95,"other":[29,29],"ours":[29,114]}]},
+  {"src":"yt","id":8798,"title":"חזרת החוזר הרב יואל כהן ע\"ה  וירא כף מח תשמ\"ג  ביאור על קאפיטל קכ\"ג","why":"title","duration_s":463,"status":"heard","matches":[{"n":952,"verdict":"ours_holds_other","r":0.916,"other":[14,14],"ours":[13,109]},{"n":60,"verdict":"ours_holds_other","r":0.869,"other":[14,14],"ours":[13,114]}]},
+  {"src":"yt","id":9969,"title":"התוועדות ראש חודש כסלו תשמ\"ג  ר' יואל כהן ור' מענדל פוטערפאס מתועדים עד אור הבוקר","why":"farbrengen_year","duration_s":19406,"status":"heard","matches":[{"n":199,"verdict":"other_holds_ours","r":0.97,"other":[39,485],"ours":[39,40]}]},
+  {"src":"yt","id":10923,"title":"סיום הרמב\"ם הראשון , הרב יואל כהן ע\"ה שנת תשמ\"ה","why":"year_no_work","duration_s":558,"status":"heard","matches":[{"n":216,"verdict":"ours_holds_other","r":0.964,"other":[17,17],"ours":[17,20]}]}
+ ],
+ "not_heard":[],
+ "heard_no_match":[
+  ["hm",2200],["hm",9354],["hm",11932],["hm",11991],["hm",11992],["hm",11993],["hm",11994],["hm",11995],["hm",12038],["hm",12039],["hm",12040],["hm",12041],["hm",12042],["hm",12043],["hm",12071],["hm",12073],["hm",12074],["hm",12253],["hm",12254],["hm",12317],
+  ["hm",12318],["hm",12350],["hm",12351],["hm",12352],["hm",12353],["hm",13268],["hm",13269],["hm",13270],["hm",13271],["hm",13272],["hm",13274],["hm",13275],["hm",13276],["hm",13277],["hm",13393],["hm",13449],["hm",13450],["hm",13451],["hm",13452],["hm",13453],
+  ["hm",13490],["hm",13491],["hm",20110],["yt",3732],["yt",4054],["yt",4233],["yt",7644],["yt",7645],["yt",7648],["yt",7650],["yt",8410],["yt",8521],["yt",9997],["yt",10525],["yt",11791]
+ ]
+}

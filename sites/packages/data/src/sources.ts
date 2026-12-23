@@ -18,6 +18,8 @@ export interface SourceInfo {
   url: string | null;
   /** The address as text, beside the name; null where the name already says it. */
   site: string | null;
+  /** The recordings themselves, not a site: a count is "515 in the collection of …", not "515 on …". */
+  collection?: true;
 }
 
 /** In the order pages name them. The Hebrew takes a prefix (מ, ו) as it stands; U+200E keeps the @ on the left of the handle. */
@@ -27,6 +29,8 @@ export const SOURCES: Readonly<Record<Src, SourceInfo>> = {
   // video.chasidut.net serves plain http only
   chasidut: { name: { en: 'chasidut.net', he: 'חסידות.נט' }, kind: 'public', url: 'http://video.chasidut.net/', site: 'video.chasidut.net' },
   ytchassidus: { name: { en: 'the @chassidus YouTube channel', he: 'ערוץ היוטיוב \u200e@chassidus' }, kind: 'public', url: 'https://www.youtube.com/@chassidus', site: null },
+  // a podcast of them (not his own: it began years after his passing), and a public Drive of the tapes; the address is the index that lists them both
+  yoelchazara: { name: { en: 'Reb Yoel Kahn’s chazaras', he: 'החזרות של ר׳ יואל כהן' }, kind: 'public', url: 'https://otzar-reb-yoel.vercel.app/', site: 'otzar-reb-yoel.vercel.app', collection: true },
   zichronos: { name: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' }, kind: 'public', url: 'https://zichronos.app/', site: 'zichronos.app' },
   gurari: { name: { en: 'Rabbi Gurary’s students’ archive', he: 'ארכיון תלמידי הרב גורארי' }, kind: 'students', url: null, site: null },
   baras: { name: { en: 'Rabbi Baras’s students’ archive', he: 'ארכיון תלמידי הרב בארס' }, kind: 'students', url: null, site: null },
@@ -45,7 +49,7 @@ export function sourcesIn(bySrc: Partial<SrcCounts>, kind?: SourceInfo['kind']):
 /** "a, b and c" / "a, b וc"; `hePrefix` goes before every Hebrew item ("מ": "מa, מb ומc"). */
 export function joinNames(names: readonly Bi[], hePrefix = ''): Bi {
   const join = (xs: string[], and: string) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')}${and}${xs.at(-1)!}`);
-  return { en: join(names.map((n) => n.en), ' and '), he: join(names.map((n) => hePrefix + n.he), ' ו') };
+  return { en: join(names.map((n) => n.en), ' and '), he: join(names.map((n) => hePrefix + n.he), ' ו').replace(/ ו(?=\d)/g, ' ו־') };
 }
 
 /** Every source with rows as one phrase: the public ones by name, the students' archives together. */

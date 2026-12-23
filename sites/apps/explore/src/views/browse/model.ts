@@ -72,6 +72,7 @@ export const SRCS: Record<Src, [string, string]> & Record<string, [string, strin
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט'],
   ytchassidus: ['YouTube @chassidus', 'יוטיוב \u200e@chassidus'],
+  yoelchazara: ['Reb Yoel Kahn’s chazaras', 'החזרות של ר׳ יואל כהן'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

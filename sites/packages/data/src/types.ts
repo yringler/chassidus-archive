@@ -149,15 +149,16 @@ export type ClusterId = number;
  * speaker 73 like gurari) in pipeline d1-14;
  * `chasidut` (video.chasidut.net, `../chasidut/data/`: every item with audio, its derived ids in `archive_ids/`) in
  * pipeline d1-15; `ytchassidus` (the @chassidus YouTube channel, `../ytchassidus/data/`: every video, its derived ids in
- * `archive_ids/`) on 2026-12-21.
+ * `archive_ids/`) on 2026-12-21; `yoelchazara` (R' Yoel Kahn's chazaras: a podcast of them, a Google Drive of tapes and the index
+ * otzar-reb-yoel's own files, `../yoelchazara/data/`, ids `k-<n in base 36>`) on 2026-12-23.
  */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus';
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara';
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
  * from pipeline d1-11 and absent in older builds and the fixture.
  */
-export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus'>, number> & { zichronos?: number; mgourarie?: number; chasidut?: number; ytchassidus?: number };
+export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara'>, number> & { zichronos?: number; mgourarie?: number; chasidut?: number; ytchassidus?: number; yoelchazara?: number };
 
 /**
  * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
@@ -255,7 +256,9 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
  * `same_as_tier` A: an otzer file of the same bytes plus a tag, or an HM copy confirmed by audio); its id is the
  * archive rid, which stays canonical.
  */
-export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk' | 'chasidut_match' | 'ytchassidus_match';
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk' | 'chasidut_match' | 'ytchassidus_match'
+  // 2026-12-23: files of R' Yoel Kahn's chazaras the audio found to be one recording (../yoelchazara/data/audio_pairs), with HM's where it has it
+  | 'yoelchazara_match';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -594,7 +597,9 @@ export interface ClassDate {
   ceiling: string | null;
   ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | 'site_added'
     // a ytchassidus row: YouTube's upload day (watch page), else the first capture that listed the video
-    | 'youtube_upload_day' | 'listing_capture_day' | null;
+    | 'youtube_upload_day' | 'listing_capture_day'
+    // a yoelchazara row: the day the host stored the file, or its date in the Drive
+    | 'source_file_date' | null;
 }
 
 /** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
@@ -611,7 +616,9 @@ export type StatedDateMethod =
   // a ytchassidus row: a year the title or description states, older than the upload window (ingest_rules.reupload_year)
   | 'title_year_reupload' | 'desc_year_reupload'
   // the longer version of a recording (Cluster.canonical_method), given the day a copy it holds states (chasidut archive_ids carry_contained, 2026-12-22)
-  | 'from_contained_copy';
+  | 'from_contained_copy'
+  // a yoelchazara row: the year of the farbrengen it reviews (a chazara was given within days of it; no source states its own day)
+  | 'farbrengen_year';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -722,7 +729,7 @@ export interface RecordingDetail {
   lesson?: Lesson;
   /** HM answers 404 for the file: `dead` (no copy plays either) or `dead_has_copy`. */
   audio_status?: { status: AudioStatus; method: 'hm_media_head' };
-  /** Sids added upstream to `work`, `section`, `parsha` or `genre`, each with the rule that added it. */
+  /** Sids added upstream to `work`, `section`, `parsha`, `cal` or `genre`, each with the rule that added it. */
   fills?: Record<Sid, FillMethod>;
   /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
   title_method?: 'strip_bidi' | 'strip_bidi_rlo_part';
@@ -832,6 +839,55 @@ export interface RecordingDetail {
    * (`../ytchassidus/data/items`, `archive_ids`). Present only on ytchassidus rows. Added 2026-12-21.
    */
   ytchassidus?: YtchassidusFields;
+  /** R' Yoel Kahn's chazaras: what each file reviews and where it comes from. Present only on yoelchazara rows. Added 2026-12-23. */
+  yoelchazara?: YoelchazaraFields;
+  /**
+   * The farbrengen a chazara reviews, day by day (Hebrew day, civil day): on yoelchazara rows and on Heichal Menachem's chazaras.
+   * What the recording is about, never an `event` it is part of. Not when the chazara was given (`class_date`). Added 2026-12-23.
+   */
+  farbrengen?: Farbrengen;
+}
+
+/** `RecordingDetail.farbrengen` (2026-12-23): ../yoelchazara/data/README.md `farbrengen_days`. */
+export interface Farbrengen {
+  /** One key for every chazara of the same farbrengen (`yc:8:5743-03-25`, its days); null where no day is known. */
+  key: string | null;
+  /** The occasion as the source writes it ("Vayeishev", "Shavuos; Nasso"). */
+  label: string;
+  /** The same, by the archive's Hebrew names (`וישב`). */
+  label_he: string;
+  /** How it is known: `title`, `audio_match` (the episode whose audio it shares), `audio_match_hm`, `tape_note` (the Drive's tape index), `file_name`, `folder_year`, `hm_file_name`; null none. */
+  method: 'title' | 'audio_match' | 'audio_match_hm' | 'tape_note' | 'file_name' | 'folder_year' | 'hm_file_name' | null;
+  /** Each day: Hebrew year, `cal` day sid, the source's letter for one of several farbrengens that day (`''` none), civil day (ISO). */
+  days: { year: number; cal: Sid; part: string; date: string }[];
+  /** `source_link` (the podcast links the day), `parsha_shabbos` (the Shabbos the parsha was read that year), `parsha_shabbos_over_link`, `occasion_day`, `hm_file_date` (the Hebrew date HM's file name starts with); null with no day. */
+  days_method: 'source_link' | 'parsha_shabbos' | 'parsha_shabbos_over_link' | 'occasion_day' | 'hm_file_date' | null;
+}
+
+/** `RecordingDetail.yoelchazara` (2026-12-23): `../yoelchazara/data/README.md` "items" and "archive_ids". */
+export interface YoelchazaraFields {
+  /** Where the file comes from: the podcast, the Google Drive of tapes, or the index site's own bucket. */
+  origin: 'podcast' | 'gdrive' | 'r2_archive';
+  /** The title or file name at the source; the row's `title` is made from the tape's farbrengen where that is only a tape number (`title_method` `tape`). */
+  source_title: string;
+  title_method: 'source' | 'tape';
+  /** The item on the index site (otzar-reb-yoel), or null for a file it does not list. */
+  index_url: string | null;
+  /** The same episode on the podcast's YouTube channel. */
+  youtube_ids: string[];
+  /** Who gave the podcast the tape, as it says. */
+  provided_by: string | null;
+  tape: { folder: string; no: number | null; name: string; side: 'A' | 'B'; note: string } | null;
+  /** `partial`, `missing`, `missing_end`, `missing_beginning`, `incomplete`, `mostly_inaudible` (the source's words), `blank` (no speech above the tape's noise), `stub` (under 2 minutes of speech), `removed`. */
+  quality: string[];
+  /** Seconds of the file that are not blank tape, by whole minutes: many tapes run on empty after the chazara ends. */
+  speech_s: number;
+  /** The podcast marks it "(old)": a newer digitization of the same tape follows. */
+  superseded: boolean;
+  subject_methods: Record<Sid, string>;
+  audio_status: string;
+  /** The recording it is the same as, by audio: an HM rid, or another chazara's id. `own_audio_s`: seconds this copy has that the main one lacks. */
+  same_as: { src: string; ids: RecordingId[]; method: string; own_audio_s: number | null } | null;
 }
 
 /** `RecordingDetail.ytchassidus` (2026-12-21): `../ytchassidus/data/README.md` "items" and "archive_ids". */
@@ -1131,7 +1187,9 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)
-  | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en';
+  | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en'
+  // 2026-12-23, yoelchazara rows: the index's own language tag, of the file or of one it shares its audio with
+  | 'source_language' | 'source_language_copy';
 
 export interface Speaker {
   id: SpeakerId;
@@ -1293,9 +1351,14 @@ export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title
   // a chasidut row: a trailing '- n' that two or more of the speaker's titles share (../chasidut/scripts/archive_rules.py dash_runs)
   | 'title_dash_run'
   // a ytchassidus row: 'Part 2', 'Class Three', '#4', 'שיעור ב' (../ytchassidus/scripts/ingest_rules.py part_word)
-  | 'title_part_word';
+  | 'title_part_word'
+  // a yoelchazara row: '(1)', '(b)' in an episode's title; the place among the sides of one farbrengen's tapes
+  | 'title_number' | 'tape_order';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
-export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
+export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha'
+  // 2026-12-23: an HM chazara given the parsha and days of the episode the audio found it the same as (../yoelchazara/data/links)
+  // or that HM's own file name gives, where no episode is the same recording
+  | 'yoelchazara_match' | 'hm_file_name';
 export type AudioStatus = 'dead' | 'dead_has_copy';
 export interface Occasion {
   label: string;
@@ -1463,7 +1526,9 @@ export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' 
   // a ytchassidus series: the playlist's title (with the upload year where a playlist-speaker series ran past 400)
   | 'playlist_title' | 'playlist_title_upload_year'
   // the playlist's title less the words naming its teacher (ingest_rules.name_less_speaker, 2026-12-21)
-  | 'playlist_title_less_speaker' | 'playlist_title_less_speaker_upload_year';
+  | 'playlist_title_less_speaker' | 'playlist_title_less_speaker_upload_year'
+  // a yoelchazara series: 'חזרות מהתוועדויות הרבי, תשמ"ג', by the farbrengens' year
+  | 'built';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):
@@ -1613,7 +1678,7 @@ export interface Series {
    * (a subcategory override). Absent on hm, otzer and teacher series, where every `kind` `series` is a course.
    */
   shape?: SeriesShape | null;
-  shape_method?: 'category_map' | 'subcategory_map' | 'playlist_map' | 'playlist_rule' | null;
+  shape_method?: 'category_map' | 'subcategory_map' | 'playlist_map' | 'playlist_rule' | 'source' | null;
   /** Matched series on the other site (`../unified/data/series_links/`). */
   links: SeriesLink[];
   /** `/series/<id>`, or `/teachers/<gurari|baras|mgourarie>/<k>`. */

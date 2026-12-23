@@ -937,6 +937,112 @@ export interface Ytchassidus {
   r2: Dataset<YR2>;
 }
 
+/** `../yoelchazara/data/items/`: the catalog of R' Yoel Kahn's chazaras, as far as the pipeline reads it. */
+export interface KItem {
+  n: number;
+  origin: string;
+  id: string;
+  title: string;
+  page_url: string;
+  site_url: string;
+  youtube_ids: string[];
+  provided_by: string;
+  status: string;
+}
+
+/** `../yoelchazara/data/archive_ids/`: the archive's ids for each of our own files (yoelchazara/scripts/archive_ids.py). */
+export interface KArchiveIds {
+  key: number;
+  origin: 'podcast' | 'gdrive' | 'r2_archive';
+  title: string;
+  title_method: 'source' | 'tape';
+  unified_speaker_id: number;
+  rebbe: string[];
+  parsha: string[];
+  cal: string[];
+  year: string[];
+  genre: string[];
+  subject_methods: Record<string, string>;
+  farbrengen: string;
+  farbrengen_he: string;
+  farbrengen_method: string;
+  farbrengen_days: [number, string, string, string][];
+  farbrengen_days_method: string;
+  tape: { folder: string; tape: number | null; name: string; side: 'A' | 'B' } | null;
+  tape_note: string;
+  series_key: string;
+  series_pos: number | null;
+  part_no: number | null;
+  part_no_method: string;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: string;
+  date_ceiling: string | null;
+  date_ceiling_method: string;
+  spoken_lang: string | null;
+  spoken_lang_method: string;
+  duration_s: number | null;
+  /** Seconds that are not blank tape, by whole minutes. */
+  speech_s: number;
+  quality: string[];
+  superseded: boolean;
+  audio_status: string;
+  audio_url: string;
+  audio_url_method: string;
+  audio_bytes: number | null;
+  audio_mime: string;
+  /** `hm` or `otzer` (a unified rid), `chasidut`, `yt` (their keys), `yoelchazara` (a key of this table), `''` none. */
+  same_as_src: string;
+  same_as_ids: number[];
+  same_as_method: string;
+  same_as_tier: '' | 'A';
+  /** `event_audio_longer`: this row holds the whole of what it is the same as, and more, and is the main one. */
+  main_method: string;
+  /** With `main_method`: what it also holds, of other sources than `same_as_src`: [source, id]. */
+  same_as_also: [string, number][];
+  /** A copy: seconds it has that the main recording lacks. */
+  own_audio_s: number | null;
+  farbrengen_key: string;
+}
+
+/** `../yoelchazara/data/links/`: the archive's other copies of these chazaras (`origin` `heichal`, `yt`, …), and what each reviews. */
+export interface KLink {
+  key: number;
+  origin: string;
+  id: string;
+  rid: number | null;
+  farbrengen: string;
+  farbrengen_he: string;
+  /** `audio_match` (the episode it is the same recording as), `hm_file_name`, `''` none. */
+  farbrengen_method: string;
+  farbrengen_days: [number, string, string, string][];
+  farbrengen_days_method: string;
+  farbrengen_key: string;
+  parsha: string[];
+  cal: string[];
+}
+
+export interface KSeries {
+  key: number;
+  series_key: string;
+  name: string;
+  name_method: string;
+  speaker_id: number;
+  shape: string;
+  shape_method: string;
+  lang: string | null;
+}
+
+/** R' Yoel Kahn's chazaras (`../yoelchazara/data/`, 2026-12-23). Empty datasets when the project has not built them. */
+export interface Yoelchazara {
+  items: Dataset<KItem>;
+  archiveIds: Dataset<KArchiveIds>;
+  series: Dataset<KSeries>;
+  links: Dataset<KLink>;
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -1114,6 +1220,8 @@ export interface Inputs {
   chasidut: Chasidut;
   /** The @chassidus YouTube channel (2026-12-21). */
   ytchassidus: Ytchassidus;
+  /** R' Yoel Kahn's chazaras (2026-12-23). */
+  yoelchazara: Yoelchazara;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -1214,6 +1322,12 @@ export function loadInputs(sitesRoot: string): Inputs {
       series: optDs('../ytchassidus/data/series'),
       hemshechMaamarim: optDs('../ytchassidus/data/hemshech_maamarim'),
       r2: optDs('../ytchassidus/data/r2'),
+    },
+    yoelchazara: {
+      items: optDs('../yoelchazara/data/items'),
+      archiveIds: optDs('../yoelchazara/data/archive_ids'),
+      series: optDs('../yoelchazara/data/series'),
+      links: optDs('../yoelchazara/data/links'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

@@ -56,8 +56,8 @@ ok(k19.includes('href="/yomi/d/03-19/"'), '19 Kislev links to /yomi/d/03-19/ (th
 // 3. Every occasion with 20 or more recordings has a page; the rest are on their month.
 const occ = new Map();
 // The selection (site.json): default sources plus the extra ones, canonical, no daily rows, no copies or stubs.
-const SRC = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'baras', 'gurari', 'mgourarie', 'zichronos'];
-const OUT = ['teacher_duplicate', 'zichronos_copy', 'chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub'];
+const SRC = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara', 'baras', 'gurari', 'mgourarie', 'zichronos'];
+const OUT = ['teacher_duplicate', 'zichronos_copy', 'chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub', 'yoelchazara_stub'];
 const selected = (r) => r.canonical && SRC.includes(r.src) && !r.genre.includes('genre:daily') && !OUT.some((f) => r.flags.includes(f));
 for (const r of det.values()) {
   if (!selected(r)) continue;

@@ -666,11 +666,11 @@ class Folder:
             seg = 'structural'
             if val:
                 own = ['genre:' + val]
-                if val in ('farbrengen', 'rebbe_voice'):
+                if val in ('farbrengen', 'chazara', 'rebbe_voice'):
                     S.add(own[0])
                 else:
                     S.f['genre'] = [own[0]] + [g for g in S.f['genre'] if g != own[0]]
-            if n in ('לפי שנים', 'לפי חדשים') and (('genre:farbrengen' in S.f['genre']) or
+            if n in ('לפי שנים', 'לפי חדשים') and (('genre:farbrengen' in S.f['genre']) or ('genre:chazara' in S.f['genre']) or
                                                   ('genre:rebbe_voice' in S.f['genre'])):
                 S.delivered = True
             named_ok_next = P.named_ok and n not in ('פרשיות', 'ענינא דיומא')

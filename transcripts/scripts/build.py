@@ -12,7 +12,7 @@ Writes
 
 `key` = source code x 10^13 + the source's own id (code 1: unified rid, HM and otzer; 2: ytchassidus
 archive_ids key; 3: chasidut archive_ids key; 4 gurari, 5 baras, 6 mgourarie, 7 zichronos: their
-audio/files or recordings key). The bake-off run counts like any other: its rows are real readings.
+audio/files or recordings key; 8 yoelchazara archive_ids key). The bake-off run counts like any other: its rows are real readings.
 """
 import collections
 import json
@@ -35,7 +35,7 @@ import shards  # noqa: E402  (unified's shard writer, used read-only)
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(PROJ, "data")
-SRC_CODE = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7}
+SRC_CODE = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7, "yk": 8}
 OPENING_CHARS = 200
 LID_WHISPER = {"cpu": "small", "gpu": "large-v3-turbo"}
 

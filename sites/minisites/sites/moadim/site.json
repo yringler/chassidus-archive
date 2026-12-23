@@ -9,7 +9,7 @@
  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
  "brand_key": "#7a1f3d",
  "fonts": ["bellefair", "heebo"],
- "select": {"all": [{"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]}, {"not": {"has": ["genre", "genre:daily"]}}, {"not": {"has": ["flags", "teacher_duplicate"]}}, {"not": {"has": ["flags", "zichronos_copy"]}}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}], "extra_sources": ["baras", "gurari", "mgourarie", "zichronos"]},
+ "select": {"all": [{"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]}, {"not": {"has": ["genre", "genre:daily"]}}, {"not": {"has": ["flags", "teacher_duplicate"]}}, {"not": {"has": ["flags", "zichronos_copy"]}}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "yoelchazara_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}], "extra_sources": ["baras", "gurari", "mgourarie", "zichronos"]},
  "featured": null,
  "rotate": {"when": "before_yom_tov"},
  "occasion_min": 20,

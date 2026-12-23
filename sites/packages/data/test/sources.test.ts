@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SOURCES, joinNames, sourceList, sourcesIn } from '../src/sources';
 
-const counts = { hm: 5, otzer: 4, chasidut: 3, ytchassidus: 2, zichronos: 1, gurari: 1, baras: 1, mgourarie: 1 };
+const counts = { hm: 5, otzer: 4, chasidut: 3, ytchassidus: 2, yoelchazara: 1, zichronos: 1, gurari: 1, baras: 1, mgourarie: 1 };
 
 describe('sources', () => {
   it('names every public source with rows, and the students’ archives once', () => {
@@ -15,7 +15,7 @@ describe('sources', () => {
   });
   it('leaves out a source with no rows', () => {
     const { chasidut: _, ...rest } = counts;
-    expect(sourceList({ ...rest, ytchassidus: 0 }).en).toBe('Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe and archives kept by teachers’ students');
+    expect(sourceList({ ...rest, ytchassidus: 0, yoelchazara: 0 }).en).toBe('Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe and archives kept by teachers’ students');
     expect(sourcesIn({ hm: 1, gurari: 1 }, 'public').map((s) => s.src)).toEqual(['hm']);
   });
   it('prefixes every Hebrew item', () => {

@@ -4,11 +4,12 @@ Read-only: nothing here writes outside transcripts/. One target per recording th
 
   qid       "rid:<rid>" (unified recordings: HM items and otzer files),
             "yt:<key>" (ytchassidus archive_ids), "cn:<key>" (chasidut archive_ids),
+            "yk:<key>" (yoelchazara archive_ids: R' Yoel Kahn's chazaras),
             "gu:<key>" / "ba:<key>" / "mg:<key>" (gurari, baras, mgourarie audio/files, uploaded),
             "zi:<key>" (zichronos recordings that have their own audio: not installments, not same_as)
-  src       hm | otzer | yt | cn | gu | ba | mg | zi
+  src       hm | otzer | yt | cn | yk | gu | ba | mg | zi
   url       audio URL: HM chassidus/data/catalog/items audio_url; otzer otzer/data/catalog/media url;
-            channel and chasidut <project>/data/r2 public_url; gurari, baras,
+            yoelchazara archive_ids audio_url; channel and chasidut <project>/data/r2 public_url; gurari, baras,
             mgourarie audio/files public_url (R2); zichronos recordings audio_url
   dur, bytes, ext
   lang, lang_method      spoken language as the data has it now (null when none)
@@ -50,6 +51,10 @@ def held_by_main(src, r):
     """The qids inside a channel or chasidut row that is the main row of its cluster ([] for any other row)."""
     if not r.get("main_method"):
         return []
+    code = {"chasidut": "cn", "yt": "yt"}
+    if src == "yk":
+        also = [(r["same_as_src"], i) for i in r["same_as_ids"]] + [tuple(x) for x in r.get("same_as_also") or []]
+        return [f"{code.get(s, 'rid')}:{i}" for s, i in also]
     inside = "cn" if r.get("same_as_src") == "chasidut" else "rid"
     ids = r.get("same_as_ids") if src == "yt" else r.get("same_as_rids")
     return [f"{inside}:{i}" for i in ids or []]
@@ -106,6 +111,12 @@ def targets():
             continue
         copy_of.update({q: f"cn:{r['key']}" for q in held})
         out.append(_side("cn", r, x["public_url"], x.get("bytes")))
+    for r in jsonl("yoelchazara/data/archive_ids/*.jsonl"):
+        held = held_by_main("yk", r)
+        if r["audio_status"] != "ok" or not r.get("audio_url") or (not held and r.get("same_as_id")):
+            continue
+        copy_of.update({q: f"yk:{r['key']}" for q in held})
+        out.append(_side("yk", r, r["audio_url"], r.get("audio_bytes")))
     for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
         cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
         # mgourarie keeps the pre-audio language in catalog/language/ (its files/ rows are at the line cap)

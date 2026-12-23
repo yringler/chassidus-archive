@@ -368,7 +368,7 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
   const copied = joinNames(
     sourcesIn(by).flatMap((s) => {
       const n = m.counts.copies[s.src];
-      return n ? [{ en: `${num(n)} on ${s.name.en}`, he: `${num(n)} ב${s.name.he}` }] : [];
+      return n ? [{ en: `${num(n)} ${s.collection ? 'in the collection of' : 'on'} ${s.name.en}`, he: `${num(n)} ב${s.collection ? 'אוסף ' : ''}${s.name.he}` }] : [];
     }),
   );
   const copies = copied.en ? `, and other recordings are copies of ones already here (${copied.en})` : '';
