@@ -334,7 +334,7 @@ def main():
         shares = [I[m] for _, m in sorted(V.shared[n], reverse=True)]
         heard = [hm[int(m['id'])]['spoken_lang'] for m in shares if m['origin'] == 'heichal' and (hm[int(m['id'])]['spoken_lang_method'] or '').startswith('audio')]
         tags = [m['site_lang'] for m in shares if m['site_lang']]
-        lang, lm = (heard[0], 'archive_match') if heard else (i['site_lang'], 'source_language') if i['site_lang'] else (tags[0], 'source_language_copy') if tags else (None, '')
+        lang, lm = (heard[0], 'archive_match') if heard else (i['site_lang'], 'source_language') if i['site_lang'] else (tags[0], 'source_language_copy') if tags else ('yi', 'owner_default') if speech[n] else (None, '')      # owner, 2026-12-23: all Yiddish; a blank tape has none
 
         quality = [q for q in marks if q != 'old'] + (['blank'] if speech[n] == 0 else []) + (['stub'] if speech[n] < STUB_S else []) + (['removed'] if i['status'] == 'removed' else [])
         lead = ' '.join(x for x in (str(year or ''), what) if x) or 'Chazara'

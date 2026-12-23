@@ -14,7 +14,7 @@ Heichal Menachem's 278 and the 25 YouTube videos are not rows of this source. `d
 | Parsha, occasion, year | the farbrengen's, from the same words, as unified's subject ids |
 | Genre | `genre:chazara`: the review of a farbrengen, never a farbrengen he held (below) |
 | Date taught | `taught_year` is the farbrengen's year. No source says the day the chazara was given, so no row has one |
-| Spoken language | Yiddish where HM's copy was heard to be (464), where the index says so (114), or by a file with the same audio (92). 49 have none: no language model was run here |
+| Spoken language | Yiddish where HM's copy was heard to be (464), where the index says so (114), or by a file with the same audio (92); the other 37 with sound by the owner's word (`owner_default`, 2026-12-23: the chazaras are all Yiddish, with Hebrew quoted), until the audio is heard. The 12 blank tapes have none |
 | Series | one a year (5740 to 5751), in the order of the farbrengens, and one for the 30 files with no year |
 | Part | the number in an episode's title; for tapes, the order of the sides |
 | Same recording | by audio ([overlap.md](overlap.md)) |
@@ -28,7 +28,7 @@ Rows and hours with the field, of 719 / 612.9 (`data/archive_ids.json` `coverage
 | Field | Podcast (271 / 282.4 h) | Drive (427 / 321.6 h) | Bucket (21 / 8.9 h) |
 |---|---|---|---|
 | Speaker | 271 / 282.4 | 427 / 321.6 | 21 / 8.9 |
-| Spoken language | 269 / 282.0 | **380 / 291.2** | 21 / 8.9 |
+| Spoken language | 271 / 282.4 | 415 / 315.0 (the other 12 are blank) | 21 / 8.9 |
 | Year | 271 / 282.4 | 414 / 312.5 | **4 / 1.0** |
 | Full date of the chazara | **0** | **0** | **0** |
 | Parsha or occasion | 270 / 282.0 | 414 / 312.5 | 17 / 7.9 |
@@ -43,7 +43,7 @@ What the gaps are:
 
 - **Which sichos and maamarim** each farbrengen has is said nowhere in the source. The day would find them in Toras Menachem, but nothing here says at which minute.
 - **Tapes with no name:** 2, 5, 6, 7, 8, 9 and "migila" of the folder OTHER, and the bucket's "15-2" and "32". They need a listener.
-- **47 new files with no language** are nearly all the tapes with no copy elsewhere. The transcripts project's language pass reads this source now (`yk:<n>`), so its next run fills them.
+- **37 files are Yiddish by default only** (`owner_default`), nearly all tapes with no copy elsewhere. The transcripts project's language pass reads this source (`yk:<n>`); a confident reading of the audio should replace the default.
 
 ## What it adds to recordings already here
 
