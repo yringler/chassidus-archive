@@ -14,10 +14,10 @@ describe('select DSL', () => {
     expect(() => validateExpr({ nope: 1 })).toThrow();
     expect(() => validateExpr({ has: ['work'] })).toThrow();
   });
-  it('keeps canonical hm/otzer/chasidut/ytchassidus rows unless told otherwise', () => {
+  it('keeps canonical hm/otzer/chasidut/ytchassidus/yoelchazara rows unless told otherwise', () => {
     const all = select(model.rows, {}, env);
     for (const r of all) {
-      expect(['hm', 'otzer', 'chasidut', 'ytchassidus']).toContain(r.src);
+      expect(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara']).toContain(r.src);
       expect(r.canonical).toBe(true);
     }
     const extra = select(model.rows, { extra_sources: ['gurari', 'baras'] } as never, env);
@@ -32,10 +32,10 @@ describe('select DSL', () => {
     expect(select(rows, { extra_sources: ['gurari'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'gurari']);
   });
   it('ytchassidus is a default source (2026-12-21); its copies stay out; a pin leaves it out', () => {
-    expect(DEFAULT_SOURCES).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus']);
+    expect(DEFAULT_SOURCES).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara']);
     const row = (src: string, canonical = true) => ({ src, canonical }) as never;
-    const rows = [row('hm'), row('otzer'), row('chasidut'), row('ytchassidus'), row('ytchassidus', false), row('gurari')];
-    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus']);
+    const rows = [row('hm'), row('otzer'), row('chasidut'), row('ytchassidus'), row('ytchassidus', false), row('yoelchazara'), row('yoelchazara', false), row('gurari')];
+    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara']);
     expect(select(rows, { sources: ['hm', 'otzer', 'chasidut'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut']);
   });
   it('combines all / any / not', () => {

@@ -4,7 +4,7 @@ Farbrengens of mashpi'im and elder chassidim: long, unhurried evenings, laid out
 
 ## What is here
 
-Every recording the sources catalog as a farbrengen, except the Rebbe's own (those are in the [Kol Rabbeinu](/kol-rabbeinu/) collection): Heichal Menachem's, mostly from its Yiddish library; chasidut.net's, in Hebrew and Yiddish; and the @chassidus YouTube channel's, in Yiddish, Hebrew and English. A farbrengen the channel shares with another source is listed once. The counts on each page are computed when the site is built. Recordings chasidut.net marks as deleted are left out until they are reviewed.
+Every recording the sources catalog as a farbrengen, except the Rebbe's own (those are in the [Kol Rabbeinu](/kol-rabbeinu/) collection): Heichal Menachem's, mostly from its Yiddish library; chasidut.net's, in Hebrew and Yiddish; the @chassidus YouTube channel's, in Yiddish, Hebrew and English; and Reb Yoel Kahn’s chazaras, in Yiddish: his repetition of the Rebbe's own farbrengens, each under the day the Rebbe held it. A farbrengen the channel shares with another source is listed once. The counts on each page are computed when the site is built. Recordings chasidut.net marks as deleted are left out until they are reviewed.
 
 Some recordings name no speaker the archive knows. On Heichal Menachem most of them are the niggunim sung at chassidim's farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped into evenings by the source's own category; on chasidut.net and the @chassidus channel they are farbrengens whose speaker is not yet matched to the archive, each evening kept apart. When the title names the speaker, that name is shown as the title spells it. All are listed under "Not in the speaker list": first by the name the title gives, then those with no name at all.
 
@@ -25,6 +25,7 @@ On chasidut.net and the @chassidus channel the archive's data says which recordi
 - **Heichal Menachem** (chassidus-content.com), through the unified archive catalog.
 - **chasidut.net**, its farbrengens category (התוועדויות), through the unified archive catalog.
 - **The @chassidus YouTube channel**, through the unified archive catalog.
+- **Reb Yoel Kahn’s chazaras** (his podcast and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)).
 - **The archive Rabbi Baras's students keep**, through its own catalog.
 
 Every recording links to its page at the source. All rights stay with the sources.

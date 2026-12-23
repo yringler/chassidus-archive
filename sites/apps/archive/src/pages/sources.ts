@@ -169,6 +169,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   };
   const chasidut = listed('chasidut');
   const youtube = listed('ytchassidus');
+  const chazaras = listed('yoelchazara');
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
@@ -210,13 +211,23 @@ function index(model: Model, ctx: Ctx, path: string): string {
           )}</p>` +
             `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=ytchassidus'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(youtube)}</span></li></ul>`,
         )
+      : '') +
+    (chazaras
+      ? section(
+          ctx.ui('Reb Yoel Kahn’s chazaras', 'החזרות של ר׳ יואל כהן'),
+          `<p>${ctx.ui(
+            'Reb Yoel Kahn repeating the Rebbe’s farbrengens, the sichos and maamarim as he remembered them, most of them from 5741 to 5751. The recordings come from the <a href="https://podcasters.spotify.com/pod/show/yoel-kahn-chazara" rel="noopener external">podcast of his chazaras</a>, from a Google Drive of the cassettes and from the site that lists them both, <a href="https://otzar-reb-yoel.vercel.app/" rel="noopener external">otzar-reb-yoel</a>. Each links to where it came from. A chazara that Heichal Menachem or another source also has is listed once, under the longer copy.',
+            'ר׳ יואל כהן חוזר על התוועדויות הרבי, השיחות והמאמרים כפי שזכר אותם, רובן מהשנים תשמ״א–תשנ״א. ההקלטות באות מ<a href="https://podcasters.spotify.com/pod/show/yoel-kahn-chazara" rel="noopener external">הפודקאסט של החזרות</a>, מ־Google Drive של הקלטות הקסטות ומהאתר המציג את שניהם, <a href="https://otzar-reb-yoel.vercel.app/" rel="noopener external">otzar-reb-yoel</a>. כל הקלטה מקשרת למקורה. חזרה שנמצאת גם בהיכל מנחם או במקור אחר רשומה פעם אחת, לפי ההעתק הארוך יותר.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=yoelchazara'))}">${ctx.ui('Every chazara from these, in Explore', 'כל החזרות מהמקורות האלה, בסייר')}</a> <span class="count">${ctx.count(chazaras)}</span></li></ul>`,
+        )
       : '');
   return ctx.layout({
     title: 'Sources',
     path,
     main,
     crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
-    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net and the @chassidus YouTube channel.',
+    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net, the @chassidus YouTube channel and Reb Yoel Kahn’s chazaras.',
     explore: '/browse',
     bodyClass: 'page-sources',
   });

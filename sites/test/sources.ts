@@ -27,6 +27,7 @@ const NAMED: Record<Src, { en: RegExp; he: RegExp }> = {
   otzer: { en: /Ot[sz][ae]r HaChassidus/, he: /אוצר החסידות/ },
   chasidut: { en: /chasidut\.net/, he: /חסידות\.נט|chasidut\.net/ },
   ytchassidus: { en: /YouTube/, he: /יוטיוב/ },
+  yoelchazara: { en: /Reb Yoel Kahn’s chazaras/i, he: /החזרות של ר׳ יואל כהן/ },
   zichronos: { en: /Zichronos/i, he: /זכרונות|zichronos/ },
   gurari: { en: /Gurar|Gourar/, he: /גורארי/ },
   baras: { en: /Baras/, he: /בארס|בראס/ },

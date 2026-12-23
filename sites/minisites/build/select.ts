@@ -23,11 +23,13 @@
  *   {"pass": key | [keys] | "*" | null}  `pass.key` (the pass through a work the class is in, compared whole,
  *                                     never split): `"*"` = a row with any pass, null = a row with none
  *
- * The top-level object may also carry `sources` (default DEFAULT_SOURCES: hm, otzer, chasidut and
- * ytchassidus), `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
- * The four defaults are the general multi-teacher sources (Heichal Menachem, Otzer HaChassidus,
+ * The top-level object may also carry `sources` (default DEFAULT_SOURCES: hm, otzer, chasidut,
+ * ytchassidus and yoelchazara), `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
+ * The first four defaults are the general multi-teacher sources (Heichal Menachem, Otzer HaChassidus,
  * video.chasidut.net, the @chassidus YouTube channel; chasidut joined on 2026-12-18, owner decision:
- * docs/minisites/chasidut-default.md; ytchassidus on 2026-12-21: docs/minisites/ytchassidus-default.md).
+ * docs/minisites/chasidut-default.md; ytchassidus on 2026-12-21: docs/minisites/ytchassidus-default.md);
+ * yoelchazara, R' Yoel Kahn's chazaras, joined on 2026-12-23, because a chazara longer than Heichal Menachem's copy is the
+ * main one, and a site without the source would lose the recording: docs/minisites/yoelchazara-default.md.
  * A site that wants the teacher archives says `"extra_sources": ["gurari", "baras"]`; a site that
  * must not take one of the defaults names its sources outright (`"sources": ["hm", "otzer"]`).
  */
@@ -70,8 +72,8 @@ const NUMERIC_COLUMNS = new Set(['duration_s', 'part_no', 'speaker_id']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
 /** The sources every site selects from unless its `select` names `sources` (the owner's decision). */
-export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut', 'ytchassidus'];
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus']);
+export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara'];
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -138,7 +140,7 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie, chasidut or ytchassidus`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie, chasidut, ytchassidus or yoelchazara`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);

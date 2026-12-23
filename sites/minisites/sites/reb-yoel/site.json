@@ -11,7 +11,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "red", "scheme": "light"},
   "brand_key": "#c62828",
   "fonts": ["secular-one", "assistant"],
-  "select": {"speaker": 8},
+  "select": {"all": [{"speaker": 8}, {"not": {"has": ["flags", "yoelchazara_stub"]}}]},
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {
