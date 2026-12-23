@@ -61,7 +61,7 @@ One row per two files that share audio ([docs/overlap.md](../docs/overlap.md)). 
 | `farbrengen_key` | one key for every chazara of the same farbrengen: `yc:8:<year>-<MM-DD>`, from its days; `''` with no day. What the row is about, not an `event` it is part of |
 | `audio_status`, `audio_url`, `audio_url_method`, `audio_bytes`, `audio_mime` | the R2 copy |
 
-`archive_ids.json`: what is new and what is a copy, by origin, the methods' counts, and the **coverage** of every field in rows and hours.
+`archive_ids.json`: what is new and what is a copy, by origin, the methods' counts, and the **coverage** of every field in rows and hours. `farbrengens.to_settle`: the HM chazaras whose farbrengen rests on HM's file name alone (`links` `farbrengen_method` `hm_file_name`), to check against their transcripts (`rid`, `why`, `farbrengen`, `farbrengen_key`).
 
 ## Others
 

@@ -440,6 +440,13 @@ def tot(rs):
     return {'rows': len(rs), 'hours': round(sum(r['duration_s'] or 0 for r in rs) / 3600, 1), 'speech_h': round(sum(r['speech_s'] for r in rs) / 3600, 1)}
 
 
+def to_settle(links):
+    """HM chazaras whose farbrengen only HM's file name gives (no episode shares their audio), to check against their
+    transcripts (owner, 2026-12-23). transcripts/scripts/vast/bulk_queue.py `settle_qids` reads the rids."""
+    return [{'rid': x['rid'], 'why': 'hm_file_name', 'farbrengen': x['farbrengen'], 'farbrengen_key': x['farbrengen_key']}
+            for x in links if x['farbrengen_method'] == 'hm_file_name']
+
+
 def report(rows, CL, I, links, agree):
     kinds = {'blank': lambda r: 'blank' in r['quality'], 'new': lambda r: not r['same_as_tier'] and 'blank' not in r['quality'], 'longer_than_the_archives': lambda r: bool(r['main_method']),
              'copy_of_hm': lambda r: r['same_as_src'] == 'hm' and not r['main_method'], 'copy_of_ours': lambda r: r['same_as_src'] == 'yoelchazara',
@@ -457,6 +464,7 @@ def report(rows, CL, I, links, agree):
            'heichal_menachem': {'rows': sum(x['origin'] == 'heichal' for x in links), 'met_by_audio': len(hm_in), 'still_main': sum(I[c['main']]['origin'] == 'heichal' for c in CL),
                                 'farbrengen_method': dict(collections.Counter(x['farbrengen_method'] or 'none' for x in links if x['origin'] == 'heichal')),
                                 'file_name_day_against_the_episodes': {'agree': agree[True], 'disagree': agree[False]}},
+           'farbrengens': {'to_settle': to_settle(links)},
            'longer_adds_h': round(sum(r['adds_s'] or 0 for r in rows) / 3600, 1),
            'copies_with_audio_of_their_own': {'rows': sum((r['own_audio_s'] or 0) > 0 for r in rows + links), 'hours': round(sum(r['own_audio_s'] or 0 for r in rows + links) / 3600, 1),
                                               'longest_s': max(r['own_audio_s'] or 0 for r in rows + links)},
@@ -466,7 +474,7 @@ def report(rows, CL, I, links, agree):
            'quality': dict(collections.Counter(q for r in rows for q in r['quality'])),
            'coverage': {o: {'all': tot(of(o)), **{f: tot([r for r in of(o) if g(r)]) for f, g in fields.items()}} for o in OWN}}
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), out)
-    print(json.dumps({k: v for k, v in out.items() if k != 'coverage'}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ('coverage', 'farbrengens')}, ensure_ascii=False, indent=1))
 
 
 if __name__ == '__main__':

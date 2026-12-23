@@ -38,6 +38,8 @@ Rows: 9,806. Need: first_2min 9,296, first_2min_both 491, full 19. Hours count e
 
 2026-12-22: niggunim (`genre:niggun` and no genre of speech, `../../transcripts/scripts/lang_apply.py` `is_niggun`) no longer get `speaker_unknown`: it fell from 2,242 rows to 568 (57.1 h), and the table from 8,839 rows to 7,168 (need first_2min 6,900, first_2min_both 257, full 11). The counts above are from an earlier build.
 
+**Kept elsewhere, because they come from projects built after this one:** `event_parts.to_settle` in chasidut's and ytchassidus's `data/archive_ids.json` (one evening or two), and `farbrengens.to_settle` in yoelchazara's (73 HM chazaras whose farbrengen rests on a file name; [docs](../../yoelchazara/docs/archive-ingest.md)). The bulk transcription queue takes all of them before the rows here.
+
 ## Top 100
 
 | rank | rid | score | reasons (leverage) | need | title |

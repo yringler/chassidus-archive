@@ -49,6 +49,8 @@ What the gaps are:
 
 HM files its chazaras by month and year. `data/links/` says what farbrengen each of its 278 reviews: the matched episode's where the audio found one (205, `farbrengen_method` `audio_match`), else what HM's own file name says (73, `hm_file_name`: `42-5746_chazora_matos…` is Matos-Masei of 5746; `rules.py` `hm_file`). On the 205 rows that have both, the file name gives the day the audio gives 191 times and another 14 times, so a day from a file name is right about 93 times in 100. The sites' build fills the row's parsha and days from it where HM's has none (`fills` `yoelchazara_match` 133 rows, `hm_file_name` 57). The few YouTube videos matched get the same.
 
+**To check against transcripts (owner, 2026-12-23):** the 73 named by HM's file name alone. Where the audio also gives the day, the file name agrees on 191 of 205, so a few of the 73 are probably filed under the wrong farbrengen. They are listed in `data/archive_ids.json` `farbrengens.to_settle`, and a new transcription queue takes them among its first (`transcripts/scripts/vast/bulk_queue.py` `settle_qids`). The check: does the transcript's parsha, day or sicha fit the farbrengen named? All 73 are in the queue of run `hm`, begun 2026-12-23.
+
 ## The genre (owner, 2026-12-23)
 
 "Not farbrengens. A new category. If anything, it's a shiur on a sicha." So `genre:chazara` (unified `data/vocab/genres.json`), with the sicha as its nearest relative, on every chazara the archive holds:

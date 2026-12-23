@@ -56,6 +56,13 @@ class Clusters(unittest.TestCase):
         self.assertEqual(self.mains(I[:2], P[:1]), [(2, [1, 2])])
 
 
+class ToSettle(unittest.TestCase):
+    def test_only_what_the_file_name_alone_says(self):
+        L = [{'rid': 1, 'farbrengen_method': 'hm_file_name', 'farbrengen': 'Shavuos', 'farbrengen_key': 'k'},
+             {'rid': 2, 'farbrengen_method': 'audio_match', 'farbrengen': 'Noach', 'farbrengen_key': 'j'}]
+        self.assertEqual(A.to_settle(L), [{'rid': 1, 'why': 'hm_file_name', 'farbrengen': 'Shavuos', 'farbrengen_key': 'k'}])
+
+
 class Keys(unittest.TestCase):
     def test_keys(self):
         i = {'origin': 'gdrive', 'id': '0Bx', 'title': '17 b.wav.MP3', 'codec': 'mp3'}
