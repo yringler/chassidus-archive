@@ -52,6 +52,7 @@
   "scripts/apply_counts.py": "counts for docs/apply.md and docs/language.md: per source labelled, open, overrides, hours",
   "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run",
   "docs/vast.md": "full transcripts on rented GPUs: measured speeds, prices, settings, quality, word-time checks, archive cost and time, ledger, bulk-run runbook, the 102 held rows",
+  "data/pair_yiddish.jsonl": "Two-model recordings whose full transcripts read as Yiddish (rule of scripts/vast/settle_lang.py)",
   "data/lang_check.jsonl": "Hebrew and English transcripts that look like the wrong language (read by models, not checked against audio)",
   "data/held_language.jsonl": "the 102 held otzer rows: the language the teacher speaks, from full transcripts by the Hebrew and the Yiddish model, with shares and a quote",
   "scripts/vast/run.py": "Vast.ai runner: spending cap, ledger, results home continuously and checked, guaranteed teardown",

@@ -70,12 +70,19 @@ def compact_windows(rec, wins):
 
 
 def held_verdicts():
-    """{qid: row} of data/held_language.jsonl: held rows settled by full transcripts (scripts/vast/settle_lang.py)."""
-    p = os.path.join(PROJ, "data", "held_language.jsonl")
-    if not os.path.exists(p):
-        return {}
-    with open(p, encoding="utf-8") as f:
-        return {r["qid"]: r for r in map(json.loads, f) if r.get("qid")}
+    """{qid: verdict} of what full transcripts by both models settled (scripts/vast/settle_lang.py's rule): the held
+    rows (data/held_language.jsonl), over the bulk runs' two-model recordings the rule reads as Yiddish
+    (data/pair_yiddish.jsonl)."""
+    def read(name):
+        p = os.path.join(PROJ, "data", name)
+        if not os.path.exists(p):
+            return []
+        with open(p, encoding="utf-8") as f:
+            return [r for r in map(json.loads, f) if r.get("qid")]
+
+    pairs = {r["qid"]: {"spoken_lang": "yi", "spoken_lang_method": "transcript_he_yi", "spoken_lang_conf": r["conf"]}
+             for r in read("pair_yiddish.jsonl")}
+    return {**pairs, **{r["qid"]: r for r in read("held_language.jsonl")}}
 
 
 def checked_verdicts():
