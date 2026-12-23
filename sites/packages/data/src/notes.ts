@@ -1,7 +1,7 @@
 /**
  * Class notes: what the public build of `../annotations/` made from a recording's transcript (its card, timed
  * outline and moments), one JSON file a recording in `dist/notes/v1/<id>.json` with the number of parts of each in
- * `index.json`. They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
+ * `index.json`, and the words of all of them in `search/` (`notes-search.ts`). They are kept out of `dist/data/v1/`, which the archive and explore each copy whole: the archive
  * prints the notes into its pages, and explore's Worker serves the files to itself and to the mini-sites
  * (docs/transcript-features.md).
  *
@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { buildNotesSearch } from './notes-search';
 import type { LangCode, MomentKind, NoteMoment, NoteSection, NotesIndex, RecordingId, RecordingNotes, SectionKind, TextPair, UiLang } from './types';
 
 type Texts<F extends string> = { [K in `${F}_${UiLang}`]?: string | null };
@@ -132,11 +133,17 @@ export function readNotes(dir: string, zichronosId: ReadonlyMap<number, string>,
   return out;
 }
 
-export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>): void {
+/** Writes the files; `twin` names the recording that a copy (or a piece of a longer one) is found under. */
+export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const [id, n] of notes) writeFileSync(join(out, `${id}.json`), JSON.stringify(n));
   const index: NotesIndex = { build, parts: Object.fromEntries([...notes].map(([id, n]) => [id, n.outline.length])) };
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
+  if (!notes.size) return;
+  const { index: search, shards } = buildNotesSearch(build, [...notes.values()].filter((n) => !notes.has(twin(n.id) ?? '')));
+  mkdirSync(join(out, 'search'));
+  writeFileSync(join(out, 'search/index.json'), JSON.stringify(search));
+  shards.forEach((s, i) => writeFileSync(join(out, `search/${i}.json`), JSON.stringify(s)));
 }
 

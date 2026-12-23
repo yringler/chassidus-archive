@@ -29,7 +29,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 | Card (title, summary, questions) | **built**: recording page, under the player | link to the archive | **built**: in the "What's inside" panel |
 | Outline with its moments | **built**: one list; over 20 parts it is grouped by class or by hour | **built**: in the player | **built**: the panel, opened from a row |
 | The part being heard | **built**: marked, and named under the player | **built**: the player's second line, with "Next part" | **built**: marked in the panel |
-| Search at the right second | later: 3 best moments, then a link to explore | **its home**, not built | no |
+| Search at the right second | **built**: 3 best moments on `/search`, then a link to all of them | **built, its home**: `/search?q=` ([below](#search)) | no |
 | Stories | on the recording page only | later: the Stories view, one story at a time | sippurim is their home, not built |
 | Teachers side by side on one passage | link | no | later: maamarim (a maamar), tanya (a chapter) |
 | Today's Tanya in three lines | no | later: Today | later: yomi |
@@ -45,6 +45,16 @@ Rules behind the table:
 - `depth` in the results is how hard a section is, not a level of the outline: never indent by it.
 - A place a teacher names (`place_heard`, instructions 1.1) is missing from older results: treat it as sometimes absent.
 - The page never scrolls by itself while a class plays.
+
+## Search
+
+`/search` in explore finds the questions, the outline's parts and the moments that stand alone, and plays each from its second. The archive's search page shows the three best, with a link to the rest, counted the same way.
+
+- **The index** is made by the data build from the published notes only, so nothing that is held can be found: `packages/data/src/notes-search.ts`, files in `dist/notes/v1/search/`. The words are in alphabetical shards of about 200 KB (70 KB sent), so a search loads one or two for each word. Explore hosts it for both sites.
+- **What matches:** every word of the search, in one entry, in either language, whole or as the start of a longer word (from four letters). A Hebrew word is also found with one or two letters joined in front. A word in over a quarter of the entries is passed over, and the page says so.
+- **What is an entry:** a moment that makes no sense outside its class lends its words to the part around it. A recording that is a copy of another, or a piece of it, is found under the other.
+- **Order:** found by title, then by the texts under it, then by how many. Never by teacher.
+- **Long lists:** the best 100 classes, then all of them by teacher, then by series.
 
 ## Shared parts, for whoever builds the next one
 

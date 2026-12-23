@@ -41,8 +41,7 @@ export function init(root: ParentNode): void {
   now?.addEventListener('click', (e) => {
     if (!on) return;
     e.preventDefault();
-    const g = on.closest<HTMLDetailsElement>('details.cn-g');
-    if (g) g.open = true;
+    for (let g = on.closest<HTMLDetailsElement>('details.cn-g'); g; g = g.parentElement!.closest('details.cn-g')) g.open = true;
     on.scrollIntoView({ block: 'center' });
   });
 

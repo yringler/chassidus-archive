@@ -55,7 +55,8 @@ export function writeHeaders(out: string, model: Model, snippetHash: string): vo
     `img-src 'self' data:`,
     `style-src 'self' 'unsafe-inline'`,
     `script-src 'self' ${snippetHash} ${STATS_ORIGIN}`,
-    `connect-src 'self' ${STATS_ORIGIN}`,
+    // Search inside classes reads its index from explore (client/inside.ts).
+    `connect-src 'self' ${STATS_ORIGIN}${model.rows.some((r) => r.transcript) ? ` https://${model.site.sites.explore.host}` : ''}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

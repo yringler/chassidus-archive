@@ -187,9 +187,6 @@ export function box(): void {
     const input = form.querySelector<HTMLInputElement>('input[name=q]');
     if (!input) continue;
     const list = h('ul', { role: 'listbox', id: 'tlt-sugg', class: 'tlt-sugg', hidden: true, 'aria-label': tr('Suggestions', 'הצעות') });
-    list.style.cssText =
-      'position:absolute;inset-inline:0;top:100%;z-index:20;margin:0;padding:0;list-style:none;background:var(--wa-color-surface-default,Canvas);box-shadow:0 4px 12px #0003';
-    form.style.position = 'relative';
     form.append(list);
     Object.assign(input, { autocomplete: 'off' });
     input.setAttribute('role', 'combobox');

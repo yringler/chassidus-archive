@@ -220,6 +220,25 @@
     margin: 0;
   }
 
+  /* The header box's suggestions, under it (client/search.ts) */
+  [data-search-box] {
+    position: relative;
+  }
+  .tlt-sugg {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 20;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--wa-color-surface-default, Canvas);
+    box-shadow: 0 4px 12px #0003;
+  }
+  .tlt-sugg[hidden] {
+    display: none;
+  }
+
   /* Recording rows */
   .recs {
     margin: 0;
