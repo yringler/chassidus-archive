@@ -49,6 +49,12 @@ def held_by_main(src, r):
     return [f"{inside}:{i}" for i in ids or []]
 
 
+def hm_gone(head):
+    """True when HM's own file was missing (HTTP 404) at the HEAD capture (chassidus/data/hosting/media_head):
+    lid-g03 found all 90 such files still 404, so they are not worth a fetch."""
+    return bool(head) and head.get("status") == 404
+
+
 @lru_cache(maxsize=1)
 def targets():
     out, copy_of = [], {}
@@ -61,15 +67,17 @@ def targets():
             url = it.get("audio_url")
             head = hm_head.get(r["hm_item_id"]) or {}
             size = head.get("content_length") if head.get("status") == 200 else None
+            gone = hm_gone(head)
         else:
             m = oz_media.get(r["otzer_media_id"]) or {}
             url = m.get("url")
             size = m.get("size_http") or None
+            gone = False
         if not url:
             continue
         out.append({
             "qid": f"rid:{r['rid']}", "src": r["src"], "rid": r["rid"], "url": url,
-            "dur": r["duration_s"], "bytes": size, "ext": _ext(url),
+            "dur": r["duration_s"], "bytes": size, "ext": _ext(url), "gone": gone,
             "lang": catalog(r, "spoken_lang")[0], "lang_method": catalog(r, "spoken_lang")[1], "site_lang": r["lang"],
             "title": r["title"], "speaker_id": r["speaker_id"], "genre": r["genre"] or [],
             "work": r["work"] or [], "section": r["section"] or [], "parsha": r["parsha"] or [],

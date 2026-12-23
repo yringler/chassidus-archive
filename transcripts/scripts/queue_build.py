@@ -34,6 +34,15 @@ STATED_LANG = {"otzer_lang", "hm_library_en", "otzer_match"}
 # where known; the rest of the channel and chasidut follow, then HM and otzer.
 
 
+def live(ts):
+    """Targets worth a fetch: not a file the source's own HEAD capture found gone (sources.hm_gone)."""
+    return [t for t in ts if not t.get("gone")]
+
+
+def live_targets():
+    return live(sources.targets())
+
+
 def qrow(t, tasks, route=None, models=None, why=None, open_s=None):
     r = {"qid": t["qid"], "url": t["url"], "dur": t["dur"], "bytes": t["bytes"], "ext": t["ext"],
          "tasks": tasks, "route": route}
@@ -92,7 +101,7 @@ def bakeoff(seed=20261221):
     through every ASR model. Plus 300 LID-only rows with a stated language (100 per language,
     at most 6 per speaker), and 30 channel / chasidut farbrengens (LID + he and yi openings)."""
     rng = random.Random(seed)
-    ts = [t for t in sources.targets() if t["src"] in ("hm", "otzer") and t["lang_method"] in STATED_LANG
+    ts = [t for t in live_targets() if t["src"] in ("hm", "otzer") and t["lang_method"] in STATED_LANG
           and (t["dur"] or 0) >= 300 and t["ext"] == "mp3" and (t["part_no"] in (None, 1))]
     rng.shuffle(ts)
     picked, rows = set(), []
@@ -129,7 +138,7 @@ def bakeoff(seed=20261221):
             per_spk[t["speaker_id"]] += 1
             got += 1
             rows.append(qrow(t, ["lid"], why=f"cal:{lang}"))
-    fb = [t for t in sources.targets() if t["src"] in ("yt", "cn") and "genre:farbrengen" in t["genre"]
+    fb = [t for t in live_targets() if t["src"] in ("yt", "cn") and "genre:farbrengen" in t["genre"]
           and t["ext"] == "mp3" and (t["dur"] or 0) >= 600]
     rng.shuffle(fb)
     for t in fb[:30]:
@@ -152,7 +161,7 @@ def lid_rows(srcs=None, only_missing=False, exclude_runs=()):
         mp = os.path.join(QMETA, f"{r}.meta.json")
         if os.path.exists(mp):
             queued |= set(json.load(open(mp, encoding="utf-8"))["qids"])
-    ts = [t for t in sources.targets() if (srcs is None or t["src"] in srcs) and (not only_missing or not t["lang"])
+    ts = [t for t in live_targets() if (srcs is None or t["src"] in srcs) and (not only_missing or not t["lang"])
           and "lid" not in done.get(t["qid"], ()) and t["qid"] not in queued]
     order = {"yt": 0, "cn": 1, "gu": 2, "ba": 3, "mg": 4, "zi": 5, "otzer": 6, "hm": 7}
     ts.sort(key=lambda t: (bool(t["lang"]), order[t["src"]], str(t["speaker_id"]), str(t["series_id"]), t["qid"]))
@@ -181,7 +190,7 @@ def cal2(seed=20261222):
     for q, w in meta.items():
         if by[q]["src"] == "otzer" and (w.startswith("cal:") or w.startswith("bake:")):
             add(by[q], f"cal2:otzer:{by[q]['lang']}")
-    ts = list(sources.targets())
+    ts = list(live_targets())
     rng.shuffle(ts)
     want = [("otzer", "otzer_lang", "he", 40), ("gu", "folder_name", "en", 30), ("gu", "folder_name", "yi", 30),
             ("ba", "folder_name", "en", 20), ("zi", "default_en", "en", 20), ("zi", "source", "he", 15),

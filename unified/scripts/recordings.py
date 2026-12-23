@@ -12,7 +12,7 @@ Columns:
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
   spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
                       `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14), `override`
-                      (overrides/language.json), or the audio: `audio_lid`, `audio_tiebreak`, `audio_lid_v3`
+                      (overrides/language.json), or the audio: `audio_lid`, `audio_tiebreak`, `audio_lid_v3`, `transcript_he_yi`
                       (transcripts/data/lang/, which wins over the source labels: owner 2026-12-21); both null
                       when not established. `lang` stays the site label
   spoken_lang_catalog, spoken_lang_catalog_method, spoken_lang_held   the value the source labels give

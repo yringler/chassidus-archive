@@ -44,7 +44,7 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 
 | Source | Recordings read (h) | Labelled (h) | he / yi / en | Open (h) | Audio overrides catalog (h) |
 |---|---|---|---|---|---|
-| `hm` | 17,499 (8,810) | 15,352 (7,982) | 293 / 14,675 / 384 | 2,147 (828) | 3 (1) |
+| `hm` | 26,007 (12,788) | 22,992 (11,708) | 351 / 16,965 / 5,676 | 3,015 (1,080) | 150 (70) |
 | `otzer` | 8,955 (6,015) | 8,270 (5,531) | 4,907 / 3,339 / 24 | 685 (484) | 120 (86) |
 | `yt` | 8,864 (7,169) | 8,603 (6,627) | 2,872 / 3,897 / 1,834 | 261 (541) | 238 (137) |
 | `cn` | 10,647 (6,710) | 10,040 (6,237) | 7,983 / 1,905 / 152 | 607 (473) | 192 (178) |
@@ -52,27 +52,27 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 | `ba` | 199 (103) | 198 (103) | 0 / 4 / 194 | 1 (0) | 4 (2) |
 | `mg` | 10 (5) | 9 (5) | 0 / 0 / 9 | 1 (0) | 0 (0) |
 | `zi` | 490 (175) | 488 (175) | 29 / 10 / 449 | 2 (0) | 11 (2) |
-| **all** | 47,333 (29,474) | 43,626 (27,145) | 16,084 / 24,066 / 3,476 | 3,707 (2,329) | 575 (413) |
+| **all** | 55,841 (33,452) | 51,266 (30,871) | 16,142 / 26,356 / 8,768 | 4,575 (2,581) | 722 (481) |
 
-As of 2026-12-22 evening, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02`, `lid-g03` (and `lid-b01` on CPU). **HM**: `lid-g03` read the 17,451 HM recordings with no language (8.07 GPU-hours; 90 files are gone from HM's host, 404 already in `chassidus/data/hosting/media_head`, and 27 did not decode in the kernel, see [runbook.md](runbook.md)): 15,352 labelled, mostly Yiddish (14,675), 2,147 left open. The 8,563 HM recordings that already have a language are run `lid-g04`. The 'overrides' column counts differences from the projects' current catalog values: the channel's and chasidut's `speaker_majority` now mostly lapses, because HM's audio shows those speakers teaching in more than one language (Reb Zalman Gopin, speaker 40: 676 Yiddish, 520 Hebrew), so those rows count as new rather than overridden. The channel and chasidut counts are of the rows that are recordings of their own on today's main (`same_as_*` empty); the 50 rows read earlier that main now marks as copies are dropped.
+As of 2026-12-23, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02`, `lid-g03`, `lid-g04` (and `lid-b01` on CPU). **HM**: `lid-g03` read the 17,451 HM recordings with no language (8.07 GPU-hours) and `lid-g04` the 8,563 with one (3.34 GPU-hours). 101 HM files are gone from HM's host (404, as in `chassidus/data/hosting/media_head`; queues now skip them) and 71 did not decode in the kernel; they are retried on the CPU lane (`lid-c01`, [runbook.md](runbook.md)). The 'overrides' column counts the windows' label against the projects' current catalog values; the channel's and chasidut's `speaker_majority` now mostly lapses, because HM's audio shows those speakers teaching in more than one language (Reb Zalman Gopin, speaker 40: 676 Yiddish, 520 Hebrew), so those rows count as new rather than overridden. **Niggunim:** HM's niggunim (`genre:niggun`) are songs, so their "spoken language" is what the detectors make of singing: 68 of the 112 HM overrides are niggunim in HM's English library (`hm_library_en`) heard as Yiddish or Hebrew, and 481 more niggunim got a first language from the audio. Whether songs should carry an audio language at all is open (owner).
 
 By method: `audio_lid` the large majority, `audio_tiebreak` and `audio_lid_v3` for the rest ([../data/lang_summary.json](../data/lang_summary.json) `methods`, `confs`). 2,468 rows are `mixed` (two windows heard different languages); most of them were then labelled by the tie-break or large-v3, the rest are open.
 
 ## Where the audio overrides the catalog
 
-575 recordings (413 hours) where the audio labels a recording differently from the projects' current catalog value (2026-12-22 evening, after `lid-g03`), per source and catalog method (catalog → audio). 473 of them are applied; the 102 otzer `otzer_lang` yi→he are **held** ([below](#held-the-sources-own-yiddish-against-audio-hebrew)). (The count was 775 before the audio was applied and 764 in the morning: the channel's and chasidut's `speaker_majority` and `series_majority` now draw on languages the audio set, so many of the rows they used to mislabel now have no catalog value or one that already agrees. Every row is in `data/lang/`.)
+After `lid-g04` (2026-12-23) the windows' label differs from the projects' current catalog value on 722 recordings (481 hours; table above). **583 are applied overrides**; 41 are **held** (3 otzer, 38 HM: [below](#held-the-sources-own-yiddish-against-audio-hebrew)); and 98 of the 102 otzer rows held earlier are settled by full transcripts as Yiddish, so they agree with the catalog. (The count was 775 before the audio was applied: the channel's and chasidut's `speaker_majority` and `series_majority` now draw on languages the audio set, so many rows they used to mislabel have no catalog value or one that already agrees. Every row is in `data/lang/`.) Per source and catalog method (catalog → audio):
 
 | Source | Overrides |
 |---|---|
-| HM | `otzer_match` he→yi 3 |
-| otzer | `otzer_lang` yi→he 102 (held), he→yi 15, he→en 1, yi→en 1, en→he 1 |
+| HM | `hm_library_en` en→yi 88, en→he 20 (68 of them niggunim); `otzer_match` he→yi 4 (and 38 he against `otzer_match` yi, held: below) |
+| otzer | `otzer_lang` yi→he 102 (by the windows; settled by transcripts: 98 yi, 1 he, 3 held), he→yi 15, he→en 1, yi→en 1, en→he 1 |
 | channel | `series_majority` yi→he 127, yi→en 5; `youtube_de_nl` yi→en 16, yi→he 15; `speaker_majority` yi→he 11, he→yi 8, en→yi 8, yi→en 7, en→he 4; `text_language_word` yi→he 11, yi→en 5; `youtube_en_latin_title` en→yi 10; and a few more in pairs of 1–2 |
 | chasidut | `series_majority` yi→he 66, he→yi 2; `text_language_word` yi→he 60, yi→en 5; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4; `speaker_majority` yi→he 7, en→he 3, en→yi 2, he→yi 2 |
 | gurari | `folder_name` en→yi 6, yi→en 1 |
 | baras | `inferred` en→yi 4 |
 | zichronos | `default_en` en→yi 9; `source` he→yi 1, he→en 1 |
 
-All sources by pair: yi→he 413, he→yi 51, yi→en 46, en→yi 45, en→he 12, he→en 8. By method: `audio_lid` 448, `audio_tiebreak` 102, `audio_lid_v3` 25. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
+All applied overrides by pair: yi→he 312, en→yi 133, he→yi 52, yi→en 46, en→he 32, he→en 8. By method: `audio_lid` 464, `audio_tiebreak` 106, `audio_lid_v3` 12, `transcript_he_yi` 1. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the window-level counts.
 
 What they look like:
 - **Rules that spread a language over a speaker or a series** (`speaker_majority`, `series_majority`) account for most: a speaker who teaches in two languages gets one. Channel speaker 73 and 12 (labelled English by majority) have Yiddish classes: on 195 of the 202 channel en→yi rows checked on 2026-12-22, the Yiddish model's transcript of the middle minute had 20–50 Yiddish function words per 100 and no English (`yt:12273`, `yt:5429`, `yt:8742`).
@@ -82,7 +82,51 @@ What they look like:
 
 ## Held: the source's own Yiddish against audio Hebrew
 
-Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is the source's own statement (otzer's language term `otzer_lang`; an HM item's `otzer_match`; a Drive folder name; zichronos' `source`) and the audio says Hebrew, the catalog's value stays and the row is flagged `held` (`data/lang/` `held`; in the projects `spoken_lang_held`, `language_held`, `lang_held`), until a transcript of several stretches of the recording shows whether the teacher explains in Yiddish between passages read in Lashon Kodesh (then the class is Yiddish). The rule is `scripts/lang_apply.py` `decide`. As of 2026-12-22: **102 rows, all otzer** (`otzer_lang` yi, audio he). HM rows join automatically as HM's runs are built.
+Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is the source's own statement (otzer's language term `otzer_lang`; an HM item's `otzer_match`; a Drive folder name; zichronos' `source`) and the audio says Hebrew, the catalog's value stays and the row is flagged `held` (`data/lang/` `held`; in the projects `spoken_lang_held`, `language_held`, `lang_held`), until a transcript of several stretches of the recording shows whether the teacher explains in Yiddish between passages read in Lashon Kodesh (then the class is Yiddish). The rule is `scripts/lang_apply.py` `decide`. As of 2026-12-22: **102 rows, all otzer** (`otzer_lang` yi, audio he).
+
+**Settled by full transcripts** (2026-12-22, [vast.md](vast.md#quality-of-the-held-rows-102-otzer-recordings), table `data/held_language.jsonl`): 98 Yiddish (the teacher explains in Yiddish throughout; the windows were misled by the Lashon Kodesh), 1 Hebrew (`rid:1004867`), 3 open. The verdicts are in `data/lang/` `transcript_lang` and win over the windows (`lang_apply.py`), so 98 rows keep otzer's Yiddish with method `transcript_he_yi`, `rid:1004867` becomes Hebrew, and only the 3 open rows stay held. **HM rows held** (2026-12-23, after `lid-g04`): 38 HM items (36.8 h) whose matched otzer files say Yiddish (`otzer_match`) and the windows say Hebrew; they keep the source's Yiddish (decided 2026-12-23, since the transcripts confirmed the source in 98 of 99 otzer rows). 28 are Reb Yoel Kahn's (speaker 8). Windows / large-v3 votes per window (`h` Hebrew, `y` Yiddish, `-` none):
+
+| Item | Speaker | Title | Method | Votes |
+|---|---|---|---|---|
+| `rid:38` | Reb Yoel Kahn | ת"ר מצות נר חנוכה - לב: - #1 | `audio_tiebreak` | -h- / yhy |
+| `rid:41` | Reb Yoel Kahn | ת"ר מצות נר חנוכה - לב: - #4 | `audio_lid` | hh- / hhy |
+| `rid:59` | Reb Yoel Kahn | ויגש אליו יהודה - מג:. - #1 | `audio_lid` | -hh / yh- |
+| `rid:60` | Reb Yoel Kahn | ויגש אליו יהודה - מג:. - #2 | `audio_lid` | hhh / hhh |
+| `rid:351` | Reb Yoel Kahn | ויגש אליו יהודה - מג:. - #6 | `audio_lid` | h-h / yyh |
+| `rid:362` | Reb Shmuel Heber | הים ראה - טז: - #1 | `audio_lid` | -hh / -hh |
+| `rid:373` | Reb Yoel Kahn | תגלחת המצורע - #1 | `audio_lid_v3` | y-- / h-h |
+| `rid:379` | Reb Yoel Kahn | שרש מצות התפלה - #26 | `audio_lid_v3` | -y- / hh- |
+| `rid:408` | Reb Yoel Kahn | שרש מצות התפלה - #54 | `audio_tiebreak` | -y- / yhh |
+| `rid:424` | Reb Yoel Kahn | זכירת ומחיית עמלק - #7 | `audio_tiebreak` | --- / yhy |
+| `rid:492` | Reb Yoel Kahn | זכירת ומחיית עמלק - #1 | `audio_lid` | h-h / hhh |
+| `rid:680` | Reb Yoel Kahn | משכני אחריך נרוצה - 2 | `audio_lid` | h-h / yhh |
+| `rid:681` | Reb Yoel Kahn | משכני אחריך נרוצה - 3 | `audio_lid` | h-h / hyh |
+| `rid:778` | Reb Yoel Kahn | יו"ט של ר"ה - 1 | `audio_lid` | h-h / hyy |
+| `rid:1042` | Reb Yoel Kahn | ארבעה ראשי שנים הם - תשל"א - #2 | `audio_lid` | hh- / hh- |
+| `rid:1043` | Reb Yoel Kahn | ארבעה ראשי שנים הם - תשל"א - #3 | `audio_lid_v3` | --h / hhh |
+| `rid:1083` | Reb Yoel Kahn | שיר המעלות הנה מה טוב - תשכ"ב - #1 | `audio_lid` | hhh / hhy |
+| `rid:1171` | Reb Yoel Kahn | קדש ישראל לה' - תרס"ח - 1 | `audio_lid` | hhh / hhh |
+| `rid:1341` | Reb Yoel Kahn | אבינו מלכנו בעבור שמך - 1 | `audio_lid` | h-h / hhh |
+| `rid:1342` | Reb Yoel Kahn | אבינו מלכנו בעבור שמך - 2 | `audio_lid` | -hh / yhh |
+| `rid:2278` | Reb Yoel Kahn | שיר המעלות הנה מה טוב - תשכ"ב - #2 | `audio_lid` | hhh / hhh |
+| `rid:2808` | Reb Yoel Kahn | בקשת אסתר כתבוני לדורות הו"ע עיקרי בהנס דפורים | `audio_lid` | h-h / h-- |
+| `rid:3668` | Reb Yoel Kahn | אתם נצבים - 1 | `audio_tiebreak` | y-- / yhy |
+| `rid:5289` | Reb Meilich Zwiebel | באתי לגני - תשל"א - #7 | `audio_lid` | hh- / hhh |
+| `rid:5342` | Reb Meilich Zwiebel | ויאמר ה' לך לך  - 2 | `audio_lid` | hhh / hhh |
+| `rid:5366` | Reb Meilich Zwiebel | ושבתה הארץ  - 2 | `audio_lid` | hhh / hh- |
+| `rid:5621` | Reb Yoel Kahn | אתה אחד - תשכ"ט - #1 | `audio_lid_v3` | --- / hhh |
+| `rid:5628` | Reb Yoel Kahn | באתי לגני - תשל"א - #3 | `audio_lid` | -hh / yhh |
+| `rid:5659` | Reb Yoel Kahn | הדרן על מסכתות ברכות ומועד קטן - #1 | `audio_tiebreak` | h-- / hhh |
+| `rid:5701` | Reb Yoel Kahn | ויגש אליו יהודה - תשכ"ה - #1 | `audio_lid_v3` | --- / hhh |
+| `rid:6039` | Reb Zalman Gopin | פרק יט - #6 | `audio_tiebreak` | yhy / yhy |
+| `rid:6082` | Reb Zalman Gopin | פרק לז - #4 | `audio_tiebreak` | --- / yh- |
+| `rid:6540` | Reb Naftali Greenfeld | להבין ענין יפה שעה אחת - טז. - #1 | `audio_lid` | -hh / -hh |
+| `rid:6550` | Reb Yosef Yitzchok Ofen | ויקח המן - הוספות - קיט:. - #1 | `audio_tiebreak` | yhy / yhy |
+| `rid:6709` | Reb Zalman Gopin | החודש הזה - 2 | `audio_tiebreak` | y-- / yey |
+| `rid:6714` | Reb Zalman Gopin | החודש הזה - 6 | `audio_tiebreak` | --y / --y |
+| `rid:10034` | Reb Yoel Kahn | פרק יא - #2 | `audio_lid_v3` | --- / hhh |
+| `rid:10145` | Reb Yoel Kahn | פרק כז - #1 | `audio_lid_v3` | hyy / hh- |
+
 
 ## Doubts
 

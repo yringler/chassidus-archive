@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: downloader-${{ github.ref }}
+  group: downloader-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

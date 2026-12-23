@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: sites-${{ github.ref }}
+  # event_name: a pull request merged right after it was opened starts its checks late, on main's ref, and cancelled the deploy (#42, #48)
+  group: sites-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:

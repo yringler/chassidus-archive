@@ -230,8 +230,23 @@ def decode(data):
         a = np.frombuffer(p.stdout, dtype=np.float32)
         if len(a):
             return a
-    from faster_whisper.audio import decode_audio
-    return decode_audio(io.BytesIO(data), sampling_rate=16000)
+        # an MP4 (some HM ".mp3" files are) with its index at the end cannot be read from a pipe: read it from a file
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
+            f.write(data)
+        try:
+            p = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", f.name, "-vn",
+                                "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"], capture_output=True)
+        finally:
+            os.unlink(f.name)
+        a = np.frombuffer(p.stdout, dtype=np.float32)
+        if len(a):
+            return a
+    try:
+        from faster_whisper.audio import decode_audio
+        return decode_audio(io.BytesIO(data), sampling_rate=16000)
+    except Exception:  # noqa: BLE001  (lid-g03/g04: a PyAV version mismatch hid the real failure)
+        return np.zeros(0, dtype=np.float32)
 
 
 def http_get_multi(url, ranges):
@@ -329,10 +344,28 @@ def fetch_window(row, start, length):
             b = int((start + length) * bps * 1.05) + 16384
         b = min(b, size - 1)
         audio = decode(http_get(url, (a, b)))
-        return audio[: int(length * sr)]
-    data = http_get(url, limit=400 * 1024 * 1024)
-    audio = decode(data)
+        if len(audio):
+            return audio[: int(length * sr)]
+        # a part of the file does not decode alone (an MP4 named .mp3): read the whole file below
+    audio = _whole(url)
     return audio[int(start * sr): int((start + length) * sr)]
+
+
+_WHOLE = {}
+_WHOLE_LOCK = threading.Lock()
+
+
+def _whole(url):
+    """The whole file decoded, kept for the row's other windows (one file per fetch thread at most)."""
+    with _WHOLE_LOCK:
+        if url in _WHOLE:
+            return _WHOLE[url]
+    audio = decode(http_get(url, limit=400 * 1024 * 1024))
+    with _WHOLE_LOCK:
+        if len(_WHOLE) >= 2:
+            _WHOLE.pop(next(iter(_WHOLE)))
+        _WHOLE[url] = audio
+    return audio
 
 
 def fetch_row(row):

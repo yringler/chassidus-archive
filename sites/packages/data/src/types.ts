@@ -1123,6 +1123,8 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   // 2026-12-22: heard in the audio (../transcripts/data/lang/, transcripts/scripts/lang_apply.py), which wins over the
   // labels and rules above but not over an owner's decision for the recording
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
+  // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
+  | 'transcript_he_yi'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)
   | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en';

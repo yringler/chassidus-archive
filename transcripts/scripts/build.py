@@ -46,14 +46,16 @@ def key_of(qid):
 
 
 def runs_meta():
-    """run -> lane, from raw/kaggle/runs.jsonl (which Whisper model read the LID windows)."""
+    """run -> lane, from raw/kaggle/runs.jsonl (which Whisper model read the LID windows: LID_WHISPER)."""
     p = os.path.join(PROJ, "raw", "kaggle", "runs.jsonl")
     out = {}
     if os.path.exists(p):
         for line in open(p, encoding="utf-8"):
             r = json.loads(line)
             if r.get("event") == "push" and r.get("code") == 0:
-                out[r["run"]] = r["lane"]
+                # the CPU lane uses whisper-small unless the push named another model (a retry on CPU, run.py --set)
+                model = (r.get("config") or {}).get("lid_whisper_model")
+                out[r["run"]] = "gpu" if model == "en-turbo" else r["lane"]
     return out
 
 
@@ -66,8 +68,25 @@ def compact_windows(rec, wins):
     return out
 
 
-def applied(d, cat, cmeth):
-    audio = (d["spoken_lang"], d["spoken_lang_method"]) if d["spoken_lang"] else None
+def held_verdicts():
+    """{qid: row} of data/held_language.jsonl: held rows settled by full transcripts (scripts/vast/settle_lang.py)."""
+    p = os.path.join(PROJ, "data", "held_language.jsonl")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        return {r["qid"]: r for r in map(json.loads, f) if r.get("qid")}
+
+
+def transcript_cols(v):
+    """The transcript's verdict on a row (null where none was made, or it left the language open)."""
+    ok = bool(v and v.get("spoken_lang"))
+    return {"transcript_lang": v["spoken_lang"] if ok else None,
+            "transcript_lang_method": v["spoken_lang_method"] if ok else None,
+            "transcript_lang_conf": v.get("spoken_lang_conf") if v else None}
+
+
+def applied(d, cat, cmeth, tr=None):
+    audio = lang_apply.label_of({**d, **(tr or {})})
     lang, meth, held = lang_apply.decide(audio, cat, cmeth)
     return {"applied_lang": lang, "applied_lang_method": meth,
             "override": bool(audio and cat and lang != cat), "held": held}
@@ -75,6 +94,7 @@ def applied(d, cat, cmeth):
 
 def lang_rows(recs, by, lanes):
     rows = []
+    verdicts = held_verdicts()
     for q, r in recs.items():
         if not r.get("lid") or q not in by:
             continue
@@ -95,9 +115,10 @@ def lang_rows(recs, by, lanes):
             "tiebreak": {k: ev[k] for k in ("lp_he_minus_yi", "yi_rate", "en_rate") if k in ev} or None,
             "spoken_lang_catalog": data_lang, "spoken_lang_catalog_method": t["lang_method"],
             "agrees": None if not (data_lang and d["spoken_lang"]) else data_lang == d["spoken_lang"],
+            **(tr := transcript_cols(verdicts.get(q))),
             # owner 2026-12-21: audio wins; open rows keep the catalog's; lang_apply.py holds a source's own
-            # Yiddish against audio Hebrew
-            **applied(d, data_lang, t["lang_method"]),
+            # Yiddish against audio Hebrew until a full transcript settles it (transcript_lang)
+            **applied(d, data_lang, t["lang_method"], tr),
             "run": lid_run,
         })
     rows.sort(key=lambda x: x["key"])

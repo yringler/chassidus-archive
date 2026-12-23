@@ -130,9 +130,9 @@
   }
  },
  "recordings_spoken_lang":{
-  "en":6478,
-  "he":5351,
-  "yi":21058
+  "en":6370,
+  "he":5371,
+  "yi":21146
  },
  "series":{
   "hm":655,
@@ -612,13 +612,14 @@
   "speakers_source_merged":8,
   "speakers_source_teacher":87,
   "spoken_lang_audio_hm_audio_new":15168,
-  "spoken_lang_audio_hm_audio_override":3,
-  "spoken_lang_audio_hm_audio_same":181,
-  "spoken_lang_audio_hm_open":10826,
+  "spoken_lang_audio_hm_audio_override":112,
+  "spoken_lang_audio_hm_audio_same":7674,
+  "spoken_lang_audio_hm_held":38,
+  "spoken_lang_audio_hm_open":3186,
   "spoken_lang_audio_otzer_audio_new":162,
-  "spoken_lang_audio_otzer_audio_override":18,
-  "spoken_lang_audio_otzer_audio_same":7988,
-  "spoken_lang_audio_otzer_held":102,
+  "spoken_lang_audio_otzer_audio_override":19,
+  "spoken_lang_audio_otzer_audio_same":8086,
+  "spoken_lang_audio_otzer_held":3,
   "spoken_lang_audio_otzer_open":701,
   "spoken_lang_hm_library_en":6180,
   "spoken_lang_null":17592,
