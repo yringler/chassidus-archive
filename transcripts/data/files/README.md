@@ -1,6 +1,6 @@
 # files/: the transcripts in R2
 
-One row per transcript file, written by `scripts/store.py`; the transcripts themselves are in R2, not here ([../../docs/storage.md](../../docs/storage.md)). One dataset per source: `files/<src>/` with a `manifest.json` and shards in the format of `../../../unified/data/README.md`, key `n`. `<src>` is `rid` (HM and otzer), `yt`, `cn`, `gu`, `ba`, `mg` or `zi`. A source has no folder until its first transcript is packed.
+One row per transcript file, written by `scripts/store.py`; the transcripts themselves are in R2, not here ([../../docs/storage.md](../../docs/storage.md)). One dataset per source: `files/<src>/` with a `manifest.json` and shards in the format of `../../../unified/data/README.md`, key `n`. `<src>` is `rid` (HM and otzer), `yt`, `cn`, `gu`, `ba`, `mg`, `zi` or `yk`. A source has no folder until its first transcript is packed.
 
 **A recording can have several rows**: one per model and settings, and `partial` rows for test runs over its first minutes. For "the transcript of this recording" take rows with `partial` false and `uploaded` set.
 

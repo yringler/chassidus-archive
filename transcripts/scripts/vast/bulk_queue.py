@@ -3,7 +3,7 @@
     python -P transcripts/scripts/vast/bulk_queue.py stats              # hours, bytes, languages, by server
     python -P transcripts/scripts/vast/bulk_queue.py write OUT.jsonl [--first held,settle,priority,...] [--hours N]
                                                      [--not-host media.heichalapp.com]
-    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue (controller.py)
+    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue: r1, hm or yk (controller.py)
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
 gurari files that are an HM row, chasidut and channel stubs, deleted items and copies are left out (the sites'
@@ -127,13 +127,18 @@ def lines(rs):
 
 
 def named(run):
-    """The rows of a named bulk run: r1 is everything but HM, hm is HM."""
+    """The rows of a named bulk run: r1 is everything but HM, hm is HM, yk is R' Yoel Kahn's chazaras (yoelchazara/, a source
+    that came after r1 had begun; a queue of r1 built today holds them too)."""
     hm = "media.heichalapp.com"
-    if run not in ("r1", "hm"):
-        raise SystemExit("the run is r1 (everything but HM) or hm")
-    rs = [r for r in rows() if (host(r["url"]) == hm) == (run == "hm")]
+    if run not in ("r1", "hm", "yk"):
+        raise SystemExit("the run is r1 (everything but HM), hm or yk (yoelchazara)")
+    if run == "yk":
+        rs = [r for r in rows() if r["src"] == "yk"]
+    else:
+        rs = [r for r in rows() if (host(r["url"]) == hm) == (run == "hm")]
     dark = sum(r["dur"] or 0 for r in rs if not r["lang"]) / max(1, sum(r["dur"] or 0 for r in rs))
-    if dark > 0.15:
+    # yk has no language run of its own: its rows without one are few hours, and both models settle them
+    if run != "yk" and dark > 0.15:
         raise SystemExit(f"{100 * dark:.0f}% of these hours have no language yet and would be transcribed twice. Build the language run "
                          "into transcripts/data/lang/ first (docs/runbook.md).")
     rs = sort_queue(rs)
@@ -144,7 +149,7 @@ def named(run):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["stats", "write", "named"])
-    ap.add_argument("--run", default="r1", help="named: r1 or hm")
+    ap.add_argument("--run", default="r1", help="named: r1, hm or yk")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--first", help="comma list: only these reasons, in this order")
     ap.add_argument("--hours", type=float, help="stop after this many audio hours")

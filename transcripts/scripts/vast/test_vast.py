@@ -1,8 +1,11 @@
 """Tests of the rental runner's pure logic: python -P transcripts/scripts/vast/test_vast.py (no network)."""
+import io
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan as P  # noqa: E402
@@ -188,6 +191,42 @@ class BulkQueue(unittest.TestCase):
         s = self.B.sort_queue(self.rows)
         why = [r["why"] for r in s]
         self.assertEqual(why, sorted(why, key=self.B.ORDER.index))
+
+    def test_named(self):
+        with redirect_stdout(io.StringIO()):
+            r1, hm, yk = (self.B.named(x) for x in ("r1", "hm", "yk"))
+        heichal = lambda r: self.B.host(r["url"]) == "media.heichalapp.com"  # noqa: E731
+        self.assertEqual({r["qid"] for r in r1}, {r["qid"] for r in self.rows if not heichal(r)})
+        self.assertEqual({r["qid"] for r in hm}, {r["qid"] for r in self.rows if heichal(r)})
+        self.assertEqual({r["qid"] for r in yk}, {r["qid"] for r in self.rows if r["qid"].startswith("yk:")})
+        self.assertTrue(yk)
+        for r in yk:
+            self.assertRegex(r["qid"], r"^yk:\d+$")
+            self.assertTrue(r["url"].startswith("https://chassidus.torahlearningtools.com/yoelchazara/"))
+        with self.assertRaises(SystemExit):
+            self.B.named("yt")
+
+    def test_yk_is_published_and_adopted(self):
+        """A yk recording's way after the queue: the kept file, its R2 key, the manifest row, adopt's test of that row."""
+        import raw_reader
+        import records as R
+        import store as S
+        import worker as W
+        row = next(r for r in self.rows if r["src"] == "yk")
+        m = row["models"][0]
+        w = {"qid": row["qid"], "model": m, "dur": 10.0, "speech": 2.0, "chunks": 1, "loops": 0, "fixed": 0, "words": 1,
+             "avg_logprob": -0.1, "audio": {"bytes": 5, "sha256": "0" * 64},
+             "segs": [[0.0, 1.0, "word", -0.1, 0.0, 1.0, 0, [0, 50, 90]]]}
+        rec = R.record(w, {**W.DEFAULT_CFG, "align": True}, {"models": {m: ["repo", W.REVISIONS[m]]}},
+                       {row["qid"]: row["url"]})
+        with tempfile.TemporaryDirectory() as d:
+            raw = raw_reader.read(R.save(d, rec))
+            data = S.document(raw)
+            out = {**S.row_of(raw, data, S.gz(data), None, 0.0, []), "uploaded": "2026-12-23T00:00:00Z"}
+            self.assertEqual(out["r2_key"].split("/")[:3], ["transcripts", "yk", row["qid"].split(":")[1]])
+            self.assertTrue(S.sound_row(out))
+            S.save(d, "yk", [{**out, "n": 1}])
+            self.assertEqual(S.load(d)["yk"], [{**out, "n": 1}])
 
 
 class Worker(unittest.TestCase):
