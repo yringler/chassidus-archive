@@ -30,6 +30,10 @@ python3 annotations/scripts/job.py push --session s1
 - **Several sessions**: each has its own `--session` name and its own batches. They push to the same branch; their files never overlap.
 - `job.py status` counts what is done, skipped and failed. `--again` redoes jobs that are marked done, skipped or failed.
 
+## Notes on Yiddish classes
+
+Their own script and instructions: [notes.md](notes.md#how-they-are-made).
+
 ## The test
 
 1. `data/test_set.json` lists the 60 recordings (`scripts/pick_test.py` chose them): 20 in each language, of which 3 older classes, 6 classes on a text, 6 farbrengens and stories, 3 daily, 1 very short and 2 over 75 minutes in all. "Older" is before 5770: nearly every recording dated before 5750 is the Rebbe's own voice, which is a separate track.
@@ -43,6 +47,7 @@ Partial transcripts (the first 20 minutes) need `--partial`, and are for trying 
 
 ```bash
 python3 annotations/scripts/test_annotations.py
+python3 annotations/scripts/test_notes.py
 ```
 
 They need no network and no model, and include a whole run: a short class, a two-part one, a wrong answer corrected and failed, a rough transcript skipped, and two sessions pushing.

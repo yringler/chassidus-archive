@@ -7,7 +7,8 @@
   "TODO.md": "what waits for the transcripts, or for a person",
   "docs/plan.md": "features, method, order of work, owner decisions",
   "docs/format.md": "result fields, writing rules, public filter, checks, paths, rerun rules (draft)",
-  "docs/runbook.md": "how to run a batch and the test"
+  "docs/runbook.md": "how to run a batch and the test",
+  "docs/notes.md": "notes on Yiddish classes in English and Hebrew: format, how they are made, the pilot"
  },
  "files": {
   "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; VERSION",
@@ -23,6 +24,9 @@
   "scripts/names.py": "which people a public text may name",
   "config/release.json": "the languages the owner has switched on",
   "config/rights.json": "sources, teachers and recordings switched off",
-  "scripts/test_annotations.py": "tests"
+  "scripts/test_annotations.py": "tests",
+  "instructions/notes.md": "what the agent that writes notes on a Yiddish class is told; notes_check.md for the one that checks them",
+  "scripts/notes.py": "notes on a class: prepare, apply, finish, sheet (for the listener), read (private copy)",
+  "scripts/test_notes.py": "its tests"
  }
 }
