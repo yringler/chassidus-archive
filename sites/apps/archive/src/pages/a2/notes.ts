@@ -16,10 +16,12 @@ const PARTS = 7;
 /** Hours or classes of a long recording listed before the rest is folded. */
 const GROUPS = 16;
 
-/** A text of the notes: both languages, or the one that is approved (in both interfaces, isolated). */
+/** A text of the notes: both languages, or the one that is approved (in both interfaces, isolated). `data-ai-text` says that
+ * the wording is the notes', not the site's: test/pagination.ts doesn't read it as the site's own counts. */
 export function words(ctx: Ctx, t: TextPair | null): string {
   if (!t) return '';
-  return t[0] !== null && t[1] !== null ? ctx.ui(ctx.esc(t[0]), ctx.esc(t[1])) : ctx.text(t[0] ?? t[1], t[0] === null ? 'he' : 'en');
+  const html = t[0] !== null && t[1] !== null ? ctx.ui(ctx.esc(t[0]), ctx.esc(t[1])) : ctx.text(t[0] ?? t[1], t[0] === null ? 'he' : 'en');
+  return `<span data-ai-text>${html}</span>`;
 }
 
 /** The button that puts the setting off or back on (@tlt/ui/notes-setting; client/ai.ts makes it work). */

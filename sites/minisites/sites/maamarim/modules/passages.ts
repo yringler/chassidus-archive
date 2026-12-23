@@ -55,7 +55,7 @@ function part(ctx: SiteCtx, a: Part): string {
   const s = Math.floor(a.s);
   const time = `<a class="pv-t" href="${esc(ctx.archiveUrl(a.id))}?t=${s}" data-ms-seek="${s}" data-ms-for="${esc(a.id)}"><span class="ms-vh">${bi(...NOTES_WORDS.playFrom)} </span><bdi dir="ltr">${clock(s)}</bdi></a>`;
   const title = text(a.title);
-  return `<li>${time}${a.gist ? `<details><summary>${title}</summary><p>${text(a.gist)}</p></details>` : `<span>${title}</span>`}</li>`;
+  return `<li>${time}${a.gist ? `<details><summary data-ai-text>${title}</summary><p data-ai-text>${text(a.gist)}</p></details>` : `<span data-ai-text>${title}</span>`}</li>`;
 }
 
 /** One teacher on one passage: the parts, under the class each is in. */
