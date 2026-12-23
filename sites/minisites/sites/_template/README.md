@@ -12,7 +12,7 @@ npm run build:mini -- --counts                 # the select-evaluator check coun
 
 Output goes to `dist/mini/<slug>/`. The build prints the site's selection count, hours, pages and
 CSS size, and fails on a bad `site.json`, a brand key that can't reach 4.5:1, a theme that fails
-AA, a remote URL in CSS, or a budget miss (shared JS 120 KB gzip, page CSS 25 KB gzip, 15,000 files).
+AA, a remote URL in CSS, or a budget miss (shared JS 120 KB gzip, page CSS 25 KB gzip, 20,000 files).
 Never run `npm run build:data -- --fixture`: it overwrites the shared real data.
 
 ## Text direction

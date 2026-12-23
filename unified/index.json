@@ -340,7 +340,7 @@
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited); work_relations.json: how two works a recording carries together relate (hand-made, data gap 17)"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; basi_legani.json: the Rebbe's Basi LeGani maamarim by chapter of the hemshech; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited); work_relations.json: how two works a recording carries together relate (hand-made, data gap 17)"
   },
   {
    "path": "data/mappings/",

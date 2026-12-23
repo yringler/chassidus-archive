@@ -80,7 +80,7 @@
 /* A collapsible bar's count sits next to its label; the open/close arrow goes to the far end
    (Web Awesome's native summary is space-between, which put the count in the middle). */
 :where(details > summary) { justify-content: flex-start; gap: 0.5em; }
-:where(details > summary)::after { margin-inline-start: auto; }
+:where(details > summary)::after { margin-inline-start: auto; flex: none; }
 :where(.ms-chip[aria-pressed="true"] .ms-n) { color: inherit; }
 :where(.ms-textfilter input) { font: inherit; padding: 0.35em 0.7em; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); color: inherit; min-inline-size: 14rem; }
 :where(:focus-visible) { outline: var(--wa-focus-ring, 2px solid var(--wa-color-focus)); outline-offset: 2px; }
@@ -113,8 +113,9 @@
 :where(.ms-group[hidden]) { display: none; }
 :where(.ms-group > summary) { align-items: baseline; list-style: none; }
 :where(.ms-group > summary)::-webkit-details-marker { display: none; }
-:where(.ms-group > summary)::after { content: ""; margin-inline-start: auto; align-self: center; inline-size: .5em; block-size: .5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; opacity: .6; }
-:where(.ms-group[open] > summary)::after { transform: rotate(-135deg); }
+/* Web Awesome masks its own arrow: with the mask on, only a corner of this one shows. */
+:where(.ms-group > summary)::after { content: ""; align-self: center; inline-size: .5em; block-size: .5em; border: solid currentColor; border-width: 0 2px 2px 0; background: none; mask: none; transform: rotate(45deg); opacity: .6; }
+:where(.ms-group[open] > summary)::after { rotate: none; transform: rotate(-135deg); }
 /* Narrow screens: the nowrap links column would squeeze the title (overflow-wrap: anywhere lets it
    shrink to one glyph), so the links move under the title. */
 @media (max-width: 40rem) {

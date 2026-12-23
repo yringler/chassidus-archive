@@ -13,6 +13,7 @@ import pause from '@tlt/ui/icons/pause.svg?raw';
 import play from '@tlt/ui/icons/play.svg?raw';
 import previous from '@tlt/ui/icons/previous.svg?raw';
 import queue from '@tlt/ui/icons/queue.svg?raw';
+import search from '@tlt/ui/icons/search.svg?raw';
 import sun from '@tlt/ui/icons/sun.svg?raw';
 import check from '@tlt/ui/icons/check.svg?raw';
 import chevronDown from '@tlt/ui/icons/chevron-down.svg?raw';
@@ -33,6 +34,7 @@ export const ICON = {
   play: fix(play),
   previous: fix(previous),
   queue: fix(queue),
+  search: fix(search),
   sun: fix(sun),
   check: fix(check),
   chevronDown: fix(chevronDown),

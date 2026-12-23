@@ -9,7 +9,10 @@ import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
+import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
+import { readGuides } from './guides';
+import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import {
@@ -36,6 +39,8 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  GUIDES_FILE,
+  type BasiLegani,
   type Hemshech,
   type HemshechPlace,
   type TanyaYomi,
@@ -94,6 +99,10 @@ export interface BuildOptions {
   luachYears?: number;
   /** Override policy modes (for the link-mode acceptance run); config/ is never edited. */
   modeOverride?: Partial<Record<AudioSource, AudioMode>>;
+  /** The public annotation tables; default `../annotations/data/public`. A preview folder is given here to look at pages before their release. */
+  annotations?: string;
+  /** Where the class notes go; none are written without it. */
+  notesOut?: string;
 }
 
 export interface BuildResult {
@@ -103,7 +112,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-18';
+const PIPELINE_VERSION = 'd1-19';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -303,8 +312,37 @@ export function build(opts: BuildOptions): BuildResult {
   const warnings: string[] = [];
   const files = new Map<string, unknown>();
   const model = buildModel(inp, policy, warnings);
+  const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
+  const zichronosId = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
+  const notes = readNotes(notesDir, zichronosId, warnings);
+  const byId = new Map(model.details.map((d) => [d.id, d]));
+  for (const id of [...notes.keys()]) {
+    const d = byId.get(id);
+    if (d) d.transcript = true;
+    else {
+      warnings.push(`annotations: recording ${id} is not in this build`);
+      notes.delete(id);
+    }
+  }
+  if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
+  const guides = readGuides(join(opts.sitesRoot, '../annotations/data/public/guides'), zichronosId, (id) => byId.has(id), warnings);
+  if (guides.length) {
+    files.set(GUIDES_FILE, guides);
+    inp.fileHashes.push(sha256(JSON.stringify(guides)));
+  }
   emitAll(inp, model, policy, opts, files, warnings);
   const manifest = writeAll(inp, model, policy, opts, files);
+  if (opts.notesOut) {
+    writeNotes(opts.notesOut, manifest.build, notes, (id) => {
+      const d = byId.get(id)!;
+      const of = d.canonical ? (d.teacher?.duplicate_of ?? d.zichronos?.same_as ?? d.zichronos?.piece_of?.id) : d.cluster?.canonical;
+      return of && of !== id ? of : null;
+    }, readPassages(notesDir, zichronosId, notes), (id) => {
+      // Rabbi Seligson's recordings are stories themselves, with an index of their own.
+      const d = byId.get(id);
+      return d && d.src !== 'zichronos' ? d.speaker_id : null;
+    });
+  }
   return { manifest, warnings };
 }
 
@@ -1792,7 +1830,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     c: details.map((d) => (d.canonical ? null : (ordOf.get(d.cluster?.canonical ?? '') ?? null))),
     u: details.map((d) => d.units[0]?.uid ?? null),
     pl: details.map((d) => (d.play ? 1 : 0)),
-    tr: details.map(() => 0),
+    tr: details.map((d) => (d.transcript ? 1 : 0)),
     dup: details.map((d) => (m.duplicates.has(d.id) ? 1 : 0)),
     pc: details.map((d) => (d.zichronos?.piece_of ? (ordOf.get(d.zichronos.piece_of.id) ?? null) : null)),
   };
@@ -1867,6 +1905,11 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     })),
   }));
   files.set(DATA_FILES.hemshechim, hemshechim);
+  const bl = inp.basiLegani;
+  const pieceSids = new Set(m.pieces.map((p) => p.sid));
+  for (const sid of [bl.hemshech, ...bl.maamarim.map((x) => x.piece)]) if (!pieceSids.has(sid)) warnings.push(`vocab/basi_legani.json: ${sid} is not in pieces.json`);
+  const basiLegani: BasiLegani = { hemshech: bl.hemshech, cal: bl.cal, first_year: bl.first_year, chapters: bl.chapters, maamarim: bl.maamarim };
+  files.set(DATA_FILES.basiLegani, basiLegani);
   files.set(DATA_FILES.zichronosSubjects, m.zichronosSubjects);
 
   // search/entities.json
@@ -1895,6 +1938,9 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     for (const c of t.chapters) if (c.sid !== null) (tanyaYomi.by_sid[c.sid] ??= []).push(t.tyid);
   }
   files.set(DATA_FILES.tanyaYomi, tanyaYomi);
+
+  // follow/<chapter>.json: the text and where each class is in it (only languages in config/follow.json)
+  for (const c of buildFollow(opts.sitesRoot, details, followLangs(opts.sitesRoot))) files.set(followPath(c.sid), c);
 
   // calendar/luach.json, calendar/counts.json
   const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3, tanyaYomi: tanyaYomi.portions });
@@ -1982,7 +2028,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);
   const build = sha256(
-    [...inputs.map((i) => i.sha256), ...inp.fileHashes, JSON.stringify(policy), PIPELINE_VERSION, `luach:${opts.luachFrom}:${opts.luachYears ?? 3}`].join('\n'),
+    [...inputs.map((i) => i.sha256), ...inp.fileHashes, ...[...files.keys()].filter((p) => p.startsWith('follow/')).sort(cmp).map((p) => sha256(dump(files.get(p)))), JSON.stringify(policy), PIPELINE_VERSION, `luach:${opts.luachFrom}:${opts.luachYears ?? 3}`].join('\n'),
   ).slice(0, 16);
 
   rmSync(opts.out, { recursive: true, force: true });

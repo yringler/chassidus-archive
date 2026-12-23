@@ -8,7 +8,7 @@
 2. **Each recording is read once, carefully, and everything found is written down.** Matching to our ids, tables, pages and search are code, run later and as often as we like.
 3. **Then one read per subject.** For a maamar, a chapter, a story or an idea, an agent reads the stored results of every teacher and writes the page that sets them side by side. It never goes back to the transcripts.
 4. **Raw results are private. The public repository gets a filtered copy.**
-5. **Each language earns its way.** Nothing from a language is published until someone who understands it has listened and checked.
+5. **A notice, not a gate.** Hebrew and English are published with a notice on every page that shows them: AI, a best effort, expect mistakes, the spoken shiur is the authority (owner, 2026-12-23, decision 8 in section 9). Until then the rule was that someone listens first. Yiddish waits for the owner's word.
 6. **Settle the instructions first.** A mistake in them costs the whole archive again. A late start costs a few days.
 
 ## 2. What people get
@@ -21,9 +21,9 @@
 | 4 | **Search that opens at the right second**, across languages: an English search finds a Yiddish class | everyone |
 | 5 | **Stories and meshalim**: who it is about, what it teaches, who told it and from whom, first-hand accounts, "told by nine teachers" | farbrengens, teachers, families |
 | 6 | **Daily companion**: "Rabbi X on today's Tanya" in three lines. One daily English Tanya series is 743 classes in only 173 h **[V]** | daily learners |
-| 7 | **English notes on Yiddish classes**, condensed, every paragraph tied to the audio. 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers |
+| 7 | **Notes on Yiddish classes, in English and Hebrew**, condensed, every paragraph tied to the audio ([notes.md](notes.md)). 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers, and Hebrew readers who don't know Yiddish |
 | 8 | **Pages for ideas** (bittul, dirah b'tachtonim): where each teacher spends longest on it | learners, teachers |
-| 9 | **Follow along with the text**: the class is now at this line. Tanya first | bochurim |
+| 9 | **Follow along with the text**: the class is now at this line. Tanya first (built 2026-12-23, Hebrew and Yiddish on, with a notice: [follow.md](../../texts/docs/follow.md)) | bochurim |
 | 10 | **Full study guides**, as in shaar-hayichud, for a few series | serious learners |
 | 11 | Word-for-word search in Hebrew and English | researchers |
 
@@ -159,7 +159,30 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 - **The checker cost more than it caught.** It sent back 9 of 43 Opus readings, and nearly all its complaints were about silence, singing at the end, a line cut by a window, or a quote one word short. Each correction reads the recording again, 20% more in all. Code now settles these.
 - **Usage for an hour of audio:** Opus 125,000 tokens and 23,000 more for those corrections; Sonnet 143,000 and 3,000. The transcripts that are up (27,426 recordings, 18,904 hours) would take about 2.4 billion with Opus.
 
-**Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened.
+**Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened (changed the same day: decision 8 in section 9).
+
+### v1.1: the place of a section (2026-12-23)
+
+`outline[].place_heard` holds the chapter, siman, se'if, daf, page or line a section is in, when the teacher says it there. It is null otherwise. Two trials with Opus came before it was used:
+
+- 8 recordings that had been read with v1.0 (5 Hebrew or Yiddish, 3 English) were read with v1.1. It gave 19 places. Each was looked up in the transcript: all are said in their section, and none is made up. Three of the 8 listed fewer rows in `covers` than v1.0 had.
+- 4 of the 8, the three with fewer rows among them, were read again twice: with v1.0, and with a clearer v1.1 that says the field changes nothing in `covers`. The second v1.0 reading of one recording also gave 2 rows where the first gave 4, so that difference is between any two readings. The clearer v1.1 gave as many rows as the second v1.0 reading or more in 3 of the 4 (4 and 2, 3 and 2, 9 and 6) and one less in the last (2 and 3). Sections, moments and citations stayed in the range of the v1.0 readings, or went a little past it either way.
+- Of its 13 places one is doubtful: the teacher names a se'if while saying where he had been, and it is not clear that the section is in it. The checker can tell that a place was said, not that it was meant.
+
+### The chapter beside the transcript (2026-12-23)
+
+The code that finds which chapter of Tanya a class reads also gave one to classes on Torah Or, Likkutei Torah and the Rebbe's maamarim. They use the same set phrases, and four chapters that are full of them came up again and again. The readers did not take the chapter for the subject, so nothing is read again. It cost tokens, and it could have led a misheard word the wrong way.
+
+A phrase now counts only if no other chapter of Tanya has it. The readers' own `covers` say which classes learned Tanya:
+
+| A chapter was given to | Before | Now |
+|---|---|---|
+| Batches of share 1 (663 recordings and hours; the numbers were set on these): classes that learn Tanya | 105 | 97 |
+| other classes | 42 | 2 |
+| Four other batches (162 recordings, not used to set the numbers): classes that learn Tanya | 14 | 13 |
+| other classes | 20 | 0 |
+
+Nine classes that learn Tanya lose the page. Six of them are real Tanya classes, most of which move between two chapters or say few of the words clearly; the other three read some Tanya inside a class on something else.
 
 ## 4. Quality
 
@@ -244,7 +267,7 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 | When | What |
 |---|---|
 | **Now** | ~~Create the private repository and prove one push from a cloud session~~ (done 2026-12-22). Write the instructions (three versions: text class; farbrengen and memories; short daily class), the checker and the wanted list. Try them on the 30 real 20-minute samples, 10 per language, once uploaded |
-| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (the chapter is found; the line is not yet). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
+| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (done: the chapter, and [the line](../../texts/docs/follow.md)). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
 | **When the 60 are up** | The test. Read the usage page before and after each part: that gives hours per week |
 | **Before the freeze** | Five real screens for the owner: a recording, a maamar with three teachers, stories for one date, a daily card, a search. A missing field shows up as soon as someone uses a page |
 | **Freeze, by Dec 27** | Language by language. One that passes starts at once; one that fails waits |
@@ -258,9 +281,11 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 3. The rest of Hebrew and English.
 4. Yiddish, those same maamarim first (1,850 h †).
 
+The run stops before step 4 (owner, 2026-12-23): when Hebrew and English are read, the open work is merged and the owner is asked whether to go on. Batch b00506 is the last with no Yiddish, b00507 mixes the languages, and the rest is Yiddish (7,797 of the 27,111 recordings).
+
 **A first showcase:** Basi LeGani for 10 Shevat (January 18): 273 classes by 15 teachers, 189 h **[V]†**.
 
-No unattended runs and no review on Shabbos (Dec 25–26, Jan 1–2) unless the owner says otherwise. The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
+The run does not pause for Shabbos (owner, 2026-12-23). The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
 
 **If transcripts are late,** the time goes to the test, the texts, the lists and a study guide pilot, and the big run happens at normal limits. In shaar-hayichud about 45 chapters were rewritten three or four times because rules changed after the writing had spread **[V]**.
 
@@ -277,14 +302,15 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 3 | Who listens to the Yiddish pieces (20 of two minutes)? | The owner or someone the owner trusts; the person is not named yet. Until then Yiddish stays private |
 | 4 | Index farbrengens that were not meant for the public? | Only neutral headings and stories of earlier generations |
 | 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
-| 6 | Unattended runs over Shabbos? | No |
+| 6 | Unattended runs over Shabbos? | Yes (owner, 2026-12-23) |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
+| 8 | Switch the built features on before anyone has listened? (2026-12-23) | **Yes**, for Hebrew and English: "make it clear that this is a best effort AI on sometimes low quality transcripts. They are here in the hope that they are helpful, but expect mistakes. They are provided only to make it easier to listen to the shiur, and the spoken shiur is the authority". Private and disputed remarks and names are held as before |
 
 ## 10. Main risks
 
 | Risk | Answer |
 |---|---|
-| Yiddish summaries that read well and are wrong | nothing public before someone listens |
+| Yiddish summaries that read well and are wrong | Yiddish is off until the owner decides on its run; everywhere, the notice, and a stronger line where the transcript is poor |
 | A saying credited to the wrong person, above all to the Rebbe | whose idea it is is a field; the display rule in section 5; guesses stay private until matched |
 | A private person or a painful remark made easy to find | approved names, three levels, the off switch |
 | A field we forgot, found after the big run | screens before the freeze; the agent always writes every field |

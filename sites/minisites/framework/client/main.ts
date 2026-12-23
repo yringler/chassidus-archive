@@ -7,9 +7,11 @@ import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 import { timeFromUrl } from '@tlt/ui/player';
 import { definePlayer, type MsPlayer } from './player';
 import { initPage, markCurrent, refreshHeard, rowLite } from './page';
+import { markLive } from './live';
 import { pickRandom, randomHref, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
+import type { FollowIndex } from '../shared/follow';
 
 definePlayer();
 const html = document.documentElement;
@@ -99,6 +101,15 @@ document.addEventListener('click', (e) => {
     const li = document.getElementById(`r${sk.getAttribute('data-ms-for') ?? ''}`);
     if (!li || !li.classList.contains('ms-row') || li.classList.contains('ms-row-linkonly') || !Number.isFinite(at)) return;
     e.preventDefault();
+    // `data-ms-end="<seconds>"`: a clip, which stops there.
+    const end = Number(sk.getAttribute('data-ms-end') ?? NaN);
+    const row = Number.isFinite(end) ? rowLite(li) : null;
+    if (row) {
+      // The clip that is on: its link pauses it, and plays it on.
+      if (sk.getAttribute('aria-current') === 'true') void player.core.toggle();
+      else player.playClip(row, at, end);
+      return;
+    }
     if (player.currentId === li.getAttribute('data-id')) {
       player.core.seek(at);
       void player.core.play();
@@ -141,10 +152,96 @@ async function openRandom(url: string, fallback: string | null): Promise<void> {
   else if (!li) document.querySelector<HTMLElement>('main [data-ms-playall]')?.click();
 }
 
+/** The link of the clip that is on gets `aria-current` (also on a page opened meanwhile), and `data-playing` while it is not paused. */
+let clip: { id: string; s: number; e: number } | null = null;
+function markClip(): void {
+  for (const a of Array.from(document.querySelectorAll('[data-ms-end]'))) {
+    const on = clip !== null && a.getAttribute('data-ms-for') === clip.id && Number(a.getAttribute('data-ms-seek')) === clip.s && Number(a.getAttribute('data-ms-end')) === clip.e;
+    if (on) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+    a.toggleAttribute('data-playing', on && (player.core.state === 'playing' || player.core.state === 'loading'));
+  }
+}
+player.addEventListener('ms-clip', (e) => {
+  clip = (e as CustomEvent<typeof clip>).detail;
+  markClip();
+});
+
+player.core.addEventListener('state', markClip);
+
+// --- printing -------------------------------------------------------------------
+
+// A `[data-ms-print]` page is printed whole: its closed sections open for the printer and close again after.
+let folded: HTMLDetailsElement[] = [];
+addEventListener('beforeprint', () => {
+  folded = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-ms-print] details:not([open])'));
+  for (const d of folded) d.open = true;
+});
+addEventListener('afterprint', () => {
+  for (const d of folded) d.open = false;
+  folded = [];
+});
+document.addEventListener('click', (e) => {
+  if ((e.target as Element).closest('[data-ms-print-go]')) print();
+});
+
 player.addEventListener('ms-track', (e) => markCurrent((e as CustomEvent<string>).detail));
 player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
 // A recording played to its end (also the last of a queue): refresh counters and next-up.
 player.addEventListener('ms-heard', () => setTimeout(() => refreshHeard(), 0));
+
+// --- "What's inside" ------------------------------------------------------------
+
+player.core.addEventListener('time', (e) => markLive(document, player.currentId, (e as CustomEvent<{ time: number }>).detail.time));
+
+/** The recording whose panel the address names (`?class=<id>`). */
+const classOf = (u: URL): string | null => u.searchParams.get('class');
+let shown: string | null = null;
+
+/** Opens or closes the panel to match the address. */
+async function syncInside(): Promise<void> {
+  const id = classOf(new URL(location.href));
+  if (id === shown) return;
+  shown = id;
+  const m = await import('./inside');
+  if (id !== shown) return;
+  if (id) await m.openInside(id, document.getElementById(`r${id}`), () => showInside(null));
+  else m.closeInside();
+}
+
+function showInside(id: string | null): void {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set('class', id);
+  else u.searchParams.delete('class');
+  // Opening is a step Back undoes; from one class to the next, and closing, are not.
+  if (id && !shown) history.pushState({ ms: 1 }, '', u);
+  else history.replaceState(history.state, '', u);
+  void syncInside();
+}
+
+document.addEventListener('click', (e) => {
+  const li = (e.target as Element).closest('.ms-row-in')?.closest('.ms-row');
+  if (!li || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  showInside(li.getAttribute('data-id'));
+});
+
+// --- follow along with the text ---------------------------------------------------
+// The text page's own code is a chunk of its own; the player's link asks an index which page a recording is on.
+
+function follow(m: HTMLElement): void {
+  const box = m.querySelector<HTMLElement>('[data-ms-follow]');
+  if (box) void import('./follow').then((x) => x.initFollow(box, player));
+  player.offerText();
+}
+let index: Promise<FollowIndex | null> | null = null;
+player.addEventListener('ms-track', () => {
+  const url = html.dataset['follow'];
+  if (!url) return;
+  index ??= fetch(url).then((r) => (r.ok ? (r.json() as Promise<FollowIndex>) : null)).catch(() => null);
+  void index.then((x) => player.offerText(x));
+});
+player.addEventListener('ms-text', (e) => void swap(new URL((e as CustomEvent<string>).detail, location.href), true));
 
 // --- router: swap <main>, keep the player ---------------------------------------
 
@@ -157,6 +254,14 @@ function internal(a: HTMLAnchorElement, e: MouseEvent): URL | null {
   if (u.pathname === location.pathname && u.search === location.search && u.hash) return null;
   return u;
 }
+
+/** The address without the open panel: when only that changes, the page stays. */
+function pageOf(u: URL): string {
+  const x = new URL(u);
+  x.searchParams.delete('class');
+  return x.pathname + x.search;
+}
+let here = pageOf(new URL(location.href));
 
 async function swap(u: URL, push: boolean): Promise<void> {
   let res: Response;
@@ -179,13 +284,17 @@ async function swap(u: URL, push: boolean): Promise<void> {
   }
   const apply = () => {
     cur.replaceWith(document.importNode(next, true));
+    here = pageOf(u);
     // The header marks the current section (build/layout.ts): take the new page's nav as built.
     const nav = doc.querySelector('.ms-nav');
     if (nav) document.querySelector('.ms-nav')?.replaceWith(document.importNode(nav, true));
     if (push) history.pushState({ ms: 1 }, '', u);
+    void syncInside();
     relabel();
     const m = document.querySelector('main') as HTMLElement;
     initPage(m, player.currentId);
+    markClip();
+    follow(m);
     if (u.hash) document.getElementById(decodeURIComponent(u.hash.slice(1)))?.scrollIntoView();
     else if (push) scrollTo(0, 0);
     m.setAttribute('tabindex', '-1');
@@ -204,12 +313,17 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   void swap(u, true);
 });
-addEventListener('popstate', () => void swap(new URL(location.href), false));
+addEventListener('popstate', () => {
+  const u = new URL(location.href);
+  if (pageOf(u) === here) void syncInside();
+  else void swap(u, false);
+});
 
 // --- first load -------------------------------------------------------------------
 
 relabel();
 initPage(document.querySelector('main') as HTMLElement, null);
+follow(document.querySelector('main') as HTMLElement);
 // A shared link to a row (`#r<id>?t=754`) loads that row at that time, paused.
 const t = timeFromUrl();
 if (location.hash.startsWith('#r')) {
@@ -219,3 +333,4 @@ if (location.hash.startsWith('#r')) {
     start(q, q.indexOf(li), t !== null ? { start: t, autoplay: false } : { autoplay: false });
   }
 }
+void syncInside();

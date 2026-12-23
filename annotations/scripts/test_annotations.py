@@ -1,8 +1,10 @@
 """python3 annotations/scripts/test_annotations.py      (no network, no model; writes only to a temporary folder)"""
+import collections
 import copy
 import gzip
 import hashlib
 import io
+import gzip
 import json
 import os
 import subprocess
@@ -13,7 +15,10 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check as C         # noqa: E402
+import guide as G         # noqa: E402
 import job as J           # noqa: E402
+import names as N         # noqa: E402
+import public as P        # noqa: E402
 import results as R       # noqa: E402
 import source_text as X   # noqa: E402
 import transcript as T    # noqa: E402
@@ -52,6 +57,99 @@ def result(lo=0, hi=1200, card=True):
     return core, items
 
 
+class PublicBuild(unittest.TestCase):
+    """What leaves the private repository. Names and texts are invented."""
+    FLAG = {"s": 100, "e": 130, "level": "hold", "touches": ["moments", "outline"], "public_title_en": None, "public_title_he": None,
+            "public_text_en": None, "public_text_he": None}
+
+    def show(self, change=lambda core, items: None, rebbe=False, allowed=frozenset({"plony"})):
+        core, items = result()
+        change(core, items)
+        return P.show(core, items, allowed, rebbe, collections.Counter())
+
+    def test_only_listed_fields_come_out(self):
+        card, outline, moments = self.show()
+        self.assertEqual(set(outline[0]), {"s", "e", "kind", "title_en", "title_he", "gist_en", "gist_he"})
+        self.assertFalse({"quote", "persons", "whose", "heard_from", "ideas"} & set(moments[0]))
+        self.assertEqual(set(card), {"title_en", "title_he", "line_en", "line_he", "summary_en", "summary_he", "questions"})
+
+    def test_a_held_stretch_loses_its_moment_and_its_section_text(self):
+        def change(core, items):
+            items["flags"] = [{**self.FLAG, "s": 15, "e": 25}]
+        _, outline, moments = self.show(change)
+        self.assertEqual(moments, [])
+        self.assertEqual((outline[0]["title_en"], outline[0]["gist_en"]), ("Explanation", None))
+        self.assertEqual(outline[1]["title_en"], "A home below")
+
+    def test_a_trim_shows_its_public_text_and_a_note_changes_nothing(self):
+        trim = {**self.FLAG, "s": 15, "e": 25, "level": "trim", "public_title_en": "pt", "public_title_he": "פ", "public_text_en": "px", "public_text_he": "פפ"}
+        moments = self.show(lambda c, i: i.update(flags=[trim]))[2]
+        self.assertEqual((moments[0]["title_en"], moments[0]["gist_en"]), ("pt", "px"))
+        moments = self.show(lambda c, i: i.update(flags=[{**trim, "level": "note"}]))[2]
+        self.assertEqual(moments[0]["title_en"], "a")
+
+    def test_a_flag_on_the_card_takes_the_card(self):
+        self.assertIsNone(self.show(lambda c, i: i.update(flags=[{**self.FLAG, "touches": ["card"]}]))[0])
+
+    def test_a_name_on_no_list_holds_the_text(self):
+        def name(who):
+            return lambda c, i: i["moments"][0].update(persons=[who], gist_en=f"Reb {who} said it.")
+        self.assertEqual(self.show(name("Almony"))[2], [])
+        self.assertEqual(len(self.show(name("Plony"))[2]), 1)
+        self.assertEqual(self.show(lambda c, i: i["moments"][0].update(gist_en="Mr. Almony said it."))[2], [])      # not listed under persons
+        self.assertEqual(self.show(lambda c, i: c["outline"][0].update(gist_he="סיפור על ר' אלמוני"))[1][0]["title_en"], "Explanation")
+
+    def test_the_rebbes_voice_and_a_private_table_are_maps(self):
+        for args in ({"rebbe": True}, {"change": lambda c, i: c["recording"].update(setting="private_farbrengen")}):
+            card, outline, moments = self.show(**args)
+            self.assertIsNone(card)
+            self.assertEqual(moments, [])
+            self.assertEqual({o["title_en"] for o in outline}, {"Explanation"})
+
+    def test_an_unreadable_one_gives_nothing(self):
+        self.assertEqual(self.show(lambda c, i: c["quality"].update(insufficient=True)), (None, [], []))
+
+    def test_an_unapproved_language_is_taken_out(self):
+        self.assertEqual(P.keep({"s": 1, "title_en": "a", "title_he": "א", "questions": [{"q_en": "b", "q_he": "ב"}]}, ["en"]),
+                         {"s": 1, "title_en": "a", "questions": [{"q_en": "b"}]})
+
+    def test_only_what_the_owner_switched_on_is_approved(self):
+        """Hebrew and English since 2026-12-23. A language goes in config/release.json on the owner's word: change this test with it."""
+        r = P.config("release")
+        self.assertEqual((r["approved"], r["recordings"]), ({"he": ["en", "he"], "yi": [], "en": ["en", "he"]}, {}))
+
+    def test_a_poor_transcript_is_marked(self):
+        core = lambda grade, score: {"made": {"grade": grade}, "quality": {"score": score}}
+        self.assertEqual([P.rough(core(*x)) for x in (("A", 3), ("B", 2), ("C", 4))], [False, True, True])
+
+    def test_a_file_a_table_and_the_same_rows_give_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = {("cards", "yt"): [{"qid": "yt:1", "title_he": "נר"}], ("cards", "rid"): [{"qid": "rid:1"}, {"qid": "rid:2"}]}
+            files = P.write(d, t)
+            self.assertEqual([(f["file"], f["rows"]) for f in files], [("cards-rid.jsonl.gz", 2), ("cards-yt.jsonl.gz", 1)])
+            self.assertEqual(files, P.write(d, t))
+            with gzip.open(os.path.join(d, "cards-yt.jsonl.gz"), "rt", encoding="utf-8") as f:
+                self.assertEqual(json.loads(f.read()), {"qid": "yt:1", "title_he": "נר"})
+
+    def test_a_passage_takes_the_parts_that_start_on_it_and_show_their_text(self):
+        row = lambda s, title: {"s": s, "kind": "explanation", "title_en": title}  # noqa: E731
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "config", "passages"))
+            with open(os.path.join(d, "config", "passages", "aa.json"), "w", encoding="utf-8") as f:
+                json.dump({"piece": "aa", "passages": [{"id": x, "title_en": x, "title_he": x} for x in ("lamp", "oil", "none")],
+                           "places": {"yt:1": [[0, None], [10, "lamp"], [30, "oil"]], "yt:2": [[0, "none"]]}}, f)
+            shown = {"yt:1": [row(0, "a"), row(10, "b"), row(20, "Explanation"), row(25, "c"), row(30, "d")]}
+            self.assertEqual([(r["id"], r["at"]) for r in P.passages(d, shown)], [("lamp", [["yt:1", 10], ["yt:1", 25]]), ("oil", [["yt:1", 30]])])
+
+    def test_without_the_private_list_fewer_names_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertNotIn("plony", N.load(d))
+            os.makedirs(os.path.join(d, "config"))
+            with open(os.path.join(d, "config", "names.json"), "w", encoding="utf-8") as f:
+                json.dump({"names": ["Reb Plony"], "as_misheard": [], "roles": [], "not_names": []}, f)
+            self.assertIn("plony", N.load(d))
+
+
 class SourceText(unittest.TestCase):
     def test_a_class_that_reads_a_chapter_gets_it_and_others_get_none(self):
         words = T.norm(X.page([("tanya/likkutei_amarim", "36")]))[2:]
@@ -64,6 +162,15 @@ class SourceText(unittest.TestCase):
             w = T.norm(X.page([("tanya/likkutei_amarim", str(n))]))[40:52]
             scattered += [[n * 14.0 + i, n * 14.0 + i + 1, " ".join(w[i:i + 2]), 0] for i in range(0, 12, 2)]
         self.assertEqual(X.chapters(scattered), [])
+
+    def test_phrases_that_several_chapters_have_do_not_give_a_chapter(self):
+        """A class on Torah Or repeats what Tanya says in many places; that is not reading a chapter of it."""
+        words = [X.key(w) for w in T.norm(X.page([("tanya/shaar_hayichud", "7")]))[2:]]
+        common = [r for r in dict.fromkeys(zip(words, words[1:], words[2:])) if X.owners().get(r, 0) > 1][:60]
+        self.assertGreater(len(common), 20)
+        said = [[i * 8.0, i * 8.0 + 8, " ".join(r) + " קקקקק", 0] for i, r in enumerate(common)]
+        self.assertGreater(X.scores(said)[0][0], X.LEAST)
+        self.assertEqual(X.chapters(said), [])
 
 
 class Transcripts(unittest.TestCase):
@@ -183,6 +290,34 @@ class Checker(unittest.TestCase):
         self.assertEqual(C.check(doc(), core, items)[0], [])
         items["citations"][0].update(s=500, quote="the soul number50 comes")        # the class itself was not read to its end
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_an_unreadable_ending_has_nothing_to_copy(self):
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        core["quality"]["garbled"] = [{"s": 900, "e": 1000, "note": "n"}]           # the text goes on after it
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        core["quality"]["garbled"] = [{"s": 900, "e": 1200, "note": "n"}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        items["citations"][0].update(s=500, quote="the soul number50 comes")        # the rest was not read to its end
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_the_place_of_a_section_is_optional_and_must_be_said_in_it(self):
+        core, items = result()                          # a result of v1.0 has no such field
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        core["outline"][1]["place_heard"] = "soul number40"
+        core["outline"][2]["place_heard"] = "soul number40"             # said in the section before
+        core["outline"][3]["place_heard"] = "chapter 27"                # not said at all
+        err, warn, _ = C.check(doc(), core, items)
+        self.assertEqual(err, [])
+        self.assertEqual([o.get("place_heard") for o in core["outline"]], [None, "soul number40", None, None])
+        self.assertEqual(sum("place_heard" in w for w in warn), 2)
+        core["outline"][0]["place_heard"] = 27
+        self.assertTrue(any("place_heard" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_a_done_row_stays_done_when_only_the_minor_version_changes(self):
+        row = {"qid": "yt:1", "content_id": "a" * 16}
+        self.assertEqual(J.job_key(row, "v1.0", "opus"), J.job_key(row, "v1.1", "opus"))
+        self.assertNotEqual(J.job_key(row, "v1.0", "opus"), J.job_key(row, "v2.0", "opus"))
 
     def test_a_gap_without_speech_is_no_gap(self):
         def late(core, items):
@@ -305,6 +440,120 @@ class Wanted(unittest.TestCase):
         jobs = [j for x in b.values() for j in x]
         self.assertEqual(sum(map(len, jobs)), 67)
         self.assertEqual([len(j) for j in jobs[:3]], [6, 1, 1])
+
+
+def chapter(e=300):
+    audio = lambda s, e: [{"qid": "rid:7", "s": s, "e": e, "role": "main"}]  # noqa: E731
+    pair = lambda *fs: {f"{f}_{x}": {"en": "A home below", "he": "דירה בתחתונים"}[x] for f in fs for x in ("en", "he")}  # noqa: E731
+    block = {"block_id": "b1", "kind": "mashal", "whose": ["teacher"], "audio": audio(0, e), **pair("title", "text"),
+             **{f"{f}_{x}": None for f in ("question", "source") for x in ("en", "he")}}
+    sec = {"section_id": "s1", "on_text": True, "audio": audio(0, e), "blocks": [block], **pair("title", "summary", "in_maamar")}
+    return {"n": 1, "text_links": [], "covers": [{"qid": "rid:7", "s": 0, "e": 300}], "questions": [{"section_id": "s1", **pair("q")}], "terms": [], "sections": [sec], "omitted": [],
+            "flags_handled": [], **pair("title", "line", "overview")}
+
+
+class Guide(unittest.TestCase):
+    segs = {"rid:7": doc(minutes=5)["segments"]}
+    flag = {"s": 100, "e": 120, "level": "trim", "category": "politics"}
+
+    def errors(self, ch, flags=()):
+        return G.check(G.fill(ch, self.segs), self.segs, {"rid:7": list(flags)})[0]
+
+    def test_a_right_chapter_passes(self):
+        self.assertEqual(self.errors(chapter()), [])
+
+    def test_times_run_to_the_end_of_the_last_line(self):
+        a = G.snap({"qid": "rid:7", "s": 21, "e": 50, "role": "main"}, self.segs["rid:7"])
+        self.assertEqual((a["s"], a["e"]), (20.0, 60.0))
+        self.assertTrue(a["quote"].startswith("so 2 we learn"))
+
+    def test_filling_again_changes_nothing(self):
+        a = G.snap({"qid": "rid:7", "s": 21, "e": 39, "role": "main"}, self.segs["rid:7"])
+        self.assertEqual(G.snap(a, self.segs["rid:7"]), a)
+
+    def test_only_the_part_covered_must_be_accounted_for(self):
+        ch = dict(chapter(e=100), covers=[{"qid": "rid:7", "s": 0, "e": 120}])
+        self.assertEqual(self.errors(ch), [])
+
+    def test_class_left_out_must_be_named(self):
+        ch = chapter(e=100)
+        self.assertIn("omitted does not name it", self.errors(ch)[0])
+        ch["omitted"] = [{"qid": "rid:7", "s": 110, "e": 300, "reason": "logistics"}]
+        self.assertEqual(self.errors(ch), [])
+
+    def test_flags(self):
+        self.assertIn("flags_handled", self.errors(chapter(), [self.flag])[0])
+        self.assertIn("on hold", self.errors(chapter(), [dict(self.flag, level="hold")])[0])
+        self.assertEqual(self.errors(dict(chapter(), flags_handled=[{"qid": "rid:7", "s": 100, "e": 120}]), [self.flag]), [])
+
+    def test_both_languages_and_ids(self):
+        ch = chapter()
+        ch["sections"][0]["blocks"][0].update(text_he=None, block_id="s1")
+        e = self.errors(ch)
+        self.assertTrue(any("one language" in x for x in e) and any("used twice" in x for x in e))
+
+    def test_a_place_that_is_not_clear_is_named(self):
+        ch = chapter()
+        b = ch["sections"][0]["blocks"][0]
+        b.update(kind="explanation", text_en=None, text_he=None)
+        self.assertIn("no text", self.errors(ch)[0])
+        b["audio"][0]["role"] = "unclear"
+        self.assertEqual(self.errors(ch), [])
+        page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
+        self.assertIn("The transcript wasn't clear enough here.", page)
+        self.assertNotIn("None", page)
+        b.update(text_en="So he said.", text_he="כך אמר.")
+        self.assertIn("rests only on", self.errors(ch)[0])
+
+    def test_published_fields_only(self):
+        ch = dict(G.fill(chapter(), self.segs), class_seconds=300, notes=["private"], made={}, omitted=[{"note": "private"}])
+        ch["sections"][0].update(ord=1, opening_words_method="private")
+        ch["sections"][0]["blocks"][0].update(ord=1, begins_class="private")
+        out = G.shown(ch)
+        self.assertFalse({"notes", "made", "omitted", "flags_handled", "covers"} & set(out))
+        self.assertNotIn("private", json.dumps(out))
+        self.assertNotIn("quote", json.dumps(out))
+        self.assertIn(("b1", "A home below"), list(G.texts(out)))
+
+    def test_preview_escapes(self):
+        ch = chapter()
+        ch["sections"][0]["blocks"][0]["text_en"] = "<script>x</script> *bittul*"
+        page = G.preview(ch, [{"qid": "rid:7", "n": 1, "audio_url": "https://a/x.mp3"}])
+        self.assertIn("&lt;script&gt;x&lt;/script&gt; <i>bittul</i>", page)
+        self.assertIn("https://a/x.mp3#t=0,300", page)
+
+    def test_preview_of_a_whole_guide(self):
+        two = chapter()
+        two.update(n=2, terms=[{"term_id": "bittul", "term_en": "bittul", "term_he": "ביטול", "gloss_en": "yielding", "gloss_he": "התבטלות"}])
+        two["sections"][0]["blocks"][0]["block_id"] = "b2"
+        guide = {"title_en": "G", "title_he": "ג", "line_en": "l", "line_he": "ש", "overview_en": "o", "overview_he": "ס", "text_links": []}
+        page = G.preview([chapter(), two], (), guide)
+        for x in ('id="en-front"', 'href="#en-ch2"', 'href="#he-b2"', "yielding", 'id="he-ch1"'):
+            self.assertIn(x, page)
+
+
+class PublicGuides(unittest.TestCase):
+    """public.py copies the guides that are switched on, and says what stops one."""
+    off = {"sources": [], "speakers": [], "recordings": []}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        folder = os.path.join(self.tmp.name, "guides", "g1")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "guide.json"), "w") as f:
+            json.dump({"guide_id": "g1", "teacher_id": 5, "classes": [{"qid": "rid:7"}]}, f)
+
+    def test_a_guide_that_is_missing_stops_the_build(self):
+        self.assertEqual(P.guides(self.tmp.name, self.tmp.name, [], self.off), ([], []))
+        self.assertIn("not in the private repository", P.guides(self.tmp.name, self.tmp.name, ["g2"], self.off)[1][0])
+
+    def test_one_that_is_switched_off_is_left_out(self):
+        for off in ({"speakers": [5]}, {"recordings": ["rid:7"]}, {"sources": ["rid"]}):
+            self.assertEqual(P.guides(self.tmp.name, self.tmp.name, ["g1"], {**self.off, **off}), ([], []))
+
+    def test_one_that_is_not_released_is_not_copied(self):
+        self.assertIn("release.json", G.publish(os.path.join(self.tmp.name, "guides", "g1"), self.tmp.name)[0])
 
 
 class WholeRun(unittest.TestCase):

@@ -194,3 +194,50 @@ main[data-module="prose"] { --ms-column: 52rem; }
   .dh-find input { font-size: var(--wa-font-size-l); padding-block: 0.2em; }
   .home-most .cat-list { columns: 3; column-gap: var(--wa-space-xl); }
 }
+
+/* Basi LeGani */
+.bl-guide { margin: 0; padding: var(--wa-space-xs) var(--wa-space-m); border: 1px solid var(--ms-rule); border-block-start: 0; background: var(--wa-color-surface-raised); }
+.bl > section { margin-block-start: var(--wa-space-xl); }
+.bl-lead { max-inline-size: 60ch; }
+.bl-now { border: 1px solid var(--ms-rule); border-inline-start: 4px solid var(--ms-ox); background: var(--wa-color-surface-raised); padding: var(--wa-space-m); margin-block: var(--wa-space-l); }
+.bl-now h2 { margin-block-start: 0; }
+.bl :is(.bl-links, .bl-cards) { list-style: none; margin: 0; padding: 0; }
+.bl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--wa-space-m); }
+.bl-cards li { margin: 0; display: grid; grid-template-rows: 1fr auto; }
+.bl-card { display: grid; gap: var(--wa-space-2xs); box-sizing: border-box; padding: var(--wa-space-m); border: 1px solid var(--ms-rule); background: var(--wa-color-surface-raised); color: inherit; text-decoration: none; }
+.bl-card:hover { border-color: var(--ms-ox); }
+.bl-k, .bl-n, .bl-none { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.bl-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--ms-ox); }
+.bl-table { inline-size: auto; min-inline-size: min(36rem, 100%); }
+.bl-table :is(th, td) { padding: 0.25em 1em; text-align: start; }
+.bl-table tbody th { font-weight: 400; }
+.bl-on { background: var(--wa-color-brand-fill-quiet); }
+.bl-on th { font-weight: 700 !important; }
+.bl-f { white-space: nowrap; }
+.bl-table td a { display: block; }
+@media (pointer: coarse) { .bl-table td a { padding-block: 0.35em; } }
+@media (min-width: 70rem) { .ms-doors ul { grid-template-columns: repeat(5, 1fr); } }
+
+/* Passage by passage: the list of passages, then a page a passage with a column a teacher. */
+.pv-by { max-inline-size: 75ch; padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-inline-start: 3px solid var(--wa-color-neutral-fill-loud); font-size: var(--wa-font-size-s); }
+.pv-how { max-inline-size: 75ch; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pv-list { padding-inline-start: 2em; margin: 0; columns: 2; column-gap: var(--wa-space-xl); }
+.pv-list li { break-inside: avoid; margin: 0; padding-block: var(--wa-space-2xs) var(--wa-space-xs); border-block-end: 1px solid var(--ms-rule); }
+.pv-list a { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); text-decoration: none; }
+.pv-list a:hover { text-decoration: underline; }
+.pv-who { display: block; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+@media (max-width: 48rem) { .pv-list { columns: 1; } }
+.pv-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: var(--wa-space-m) var(--wa-space-l); padding-block: var(--wa-space-xs) var(--wa-space-m); }
+.pv-col h3 { margin: 0; font-size: var(--wa-font-size-m); border-block-end: 1px solid var(--ms-rule); }
+.pv-class { margin: var(--wa-space-2xs) 0 0; font-size: var(--wa-font-size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-class a { color: var(--wa-color-text-quiet); }
+.pv-poor { color: var(--ms-ox); }
+.pv-parts { list-style: none; margin: 0; padding: 0; }
+.pv-parts li { display: grid; grid-template-columns: 4em 1fr; gap: var(--wa-space-2xs); align-items: baseline; margin: 0; }
+.pv-t { font-variant-numeric: tabular-nums; padding-block: 0.3em; }
+.pv-parts :is(summary, details p, li > span) { margin: 0; padding-block: 0.3em; }
+.pv-col details { border: 0; background: none; padding: 0; }
+.pv-parts summary, .pv-more > summary { cursor: pointer; padding-inline: 0; }
+.pv-parts details p { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pv-more > summary { padding-block: 0.3em; color: var(--ms-ox); font-size: var(--wa-font-size-s); }
+@media (pointer: coarse) { .pv-t, .pv-parts summary, .pv-more > summary { padding-block: 0.65em; } }

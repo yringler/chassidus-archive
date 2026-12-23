@@ -132,4 +132,6 @@ Every view (except the Today wheel and the queue) tells the shell where it is th
 
 ## Room for transcripts
 
+What was decided and built since: [transcript-features.md](transcript-features.md).
+
 When `transcripts/` exists: Voices can show where each teacher starts the text, the player gains "jump to this line", and Browse gains a full-text box backed by the chunked index. None of this changes the views above.

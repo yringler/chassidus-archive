@@ -158,6 +158,7 @@
     {#if data.status.index === 'loading'}
       <span class="xp-loading" role="status"><T en="Loading the catalog…" he="טוען את הקטלוג…" /></span>
     {/if}
+    <a class="xp-tool" href="/search" aria-label={tr('Search', 'חיפוש')} aria-current={route?.view === 'search' ? 'page' : undefined} data-testid="head-search"><Icon name="search" /></a>
     <button class="xp-tool" onclick={() => drawer?.open()} aria-label={tr('Queue', 'תור')} data-testid="head-queue">
       <Icon name="queue" /><span class="xp-n">{queue.items.length}</span>
     </button>

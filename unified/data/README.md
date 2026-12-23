@@ -25,7 +25,7 @@ data/tanya_yomi/            one row per Tanya Yomi portion (cycle, day): the Tan
 data/placements/            one row per recording with a class, series place or course: its primary class, place in its series, course, key rid (pipeline d1-12)
 data/courses/               one row per course (one speaker's recordings of one thing taught), key key (pipeline d1-12)
 data/mappings/label_map/    LLM label mapping (label_queue.py import only), key key (hash)
-data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json hemshechim.json work_relations.json class_series.json series_retired.json (hand-editable); tanya_yomi.json (exported from hebcal by scripts/export_tanya_yomi.mjs, not hand-edited)
+data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json hemshechim.json basi_legani.json work_relations.json class_series.json series_retired.json (hand-editable); tanya_yomi.json (exported from hebcal by scripts/export_tanya_yomi.mjs, not hand-edited)
 data/overrides/             speakers.json attributions.json subjects.json matches.json clusters.json language.json pieces.json recordings.json
 data/otzer_term_tree.json   the recovered otzer term hierarchy
 data/series_retired.json    series ids a rule change retired, and the series their recordings are in now (row 26)

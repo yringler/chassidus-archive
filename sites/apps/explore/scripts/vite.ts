@@ -21,6 +21,8 @@ export const APP_ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 export const SITES_ROOT = resolve(APP_ROOT, '../..');
 /** `dist/data/v1/`, or `TLT_DATA_DIR` (another build of it, e.g. `build:data -- --out DIR`). */
 export const DATA_SRC = process.env['TLT_DATA_DIR'] ? resolve(process.env['TLT_DATA_DIR']) : join(SITES_ROOT, 'dist/data/v1');
+/** The class notes lie beside the data they were built with. */
+export const NOTES_SRC = join(DATA_SRC, '../../notes/v1');
 export const OUT_DIR = join(SITES_ROOT, 'dist/explore');
 
 export function readSite(): unknown {
@@ -79,6 +81,13 @@ function tltPlugin(ui: UiAssets): Plugin {
           if (!b) return next();
           res.setHeader('Content-Type', MIME[extname(url)] ?? 'application/octet-stream');
           res.end(b);
+          return;
+        }
+        if (url.startsWith('/notes/v1/')) {
+          const f = join(NOTES_SRC, decodeURIComponent(url.slice('/notes/v1/'.length)));
+          if (!f.startsWith(NOTES_SRC) || !existsSync(f) || !statSync(f).isFile()) return next();
+          res.setHeader('Content-Type', 'application/json');
+          res.end(readFileSync(f));
           return;
         }
         if (url.startsWith('/data/v1/')) {
