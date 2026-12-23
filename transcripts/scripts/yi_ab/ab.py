@@ -4,6 +4,7 @@
     python -P transcripts/scripts/yi_ab/ab.py push [--smoke]              # private dataset + private kernel, GPU T4 x2
     python -P transcripts/scripts/yi_ab/ab.py status | collect
     python -P transcripts/scripts/yi_ab/ab.py score --emunas ../emunas    # data/yi_ab/scores.json
+    python -P transcripts/scripts/yi_ab/ab.py clips                       # the sheet's audio, cut on Kaggle's CPU
     python -P transcripts/scripts/yi_ab/ab.py sheet                       # raw/yi_ab/listen.html and its key
 
 Kaggle's token is read by ../kg.py only. Transcripts stay in raw/yi_ab/ (not committed).
@@ -291,7 +292,7 @@ def between(segs, a, b):
     return " ".join(s[2] for s in segs if a <= (s[0] + s[1]) / 2 < b)
 
 
-def cmd_sheet(a):
+def clips():
     """Two random half-minutes of each recording, turbo and large-v3 (both with the archive's settings) in a random order."""
     sample, res, rnd = load(SAMPLE)["recordings"], results(), random.Random(SEED + 1)
     items, key = [], {}
@@ -307,19 +308,55 @@ def cmd_sheet(a):
             i = len(items) + 1
             key[i] = order
             items.append((i, r, r["start"] + k * 30, [t[c] for c in order]))
+    return items, key
+
+
+def cmd_clips(a):
+    """Cut the sheet's audio on Kaggle (CPU, no GPU quota) into raw/yi_ab/clips/."""
+    import time
+    k, name = os.path.join(RAW, "clipkernel"), f"{user()}/yi-ab-clips"
+    os.makedirs(k, exist_ok=True)
+    with open(os.path.join(HERE, "clips.py"), encoding="utf-8") as f:
+        src = f.read()
+    mark = "CLIPS = []  # @@CLIPS@@"
+    assert mark in src
+    with open(os.path.join(k, "kernel.py"), "w", encoding="utf-8") as f:
+        f.write(src.replace(mark, "CLIPS = " + repr([[i, r["url"], at] for i, r, at, _ in clips()[0]]) + "  #"))
+    save(os.path.join(k, "kernel-metadata.json"), {
+        "id": name, "title": "yi-ab-clips", "code_file": "kernel.py", "language": "python", "kernel_type": "script", "is_private": True,
+        "enable_gpu": False, "enable_tpu": False, "enable_internet": True, "dataset_sources": [], "competition_sources": [],
+        "kernel_sources": [], "model_sources": []})
+    code, out = kg("kernels", "push", "-p", k, "-t", "1200")
+    print(out[-300:])
+    if code:
+        raise SystemExit("push failed")
+    while not re.search("COMPLETE|ERROR|CANCEL", kg("kernels", "status", name)[1]):
+        time.sleep(60)
+    print(kg("kernels", "output", name, "-p", os.path.join(RAW, "clips"), "-o", "-q")[1][-300:])
+
+
+def cmd_sheet(a):
+    """One page with its audio inside, so it plays anywhere."""
+    import base64
+    items, key = clips()
+    snd = {}
+    for i, *_ in items:
+        with open(os.path.join(RAW, "clips", f"q{i}.mp3"), "rb") as f:
+            snd[i] = "data:audio/mpeg;base64," + base64.b64encode(f.read()).decode()
     e = html.escape
     body = "".join(f"""<section id="q{i}"><h2>{i} <small>{e(r['title'] or '')}</small></h2>
-<audio controls preload="none" data-from="{at}" src="{e(r['url'])}#t={at},{at + 32}"></audio>
+<audio controls preload="metadata" src="{snd[i]}"></audio>
 <div class="two">{''.join(f'<div><b>{n}</b><p dir="rtl" lang="yi">{e(x)}</p></div>' for n, x in zip('AB', texts))}</div>
 <fieldset>{''.join(f'<label><input type="radio" name="q{i}" value="{v}"> {lab}</label>' for v, lab in (('A', 'A is better'), ('B', 'B is better'), ('=', 'Same')))}</fieldset></section>""" for i, r, at, texts in items)
-    page = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yiddish transcripts: A or B?</title>
-<style>:root{{color-scheme:light dark}}body{{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px 16px 110px}}section{{border-top:1px solid #8886;padding:12px 0}}h2{{font-size:18px;margin:0 0 8px}}small{{font-weight:400;opacity:.7}}audio{{width:100%}}.two{{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}p{{font-size:19px;margin:4px 0}}fieldset{{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}}label{{padding:10px 12px;border:1px solid #8886;border-radius:8px}}#bar{{position:fixed;inset:auto 0 0;padding:12px 16px;background:Canvas;border-top:1px solid #8886}}#o{{width:100%;box-sizing:border-box;font:14px monospace}}</style>
-<h1>Which text is closer to what is said?</h1><p>Each clip plays its own 30 seconds. The order of A and B is random. The first and last words may be cut. You can stop at any point: copy the line at the bottom and send it to Claude.</p>
-{body}<div id="bar"><span id="n">0 of {len(items)}</span><input id="o" readonly aria-label="Your answers, to copy" onclick="this.select()"></div>
+    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yiddish transcripts: A or B?</title><meta name="claude:search" content="A blind listening test of two Yiddish speech-to-text models. Each half-minute clip has two texts, A and B; the listener picks the closer one and copies a line of answers.">
+<style>:root{{color-scheme:light dark}}:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}body{{font:16px/1.5 system-ui;max-width:900px;margin:auto;padding:16px 16px 110px}}section{{border-top:1px solid #8886;padding:12px 0}}h2{{font-size:18px;margin:0 0 8px}}small{{font-weight:400;opacity:.7}}audio{{width:100%}}.two{{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}p{{font-size:19px;margin:4px 0}}fieldset{{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}}label{{padding:10px 12px;border:1px solid #8886;border-radius:8px}}#bar{{position:fixed;inset:auto 0 0;padding:12px 16px;background:Canvas;border-top:1px solid #8886}}#o{{flex:1;min-width:0;font:16px monospace}}#r{{display:flex;gap:8px}}button{{font:inherit;padding:8px 16px;min-height:44px}}</style></head><body>
+<h1>Which text is closer to what is said?</h1><p>Each clip is about 30 seconds. The order of A and B is random. The first and last words may be cut. You can stop at any point: press Copy at the bottom and paste the line to Claude.</p>
+{body}<div id="bar"><span id="n">0 of {len(items)}</span><div id="r"><input id="o" readonly aria-label="Your answers, to copy" onclick="this.select()"><button id="c">Copy</button></div></div>
 <script>const show=()=>{{const c=[...document.querySelectorAll('input[type=radio]:checked')];document.getElementById('n').textContent=c.length+' of {len(items)}';document.getElementById('o').value=c.map(x=>x.name.slice(1)+x.value).join(' ');try{{localStorage.yiab=document.getElementById('o').value}}catch(e){{}}}};
 try{{for(const s of (localStorage.yiab||'').split(' ')){{const m=s.match(/^(\\d+)([AB=])$/);if(m){{const x=document.querySelector(`input[name=q${{m[1]}}][value="${{m[2]}}"]`);if(x)x.checked=true}}}}}}catch(e){{}}
 document.addEventListener('change',show);show();
-for(const p of document.querySelectorAll('audio')){{const f=+p.dataset.from;p.addEventListener('timeupdate',()=>{{if(p.currentTime>f+32)p.pause()}});p.addEventListener('play',()=>{{if(p.currentTime<f-1||p.currentTime>f+31)p.currentTime=f;for(const q of document.querySelectorAll('audio'))if(q!==p)q.pause()}})}}</script></html>"""
+for(const p of document.querySelectorAll('audio'))p.addEventListener('play',()=>{{for(const q of document.querySelectorAll('audio'))if(q!==p)q.pause()}});
+document.getElementById('c').addEventListener('click',async ev=>{{const o=document.getElementById('o');o.select();try{{await navigator.clipboard.writeText(o.value);ev.target.textContent='Copied'}}catch(e){{ev.target.textContent='Copy it by hand'}}setTimeout(()=>ev.target.textContent='Copy',2000)}});</script></body></html>"""
     with open(os.path.join(RAW, "listen.html"), "w", encoding="utf-8") as f:
         f.write(page)
     save(os.path.join(RAW, "listen-key.json"), key)
@@ -340,7 +377,7 @@ def cmd_votes(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["sample", "push", "status", "collect", "score", "sheet", "votes"])
+    ap.add_argument("cmd", choices=["sample", "push", "status", "collect", "score", "clips", "sheet", "votes"])
     ap.add_argument("--emunas", default=os.path.join(PROJ, "..", "..", "emunas"))
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--rest", action="store_true", help="push: only what raw/yi_ab/run/ does not have yet")

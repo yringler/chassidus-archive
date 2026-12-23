@@ -33,6 +33,7 @@ python -P transcripts/scripts/yi_ab/ab.py push              # about an hour of G
 python -P transcripts/scripts/yi_ab/ab.py status
 python -P transcripts/scripts/yi_ab/ab.py collect
 python -P transcripts/scripts/yi_ab/ab.py score             # needs the emunas repository beside this one
+python -P transcripts/scripts/yi_ab/ab.py clips             # cuts the sheet's audio on Kaggle's CPU, no GPU quota
 python -P transcripts/scripts/yi_ab/ab.py sheet
 python -P transcripts/scripts/yi_ab/ab.py votes --answers "1A 2= 3B"
 ```
