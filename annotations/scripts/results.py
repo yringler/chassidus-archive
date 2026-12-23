@@ -19,7 +19,7 @@ import transcript as T  # noqa: E402
 
 NAME = re.compile(r"(?P<content>[0-9a-f]{16})\.(?P<instructions>v\d+\.\d+-[a-z]+)\.(?P<model>[a-z0-9-]+?)"
                   r"(?:\.w(?P<window>\d\d))?\.(?P<part>core|items)\.json")
-MODEL_ORDER = {}      # {"he": ["opus", "sonnet"]}: the test's preference for each language; empty = alphabetical
+MODEL_ORDER = {k: ["opus", "sonnet"] for k in ("he", "yi", "en")}      # the 45-recording test's preference
 
 
 def home(argument=None):

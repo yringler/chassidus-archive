@@ -1,6 +1,6 @@
 # annotations/
 
-What we make from the transcripts of the archive's classes: summaries, timed outlines, stories, sources quoted, and the tables the sites read. **The plan and the tools are here; nothing has been generated yet.** The transcripts themselves are in [../transcripts/](../transcripts/README.md).
+What we make from the transcripts of the archive's classes: summaries, timed outlines, stories, sources quoted, and the tables the sites read. **The plan and the tools are here; so far only the 45-recording test has been read ([results](docs/plan.md#the-fifth-trial-the-test-45-of-its-60-recordings)).** The transcripts themselves are in [../transcripts/](../transcripts/README.md).
 
 | File | What |
 |---|---|

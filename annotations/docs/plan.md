@@ -127,6 +127,38 @@ An English live rally had 3 of 5 moments fully right and 2 partly; a 13-minute Y
 
 Instructions v0.4 answer these. They have not been tried yet; the 30 samples will be their first use.
 
+### The fifth trial: the test, 45 of its 60 recordings
+
+2026-12-23, v0.4. The 15 others are Heichal Menachem and have no transcript yet (11 English, 4 Yiddish). 45 recordings, 31.6 hours (20 Hebrew, 16 Yiddish, 9 English), each read once by Opus and once by Sonnet; all 90 results were saved, none failed. Checked in two ways, by Opus agents that were not told which model wrote what, against the transcripts and not the audio **[P]**:
+
+**Whole recordings.** One agent for each recording, or for four short ones, looked through every row of both sets in one pass.
+
+| Rows with a fault | Opus | Sonnet |
+|---|---|---|
+| Hebrew | 19 of 1,333 | 87 of 1,124 |
+| Yiddish | 29 of 969 | 84 of 840 |
+| English | 15 of 850 | 38 of 697 |
+| Preferred, of 45 recordings | 43 | 2 |
+| Stories, meshalim and main points left out | 36 | 136 |
+| Remarks that needed `hold`: right / wrong level / missed | 28 / 0 / 0 | 13 / 7 / 8 |
+| Remarks that needed `trim`: right / wrong level / missed | 51 / 5 / 0 | 31 / 12 / 13 |
+
+**A stricter sample.** 300 random outline sections, moments and citations, each beside its own stretch of transcript, every claim checked:
+
+| Fully right, of 50 | Opus | Sonnet |
+|---|---|---|
+| Hebrew | 50 | 42 (one more could not be judged) |
+| Yiddish | 46 | 47 |
+| English | 46 | 50 |
+
+- No row in the sample was wrong in its main point or invented; the 18 faults were details. The first check marked two details in Opus's rows and five in Sonnet's as having no basis.
+- **The sample does not separate the models** (142 and 139 of 150). It also caught six Opus faults that the first check had passed over, so the first check's rates are too good. What separates them is what is left out and, above all, the flags.
+- **Opus reads all three languages.** Sonnet missed or underrated 15 of 28 remarks that needed `hold`, and what nobody flags is published. It is not cheaper either.
+- **Against the pass mark** (48 of 50): Opus passes in Hebrew and is two short in Yiddish and in English. A person still has to listen, in every language.
+- Opus's commonest faults: who said it, times, the level of a flag, and a claim stronger than what was said. Two came from splitting: a reader wrote that the recording stops where its own part did. The prompt now says that it goes on.
+- **The checker cost more than it caught.** It sent back 9 of 43 Opus readings, and nearly all its complaints were about silence, singing at the end, a line cut by a window, or a quote one word short. Each correction reads the recording again, 20% more in all. Code now settles these.
+- **Usage for an hour of audio:** Opus 125,000 tokens and 23,000 more for those corrections; Sonnet 143,000 and 3,000. The transcripts that are up (27,426 recordings, 18,904 hours) would take about 2.4 billion with Opus.
+
 ## 4. Quality
 
 Code grades every transcript first: loops, empty stretches, words a minute, the language check, and the model's confidence against its own normal range. Confidence alone is not enough: the Hebrew model on Yiddish audio writes confident nonsense **[V]**.
