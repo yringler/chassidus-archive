@@ -340,6 +340,13 @@ export const TanyaYomiC = obj({
   by_sid: rec(arr(int)),
 });
 
+export const FollowChapterC = obj({
+  sid: str, source: str, copyright: str, license: str, paras: arr(obj({ p: int, text: str })),
+  classes: arr(obj({
+    o: int, visits: arr(obj({ s: num, e: num, p: int, reads: arr(arr(num)) })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sid]', v))),
+  })),
+});
+
 export const CalendarCountsC = obj({
   cal: rec(obj({ occasion: int, delivered: int, both: int })), parsha: rec(int),
   roles: rec(obj({ delivered: arr(int), both: arr(int) })), by_role: rec(obj({ about: int, said: int })),

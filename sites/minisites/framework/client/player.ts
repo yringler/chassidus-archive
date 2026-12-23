@@ -10,6 +10,7 @@ import { clock } from '../shared/format';
 import { pushRecent, store, type RowLite } from './store';
 import { addDay } from './prefs';
 import { tr, uiLang } from './i18n';
+import type { FollowIndex } from '../shared/follow';
 
 const ICON = {
   play: 'M8 5v14l11-7z',
@@ -42,7 +43,7 @@ wa-slider { flex: 1; --track-size: 4px; }
 [part~="time"] { font-variant-numeric: tabular-nums; font-size: .85em; color: var(--wa-color-text-quiet); white-space: nowrap; }
 .opts { display: flex; gap: .25rem; align-items: center; }
 .opts select { font: inherit; font-size: .85em; background: var(--wa-color-surface-default); color: inherit; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s, 4px); padding: .2em .3em; }
-[part~="link"] { color: var(--wa-color-text-link); font-size: .9em; }
+[part~="link"], [part~="text"] { color: var(--wa-color-text-link); font-size: .9em; }
 [hidden] { display: none !important; }
 /* A phone: the title and the seek bar have the whole width, then every control on one line. */
 @media (max-width: 40rem) {
@@ -81,6 +82,7 @@ export class MsPlayer extends HTMLElement {
     <span part="meta"></span>
     <div class="seekrow"><wa-slider part="seek" min="0" max="1" step="1" value="0"></wa-slider><span part="time">0:00</span></div>
     <a part="link" target="_blank" rel="noopener" hidden></a>
+    <a part="text" data-a="text" hidden></a>
   </div>
   <div class="opts">
     <select part="speed" data-a="speed">${[0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => `<option value="${r}">${r}×</option>`).join('')}</select>
@@ -126,14 +128,19 @@ export class MsPlayer extends HTMLElement {
     });
     c.addEventListener('fail', () => this.paint());
     c.addEventListener('speed', () => this.paint());
-    root.addEventListener('click', (e) => {
+    root.addEventListener('click', (ev) => {
+      const e = ev as MouseEvent;
       const a = (e.target as Element).closest('[data-a]')?.getAttribute('data-a');
       if (a === 'play') void c.toggle();
       else if (a === 'back') c.back();
       else if (a === 'fwd') c.forward();
       else if (a === 'next') this.go(this.pos + 1, true);
       else if (a === 'prev') (c.time > 5 ? c.seek(0) : this.go(this.pos - 1, true));
-      else if (a === 'close') {
+      else if (a === 'text') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        this.dispatchEvent(new CustomEvent('ms-text', { detail: this.textHref() }));
+      } else if (a === 'close') {
         c.pause();
         this.hidden = true;
       }
@@ -169,6 +176,7 @@ export class MsPlayer extends HTMLElement {
     for (const o of Array.from(sl.options).slice(1, 4)) o.textContent = `${o.value} ${tr('minutes')}`;
     if (sl.options[4]) sl.options[4].textContent = tr('endOfTrack');
     this.$<HTMLElement>('[part~="link"]').textContent = tr('listenAtSource');
+    this.offerText();
     this.paint();
   }
 
@@ -224,6 +232,26 @@ export class MsPlayer extends HTMLElement {
     pushRecent({ ...r, page: location.pathname });
     this.paint();
     this.dispatchEvent(new CustomEvent('ms-track', { bubbles: true, detail: r.id }));
+  }
+
+  /** Which text pages the playing recording is on (`site:text`); the link shows while there is one and it is not this page. */
+  private texts: FollowIndex | null = null;
+  offerText(index?: FollowIndex | null): void {
+    if (index !== undefined) this.texts = index;
+    const a = this.$<HTMLAnchorElement>('[part~="text"]');
+    if (!a) return;
+    const href = this.textHref();
+    a.hidden = !href || new URL(href, location.href).pathname === location.pathname;
+    if (href) a.href = href;
+    a.textContent = tr('followText');
+  }
+  /** The page of the chapter he is in now; before his first place, of the one he comes to first. */
+  private textHref(): string | null {
+    const id = this.currentId;
+    const at = id ? this.texts?.at[id] : undefined;
+    if (!id || !at?.length) return null;
+    const now = at.filter(([s]) => s <= this.core.time).pop() ?? at[0];
+    return `${this.texts?.pages[now?.[1] ?? 0]}?with=${encodeURIComponent(id)}`;
   }
 
   get currentId(): string | null {

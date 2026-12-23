@@ -1401,6 +1401,28 @@ export interface TanyaPortion {
   chapters: TanyaChapter[];
 }
 
+/** From second `[0]` to second `[1]` the class says characters `[2]`..`[3]` of the paragraph's `text`. */
+export type FollowRead = [s: number, e: number, c0: number, c1: number];
+
+/** One stay of a class on a paragraph: `s` its first reading, `e` the end of its last. What follows until the next stay is explanation, or anything else. */
+export interface FollowVisit { s: number; e: number; p: number; reads: FollowRead[] }
+
+/**
+ * `follow/<work>.<section>.json` (2026-12-23): a chapter's printed text and the classes that read from it, with their
+ * places, found by code in machine transcripts (../texts/docs/follow.md). Only sure places, only languages in
+ * `config/follow.json`, only classes whose playing file is the one that was timed. No files when no language is open.
+ */
+export interface FollowChapter {
+  sid: Sid;
+  source: string;
+  copyright: string;
+  license: string;
+  /** The paragraphs, in order, with points; `\n` is a line break in print. */
+  paras: { p: number; text: string }[];
+  /** `o`: the recording. `away`: when it moves to another chapter, and which. */
+  classes: { o: number; visits: FollowVisit[]; away: [number, Sid][] }[];
+}
+
 /**
  * `calendar/tanya-yomi.json`: every Tanya Yomi portion of both cycles (unified `tanya_yomi/`, 744),
  * with its daily-Tanya recordings as ordinals, and each chapter's portions. A chapter page lists

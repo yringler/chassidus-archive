@@ -55,6 +55,8 @@ export interface Chrome {
   progress?: string | null;
   /** Where the files of class notes are served (explore's Worker), when there are any. */
   notes?: string | null;
+  /** URL of the shard that says which recordings can be followed in the text (`site:text`), or null. */
+  follow?: string | null;
   /** `<link rel="alternate">` entries (ctx.alternate), e.g. feeds. */
   alternates?: { href: string; type: string; title: Bilingual }[];
 }
@@ -97,7 +99,7 @@ export function page(ch: Chrome, o: { title: Bilingual; main: string; module: st
   const archive = `https://${ch.config.sites.archive.host}/`;
   const wa = s.wa;
   return `<!doctype html>
-<html lang="en" dir="ltr" data-ui="en" data-site="${esc(s.slug)}" data-archive="${esc(archive)}"${ch.notes ? ` data-notes="${esc(ch.notes)}"${ch.config.report_url ? ` data-report="${esc(ch.config.report_url)}"` : ''}` : ''} class="wa-theme-${wa.theme} wa-palette-${wa.palette} wa-brand-${wa.brand} wa-${wa.scheme} ms-site ms-${esc(s.slug)}">
+<html lang="en" dir="ltr" data-ui="en" data-site="${esc(s.slug)}" data-archive="${esc(archive)}"${ch.notes ? ` data-notes="${esc(ch.notes)}"${ch.config.report_url ? ` data-report="${esc(ch.config.report_url)}"` : ''}` : ''}${ch.follow ? ` data-follow="${esc(ch.follow)}"` : ''} class="wa-theme-${wa.theme} wa-palette-${wa.palette} wa-brand-${wa.brand} wa-${wa.scheme} ms-site ms-${esc(s.slug)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

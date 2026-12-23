@@ -25,4 +25,34 @@
 | `conf` | `sure`, or `likely`: a person should look |
 | `note` | null, or a few words |
 
+`follow/`: where in Tanya each class is. How it is made and how far to trust it: [../docs/follow.md](../docs/follow.md). `manifest.json` has the counts, the scores that make a stay sure, and the files.
+
+`follow/classes-*.jsonl`, one row for each class with a Hebrew or Yiddish transcript:
+
+| Field | Meaning |
+|---|---|
+| `qid` | the recording, as in `transcripts/data/` (`cn:…`, `rid:…`, `yt:…`) |
+| `status` | `timed`: it has sure places. `none`: it has none. `unusable`: the transcript is too poor to try |
+| `lang` | the language spoken |
+| `content_id` | the transcript the times come from |
+| `audio_url`, `audio_sha256`, `audio_s` | the file that was timed. Another copy of the class may start earlier or later, so use the times with this file only |
+| `first` | the second of the first sure reading, or null |
+| `read_s` | seconds of sure reading in all. The rest is explanation, or anything else |
+| `visits` | how many rows it has in `visits-*.jsonl`, sure or not |
+| `chapters` | the chapters with a sure place, in the order he comes to them: `sec` (`<work>:<section>`), `paras` (how many paragraphs), `p0` and `p1` (the first and last), `s` (from which second) |
+| `catalog_agrees` | whether one of them is the chapter the catalogs give; null when they give none, or nothing was found |
+
+`follow/visits-*.jsonl`, one row for each stay of a timed class on a paragraph, in order of time:
+
+| Field | Meaning |
+|---|---|
+| `qid` | the class |
+| `s`, `e` | seconds: its first reading begins, its last ends |
+| `sec`, `p` | the paragraph: `work:section` and `p` of `tanya-*.jsonl` |
+| `sure` | whether a page may show it. The others are kept for study |
+| `score` | how strong its best match is |
+| `reads` | `[from second, to second, first character, last character]` of the paragraph's `text`, counted from 0, the last one not included |
+
+`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said.
+
 Not included: the title page, the approbations and the compiler's foreword.

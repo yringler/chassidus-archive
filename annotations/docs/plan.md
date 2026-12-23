@@ -23,7 +23,7 @@
 | 6 | **Daily companion**: "Rabbi X on today's Tanya" in three lines. One daily English Tanya series is 743 classes in only 173 h **[V]** | daily learners |
 | 7 | **Notes on Yiddish classes, in English and Hebrew**, condensed, every paragraph tied to the audio ([notes.md](notes.md)). 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers, and Hebrew readers who don't know Yiddish |
 | 8 | **Pages for ideas** (bittul, dirah b'tachtonim): where each teacher spends longest on it | learners, teachers |
-| 9 | **Follow along with the text**: the class is now at this line. Tanya first | bochurim |
+| 9 | **Follow along with the text**: the class is now at this line. Tanya first (built 2026-12-23, Hebrew and Yiddish on, with a notice: [follow.md](../../texts/docs/follow.md)) | bochurim |
 | 10 | **Full study guides**, as in shaar-hayichud, for a few series | serious learners |
 | 11 | Word-for-word search in Hebrew and English | researchers |
 
@@ -267,7 +267,7 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 | When | What |
 |---|---|
 | **Now** | ~~Create the private repository and prove one push from a cloud session~~ (done 2026-12-22). Write the instructions (three versions: text class; farbrengen and memories; short daily class), the checker and the wanted list. Try them on the 30 real 20-minute samples, 10 per language, once uploaded |
-| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (the chapter is found; the line is not yet). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
+| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (done: the chapter, and [the line](../../texts/docs/follow.md)). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
 | **When the 60 are up** | The test. Read the usage page before and after each part: that gives hours per week |
 | **Before the freeze** | Five real screens for the owner: a recording, a maamar with three teachers, stories for one date, a daily card, a search. A missing field shows up as soon as someone uses a page |
 | **Freeze, by Dec 27** | Language by language. One that passes starts at once; one that fails waits |

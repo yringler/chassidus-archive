@@ -23,6 +23,7 @@ export const STRINGS = {
   insideParts: ["What's inside (AI) · {n} parts", 'מה בשיעור (AI) · {n} חלקים'],
   insidePage: ['The full page in the archive', 'העמוד המלא בארכיון'],
   insideFail: ['This could not be loaded.', 'הטעינה נכשלה.'],
+  followText: ['Follow in the text', 'מעקב בפנים'],
   recordings: ['recordings', 'שיעורים'],
   recording: ['recording', 'שיעור'],
   hours: ['hours', 'שעות'],

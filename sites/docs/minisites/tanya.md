@@ -299,3 +299,27 @@ Tests: `sites/tanya/test/passes.test.ts` (synthetic passes over the fixture: pas
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 7,086 → 7,532 recordings, 4,463 → 4,808 h. The [V] counts above are from before; `ytchassidus_stub` rows are left out like `chasidut_stub`. Likkutei Amarim gains 247 rows, plus 164 filed under Tanya with no part; R' Chaim Shalom 129, R' Wallberg 96. `/english/` went over R1, and the fix is in the shared outline (`inlineHtml`): a long group of several series is closed by series.
+
+<a id="follow-along"></a>
+## Follow along with the text (2026-12-23)
+
+`/<part>/<n>/text/` (`site:text`, `modules/text.ts`; browser code `framework/client/follow.ts`) shows a chapter's printed text. While a class that reads from it plays, the paragraph has a bar, the words being read have a tint, and the page scrolls along. The places are data: `follow/<chapter>.json` ([data-layer.md](../data-layer.md#follow-along)).
+
+**Hebrew and Yiddish are on, each with its own switch** (`config/follow.json`). With no language there, there is no text page, no button on the chapter page and no link in the player. A text page always opens with the owner's notice (2026-12-23): the marked line was found by computer, expect mistakes, the spoken shiur is the authority. It cannot be closed. The words follow `notice()` in `packages/ui/src/notes.ts`.
+
+**Ways in.** "Open the text" on a chapter page; "Follow in the text" in the player, on a class that has places, which opens the chapter he is in at that second. `?with=<recording id>` names the class (`?class=` belongs to another panel).
+
+**What it says, and what it does not.** The status line says "Reading here", "Last read here", "Last read here · 4 min ago", "Not reading yet · first reading at 3:10" or "Now in chapter 12". It never says that he is explaining a line, because the data knows only when he reads. Where the match is weak it marks nothing.
+
+**Choices, with their reasons:**
+
+- Scrolling by hand stops the page from following, and "Back to the place" starts it again. A page that pulls a reader back while they look ahead is worse than one that does not scroll.
+- A tap on a paragraph opens a small panel (play from each time he reads it; the other classes that read it). It does not seek at once, because on a phone a tap is often the start of a scroll.
+- A strip of paragraph numbers above the text goes to any paragraph. There and beside the text, a number shows whether this class reads it at all.
+- The class list is grouped by teacher, the reader's own teacher first.
+- The screen stays on while the page follows a class.
+- Vowel points and text size can be changed, and are remembered.
+
+**Open points for the owner.** The page is one whole chapter, so most pages are taller than the 4,000 px allowed for ordered pages: rendered at 1280 wide, 8 of 9 sampled long chapters were 9,200 to 14,300 px (`check:heights`). `check:consumable` passes only because it does not weigh running text. Splitting a chapter would break following, so this needs the owner's exception. There is no "wrong place" button, because no address exists that could receive the report. The Hebrew labels and the Hebrew notice were written by a machine and need a native reader.
+
+Tests: `sites/tanya/test/text.test.ts`, `build/test/follow.test.ts`, `packages/data/test/follow.test.ts`.

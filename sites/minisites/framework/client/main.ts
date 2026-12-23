@@ -11,6 +11,7 @@ import { markLive } from './live';
 import { pickRandom, randomHref, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
+import type { FollowIndex } from '../shared/follow';
 
 definePlayer();
 const html = document.documentElement;
@@ -225,6 +226,23 @@ document.addEventListener('click', (e) => {
   showInside(li.getAttribute('data-id'));
 });
 
+// --- follow along with the text ---------------------------------------------------
+// The text page's own code is a chunk of its own; the player's link asks an index which page a recording is on.
+
+function follow(m: HTMLElement): void {
+  const box = m.querySelector<HTMLElement>('[data-ms-follow]');
+  if (box) void import('./follow').then((x) => x.initFollow(box, player));
+  player.offerText();
+}
+let index: Promise<FollowIndex | null> | null = null;
+player.addEventListener('ms-track', () => {
+  const url = html.dataset['follow'];
+  if (!url) return;
+  index ??= fetch(url).then((r) => (r.ok ? (r.json() as Promise<FollowIndex>) : null)).catch(() => null);
+  void index.then((x) => player.offerText(x));
+});
+player.addEventListener('ms-text', (e) => void swap(new URL((e as CustomEvent<string>).detail, location.href), true));
+
 // --- router: swap <main>, keep the player ---------------------------------------
 
 function internal(a: HTMLAnchorElement, e: MouseEvent): URL | null {
@@ -276,6 +294,7 @@ async function swap(u: URL, push: boolean): Promise<void> {
     const m = document.querySelector('main') as HTMLElement;
     initPage(m, player.currentId);
     markClip();
+    follow(m);
     if (u.hash) document.getElementById(decodeURIComponent(u.hash.slice(1)))?.scrollIntoView();
     else if (push) scrollTo(0, 0);
     m.setAttribute('tabindex', '-1');
@@ -304,6 +323,7 @@ addEventListener('popstate', () => {
 
 relabel();
 initPage(document.querySelector('main') as HTMLElement, null);
+follow(document.querySelector('main') as HTMLElement);
 // A shared link to a row (`#r<id>?t=754`) loads that row at that time, paused.
 const t = timeFromUrl();
 if (location.hash.startsWith('#r')) {

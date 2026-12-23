@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
+import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
 import { readNotes, readPassages, writeNotes } from './notes';
@@ -111,7 +112,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-18';
+const PIPELINE_VERSION = 'd1-19';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -1938,6 +1939,9 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   }
   files.set(DATA_FILES.tanyaYomi, tanyaYomi);
 
+  // follow/<chapter>.json: the text and where each class is in it (only languages in config/follow.json)
+  for (const c of buildFollow(opts.sitesRoot, details, followLangs(opts.sitesRoot))) files.set(followPath(c.sid), c);
+
   // calendar/luach.json, calendar/counts.json
   const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3, tanyaYomi: tanyaYomi.portions });
   files.set(DATA_FILES.luach, luach);
@@ -2024,7 +2028,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);
   const build = sha256(
-    [...inputs.map((i) => i.sha256), ...inp.fileHashes, JSON.stringify(policy), PIPELINE_VERSION, `luach:${opts.luachFrom}:${opts.luachYears ?? 3}`].join('\n'),
+    [...inputs.map((i) => i.sha256), ...inp.fileHashes, ...[...files.keys()].filter((p) => p.startsWith('follow/')).sort(cmp).map((p) => sha256(dump(files.get(p)))), JSON.stringify(policy), PIPELINE_VERSION, `luach:${opts.luachFrom}:${opts.luachYears ?? 3}`].join('\n'),
   ).slice(0, 16);
 
   rmSync(opts.out, { recursive: true, force: true });
