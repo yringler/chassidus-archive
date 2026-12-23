@@ -1,0 +1,14 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":13,
+ "bytes":5428,
+ "fields":["key","series_key","speaker_id","year","name","name_en","name_method","sids","members","hours","order_method","shape","shape_method","work","lang","lang_method"],
+ "built_by":"yoelchazara/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-71936874-4069502785.jsonl","rows":13,"key_min":71936874,"key_max":4069502785,"bytes":5428,"sha256":"f5af13100083fb223a71ca9f5fa7375e100fce1e7b69f4f1f332ee85dfb701d9"}
+ ]
+}

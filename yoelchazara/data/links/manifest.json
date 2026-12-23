@@ -1,0 +1,14 @@
+{
+ "dataset":"links",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":400,
+ "rows":309,
+ "bytes":89835,
+ "fields":["key","origin","id","rid","method","episodes","main","farbrengen","farbrengen_days","farbrengen_days_method","event_key","parsha","cal","own_audio_s"],
+ "built_by":"yoelchazara/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-000720-50010923.jsonl","rows":309,"key_min":720,"key_max":50010923,"bytes":89835,"sha256":"88a77c6875c9631710dbca5536b97c24756f054b4cdf66f33e771ecba46082bb"}
+ ]
+}

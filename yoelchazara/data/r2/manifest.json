@@ -1,0 +1,17 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":719,
+ "bytes":555193,
+ "fields":["key","origin","id","r2_key","public_url","status","method","bytes","sha256","md5","mime","source_url","uploaded_at","error"],
+ "built_by":"yoelchazara/scripts/upload.py",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":160894,"sha256":"555543c87eee8711d3495279d5b4101dea59d24dc232b8316a36e0f0ef636986"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":154891,"sha256":"393e42df6511842b464525419e0f2dc0a10929440e8caca8983b2368b9c254c0"},
+  {"file":"ids-000401-000600.jsonl","rows":200,"key_min":401,"key_max":600,"bytes":151910,"sha256":"81bac2594c7ec5923fccf897aca6e9dc789e90895548257c76ca487536145832"},
+  {"file":"ids-000601-000719.jsonl","rows":119,"key_min":601,"key_max":719,"bytes":87498,"sha256":"6562c94edaae75b70bbb8006e0953b4a7215775510cff9962671ad29440db684"}
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "built_by":"yoelchazara/scripts/other_overlap.py",
+ "matches":[
+  {"n":158,"src":"yt","id":8164,"duration_s":3432,"verdict":"same","other_hits":113,"our_hits":113,"r":0.913,"joins":true},
+  {"n":122,"src":"yt","id":8173,"duration_s":2913,"verdict":"same","other_hits":93,"our_hits":92,"r":0.92,"joins":true},
+  {"n":578,"src":"yt","id":8173,"duration_s":2913,"verdict":"other_holds_ours","other_hits":60,"our_hits":59,"r":0.97,"joins":true},
+  {"n":579,"src":"yt","id":8173,"duration_s":2913,"verdict":"other_holds_ours","other_hits":32,"our_hits":32,"r":0.972,"joins":true},
+  {"n":184,"src":"yt","id":8407,"duration_s":599,"verdict":"other_holds_ours","other_hits":11,"our_hits":10,"r":0.949,"joins":true},
+  {"n":60,"src":"yt","id":8766,"duration_s":904,"verdict":"ours_holds_other","other_hits":29,"our_hits":29,"r":0.95,"joins":true},
+  {"n":60,"src":"yt","id":8798,"duration_s":463,"verdict":"ours_holds_other","other_hits":14,"our_hits":13,"r":0.869,"joins":true},
+  {"n":199,"src":"yt","id":9969,"duration_s":19406,"verdict":"other_holds_ours","other_hits":39,"our_hits":39,"r":0.97,"joins":false},
+  {"n":216,"src":"yt","id":10923,"duration_s":558,"verdict":"ours_holds_other","other_hits":17,"our_hits":17,"r":0.964,"joins":true}
+ ]
+}

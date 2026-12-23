@@ -1,0 +1,33 @@
+{
+ "built_by":"yoelchazara/scripts/upload.py",
+ "bucket":"chassidus",
+ "prefix":"yoelchazara/",
+ "public_base_url":"https://chassidus.torahlearningtools.com/",
+ "r2_manifest":"yoelchazara/catalog/manifest.json",
+ "rule":"the source bytes unchanged (no re-encode, no retag)",
+ "statuses":{
+  "ok":719,
+  "failed":0,
+  "pending":0
+ },
+ "objects":719,
+ "bytes":20669089804,
+ "gb":20.67,
+ "distinct_files":717,
+ "by_origin":{
+  "podcast":{
+   "objects":271,
+   "bytes":11207821614
+  },
+  "gdrive":{
+   "objects":427,
+   "bytes":9294526730
+  },
+  "r2_archive":{
+   "objects":21,
+   "bytes":166741460
+  }
+ },
+ "first_upload":"2026-12-23T13:17:40Z",
+ "last_upload":"2026-12-23T13:56:27Z"
+}

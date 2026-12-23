@@ -1,0 +1,24 @@
+{
+ "dataset":"archive_ids",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":120,
+ "rows":719,
+ "bytes":1230340,
+ "fields":[
+  "key","origin","title","title_method","unified_speaker_id","speaker_method","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","farbrengen","farbrengen_method","farbrengen_days",
+  "farbrengen_days_method","tape","tape_note","tape_note_parts","name_agrees","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","spoken_lang_catalog",
+  "duration_s","speech_s","quality","superseded","audio_status","audio_url","audio_url_method","audio_bytes","audio_mime","same_as_src","same_as_id","same_as_ids","same_as_rid","same_as_method","same_as_tier","main_method","same_as_also","own_audio_s","adds_s","event_key",
+  "event_method"
+ ],
+ "built_by":"yoelchazara/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-000001-000120.jsonl","rows":120,"key_min":1,"key_max":120,"bytes":201647,"sha256":"c44de37570d947ac7664556831fbec27818235382d5db14708decd26d97e90d5"},
+  {"file":"ids-000121-000240.jsonl","rows":120,"key_min":121,"key_max":240,"bytes":201077,"sha256":"2cb29ca9e9490a4e8b34e08a0ee2669c2ba4006c86f3291843cbe7e4fd43ae22"},
+  {"file":"ids-000241-000360.jsonl","rows":120,"key_min":241,"key_max":360,"bytes":207681,"sha256":"414261ec283b53da72aca13a4b4c017b0b8b70cbc471fc4506af70d2fd1d9c1b"},
+  {"file":"ids-000361-000480.jsonl","rows":120,"key_min":361,"key_max":480,"bytes":209967,"sha256":"5aa9dd29cb9ef1c7d7569267001728dee6db165fc873d332c9e7cb0653f812d5"},
+  {"file":"ids-000481-000600.jsonl","rows":120,"key_min":481,"key_max":600,"bytes":212009,"sha256":"11e7b357cef88adb88ba9aae45532bdc087fab11e4e7bee17235d2a4419f2748"},
+  {"file":"ids-000601-000719.jsonl","rows":119,"key_min":601,"key_max":719,"bytes":197959,"sha256":"04c2254e4bd40a582dcfdf130e2c73153d2a9dc23b002d67c7efbb2b3a9d1480"}
+ ]
+}

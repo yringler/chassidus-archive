@@ -1,0 +1,16 @@
+{
+ "dataset":"audio_pairs",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":400,
+ "rows":1051,
+ "bytes":221096,
+ "fields":["key","a","b","verdict","r","speed","offset_s","a_windows","a_hits","b_windows","b_hits","a_extra","a_extra_s","b_extra","b_extra_s"],
+ "built_by":"yoelchazara/scripts/match_audio.py",
+ "shards":[
+  {"file":"ids-000001-000400.jsonl","rows":400,"key_min":1,"key_max":400,"bytes":83717,"sha256":"89642a7bb0d2fe7bd4b3243612eddbff2762af35b1b69cc2a5c53b90ab5e1c26"},
+  {"file":"ids-000401-000800.jsonl","rows":400,"key_min":401,"key_max":800,"bytes":83728,"sha256":"4e028e173862dc2a71a2e5f87c58f6f9f45165186f293eaac83a7cae8dc89a0b"},
+  {"file":"ids-000801-001051.jsonl","rows":251,"key_min":801,"key_max":1051,"bytes":53651,"sha256":"b5bb13d900619e2f0250523afcc806c7be6ff155cc7b9fd83fe0c579943f0033"}
+ ]
+}
