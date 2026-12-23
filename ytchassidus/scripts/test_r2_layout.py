@@ -49,6 +49,7 @@ class FakeS3:
 
     def put_object(self, Bucket, Key, Body, **kw):
         self.puts[Key] = Body
+        return {}
 
 
 class Committed(unittest.TestCase):
