@@ -1174,6 +1174,8 @@ export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source' | 
 export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override'
   // pipeline d1-15, chasidut rows (../chasidut/data/README.md archive_ids `spoken_lang_method`)
   | 'text_language_word' | 'archive_match' | 'speaker_majority'
+  // owner 2026-12-23: R' Yoel Kahn's chazaras with nothing else to say it are Yiddish; the audio wins over it
+  | 'owner_default'
   // 2026-12-17: the series' language for a row with none (`series_majority`); ../chasidut/data/overrides/spoken_lang.json
   | 'series_majority' | 'owner_override' | 'audio_check'
   // 2026-12-21, ytchassidus rows (../ytchassidus/data/README.md archive_ids `spoken_lang_method`)

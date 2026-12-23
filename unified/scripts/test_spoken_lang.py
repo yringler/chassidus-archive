@@ -41,6 +41,18 @@ def test_hm_from_matched_otzer_files():
     assert SL.of_row('hm', 'en', ['yi']) == ('en', 'hm_library_en')
 
 
+def test_reb_yoels_chazaras_default_to_yiddish():
+    def row(rid, speaker, genre, lang='yi'):
+        return {'rid': rid, 'src': 'hm', 'hm_item_id': rid, 'lang': lang, 'spoken_lang': None, 'speaker_id': speaker, 'genre': genre}
+    out = SL.fill(Ctx([]), [row(1, 8, ['genre:chazara']), row(2, 9, ['genre:chazara']), row(3, 8, ['genre:farbrengen']),
+                            row(4, 8, ['genre:chazara'], 'en')])
+    assert [(r['spoken_lang'], r['spoken_lang_method']) for r in out] == [
+        ('yi', 'owner_default'), (None, None), (None, None), ('en', 'hm_library_en')]
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'transcripts', 'scripts'))
+    import lang_apply                                          # the audio still wins over the default
+    assert lang_apply.decide(('he', 'audio_lid'), 'yi', 'owner_default') == ('he', 'audio_lid', False)
+
+
 def test_fill():
     rows = [
         {'rid': 5, 'src': 'hm', 'hm_item_id': 5, 'lang': 'yi', 'spoken_lang': None, 'x': 1},
@@ -54,6 +66,7 @@ def test_fill():
     assert [(r['spoken_lang'], r['spoken_lang_method']) for r in out] == [
         ('yi', 'otzer_match'), (None, None), ('yi', 'otzer_lang'), ('yi', 'otzer_lang')]
     assert ctx.facts == {'spoken_lang_otzer_lang': 2, 'spoken_lang_hm_library_en': 0, 'spoken_lang_otzer_match': 1,
+                         'spoken_lang_owner_default': 0,
                          'spoken_lang_null': 1}
     assert rows[0]['spoken_lang'] is None                     # the input rows are not changed
 
