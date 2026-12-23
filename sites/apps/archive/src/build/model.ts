@@ -5,13 +5,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  DATA_FILES, SPEAKERS_RETIRED_FILE,
+  DATA_FILES, GUIDES_FILE, SPEAKERS_RETIRED_FILE,
   SCHEMA_VERSION,
   type AudioPolicy,
   type CalendarCounts,
   type Cluster,
   type DetailChunk,
   type Facet,
+  type Guide,
   type HmCategory,
   type Luach,
   type Manifest,
@@ -20,6 +21,7 @@ import {
   type Piece,
   type Registry,
   type RecordingDetail,
+  type RecordingId,
   type RecordingNotes,
   type RecordingIndex,
   type Series,
@@ -35,6 +37,8 @@ import {
   type ZichronosSubject,
 } from '@tlt/data/types';
 import type { MiniSpeakerPage, Model } from './contract';
+
+const EMPTY_GUIDES: readonly Guide[] = [];
 
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 
@@ -108,6 +112,9 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
   // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
   const notesDir = join(dataDir, '../../notes/v1');
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const guidesOf = new Map<RecordingId, Guide[]>();
+  if (manifest.files.some((f) => f.path === GUIDES_FILE))
+    for (const g of readJson<Guide[]>(join(dataDir, GUIDES_FILE))) for (const c of g.classes) guidesOf.set(c.id, [...(guidesOf.get(c.id) ?? []), g]);
   const speakerById = new Map(speakers.map((s) => [s.id, s]));
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
   const seriesById = new Map(series.map((s) => [s.id, s]));
@@ -170,6 +177,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
     speakersRetired,
     miniPages: (id) => mini.get(id) ?? EMPTY,
     notes: (id) => (byId.get(id)?.transcript ? readJson<RecordingNotes>(join(notesDir, `${id}.json`)) : undefined),
+    guides: (id) => guidesOf.get(id) ?? EMPTY_GUIDES,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
     subject,

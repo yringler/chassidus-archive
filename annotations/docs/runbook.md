@@ -61,7 +61,7 @@ python3 annotations/scripts/public.py --repo <private repository> --preview /tmp
 
 Which languages are published is the owner's decision, kept in `config/release.json` (`"en": ["en", "he"]` publishes both written languages for classes in English). Hebrew and English are on since 2026-12-23, with the notice; Yiddish is off.
 
-**Every build of the sites publishes what the private repository's `main` holds at that moment.** The job `notes` in `.github/workflows/sites.yml` checks that repository out, runs the first command above, and hands the filtered tables to the build; nothing else sees the private files. So:
+**Every build of the sites publishes what the private repository's `main` holds at that moment.** The job `notes` in `.github/workflows/sites.yml` checks that repository out, runs the first command above, and hands the filtered tables and [study guides](guides.md#publishing) to the build; nothing else sees the private files. So:
 
 - New results appear at the next deploy: a push to this repository that touches the sites or the data, or *Actions → sites → Run workflow* on `main`. A push to the private repository starts nothing here.
 - To take a text back: switch the recording off in `config/rights.json`, or correct it in the private repository's `overrides/`, and deploy. No copy of the tables is kept in git (all recordings would be about 950 MB); the workflow's own copy is deleted after 3 days.

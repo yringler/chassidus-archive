@@ -213,6 +213,13 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
   return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
 }
 
+/** "Study guide: …": the guides made from this class, on their teacher's mini-site. */
+function studyGuides(ctx: Ctx, model: Model, r: RecordingDetail): string {
+  return model.guides(r.id)
+    .map((g) => `<p class="cn-facts"><a href="https://${model.site.sites.mini.host}/${ctx.esc(g.site)}/guides/${ctx.esc(g.slug)}/">${ctx.ui(`Study guide: ${ctx.esc(g.title[0] ?? '')}`, `מדריך לימוד: ${ctx.esc(g.title[1] ?? '')}`)}</a></p>`)
+    .join('');
+}
+
 /** Language, length and source in one line, for a page whose class notes come before the facts. */
 function factsLine(ctx: Ctx, r: RecordingDetail): string {
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
@@ -406,6 +413,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
       : '') +
     tanyaPortion(ctx, model, r) +
     (cn ? player.replace('</tlt-player>', '</tlt-player><a class="cn-now" data-now hidden></a>').replace('class="listen"', 'class="listen stick"') + factsLine(ctx, r) : player) +
+    studyGuides(ctx, model, r) +
     cn +
     z.head +
     facts(ctx, model, r, z.facts, !!cn) +

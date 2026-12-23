@@ -2344,6 +2344,72 @@ export interface RecordingNotes {
   moments: NoteMoment[];
 }
 
+// ---------------------------------------------------------------------------
+// guides.json: study guides (packages/data/src/guides.ts, ../../annotations/docs/guides.md)
+// ---------------------------------------------------------------------------
+
+/** Published study guides (`Guide[]`); not in `DATA_FILES`: only the site builds read it. Absent in older builds and the fixture. */
+export const GUIDES_FILE = 'guides.json';
+
+/** Play `s` to `e` and stop there. `unclear`: the transcript lost the words; the page says so and offers the clip. */
+export interface GuideClip { id: RecordingId; s: number; e: number; role: 'main' | 'again' | 'unclear' }
+
+export interface GuideBlock {
+  key: string;
+  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside';
+  title: TextPair | null;
+  question: TextPair | null;
+  /** Null when the whole thought is lost: then a clip has the role `unclear`. May hold `*italics*`. */
+  text: TextPair | null;
+  source: TextPair | null;
+  audio: GuideClip[];
+}
+
+export interface GuideSection {
+  key: string;
+  /** False: a stretch of the class away from the text. */
+  on_text: boolean;
+  title: TextPair;
+  summary: TextPair | null;
+  /** What the text itself says; null away from it. */
+  in_maamar: TextPair | null;
+  /** The first printed words the section explains. */
+  opening: string | null;
+  starts: { id: RecordingId; s: number };
+  blocks: GuideBlock[];
+}
+
+export interface GuideTerm { key: string; term: TextPair; gloss: TextPair }
+
+export interface GuideChapter {
+  n: number;
+  title: TextPair;
+  line: TextPair;
+  overview: TextPair;
+  links: { site: string; url: string }[];
+  /** Class time spent on this chapter. */
+  seconds: number;
+  questions: { q: TextPair; section: string }[];
+  terms: GuideTerm[];
+  sections: GuideSection[];
+}
+
+export interface Guide {
+  id: string;
+  /** Its home is `/<site>/guides/<slug>/` on the mini-sites. */
+  site: string;
+  slug: string;
+  speaker_id: SpeakerId;
+  piece_sid: Sid;
+  title: TextPair;
+  line: TextPair;
+  overview: TextPair;
+  links: { site: string; url: string }[];
+  /** `rough`: the transcript of this class is poor. */
+  classes: { id: RecordingId; n: number; title: TextPair; rough: boolean }[];
+  chapters: GuideChapter[];
+}
+
 /** `dist/notes/v1/index.json`. */
 export interface NotesIndex {
   /** `manifest.build` of the data build that wrote them. */

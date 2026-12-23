@@ -10,6 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem } from './inputs';
 import { buildLuach } from './luach';
+import { readGuides } from './guides';
 import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -37,6 +38,7 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  GUIDES_FILE,
   type BasiLegani,
   type Hemshech,
   type HemshechPlace,
@@ -322,6 +324,11 @@ export function build(opts: BuildOptions): BuildResult {
     }
   }
   if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
+  const guides = readGuides(join(opts.sitesRoot, '../annotations/data/public/guides'), zichronosId, (id) => byId.has(id), warnings);
+  if (guides.length) {
+    files.set(GUIDES_FILE, guides);
+    inp.fileHashes.push(sha256(JSON.stringify(guides)));
+  }
   emitAll(inp, model, policy, opts, files, warnings);
   const manifest = writeAll(inp, model, policy, opts, files);
   if (opts.notesOut) {

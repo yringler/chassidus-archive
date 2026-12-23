@@ -15,6 +15,7 @@ import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/
 import { chapterOf, coming } from '../../../framework/shared/cycle';
 import { num } from '../../../framework/shared/format';
 import { hebYear } from '../../../framework/modules/course/index';
+import { guideLine } from '../../../framework/modules/guide/index';
 import { pieceHref, pieces, REBBE, yearHtml, type PieceInfo } from './lib';
 
 type Entry = BasiLegani['maamarim'][number];
@@ -48,7 +49,8 @@ function facts(p: PieceInfo): string {
 const chapter = (n: number): string => bi(`Chapter ${n}`, `פרק ${gematriya(n)}`);
 
 function card(ctx: SiteCtx, head: string, p: PieceInfo, e: Entry, why: string): string {
-  return `<li><a class="bl-card" href="${esc(pieceHref(ctx, p))}"><span class="bl-k">${head}</span><span class="bl-t">${bi(`Basi LeGani ${e.year}`, `באתי לגני ${hebYear(e.year)}`)}</span><span class="bl-n">${chapter(e.chapter)}${sep}${facts(p)}</span><span class="bl-n">${why}</span></a></li>`;
+  const guide = guideLine(ctx, e.piece);
+  return `<li><a class="bl-card" href="${esc(pieceHref(ctx, p))}"><span class="bl-k">${head}</span><span class="bl-t">${bi(`Basi LeGani ${e.year}`, `באתי לגני ${hebYear(e.year)}`)}</span><span class="bl-n">${chapter(e.chapter)}${sep}${facts(p)}</span><span class="bl-n">${why}</span></a>${guide ? `<p class="bl-guide">${guide}</p>` : ''}</li>`;
 }
 
 const basi: ModuleDef = {

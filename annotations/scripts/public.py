@@ -7,7 +7,7 @@ sites read, after the switches, the flags and the names have been applied. Nothi
 
 Tables, one file a source (../data/README.md): cards (one row a recording), summaries, questions, outline (one a section),
 moments (one a moment); and passages-all, the passages of a maamar with the sections that are on each, from the private
-config/passages/. They are not in git: the sites' workflow makes them for each build from the private repository
+config/passages/. Beside them guides/, the study guides config/release.json names (guide.py). They are not in git: the sites' workflow makes them for each build from the private repository
 (../docs/runbook.md), so a text that is taken back is gone at the next deploy. In that workflow nothing this script prints may
 reach the log, which is public: the counts tell how much is held, and an error may quote a text.
 """
@@ -23,6 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import guide as G         # noqa: E402
 import names as N         # noqa: E402
 import results as R       # noqa: E402
 import transcript as T    # noqa: E402  (also puts transcripts/scripts on the path)
@@ -246,6 +247,21 @@ def build(repo, out, release, off, allowed, facts, preview=False):
     return count, write(out, tables)
 
 
+def guides(repo, out, names, off):
+    """The study guides `names` as they may be published, in out/guides/: (written, what stops the others). One that is switched
+    off in config/rights.json is left out and stops nothing, so that taking a guide back never holds up a build."""
+    done, stops = [], []
+    for gid in names:
+        folder = os.path.join(repo, "guides", gid)
+        if not os.path.exists(os.path.join(folder, "guide.json")):
+            stops.append(f"{gid} is in config/release.json and not in the private repository")
+        elif not G.switched_off(T.read_json(os.path.join(folder, "guide.json")), off):
+            held = G.publish(folder, os.path.join(out, "guides"))
+            stops += held
+            done += [] if held else [gid]
+    return done, stops
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--repo")
@@ -260,10 +276,15 @@ def main():
                 sys.exit(f"{out} is inside a repository: a preview holds text nobody has checked")
             d = os.path.dirname(d)
     repo = R.home(a.repo)
-    count, files = build(repo, out, config("release"), config("rights")["off"], N.load(repo), sources.by_qid(), bool(a.preview))
+    release, off = config("release"), config("rights")["off"]
+    count, files = build(repo, out, release, off, N.load(repo), sources.by_qid(), bool(a.preview))
+    done, stops = guides(repo, out, release["guides"], off)
     for k, v in sorted(count.items()):
         print(f"{v:8d}  {k}")
     print(f"{sum(f['bytes'] for f in files):,} bytes in {len(files)} files")
+    print(f"{len(done)} study guides")
+    if stops:
+        sys.exit("\n".join(stops))
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ What we make from the transcripts of the archive's classes: summaries, timed out
 | [docs/notes.md](docs/notes.md) | Notes on Yiddish classes, in English and Hebrew: the format, how they are made, what the pilot showed |
 | [TODO.md](TODO.md) | What waits for the transcripts, or for a person |
 | [docs/runbook.md](docs/runbook.md) | How to run a batch, and the test |
+| [docs/guides.md](docs/guides.md) | Study guides: one teacher's classes on one text, as pages to read and print. The ones on the sites are named in `config/release.json` |
 | [instructions/](instructions/common.md) | What the reading agents are told |
 | [data/test_set.json](data/test_set.json) | The 60 recordings of the test ([data/README.md](data/README.md)) |
 | `scripts/` | Grading, the checker, the wanted list, the job runner, tests |

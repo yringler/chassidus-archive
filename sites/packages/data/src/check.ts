@@ -282,6 +282,24 @@ export const CourseC = obj({
 
 export const BasiLeganiC = obj({ hemshech: str, cal: str, first_year: int, chapters: int, maamarim: arr(obj({ year: int, chapter: int, piece: str })) });
 
+const textPair = arr(nul(str));
+const links = arr(obj({ site: str, url: str }));
+export const GuideC = obj({
+  id: str, site: str, slug: str, speaker_id: int, piece_sid: str, title: textPair, line: textPair, overview: textPair, links,
+  classes: arr(obj({ id: str, n: int, title: textPair, rough: bool })),
+  chapters: arr(obj({
+    n: int, title: textPair, line: textPair, overview: textPair, links, seconds: num, questions: arr(obj({ q: textPair, section: str })),
+    terms: arr(obj({ key: str, term: textPair, gloss: textPair })),
+    sections: arr(obj({
+      key: str, on_text: bool, title: textPair, summary: nul(textPair), in_maamar: nul(textPair), opening: nul(str), starts: obj({ id: str, s: num }),
+      blocks: arr(obj({
+        key: str, kind: lit('explanation', 'question', 'mashal', 'story', 'practice', 'aside'), title: nul(textPair), question: nul(textPair), text: nul(textPair), source: nul(textPair),
+        audio: arr(obj({ id: str, s: num, e: num, role: lit('main', 'again', 'unclear') })),
+      })),
+    })),
+  })),
+});
+
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,
   maamarim: arr(obj({ key: str, he: str, en: str, year: nul(int), when: nul(bilingual), basis: nul(str), uncertain: nul(str) })),

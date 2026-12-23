@@ -15,6 +15,7 @@ import type {
   Bilingual,
   CalendarCounts,
   Cluster,
+  Guide,
   HmCategory,
   Luach,
   Manifest,
@@ -129,6 +130,8 @@ export interface Model {
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;
+  /** The study guides made from this recording (`guides.json`); their home is a mini-site. */
+  guides(id: RecordingId): readonly Guide[];
   /** The class notes of a recording (`dist/notes/v1/<id>.json`, read when asked for); undefined when it has none. */
   notes(id: RecordingId): RecordingNotes | undefined;
   speaker(id: SpeakerId | null | undefined): Speaker | undefined;

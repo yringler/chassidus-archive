@@ -7,9 +7,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   DATA_FILES,
+  GUIDES_FILE,
   type BasiLegani,
   type CalendarCounts,
   type DetailChunk,
+  type Guide,
   type HmCategory,
   type Luach,
   type Manifest,
@@ -47,6 +49,8 @@ export interface Model {
   counts: CalendarCounts;
   /** `basi-legani.json`; null in older builds and the fixture. */
   basiLegani: BasiLegani | null;
+  /** Study guides (`guides.json`); empty in older builds and the fixture. */
+  guides: Guide[];
   /** `calendar/tanya-yomi.json` (every Tanya Yomi portion); null when the manifest does not list it (older builds, the fixture). */
   tanyaYomi: TanyaYomi | null;
   /** `TanyaYomiPortion` by `tyid` (empty without `tanyaYomi`). */
@@ -99,6 +103,7 @@ export function loadModel(dir: string): Model {
     luach: json<Luach>(join(dir, DATA_FILES.luach)),
     counts: json<CalendarCounts>(join(dir, DATA_FILES.calendarCounts)),
     basiLegani: manifest.files.some((f) => f.path === DATA_FILES.basiLegani) ? json<BasiLegani>(join(dir, DATA_FILES.basiLegani)) : null,
+    guides: manifest.files.some((f) => f.path === GUIDES_FILE) ? json<Guide[]>(join(dir, GUIDES_FILE)) : [],
     tanyaYomi,
     portionByTyid: new Map((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p])),
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),

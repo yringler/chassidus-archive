@@ -25,6 +25,7 @@ import {
   chunkGroups, dayHtml, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partStrip, secId, sectionIndex, siblings, sortInClass, whoTable, yearNum, type Chunk, type Paging, type Teach,
 } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
+import { guideLine } from '../../../framework/modules/guide/index';
 import { courseLike, entry, hrs, pieceHref, pieces, REBBE, s, S, sidKey, sortKey, teacherGroups, yearMark, type PieceInfo } from './lib';
 import { passagesHref } from './passages';
 import { seferOrder } from './sefer';
@@ -124,6 +125,8 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
   const at = bl?.maamarim.find((x) => x.piece === p.sid);
   const all = ctx.href('site:basi');
   if (bl && all && (at || p.sid === bl.hemshech)) facts.push(`<li>${at ? `<span class="pf-k">${bi(`Chapter ${at.chapter}`, `פרק ${gematriya(at.chapter)}`)}</span> ` : ''}<a href="${esc(all)}">${s('basiAll')}</a></li>`);
+  const guide = guideLine(ctx, p.sid);
+  if (guide) facts.push(`<li>${guide}</li>`);
   const by = passagesHref(ctx, p);
   if (by) facts.push(`<li><a href="${esc(by)}">${s('passages')}</a> <span class="ms-n">(AI)</span></li>`);
   const st = ctx.stats(p.rows);
