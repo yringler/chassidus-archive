@@ -161,6 +161,29 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 
 **Decided by the owner, 2026-12-23:** the full run starts now, in all three languages, with Opus. Listening goes on beside it, and nothing is published in a language before someone has listened (changed the same day: decision 8 in section 9).
 
+### v1.1: the place of a section (2026-12-23)
+
+`outline[].place_heard` holds the chapter, siman, se'if, daf, page or line a section is in, when the teacher says it there. It is null otherwise. Two trials with Opus came before it was used:
+
+- 8 recordings that had been read with v1.0 (5 Hebrew or Yiddish, 3 English) were read with v1.1. It gave 19 places. Each was looked up in the transcript: all are said in their section, and none is made up. Three of the 8 listed fewer rows in `covers` than v1.0 had.
+- 4 of the 8, the three with fewer rows among them, were read again twice: with v1.0, and with a clearer v1.1 that says the field changes nothing in `covers`. The second v1.0 reading of one recording also gave 2 rows where the first gave 4, so that difference is between any two readings. The clearer v1.1 gave as many rows as the second v1.0 reading or more in 3 of the 4 (4 and 2, 3 and 2, 9 and 6) and one less in the last (2 and 3). Sections, moments and citations stayed in the range of the v1.0 readings, or went a little past it either way.
+- Of its 13 places one is doubtful: the teacher names a se'if while saying where he had been, and it is not clear that the section is in it. The checker can tell that a place was said, not that it was meant.
+
+### The chapter beside the transcript (2026-12-23)
+
+The code that finds which chapter of Tanya a class reads also gave one to classes on Torah Or, Likkutei Torah and the Rebbe's maamarim. They use the same set phrases, and four chapters that are full of them came up again and again. The readers did not take the chapter for the subject, so nothing is read again. It cost tokens, and it could have led a misheard word the wrong way.
+
+A phrase now counts only if no other chapter of Tanya has it. The readers' own `covers` say which classes learned Tanya:
+
+| A chapter was given to | Before | Now |
+|---|---|---|
+| Batches of share 1 (663 recordings and hours; the numbers were set on these): classes that learn Tanya | 105 | 97 |
+| other classes | 42 | 2 |
+| Four other batches (162 recordings, not used to set the numbers): classes that learn Tanya | 14 | 13 |
+| other classes | 20 | 0 |
+
+Nine classes that learn Tanya lose the page. Six of them are real Tanya classes, most of which move between two chapters or say few of the words clearly; the other three read some Tanya inside a class on something else.
+
 ## 4. Quality
 
 Code grades every transcript first: loops, empty stretches, words a minute, the language check, and the model's confidence against its own normal range. Confidence alone is not enough: the Hebrew model on Yiddish audio writes confident nonsense **[V]**.
@@ -258,9 +281,11 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 3. The rest of Hebrew and English.
 4. Yiddish, those same maamarim first (1,850 h †).
 
+The run stops before step 4 (owner, 2026-12-23): when Hebrew and English are read, the open work is merged and the owner is asked whether to go on. Batch b00506 is the last with no Yiddish, b00507 mixes the languages, and the rest is Yiddish (7,797 of the 27,111 recordings).
+
 **A first showcase:** Basi LeGani for 10 Shevat (January 18): 273 classes by 15 teachers, 189 h **[V]†**.
 
-No unattended runs and no review on Shabbos (Dec 25–26, Jan 1–2) unless the owner says otherwise. The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
+The run does not pause for Shabbos (owner, 2026-12-23). The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
 
 **If transcripts are late,** the time goes to the test, the texts, the lists and a study guide pilot, and the big run happens at normal limits. In shaar-hayichud about 45 chapters were rewritten three or four times because rules changed after the writing had spread **[V]**.
 
@@ -277,7 +302,7 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 3 | Who listens to the Yiddish pieces (20 of two minutes)? | The owner or someone the owner trusts; the person is not named yet. Until then Yiddish stays private |
 | 4 | Index farbrengens that were not meant for the public? | Only neutral headings and stories of earlier generations |
 | 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
-| 6 | Unattended runs over Shabbos? | No |
+| 6 | Unattended runs over Shabbos? | Yes (owner, 2026-12-23) |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
 | 8 | Switch the built features on before anyone has listened? (2026-12-23) | **Yes**, for Hebrew and English: "make it clear that this is a best effort AI on sometimes low quality transcripts. They are here in the hope that they are helpful, but expect mistakes. They are provided only to make it easier to listen to the shiur, and the spoken shiur is the authority". Private and disputed remarks and names are held as before |
 

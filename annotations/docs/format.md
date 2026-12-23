@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **v1.0, frozen 2026-12-23 after the test; its words are those of v0.4.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **v1.1. v1.0 was frozen on 2026-12-23 after the test; v1.1 adds one field, `outline[].place_heard`. Results of v1.0 stay valid and are not read again: a row is done for a major version.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -22,7 +22,7 @@ For the agents and scripts that carry out [plan.md](plan.md). **v1.0, frozen 202
 | `recording` | `kind` (class, farbrengen, sicha, maamar, story, announcement, music, other), `setting` (class, public_event, private_farbrengen, unclear), `speakers` (one, several_unlabelled, labelled), `teacher_heard` + `teacher_quote`, `occasion_heard` + `occasion_quote`, `part_heard`, `continues`, `sessions[]` (the start of each class, when there is more than one), `ends_midway` (the point left open) |
 | `card` | `title_en`, `title_he`, `line_en`, `line_he`, `summary_en`, `summary_he`, `questions[]` (2–5 the class answers, in a learner's words, each with `s`), `translates` (all, some, none of the Hebrew), `assumes_en`, `assumes_he` |
 | `covers[]` | `s`, `e`, `work_heard`, `place_heard`, `guess`, `mode` (reads, explains, reviews), `first_words`, `last_words`. Never a claim about how much was covered |
-| `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `gist_he`, `ideas[]` (main ones, at most 3; Hebrew terms in Hebrew letters), `on_words` (the words being explained, as heard), `depth` (1–3), `stands_alone` |
+| `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `gist_he`, `ideas[]` (main ones, at most 3; Hebrew terms in Hebrew letters), `on_words` (the words being explained, as heard), `place_heard` (from v1.1; the chapter, siman, se'if, daf, page or line of the section, copied from the transcript, null when he does not say it there; the checker takes out one that is not said in the section, and carrying a place forward to later sections is for code, not the reader), `depth` (1–3), `stands_alone` |
 | `quality` | `score` 1–5, `garbled[]`, `insufficient` (true when the transcript cannot support a card) |
 
 Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `discussion`, `story`, `questions`, `recap`, `sicha`, `maamar`, `niggun`, `lchaim`, `unclear`.
@@ -99,7 +99,7 @@ Rejects a result when: the JSON does not match the schema; a time is outside the
 
 Warns when: a gist says "the teacher" in most sections; a name or date in the prose is not in the transcript; the Hebrew and English titles differ in length by a lot; English prose holds Hebrew script.
 
-Code settles small slips itself, so no agent runs again for them: a quote over 8 words, an end time rounded past the recording, a start time its copied words pin down, the end of the text read (`covers.e`, from `last_words`), `stands_alone` on anything under 15 seconds, a moment's quote of two words (the next word is added), and a start in the line that a window cuts. It also lets pass a gap in the outline where hardly anything is said (under 10 words a minute), and an ending that the outline calls a niggun and that has under 40 words a minute: there is nothing there to copy. The 45-recording test showed these rules rejecting right answers, and every correction reads the recording again.
+Code settles small slips itself, so no agent runs again for them: a quote over 8 words, an end time rounded past the recording, a start time its copied words pin down, the end of the text read (`covers.e`, from `last_words`), `stands_alone` on anything under 15 seconds, a moment's quote of two words (the next word is added), and a start in the line that a window cuts. It also lets pass a gap in the outline where hardly anything is said (under 10 words a minute), and an ending that the outline calls a niggun and that has under 40 words a minute: there is nothing there to copy. The same goes for the last 10 minutes at most when they are talk after the class (a `logistics` section with a `trim` or `hold` flag) or when a `garbled` row covers them to the end. The 45-recording test showed these rules rejecting right answers, and every correction reads the recording again.
 
 Reading agents have only Read and Write, so the session's script runs the checker.
 

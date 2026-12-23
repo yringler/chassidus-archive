@@ -34,6 +34,11 @@ def opt(t):
     return ("null or", t)
 
 
+def maybe(t):
+    """A field added after v1.0: results written before it do not have it."""
+    return ("absent or", t)
+
+
 def many(d, lo=0, hi=None):
     return ("rows", d, lo, hi)
 
@@ -48,7 +53,7 @@ CORE = {
     "covers": many({"s": N, "e": N, "work_heard": opt(S), "place_heard": opt(S), "guess": opt(S),
                     "mode": ("reads", "explains", "reviews"), "first_words": opt(S), "last_words": opt(S)}),
     "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "gist_he": S,
-                     "ideas": L, "on_words": opt(S), "depth": (1, 2, 3), "stands_alone": B}),
+                     "ideas": L, "on_words": opt(S), "place_heard": maybe(opt(S)), "depth": (1, 2, 3), "stands_alone": B}),
     "quality": {"score": (1, 2, 3, 4, 5), "garbled": many({"s": N, "e": N, "note": S}), "insufficient": B},
 }
 ITEMS = {
@@ -77,7 +82,7 @@ SHORT, MEDIUM = 5 * 60, 15 * 60
 QUIET = 10           # words a minute: under this a stretch is silence or a niggun, and nobody is asked to account for it
 SUNG = 40            # the same for the end of a recording that the outline calls a niggun
 
-TALK = 10 * 60       # seconds of talk after the class that need no copied words
+TALK = 10 * 60       # seconds at the end, of talk after the class or of unreadable text, that need no copied words
 
 
 def pace(segs, a, b):
@@ -101,6 +106,8 @@ def fits(v, t, where, err):
             err.append(f"{where}: must be an object")
             return
         for k in t:
+            if k not in v and isinstance(t[k], tuple) and t[k][0] == "absent or":
+                continue
             if k not in v:
                 err.append(f"{where}: {k} is missing")
             else:
@@ -108,6 +115,9 @@ def fits(v, t, where, err):
         extra = sorted(set(v) - set(t))
         if extra:
             err.append(f"{where}: unknown field {', '.join(extra)}")
+        return
+    elif t[0] == "absent or":
+        fits(v, t[1], where, err)
         return
     elif t[0] == "null or":
         if v is not None:
@@ -248,6 +258,11 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for k, at in (("first_words", c["s"]), ("last_words", c["e"])):
             if c[k] and not words.find(c[k]):
                 c[k] = words.close(c[k], at) or c[k]
+    for i, o in enumerate(outline):             # a place he did not say in the section is not his: leave it out
+        q = o.get("place_heard")
+        if q and not any(o["s"] - NEAR <= t <= o["e"] + 1 for t in words.find(q)):
+            o["place_heard"] = None
+            warn.append(f"outline[{i}]: place_heard {q!r} is not said there; left out")
     last = 0.0
     for where, rows in (("moments", items["moments"]), ("citations", items["citations"])):
         for i, r in enumerate(rows):
@@ -341,6 +356,10 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         if o and o["kind"] == "logistics" and words_end - TALK <= o["s"] < words_end and any(
                 f["level"] in ("trim", "hold") and f["s"] < o["e"] and f["e"] > o["s"] for f in items["flags"]):
             words_end = max([s[1] for s in segs if s[0] < o["s"]] or [lo])
+        for g in core["quality"]["garbled"]:    # nor has an ending of scattered words that make no sense
+            if words_end - TALK <= g["s"] < words_end <= g["e"] + GAP:
+                words_end = max([s[1] for s in segs if s[0] < g["s"]] or [lo])
+                break
         if last < words_end - max(END_SHARE * length, 90):
             err.append(f"nothing was copied from the last part (after {words_end - max(END_SHARE * length, 90):.0f}). Read to the "
                        "end, then set last_words of the last covers row, or a citation or moment from there")
