@@ -47,7 +47,6 @@ export function placeAt(c: Pick<FollowClass, 'v' | 'a'>, at: number): Place {
 
 /** [en, he] */
 export const FOLLOW = {
-  openText: ['Open the text', 'לטקסט הפרק'],
   text: ['Text', 'הטקסט'],
   choose: ['Choose a class', 'בחירת שיעור'],
   change: ['Change', 'החלפה'],

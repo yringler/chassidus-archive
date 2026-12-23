@@ -1,5 +1,7 @@
 # Transcript features: which site shows what
 
+How readers find these features, open and close them, and turn them off: [ai-notes-ux.md](ai-notes-ux.md). Where the two differ on names or placement, that page is the newer one.
+
 What the sites do with what is made from the transcripts ([../../annotations/](../../annotations/README.md)). Decided 2026-12-23: UX agents looked at the archive, explore and the mini-sites one by one, and the built pages were reviewed again after. How the features are found and put away (the player's line, the panel, the setting, the links on a subject's page): [ai-notes-ux.md](ai-notes-ux.md).
 
 **Hebrew and English classes are on, with a notice; Yiddish is off** (owner, 2026-12-23). Nobody has listened to check them, so every place that shows these texts says first that AI wrote them, that mistakes are to be expected, and that the spoken shiur is the authority ([The notice](#the-notice)). The switch is `../../annotations/config/release.json`: for each spoken language, the written languages that are published. What is private, disputed, or names a person who is not on the approved list is held whatever the switch says.
@@ -19,7 +21,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 - **`lead` (bold) and `full`**: a page or panel of notes, before the first text AI wrote. A quiet box, never folded, with no close button: a shared link lands there, and a remembered click would hide it from the next person.
 - **`short`**, with a link to the archive's `/about#ai-notes`: tight places. Explore's outline has it above the list. A list of results or stories has it once, over the first one.
 - **`rough`** recordings, whose transcript is poor, get a stronger sentence in both.
-- A line of these texts that stands away from the notice carries the label **AI** (`NOTES_WORDS.ai` read aloud): the part being heard, a result, the row link "What's inside (AI)".
+- A line of these texts that stands away from the notice carries the label **AI** (`NOTES_WORDS.ai` read aloud): the part being heard, a result, the "AI notes" button of a row.
 - Page titles, descriptions for search engines and `AudioObject` data hold none of these texts.
 
 ## Who shows what

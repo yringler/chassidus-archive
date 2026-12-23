@@ -243,7 +243,7 @@
 
   {#if titles.total}
     <section aria-labelledby="sx-titles">
-      <h2 id="sx-titles"><a href={`/browse?q=${encodeURIComponent(q)}`}>{tr(`${n(titles.total)} recordings by title`, `${n(titles.total)} הקלטות לפי הכותרת`)}</a></h2>
+      <h2 id="sx-titles"><a href={`/browse?q=${encodeURIComponent(q)}`}>{tr(`${n(titles.total)} ${titles.total === 1 ? 'recording' : 'recordings'} by title`, `${n(titles.total)} הקלטות לפי הכותרת`)}</a></h2>
       {#if off || !classes.length}{#each titles.rows as o (o)}<RecordingRow {o} />{/each}{/if}
     </section>
   {/if}
