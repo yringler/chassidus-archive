@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":120,
  "rows":719,
- "bytes":1228528,
+ "bytes":1229009,
  "fields":[
   "key","origin","title","title_method","unified_speaker_id","speaker_method","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","farbrengen","farbrengen_he","farbrengen_method",
   "farbrengen_days","farbrengen_days_method","tape","tape_note","tape_note_parts","name_agrees","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method",
@@ -16,9 +16,9 @@
  "shards":[
   {"file":"ids-000001-000120.jsonl","rows":120,"key_min":1,"key_max":120,"bytes":201262,"sha256":"bd28859e0d79e08b59fa2f9039900f02b11a046e6757ba6553711dd13588a9b4"},
   {"file":"ids-000121-000240.jsonl","rows":120,"key_min":121,"key_max":240,"bytes":200691,"sha256":"c062e05049869c6475af31693a2fb9ab01f957b405e5299570bfad7243579475"},
-  {"file":"ids-000241-000360.jsonl","rows":120,"key_min":241,"key_max":360,"bytes":207412,"sha256":"32ef28443c98a60b6bd6c2f15d227abcb71931359bf3df07e028ba9323ebdca6"},
-  {"file":"ids-000361-000480.jsonl","rows":120,"key_min":361,"key_max":480,"bytes":209493,"sha256":"b4c1db1dc515b2cb97f1e608fe200cbe61b12d84c865f55e506da9beecf083e3"},
-  {"file":"ids-000481-000600.jsonl","rows":120,"key_min":481,"key_max":600,"bytes":211752,"sha256":"5371ec87b57d6ea2f9c183356cdabd09e5232494ec4b831549955402f5e9ca2a"},
-  {"file":"ids-000601-000719.jsonl","rows":119,"key_min":601,"key_max":719,"bytes":197918,"sha256":"4a956e354e9855f4d773f7405d91b62bf8198ae5a68330eefb9377ffd08f0fa7"}
+  {"file":"ids-000241-000360.jsonl","rows":120,"key_min":241,"key_max":360,"bytes":207477,"sha256":"1dded8aa884d43f7a96dfdf990effa543a744731d4e9246f114742a2d981f7f8"},
+  {"file":"ids-000361-000480.jsonl","rows":120,"key_min":361,"key_max":480,"bytes":209558,"sha256":"d410dcb8a48bc56d6cb5c9f4da4631a6d3f4ee5fac3d7e15405c39556680b44b"},
+  {"file":"ids-000481-000600.jsonl","rows":120,"key_min":481,"key_max":600,"bytes":211778,"sha256":"155f5df5c4ec4a52067d69c72d928aa8b382082c17899376158014c36a43eb37"},
+  {"file":"ids-000601-000719.jsonl","rows":119,"key_min":601,"key_max":719,"bytes":198243,"sha256":"a7b65b31f780825607c4b4078ade462930d657e256a0c237fe7d2f144daf92c7"}
  ]
 }

@@ -9,6 +9,7 @@ Data-gaps gap 14 (`../../sites/docs/integration-todo.md`). Rule: `scripts/spoken
 - **Otzer** tags every class with one of three `oz_lang` terms, אידיש, לשון הקודש and אנגלית: the language the class is taught in. That is a source fact about speech, so it is taken as is (`otzer_lang`): `yi`, `he`, `en`.
 - **HM** files every item under a library: the English Library (category 1), אידיש (96) and לשון קודש (378). The English Library holds the classes given in English, so an item only there is `en` (`hm_library_en`). But the אידיש library is not Yiddish alone. HM's לשון קודש library has 2 categories and no item at all, and teachers whose otzer classes are tagged לשון הקודש have their HM classes in אידיש: Reb Chaim Shalom Deitch (otzer: 1,245 לשון הקודש, 68 אידיש; HM: 303 in אידיש), Reb Zushe Alperovitz (271 לשון הקודש; HM 4 in אידיש), Reb Mendel Wechter, Reb Asher Farkash. So HM `yi` means "not English" and gives no language.
 - **The same audio on both sites.** An HM item matched at tier A to otzer files (`matches/`, the same recording) takes their otzer label when they agree (`otzer_match`).
+- **R' Yoel Kahn's chazaras** (`genre:chazara`, speaker 8) with none of these are `yi` by the owner's word (`owner_default`, 2026-12-23); 50 rows rest on it after the audio, which wins over it.
 - Nothing else gives a language: HM items have no language field of their own, and titles are not read.
 
 ## Counts [V]

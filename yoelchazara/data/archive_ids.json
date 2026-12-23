@@ -245,7 +245,8 @@
   "archive_match":464,
   "source_language":114,
   "source_language_copy":92,
-  "none":49
+  "owner_default":37,
+  "none":12
  },
  "names_the_audio_checked":{
   "agree":312,
@@ -280,9 +281,9 @@
     "speech_h":279.2
    },
    "spoken_lang":{
-    "rows":269,
-    "hours":282.0,
-    "speech_h":278.9
+    "rows":271,
+    "hours":282.4,
+    "speech_h":279.2
    },
    "taught_year":{
     "rows":271,
@@ -337,9 +338,9 @@
     "speech_h":233.3
    },
    "spoken_lang":{
-    "rows":380,
-    "hours":291.2,
-    "speech_h":215.2
+    "rows":415,
+    "hours":315.0,
+    "speech_h":233.3
    },
    "taught_year":{
     "rows":414,

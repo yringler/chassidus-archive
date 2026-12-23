@@ -14,6 +14,9 @@ Rule, first match wins (method):
 - `otzer_lang`: an otzer row whose class has a language term.
 - `hm_library_en`: an HM row whose categories are all in the English Library.
 - `otzer_match`: an HM row matched at tier A to otzer files (the same audio) whose `otzer_lang` values agree.
+- `owner_default`: a chazara of R' Yoel Kahn's (`genre:chazara`, speaker 8) with nothing above is `yi` (owner,
+  2026-12-23: they are all Yiddish, with Hebrew quoted). A default, not a decision on one recording: the audio's label
+  still wins over it (lang_apply.py rule 2), and it never replaces a label.
 - null: nothing above (an HM row in the אידיש library with no tier-A otzer match, or in both libraries;
   an otzer row with no language term).
 """
@@ -21,6 +24,7 @@ import collections
 import os
 import sys
 
+REB_YOEL = 8
 OTZER = {'אידיש': 'yi', 'לשון הקודש': 'he', 'אנגלית': 'en'}
 
 
@@ -48,6 +52,8 @@ def fill(ctx, rows):
     count = collections.Counter()
     for r in rows:
         sl, meth = of_row(r['src'], r['lang'], matched.get(r['hm_item_id'], ()) if r['src'] == 'hm' else ())
+        if sl is None and r.get('speaker_id') == REB_YOEL and 'genre:chazara' in (r.get('genre') or ()):
+            sl, meth = 'yi', 'owner_default'
         count[meth] += 1
         new = {}
         for k, v in r.items():
@@ -56,7 +62,7 @@ def fill(ctx, rows):
             else:
                 new[k] = v
         out.append(new)
-    for k in ('otzer_lang', 'hm_library_en', 'otzer_match'):
+    for k in ('otzer_lang', 'hm_library_en', 'otzer_match', 'owner_default'):
         ctx.fact(f'spoken_lang_{k}', count[k])
     ctx.fact('spoken_lang_null', count[None])
     return out
