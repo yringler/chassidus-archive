@@ -137,8 +137,7 @@ def named(run):
     else:
         rs = [r for r in rows() if (host(r["url"]) == hm) == (run == "hm")]
     dark = sum(r["dur"] or 0 for r in rs if not r["lang"]) / max(1, sum(r["dur"] or 0 for r in rs))
-    # yk has no language run of its own: its rows without one are few hours, and both models settle them
-    if run != "yk" and dark > 0.15:
+    if dark > 0.15:
         raise SystemExit(f"{100 * dark:.0f}% of these hours have no language yet and would be transcribed twice. Build the language run "
                          "into transcripts/data/lang/ first (docs/runbook.md).")
     rs = sort_queue(rs)

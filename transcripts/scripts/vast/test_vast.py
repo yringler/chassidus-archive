@@ -203,6 +203,7 @@ class BulkQueue(unittest.TestCase):
         for r in yk:
             self.assertRegex(r["qid"], r"^yk:\d+$")
             self.assertTrue(r["url"].startswith("https://chassidus.torahlearningtools.com/yoelchazara/"))
+        self.assertEqual([r["qid"] for r in yk if r["models"] != ["yi"] and not r["lang"]], [])
         with self.assertRaises(SystemExit):
             self.B.named("yt")
 
