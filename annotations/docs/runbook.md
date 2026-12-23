@@ -48,9 +48,22 @@ Partial transcripts (the first 20 minutes) need `--partial`, and are for trying 
 ```bash
 python3 annotations/scripts/test_annotations.py
 python3 annotations/scripts/test_notes.py
+python3 annotations/scripts/test_check_repo.py
 ```
 
 They need no network and no model, and include a whole run: a short class, a two-part one, a wrong answer corrected and failed, a rough transcript skipped, and two sessions pushing.
+
+`.github/workflows/annotations.yml` runs every `scripts/test_*.py` on a pull request and on `main`.
+
+## Checks of the private repository
+
+```bash
+python3 annotations/scripts/check_repo.py
+```
+
+`finish` checks a result against its transcript before saving it. `check_repo.py` checks what is saved, without transcripts: every file reads, has the right form, both languages and both halves, and lies where its `made` says; every `done` line has its result; every approval names one; and no saved result was changed or deleted since it was first committed. A result that was changed is right again once its first text is put back.
+
+The private repository's own workflow (`checks`) runs it with this repository's `main`: on pull requests, every six hours, and on a push that touches anything but results and status lines. Pushes of results alone do not start it, because minutes on a private repository are counted and there are hundreds of such pushes; they are covered by the next six-hourly run, which always checks everything. So a change to the format must be merged here before results that use it are pushed, or the checks fail.
 
 ## Publish
 

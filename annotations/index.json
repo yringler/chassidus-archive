@@ -29,6 +29,8 @@
   "scripts/test_annotations.py": "tests",
   "instructions/notes.md": "what the agent that writes notes on a Yiddish class is told; notes_check.md for the one that checks them",
   "scripts/notes.py": "notes on a class: prepare, apply, finish, sheet (for the listener), read (private copy)",
-  "scripts/test_notes.py": "its tests"
+  "scripts/test_notes.py": "its tests",
+  "scripts/check_repo.py": "checks everything saved in the private repository, without transcripts; run by that repository's workflow",
+  "scripts/test_check_repo.py": "its tests"
  }
 }
