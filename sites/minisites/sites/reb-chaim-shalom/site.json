@@ -43,7 +43,6 @@
       "years": true,
       "months": true,
       "more": [
-        {"href": "/guides/", "label": {"he": "מדריכי לימוד", "en": "Study guides"}, "sub": {"he": "באתי לגני תשי״א, פרק אחר פרק", "en": "Basi LeGani 5711, chapter by chapter"}},
         {"href": "/tefila/", "label": {"he": "עבודת התפילה", "en": "Avodas HaTefila"}, "sub": {"he": "דרך בין הספרים", "en": "A path across the sefarim"}},
         {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי ספר ושנה", "en": "By sefer and year"}},
         {"href": "/yiddish/", "label": {"he": "אידיש", "en": "Yiddish"}, "sub": {"he": "השיעורים באידיש", "en": "His classes in Yiddish"}},
@@ -164,7 +163,7 @@
       "params": {"lang": "yi", "group": "door", "sub": "series", "courses": true,
         "intro": {"he": "שיעוריו באידיש: הקורסים בהיכל מנחם, ושאר השיעורים לפי תוכנית.", "en": "His classes in Yiddish: the Heichal Menachem courses, then the other classes by program."}}},
 
-    {"path": "/guides/", "module": "guide", "title": {"he": "מדריכי לימוד", "en": "Study guides"}},
+    {"path": "/guides/", "module": "guide", "title": {"he": "מדריכי לימוד", "en": "Study guides"}, "nav": {"he": "מדריכי לימוד", "en": "Study guides"}},
     {"path": "/guides/:guide/", "module": "guide"},
     {"path": "/guides/:guide/:chapter/", "module": "guide"},
     {"path": "/guides/:guide/print/", "module": "guide"},

@@ -2,6 +2,7 @@
  * The home page: the framework `home` hero (archive total, this collection), then
  *   start:    [{tanya: true | work: sid | piece: sid, label, sub?}]   "Start here": his last full Tanya cycle (the latest
  *             year in which every part has a pass), a sefer page, one maamar
+ *             then the site's study guides, when the build has any (framework `guide`)
  *   programs: [{key, href, label, sub?, where?, categories?}]       the program doors, in order; the first that
  *             matches a row owns it (rcs.ts `doorMap`), the last (with neither) takes the rest
  *   years?:   true   a strip of years linking /years/:year/ (rcs.ts `yearOf`)
@@ -10,6 +11,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
+import { guideShelf } from '../../../framework/modules/guide/index';
 import home from '../../../framework/modules/home/index';
 import { monthName, MONTH_ORDER } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
@@ -60,6 +62,8 @@ const rcHome: ModuleDef = {
       }).join('');
       blocks.push(`<section class="rc-home-start"><h2>${ctx.b({ en: 'Start here', he: 'להתחיל כאן' })}</h2><ol class="rc-starts">${items}</ol></section>`);
     }
+
+    blocks.push(guideShelf(ctx, { list: 'rcs-doors rcs-guides', card: 'rcs-door', title: 'rcs-door-t', sub: 'rcs-door-sub' }));
 
     const order = (p['door_order'] ?? []) as string[];
     const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);

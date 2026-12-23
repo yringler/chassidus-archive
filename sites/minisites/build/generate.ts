@@ -146,7 +146,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     css: `${base}/_/${cssName}`,
     js: `/_shared/${o.js}`,
     preload: theme.preload,
-    nav: site.routes.filter((r) => r.nav).map((r) => ({ href: base + r.path, label: r.nav as { he: string; en: string } })),
+    nav: [],
     sources: (['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'] as Src[]).filter((s) => srcs.has(s)),
     base,
     langSnippet: o.langSnippet,
@@ -167,6 +167,9 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     if (!mod) throw new Error(`${site.slug}: module ${route.module} not found (a site module needs modules/<name>.ts exporting a ModuleDef as default)`);
     for (const p of mod.pages(route, ctx)) all.push([route, p]);
   }
+  // A route with no page (the study guides, in a build without the private data) gets no menu item.
+  const paged = new Set(all.map(([r]) => r));
+  chrome.nav = site.routes.filter((r) => r.nav && paged.has(r)).map((r) => ({ href: base + r.path, label: r.nav as { he: string; en: string } }));
   chrome.alternates = ctx.alternates;
   if (ctx.shards.has('follow.json')) chrome.follow = `${base}/_/data/follow.json`;
   const seen = new Set<string>();
