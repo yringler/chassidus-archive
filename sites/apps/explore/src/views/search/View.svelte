@@ -303,9 +303,15 @@
     width: 100%;
     height: 2.75rem;
     margin: 0;
-    padding-inline: var(--wa-space-s) var(--wa-space-l);
+    padding-inline: var(--wa-space-s) 2.75rem;
     text-overflow: ellipsis;
     font-size: var(--wa-font-size-s);
+  }
+  /* Three in a row on a phone put the arrow over the words. */
+  @media (max-width: 30rem) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .wa-vh {
     position: absolute;

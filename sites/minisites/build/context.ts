@@ -37,8 +37,9 @@ export interface PageSpec {
   trail?: Crumb[];
   /** Short HTML label of this page in breadcrumbs (default: its title). */
   crumb?: string;
-  /** One clear sequence (a month of Hayom Yom): `<main data-long="ordered">`, may run to 4,000 px with a grid on top. */
-  long?: 'ordered';
+  /** One clear sequence (a month of Hayom Yom): `<main data-long="ordered">`, may run to 4,000 px with a grid on top.
+   *  `text`: one continuous text (a chapter of Tanya), as tall as the text is (owner decision #22). */
+  long?: 'ordered' | 'text';
   /**
    * The one speaker this page is dedicated to (a teacher's course), for the registry's `speaker_pages`.
    * Not needed when the route has a `:speaker` variable holding the speaker id: the build reads that.

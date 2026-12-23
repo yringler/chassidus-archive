@@ -320,6 +320,8 @@ The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source
 - The screen stays on while the page follows a class.
 - Vowel points and text size can be changed, and are remembered.
 
-**Open points for the owner.** The page is one whole chapter, so most pages are taller than the 4,000 px allowed for ordered pages: rendered at 1280 wide, 8 of 9 sampled long chapters were 9,200 to 14,300 px (`check:heights`). `check:consumable` passes only because it does not weigh running text. Splitting a chapter would break following, so this needs the owner's exception. There is no "wrong place" button, because no address exists that could receive the report. The Hebrew labels and the Hebrew notice were written by a machine and need a native reader.
+**Length.** The page is one whole chapter: rendered at 1280 wide, 8 of 9 sampled long chapters were 9,200 to 14,300 px. The owner said yes to that (2026-12-23, decision #22 in [../owner-decisions.md](../owner-decisions.md)): it is one long text, not an index. The page says so with `data-long="text"`, which `check:heights` does not limit.
+
+**Open points for the owner.** There is no "wrong place" button, because no address exists that could receive the report. The Hebrew labels and the Hebrew notice were written by a machine and need a native reader.
 
 Tests: `sites/tanya/test/text.test.ts`, `build/test/follow.test.ts`, `packages/data/test/follow.test.ts`.

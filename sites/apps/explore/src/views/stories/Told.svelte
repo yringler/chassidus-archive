@@ -109,7 +109,7 @@
   <p>{tr('There are no stories of this teller yet.', 'אין עדיין סיפורים מפי מספר זה.')} <a href={told.href}>{told.label}</a></p>
 {:else}
   <h1><bdi dir="auto">{speaker(Number(teller))}</bdi></h1>
-  <p class="quiet">{#if list}{tr(`${n(list.length)} ${list.length === 1 ? 'story' : 'stories'} told in classes`, list.length === 1 ? 'סיפור אחד שסופר בשיעור' : `${n(list.length)} סיפורים שסופרו בשיעורים`)} · {/if}<a href={`/speakers/${teller}`}>{tr('All recordings', 'כל ההקלטות')}</a></p>
+  <p class="quiet">{#if list}{tr(`${n(list.length)} ${list.length === 1 ? 'story' : 'stories'} told in classes`, list.length === 1 ? 'סיפור אחד שסופר בשיעור' : `${n(list.length)} סיפורים שסופרו בשיעורים`)} ·{' '}{/if}<a href={`/speakers/${teller}`}>{tr('All recordings', 'כל ההקלטות')}</a></p>
   {@render by()}
   {#if groups.length === 1}
     {@render rows(groups[0]!.list)}

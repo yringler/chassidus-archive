@@ -235,6 +235,7 @@
     background: var(--wa-color-surface-default, Canvas);
     box-shadow: 0 4px 12px #0003;
   }
+  [data-search-page] > button[hidden],
   .tlt-sugg[hidden] {
     display: none;
   }
@@ -444,6 +445,10 @@
     margin: 0;
     cursor: pointer;
   }
+  .cn-more > summary::after,
+  .cn-d > summary::after {
+    flex: none;
+  }
   .cn-more > summary {
     justify-content: flex-start;
     padding-inline-start: 4.75rem;
@@ -606,7 +611,11 @@
   }
   details[data-sec] > summary::after,
   details.fold > summary::after {
+    /* Web Awesome draws its arrow as a masked box: with the mask left on, only a corner of ours shows. */
     rotate: none;
+    background: none;
+    mask: none;
+    flex: none;
   }
   details[data-sec] details[data-sec] {
     margin-inline-start: var(--wa-space-m);

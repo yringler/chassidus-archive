@@ -77,7 +77,7 @@ export function footerLinksHtml(links: SiteJson['footer_links']): string {
   return `<ul class="ms-footer-out">${li}</ul>\n`;
 }
 
-export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered'; head?: string }): string {
+export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered' | 'text'; head?: string }): string {
   const s = ch.site;
   const t = (k: keyof typeof STRINGS) => bi(STRINGS[k][0], STRINGS[k][1]);
   const titleEn = o.path === '/' ? `${s.name.en} · ${ch.config.sites.mini.name.en}` : `${o.title.en} · ${s.name.en}`;

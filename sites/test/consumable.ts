@@ -13,7 +13,7 @@
  *
  *   R1  visible weight over 2,400 (about 3 screens; 1,600 before owner decision #16, 2026-12-18) on a
  *       page that triggers
- *   R2  visible weight over 3,200 on any page (4,000 with `main[data-long="ordered"]`, which then
+ *   R2  visible weight over 3,200 on any page (4,000 with `main[data-long]`, `ordered` or `text`, which then
  *       needs a `[data-grid]` index; archive recording pages: 1,600)
  *   R3  more than 8 `[data-sec]` groups and no `[data-sec-index]`
  *   R4  an index entry points at an id or a path that is not there, a `[data-sec]` has no id, a
@@ -364,7 +364,8 @@ export function analyze(html: string, site: SiteKind): PageFacts {
     };
     if (tag === 'main') {
       sawMain = true;
-      if (a.get('data-long') === 'ordered') f.long = true;
+      // `text` (one continuous text) keeps the same limits here: the weight counts rows and groups, not running text.
+      if (a.get('data-long') === 'ordered' || a.get('data-long') === 'text') f.long = true;
       if (a.has('data-module')) f.module = a.get('data-module') ?? null;
     }
     if (a.has('data-paged-why')) f.pagedWhy = true;
@@ -564,7 +565,7 @@ export function pageRules(f: PageFacts, c: PageCtx): Hit[] {
   if (f.weight > LIMIT && triggers(f)) out.push({ rule: 'R1', why: `weight ${f.weight}` });
   const ceiling = c.recording ? RECORDING_CEILING : f.long ? CEILING_ORDERED : CEILING;
   if (f.weight > ceiling) out.push({ rule: 'R2', why: `weight ${f.weight} > ${ceiling}` });
-  else if (f.long && !f.grids) out.push({ rule: 'R2', why: 'data-long="ordered" without a [data-grid] index' });
+  else if (f.long && !f.grids) out.push({ rule: 'R2', why: 'data-long without a [data-grid] index' });
   if (f.groups.length > 8 && !f.indexes) out.push({ rule: 'R3', why: `${f.groups.length} groups, no index` });
 
   const r4: string[] = [];

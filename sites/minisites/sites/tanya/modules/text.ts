@@ -101,7 +101,7 @@ const tanyaText: ModuleDef = {
         title: { en: `${n.en} · ${FOLLOW.text[0]}`, he: `${n.he} · ${FOLLOW.text[1]}` },
         crumb: t('text'),
         data: sid,
-        long: 'ordered' as const,
+        long: 'text' as const,
       };
     });
   },

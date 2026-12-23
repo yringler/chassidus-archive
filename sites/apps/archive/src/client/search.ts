@@ -128,7 +128,9 @@ export function page(root: ParentNode): void {
       rh.hidden = !a.r.length;
       more.hidden = a.r.length >= (a.total ?? 0);
       status.textContent = a.total
-        ? tr(`${a.total.toLocaleString()} recordings`, `${a.total.toLocaleString()} הקלטות`)
+        ? a.total === 1
+          ? tr('1 recording', 'הקלטה אחת')
+          : tr(`${a.total.toLocaleString()} recordings`, `${a.total.toLocaleString()} הקלטות`)
         : a.e.length
           ? ''
           : tr('Nothing found.', 'לא נמצא דבר.');

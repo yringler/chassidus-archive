@@ -2,7 +2,7 @@
  * Rendered heights (the design's check of the static weight model): renders, per site and page
  * family, the 3 heaviest pages by `consumable.ts`'s visible weight plus 3 random ones, at 1280×800
  * (DPR 1) in English and in Hebrew, and fails when a page is over 2,400 px, about 3 screens (owner
- * decision #16, 2026-12-18; 1,600 before), or 4,000 with `main[data-long="ordered"]`. Run before merging, not on every build (about 300 pages a site).
+ * decision #16, 2026-12-18; 1,600 before), or 4,000 with `main[data-long="ordered"]`; no limit with `data-long="text"`, one continuous text (#22). Run before merging, not on every build (about 300 pages a site).
  *
  *   npm run check:heights                                     (dist/archive and dist/mini)
  *   npm run check:heights -- --only mini --mini <dir> [--per 3] [--seed 1]
@@ -100,7 +100,7 @@ async function main(): Promise<void> {
   const a = args();
   const exe = process.env['TLT_CHROMIUM'];
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
-  const results: { site: string; url: string; family: string; weight: number; en: number; he: number; long: boolean }[] = [];
+  const results: { site: string; url: string; family: string; weight: number; en: number; he: number; long: string }[] = [];
   for (const [kind, dir] of [['archive', a.archive], ['mini', a.mini]] as const) {
     if (!dir) continue;
     if (!existsSync(dir)) throw new Error(`${dir} is not a built folder`);
@@ -110,11 +110,11 @@ async function main(): Promise<void> {
     const page = await ctx.newPage();
     for (const p of pages) {
       const h: Record<'en' | 'he', number> = { en: 0, he: 0 };
-      let long = false;
+      let long = '';
       for (const lang of ['en', 'he'] as const) {
         await page.goto(`${base}${p.url}?lang=${lang}`, { waitUntil: 'load' });
         await page.waitForTimeout(150);
-        [h[lang], long] = await page.evaluate(() => [document.documentElement.scrollHeight, !!document.querySelector('main[data-long="ordered"]')] as [number, boolean]);
+        [h[lang], long] = await page.evaluate(() => [document.documentElement.scrollHeight, document.querySelector<HTMLElement>('main')?.dataset['long'] ?? ''] as [number, string]);
       }
       results.push({ site: kind, ...p, ...h, long });
     }
@@ -125,7 +125,7 @@ async function main(): Promise<void> {
   await browser.close();
   const ex: Record<string, { max: number; why: string }> = existsSync(EXCEPTIONS) ? JSON.parse(readFileSync(EXCEPTIONS, 'utf8')) : {};
   for (const [k, v] of Object.entries(ex)) if (!(v.max <= EXCEPTION_MAX) || !v.why) throw new Error(`${EXCEPTIONS}: ${k} needs a max of at most ${EXCEPTION_MAX} and a why`);
-  const limit = (r: (typeof results)[number]) => (r.long ? LONG : ex[`${r.site} ${r.url}`]?.max ?? LIMIT);
+  const limit = (r: (typeof results)[number]) => (r.long === 'text' ? Infinity : r.long === 'ordered' ? LONG : ex[`${r.site} ${r.url}`]?.max ?? LIMIT);
   const excepted = results.filter((r) => !r.long && Math.max(r.en, r.he) > LIMIT && Math.max(r.en, r.he) <= limit(r));
   for (const r of excepted) console.log(`excepted\t${r.site}\t${r.family}\t${r.url}\t${r.en}/${r.he} px (limit ${limit(r)})`);
   const over = results.filter((r) => Math.max(r.en, r.he) > limit(r));
