@@ -1,0 +1,17 @@
+{
+ "dataset":"ba",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":199,
+ "bytes":141246,
+ "fields":[
+  "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
+  "flags","uploaded"
+ ],
+ "built_by":"transcripts/scripts/store.py",
+ "shards":[
+  {"file":"ids-000001-000199.jsonl","rows":199,"key_min":1,"key_max":199,"bytes":141246,"sha256":"c1769edf525cb5334352ce1da17a2a24167d79b0713bc1bed1176cf683ee5015"}
+ ]
+}

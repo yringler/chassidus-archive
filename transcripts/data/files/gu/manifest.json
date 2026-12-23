@@ -1,0 +1,18 @@
+{
+ "dataset":"gu",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":429,
+ "bytes":304964,
+ "fields":[
+  "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
+  "flags","uploaded"
+ ],
+ "built_by":"transcripts/scripts/store.py",
+ "shards":[
+  {"file":"ids-000001-000368.jsonl","rows":368,"key_min":1,"key_max":368,"bytes":261520,"sha256":"88ad0a6bda562c8888e3aafb81f166d65aa3e9f65057d4e44f7e5e0946e385fe"},
+  {"file":"ids-000369-000429.jsonl","rows":61,"key_min":369,"key_max":429,"bytes":43444,"sha256":"d0bf8ae9fae79f7180ab65e90124f34c3029c420335303db4dc38ded70e46a95"}
+ ]
+}
