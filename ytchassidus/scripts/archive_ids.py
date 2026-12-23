@@ -37,7 +37,6 @@ BY = 'ytchassidus/scripts/archive_ids.py'
 DATA = os.path.join(PROJ, 'data')
 UDATA = os.path.join(MONO, 'unified', 'data')
 CDATA = os.path.join(MONO, 'chasidut', 'data')
-PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'    # the bucket's public host (audio_pass.PUBLIC_BASE)
 
 PREFIX_FACET = CA.PREFIX_FACET
 FACETS = CA.FACETS
@@ -57,7 +56,7 @@ COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'spea
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
     'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
-    'spoken_lang_held', 'duration_s', 'quality', 'audio_status', 'audio_url',
+    'spoken_lang_held', 'duration_s', 'quality', 'audio_status',
     'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_ids', 'same_as_rid', 'same_as_method',
     'same_as_tier', 'same_as_score', 'main_method', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'pass_cycle',
     'course', 'course_key', 'course_method', 'course_join', 'course_name',
@@ -797,11 +796,11 @@ def build():
         if it['status'] == 'removed':
             q.append('removed')
         if ap['state'] == 'uploaded' and ap['r2_key']:
-            astatus, url, umethod, abytes = 'ok', PUBLIC_BASE + ap['r2_key'], 'r2_staging', ap['bytes']
+            astatus, umethod, abytes = 'ok', 'r2_upload', ap['bytes']   # the URL: data/r2/
         elif ap['state'] == 'skipped_copy':
-            astatus, url, umethod, abytes = 'copy', '', '', None
+            astatus, umethod, abytes = 'copy', '', None
         else:
-            astatus, url, umethod, abytes = 'none', '', '', None
+            astatus, umethod, abytes = 'none', '', None
             q.append('no_audio')
         stats['audio_' + astatus] += 1
         for f in q:
@@ -839,7 +838,7 @@ def build():
             'taught_year': taught, 'recorded_date': rec_date, 'recorded_cal': rec_cal, 'date_precision': prec,
             'date_method': dmethod or '', 'date_ceiling': ceiling, 'date_ceiling_method': ceiling_method,
             'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
-            'quality': q, 'audio_status': astatus, 'audio_url': url, 'audio_url_method': umethod, 'audio_bytes': abytes,
+            'quality': q, 'audio_status': astatus, 'audio_url_method': umethod, 'audio_bytes': abytes,
             'same_as_src': ssrc or '', 'same_as_id': sid_, 'same_as_ids': [sid_] if sid_ is not None else [],
             'same_as_rid': srid, 'same_as_method': smeth or '',
             'same_as_tier': stier or '', 'same_as_score': sscore, 'main_method': '',
@@ -1020,7 +1019,7 @@ def summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk):
                      'upload day (or the first capture listing the video) is only a ceiling',
             'language': 'text_language_word, playlist_map / playlist_language_word, youtube_de_nl, youtube_en_latin_title, '
                         'archive_match / chasidut_match, speaker_majority, series_majority',
-            'audio': 'audio_pass r2_key under https://chassidus.torahlearningtools.com/ (uploaded rows only)',
+            'audio': 'audio_status ok: the mp3 is in R2, at data/r2/ public_url',
         },
         'playlists': {'rule': sum(1 for i in pl_info.values() if i['method'] == 'playlist_rule'),
                       'map': sum(1 for i in pl_info.values() if i['method'] == 'playlist_map'),

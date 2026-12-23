@@ -14,7 +14,7 @@ Each candidate is compared whole with every file of this source, as match_audio.
 """
 from __future__ import annotations
 
-import argparse, bisect, collections, json, os, re, sys, tempfile, urllib.parse
+import argparse, bisect, collections, json, os, re, sys, tempfile
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,10 +52,11 @@ def held():
         add('hm' if x['src'] == 'hm' else 'otzer', x['rid'], x, x['title'], h.get('audio_url'), x['speaker_id'], x['piece_sid'], h.get('file_name') or '')
     for src, d in (('chasidut', 'chasidut'), ('yt', 'ytchassidus')):
         T = {i.get('key', i.get('n')): i for i in rd(d, 'data', 'items')}
+        R2 = {r['key']: r['public_url'] for r in rd(d, 'data', 'r2')}         # the only place that says where a copy is
         for x in rd(d, 'data', 'archive_ids'):
             if x['unified_speaker_id'] in (8, None):
                 t = T[x['key']]
-                add(src, x['key'], x, t.get('title_he') or t.get('title'), x.get('audio_url') or t.get('mp3_url'), x['unified_speaker_id'], x['piece'])
+                add(src, x['key'], x, t.get('title_he') or t.get('title'), R2.get(x['key']) or t.get('mp3_url'), x['unified_speaker_id'], x['piece'])
     return out
 
 
@@ -82,16 +83,6 @@ def do_list(a=None):
     return O, C, own, L
 
 
-def address(c):
-    """Where the candidate's audio is now. The @chassidus copies move from flat staging keys to readable ones: data/r2_layout has the new key."""
-    d = os.path.join(ROOT, 'ytchassidus', 'data', 'r2_layout')
-    if c['src'] == 'yt' and os.path.exists(os.path.join(d, 'manifest.json')):
-        key = next((r.get('r2_key') for r in shards.read_shards(d) if r['key'] == c['id']), None)
-        if key:
-            return 'https://chassidus.torahlearningtools.com/' + urllib.parse.quote(key, safe='/')
-    return c['url']
-
-
 def do_audio(a):
     """Compare each candidate with every file of this source; keep the reading, not the audio."""
     ref = M.load_ref()
@@ -109,7 +100,7 @@ def do_audio(a):
             with tempfile.TemporaryDirectory() as t:
                 path = os.path.join(t, 'audio', 'x')
                 os.makedirs(os.path.dirname(path))
-                with fetch.opened(address(c)) as r, open(path, 'wb') as f:
+                with fetch.opened(c['url']) as r, open(path, 'wb') as f:
                     for b in iter(lambda: r.read(1 << 20), b''):
                         f.write(b)
                 p = M.one_env(('other:x', path))

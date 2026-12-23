@@ -74,6 +74,13 @@ FAR = 180            # the same, when the words were said only once, so there is
 GAP = 60             # seconds an outline may leave between two sections
 END_SHARE = 0.05     # some copied words must come from this last part
 SHORT, MEDIUM = 5 * 60, 15 * 60
+QUIET = 10           # words a minute: under this a stretch is silence or a niggun, and nobody is asked to account for it
+SUNG = 40            # the same for the end of a recording that the outline calls a niggun
+
+
+def pace(segs, a, b):
+    """Words a minute in the lines that start between a and b."""
+    return sum(len(T.norm(s[2])) for s in segs if a + 1 < s[0] < b - 1) / max((b - a) / 60, 1e-9)
 
 
 def fits(v, t, where, err):
@@ -209,6 +216,12 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
     end = hi if hi is not None else doc["audio"]["duration_s"]
     words, length = T.Words(segs), end - lo
     outline = core["outline"]
+    first = min(lo, segs[0][0]) if segs else lo             # the first line of a window may start before it
+    for rows in (core["covers"], outline, items["moments"], items["flags"], core["quality"]["garbled"], items["citations"],
+                 items["mentions"]):
+        for r in rows:
+            if first - 1 <= r["s"] < lo:
+                r["s"] = lo
 
     for where, rows in (("covers", core["covers"]), ("outline", outline), ("moments", items["moments"]),
                         ("flags", items["flags"]), ("garbled", core["quality"]["garbled"])):
@@ -236,6 +249,9 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
     for where, rows in (("moments", items["moments"]), ("citations", items["citations"])):
         for i, r in enumerate(rows):
             n = len(T.norm(r["quote"]))
+            if n == 2 and where == "moments":           # one word short: the transcript's next word completes it
+                r["quote"] = words.longer(r["quote"], r["s"]) or r["quote"]
+                n = len(T.norm(r["quote"]))
             inside = [t for t in words.find(r["quote"]) if r["s"] - 1 <= t <= r.get("e", 0) + 1]
             at = inside[0] if inside else words.nearest(r["quote"], r["s"])
             if not (2 if where == "citations" else 3) <= n <= 8:       # a source's name can be two words
@@ -286,7 +302,7 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for i, o in enumerate(outline):
             if o["s"] < prev - 1:
                 err.append(f"outline[{i}] starts at {o['s']}, before the last one ends ({prev})")
-            elif o["s"] > prev + GAP:
+            elif o["s"] > prev + GAP and pace(segs, prev, o["s"]) >= QUIET:
                 err.append(f"outline leaves {prev:.0f}-{o['s']:.0f} out")
             if len(o["ideas"]) > 3:
                 err.append(f"outline[{i}]: at most 3 ideas")
@@ -296,9 +312,9 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
             err.append(f"outline stops at {prev:.0f}; the speech goes on to {final:.0f}")
     elif length < MEDIUM and outline:
         err.append("a recording under 15 minutes has no outline: leave the list empty")
+    if window:                      # one part of a long recording: its card is written from the joined parts
+        core["card"] = None
     card = core["card"]
-    if window and card:
-        err.append("this is one part of a long recording: card must be null")
     if not window and not card and not insufficient:
         err.append("card is null; write it, or set quality.insufficient")
     if card and length < SHORT and (card["summary_en"] or card["summary_he"]):
@@ -311,6 +327,13 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
             (err if n > most else warn).append(f"card.{k} has {n} words; at most {soft}")
     if length >= MEDIUM and not insufficient and segs:
         words_end = segs[-1][1]
+        sung = None
+        for o in reversed(outline):             # an ending that is only sung has nothing to copy
+            if o["kind"] != "niggun":
+                break
+            sung = o["s"]
+        if sung is not None and pace(segs, sung, words_end) < SUNG:
+            words_end = max([s[1] for s in segs if s[0] < sung] or [lo])
         if last < words_end - max(END_SHARE * length, 90):
             err.append(f"nothing was copied from the last part (after {words_end - max(END_SHARE * length, 90):.0f}). Read to the "
                        "end, then set last_words of the last covers row, or a citation or moment from there")

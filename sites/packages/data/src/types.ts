@@ -911,7 +911,7 @@ export interface YtchassidusFields {
   quality: string[];
   /** `ok` (an R2 copy: `play`), `copy` (a copy of a chasidut.net item: plays from it), `none`. */
   audio_status: string;
-  audio_url_method: 'r2_staging' | null;
+  audio_url_method: 'r2_upload' | null;
   /** The recording the audio pass found this video the same as: tier A clustered (`audio_<src>`), tier B recorded only (`audio_<src>_unclear`); or, method `event_parts` (tier A, 2026-12-21), one farbrengen in parts on one side and whole or cut differently on the other, `id` the part it overlaps most; `event_audio` (tier A, 2026-12-22), the same confirmed by the whole-file audio check. */
   same_as: { src: string; id: number; rid: number | null; method: string; tier: 'A' | 'B'; score: number | null } | null;
 }

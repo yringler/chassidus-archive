@@ -99,7 +99,7 @@ Rejects a result when: the JSON does not match the schema; a time is outside the
 
 Warns when: a gist says "the teacher" in most sections; a name or date in the prose is not in the transcript; the Hebrew and English titles differ in length by a lot; English prose holds Hebrew script.
 
-Code settles small slips itself, so no agent runs again for them: a quote over 8 words, an end time rounded past the recording, a start time its copied words pin down, the end of the text read (`covers.e`, from `last_words`), and `stands_alone` on anything under 15 seconds.
+Code settles small slips itself, so no agent runs again for them: a quote over 8 words, an end time rounded past the recording, a start time its copied words pin down, the end of the text read (`covers.e`, from `last_words`), `stands_alone` on anything under 15 seconds, a moment's quote of two words (the next word is added), and a start in the line that a window cuts. It also lets pass a gap in the outline where hardly anything is said (under 10 words a minute), and an ending that the outline calls a niggun and that has under 40 words a minute: there is nothing there to copy. The 45-recording test showed these rules rejecting right answers, and every correction reads the recording again.
 
 Reading agents have only Read and Write, so the session's script runs the checker.
 

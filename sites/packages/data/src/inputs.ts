@@ -862,9 +862,9 @@ export interface YArchiveIds {
   duration_s: number | null;
   /** `stub` (under 2 minutes, not in a short-by-nature playlist), `removed` (gone from the channel), `no_audio` (no R2 copy). */
   quality: string[];
-  /** `ok` (an R2 copy: `audio_url`), `copy` (an audio-confirmed copy of a chasidut.net item: not copied, plays from it), `none`. */
+  /** `ok` (an R2 copy: `r2`, YR2), `copy` (an audio-confirmed copy of a chasidut.net item: not copied, plays from it), `none`. */
   audio_status: string;
-  audio_url: string;
+  /** `r2_upload` when `audio_status` is `ok`. */
   audio_url_method: string;
   audio_bytes: number | null;
   /** The source of the recording the audio pass found this video the same as (`hm`, `otzer`, `chasidut`, `gurari`, `zichronos`, …), `''` none. */
@@ -920,6 +920,13 @@ export interface YSeries {
   lang_method: string;
 }
 
+/** `../ytchassidus/data/r2/`: one row per video's copy on R2 (ytchassidus/scripts/audio_pass.py); the only source of its URL. */
+export interface YR2 {
+  key: number;
+  public_url: string;
+  bytes: number;
+}
+
 /** The @chassidus YouTube channel (`../ytchassidus/data/`). Empty datasets when the project has not built them. */
 export interface Ytchassidus {
   items: Dataset<YItem>;
@@ -927,6 +934,7 @@ export interface Ytchassidus {
   series: Dataset<YSeries>;
   /** The hemshech maamar a video studies (2026-12-22), by unified's placing rule; `n` is the video's key. */
   hemshechMaamarim: Dataset<{ n: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
+  r2: Dataset<YR2>;
 }
 
 /** `../yoelchazara/data/items/`: the catalog of R' Yoel Kahn's chazaras, as far as the pipeline reads it. */
@@ -1310,6 +1318,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       archiveIds: optDs('../ytchassidus/data/archive_ids'),
       series: optDs('../ytchassidus/data/series'),
       hemshechMaamarim: optDs('../ytchassidus/data/hemshech_maamarim'),
+      r2: optDs('../ytchassidus/data/r2'),
     },
     yoelchazara: {
       items: optDs('../yoelchazara/data/items'),

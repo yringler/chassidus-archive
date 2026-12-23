@@ -92,7 +92,7 @@ def prompt(folders, work):
     for f in folders:
         m = f["minutes"]
         out.append(f"\nFolder {f['dir']}: {f['language']}, {m[0]:.0f} to {m[1]:.0f} minutes"
-                   + (" (one part of a longer recording: card is null)" if f["window"] is not None else "")
+                   + (" (one part of a longer recording: card is null; the recording goes on past the last page unless the speech itself ends, so never write that it stops there)" if f["window"] is not None else "")
                    + f". Read every page: {', '.join(f['pages'])}. " + ("Then text.txt, for the misheard words. " if f["text"] else "")
                    + "Write core.json and items.json in that folder.")
     out.append(f"\n{LAST} in {'that' if one else 'each'} folder.")

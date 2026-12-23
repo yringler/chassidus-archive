@@ -52,7 +52,7 @@ Owner, 2026-12-17: "I like folders and file names."
 
 - **Root prefix:** one per source, chosen by the owner (`chasidutnet/`).
 - **Folders and file names:** readable, in English or simplified transliteration, ASCII only. The structure is **ours**, built from data fields (speaker → work → section → series → file), not copied from the source's taxonomy.
-- **The map:** a committed map from source id to key, in the data (`chasidut/data/r2_layout/`). Keys are **stable**: once assigned, a key changes only through a deliberate relayout with a new layout version. Sites and pipelines read the key from the data, never build it.
+- **The map:** a committed map from source id to key, in the data (`chasidut/data/r2_layout/`, `ytchassidus/data/r2_layout/`). Keys are **stable**: once assigned, a key changes only through a deliberate relayout with a new layout version. Sites and pipelines read the key from the data, never build it.
 - **File names:** keep the source id in the file name (`... (<id>).mp3`). It makes names unique and traceable.
 - **Staging:** flat staging keys are fine while the map is being built. Move the files later with a server-side copy (no re-download), checked before the old object is deleted, after a dry run.
 

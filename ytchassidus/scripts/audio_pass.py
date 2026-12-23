@@ -8,7 +8,8 @@ Owner decisions (2026-12-18): R2 holds a derived mp3 (mono, MP3_KBPS kbps, MP3_R
 stream; method `derived_from_youtube_audio`); every video is uploaded except those audio-confirmed as copies of
 chasidut.net items (already in R2 under chasidutnet/); HM / otzer copies and unconfirmed or unsure chasidut matches
 are uploaded too; R2 root prefix `ytchassidus/`, flat staging keys `ytchassidus/staging/<video_id>.mp3`
-(INGESTING.md section 4 allows staging keys; a readable layout comes later by server-side copy).
+(INGESTING.md section 4); r2_layout.py then gives a new upload its readable key and r2_move.py moves it
+(docs/r2-layout.md).
 Switches kept for later decisions: OUTPUT 'mp3' or 'original' (--keep-original: the downloaded stream as is),
 --mp3-kbps.
 
@@ -58,6 +59,7 @@ import concurrent.futures as cf
 import gzip, hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -211,9 +213,19 @@ def adopt_leftovers(audio, state):
     return out
 
 
+def public_url(key):
+    return PUBLIC_BASE + quote(key, safe='/')
+
+
 def write_pass(state):
     rows = [fit({c: state[n][c] for c in COLS}) for n in sorted(state)]
     shards.write_shards(str(PASS_DIR), rows, 'n', shard_rows=500, built_by='ytchassidus/scripts/audio_pass.py')
+    # data/r2/: where each uploaded mp3 is now, for every reader (the same table as chasidut's data/r2/)
+    up = [{'key': r['n'], 'video_id': r['video_id'], 'r2_key': r['r2_key'], 'public_url': public_url(r['r2_key']),
+           'bytes': r['bytes'], 'duration_s': r['out_duration_s']} for r in rows if r['state'] == 'uploaded']
+    if up:
+        shards.write_shards(str(Path(PASS_DIR).parent / 'r2'), up, 'key', shard_rows=500,
+                            built_by='ytchassidus/scripts/audio_pass.py')
 
 
 def fit(row, limit=1900):

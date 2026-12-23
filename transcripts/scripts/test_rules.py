@@ -223,6 +223,7 @@ def test_longer_version_is_the_target():
     assert held("cn", {"main_method": "event_audio_longer", "same_as_rids": [1, 2]}) == ["rid:1", "rid:2"]
     assert held("yt", {"main_method": "event_audio_longer", "same_as_src": "chasidut", "same_as_ids": [5]}) == ["cn:5"]
     assert held("yt", {"main_method": "", "same_as_src": "hm", "same_as_ids": [5]}) == []
+    assert held("yk", {"main_method": "event_audio_longer", "same_as_src": "hm", "same_as_ids": [5], "same_as_also": [["yt", 7]]}) == ["rid:5", "yt:7"]
     by = sources.by_qid()
     inside = {q: t["copy_of"] for q, t in by.items() if t["copy_of"]}
     assert inside and all(m in by and not by[m]["copy_of"] for m in inside.values())

@@ -119,7 +119,7 @@ class Checker(unittest.TestCase):
         cases = {
             "not in the transcript": lambda c, i: i["moments"][0].update(quote="words never said here"),
             "the quote is at": lambda c, i: i["moments"][0].update(s=400, e=420),
-            "copy 3 to 8": lambda c, i: i["moments"][0].update(quote="the soul"),
+            "copy 3 to 8": lambda c, i: i["moments"][0].update(quote="soul"),
             "nothing was copied from the last part": lambda c, i: i.update(citations=[]),
             "leaves 300-600 out": lambda c, i: c["outline"].pop(1),
             "before the last one ends": lambda c, i: c["outline"][1].update(s=200),
@@ -154,6 +154,40 @@ class Checker(unittest.TestCase):
         self.assertIn("nothing was copied", "\n".join(C.check(doc(), core, items)[0]))
         core["quality"]["garbled"] = [{"s": 1180, "e": 1180, "note": '"the soul number118" is unclear'}]
         self.assertEqual(C.check(doc(), core, items)[0], [])
+
+    def test_a_recording_that_ends_in_song_has_nothing_to_copy_there(self):
+        d = doc()
+        d["segments"] = d["segments"][:90] + [[i * 100.0, i * 100.0 + 5, "ya ba bam", -0.1, 0, 1] for i in range(9, 12)]
+        core, items = result()
+        items["citations"][0].update(s=880, quote="the soul number88 comes")
+        core["outline"] = core["outline"][:3] + [dict(core["outline"][3], kind="niggun")]
+        self.assertEqual(C.check(d, core, items)[0], [])
+        core["outline"][3]["kind"] = "explanation"
+        self.assertTrue(any("last part" in e for e in C.check(d, core, items)[0]))
+        core["outline"][3]["kind"] = "niggun"       # calling speech a niggun does not hide that it was not read
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_a_gap_without_speech_is_no_gap(self):
+        def late(core, items):
+            core["outline"][1]["s"] = 450
+        self.assertIn("leaves 300-450 out", self.errors(late))
+        d = doc()
+        d["segments"] = [s for s in d["segments"] if not 300 <= s[0] < 450]
+        self.assertEqual(self.errors(late, d), "")
+
+    def test_a_window_may_begin_in_the_middle_of_a_line(self):
+        core, items = result(600, 1800, card=False)
+        core["outline"][0]["s"] = 600
+        core["card"] = result()[0]["card"]
+        self.assertEqual(C.check(doc(30), core, items, 604.0, 1800.0, True)[0], [])
+        self.assertEqual(core["outline"][0]["s"], 604.0)
+        self.assertIsNone(core["card"])
+
+    def test_a_quote_of_two_words_is_completed(self):
+        core, items = result()
+        items["moments"][0]["quote"] = "soul number1"
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(items["moments"][0]["quote"], "soul number1 comes")
 
     def test_every_shown_text_is_in_both_languages(self):
         core, items = result()

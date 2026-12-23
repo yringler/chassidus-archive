@@ -15,7 +15,7 @@ The groups (`groups`): every group of `event_parts.to_settle` in chasidut and yt
 and owner-open), every group event_parts paired (chasidut items by `same_as_rids`; YouTube videos by `same_as_src`
 and `same_as_ids`), and the extra pairs in EXTRA (unified hm_long_offset matches, Reb Yoel Kahn's 1004863 against
 its two HM candidates, Paltiel's 10 Shvat 5785 videos). A file plays from: chasidut item -> its R2 copy (data/r2),
-else chasidut.net; YouTube video -> its R2 copy (archive_ids `audio_url`, method r2_staging) or nothing (the
+else chasidut.net; YouTube video -> its R2 copy (ytchassidus/data/r2 `public_url`) or nothing (the
 channel itself is never fetched: such a file is `not_checked`); HM -> media URL; otzer -> media URL.
 
 Envelopes (`fetch`): the whole file by HTTP Range requests of CHUNK bytes (one request at a time per host, at most
@@ -162,6 +162,7 @@ class Files:
     def __init__(self):
         self.items = {r['key']: r for r in rd('chasidut', 'data', 'items')}
         self.r2 = {r['key']: r for r in rd('chasidut', 'data', 'r2')}
+        self.ytr2 = {r['key']: r for r in rd('ytchassidus', 'data', 'r2')}
         self.yt = {r['key']: r for r in rd('ytchassidus', 'data', 'archive_ids')}
         self.recs = {r['rid']: r for r in rd('unified', 'data', 'recordings')}
         self.media = {m['id']: m for m in rd('otzer', 'data', 'catalog', 'media')}
@@ -178,8 +179,8 @@ class Files:
             return None
         if src == 'yt':
             r = self.yt.get(i)
-            if r and r['audio_status'] == 'ok' and r['audio_url_method'] == 'r2_staging' and r['audio_url']:
-                return {'url': r['audio_url'], 'bytes': r['audio_bytes'], 'dur': r['duration_s']}
+            if r and r['audio_status'] == 'ok' and i in self.ytr2:
+                return {'url': self.ytr2[i]['public_url'], 'bytes': r['audio_bytes'], 'dur': r['duration_s']}
             return None
         r = self.recs.get(i)
         if not r:
