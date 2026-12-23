@@ -182,6 +182,18 @@ class Checker(unittest.TestCase):
         self.assertEqual(C.check(doc(30), core, items, 604.0, 1800.0, True)[0], [])
         self.assertEqual(core["outline"][0]["s"], 604.0)
         self.assertIsNone(core["card"])
+        core["recording"]["sessions"] = [600, 900]
+        self.assertEqual(C.check(doc(30), core, items, 604.0, 1800.0, True)[0], [])
+        self.assertEqual(core["recording"]["sessions"], [604.0, 900])
+        core["recording"]["sessions"] = [500]
+        self.assertIn("500 is outside", "\n".join(C.check(doc(30), core, items, 604.0, 1800.0, True)[0]))
+
+    def test_a_flag_on_one_line_is_a_stretch(self):
+        core, items = result()
+        items["flags"] = [{"s": 300, "e": 300, "category": next(iter(C.KINDS["category"])), "level": "note", "reason": "r", "touches": [],
+                           "public_title_en": None, "public_title_he": None, "public_text_en": None, "public_text_he": None}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual((items["flags"][0]["s"], items["flags"][0]["e"]), (299, 305))
 
     def test_a_quote_of_two_words_is_completed(self):
         core, items = result()

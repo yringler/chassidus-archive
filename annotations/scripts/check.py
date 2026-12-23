@@ -222,13 +222,14 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for r in rows:
             if first - 1 <= r["s"] < lo:
                 r["s"] = lo
+    core["recording"]["sessions"] = [lo if first - 1 <= s < lo else s for s in core["recording"]["sessions"]]
 
     for where, rows in (("covers", core["covers"]), ("outline", outline), ("moments", items["moments"]),
                         ("flags", items["flags"]), ("garbled", core["quality"]["garbled"])):
         for i, r in enumerate(rows):
             if end < r["e"] <= end + 60:        # rounded up past the end
                 r["e"] = end
-            if where == "garbled" and r["e"] == r["s"]:         # one line
+            if where in ("garbled", "flags") and r["e"] == r["s"]:         # one line
                 r["s"], r["e"] = max(lo, r["s"] - 1), min(end, r["s"] + 5)
             if not lo - 1 <= r["s"] < r["e"] <= end + 5:
                 err.append(f"{where}[{i}]: {r['s']}-{r['e']} is not a stretch inside {lo:.0f}-{end:.0f}")
