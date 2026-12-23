@@ -164,7 +164,7 @@ def lid_rows(srcs=None, only_missing=False, exclude_runs=()):
             queued |= set(json.load(open(mp, encoding="utf-8"))["qids"])
     ts = [t for t in live_targets() if (srcs is None or t["src"] in srcs) and (not only_missing or not t["lang"])
           and "lid" not in done.get(t["qid"], ()) and t["qid"] not in queued]
-    order = {"yt": 0, "cn": 1, "gu": 2, "ba": 3, "mg": 4, "zi": 5, "otzer": 6, "hm": 7}
+    order = {"yt": 0, "cn": 1, "gu": 2, "ba": 3, "mg": 4, "zi": 5, "yk": 5, "otzer": 6, "hm": 7}
     ts.sort(key=lambda t: (bool(t["lang"]), order[t["src"]], str(t["speaker_id"]), str(t["series_id"]), t["qid"]))
     return [qrow(t, ["lid"], why=f"lid:{t['src']}:{'has' if t['lang'] else 'none'}") for t in ts]
 

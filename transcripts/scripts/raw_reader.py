@@ -16,7 +16,7 @@ import os
 import re
 from collections import namedtuple
 
-SOURCES = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7}   # the source codes of transcripts/data
+SOURCES = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7, "yk": 8}   # the source codes of transcripts/data
 
 # doc: the whole file as parsed, nothing dropped. limit_s: the run read only the first limit_s seconds, else None
 Raw = namedtuple("Raw", "path qid src id model repo revision settings lang made audio limit_s speech_s segments doc")

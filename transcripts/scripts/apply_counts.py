@@ -21,6 +21,7 @@ TARGET = {
     "otzer": ("unified", "data/recordings `spoken_lang`, `spoken_lang_method`"),
     "yt": ("ytchassidus", "data/archive_ids `spoken_lang`, `spoken_lang_method`"),
     "cn": ("chasidut", "data/archive_ids `spoken_lang`, `spoken_lang_method`"),
+    "yk": ("yoelchazara", "data/archive_ids `spoken_lang`, `spoken_lang_method`"),
     "gu": ("gurari", "data/catalog/files `language` (+ a method column)"),
     "ba": ("baras", "data/catalog/files `language` (+ a method column)"),
     "mg": ("mgourarie", "data/catalog/files `language` (+ a method column)"),

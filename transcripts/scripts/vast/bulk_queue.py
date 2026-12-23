@@ -44,7 +44,7 @@ def not_counted():
     for x in sources.jsonl("gurari/data/crosswalk/hm/*.jsonl"):
         if x.get("tier") == "A" and x.get("unified_rid") is not None and x.get("drive_id") in drive:
             drop.add(f"gu:{drive[x['drive_id']]}")
-    for src, proj, bad in (("cn", "chasidut", {"stub", "deleted", "duplicate"}), ("yt", "ytchassidus", {"stub"})):
+    for src, proj, bad in (("cn", "chasidut", {"stub", "deleted", "duplicate"}), ("yt", "ytchassidus", {"stub"}), ("yk", "yoelchazara", {"stub"})):
         for r in sources.jsonl(f"{proj}/data/archive_ids/*.jsonl"):
             if bad & set(r.get("quality") or []):
                 drop.add(f"{src}:{r['key']}")

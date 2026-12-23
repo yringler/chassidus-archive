@@ -15,10 +15,11 @@ Written by `scripts/build.py` from the kernel outputs in `raw/out/` (not committ
 | 5 | `ba` | `key` | `baras/data/audio/files` `key` |
 | 6 | `mg` | `key` | `mgourarie/data/audio/files` `key` |
 | 7 | `zi` | `key` | `zichronos/data/recordings` `key` |
+| 8 | `yk` | `key` | `yoelchazara/data/archive_ids` `key` |
 
-`qid` is the same as text: `rid:<n>`, `yt:<n>`, `cn:<n>`, `gu:<n>`, `ba:<n>`, `mg:<n>`, `zi:<n>`.
+`qid` is the same as text: `rid:<n>`, `yt:<n>`, `cn:<n>`, `gu:<n>`, `ba:<n>`, `mg:<n>`, `zi:<n>`, `yk:<n>`.
 
-Which recordings are read: every one with audio of its own ([../scripts/sources.py](../scripts/sources.py)): HM items with an `audio_url`, otzer audio files, channel and chasidut rows that are not copies of an archive recording (`same_as_*` empty) and have audio in R2, gurari / baras / mgourarie files uploaded to R2, zichronos recordings that are not installments of another recording or same-as copies.
+Which recordings are read: every one with audio of its own ([../scripts/sources.py](../scripts/sources.py)): HM items with an `audio_url`, otzer audio files, channel and chasidut rows that are not copies of an archive recording (`same_as_*` empty) and have audio in R2, gurari / baras / mgourarie files uploaded to R2, zichronos recordings that are not installments of another recording or same-as copies, yoelchazara files with a copy in R2 that are not copies of another recording.
 
 ## lang/ (key `key`): the spoken language of each recording (pass 1)
 
