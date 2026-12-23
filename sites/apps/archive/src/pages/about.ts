@@ -4,6 +4,7 @@
 import { definePage, type Ctx, type Model } from '../build/contract';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
 import { SOURCES, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
+import { NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { S, SRC_NAMES } from '../build/strings';
 
 type Which = 'about' | 'data' | 'credits';
@@ -14,6 +15,7 @@ const GURARI_SPEAKER_ID = 73;
 const withSite = (s: SourceInfo) => ({ en: s.name.en + (s.site ? ` (${s.site})` : ''), he: s.name.he + (s.site ? ` (${s.site})` : '') });
 
 function about(ctx: Ctx, model: Model): string {
+  const ai = notice();
   const c = model.manifest.counts;
   const ex = model.site.sites.explore;
   return (
@@ -27,6 +29,7 @@ function about(ctx: Ctx, model: Model): string {
       'העמודים פועלים גם בלי JavaScript. השמע מושמע בעמוד, וכל הקלטה מקשרת גם לעמודה באתר המקור.',
     )}</p>` +
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
+    `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
     `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li></ul>`
   );
 }

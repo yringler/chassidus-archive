@@ -4,6 +4,7 @@ import copy
 import gzip
 import hashlib
 import io
+import gzip
 import json
 import os
 import subprocess
@@ -111,10 +112,23 @@ class PublicBuild(unittest.TestCase):
         self.assertEqual(P.keep({"s": 1, "title_en": "a", "title_he": "א", "questions": [{"q_en": "b", "q_he": "ב"}]}, ["en"]),
                          {"s": 1, "title_en": "a", "questions": [{"q_en": "b"}]})
 
-    def test_nothing_is_approved_until_someone_listened(self):
-        """A language goes in config/release.json only when a person has listened: change this test with it."""
+    def test_only_what_the_owner_switched_on_is_approved(self):
+        """Hebrew and English since 2026-12-23. A language goes in config/release.json on the owner's word: change this test with it."""
         r = P.config("release")
-        self.assertEqual((r["approved"], r["recordings"]), ({"he": [], "yi": [], "en": []}, {}))
+        self.assertEqual((r["approved"], r["recordings"]), ({"he": ["en", "he"], "yi": [], "en": ["en", "he"]}, {}))
+
+    def test_a_poor_transcript_is_marked(self):
+        core = lambda grade, score: {"made": {"grade": grade}, "quality": {"score": score}}
+        self.assertEqual([P.rough(core(*x)) for x in (("A", 3), ("B", 2), ("C", 4))], [False, True, True])
+
+    def test_the_files_are_listed_and_the_same_rows_give_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = {("cards", "yt"): [{"qid": "yt:1", "title_he": "נר"}], ("cards", "rid"): [{"qid": "rid:1"}, {"qid": "rid:2"}]}
+            files = P.write(d, t)
+            self.assertEqual([(f["file"], f["rows"]) for f in files], [("cards-rid.jsonl.gz", 2), ("cards-yt.jsonl.gz", 1)])
+            self.assertEqual(files, P.write(d, t))
+            with gzip.open(os.path.join(d, "cards-yt.jsonl.gz"), "rt", encoding="utf-8") as f:
+                self.assertEqual(json.loads(f.read()), {"qid": "yt:1", "title_he": "נר"})
 
     def test_without_the_private_list_fewer_names_pass(self):
         with tempfile.TemporaryDirectory() as d:

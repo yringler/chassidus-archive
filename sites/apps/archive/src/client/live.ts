@@ -8,6 +8,14 @@ interface Core extends EventTarget {
 }
 type Player = HTMLElement & { core?: Core | null };
 
+/** The part's title is AI's, and here it stands away from the notice. */
+function aiTag(): HTMLElement {
+  const b = document.createElement('small');
+  b.className = 'cn-ai';
+  b.textContent = 'AI';
+  return b;
+}
+
 export function init(root: ParentNode): void {
   const box = root.querySelector<HTMLElement>('[data-live]');
   if (!box) return;
@@ -27,7 +35,7 @@ export function init(root: ParentNode): void {
     if (li && name) {
       li.id ||= `part-${li.dataset['s']}`;
       now.setAttribute('href', `#${li.id}`);
-      now.replaceChildren(...[...name.childNodes].map((x) => x.cloneNode(true)));
+      now.replaceChildren(aiTag(), ' ', ...[...name.childNodes].map((x) => x.cloneNode(true)));
     }
   };
   now?.addEventListener('click', (e) => {

@@ -5,11 +5,11 @@
  * live.js marks the section being heard.
  */
 import type { NoteMoment, NoteSection, RecordingDetail, RecordingNotes, TextPair } from '@tlt/data/types';
-import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
+import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, notice, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
 import type { Ctx, Model } from '../../build/contract';
 
 /** Questions listed before the rest is folded. */
-const QUESTIONS = 3;
+const QUESTIONS = 2;
 
 /** A text of the notes: both languages, or the one that is approved (in both interfaces, isolated). */
 export function words(ctx: Ctx, t: TextPair | null): string {
@@ -70,9 +70,10 @@ export function notesBlock(ctx: Ctx, model: Model, r: RecordingDetail, n: Record
   if (!card && !outline) return '';
   const report = model.site.report_url;
   const only = onlyIn(n);
+  const ai = notice(n);
   const by =
-    `<p class="cn-by">${ui(W.made)}${only ? ` ${ui(only)}` : ''}` +
+    `<p class="cn-by" role="note"><strong>${ui(ai.lead)}</strong> ${ui(ai.full)}${only ? ` ${ui(only)}` : ''}` +
     (report ? ` <a href="${ctx.esc(report.replace('{id}', encodeURIComponent(r.id)))}" rel="noopener" data-no-swap>${ui(W.wrong)}</a>` : '') +
     `</p>`;
-  return `<section class="cn" data-live="${ctx.esc(r.id)}">${card}${by}${outline}</section>`;
+  return `<section class="cn" data-live="${ctx.esc(r.id)}">${by}${card}${outline}</section>`;
 }

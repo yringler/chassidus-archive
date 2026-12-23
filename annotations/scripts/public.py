@@ -2,20 +2,25 @@
 sites read, after the switches, the flags and the names have been applied. Nothing is copied that is not named here.
 
     python3 annotations/scripts/public.py                      writes ../data/public/: only what config/release.json allows
-    python3 annotations/scripts/public.py --preview <folder>   the same filter for every language, for looking at pages before
-                                                               anyone has listened; never inside a repository
+    python3 annotations/scripts/public.py --release <tag>      the same, then puts the files in a GitHub release of this
+                                                               repository and writes ../data/public.json, the list the sites
+                                                               build from. This publishes them
+    python3 annotations/scripts/public.py --preview <folder>   the same filter for every language, approved or not, for
+                                                               looking at pages; never inside a repository
 
-Tables, each split by source and thousands of the id, with a manifest.json in each folder (../data/README.md):
-cards (one row a recording), summaries, questions, outline (one a section), moments (one a moment).
+Tables, one file a source (../data/README.md): cards (one row a recording), summaries, questions, outline (one a section),
+moments (one a moment). They are not in git, so that a text can be taken back: a release can be deleted, history can not.
 """
 import argparse
 import collections
 import glob
+import gzip
 import hashlib
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,10 +32,13 @@ import sources            # noqa: E402
 
 CONFIG = os.path.join(HERE, "..", "config")
 OUT = os.path.normpath(os.path.join(HERE, "..", "data", "public"))
+ABOUT = ("Titles, summaries, questions, outlines and moments of recorded classes. Written by AI, a best effort from computer transcripts that "
+         "are sometimes poor: expect mistakes. They are here to make it easier to listen; the spoken shiur is the authority. The sites are "
+         "built from these files (annotations/data/README.md).")
 REBBE = 87                       # unified speaker "The Rebbe": his own farbrengens get a map only
-SHARD, LINE = 250_000, 2000      # bytes a file, characters a line
-FOLDER = 2000                    # ids a folder, for the sources that number their recordings
-BUCKETS = 16                     # folders for the others, whose ids are long hashes
+LINE = 2000                      # characters a line
+LIST = os.path.join(HERE, "..", "data", "public.json")
+HOME = "yringler/chassidus-archive"  # its GitHub releases hold the files
 WHOLE = 0.5                      # a flag's public text stands for a section when the flag covers this much of it
 
 KIND = {"intro": ("Introduction", "פתיחה"), "dedication": ("Dedication", "הקדשה"), "logistics": ("Announcements", "הודעות"),
@@ -156,6 +164,11 @@ def show(core, items, allowed, rebbe, count):
             [x for x in (moment(m, flags, people, count) for m in items["moments"]) if x])
 
 
+def rough(core):
+    """The transcript is poor (grade C, or 2 or less of 5 from the reader): the notice on the page says so."""
+    return core["made"]["grade"] == "C" or core["quality"]["score"] <= 2
+
+
 def keep(row, langs):
     """Without the written languages nobody has checked."""
     if isinstance(row, dict):
@@ -164,31 +177,17 @@ def keep(row, langs):
 
 
 def write(out, tables):
+    """The tables as files, and what a list of them says: name, rows, bytes, hash. The same rows give the same bytes."""
     shutil.rmtree(out, ignore_errors=True)
-    for (table, part), rows in sorted(tables.items()):
-        d = os.path.join(out, table, part)
-        os.makedirs(d)
-        shards, lines, size = [], [], 0
-
-        def close():
-            if lines:
-                data = "".join(lines).encode("utf-8")
-                name = f"{len(shards):03d}.jsonl"
-                with open(os.path.join(d, name), "wb") as f:
-                    f.write(data)
-                shards.append({"file": name, "rows": len(lines), "sha256": hashlib.sha256(data).hexdigest()})
-        for r in rows:
-            line = json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n"
-            n = len(line.encode("utf-8"))
-            if size + n > SHARD:
-                close()
-                lines, size = [], 0
-            lines.append(line)
-            size += n
-        close()
-        with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
-            json.dump({"rows": len(rows), "shards": shards}, f, indent=1)
-            f.write("\n")
+    os.makedirs(out)
+    files = []
+    for (table, src), rows in sorted(tables.items()):
+        name = f"{table}-{src}.jsonl.gz"
+        data = gzip.compress("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows).encode("utf-8"), 9, mtime=0)
+        with open(os.path.join(out, name), "wb") as f:
+            f.write(data)
+        files.append({"file": name, "rows": len(rows), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+    return files
 
 
 def build(repo, out, release, off, allowed, facts, preview=False):
@@ -196,7 +195,7 @@ def build(repo, out, release, off, allowed, facts, preview=False):
     qids = sorted((f"{p.split(os.sep)[-3]}:{p.split(os.sep)[-1]}" for p in glob.glob(os.path.join(repo, "results", "*", "*", "*"))),
                   key=lambda q: (q.split(":")[0], int(q.split(":")[1])))
     for qid in qids:
-        src, key = qid.split(":")
+        src = qid.split(":")[0]
         who = facts.get(qid, {})
         if src in off["sources"] or qid in off["recordings"] or who.get("speaker_id") in off["speakers"]:
             count["switched off"] += 1
@@ -208,15 +207,14 @@ def build(repo, out, release, off, allowed, facts, preview=False):
         lang = core["made"]["language"]
         langs = ["en", "he"] if preview else sorted(set(release["approved"].get(lang, [])) | set(release["recordings"].get(qid, [])))
         if not langs:
-            count["waiting for a listener"] += 1
+            count["language not approved"] += 1
             continue
         rebbe = who.get("speaker_id") == REBBE or "genre:rebbe_voice" in who.get("genre", [])
         c, outline, moments = show(core, items, allowed, rebbe, count)
         if not (c or outline or moments):
             continue
         count["recordings"] += 1
-        part = f"{src}-{int(key) // FOLDER if src in ('rid', 'yt', 'cn', 'yk') else int(key) % BUCKETS:03d}"
-        rows = [("cards", [{"qid": qid, "lang": lang, "langs": langs, "made": core["made"]["date"][:10], "map": rebbe,
+        rows = [("cards", [{"qid": qid, "lang": lang, "langs": langs, "made": core["made"]["date"][:10], "map": rebbe, "rough": rough(core),
                             "sessions": core["recording"]["sessions"], "sections": len(outline), "moments": len(moments), **{k: v for k, v in (c or {"title_en": None, "title_he": None, "line_en": None, "line_he": None}).items()
                                                                             if k[:-3] in ("title", "line")}}]),
                 ("summaries", [{"qid": qid, **pair(c, "summary")}] if c and c["summary_en"] else []),
@@ -227,17 +225,37 @@ def build(repo, out, release, off, allowed, facts, preview=False):
                 r = keep(r, langs)
                 if len(json.dumps(r, ensure_ascii=False)) > LINE:
                     raise ValueError(f"{table} {qid}: a row of over {LINE} characters")
-                tables[table, part].append(r)
+                tables[table, src].append(r)
             count[table] += len(rs)
-    write(out, tables)
-    return count
+        count[f"recordings in {lang}"] += 1
+    return count, write(out, tables)
+
+
+def release(out, tag, count, files):
+    """Puts the files in a new release, and names them in ../data/public.json."""
+    r = json.loads(subprocess.run(["gh", "api", f"repos/{HOME}/releases", "-f", f"tag_name={tag}", "-f", f"name=Class notes, {tag}",
+                                   "-F", "prerelease=true", "-f", "body=" + ABOUT], check=True, capture_output=True).stdout)
+    up = f"https://uploads.github.com/repos/{HOME}/releases/{r['id']}/assets?name="
+    for f in files:
+        subprocess.run(["gh", "api", up + f["file"], "-X", "POST", "-H", "Content-Type: application/gzip", "--input", os.path.join(out, f["file"])],
+                       check=True, capture_output=True)
+        print("sent", f["file"], f["bytes"])
+    langs = {k.split()[-1]: v for k, v in sorted(count.items()) if k.startswith("recordings in ")}
+    with open(LIST, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"about": "The public tables the sites are built from, written by scripts/public.py --release (README.md). To take a text back, "
+                   "publish again without it, then delete the older release.",
+                   "url": f"https://github.com/{HOME}/releases/download/{tag}/", "recordings": count["recordings"], "by_language": langs, "files": files}, f, indent=1)
+        f.write("\n")
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--repo")
     a.add_argument("--preview", metavar="FOLDER")
+    a.add_argument("--release", metavar="TAG")
     a = a.parse_args()
+    if a.preview and a.release:
+        a.error("a preview is never published")
     out = OUT
     if a.preview:
         out = os.path.abspath(a.preview)
@@ -247,9 +265,12 @@ def main():
                 sys.exit(f"{out} is inside a repository: a preview holds text nobody has checked")
             d = os.path.dirname(d)
     repo = R.home(a.repo)
-    count = build(repo, out, config("release"), config("rights")["off"], N.load(repo), sources.by_qid(), bool(a.preview))
+    count, files = build(repo, out, config("release"), config("rights")["off"], N.load(repo), sources.by_qid(), bool(a.preview))
     for k, v in sorted(count.items()):
         print(f"{v:8d}  {k}")
+    print(f"{sum(f['bytes'] for f in files):,} bytes in {len(files)} files")
+    if a.release:
+        release(out, a.release, count, files)
 
 
 if __name__ == "__main__":

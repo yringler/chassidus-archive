@@ -83,7 +83,7 @@ Categories: shaar-hayichud's nine (women, other religions, other groups, named p
 
 ## 5. The public build
 
-Copies an allowed list of fields and nothing else. Never public: `flags`, `quote`, `guess`, `reason`, unmatched mentions. Then, in order:
+Copies an allowed list of fields, and `rough` (the transcript is poor: grade C, or `quality.score` of 2 or less), and nothing else. Never public: `flags`, `quote`, `guess`, `reason`, unmatched mentions. Then, in order:
 
 1. Obey the switches (`annotations/config/rights.json`: by source, teacher, recording) and the grade.
 2. `trim`: publish `public_text_en` and `public_text_he`. `hold`: publish the neutral title and the times, so the outline has no hole.

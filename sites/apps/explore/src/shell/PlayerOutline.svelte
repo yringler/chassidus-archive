@@ -1,15 +1,16 @@
 <!--
   The part of the class being heard, under the player's controls (docs/transcript-features.md): its title, a button to the
-  next part, and the whole outline when opened. Shown when the loaded recording has class notes with an outline. A long
+  next part, and the whole outline when opened. Shown when the loaded recording has class notes with an outline.
+  The notice stays above the list, which opens scrolled to the part being heard. A long
   outline is in groups, and only the one being heard is open.
 -->
 <script lang="ts">
   import type { NoteSection, RecordingNotes, TextPair } from '@tlt/data/types';
-  import { groupOutline, NOTES_WORDS as W, onlyIn, sectionAt, type Words } from '@tlt/ui/notes';
+  import { groupOutline, NOTES_WORDS as W, notice, onlyIn, sectionAt, type Words } from '@tlt/ui/notes';
   import { player } from '../lib/player.svelte';
   import { tr } from '../lib/i18n.svelte';
   import { formatTime } from '../lib/format';
-  import { recordingPage, SITE } from '../lib/config';
+  import { archiveUrl, recordingPage, SITE } from '../lib/config';
   import Icon from '../lib/Icon.svelte';
 
   let { notes, open = $bindable(false) }: { notes: RecordingNotes; open?: boolean } = $props();
@@ -44,10 +45,11 @@
   <details bind:open>
     <summary>
       <span class="count"><span class="word">{tr('Part', 'חלק')}</span> <bdi>{Math.max(1, at + 1)}/{notes.outline.length}</bdi></span>
+      <small class="ai" role="img" aria-label={w(W.ai)}>AI</small>
       <bdi dir="auto" class="t">{words(on?.title ?? null)}</bdi>
     </summary>
+    <p class="by">{w(notice(notes).short)}{#if only}{' '}{w(only)}{/if} <a href={archiveUrl('/about#ai-notes')}>{w(W.about)}</a>{' · '}<a href={recordingPage(notes.id, player.time)}>{tr('The full page', 'העמוד המלא')}</a>{#if SITE.report_url}{' · '}<a href={SITE.report_url.replace('{id}', encodeURIComponent(notes.id))} rel="noopener">{w(W.wrong)}</a>{/if}</p>
     <div class="list" bind:this={list}>
-      <p class="by">{w(W.made)}{#if only}{' '}{w(only)}{/if} <a href={recordingPage(notes.id, player.time)}>{tr('The full page', 'העמוד המלא')}</a>{#if SITE.report_url}{' · '}<a href={SITE.report_url.replace('{id}', encodeURIComponent(notes.id))} rel="noopener">{w(W.wrong)}</a>{/if}</p>
       {#each groups as g, k (k)}
         {#if g.head}
           <details class="g" open={!!on && g.list.includes(on)}>
@@ -93,8 +95,17 @@
   .outline > details > summary {
     max-width: calc(100% - 7.5rem);
   }
+  .by {
+    color: var(--wa-color-text-normal);
+  }
+  .ai {
+    padding-inline: var(--wa-space-3xs);
+    border: 1px solid var(--wa-color-neutral-border-normal);
+    border-radius: var(--wa-border-radius-s);
+    font-size: var(--wa-font-size-2xs);
+    color: var(--wa-color-text-quiet);
+  }
   .count,
-  .by,
   .n {
     color: var(--wa-color-text-quiet);
   }

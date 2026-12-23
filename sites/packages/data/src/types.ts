@@ -2330,6 +2330,8 @@ export interface RecordingNotes {
   langs: UiLang[];
   /** Times and kinds only: the Rebbe's own voice. */
   map: boolean;
+  /** The transcript is poor: the notice says so. */
+  rough: boolean;
   /** The day the transcript was read, `YYYY-MM-DD`. */
   made: string;
   /** Where each class starts, when the recording holds more than one. */

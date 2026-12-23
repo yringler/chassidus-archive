@@ -27,3 +27,6 @@ sites/**/.wrangler/
 downloader/**/bin/
 downloader/**/obj/
 downloader/dist/
+
+# The public class-note tables: in a GitHub release, listed with their hashes in annotations/data/public.json
+annotations/data/public/

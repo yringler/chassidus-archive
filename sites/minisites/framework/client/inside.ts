@@ -5,7 +5,7 @@
  * step), so it can be shared, and Back closes it.
  */
 import type { NoteMoment, NoteSection, RecordingNotes, TextPair } from '@tlt/data/types';
-import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
+import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, notice, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
 import { clock } from '../shared/format';
 import { bi } from '../shared/row';
 import { h, toDom, type Child, type VNode } from '../shared/vnode';
@@ -23,7 +23,8 @@ const CSS = `
 .ms-in p { margin: 0 0 var(--wa-space-xs); }
 .ms-in-head { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding-block: var(--wa-space-s); background: inherit; }
 .ms-in-head h2 { margin: 0; font-size: var(--wa-font-size-l); outline: none; }
-.ms-in .ms-in-of, .ms-in .ms-in-by, .ms-in-k { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.ms-in .ms-in-by { margin-block-end: var(--wa-space-s); padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-inline-start: 3px solid var(--wa-color-neutral-fill-loud); font-size: var(--wa-font-size-s); }
+.ms-in .ms-in-of, .ms-in-k { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
 .ms-in .ms-in-title { font-weight: 700; font-size: var(--wa-font-size-l); }
 .ms-in :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
 .ms-in li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: baseline; margin: 0; padding-block: var(--wa-space-xs); border-block-start: 1px solid var(--wa-color-surface-border); }
@@ -69,13 +70,14 @@ export function draw(n: RecordingNotes, page: string, title: string): VNode {
   const list = (l: NoteSection[]): VNode => h('ol', { class: 'ms-in-o' }, ...l.map(section));
   const groups = groupOutline(n).map((g) => (g.head ? h('details', { class: 'ms-in-g' }, h('summary', {}, h('span', {}, ...ui(g.head))), list(g.list)) : list(g.list)));
   const only = onlyIn(n);
+  const ai = notice(n);
   const report = document.documentElement.getAttribute('data-report');
   return h('div', { class: 'ms-in-body', 'data-ms-live': n.id },
     h('p', { class: 'ms-in-of', dir: 'auto' }, title),
+    h('p', { class: 'ms-in-by', role: 'note' }, h('strong', {}, ...ui(ai.lead)), ' ', ...ui(ai.full), only && ' ', ...(only ? ui(only) : []),
+      ...(report ? [' ', h('a', { href: report.replace('{id}', encodeURIComponent(n.id)), target: '_blank', rel: 'noopener' }, ...ui(W.wrong))] : [])),
     filled(n.title) && h('p', { class: 'ms-in-title' }, ...words(n.title)),
     filled(n.line) && h('p', {}, ...words(n.line)),
-    h('p', { class: 'ms-in-by' }, ...ui(W.made), only && ' ', ...(only ? ui(only) : []),
-      ...(report ? [' ', h('a', { href: report.replace('{id}', encodeURIComponent(n.id)), target: '_blank', rel: 'noopener' }, ...ui(W.wrong))] : [])),
     ...(n.outline.length ? groups : [h('ul', { class: 'ms-in-m' }, ...loose.map(moment))]),
     h('p', { class: 'ms-in-more' }, h('a', { href: page }, ...ui(STRINGS.insidePage))));
 }

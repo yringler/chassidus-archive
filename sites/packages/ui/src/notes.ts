@@ -13,8 +13,11 @@ export const MOMENT_KIND: Record<MomentKind, Words> = {
 };
 
 export const NOTES_WORDS = {
-  /** The line that goes with every text a computer wrote. */
-  made: ['Written by computer from the recording. Tap a time to hear it.', 'נכתב על ידי מחשב מתוך ההקלטה. אפשר ללחוץ על זמן כדי לשמוע.'],
+  /** The notice's link to the archive's About page, and that section's heading (`/about#ai-notes`). */
+  about: ['About these notes', 'על הסיכומים'],
+  aboutHead: ['About the AI notes', 'על הסיכומים שנכתבו בבינה מלאכותית'],
+  /** The label of a line of these texts shown away from the notice, as read aloud; on screen it is "AI". */
+  ai: ['Written by AI', 'נכתב בידי בינה מלאכותית'],
   onlyEn: ['In English only for now.', 'באנגלית בלבד לעת עתה.'],
   onlyHe: ['In Hebrew only for now.', 'בעברית בלבד לעת עתה.'],
   wrong: ['Something wrong?', 'מצאתם טעות?'],
@@ -26,6 +29,36 @@ export const NOTES_WORDS = {
   nimshal: ['It stands for', 'הנמשל'],
   playFrom: ['Play from', 'השמעה מ'],
 } as const satisfies Record<string, Words>;
+
+/**
+ * The notice that goes with every text made from a transcript, shown before the text and never dismissible (owner,
+ * 2026-12-23: a best effort by AI on transcripts that are sometimes poor, here to make listening easier; expect mistakes,
+ * and the spoken shiur is the authority). `lead` is bold. `full` is for a page or panel of notes, `short` for a tight
+ * place, with a link to `/about#ai-notes`. No argument: the words of the About page.
+ */
+export function notice(n?: Pick<RecordingNotes, 'map' | 'rough'>): { lead: Words; full: Words; short: Words } {
+  if (n?.map) {
+    const lead: Words = ['The parts and times were marked by AI. Expect mistakes.', 'החלוקה והזמנים סומנו בידי בינה מלאכותית, וצפויות בהם טעויות.'];
+    const rest: Words = ['The recording itself is the authority.', 'הקובע הוא ההקלטה עצמה.'];
+    return { lead, full: rest, short: [`${lead[0]} ${rest[0]}`, `${lead[1]} ${rest[1]}`] };
+  }
+  const rough: Words = n?.rough
+    ? ['The transcript of this class is poor, so rely on these notes even less than usual. ', 'התמלול של שיעור זה באיכות ירודה, ולכן יש להסתמך על הדברים עוד פחות מהרגיל. ']
+    : ['', ''];
+  const poor: Words = n?.rough ? ['', ''] : [' that is sometimes poor', ', שלעיתים איכותו ירודה'];
+  const tap: Words = n ? [' Tap a time to hear it.', ' לחצו על זמן כדי לשמוע.'] : ['', ''];
+  return {
+    lead: ['These notes were written by AI. Expect mistakes.', 'הדברים שלהלן נכתבו בידי בינה מלאכותית, וצפויות בהם טעויות.'],
+    full: [
+      `${rough[0]}They are a best effort, made from a computer transcript${poor[0]}, and are here in the hope that they help. Their only purpose is to make the shiur easier to listen to; the spoken shiur is the authority.${tap[0]}`,
+      `${rough[1]}הם נכתבו כמיטב היכולת על פי תמלול ממוחשב${poor[1]}, ומובאים כאן בתקווה שיועילו. כל מטרתם להקל על ההאזנה לשיעור, והקובע הוא מה שנאמר בשיעור עצמו.${tap[1]}`,
+    ],
+    short: [
+      `Written by AI; expect mistakes. ${rough[0]}The spoken shiur is the authority.`,
+      `נכתב בידי בינה מלאכותית, וצפויות טעויות. ${rough[1]}הקובע הוא השיעור עצמו.`,
+    ],
+  };
+}
 
 /** Which languages the notes are missing, as a sentence; null when both are there. */
 export function onlyIn(n: Pick<RecordingNotes, 'langs'>): Words | null {

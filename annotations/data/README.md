@@ -10,13 +10,15 @@
 | `variant` | which instructions it gets |
 | `dur_s`, `speaker_id`, `taught_year`, `url` | from the catalogs; `taught_year` is a Hebrew year, null when not known |
 
-## public/
+## public.json and public/
 
-Written by `../scripts/public.py`, and only for languages approved in `../config/release.json`: none yet, so the folder does not exist. One folder a table, then `<source>-<nnn>/` (2,000 ids each, or 16 buckets for the sources with long hashed ids), each with JSONL shards and a `manifest.json`.
+`public.json` lists the public tables: `url` of the GitHub release that holds them, `recordings`, `by_language` (spoken), and for each file its `rows`, `bytes` and `sha256`. `../scripts/public.py --release` writes both, for the languages in `../config/release.json`. The files themselves are not in git ([why](../docs/runbook.md#publish)): the sites' data build downloads them into `public/` (ignored by git) and checks each hash. They are `<table>-<source>.jsonl.gz`, one JSON object a line.
+
+**These texts were written by AI from computer transcripts, some of them poor. Expect mistakes; the spoken shiur is the authority.** Say so wherever they are shown.
 
 | Table | One row for | Columns |
 |---|---|---|
-| `cards` | a recording | `qid`, `lang` spoken, `langs` written, `made`, `map` (the Rebbe's voice: times and kinds only), `sessions` (starts of classes, seconds), `sections`, `moments`, `title_*`, `line_*` |
+| `cards` | a recording | `qid`, `lang` spoken, `langs` written, `made`, `map` (the Rebbe's voice: times and kinds only), `rough` (the transcript is poor: grade C, or 2 or less of 5 from the reader), `sessions` (starts of classes, seconds), `sections`, `moments`, `title_*`, `line_*` |
 | `summaries` | a recording | `qid`, `summary_*` |
 | `questions` | a question it answers | `qid`, `s`, `q_*` |
 | `outline` | a section | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`; a held section has its kind as title and no gist |

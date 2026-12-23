@@ -2,15 +2,25 @@
 
 What the sites do with what is made from the transcripts ([../../annotations/](../../annotations/README.md)). Decided 2026-12-23: UX agents looked at the archive, explore and the mini-sites one by one, and the built pages were reviewed again after.
 
-**Nothing in a language is shown until a person has listened.** The switch is `../../annotations/config/release.json`: for each spoken language, the written languages that are approved. It approves none, so `annotations/data/public/` is empty, and every page is as it was before.
+**Hebrew and English classes are on, with a notice; Yiddish is off** (owner, 2026-12-23). Nobody has listened to check them, so every place that shows these texts says first that AI wrote them, that mistakes are to be expected, and that the spoken shiur is the authority ([The notice](#the-notice)). The switch is `../../annotations/config/release.json`: for each spoken language, the written languages that are published. What is private, disputed, or names a person who is not on the approved list is held whatever the switch says.
 
 ## How it gets to a page
 
-1. `annotations/scripts/public.py` copies an allowed list of fields out of the private results into `annotations/data/public/` ([../../annotations/data/README.md](../../annotations/data/README.md)).
-2. `npm run build:data` writes `dist/notes/v1/<id>.json`, one file a recording (`RecordingNotes` in `packages/data/src/types.ts`), and `index.json` with the number of parts in each. They are kept out of `dist/data/v1/`, which the archive and explore copy whole.
+1. `annotations/scripts/public.py` copies an allowed list of fields out of the private results into files of a GitHub release, and lists them in `annotations/data/public.json` ([../../annotations/data/README.md](../../annotations/data/README.md)).
+2. `npm run build:data` downloads the files it lacks, checks their hashes and writes `dist/notes/v1/<id>.json`, one file a recording (`RecordingNotes` in `packages/data/src/types.ts`), and `index.json` with the number of parts in each. They are kept out of `dist/data/v1/`, which the archive and explore copy whole.
 3. The archive prints them into its recording pages. Explore's Worker serves them at `/notes/v1/`, to itself and, with `Access-Control-Allow-Origin: *`, to the mini-sites. So the files are published once, and the archive, already near its file limit, gets none.
 
-To look at pages before anyone has listened: `python3 annotations/scripts/public.py --repo <private> --preview /tmp/preview`, then `npm run build:data -- --annotations /tmp/preview`. Such a build is never deployed or committed.
+To look at every language, approved or not: `python3 annotations/scripts/public.py --repo <private> --preview /tmp/preview`, then `npm run build:data -- --annotations /tmp/preview`. Such a build is never deployed or committed. `--annotations none` builds without notes.
+
+## The notice
+
+The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. Nobody writes their own.
+
+- **`lead` (bold) and `full`**: a page or panel of notes, before the first text AI wrote. A quiet box, never folded, with no close button: a shared link lands there, and a remembered click would hide it from the next person.
+- **`short`**, with a link to the archive's `/about#ai-notes`: tight places. Explore's outline has it above the list. A list of results or stories has it once, over the first one.
+- **`rough`** recordings, whose transcript is poor, get a stronger sentence in both.
+- A line of these texts that stands away from the notice carries the label **AI** (`NOTES_WORDS.ai` read aloud): the part being heard, a result, the row link "What's inside (AI)".
+- Page titles, descriptions for search engines and `AudioObject` data hold none of these texts.
 
 ## Who shows what
 
@@ -38,11 +48,11 @@ Rules behind the table:
 
 ## Shared parts, for whoever builds the next one
 
-- **Words and arrangement**: `@tlt/ui/notes` (`packages/ui/src/notes.ts`): names of moment kinds, the "Written by computer" line, grouping, `sectionAt`. No markup.
+- **Words and arrangement**: `@tlt/ui/notes` (`packages/ui/src/notes.ts`): names of moment kinds, the notice, grouping, `sectionAt`. No markup.
 - **Play from a second** (mini-sites): any element with `data-ms-seek="<seconds>" data-ms-for="<recording id>"` plays the row `#r<id>` of the page from there, or seeks when it is already playing. Give it an `href` to the archive's `/r/<id>?t=<seconds>` for a page without that row.
 - **Mark what is heard** (mini-sites): `data-ms-live="<recording id>"` on a box and `data-s="<second>"` on each part or paragraph in it; the one playing gets `aria-current` (`framework/client/live.ts`).
 - **"What's inside · N parts"**: a row whose recording has notes carries `data-n`; the browser adds the link and `framework/client/inside.ts` draws the panel. `?class=<id>` in the address is the open panel.
-- **"Something wrong?"**: `report_url` in `config/site.json` (`{id}` is replaced by the recording). It is null until the owner picks an address, and then the link appears beside every "Written by computer" line.
+- **"Something wrong?"**: `report_url` in `config/site.json` (`{id}` is replaced by the recording). It is null until the owner picks an address, and then the link appears at the end of every notice.
 
 ## Basi LeGani
 
