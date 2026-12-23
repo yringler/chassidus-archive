@@ -6,6 +6,7 @@
  * /<slug>/today (the Worker), and every pill and card shows (the filter field is never rendered).
  */
 import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
+import { wireNotesSetting } from '@tlt/ui/notes-setting';
 
 const html = document.documentElement;
 const he = (): boolean => html.getAttribute('data-ui') === 'he';
@@ -31,6 +32,8 @@ function relabel(): void {
   if (l) l.href = `?lang=${he() ? 'en' : 'he'}`;
   const q = document.querySelector<HTMLInputElement>('#ix-q');
   if (q) q.placeholder = he() ? 'סינון האוספים: תניא, סיפורים, שם של מגיד שיעור…' : 'Find a collection: Tanya, stories, a teacher’s name…';
+  const p = policy();
+  if (p) wireNotesSetting(document, p, () => (he() ? 'he' : 'en'));
 }
 
 function isDark(): boolean {
@@ -248,7 +251,7 @@ function filter(): void {
       if (q) d.open = true;
       else if ('ixWas' in d.dataset) { d.open = d.dataset['ixWas'] === '1'; delete d.dataset['ixWas']; }
     }
-    document.querySelector<HTMLElement>('[data-ix-today]')?.toggleAttribute('hidden', !!q);
+    for (const el of document.querySelectorAll('[data-ix-today], .ix-door')) el.toggleAttribute('hidden', !!q);
     document.querySelector<HTMLElement>('.ix-dir')?.classList.toggle('ix-q', !!q);
     none.hidden = !q || on.size > 0;
     document.querySelector<HTMLElement>('.ix-dir')?.toggleAttribute('hidden', on.size === 0);

@@ -28,6 +28,15 @@
    "pages": 2
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/niggunim/",
+    "/niggunim/404.html",
+    "/niggunim/about/"
+   ],
+   "pages": 118
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/niggunim/",

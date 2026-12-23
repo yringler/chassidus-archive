@@ -1013,6 +1013,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/wechter/",
+    "/wechter/404.html",
+    "/wechter/about/"
+   ],
+   "pages": 409
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/wechter/",

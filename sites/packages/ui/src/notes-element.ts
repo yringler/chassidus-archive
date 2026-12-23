@@ -63,8 +63,8 @@ const LINE_CSS = `${TOKENS}
 .line { display: flex; align-items: stretch; min-block-size: 2.75rem; }
 .go { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: .5em; padding: .35em .75em; border: 0; border-radius: 0; background: none; text-align: start; font-size: .9em; }
 .go:hover, .txt:hover { background: var(--wa-color-neutral-fill-quiet); }
-.t { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.n { flex: none; display: flex; align-items: center; gap: .45em; color: var(--wa-color-text-link); white-space: nowrap; }
+.t { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; margin-inline-end: auto; }
+.n { flex: none; margin-inline-start: auto; display: flex; align-items: center; gap: .45em; color: var(--wa-color-text-link); white-space: nowrap; }
 .n::after { content: ""; inline-size: .45em; block-size: .45em; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateY(25%) rotate(45deg); }
 .go[aria-expanded=true] .n::after { transform: translateY(-25%) rotate(-135deg); }
 .txt { flex: none; display: flex; align-items: center; gap: .4em; padding: .35em .75em; font-size: .9em; text-decoration: none; white-space: nowrap; }
@@ -228,7 +228,7 @@ export class TltNotes extends HTMLElement {
         if (h.has(cur) !== null) this.show(cur, this.by, false);
         else this.close(true);
       } else if (this.shown) this.draw();
-    }
+    } else if (this.panel && this.panel.lang !== h.lang()) this.draw();
     this.line(h, cur);
     this.place(h);
     this.mark(h);
@@ -251,7 +251,6 @@ export class TltNotes extends HTMLElement {
       const t = this.words(on?.title ?? n?.title ?? null) ?? el('span', {}, this.w(W.name));
       t.className = 't';
       this.go.replaceChildren(el('span', { class: 'ai', 'aria-hidden': 'true' }, 'AI'), t, el('span', { class: 'n' }, open ? this.w(W.hide) : count));
-      this.go.style.justifyContent = 'space-between';
       this.go.setAttribute('aria-expanded', String(open));
       // One name for the whole line: the part being heard changes too often to be read out.
       this.go.setAttribute('aria-label', [this.w(W.name), this.w(W.ai), count].filter(Boolean).join(', '));

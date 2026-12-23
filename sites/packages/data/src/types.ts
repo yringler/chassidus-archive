@@ -2432,6 +2432,34 @@ export interface Guide {
   chapters: GuideChapter[];
 }
 
+// ---------------------------------------------------------------------------
+// aids.json: what there is to help with a subject (packages/data/src/aids.ts, docs/ai-notes-ux.md)
+// ---------------------------------------------------------------------------
+
+/** `Aids`; not in `DATA_FILES`: only the site builds read it. Absent in older builds and the fixture. */
+export const AIDS_FILE = 'aids.json';
+
+/** A page on the mini-sites that helps with a subject, with the words of the link to it. */
+export interface Aid {
+  /** `text`: a chapter of Tanya to follow while a class plays; `guide`: a study guide; `side`: the teachers side by side. The last two are written by AI. */
+  kind: 'text' | 'guide' | 'side';
+  /** Path on the mini-sites' host. */
+  href: string;
+  name: readonly [en: string, he: string];
+  /** What it is, in a sentence about the page: never words from it. */
+  line: readonly [en: string, he: string];
+}
+
+/** In each list: text, guide, side. What has none is not here; without class notes or an open language a part is empty. */
+export interface Aids {
+  /** A chapter of Tanya, or a maamar (its `piece:` sid). */
+  subjects: Record<Sid, Aid[]>;
+  /** The maamarim again, by the key in the address of their page (`PiecePassages.piece`). */
+  pieces: Record<string, Aid[]>;
+  /** The text at the first chapter the class reads from, with the class chosen; guides and comparisons it is one of the classes of. */
+  recordings: Record<RecordingId, Aid[]>;
+}
+
 /** `dist/notes/v1/index.json`. */
 export interface NotesIndex {
   /** `manifest.build` of the data build that wrote them. */

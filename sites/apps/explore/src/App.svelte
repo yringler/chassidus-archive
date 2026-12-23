@@ -11,9 +11,10 @@
   import { player } from './lib/player.svelte';
   import { queue } from './lib/queue.svelte';
   import { pick, tr, ui } from './lib/i18n.svelte';
-  import { SITE, archiveUrl, siteUrl } from './lib/config';
+  import { SITE, STUDY_AIDS, archiveUrl, siteUrl } from './lib/config';
   import Icon from './lib/Icon.svelte';
   import T from './lib/T.svelte';
+  import NotesSetting from './shell/NotesSetting.svelte';
   import PlayerBar from './shell/PlayerBar.svelte';
   import QueueDrawer from './shell/QueueDrawer.svelte';
   import { NAV, VIEW_TITLE } from './shell/nav';
@@ -153,6 +154,7 @@
     {#each NAV as n (n.href)}
       <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}><T {...n.label} /></a>
     {/each}
+    <a class="xp-aids" href={STUDY_AIDS.href}><T {...STUDY_AIDS.label} /></a>
   </nav>
   <div class="xp-tools">
     {#if data.status.index === 'loading'}
@@ -205,8 +207,10 @@
     {#each NAV as n (n.href)}
       <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}><T {...n.label} /></a>
     {/each}
+    <a href={STUDY_AIDS.href}><T {...STUDY_AIDS.label} /></a>
   </nav>
   <div class="xp-menu-tools">
+    <NotesSetting />
     <button class="xp-menu-item" onclick={() => ui.toggle()} lang={ui.lang === 'he' ? 'en' : 'he'}>
       {ui.lang === 'he' ? 'English' : 'עברית'}
     </button>
@@ -246,6 +250,12 @@
     <p class="xp-wait" aria-busy="true"><T en="Loading…" he="טוען…" /></p>
   {/if}
 </main>
+
+<footer class="xp-foot">
+  <NotesSetting />
+  <a href={STUDY_AIDS.href}><T {...STUDY_AIDS.label} /></a>
+  <a href={archiveUrl('/about#ai-notes')}><T en="About the AI notes" he="על הסיכומים שנכתבו בבינה מלאכותית" /></a>
+</footer>
 
 <PlayerBar onqueue={() => drawer?.open()} />
 <QueueDrawer bind:this={drawer} />
@@ -305,6 +315,9 @@
     color: var(--wa-color-text-quiet);
     text-decoration: none;
     border-radius: var(--wa-border-radius-pill);
+  }
+  .xp-nav a {
+    padding-inline: var(--wa-space-xs);
   }
   .xp-nav a:hover,
   .xp-menu-nav a:hover {
@@ -436,6 +449,22 @@
     color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-s);
   }
+  @media (max-width: 100rem) {
+    /* Still announced to screen readers; shown, it would push the links onto a second row while the catalog loads. */
+    .xp-loading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* The seventh link has no room here; the footer and the Stories page have it. */
+  @media (max-width: 78rem) {
+    .xp-nav .xp-aids {
+      display: none;
+    }
+  }
   .xp-banner {
     margin: 0;
     padding: var(--wa-space-s) var(--wa-space-l);
@@ -445,8 +474,23 @@
   .xp-main {
     max-width: 72rem;
     margin-inline: auto;
-    padding: var(--wa-space-l) var(--wa-space-l) 9rem;
+    min-height: calc(100dvh - var(--xp-head-h, 3.85rem) - 6rem);
+    padding: var(--wa-space-l);
     outline: none;
+  }
+  .xp-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-2xs) var(--wa-space-l);
+    max-width: 72rem;
+    margin-inline: auto;
+    /* The last thing on the page clears the player. */
+    padding: 0 var(--wa-space-l) calc(var(--xp-player-h, 0px) + var(--wa-space-l));
+    font-size: var(--wa-font-size-s);
+  }
+  .xp-foot a {
+    padding-block: var(--wa-space-s);
   }
   .xp-wait {
     color: var(--wa-color-text-quiet);
@@ -486,13 +530,14 @@
       margin-inline-start: auto;
       gap: var(--wa-space-2xs);
     }
-    /* Still announced to screen readers; the row is too narrow to show it. */
-    .xp-loading {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+  }
+  /* The AI notes panel (packages/ui/src/notes-element.ts) starts under the header, and the page stands beside it. */
+  :global(html) {
+    --tlt-notes-top: var(--xp-head-h, 3.85rem);
+  }
+  @media (min-width: 64.01rem) {
+    :global(html.tlt-notes-open) :is(.xp-main, .xp-foot) {
+      margin-inline-end: 30rem;
     }
   }
   /* In the family app the native top bar already names the tool, so the brand goes on phones only. */

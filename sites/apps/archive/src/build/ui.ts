@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { UiLanguagePolicy } from '@tlt/data/types';
 import { langSnippet, langSwitchHtml } from '@tlt/ui/lang';
+import { NOTES_OFF_CSS } from '@tlt/ui/notes-setting';
 import { join } from 'node:path';
 import { SITE_STYLES, UI_ROOT, bundlePlayerFiles, cspHash, fontFiles, iconSvg, siteCss } from '@tlt/ui/node';
 
@@ -33,7 +34,7 @@ export async function loadUi(policy: UiLanguagePolicy, fontBase: (fonts: { file:
   const snippet = langSnippet(policy);
   const player = await bundlePlayerFiles();
   return {
-    css,
+    css: `${css}\n${NOTES_OFF_CSS}`,
     fonts,
     player: player.main,
     playerChunks: player.chunks,

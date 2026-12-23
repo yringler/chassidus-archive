@@ -7,6 +7,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type Crumb, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { subjectAids } from '../../../framework/modules/aids';
 import { siblings } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { classes, classHref, dt, leaf, groupPiece, groupPlain, groupTitle, othersLink, partsHtml, partX, pdfLink, SEP, unitOf, whenHtml, type MGroup } from './lib';
@@ -96,7 +97,7 @@ const unit: ModuleDef = {
       return href ? { href, label: groupTitle(ctx, { id: '', kind: 'unit', uid: x, piece: null, rows: rs }) } : null;
     };
     const nav = sib.length > 1 ? siblings(ctx, { label: 'Classes', prev: link(sib[at - 1]), next: link(sib[at + 1]), at: [at + 1, sib.length] }) : '';
-    return `${head}<div class="of-unit${side ? ' has-side' : ''}"><div class="of-unit-main" data-ms-queue data-ms-course>${progress}${list}</div>${side}</div>${nav}`;
+    return `${head}${piece ? subjectAids(ctx, piece) : ''}<div class="of-unit${side ? ' has-side' : ''}"><div class="of-unit-main" data-ms-queue data-ms-course>${progress}${list}</div>${side}</div>${nav}`;
   },
 };
 export default unit;

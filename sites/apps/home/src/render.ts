@@ -2,6 +2,7 @@
  * The landing page's templates: `/` (index.html), `/about` (about.html), `/download` (download.html) and the 404.
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
+import { STUDY_AIDS_NAME, STUDY_AIDS_PATH, STUDY_PARTS } from '@tlt/data/aids';
 import { joinNames, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
 import type { MiniGroup, RegistryEntry, SiteKey } from '@tlt/data/types';
 import { DOWNLOADER_FILES, DOWNLOADER_MANIFEST, DOWNLOADER_RELEASES, DOWNLOADER_SUMS, fileFor, type DlFile } from './downloader';
@@ -229,6 +230,19 @@ function todayStrip(m: PageModel): string {
   );
 }
 
+/** What AI made to help with the classes: the page that gathers it on the collections' host, and each part of it. */
+function studyAids(m: PageModel): string {
+  if (!m.study.parts.length) return '';
+  const page = url(host(m, 'mini'), STUDY_AIDS_PATH);
+  return (
+    `<section class="aids wrap" aria-labelledby="h-aids"><div class="aids-in">` +
+    `<div><h2 id="h-aids"><a href="${esc(page)}">${t(...STUDY_AIDS_NAME)}${icon('arrow', 'fwd')}</a></h2>` +
+    `<p>${t('Made by AI from the recordings, to make a class easier to follow. The spoken shiur is the authority.', 'נעשו בבינה מלאכותית מתוך ההקלטות, כדי להקל על ההאזנה. הקובע הוא השיעור עצמו.')}</p></div>` +
+    `<ul>${m.study.parts.map((p) => `<li><a href="${esc(`${page}#${p}`)}">${t(STUDY_PARTS[p][0], STUDY_PARTS[p][1])}</a></li>`).join('')}</ul>` +
+    `</div></section>`
+  );
+}
+
 function ways(m: PageModel): string {
   const a = url(host(m, 'archive'), '').replace(/\/$/, '');
   const x = url(host(m, 'explore'), '').replace(/\/$/, '');
@@ -384,6 +398,10 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
   const zich = pub.filter((s) => s.src === 'zichronos').map(linked)[0];
   // The teller of zichronos.app as his card names him (the mini-site's name, the data's speaker form).
   const z = m.teachers.find((x) => x.key === 'seligson')?.name ?? { en: 'Reb Michoel Seligson', he: "ר' מיכאל זעליגסאן" };
+  const n = m.study.notes;
+  const notes = n
+    ? { en: `AI notes are ready for ${num(n)} recordings so far, and the transcripts they were made from are not published. `, he: `עד כה יש סיכומי AI ל-${num(n)} הקלטות, והתמלולים שמהם נעשו אינם מתפרסמים. ` }
+    : { en: '', he: '' };
   const block = (h: string, p: string) => `<div><${level}>${h}</${level}><p>${p}</p></div>`;
   return (
     block(
@@ -403,8 +421,8 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
     block(
       t('Not here yet', 'מה עוד חסר'),
       t(
-        'There are no transcripts yet, and the dates most classes were given are unknown: a date on a recording is the day it is about, or the year of the text.',
-        'עדיין אין תמלולים, ותאריכי אמירתם של רוב השיעורים אינם ידועים: תאריך שעל הקלטה הוא היום שהיא עוסקת בו, או שנת הטקסט.',
+        `${notes.en}The dates most classes were given are unknown: a date on a recording is the day it is about, or the year of the text.`,
+        `${notes.he}תאריכי אמירתם של רוב השיעורים אינם ידועים: תאריך שעל הקלטה הוא היום שהיא עוסקת בו, או שנת הטקסט.`,
       ),
     )
   );
@@ -454,7 +472,7 @@ export function renderIndex(m: PageModel, a: Assets): string {
     m,
     a,
     'home',
-    hero(m) + todayStrip(m) + ways(m) + minis(m) + teachers(m) + about(m),
+    hero(m) + todayStrip(m) + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
     `<script>${a.todayScript}</script>`,
   );
 }

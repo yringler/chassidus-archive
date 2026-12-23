@@ -69,7 +69,7 @@ export const FOLLOW = {
   points: ['Vowel points', 'ניקוד'],
   size: ['Text size', 'גודל הטקסט'],
   // The owner's notice (2026-12-23), in the words of `notice()` in packages/ui/src/notes.ts, said of a place.
-  noticeLead: ['The marked line was found by computer. Expect mistakes.', 'השורה המסומנת אותרה במחשב, וצפויות טעויות.'],
+  noticeLead: ['The marked line was found by AI. Expect mistakes.', 'השורה המסומנת אותרה בידי בינה מלאכותית, וצפויות טעויות.'],
   notice: ['It is a best effort, made from a computer transcript that is sometimes poor, and is here in the hope that it helps. Its only purpose is to make the shiur easier to listen to; the spoken shiur is the authority.',
     'הסימון נעשה כמיטב היכולת על פי תמלול ממוחשב, שלעיתים איכותו ירודה, ומובא כאן בתקווה שיועיל. כל מטרתו להקל על ההאזנה לשיעור, והקובע הוא מה שנאמר בשיעור עצמו.'],
   credit: ['Text: Kehot Publication Society, via Sefaria', 'הטקסט: קה״ת, באמצעות ספריא'],

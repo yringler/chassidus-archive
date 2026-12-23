@@ -161,6 +161,15 @@
    "pages": 44
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/gopin/",
+    "/gopin/404.html",
+    "/gopin/about/"
+   ],
+   "pages": 165
+  },
+  {
    "href": "/tanya/",
    "from": [
     "/gopin/tanya/"

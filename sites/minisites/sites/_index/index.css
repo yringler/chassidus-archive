@@ -370,6 +370,44 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
   .ix-dir-row { grid-template-columns: 1fr; }
   .ix-dir-g { min-height: 1.6rem; }
 }
+/* --- study aids: the card on the list, and the page (study-aids.ts) -------- */
+.ix-door { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.25rem; margin-block-start: .9rem; padding: .6rem clamp(.85rem, 2.5vw, 1.4rem); border: 1px solid var(--ix-accent); border-radius: calc(var(--ix-radius) + 6px); background: color-mix(in srgb, var(--ix-accent) 7%, var(--ix-raised)); }
+.ix-door h2 { margin: 0; font-family: var(--ix-serif); font-weight: 600; font-size: 1.15rem; }
+.ix-door h2 a { display: inline-block; padding-block: .3rem; text-decoration: none; }
+.ix-door h2 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.ix-door .ix-pills, .ix-pills.ix-jump { display: flex; }
+.ix-door .ix-pill, .ix-jump .ix-pill { padding-inline: .8rem; }
+.ix-door .ix-pill:hover, .ix-jump .ix-pill:hover { border-color: var(--ix-accent); background: var(--ix-raised); }
+.ix-crumb { font-size: .92rem; color: var(--ix-quiet); }
+.ix-crumb a { display: inline-block; padding-block: .3rem; text-underline-offset: .2em; }
+.ix-notice { max-width: 62rem; margin: .9rem 0 1rem; padding-inline-start: .9rem; border-inline-start: 3px solid var(--ix-accent); color: var(--ix-quiet); }
+.ix-notice strong { color: var(--ix-ink); }
+.ix-sa-part { border-block-start: 1px solid var(--ix-rule); padding-block: 1.1rem 1.4rem; scroll-margin-block-start: .5rem; }
+.ix-sa-part h2 { margin: 0; font-family: var(--ix-serif); font-weight: 500; font-size: clamp(1.35rem, 2.4vw, 1.7rem); line-height: 1.2; }
+.ix-sa-part > .ix-gblurb { margin-block-end: .6rem; max-width: 48rem; }
+.ix-ai { display: inline-block; padding: 0 .4em; border: 1px solid currentColor; border-radius: 4px; font: 600 .7rem/1.5 var(--ix-sans); color: var(--ix-quiet); vertical-align: .12em; }
+.ix-aids { list-style: none; margin: 0; padding: 0; max-width: 48rem; }
+.ix-aids li + li { border-block-start: 1px solid var(--ix-rule); }
+.ix-aids a { display: block; min-height: 2.75rem; padding-block: .45rem; text-decoration: none; }
+.ix-aid-n { display: block; font-weight: 600; text-decoration: underline; text-decoration-color: var(--ix-accent); text-underline-offset: .2em; }
+.ix-aid-l { display: block; font-size: .92rem; color: var(--ix-quiet); }
+.ix-ask { display: flex; gap: .5rem; max-width: 34rem; }
+.ix-ask input { flex: 1; min-width: 0; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid var(--ix-rule); border-radius: 999px; background: var(--ix-raised); color: var(--ix-ink); font: inherit; }
+.ix-ask .ix-btn { min-height: 2.75rem; }
+.ix-part + .ix-part { border-block-start: 1px solid var(--ix-rule); }
+.ix-part summary { min-height: 2.75rem; display: list-item; padding-block: .55rem; cursor: pointer; font-weight: 600; }
+.ix-chips { list-style: none; margin: 0; padding: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ix-chips a { position: relative; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: .6rem; border: 1px solid var(--ix-rule); border-radius: 8px; background: var(--ix-raised); text-decoration: none; font-variant-numeric: tabular-nums; }
+.ix-chips a:hover { border-color: var(--ix-accent); }
+.ix-set { margin: .5rem 0 0; }
+.tlt-ai-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+.tlt-ai-set select { min-height: 2.25rem; max-width: 100%; padding: .2rem .5rem; border: 1px solid var(--ix-rule); border-radius: 8px; background: var(--ix-raised); color: var(--ix-ink); font: inherit; }
+@media (min-width: 64rem) {
+  /* Short parts share a row; the search and Tanya's take the whole of one. */
+  .ix-sa { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+  .ix-sa-search, .ix-sa-tanya { grid-column: 1 / -1; }
+}
+
 @media (max-width: 40rem) {
   .ix-tools > a.ix-wide.ix-wide { display: none; }
   .ix-top { padding-block: .6rem; }
@@ -424,9 +462,11 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
   .ix-card-s .ix-meta { flex-wrap: wrap; }
   .ix-card-s .ix-tag { display: none; }
   .ix-search p { font-size: 1.05rem; }
+  .ix-door { padding: .5rem .75rem .7rem; }
+  .ix-door .ix-pill { padding-inline: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ix-card, .ix-tile, .ix-card::before { animation: none; transition: none; }
 }
 /* Links inside sentences still get a 24px target. */
-.ix-foot-page a, .ix-none a { display: inline-block; padding-block: .2rem; }
+.ix-foot-page a, .ix-none a, .ix-notice a { display: inline-block; padding-block: .2rem; }

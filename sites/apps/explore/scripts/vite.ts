@@ -15,6 +15,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { InlineConfig, Plugin } from 'vite';
+import { NOTES_OFF_CSS } from '@tlt/ui/notes-setting';
 import { STATS_SNIPPET, UI_ROOT, fontFiles, langSnippetFromConfig, siteCss } from '@tlt/ui/node';
 
 export const APP_ROOT = resolve(fileURLToPath(import.meta.url), '../..');
@@ -38,7 +39,7 @@ export interface UiAssets {
 }
 
 export async function uiAssets(): Promise<UiAssets> {
-  const css = Buffer.from(await siteCss('explore', { fontBase: '../fonts' }));
+  const css = Buffer.from((await siteCss('explore', { fontBase: '../fonts' })) + NOTES_OFF_CSS);
   const files = new Map<string, Buffer>([['css/explore.css', css]]);
   for (const f of fontFiles()) files.set(`fonts/${f.file}`, readFileSync(f.from));
   const icons = join(UI_ROOT, 'icons');

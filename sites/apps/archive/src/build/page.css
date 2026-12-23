@@ -496,19 +496,126 @@
     z-index: 5;
     background: var(--wa-color-surface-default);
   }
-  .stick:has(tlt-player:is([data-state='playing'], [data-state='loading'])) .listen-meta {
-    display: none;
+  .stick {
+    margin-block-end: 0;
   }
+  html:not([data-ai='off']) .stick + .listen-meta {
+    margin-block-start: 0;
+  }
+  /* The line under the player: 44 px high from the start, whatever it says. */
   .cn-now {
     display: block;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    padding: var(--wa-space-2xs) 0;
+    font-size: var(--wa-font-size-s);
+    line-height: 1.5;
+    padding-block: calc((2.75rem - 1.5em) / 2);
+  }
+  /* What the line leads to stops below the player that stays in view. */
+  #outline-h,
+  #ai-notes,
+  .cn-o > li {
+    scroll-margin-block-start: 9rem;
+  }
+  :is(#outline-h, .cn-o > li):focus {
+    outline: none;
+  }
+  /* The "AI notes" setting (@tlt/ui/notes-setting): buttons in a sentence, and the menu. */
+  .cn-go {
+    display: inline;
+    vertical-align: baseline;
+    min-block-size: 0;
+    block-size: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--wa-color-text-link);
+    font: inherit;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cn-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--wa-space-m);
+    margin-block: var(--wa-space-xs) 0 !important;
     font-size: var(--wa-font-size-s);
   }
-  .cn-now[hidden] {
-    display: none;
+  .cn-off {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .tlt-ai-set {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--wa-space-xs);
+    inline-size: auto;
+    max-inline-size: 100%;
+    margin: 0;
+    font: inherit;
+  }
+  .tlt-ai-set > select {
+    margin: 0;
+    inline-size: auto;
+    min-inline-size: 6rem;
+    max-inline-size: 100%;
+    font-size: inherit;
+  }
+  /* Its place is kept until the script fills it. Without scripts it, and the buttons, do nothing and are not shown. */
+  .tlt-ai-set[hidden] {
+    visibility: hidden;
+  }
+  @media (scripting: none) {
+    .tlt-ai-set[hidden],
+    .cn-go {
+      display: none;
+    }
+  }
+  .site-foot .foot-ai {
+    margin-block: var(--wa-space-xs) 0;
+  }
+  /* Study aids (a2/aids.ts): plain rows under a page's title, or under the player. */
+  .aids {
+    list-style: none;
+    margin: var(--wa-space-s) 0;
+    padding: 0;
+    border-block-start: 1px solid var(--wa-color-surface-border);
+  }
+  .aids > li {
+    margin: 0;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .aids a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    gap: 0 var(--wa-space-s);
+    min-block-size: 2.75rem;
+    padding-block: var(--wa-space-2xs);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .aids a:hover .aid-n {
+    text-decoration: underline;
+  }
+  .aid-n {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .aid-l {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  @media (max-width: 39.99rem) {
+    .aid-w {
+      display: none;
+    }
   }
   @media (pointer: coarse) {
     .cn-t,

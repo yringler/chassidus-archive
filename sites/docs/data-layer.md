@@ -361,6 +361,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |
 | `calendar/counts.json` | recordings per `cal` sid and per parsha, by role; per `cal` sid the ordinals with role `delivered` / `both` and the headline about/said counts | **[V]** 106 KB |
 | `follow/<work>.<section>.json` | a chapter's printed text and the classes' places in it; 119 with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
+| `aids.json` | which text page, study guide and teachers side by side belong to a subject, a maamar and a recording ([Study aids](#aids)) | **[V]** 1.0 MB |
 | `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
 | `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
 | `transcripts/` | reserved; empty | 0 |
@@ -443,6 +444,22 @@ No site splits a label to get any of this. **[V]** `real.test.ts`: 30 Kislev 578
 - **Only `sure` stays.**
 
 `verify` checks that every class plays, that times are in order and that every place is inside its paragraph. Consumer: tanya's `site:text` ([minisites/tanya.md](minisites/tanya.md#follow-along)).
+
+<a id="aids"></a>
+### Study aids
+
+`src/aids.ts` writes `aids.json` (`Aids`) from the follow files, `guides.json`, the passages and the subjects: links only, never a word of the texts. Consumers: the archive (subject and recording pages), explore (a class's links), the collections (`framework/modules/aids.ts`, `/study-aids/`) and the landing page ([ai-notes-ux.md](ai-notes-ux.md)).
+
+| Field | What |
+|---|---|
+| `subjects` | sid → its aids. A chapter of Tanya has its text; a maamar its guide and the teachers side by side |
+| `pieces` | the same for a maamar by its key on the `maamarim` site (first 10 hex digits of `sha256(piece_sid)`) |
+| `recordings` | recording id → the text at the first chapter it reads from (`?with=<id>`), and the guides made from it |
+| `Aid.kind` | `text`, `guide` or `side`; a list is in that order |
+| `Aid.href` | path on the collections' host |
+| `Aid.name`, `Aid.line` | English and Hebrew; `line` of a chapter's text gives its number of classes and their languages, most first |
+
+A maamar has `side` when two teachers or more, the Rebbe not counted, speak on its passages. `verify` checks that every key is a subject or a recording; `npm run check:links` that every address was built, and that the number of classes is the one on the page. `readStudyAids` reads the file with the counts of notes and stories, for the pages that gather them.
 
 <a id="mini-site-contract"></a>
 ## Mini-site contract

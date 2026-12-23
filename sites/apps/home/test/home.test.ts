@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
 import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
-import { cardAttrs, isSafeCssValue } from '../src/render';
+import { cardAttrs, isSafeCssValue, renderIndex, type Assets } from '../src/render';
 import { cspHash } from '../src/ui';
 
 const FIX = join(SITES_ROOT, 'packages/data/fixtures');
@@ -194,6 +194,23 @@ describe('registry checks', () => {
     const e = reg().sites[0]!;
     e.card.vars['--x'] = 'url(https://evil)';
     expect(cardAttrs(e).style).not.toContain('evil');
+  });
+});
+
+describe('the study aids strip', () => {
+  const assets: Assets = { css: '', headScripts: [], todayScript: '', downloadScript: '', langSwitch: '', ogImage: '/og.png' };
+  it('stands between today and the two sites, with a link to each part there is', async () => {
+    const { model } = await build('sites.json');
+    const html = renderIndex({ ...model, study: { notes: 1234, parts: ['guides', 'tanya'] } }, assets);
+    expect([...html.matchAll(/href="https:\/\/collections[^"]*(\/study-aids\/[^"]*)"/g)].map((m) => m[1])).toEqual(['/study-aids/', '/study-aids/#guides', '/study-aids/#tanya']);
+    const at = ['id="today"', 'id="h-aids"', 'id="h-ways"'].map((x) => html.indexOf(x));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(html).toContain('AI notes are ready for 1,234 recordings');
+  });
+  it('is not there when there are none, and nothing is said of notes', async () => {
+    const { model } = await build('sites.json');
+    const html = renderIndex({ ...model, study: { notes: 0, parts: [] } }, assets);
+    expect(html).not.toMatch(/study-aids|AI notes|no transcripts/);
   });
 });
 

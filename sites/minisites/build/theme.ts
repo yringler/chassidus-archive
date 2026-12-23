@@ -7,6 +7,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { CardTokens } from '@tlt/data/types';
+import { NOTES_OFF_CSS } from '@tlt/ui/notes-setting';
+import { transformSync } from 'esbuild';
 import { brandScale, contrast } from './brand-scale.mjs';
 import type { SiteJson } from './config';
 import { fontFaces, fontRegistry } from './fonts';
@@ -48,7 +50,7 @@ export function waBase(theme: SiteJson['wa']['theme'], palette: SiteJson['wa']['
 }
 
 export function frameworkCss(): string {
-  return readFileSync(join(FRAMEWORK_DIR, 'styles/framework.css'), 'utf8');
+  return `${readFileSync(join(FRAMEWORK_DIR, 'styles/framework.css'), 'utf8')}\n${NOTES_OFF_CSS}\n`;
 }
 
 /** The footer_links styles, for a site that sets site.json `footer_links` only. */
@@ -119,17 +121,17 @@ export function buildTheme(site: SiteJson, siteThemeCss: string): ThemeOut {
   const head = fams[0] ?? 'serif';
   const body = fams[1] ?? fams[0] ?? 'system-ui';
   const fontDefaults = `:where(:root) {\n  --wa-font-family-heading: ${head}, serif;\n  --wa-font-family-body: ${body}, system-ui, sans-serif;\n  --wa-font-family-longform: ${head}, serif;\n}\n`;
-  const css = [
-    `/* ${site.slug}: Web Awesome ${site.wa.theme} theme, ${site.wa.palette} palette (free tier), native styles */`,
+  // Spaces and comments cost a tenth and a quarter of the gzip bytes; the header and the /*! notices stay. Only spaces: the
+  // rules are the ones written, in their order.
+  const css = `/* ${site.slug}: Web Awesome ${site.wa.theme} theme, ${site.wa.palette} palette (free tier), native styles */\n${transformSync([
     waBase(site.wa.theme, site.wa.palette),
     faces.css,
     fontDefaults,
     frameworkCss(),
     ...(site.footer_links?.length ? [footerLinksCss()] : []),
     scale.css,
-    `/* ${site.slug}/theme.css */`,
     siteThemeCss,
-  ].join('\n').replace(/\/\*(?!!)[\s\S]*?\*\//g, (c, i: number) => (i === 0 ? c : '')); // comments cost a quarter of the gzip bytes; keep the header and /*! notices
+  ].join('\n'), { loader: 'css', minifyWhitespace: true, legalComments: 'inline', logLevel: 'error' }).code}`;
 
   // Card tokens in the site's default scheme (a dark site's card is dark in sites.json).
   const L = site.wa.scheme === 'dark'

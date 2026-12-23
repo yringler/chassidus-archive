@@ -12,6 +12,7 @@
 import type { Facet, Ordinal, Series, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, LANG_NAMES, S } from '../../build/strings';
+import { aidRows } from './aids';
 import { dayText, type Entry, folds, partStrip, type Sec, expandAll, hebYear, INDEX_OVER, monthGrid, plainText, recCount, sectionIndex, secs, sibs, TRIGGER, type Teach, unlink, whoTable, yearCalGrid, yearGrid } from './secs';
 export { TRIGGER } from './secs';
 
@@ -974,6 +975,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
       ...(spec.lede ?? []),
     ]) +
     (aliases.length && page === 1 ? `<p class="count">${ctx.ui('Also called', 'נקרא גם')}: ${aliases.map((a) => ctx.text(a)).join(', ')}</p>` : '') +
+    (page === 1 ? aidRows(ctx, model, model.aids.subjects[s.sid]) : '') +
     (spec.nav ?? '') +
     (page === 1 ? note + (spec.top ?? '') : '') +
     (page === 1 || bySp ? section(ctx.ui('Speakers', 'מגידי שיעור'), who) : '') +

@@ -63,6 +63,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/hemshechim/",
+    "/hemshechim/404.html",
+    "/hemshechim/about/"
+   ],
+   "pages": 130
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/hemshechim/",

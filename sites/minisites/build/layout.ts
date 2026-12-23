@@ -5,6 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { Bilingual, SiteConfig, Src } from '@tlt/data/types';
+import { notesSettingHtml } from '@tlt/ui/notes-setting';
 import { STATS_SNIPPET } from '@tlt/ui/stats';
 import { STRINGS } from '../framework/shared/i18n';
 import { esc } from '../framework/shared/vnode';
@@ -55,7 +56,7 @@ export interface Chrome {
   progress?: string | null;
   /** Where the files of class notes are served (explore's Worker), when there are any. */
   notes?: string | null;
-  /** URL of the shard that says which recordings can be followed in the text (`site:text`), or null. */
+  /** URL of the index that says where recordings can be followed in the text (build/texts.ts), or null. */
   follow?: string | null;
   /** `<link rel="alternate">` entries (ctx.alternate), e.g. feeds. */
   alternates?: { href: string; type: string; title: Bilingual }[];
@@ -125,7 +126,7 @@ ${o.main}
 </main>
 <footer class="ms-footer">
 ${footerLinksHtml(s.footer_links)}<div class="ms-footer-row">${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
-<p class="ms-footer-links"><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p></div>
+<p class="ms-footer-links"><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a>${ch.notes ? ` · <a href="/study-aids/">${t('studyAids')}</a>` : ''}</p>${ch.notes ? notesSettingHtml() : ''}</div>
 </footer>
 <ms-player hidden></ms-player>
 </body>

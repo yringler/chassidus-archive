@@ -51,7 +51,7 @@ export function setNotesMode(mode: NotesMode, p: Pick<LangPolicy, 'cookie'>): vo
  * does nothing without script. Its words are set by the script, because an `<option>` cannot hold both languages.
  */
 export function notesSettingHtml(): string {
-  const label = (w: Pair): string => `<span class="ui-en">${w[0]}</span><span class="ui-he" lang="he">${w[1]}</span>`;
+  const label = (w: Pair): string => `<span class="ui-en">${w[0]}</span><span class="ui-he" lang="he" dir="rtl">${w[1]}</span>`;
   return `<label class="tlt-ai-set" hidden>${label(SETTING_WORDS.label)} <select data-tlt-ai-set></select></label>`;
 }
 

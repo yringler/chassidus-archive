@@ -1,6 +1,6 @@
 /**
  * boot.js: the one client script every archive page loads (about 0.4 KB compressed). It
- * runs nothing on a page without interaction; it only loads the feature scripts when the
+ * runs nothing itself on a page without interaction; it only loads the feature scripts when the
  * page or the reader asks for them (concept-static.md, "JavaScript on the page"):
  *
  * - `[data-filter]` list or `table[data-sort]` on the page → filter.js
@@ -10,6 +10,7 @@
  * - `[data-live]` outline of a recording                    → live.js
  * - `[data-search-page]` (the /search page)                → search.js, page mode
  * - `[data-inside]` on it, when there are class notes       → inside.js, moments inside classes
+ * - the "AI notes" setting, in every footer               → ai.js
  * - first focus of a `[data-search-box]` form (the header) → search.js, suggestions
  * - the first `playing` of an `<audio>` on the page         → nav.js (audio across pages)
  *
@@ -25,6 +26,7 @@ const scan = (root: ParentNode): void => {
   if (root.querySelector('[data-live]')) void import('./live').then((m) => m.init(root));
   if (root.querySelector('[data-search-page]')) void import('./search').then((m) => m.page(root));
   if (root.querySelector('[data-inside]')) void import('./inside').then((m) => m.init(root));
+  void import('./ai').then((m) => m.wire());
 };
 
 const box = (t: EventTarget | null): void => {

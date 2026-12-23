@@ -19,6 +19,15 @@
    "pages": 1
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/seligson/",
+    "/seligson/404.html",
+    "/seligson/about/"
+   ],
+   "pages": 1146
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/seligson/",

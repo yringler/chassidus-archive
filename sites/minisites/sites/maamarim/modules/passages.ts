@@ -9,6 +9,7 @@
  * params: none
  */
 import type { Passage, PiecePassages, RecordingDetail, TextPair } from '@tlt/data/types';
+import { AID_NAME } from '@tlt/data/aids';
 import { NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { bi, esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { group, siblings, sortInClass } from '../../../framework/modules/util';
@@ -22,6 +23,8 @@ type Part = Passage['at'][number];
 /** Parts of one teacher on one passage that show before the rest fold. */
 const SHOWN = 2;
 
+/** The name of these pages everywhere (docs/ai-notes-ux.md "Words"). */
+const SIDE = AID_NAME.side;
 const text = (t: TextPair | null): string => (t ? bi(t[0], t[1]) : '');
 const plural = (n: number, en: [string, string], he: [string, string]): string => bi(n === 1 ? en[0] : `${num(n)} ${en[1]}`, n === 1 ? he[0] : `${num(n)} ${he[1]}`);
 const nTeachers = (n: number): string => plural(n, ['1 teacher', 'teachers'], ['מגיד שיעור אחד', 'מגידי שיעור']);
@@ -86,7 +89,7 @@ function byline(ctx: SiteCtx): string {
 
 function index(ctx: SiteCtx, p: PieceInfo, info: Info, base: string): string {
   const classes = p.rows.filter((r) => r.speaker_id !== REBBE).length;
-  return `<header class="piece-head ms-pagehead"><h1>${bi('Passage by passage', 'קטע אחר קטע')}</h1><p class="ms-sub"><a href="${esc(pieceHref(ctx, p))}">${pieceName(p)}</a>${sep}${nTeachers(info.teachers.length)}${sep}${bi(`from ${num(info.rows.size)} of its ${num(classes)} classes so far`, `מתוך ${num(info.rows.size)} מ-${num(classes)} השיעורים עליו, עד כה`)}</p></header>`
+  return `<header class="piece-head ms-pagehead"><h1>${bi(...SIDE)}</h1><p class="ms-sub"><a href="${esc(pieceHref(ctx, p))}">${pieceName(p)}</a>${sep}${nTeachers(info.teachers.length)}${sep}${bi(`from ${num(info.rows.size)} of its ${num(classes)} classes so far`, `מתוך ${num(info.rows.size)} מ-${num(classes)} השיעורים עליו, עד כה`)}</p></header>`
     + byline(ctx)
     + `<p class="pv-how">${bi('The passages of the maamar, in its order. Open one to see what each teacher says on it, and hear him from that point.', 'קטעי המאמר, לפי סדרם. פתחו קטע כדי לראות מה אומר עליו כל מגיד שיעור, ולשמוע אותו משם.')}</p>`
     + `<ol class="pv-list">${info.set.passages.map((x) => `<li><a href="${esc(`${base}${x.id}/`)}">${text(x.title)}</a><span class="pv-who">${teachersOn(info, x).map((t) => ctx.speakerHtml(t)).join(sep)}</span></li>`).join('')}</ol>`;
@@ -119,10 +122,10 @@ const passages: ModuleDef = {
       const y = p.labelYear === false ? p.year : null;
       const of = { en: `${p.label}${y ? ` ${y}` : ''}`, he: `${p.label}${y ? ` ${hebYear(y)}` : ''}` };
       const trail = [...trailOf(ctx, p), { href: pieceHref(ctx, p), label: pieceName(p) }];
-      out.push({ path, vars, title: { en: `${of.en}, passage by passage`, he: `${of.he}, קטע אחר קטע` }, trail, crumb: bi('Passage by passage', 'קטע אחר קטע'), data: { sid: p.sid, at: null } satisfies Data });
+      out.push({ path, vars, title: { en: `${of.en}: ${SIDE[0].toLowerCase()}`, he: `${of.he}: ${SIDE[1]}` }, trail, crumb: bi(...SIDE), data: { sid: p.sid, at: null } satisfies Data });
       info.set.passages.forEach((x, at) => out.push({
         path: `${path}${x.id}/`, vars, title: { en: `${x.title[0] ?? x.title[1] ?? ''}: ${of.en}`, he: `${x.title[1] ?? x.title[0] ?? ''}: ${of.he}` },
-        trail: [...trail, { href: passagesHref(ctx, p) as string, label: bi('Passage by passage', 'קטע אחר קטע') }], crumb: text(x.title), data: { sid: p.sid, at } satisfies Data,
+        trail: [...trail, { href: passagesHref(ctx, p) as string, label: bi(...SIDE) }], crumb: text(x.title), data: { sid: p.sid, at } satisfies Data,
       }));
     }
     return out;

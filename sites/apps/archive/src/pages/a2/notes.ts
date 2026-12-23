@@ -5,7 +5,8 @@
  * live.js marks the section being heard.
  */
 import type { NoteMoment, NoteSection, RecordingDetail, RecordingNotes, TextPair } from '@tlt/data/types';
-import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, notice, onlyIn, placeMoments, type Words } from '@tlt/ui/notes';
+import { groupOutline, MOMENT_KIND, NOTES_WORDS as W, notice, onlyIn, partsOf, placeMoments, type Words } from '@tlt/ui/notes';
+import { notesSettingHtml, SETTING_WORDS } from '@tlt/ui/notes-setting';
 import type { Ctx, Model } from '../../build/contract';
 
 /** Questions listed before the rest is folded. */
@@ -19,6 +20,28 @@ const GROUPS = 16;
 export function words(ctx: Ctx, t: TextPair | null): string {
   if (!t) return '';
   return t[0] !== null && t[1] !== null ? ctx.ui(ctx.esc(t[0]), ctx.esc(t[1])) : ctx.text(t[0] ?? t[1], t[0] === null ? 'he' : 'en');
+}
+
+/** The button that puts the setting off or back on (@tlt/ui/notes-setting; client/ai.ts makes it work). */
+export const notesSwitch = (ctx: Ctx, to: 'on' | 'off'): string =>
+  `<button type="button" class="cn-go" data-tlt-ai-go="${to}">${to === 'off' ? ctx.ui(...SETTING_WORDS.turnOff) : ctx.ui(...SETTING_WORDS.turnOn)}</button>`;
+
+/** The one line that stands in place of what "Off" hides. */
+export const notesOff = (ctx: Ctx, attrs = ''): string => `<p class="cn-off" data-ai-off${attrs}>${ctx.ui(...SETTING_WORDS.isOff)} ${notesSwitch(ctx, 'on')}</p>`;
+
+const NOTES_ID = 'ai-notes';
+const OUTLINE_ID = 'outline-h';
+
+/**
+ * The line under the player: how much there is, and, once it plays, the part being heard (client/live.ts). It is a link to
+ * the outline that works without JavaScript, and it takes its place from the start.
+ */
+export function notesLine(ctx: Ctx, n: Pick<RecordingNotes, 'outline' | 'moments'>): string {
+  const what: Words = n.outline.length ? partsOf(n.outline.length) : W.inside;
+  return (
+    `<a class="cn-now" href="#${n.outline.length || n.moments.length ? OUTLINE_ID : NOTES_ID}" data-now data-ai-part>` +
+    `<small class="cn-ai" aria-hidden="true">AI</small><span class="vh">${ctx.ui(...W.ai)}</span> · <span data-now-part>${ctx.ui(...what)}</span></a>`
+  );
 }
 
 const filled = (t: TextPair | null): t is TextPair => !!t && (t[0] !== null || t[1] !== null);
@@ -58,12 +81,12 @@ export function notesBlock(ctx: Ctx, model: Model, r: RecordingDetail, n: Record
     return more <= 2 ? ol(li) : `${ol(li.slice(0, shown))}<details class="fold cn-g"><summary>${ctx.ui(`${more} more`, `עוד ${more}`)}</summary>${ol(li.slice(shown))}</details>`;
   };
   const outline = n.outline.length
-    ? `<h2 id="outline-h">${ui(n.map ? W.map : W.outline)} <span class="count">${ctx.ui(`${n.outline.length} parts`, `${n.outline.length} חלקים`)}</span></h2>` +
+    ? `<h2 id="${OUTLINE_ID}">${ui(n.map ? W.map : W.outline)} <span class="count">${ctx.ui(`${n.outline.length} parts`, `${n.outline.length} חלקים`)}</span></h2>` +
       (groups.length === 1
         ? first(groups[0]!.list.map(section))
         : first(groups.map((g) => `<details class="fold cn-g"><summary><h3>${g.head ? ui(g.head) : ''}</h3> <span class="count"><bdi dir="ltr">${ctx.duration(g.list[0]!.s)}–${ctx.duration(g.list.at(-1)!.e)}</bdi> · ${g.list.length === 1 ? ctx.ui('1 part', 'חלק אחד') : ctx.ui(`${g.list.length} parts`, `${g.list.length} חלקים`)}</span></summary>${list(g.list)}</details>`), (x) => x.join(''), GROUPS))
     : loose.length
-      ? `<h2 id="outline-h">${ui(W.inside)} <span class="count">${loose.length}</span></h2>${first(loose.map(point))}`
+      ? `<h2 id="${OUTLINE_ID}">${ui(W.inside)} <span class="count">${loose.length}</span></h2>${first(loose.map(point))}`
       : '';
 
   const ask = (q: RecordingNotes['questions'][number]) => `<li>${time(q.s)}<span>${words(ctx, q.q)}</span></li>`;
@@ -83,6 +106,8 @@ export function notesBlock(ctx: Ctx, model: Model, r: RecordingDetail, n: Record
   const by =
     `<p class="cn-by" role="note"><strong>${ui(ai.lead)}</strong> ${ui(ai.full)}${only ? ` ${ui(only)}` : ''}` +
     (report ? ` <a href="${ctx.esc(report.replace('{id}', encodeURIComponent(r.id)))}" rel="noopener" data-no-swap>${ui(W.wrong)}</a>` : '') +
-    `</p>`;
-  return `<section class="cn" data-live="${ctx.esc(r.id)}">${by}${card}${outline}</section>`;
+    ` ${notesSwitch(ctx, 'off')}</p>`;
+  // The setting is also here, at the end, where someone who has read them decides.
+  const foot = `<p class="cn-foot"><a href="/about#ai-notes">${ui(W.about)}</a>${notesSettingHtml()}</p>`;
+  return `<section class="cn" id="${NOTES_ID}" data-live="${ctx.esc(r.id)}" data-ai-part>${by}${card}${outline}${foot}</section>${notesOff(ctx)}`;
 }

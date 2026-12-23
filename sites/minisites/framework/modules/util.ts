@@ -127,17 +127,27 @@ export function bySeries(rows: RecordingDetail[], ctx?: SiteCtx): [string | null
     || b[1].length - a[1].length);
 }
 
-/** Language chips over the rows inside the page (`data-l`), only when there are two or more languages. */
+/** "With AI notes 60": for a list where some classes have them and some do not, and enough do to be worth a choice. */
+function notesChip(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const n = rows.filter((r) => ctx.model.notes.has(r.id)).length;
+  return n < 10 || n === rows.length ? '' : `<button type="button" class="ms-chip" data-ms-with data-ai-part aria-pressed="false">${ctx.t('withNotes')} <span class="ms-n">${num(n)}</span></button>`;
+}
+
+/**
+ * Language chips over the rows inside the page (`data-l`), only when there are two or more languages, and after them the
+ * chip for those with AI notes, which goes together with any language (client/page.ts initFilters).
+ */
 export function langChips(ctx: SiteCtx, rows: RecordingDetail[]): string {
   const c = new Map<string, number>();
   for (const r of rows) if (r.l) c.set(r.l, (c.get(r.l) ?? 0) + 1);
-  if (c.size < 2) return '';
+  const notes = notesChip(ctx, rows);
+  if (c.size < 2) return notes && `<div class="ms-chips" role="group" data-ms-chips="l" data-ai-part>${notes}</div>`;
   const order = ['he', 'yi', 'en'] as const;
   const btns = order
     .filter((l) => c.has(l))
     .map((l) => `<button type="button" class="ms-chip" data-v="${l}" aria-pressed="false">${ctx.t(l)} <span class="ms-n">${num(c.get(l) ?? 0)}</span></button>`)
     .join('');
-  return `<div class="ms-chips" role="group" data-ms-chips="l"><span class="ms-chips-k">${ctx.t('language')}</span><button type="button" class="ms-chip" data-v="" aria-pressed="true">${ctx.t('all')}</button>${btns}</div>`;
+  return `<div class="ms-chips" role="group" data-ms-chips="l"><span class="ms-chips-k">${ctx.t('language')}</span><button type="button" class="ms-chip" data-v="" aria-pressed="true">${ctx.t('all')}</button>${btns}${notes}</div>`;
 }
 
 /** Speaker chips (`data-sp`) for a shelf, top `max` speakers. */

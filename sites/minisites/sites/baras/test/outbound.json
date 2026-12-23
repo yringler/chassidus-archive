@@ -12,6 +12,15 @@
    "pages": 20
   },
   {
+   "href": "/study-aids/",
+   "from": [
+    "/baras/",
+    "/baras/404.html",
+    "/baras/about/"
+   ],
+   "pages": 20
+  },
+  {
    "href": "/tanya/",
    "from": [
     "/baras/about/"

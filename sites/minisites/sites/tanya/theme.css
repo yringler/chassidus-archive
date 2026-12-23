@@ -107,7 +107,6 @@ ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
 /* Follow along with the text (`site:text`): the printed page. The bar, the line and the circles are ink, so none of them
    leans on colour alone; gilt is only the tint behind the words being read. */
 main[data-module="site:text"] { --ms-column: 44rem; }
-.tn-opentext { text-align: center; }
 .tn-class { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
 .tn-class p { margin: 0; flex: 1 1 14rem; }
 .tn-textbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem 1rem; }

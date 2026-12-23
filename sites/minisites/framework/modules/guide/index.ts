@@ -59,7 +59,6 @@ function words(t: TextPair | null): string {
   return bi(t[0], t[1]).replace(/\*([^*]+)\*/g, '<i>$1</i>').replaceAll('G-d', '<span class="gd-nb">G-d</span>');
 }
 const plain = (s: string | null): string => (s ?? '').replaceAll('*', '');
-const title = (t: TextPair) => ({ en: plain(t[0]), he: plain(t[1]) });
 const chapterN = (n: number): string => bi(`Chapter ${n}`, `פרק ${hebNum(n)}`);
 
 /** The site's guides. */
@@ -206,7 +205,7 @@ function front(ctx: SiteCtx, g: Guide): string {
   const terms = [...new Map(g.chapters.flatMap((c) => c.terms).reverse().map((t) => [t.key, t])).values()].sort((a, b) => plain(a.term[0]).localeCompare(plain(b.term[0]), 'en'));
   const [st, me] = [kind('story'), kind('mashal')];
   const sub = [bi(`${g.chapters.length} chapters`, `${g.chapters.length} פרקים`), bi(`${g.classes.length} classes`, `${g.classes.length} שיעורים`), `${num(ctx.stats(rows).h)} ${ctx.t('hours')}`].join(SEP);
-  return `${pageHead(ctx, words(g.title), sub)}${ai(false, true)}<p>${words(g.overview)}</p>`
+  return `${pageHead(ctx, `${w(W.guide)}: ${words(g.title)}`, sub)}${ai(false, true)}<p>${words(g.overview)}</p>`
     + `${links(W.read, g.links)}<p><a href="${esc(guidePath(g, 'print'))}">${w(W.print)}</a></p><h2>${w(W.chapters)}</h2><ol class="gd-toc">${toc}</ol>`
     + fold(w(W.stories), st.length, list(st)) + fold(w(W.meshalim), me.length, list(me)) + fold(w(W.terms), terms.length, termList(terms))
     + fold(w(W.classes), rows.length, classList(ctx, g, g.classes));
@@ -237,7 +236,7 @@ const guide: ModuleDef = {
     return all.flatMap((g): PageSpec[] => {
       const path = route.path.replace(':guide', g.slug);
       if (route.path.endsWith('/print/')) return [{ path, vars: {}, title: { en: `${plain(g.title[0])}: ${W.print[0]}`, he: `${plain(g.title[1])}: ${W.print[1]}` }, crumb: w(W.printNow), data: { g } satisfies GuidePage }];
-      if (!route.path.includes(':chapter')) return [{ path, vars: { guide: g.slug }, title: title(g.title), data: { g } satisfies GuidePage }];
+      if (!route.path.includes(':chapter')) return [{ path, vars: { guide: g.slug }, title: { en: `${W.guide[0]}: ${plain(g.title[0])}`, he: `${W.guide[1]}: ${plain(g.title[1])}` }, crumb: words(g.title), data: { g } satisfies GuidePage }];
       return g.chapters.map((ch) => ({
         path: path.replace(':chapter', String(ch.n)), vars: { guide: g.slug, chapter: String(ch.n) }, crumb: chapterN(ch.n), data: { g, ch } satisfies GuidePage,
         title: { en: `${plain(ch.title[0])} (${plain(g.title[0])}, ${ch.n})`, he: `${plain(ch.title[1])} (${plain(g.title[1])}, ${hebNum(ch.n)})` },

@@ -9,6 +9,8 @@ import { STRINGS, type StringKey } from '../shared/i18n';
 import { heroId } from '../shared/today';
 import type { RowData } from '../shared/row';
 import { normalize } from '@tlt/data-client';
+import { NOTES_WORDS } from '@tlt/ui/notes';
+import { NOTES_EVENT, notesMode } from '@tlt/ui/notes-setting';
 import { recent, store, type RowLite } from './store';
 import { tr } from './i18n';
 import { initPrefs, langChip, pick, updateProgress } from './prefs';
@@ -50,6 +52,8 @@ export function rowLite(li: Element): RowLite | null {
     if (by) s = JSON.parse(by) as RowLite['s'];
   }
   const d = Number(li.getAttribute('data-d'));
+  const n = li.getAttribute('data-n');
+  const f = li.getAttribute('data-f');
   return {
     id,
     t: li.querySelector('.ms-row-t')?.textContent ?? '',
@@ -58,6 +62,8 @@ export function rowLite(li: Element): RowLite | null {
     p: au.p ? full(au.p) : null,
     a: (au.a ?? []).map(full),
     k: li.querySelector<HTMLAnchorElement>('.ms-row-src, .ms-play-link')?.getAttribute('href') ?? null,
+    ...(n === null ? {} : { n: Number(n) }),
+    ...(f ? { f } : {}),
   };
 }
 
@@ -73,24 +79,48 @@ export function addDownloadLinks(root: ParentNode): void {
   }
 }
 
-/** Adds "What's inside · N parts" to every row that has class notes (`data-n`); main.ts opens the panel. */
-export function addInsideLinks(root: ParentNode): void {
-  for (const li of Array.from(root.querySelectorAll('.ms-row[data-n]'))) {
+/** framework.css puts a row's links under its title at this width. */
+const NARROW = matchMedia('(max-width: 40rem)');
+
+/**
+ * Adds the "AI notes" button to every row that has them (`data-n`) and "Follow in the text" to every row that can be followed
+ * (`data-f`); main.ts acts on both. On a phone the button ends the line of the length and the language, where there is room
+ * for it, and on a desk it is the first of the links: called again when the width changes, it moves.
+ */
+export function addNotesLinks(root: ParentNode): void {
+  for (const li of Array.from(root.querySelectorAll('.ms-row:is([data-n], [data-f])'))) {
     const links = li.querySelector('.ms-row-links');
-    if (!links || links.querySelector('.ms-row-in')) continue;
-    const n = Number(li.getAttribute('data-n'));
-    const a = document.createElement('a');
-    a.className = 'ms-row-in';
-    a.href = `?class=${encodeURIComponent(li.getAttribute('data-id') ?? '')}`;
-    a.append(n > 0 ? biNode('insideParts', { n }) : biNode('inside'));
-    links.prepend(a);
+    const id = encodeURIComponent(li.getAttribute('data-id') ?? '');
+    if (!links) continue;
+    const text = li.getAttribute('data-f');
+    if (text && !links.querySelector('.ms-row-txt')) {
+      const a = document.createElement('a');
+      a.className = 'ms-row-txt';
+      a.href = `${text}?with=${id}`;
+      a.append(biNode(NOTES_WORDS.follow));
+      links.prepend(a);
+    }
+    if (!li.hasAttribute('data-n')) continue;
+    let a = li.querySelector<HTMLAnchorElement>('.ms-row-in');
+    if (!a) {
+      a = document.createElement('a');
+      a.className = 'ms-row-in';
+      a.href = `?class=${id}`;
+      a.setAttribute('data-ai-part', '');
+      a.append(biNode(NOTES_WORDS.name));
+    }
+    const meta = NARROW.matches ? li.querySelector('.ms-row-meta') : null;
+    if (a.parentElement === (meta ?? links)) continue;
+    if (meta) meta.append(a);
+    else links.prepend(a);
   }
 }
+NARROW.addEventListener('change', () => addNotesLinks(document));
 
 export function markHeard(root: ParentNode): void {
   updateProgress();
   addDownloadLinks(root);
-  addInsideLinks(root);
+  addNotesLinks(root);
   for (const li of Array.from(root.querySelectorAll('.ms-row[data-id]'))) {
     li.classList.toggle('is-heard', store.isDone(li.getAttribute('data-id') ?? ''));
   }
@@ -113,7 +143,8 @@ export function markCurrent(id: string | null): void {
 
 // --- filters ---------------------------------------------------------------
 
-interface FilterState { l: string; sp: string; d: string; q: string }
+interface FilterState { l: string; sp: string; d: string; q: string; n: boolean }
+const filtered = (st: FilterState): boolean => !!(st.l || st.sp || st.d || st.q || st.n);
 
 async function loadShard(box: HTMLElement): Promise<void> {
   const url = box.getAttribute('data-ms-shard');
@@ -150,31 +181,85 @@ async function loadShard(box: HTMLElement): Promise<void> {
 function apply(main: HTMLElement, st: FilterState): void {
   const q = st.q ? normalize(st.q) : '';
   const words = q.split(' ').filter(Boolean);
-  for (const box of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-filterable]'))) {
+  const boxes = Array.from(main.querySelectorAll<HTMLElement>('[data-ms-filterable]'));
+  for (const box of main.matches('[data-ms-filterable]') ? [main, ...boxes] : boxes) {
     for (const li of Array.from(box.querySelectorAll<HTMLElement>('.ms-row'))) {
-      let ok = (!st.l || li.dataset['l'] === st.l) && (!st.sp || li.dataset['sp'] === st.sp) && inRange(li.dataset['d'], st.d);
+      let ok = (!st.l || li.dataset['l'] === st.l) && (!st.sp || li.dataset['sp'] === st.sp) && inRange(li.dataset['d'], st.d) && (!st.n || li.dataset['n'] !== undefined);
       if (ok && words.length) {
         const t = normalize(li.querySelector('.ms-row-t')?.textContent ?? '');
         ok = words.every((w) => t.includes(w));
       }
       li.hidden = !ok;
     }
+    // Two choices may have nothing in common (Yiddish, with AI notes): say so, rather than show an empty page.
+    const none = filtered(st) && !!box.querySelector('.ms-row') && !box.querySelector('.ms-row:not([hidden])');
+    let say = box.querySelector<HTMLElement>(':scope > [data-ms-nomatch]');
+    if (none && !say) {
+      say = document.createElement('p');
+      say.className = 'ms-missing';
+      say.setAttribute('data-ms-nomatch', '');
+      say.setAttribute('role', 'status');
+      say.append(biNode('noMatch'));
+      box.append(say);
+    } else if (!none) say?.remove();
     pick(box);
-    for (const g of Array.from(box.querySelectorAll<HTMLElement>('.ms-group, .ms-sub, .ms-card'))) {
+    for (const g of Array.from(box.querySelectorAll<HTMLElement>('.ms-group, .ms-sub, .ms-card, .ms-listwrap, section'))) {
       const rows = g.querySelectorAll('.ms-row');
       if (!rows.length) continue;
       g.hidden = !Array.from(rows).some((r) => !(r as HTMLElement).hidden);
       // A filter opens the groups that hold its matches.
-      if (g instanceof HTMLDetailsElement && !g.hidden && (st.l || st.sp || st.d || q)) g.open = true;
+      if (g instanceof HTMLDetailsElement && !g.hidden && filtered(st)) g.open = true;
     }
   }
 }
 
+/**
+ * "With AI notes 23" on a list whose page prints no such chip (modules/util.ts langChips does, where a page has languages to
+ * choose from): 10 or more have notes, and some have none. Not on a numbered page, where it would count one page of the list.
+ */
+export function addNotesChip(main: HTMLElement): void {
+  if (main.querySelector('[data-ms-with], [data-ms-pager]')) return;
+  const all = main.querySelector('[data-ms-filterable]') ? '[data-ms-filterable] .ms-row' : '.ms-row';
+  const rows = Array.from(main.querySelectorAll<HTMLElement>(all));
+  const n = rows.filter((r) => r.dataset['n'] !== undefined).length;
+  if (n < 10 || n === rows.length) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'ms-chip';
+  b.setAttribute('data-ms-with', '');
+  b.setAttribute('data-ai-part', '');
+  b.setAttribute('aria-pressed', 'false');
+  const c = document.createElement('span');
+  c.className = 'ms-n';
+  c.textContent = String(n);
+  b.append(biNode('withNotes'), ' ', c);
+  const langs = main.querySelector('[data-ms-chips="l"]');
+  if (langs) {
+    langs.append(b);
+    return;
+  }
+  // The smallest box that holds every row is the list; the chip goes before it, or inside a box that is the whole page.
+  let box: Element = main.querySelector('[data-ms-filterable]') ?? (rows[0] as Element);
+  while (box !== main && !rows.every((r) => box.contains(r))) box = box.parentElement ?? main;
+  if (!main.querySelector('[data-ms-filterable]')) box.setAttribute('data-ms-filterable', '');
+  let at = box;
+  if (box === main) {
+    at = rows[0] as Element;
+    while (at.parentElement && at.parentElement !== main) at = at.parentElement;
+  }
+  const bar = document.createElement('div');
+  bar.className = 'ms-chips';
+  bar.setAttribute('data-ms-chips', 'l');
+  bar.setAttribute('data-ai-part', '');
+  bar.append(b);
+  at.before(bar);
+}
+
 function initFilters(main: HTMLElement): void {
-  const st: FilterState = { l: '', sp: '', d: '', q: '' };
-  const active = () => !!(st.l || st.sp || st.d || st.q);
+  addNotesChip(main);
+  const st: FilterState = { l: '', sp: '', d: '', q: '', n: false };
   const run = async () => {
-    if (active()) for (const b of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-shard]'))) await loadShard(b);
+    if (filtered(st)) for (const b of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-shard]'))) await loadShard(b);
     apply(main, st);
   };
   // Bound once: initToday runs this again after it fills its boxes, for what they brought.
@@ -185,7 +270,14 @@ function initFilters(main: HTMLElement): void {
     g.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('.ms-chip');
       if (!b) return;
-      for (const x of Array.from(g.querySelectorAll('.ms-chip'))) x.setAttribute('aria-pressed', String(x === b));
+      // "With AI notes" is beside the languages and goes with any of them (modules/util.ts notesChip).
+      if (b.hasAttribute('data-ms-with')) {
+        st.n = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(st.n));
+        void run();
+        return;
+      }
+      for (const x of Array.from(g.querySelectorAll('.ms-chip:not([data-ms-with])'))) x.setAttribute('aria-pressed', String(x === b));
       st[key] = b.dataset['v'] ?? '';
       if (key === 'l') langChip.set(st.l);
       void run();
@@ -194,11 +286,17 @@ function initFilters(main: HTMLElement): void {
     const saved = key === 'l' ? langChip.get() : null;
     const chip = saved ? g.querySelector<HTMLButtonElement>(`.ms-chip[data-v="${CSS.escape(saved)}"]`) : null;
     if (chip) {
-      for (const x of Array.from(g.querySelectorAll('.ms-chip'))) x.setAttribute('aria-pressed', String(x === chip));
+      for (const x of Array.from(g.querySelectorAll('.ms-chip:not([data-ms-with])'))) x.setAttribute('aria-pressed', String(x === chip));
       st.l = saved as string;
     }
   }
   if (st.l) void run();
+  // Notes switched off: the chip is hidden, and what it hid comes back.
+  const off = (): void => {
+    if (!main.isConnected) document.removeEventListener(NOTES_EVENT, off);
+    else if (notesMode() === 'off' && st.n) main.querySelector<HTMLElement>('[data-ms-with][aria-pressed="true"]')?.click();
+  };
+  document.addEventListener(NOTES_EVENT, off);
   const input = main.querySelector<HTMLInputElement>('[data-ms-textfilter]:not([data-ms-bound])');
   if (input) {
     input.setAttribute('data-ms-bound', '');
