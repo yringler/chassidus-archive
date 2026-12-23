@@ -1,7 +1,9 @@
 /**
  * english `site:farbrengens`: what a farbrengen is, in a few plain lines (site.json `intro`, draft for owner review), then
- * every English farbrengen by the day of the year it was held for, from Tishrei, in closed groups (200 a page). A day with
- * fewer than FEW recordings joins "Other days", each row naming its day; the ones whose day the data does not give are last.
+ * the days of the year they were held for, from Tishrei: a day with a page of its own (`/year/:cal/`) links to the
+ * farbrengens there, with the count that page shows. This page lists only what no day page holds, in closed groups (200 a
+ * page): the smaller days (fewer than FEW recordings join "Other days", each row naming its day), then the ones whose day
+ * the data does not give.
  * A day the Farbrengen site has a page for links to it (`farbrengen` of the `/year/` route: its list of keys).
  * params: where: expr; intro: [{he,en}, …]
  */
@@ -9,8 +11,9 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secId, sections, type Chunk, type Sec } from '../../../framework/modules/util';
 import { calRank, occasionsOf } from '../../paltiel/modules/lib';
+import { num } from '../../../framework/shared/format';
 import { yearX } from './lib';
-import { farbOrder } from './year';
+import { farbDays, farbOrder, occHtml } from './year';
 
 const FEW = 3;
 interface G { id: string; label: string; key: string | null; x: (r: RecordingDetail) => [string, string] | null }
@@ -42,7 +45,8 @@ const mod: ModuleDef = {
   name: 'site:farbrengens',
   pages(route, ctx) {
     const rows = ctx.filter(ctx.rows, route.params?.['where']);
-    const pages = chunkGroups(ctx, groups(ctx, rows), PAGE_SIZE);
+    const held = new Set(farbDays(ctx).flatMap((d) => d.rows));
+    const pages = chunkGroups(ctx, groups(ctx, rows.filter((r) => !held.has(r))), PAGE_SIZE);
     // Every page's index names every day, wherever it is listed.
     const on = pages.flatMap((cs, i) => cs.map((c) => ({ g: c.group, n: c.rows.length, page: i + 1 })));
     return pages.map((chunks, i): PageSpec => ({
@@ -63,9 +67,11 @@ const mod: ModuleDef = {
       body: ctx.list(rows, { x: g.x, toolbar: false }),
       ...(g.key && there.has(g.key) ? { links: `<a href="/farbrengen/day/${esc(g.key)}/">${ctx.b({ en: 'In every language, on the Farbrengen site', he: 'בכל השפות, באתר ההתוועדויות' })} <span aria-hidden="true">→</span></a>` } : {}),
     }));
+    const days = farbDays(ctx).map((x) => `<li><a href="${esc(x.href)}">${occHtml(ctx, x.sid)}</a> <span class="ms-n">${num(x.rows.length)}</span></li>`).join('');
+    const byDay = days && d.page === 1 ? `<section id="by-day"><h2>${ctx.b({ en: 'By the day', he: 'לפי היום' })}</h2><ul class="yr-chips">${days}</ul></section><h2>${ctx.b({ en: 'Other farbrengens', he: 'התוועדויות נוספות' })}</h2>` : '';
     const out = (want: (p: number) => boolean) => d.elsewhere.filter((x) => want(x.page)).map((x): Sec => ({ id: x.g.id, label: x.g.label, count: x.n, href: `${ctx.base}${pagePath(route.path, x.page)}#${x.g.id}` }));
-    const why = d.pages > 1 ? `<p class="ms-note" data-paged-why>${ctx.b({ en: 'In the order of the year, from Tishrei, over two pages. The list of days covers both.', he: 'לפי סדר השנה, מתשרי, בשני עמודים. רשימת הימים כוללת את שניהם.' })}</p>` : '';
-    return (`${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(d.all, true))}${intro}${why}<div data-ms-queue>${sections(ctx, [...out((n) => n < d.page), ...secs, ...out((n) => n > d.page)], { closed: true })}</div>${pagerHtml(ctx, { base: route.path, page: d.page, pages: d.pages })}`);
+    const why = d.pages > 1 ? `<p class="ms-note" data-paged-why>${ctx.b({ en: 'These have no day page to go on, so they run over two pages. The list below covers both.', he: 'להתוועדויות האלה אין עמוד של יום, ולכן הן בשני עמודים. הרשימה שלמטה כוללת את שניהם.' })}</p>` : '';
+    return (`${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(d.all, true))}${intro}${byDay}${why}<div data-ms-queue>${sections(ctx, [...out((n) => n < d.page), ...secs, ...out((n) => n > d.page)], { closed: true })}</div>${pagerHtml(ctx, { base: route.path, page: d.page, pages: d.pages })}`);
   },
 };
 export default mod;

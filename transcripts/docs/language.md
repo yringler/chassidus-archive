@@ -44,35 +44,35 @@ Written by `scripts/apply_counts.py` after the last run (counts are recordings, 
 
 | Source | Recordings read (h) | Labelled (h) | he / yi / en | Open (h) | Audio overrides catalog (h) |
 |---|---|---|---|---|---|
-| `hm` | 164 (93) | 150 (88) | 0 / 40 / 110 | 14 (6) | 3 (1) |
+| `hm` | 17,499 (8,810) | 15,352 (7,982) | 293 / 14,675 / 384 | 2,147 (828) | 3 (1) |
 | `otzer` | 8,955 (6,015) | 8,270 (5,531) | 4,907 / 3,339 / 24 | 685 (484) | 120 (86) |
-| `yt` | 9,038 (7,363) | 8,769 (6,811) | 2,909 / 4,005 / 1,855 | 269 (552) | 355 (257) |
-| `cn` | 10,683 (6,762) | 10,074 (6,287) | 7,984 / 1,938 / 152 | 609 (475) | 264 (227) |
+| `yt` | 8,864 (7,169) | 8,603 (6,627) | 2,872 / 3,897 / 1,834 | 261 (541) | 238 (137) |
+| `cn` | 10,647 (6,710) | 10,040 (6,237) | 7,983 / 1,905 / 152 | 607 (473) | 192 (178) |
 | `gu` | 669 (487) | 666 (485) | 0 / 236 / 430 | 3 (2) | 7 (6) |
 | `ba` | 199 (103) | 198 (103) | 0 / 4 / 194 | 1 (0) | 4 (2) |
 | `mg` | 10 (5) | 9 (5) | 0 / 0 / 9 | 1 (0) | 0 (0) |
 | `zi` | 490 (175) | 488 (175) | 29 / 10 / 449 | 2 (0) | 11 (2) |
-| **all** | 30,208 (21,004) | 28,624 (19,484) | 15,829 / 9,572 / 3,223 | 1,584 (1,519) | 764 (580) |
+| **all** | 47,333 (29,474) | 43,626 (27,145) | 16,084 / 24,066 / 3,476 | 3,707 (2,329) | 575 (413) |
 
-As of 2026-12-22, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02` (and `lid-b01` on CPU). **HM is not read yet** apart from the bake-off's 164: run `lid-g03` (the 17,451 HM recordings with no language) was started on 2026-12-22 at 12:40 UTC; the 8,546 HM recordings that already have a language follow in the next session ([runbook.md](runbook.md)). The channel and chasidut counts are of the rows that are recordings of their own on today's main (`same_as_*` empty); the 50 rows read earlier that main now marks as copies are dropped.
+As of 2026-12-22 evening, after runs `bakeoff`, `lid-g01`, `cal2`, `third-g01`, `lid-g02`, `lid-g03` (and `lid-b01` on CPU). **HM**: `lid-g03` read the 17,451 HM recordings with no language (8.07 GPU-hours; 90 files are gone from HM's host, 404 already in `chassidus/data/hosting/media_head`, and 27 did not decode in the kernel, see [runbook.md](runbook.md)): 15,352 labelled, mostly Yiddish (14,675), 2,147 left open. The 8,563 HM recordings that already have a language are run `lid-g04`. The 'overrides' column counts differences from the projects' current catalog values: the channel's and chasidut's `speaker_majority` now mostly lapses, because HM's audio shows those speakers teaching in more than one language (Reb Zalman Gopin, speaker 40: 676 Yiddish, 520 Hebrew), so those rows count as new rather than overridden. The channel and chasidut counts are of the rows that are recordings of their own on today's main (`same_as_*` empty); the 50 rows read earlier that main now marks as copies are dropped.
 
 By method: `audio_lid` the large majority, `audio_tiebreak` and `audio_lid_v3` for the rest ([../data/lang_summary.json](../data/lang_summary.json) `methods`, `confs`). 2,468 rows are `mixed` (two windows heard different languages); most of them were then labelled by the tie-break or large-v3, the rest are open.
 
 ## Where the audio overrides the catalog
 
-764 recordings (580 hours) where the audio labels a recording differently from its catalog, per source and catalog method (catalog → audio). 662 of them are applied; the 102 otzer `otzer_lang` yi→he are **held** ([below](#held-the-sources-own-yiddish-against-audio-hebrew)). (Before the audio was applied the count was 775: 11 channel rows now take the audio's language from their series, so their catalog value already agrees.)
+575 recordings (413 hours) where the audio labels a recording differently from the projects' current catalog value (2026-12-22 evening, after `lid-g03`), per source and catalog method (catalog → audio). 473 of them are applied; the 102 otzer `otzer_lang` yi→he are **held** ([below](#held-the-sources-own-yiddish-against-audio-hebrew)). (The count was 775 before the audio was applied and 764 in the morning: the channel's and chasidut's `speaker_majority` and `series_majority` now draw on languages the audio set, so many of the rows they used to mislabel now have no catalog value or one that already agrees. Every row is in `data/lang/`.)
 
 | Source | Overrides |
 |---|---|
-| HM (bake-off rows only so far) | `otzer_match` he→yi 3 |
-| otzer | `otzer_lang` yi→he 102, he→yi 15, he→en 1, yi→en 1, en→he 1 |
-| channel | `series_majority` yi→he 119, en→he 3, yi→en 3, en→yi 3; `speaker_majority` en→yi 86, he→yi 40, en→he 32; `youtube_de_nl` yi→en 16, yi→he 15; `text_language_word` yi→he 12, yi→en 5; `youtube_en_latin_title` en→yi 10; and 11 more in pairs of 1–2 |
-| chasidut | `speaker_majority` he→yi 82, yi→he 7, en→he 5, he→en 4, en→yi 2; `text_language_word` yi→he 61, yi→en 5; `series_majority` yi→he 53; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4 |
+| HM | `otzer_match` he→yi 3 |
+| otzer | `otzer_lang` yi→he 102 (held), he→yi 15, he→en 1, yi→en 1, en→he 1 |
+| channel | `series_majority` yi→he 127, yi→en 5; `youtube_de_nl` yi→en 16, yi→he 15; `speaker_majority` yi→he 11, he→yi 8, en→yi 8, yi→en 7, en→he 4; `text_language_word` yi→he 11, yi→en 5; `youtube_en_latin_title` en→yi 10; and a few more in pairs of 1–2 |
+| chasidut | `series_majority` yi→he 66, he→yi 2; `text_language_word` yi→he 60, yi→en 5; `audio_check` he→yi 18, yi→he 14, he→en 6, yi→en 4; `speaker_majority` yi→he 7, en→he 3, en→yi 2, he→yi 2 |
 | gurari | `folder_name` en→yi 6, yi→en 1 |
 | baras | `inferred` en→yi 4 |
 | zichronos | `default_en` en→yi 9; `source` he→yi 1, he→en 1 |
 
-All sources by pair: yi→he 385, he→yi 159, en→yi 124, en→he 44, yi→en 38, he→en 14. By method: `audio_lid` 562, `audio_tiebreak` 154, `audio_lid_v3` 48. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
+All sources by pair: yi→he 413, he→yi 51, yi→en 46, en→yi 45, en→he 12, he→en 8. By method: `audio_lid` 448, `audio_tiebreak` 102, `audio_lid_v3` 25. Every applied override is in `data/lang/` with `override: true`, every held row with `held: true`; `python -P transcripts/scripts/apply_counts.py` lists the counts.
 
 What they look like:
 - **Rules that spread a language over a speaker or a series** (`speaker_majority`, `series_majority`) account for most: a speaker who teaches in two languages gets one. Channel speaker 73 and 12 (labelled English by majority) have Yiddish classes: on 195 of the 202 channel en→yi rows checked on 2026-12-22, the Yiddish model's transcript of the middle minute had 20–50 Yiddish function words per 100 and no English (`yt:12273`, `yt:5429`, `yt:8742`).
