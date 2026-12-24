@@ -1,0 +1,15 @@
+{
+ "dataset":"youtube_waiting",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":309,
+ "bytes":50588,
+ "fields":["n","video_id","decision","method","rule","reason"],
+ "built_by":"dalfin/scripts/decide.py",
+ "shards":[
+  {"file":"ids-000378-001633.jsonl","rows":200,"key_min":378,"key_max":1633,"bytes":32356,"sha256":"500508332ca3ba51fc0e8d7dc3c50e66f4391c0f131579d7b7e20a307922b431"},
+  {"file":"ids-001634-002743.jsonl","rows":109,"key_min":1634,"key_max":2743,"bytes":18232,"sha256":"4bc9bfb4f79008f10509ee45a7f4c098a6d0da39a450ea46b971d05888efcc95"}
+ ]
+}

@@ -1,0 +1,200 @@
+{"n":403,"video_id":"RP5J_dIs_ZQ","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (nigunim)"}
+{"n":404,"video_id":"dKQfSvAmKi8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":406,"video_id":"c5Ls2bqdiRI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":407,"video_id":"q-PzpTsAxRU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":408,"video_id":"V7LQxy1lJrM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":409,"video_id":"DjPXZ_6I8XI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":410,"video_id":"vbc_oAtzpV8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":412,"video_id":"li6QbB8YBtI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":413,"video_id":"j_WL0pi1Rr8","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":414,"video_id":"f8ukvu2eTig","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":417,"video_id":"X71R0JDaup4","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":418,"video_id":"PDwjE_8p72A","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":420,"video_id":"khmwZEqpVHE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":421,"video_id":"FaQYL-Zemcg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":422,"video_id":"9RifrDAPsmI","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":423,"video_id":"Llqtb6PcJtM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":424,"video_id":"iPM6FnyMojs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":425,"video_id":"yRbqSgmxMAU","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (people)"}
+{"n":426,"video_id":"WDJ14MhB8ws","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":427,"video_id":"gjXC5WR9zTk","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":428,"video_id":"XiL3HJfybj8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":429,"video_id":"qkU7yvsf21g","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":431,"video_id":"ZoVugGc6o1Y","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":432,"video_id":"CneV4ar2yTg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":433,"video_id":"SCcU-z0p--A","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":437,"video_id":"sOw1KCe-70E","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":438,"video_id":"2FNXCZ7jdUw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":439,"video_id":"fZv1IBreZoI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":440,"video_id":"BoWUGOspfMQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":441,"video_id":"TGrtExKTGH4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":442,"video_id":"kQ8YEJ0dpzQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":443,"video_id":"MaT7QNkOKLg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":444,"video_id":"K6eWnM1pW6k","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":445,"video_id":"8J-AzNB2a0s","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":446,"video_id":"YRqJf-wmL1w","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":447,"video_id":"voI0yX5zs4k","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":448,"video_id":"GR9s71JJa1A","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":449,"video_id":"MaS4oFMXmT0","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":450,"video_id":"LfvGIt3BAAQ","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":451,"video_id":"1z8pTxri4WI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":452,"video_id":"_Qui1xIDCU0","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":453,"video_id":"RrUHV6w2IT8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":454,"video_id":"c-LzcDdnheE","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":455,"video_id":"U2KykuE9Oh8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":456,"video_id":"TI6rHBcO_lQ","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":457,"video_id":"I8_Qeaumpbc","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (nigunim)"}
+{"n":458,"video_id":"1JQqPXLpZ9Q","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":459,"video_id":"KjQKz_GIIRE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":460,"video_id":"JFGdBOyzfHY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":461,"video_id":"fi6XxSR97iw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":462,"video_id":"HvjnTGe1iVo","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":463,"video_id":"ymHeP3eEPkg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":464,"video_id":"mI-iHyeEYtU","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":465,"video_id":"anTJ5MUby7o","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":466,"video_id":"x_7KTqaCtRE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":467,"video_id":"UTPgeoVbfVA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":468,"video_id":"mrTP96vKN5Y","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":469,"video_id":"HZWD3cwjI3E","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":470,"video_id":"s7rKy98M67Y","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":471,"video_id":"9pdevsXMokA","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":472,"video_id":"S7KOJ3c1Iq4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":473,"video_id":"FcwuTuRqjOY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":474,"video_id":"Hhgx_ihaz1E","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":475,"video_id":"-PnxEwBoCtI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":476,"video_id":"PmUwoFslvSo","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":477,"video_id":"pc-CUAKCo3w","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":478,"video_id":"0Y27WEBrnfc","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":479,"video_id":"qy2LTFG11Sg","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":480,"video_id":"KtsOcMgSEEQ","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":481,"video_id":"JQVciO2UhuE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":482,"video_id":"mEKA-PMam2E","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":483,"video_id":"dyk6vmaly_c","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":484,"video_id":"vOWCsKBa9o4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":485,"video_id":"P-kcW630Nsk","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":486,"video_id":"cCiRAy7cdaY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":487,"video_id":"NZ4osUoKcRY","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":488,"video_id":"RK8OGidbIeA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":489,"video_id":"n2ernTK4M4c","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":490,"video_id":"I5iaJ0EkdkY","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":491,"video_id":"-xPDn50i9aE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":492,"video_id":"ctPHFLxR6UQ","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":493,"video_id":"hoIlxyDFGYQ","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":494,"video_id":"a_3nZCflMLc","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":495,"video_id":"cQqMFbRYH8E","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":496,"video_id":"p7PHlZnkoeI","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":497,"video_id":"vyvqGEOA7I8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":498,"video_id":"DSvv-j6E6m0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":499,"video_id":"OWQvygl26s8","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":500,"video_id":"_byXwcJXsjg","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":501,"video_id":"sWoNOWhyQIE","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":502,"video_id":"wcqsJKY5bTs","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":503,"video_id":"SUJIj_u-s6g","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":504,"video_id":"Utrz4UWQO5E","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":505,"video_id":"P6zmzEJL14w","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":506,"video_id":"1FDeyiEyXkM","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":507,"video_id":"tBt4CPS9tPw","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":508,"video_id":"YiGD0qltOBc","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":509,"video_id":"B4IofTQtcFs","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":510,"video_id":"mB3gbK3ugDM","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":511,"video_id":"KqN2PPirViA","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":512,"video_id":"SVyRaE3B4W8","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":513,"video_id":"N-6EE-O7Hsk","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":514,"video_id":"aZZoCVfsCoE","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":515,"video_id":"D8uqjPcBMxE","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":516,"video_id":"CGPbdoTY8zw","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":517,"video_id":"dq_E-MHJ7sA","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":518,"video_id":"tjJM-E1HMd4","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":519,"video_id":"E4XBJ1L7xOk","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":520,"video_id":"04oQNTP0yHo","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":521,"video_id":"qZ7pWc2r2yI","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":522,"video_id":"t5rouRRSIzo","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":523,"video_id":"MtKoFkPTGro","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":524,"video_id":"BQtcOvrbdnE","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":525,"video_id":"On-Kg4Pyy7E","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":526,"video_id":"Jqm4Btxkw5U","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":527,"video_id":"UGVsXdwzL2w","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":528,"video_id":"qwJpuvv6iI4","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":529,"video_id":"mzEVJmhwU3E","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
+{"n":530,"video_id":"khmLG1qEY9M","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":531,"video_id":"CoctJAGmlsI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":532,"video_id":"7bBLjkIBoSw","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":533,"video_id":"Xe9lhAQOsu8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":534,"video_id":"s3bIcKi7S2M","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":535,"video_id":"NCCqrma1ZbA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":536,"video_id":"0eeOtlyd1qM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":537,"video_id":"DEi6SGvSunA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":538,"video_id":"KyuWCyHnsME","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":539,"video_id":"MZ-5_n_trWs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":540,"video_id":"buZTmW-sFsI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":541,"video_id":"O_u1EtLce-0","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":542,"video_id":"8YQi07xLldc","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":543,"video_id":"s6exACBI-sI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":544,"video_id":"8Be75Hm7xaU","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":545,"video_id":"q_u6IXQaL1k","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":546,"video_id":"3jvJGj1LW5g","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":547,"video_id":"tj8np45uPkw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":548,"video_id":"m4BMwf9wXp4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":549,"video_id":"e3T7f4PTtNs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":550,"video_id":"ldVZRUtl2h0","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":551,"video_id":"CnL9OcRZZpk","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":552,"video_id":"xmxt6NEVFDk","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":553,"video_id":"XV6X7ECQQIw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":554,"video_id":"PmkN6Kv6sZY","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":556,"video_id":"gQ7Q_qRgZrI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":557,"video_id":"kVr-TvT9wyc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":558,"video_id":"R13Yr_1zp5g","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":559,"video_id":"DAhcLxzZx04","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":560,"video_id":"Q-Xkyu37qlM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":561,"video_id":"FdwqqfQSexs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":562,"video_id":"tE7CLvTL9ZI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":564,"video_id":"HVDIszLR-04","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":567,"video_id":"8znlFa2TaDE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":568,"video_id":"kohICWJH9Gs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":569,"video_id":"fPMrZX7wKZU","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":570,"video_id":"aXACKqjz3Kc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":571,"video_id":"mIGOZlNKrUs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":572,"video_id":"z9tZl3AXNFA","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":573,"video_id":"irAKPqcrZrE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":574,"video_id":"tZ9DATRM1b8","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":575,"video_id":"S408XLTXp6U","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (people)"}
+{"n":577,"video_id":"0SpPOT_8xA4","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":578,"video_id":"cDkIazzhDOU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":579,"video_id":"eUFbJud8W1w","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":581,"video_id":"GeFGBCDAJOI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":582,"video_id":"Aa_8btVgAAk","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":583,"video_id":"vRMpw_HIN6g","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":584,"video_id":"5SEb7_YCpT8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":585,"video_id":"zVUWavuBwXw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":586,"video_id":"5gTabTxmN7s","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":587,"video_id":"ZiE6wGV7vc8","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":588,"video_id":"8XQL5EkazoA","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":590,"video_id":"_g8TUKytP0Q","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (people)"}
+{"n":591,"video_id":"pLY5kGMccvg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":592,"video_id":"CR3pGuEZ_Cs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":593,"video_id":"8IwYY3VosTA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":594,"video_id":"3HnlQ1Hr2C4","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":596,"video_id":"-YpepU9fVwY","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":597,"video_id":"aVZJVe8Omcw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":598,"video_id":"KBymPWT8TYM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":599,"video_id":"UZghLMi1t9o","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":600,"video_id":"DhBg06dS-Ss","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (people)"}
+{"n":601,"video_id":"PmtNWy0YkJ8","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":602,"video_id":"YFup5NDAG6g","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":603,"video_id":"zEMYGsqXUSg","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":604,"video_id":"NpFCkysiD1Q","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":605,"video_id":"xdeJ8sp0ORA","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":606,"video_id":"D8VWtjjOz-o","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":607,"video_id":"khguF8MPNVY","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":608,"video_id":"gAqBe6MalYM","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":609,"video_id":"qTNjwI8klrU","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":610,"video_id":"nWPyz6cA_Fo","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":611,"video_id":"6t4xhx_-JuQ","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":612,"video_id":"uS10kFCvQZw","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":613,"video_id":"7YhRsvqK_l4","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":614,"video_id":"JxQtwIX9TUQ","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":615,"video_id":"cEf2a1frwvc","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":616,"video_id":"DsAecMQ4QqE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":617,"video_id":"pnsspcKsV0Y","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
+{"n":619,"video_id":"02Cv_3pQbRM","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (history)"}
+{"n":620,"video_id":"jqC6ldSnpMI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
