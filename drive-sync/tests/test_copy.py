@@ -65,7 +65,7 @@ def main():
         check([r["id"] for r in project.roots(cfg, P)] == ["roota", "rootb"] and rows["F1"]["drive_path"] == "a/one.mp3"
               and rows["F5"]["drive_root"] == "rootb", "two Drive roots make one catalog, each path starting with its label")
         check(rows["F1"]["r2_audio_key"] == "newsrc/staging/F1.mp3" and rows["F4"]["r2_audio_key"].endswith("F4.mp3")
-              and rows["F6"]["r2_audio_key"] == "", "keys follow the Drive id; WMA becomes mp3; a PDF has none")
+              and rows["F3"]["r2_audio_key"].endswith("F3.mp3") and rows["F6"]["r2_audio_key"] == "", "keys follow the Drive id; WMA and WAV become mp3; a PDF has none")
 
         fake, asked = T.FakeS3(), []
         real = sync.R2, sync.download, match_store.matcher
@@ -95,9 +95,21 @@ def main():
                   f"new files go up, copies are held, the PDF is not fetched ({st})")
             check(m["F2"]["match"]["same_as"] == "newsrc/drive:F1" and m["F2"]["match"]["method"] == "audio_envelope"
                   and m["F7"]["match"]["method"] == "bytes", "the held copies name their recording and how it was known")
-            for i in ("F1", "F3"):
-                k = m[i]["r2_audio_key"]
-                check(fake.objs[k]["body"] == (src / i).read_bytes() and m[i]["method"] == "copy", f"{i} is in R2 byte for byte")
+            k = m["F1"]["r2_audio_key"]
+            check(fake.objs[k]["body"] == (src / "F1").read_bytes() and m["F1"]["method"] == "copy", "an mp3 is in R2 byte for byte")
+            w = fake.objs["newsrc/staging/F3.mp3"]["body"]
+            check(m["F3"]["method"] == "derived_from_wav" and sync.na._sniff(w)[0] == "mp3" and m["F3"]["content_type"] == "audio/mpeg"
+                  and abs(len(w) - 200 * 8000) < 20000 and m["F3"]["output"]["sha256"] == hashlib.sha256(w).hexdigest()
+                  and m["F3"]["source"]["sha256"] == hashlib.sha256((src / "F3").read_bytes()).hexdigest(),
+                  "a WAV gives a 64 kbps mp3; the source's own hash is kept")
+            # a run before this rule copied the WAV itself: the next run puts the mp3 in its place and removes the WAV
+            old = json.loads(fake.objs["newsrc/catalog/manifest.json"]["body"])
+            old["files"]["F3"].update(method="copy", r2_audio_key="newsrc/staging/F3.wav", content_type="audio/wav")
+            fake.objs["newsrc/catalog/manifest.json"]["body"] = json.dumps(old).encode()
+            fake.objs["newsrc/staging/F3.wav"] = dict(fake.objs.pop("newsrc/staging/F3.mp3"), body=(src / "F3").read_bytes())
+            check(run() == 0 and man()["F3"]["method"] == "derived_from_wav" and man()["F3"]["status"] == "uploaded"
+                  and fake.objs["newsrc/staging/F3.mp3"]["body"] == w and "newsrc/staging/F3.wav" not in fake.objs
+                  and man()["F1"]["method"] == "copy", "a WAV already copied is replaced by its mp3")
             check(m["F4"]["method"] == "derived_from_asf" or m["F4"]["method"].startswith("derived_from_"), f"WMA: {m['F4']['method']}")
             check(m["F5"]["method"] == "derived_from_video"
                   and sync.na._sniff(fake.objs["newsrc/staging/F5.mp3"]["body"])[0] == "mp3", "a video gives an mp3")
@@ -144,7 +156,7 @@ def main():
             capture(gone, when="2026-12-24T00:00:00Z")
             run()
             items = {r["item_id"]: r for r in tables.read_table(P / "data/items")}
-            check("newsrc/staging/F3.wav" in fake.objs and "F3" in man() and items["drive:F3"]["status"] == "removed"
+            check("newsrc/staging/F3.mp3" in fake.objs and "F3" in man() and items["drive:F3"]["status"] == "removed"
                   and items["drive:F3"]["removed_seen"] == "2026-12-24", "a file gone from Drive is kept, marked removed")
             try:
                 sync.R2("b", "newsrc/", False).put_bytes("gurari/x", b"", "a/b", "")

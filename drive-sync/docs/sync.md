@@ -183,7 +183,7 @@ mayonei/, heichalmonsey/, alperowitz/, klyne/, greenwald/ and kaplan/ keep the s
 
 | Setting in `sync.json` | Effect |
 |---|---|
-| `"audio_mode": "copy"` | Upload the bytes unchanged to `<prefix>staging/<drive_id>.<ext>`. The key depends on the Drive id alone, so a rename or a move changes nothing in R2. A video or a WMA gives an mp3 of its audio (mono, 64 kbps; `method` `derived_from_...`) |
+| `"audio_mode": "copy"` | Upload the bytes unchanged to `<prefix>staging/<drive_id>.<ext>`. The key depends on the Drive id alone, so a rename or a move changes nothing in R2. A video, a WMA or an uncompressed or lossless file (WAV, AIFF, FLAC) gives an mp3 of its audio (mono, 64 kbps; `method` `derived_from_...`). A lossless file that an earlier run copied as it was is done again, and its mp3 replaces the old object |
 | `"drive_roots": [{"id", "label", "resource_key"}]` | Instead of `drive_root_id`: several Drive folders in one project (each path starts with its label), or a folder that needs a resource key |
 | `"drive_local": true` | The folder is shared with one account, not public: read it through Google Drive for desktop (`scripts/local_drive.py`, which only reads). The mounted path is a setting of the computer (`DRIVE_LOCAL_<NAME>` or the gitignored `drive-sync/work/local.json`). A drive that is off stops the run |
 | `"youtube": {"channel": "https://www.youtube.com/@..."}` | The same source's channel, read by `ytchassidus/scripts/` with `--project NAME` |

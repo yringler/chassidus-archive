@@ -29,14 +29,16 @@ import shards
 import tables
 
 BUILT_BY = "drive-sync/scripts/source_catalog.py"
-AS_IS = {"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "amr", "aif", "aiff", "m4b", "mpga"}
+AS_IS = {"mp3", "m4a", "aac", "ogg", "oga", "opus", "amr", "m4b", "mpga"}
 VIDEO = {"mp4", "mov", "avi", "mkv", "webm", "3gp", "3gpp", "m4v", "mpg", "mpeg", "wmv", "mts"}
-TO_MP3 = {"wma"}                      # browsers do not play it
+TO_MP3 = {"wma",                      # browsers do not play it
+          "wav", "flac", "aif", "aiff"}  # uncompressed or lossless: many times the size speech needs
 DOCS = {"pdf", "doc", "docx", "docm", "dotm", "dotx", "txt", "rtf", "jpg", "jpeg", "png", "gif", "zip", "rar", "xls", "xlsx",
         "ppt", "pptx", "ini", "db", "lnk", "url", "tmp", "heic", "webp", "bmp", "tif", "tiff"}
 CTYPE_EXT = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav",
              "audio/vnd.wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/m4a": "m4a", "audio/aac": "aac",
-             "audio/ogg": "ogg", "audio/flac": "flac", "audio/amr": "amr", "audio/x-ms-wma": "wma"}
+             "audio/ogg": "ogg", "audio/flac": "flac", "audio/x-flac": "flac", "audio/aiff": "aiff", "audio/x-aiff": "aiff",
+             "audio/amr": "amr", "audio/x-ms-wma": "wma"}
 ITEM_COLS = ["item_id", "kind", "status", "title", "path", "root", "ext", "content_type", "size_bytes", "duration_s",
              "modified", "upload_date", "upload_date_method", "playlists", "url", "same_size_items", "first_seen",
              "last_seen", "removed_seen", "n"]
