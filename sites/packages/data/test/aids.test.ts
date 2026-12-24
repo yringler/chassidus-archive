@@ -46,7 +46,15 @@ describe('aids', () => {
     expect(a.subjects['piece:x:1:a']?.[0]).toMatchObject({ kind: 'text', href: one, line: ['The printed maamar. AI marks the place as the teacher reads. 1 class, Hebrew.', expect.stringContaining('המאמר כפי שנדפס')] });
     expect(a.pieces[pieceKey('piece:x:1:a')]).toEqual(a.subjects['piece:x:1:a']);
     expect(a.recordings['r1']?.[0]?.href).toBe(`${biur}?with=r1`);
-    expect(a.books).toEqual([{ work: 'work:torah_or', href: '/likkutei-torah/torah-or/text/', texts: 2 }]);
+    expect(a.books).toEqual([{ work: 'work:torah_or', href: '/likkutei-torah/torah-or/text/', texts: 2, unit: ['maamarim', 'מאמרים'] }]);
+  });
+
+  it('links a mitzvah whose text is in several chapters once, to them in the list of the book, and counts a class once', () => {
+    const c = (n: number, classes: FollowChapter['classes']): FollowChapter =>
+      chapter('sec:other:1', `/derech-mitzvosecha/text/x-y/${n}/`, classes, { sec: `derech_mitzvosecha:x_y/${n}`, book: 'derech_mitzvosecha', title_he: 'א' });
+    const a = buildAids({ ...base, follow: [c(1, []), c(2, [cls(0, 5), cls(1, 5)]), c(3, [cls(1, 9)])] });
+    expect(a.subjects['sec:other:1']).toHaveLength(1);
+    expect(a.subjects['sec:other:1']?.[0]).toMatchObject({ href: '/derech-mitzvosecha/text/#x-y', line: ['The printed text. AI marks the place as the teacher reads. 2 classes, Hebrew and Yiddish.', expect.anything()] });
   });
 
   it('puts the guide before the comparison, on the maamar by sid and by key, and on their classes', () => {

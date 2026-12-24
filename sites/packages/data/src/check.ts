@@ -342,7 +342,7 @@ export const TanyaYomiC = obj({
 });
 
 const aids = rec(arr(obj({ kind: lit('text', 'guide', 'side'), href: str, name: arr(str), line: arr(str) })));
-export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids, books: arr(obj({ work: str, href: str, texts: int })) });
+export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids, books: arr(obj({ work: str, href: str, texts: int, unit: arr(str) })) });
 
 export const FollowChapterC = obj({
   sec: str, book: str, n: int, sids: arr(str), title_he: nul(str), part: nul(obj({ he: str, en: str })), page: nul(str), file: str, copyright: str, license: str, paras: int,

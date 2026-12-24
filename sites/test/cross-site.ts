@@ -253,8 +253,8 @@ for (const b of aids.books) check('aids.json(books)→mini', `aids.json:${b.work
 for (const [by, map] of Object.entries({ subjects: aids.subjects, pieces: aids.pieces, recordings: aids.recordings })) for (const [key, list] of Object.entries(map as Aids['subjects'])) for (const a of list) {
   const url = new URL(a.href, `https://${SITE.sites.mini.host}/`);
   check(`aids.json(${by})→mini`, `aids.json:${key}`, a.href, url, 'mini');
-  // Only a subject's line has the number; an address that is broken is already reported.
-  const says = by === 'subjects' && a.kind === 'text' ? /(\d+) class/.exec(a.line[0])?.[1] : undefined;
+  // Only a subject's line has the number; an address that is broken is already reported. A link into a book's list (#) counts several texts.
+  const says = by === 'subjects' && a.kind === 'text' && !url.hash ? /(\d+) class/.exec(a.line[0])?.[1] : undefined;
   if (says === undefined || !resolves('mini', url.pathname)) continue;
   const has = classesOnTextPage(decodeURIComponent(url.pathname));
   if (has !== Number(says)) broken.push({ from: `aids.json:${key} says ${says} classes, the page has ${has}`, href: a.href });

@@ -1,0 +1,70 @@
+{
+ "version": "1",
+ "text": "likkutei_torah",
+ "text_id": "d155f8b4c73859f5",
+ "sure": {
+  "he": 34,
+  "yi": 30
+ },
+ "counts": {
+  "he_none": 9,
+  "he_timed": 537,
+  "yi_none": 4,
+  "yi_timed": 601
+ },
+ "files": {
+  "classes": [
+   {
+    "file": "classes-001.jsonl",
+    "rows": 437
+   },
+   {
+    "file": "classes-002.jsonl",
+    "rows": 503
+   },
+   {
+    "file": "classes-003.jsonl",
+    "rows": 211
+   }
+  ],
+  "visits": [
+   {
+    "file": "visits-001.jsonl",
+    "rows": 1283
+   },
+   {
+    "file": "visits-002.jsonl",
+    "rows": 1201
+   },
+   {
+    "file": "visits-003.jsonl",
+    "rows": 1145
+   },
+   {
+    "file": "visits-004.jsonl",
+    "rows": 1184
+   },
+   {
+    "file": "visits-005.jsonl",
+    "rows": 1154
+   },
+   {
+    "file": "visits-006.jsonl",
+    "rows": 1170
+   },
+   {
+    "file": "visits-007.jsonl",
+    "rows": 1135
+   },
+   {
+    "file": "visits-008.jsonl",
+    "rows": 1177
+   },
+   {
+    "file": "visits-009.jsonl",
+    "rows": 46
+   }
+  ],
+  "held": []
+ }
+}

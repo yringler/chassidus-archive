@@ -4,6 +4,7 @@
  * params: those of `section`.
  */
 import section from '../../../framework/modules/section/index';
+import { withAids } from '../../../framework/modules/aids';
 import { need } from '../../../framework/modules/util';
 import type { ModuleDef } from '../../../build/context';
 import { mitzvos } from './toc';
@@ -16,6 +17,6 @@ const mitzvah: ModuleDef = {
     ctx.cache(`sections:${work}`, () => mitzvos(ctx, work));
     return section.pages(route, ctx);
   },
-  render: (page, route, ctx) => section.render(page, route, ctx),
+  render: (page, route, ctx) => withAids(ctx, (page.data as { sid: string }).sid, section.render(page, route, ctx)),
 };
 export default mitzvah;

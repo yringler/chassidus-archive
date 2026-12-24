@@ -51,6 +51,8 @@
   {"path": "/torah-or/more/", "module": "site:section", "params": {"sefer": "torah-or", "more": true}},
   {"path": "/torah-or/text/", "module": "site:texts", "params": {"book": "torah_or"}, "title": {"he": "תורה אור: לעקוב בפנים", "en": "Torah Or: follow along in the text"}, "nav": {"he": "לעקוב בפנים", "en": "Follow in the text"}},
   {"path": "/torah-or/text/:part/:n/", "module": "site:text", "params": {"book": "torah_or"}},
+  {"path": "/lt/text/", "module": "site:texts", "params": {"book": "likkutei_torah"}, "title": {"he": "לקוטי תורה: לעקוב בפנים", "en": "Likkutei Torah: follow along in the text"}},
+  {"path": "/lt/text/:part/:n/", "module": "site:text", "params": {"book": "likkutei_torah"}},
   {"path": "/lt/more/", "module": "site:section", "params": {"sefer": "lt", "more": true}},
   {"path": "/torah-or/:section/", "module": "site:section", "params": {"sefer": "torah-or"}},
   {"path": "/lt/:section/", "module": "site:section", "params": {"sefer": "lt"}},

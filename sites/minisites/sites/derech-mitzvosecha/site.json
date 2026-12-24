@@ -160,6 +160,35 @@
    }
   },
   {
+   "path": "/text/",
+   "module": "site:texts",
+   "params": {
+    "book": "derech_mitzvosecha"
+   },
+   "title": {
+    "he": "לעקוב בפנים",
+    "en": "Follow along in the text"
+   },
+   "nav": {
+    "he": "לעקוב בפנים",
+    "en": "Follow in the text"
+   }
+  },
+  {
+   "path": "/text/:part/",
+   "module": "site:text",
+   "params": {
+    "book": "derech_mitzvosecha"
+   }
+  },
+  {
+   "path": "/text/:part/:n/",
+   "module": "site:text",
+   "params": {
+    "book": "derech_mitzvosecha"
+   }
+  },
+  {
    "path": "/more/",
    "module": "shelf",
    "params": {

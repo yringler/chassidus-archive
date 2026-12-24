@@ -60,7 +60,11 @@ PARTS = {k: f"Derekh Mitzvotekha, {ref}" for k, ref in PARTS.items()}
 CHAPTERS = {"haamanas_elokus", "shoresh_mitzvas_hatefillah", "maamarim", "hosafos"}
 TITLED = {"maamarim", "hosafos"}          # Sefaria's chapters here are maamarim of their own, and open with a heading
 BOOK = 5878334                            # on chabad.org
-PIECES = {"piece:derech_mitzvosecha:0:אחרי_ה_אלוקיכם": "maamarim/16"}          # "אחרי ה"א תלכו", which has no page on chabad.org
+# Ids of the archive for a section that chabad.org has no page for
+PIECES = {
+    "piece:derech_mitzvosecha:0:אחרי_ה_אלוקיכם": "maamarim/16",          # "אחרי ה"א תלכו"
+    "sec:derech_mitzvosecha:אהבה": "hosafos/7",                          # "להבין מצות אהבה": both its classes read from it
+}
 
 # What a reader sees: (Hebrew, English). A mitzvah that is one section has the name of them all.
 NAMES = {

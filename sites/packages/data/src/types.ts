@@ -2503,14 +2503,14 @@ export interface Aid {
 
 /** In each list: text, guide, side. What has none is not here; without class notes or an open language a part is empty. */
 export interface Aids {
-  /** A chapter of Tanya, or a maamar (its `piece:` sid). */
+  /** A chapter of Tanya, a mitzvah of Derech Mitzvosecha (its `sec:` sid), or a maamar (its `piece:` sid). */
   subjects: Record<Sid, Aid[]>;
   /** The maamarim again, by the key in the address of their page (`PiecePassages.piece`). */
   pieces: Record<string, Aid[]>;
   /** The text at the first chapter the class reads from, with the class chosen; guides and comparisons it is one of the classes of. */
   recordings: Record<RecordingId, Aid[]>;
-  /** The books whose texts have a page that lists them (Torah Or; Tanya's chapters are in its own contents): the page, and how many texts it opens. */
-  books: { work: Sid; href: string; texts: number }[];
+  /** The books whose texts have a page that lists them (Tanya's chapters are in its own contents): the page, how many texts it opens, and what they are called. */
+  books: { work: Sid; href: string; texts: number; unit: readonly [en: string, he: string] }[];
 }
 
 /** `dist/notes/v1/index.json`. */
