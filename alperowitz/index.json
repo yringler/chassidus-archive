@@ -1,0 +1,42 @@
+{
+ "project": "alperowitz",
+ "subject": "Two public Drives of one teacher: classes (\"R' Zushe Shiurim\", label `classes`) and farbrengens (\"הרב זושא אלפרוביץ\", label `farbrengens`)",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1KwpHjFIjOloQ2ukIW0OOo8QyYamGcwKl",
+   "1zt9BRoxWxaTelhM6eSC42wnaNLUIbj6b"
+  ],
+  "drive_files": 1258,
+  "drive_audio_or_video": 1161,
+  "drive_gb": 82.7,
+  "r2": "bucket chassidus, prefix alperowitz/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  }
+ ]
+}

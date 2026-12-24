@@ -1,0 +1,43 @@
+{
+ "project": "heichalmonsey",
+ "subject": "Classes given at Heichal Menachem in Monsey, from its Drive \"שיעורי חסידות - בהיכל מנחם מאנסי\" and the YouTube channel @heichalmenachemmonsey",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1xAJZ-isOGBlJHD99bWhO9z6_qc7CppNL"
+  ],
+  "drive_files": 1437,
+  "drive_audio_or_video": 1428,
+  "drive_gb": 45.5,
+  "channel": "https://www.youtube.com/@heichalmenachemmonsey",
+  "videos": 0,
+  "r2": "bucket chassidus, prefix heichalmonsey/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  }
+ ]
+}

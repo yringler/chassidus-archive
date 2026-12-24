@@ -1,0 +1,15 @@
+{
+ "name": "mayonei",
+ "drive_root_id": "1-yMbfJWQJdz5UmHbPaHB3WPc4EYWKC2z",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "mayonei/",
+ "audio_mode": "copy",
+ "artist": "Mayonei Yisroel",
+ "album_format": [
+  "Mayonei Yisroel"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/",
+ "youtube": {
+  "channel": "https://www.youtube.com/@mayonaiyisroel"
+ }
+}

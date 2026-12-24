@@ -1,0 +1,11 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "1-yMbfJWQJdz5UmHbPaHB3WPc4EYWKC2z",
+   "title": "מעייני ישראל",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24"
+  }
+ ]
+}

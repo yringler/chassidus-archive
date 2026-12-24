@@ -1,0 +1,11 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "1xAJZ-isOGBlJHD99bWhO9z6_qc7CppNL",
+   "title": "שיעורי חסידות - בהיכל מנחם מאנסי",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24"
+  }
+ ]
+}

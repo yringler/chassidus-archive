@@ -1,0 +1,17 @@
+{
+ "name": "greenwald",
+ "drive_roots": [
+  {
+   "id": "0B-B0bQSiPbhCN2Y1R2I5RG5RZHM",
+   "resource_key": "0-TGlfeAXHByFFZh9ZLoi1cw"
+  }
+ ],
+ "r2_bucket": "chassidus",
+ "r2_prefix": "greenwald/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Nochum Greenwald",
+ "album_format": [
+  "Rabbi Nochum Greenwald"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

@@ -1,0 +1,22 @@
+{
+ "dataset":"items",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":1159,
+ "bytes":800570,
+ "fields":[
+  "n","video_id","title","duration_s","views","likes","comments","upload_date","upload_date_method","upload_ts","tab","live_status","status","first_seen","last_seen","removed_seen","speaker_id","speaker_method","speakers_named","new_speaker",
+  "new_speaker_method","playlists","meta_seen","yt_language","caption_langs","chapters","has_description"
+ ],
+ "built_by":"ytchassidus/scripts/build.py",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":143735,"sha256":"425db8ff7b4df3e1714b21972b77a19bcc6d5dc56fbb964040de08b08657e73f"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":142433,"sha256":"7ffc5510916e9d626b8a8f5a91bd175862836847e68872fa39038dafc850e258"},
+  {"file":"ids-000401-000600.jsonl","rows":200,"key_min":401,"key_max":600,"bytes":139307,"sha256":"f429c4c7df3d3301e1d9d950254371bd140490014b02d01d2bdd1ae7b3b70a52"},
+  {"file":"ids-000601-000800.jsonl","rows":200,"key_min":601,"key_max":800,"bytes":134326,"sha256":"eed119fb0af2868a8f926261aeeeeaf0ba4dfd82f803d519b42bd837ef868f39"},
+  {"file":"ids-000801-001000.jsonl","rows":200,"key_min":801,"key_max":1000,"bytes":134697,"sha256":"caf1a0cb6639f9e841d6264f94c2b69963b22f827db5b07877b9cb9dd479b5a0"},
+  {"file":"ids-001001-001159.jsonl","rows":159,"key_min":1001,"key_max":1159,"bytes":106072,"sha256":"34a26c9df5d0169146800380a636774869fbf8940fedf4ca155d1c6f183fb031"}
+ ]
+}

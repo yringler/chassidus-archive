@@ -1,0 +1,43 @@
+{
+ "project": "mayonei",
+ "subject": "Classes of many teachers, from the Drive \"מעייני ישראל\" and the YouTube channel @mayonaiyisroel",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1-yMbfJWQJdz5UmHbPaHB3WPc4EYWKC2z"
+  ],
+  "drive_files": 2509,
+  "drive_audio_or_video": 2498,
+  "drive_gb": 215.3,
+  "channel": "https://www.youtube.com/@mayonaiyisroel",
+  "videos": 1159,
+  "r2": "bucket chassidus, prefix mayonei/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  }
+ ]
+}

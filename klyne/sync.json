@@ -1,0 +1,12 @@
+{
+ "name": "klyne",
+ "drive_root_id": "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "klyne/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Yosef Klyne",
+ "album_format": [
+  "Rabbi Yosef Klyne"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

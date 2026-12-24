@@ -1,0 +1,24 @@
+{
+ "dataset":"items",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1437,
+ "bytes":1097926,
+ "fields":[
+  "key","item_id","kind","status","title","path","root","ext","content_type","size_bytes","duration_s","modified","upload_date","upload_date_method","playlists","url","same_size_items","first_seen","last_seen","removed_seen",
+  "n"
+ ],
+ "built_by":"drive-sync/scripts/source_catalog.py",
+ "shards":[
+  {"file":"ids-1171698949-154768720547.jsonl","rows":200,"key_min":1171698949,"key_max":154768720547,"bytes":149519,"sha256":"0d1ff22e3103e8cf56a76c2a6f3e33aac7fa5080baef4d92c663ffd5abc671a2"},
+  {"file":"ids-156158348354-308944521251.jsonl","rows":200,"key_min":156158348354,"key_max":308944521251,"bytes":152682,"sha256":"5c1d98fb961ca5387f9b26497fdc1b84a49e2e0066ea2f35581654e7744a3cf9"},
+  {"file":"ids-309324662579-454133047207.jsonl","rows":200,"key_min":309324662579,"key_max":454133047207,"bytes":154303,"sha256":"8a1a87e007a5f6d62401520da53272fbdc973ce8c355195996df0f9d381c87b1"},
+  {"file":"ids-454575301188-603691006054.jsonl","rows":200,"key_min":454575301188,"key_max":603691006054,"bytes":151053,"sha256":"431af32c12139d348532f12f84dacfca4868ab961434dfd95de6a209b2633bd1"},
+  {"file":"ids-605155486338-748113246144.jsonl","rows":200,"key_min":605155486338,"key_max":748113246144,"bytes":154945,"sha256":"d2dd02b016b381c1129531219363e06b6e84f03a98e3c500241d350b136007f5"},
+  {"file":"ids-749452190112-918604924920.jsonl","rows":200,"key_min":749452190112,"key_max":918604924920,"bytes":153590,"sha256":"08d29262d2ab08f3b97e39fd85a48d194725a8c72a8c0143db2226fbcde1c676"},
+  {"file":"ids-920196336429-1067502984293.jsonl","rows":200,"key_min":920196336429,"key_max":1067502984293,"bytes":154048,"sha256":"63af7ef5f2345bd0f6a83ebe0993a1e0631c727ced1b78432eb6015e4f8760f1"},
+  {"file":"ids-1067603258465-1099341915284.jsonl","rows":37,"key_min":1067603258465,"key_max":1099341915284,"bytes":27786,"sha256":"a6b06932952acc5ea86e6d4953fc1287551d294a6c43cec3f8e686b0f55efdf0"}
+ ]
+}

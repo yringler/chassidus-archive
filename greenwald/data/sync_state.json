@@ -1,0 +1,10 @@
+{
+ "project":"greenwald",
+ "site":"https://drive.google.com/drive/folders/0B-B0bQSiPbhCN2Y1R2I5RG5RZHM",
+ "last_capture":"2026-12-24T21:18:21Z",
+ "resync":"python3 drive-sync/scripts/sync.py --project greenwald: re-crawls the whole Drive (a few minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
+ "written_by":"greenwald/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "captures":[
+  {"captured":"2026-12-24T21:18:21Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"}
+ ]
+}

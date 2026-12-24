@@ -1,0 +1,21 @@
+{
+ "name": "alperowitz",
+ "drive_roots": [
+  {
+   "id": "1KwpHjFIjOloQ2ukIW0OOo8QyYamGcwKl",
+   "label": "classes"
+  },
+  {
+   "id": "1zt9BRoxWxaTelhM6eSC42wnaNLUIbj6b",
+   "label": "farbrengens"
+  }
+ ],
+ "r2_bucket": "chassidus",
+ "r2_prefix": "alperowitz/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Zushe Alperowitz",
+ "album_format": [
+  "Rabbi Zushe Alperowitz"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

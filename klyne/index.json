@@ -1,0 +1,41 @@
+{
+ "project": "klyne",
+ "subject": "The public Drive \"Reb Yosef Klyne - הרב יוסף קליין\"",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE"
+  ],
+  "drive_files": 209,
+  "drive_audio_or_video": 170,
+  "drive_gb": 14.0,
+  "r2": "bucket chassidus, prefix klyne/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  }
+ ]
+}

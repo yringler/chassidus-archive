@@ -15,6 +15,11 @@ otzer/data/export/
 gurari/data/export/
 baras/data/export/
 mgourarie/data/export/
+mayonei/data/export/
+heichalmonsey/data/export/
+alperowitz/data/export/
+klyne/data/export/
+greenwald/data/export/
 
 # Fetch captures and checkpoints (never committed); see each project's raw/README.md
 /*/work/

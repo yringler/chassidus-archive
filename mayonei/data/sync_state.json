@@ -1,0 +1,11 @@
+{
+ "project":"mayonei",
+ "site":"https://drive.google.com/drive/folders/1-yMbfJWQJdz5UmHbPaHB3WPc4EYWKC2z",
+ "last_capture":"2026-12-24T21:09:04Z",
+ "resync":"python3 drive-sync/scripts/sync.py --project mayonei: re-crawls the whole Drive (a few minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
+ "written_by":"mayonei/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "captures":[
+  {"captured":"2026-12-24T14:02:41Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"},
+  {"captured":"2026-12-24T21:09:04Z","kind":"full","what":"https://www.youtube.com/@mayonaiyisroel: Videos, Live and Playlists tabs (1159 videos), 53 playlists read","source":"fetch.py all"}
+ ]
+}

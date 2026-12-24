@@ -1,0 +1,16 @@
+# Heichal Menachem Monsey
+
+Classes given at Heichal Menachem in Monsey, from its Drive "שיעורי חסידות - בהיכל מנחם מאנסי" and the YouTube channel @heichalmenachemmonsey. Teachers: named in most folder and file names. The Drive is the main source; the channel is for what the Drive lacks.
+
+Drive: 1437 files, last modified 2017-12-21 to 2026-12-23 (2017: 3, 2018: 32, 2019: 128, 2021: 223, 2022: 632, 2023: 111, 2024: 101, 2025: 85, 2026: 122). Channel: listed on 2026-12-24; its rows are added when all its playlists are captured.
+
+**Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
+
+| Path | What |
+|---|---|
+| [data/](data/README.md) | `items/` (one row per file and video), the Drive catalog, `sync_state.json`, `source.json` |
+| [docs/survey.md](docs/survey.md) | What the source holds, how active it is, what is measured and what is estimated |
+| [docs/resync.md](docs/resync.md) | How to bring it up to date |
+| [raw/README.md](raw/README.md) | How to recapture the listings |
+| `sync.json` | Settings read by [drive-sync](../drive-sync/README.md) and ytchassidus/scripts |
+| `scripts/build_catalog.py` | raw captures → `data/` (the rules are in `drive-sync/scripts/source_catalog.py`) |

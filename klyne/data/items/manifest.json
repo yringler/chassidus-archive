@@ -1,0 +1,18 @@
+{
+ "dataset":"items",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":209,
+ "bytes":210329,
+ "fields":[
+  "key","item_id","kind","status","title","path","root","ext","content_type","size_bytes","duration_s","modified","upload_date","upload_date_method","playlists","url","same_size_items","first_seen","last_seen","removed_seen",
+  "n"
+ ],
+ "built_by":"drive-sync/scripts/source_catalog.py",
+ "shards":[
+  {"file":"ids-6984812053-1051537282230.jsonl","rows":200,"key_min":6984812053,"key_max":1051537282230,"bytes":200848,"sha256":"f1dffd7b2719e693781c9c736ce2ce331acb025c631d0f1d5319e5d9fa664b41"},
+  {"file":"ids-1058103650054-1098127932155.jsonl","rows":9,"key_min":1058103650054,"key_max":1098127932155,"bytes":9481,"sha256":"0a52beb2484a954a43d85a9ef1e879648a427ce2b02b1d350d96d14672abfe43"}
+ ]
+}

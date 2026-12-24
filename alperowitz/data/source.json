@@ -1,0 +1,17 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "1KwpHjFIjOloQ2ukIW0OOo8QyYamGcwKl",
+   "title": "R' Zushe Shiurim",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24"
+  },
+  {
+   "drive_root": "1zt9BRoxWxaTelhM6eSC42wnaNLUIbj6b",
+   "title": "הרב זושא אלפרוביץ",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24"
+  }
+ ]
+}
