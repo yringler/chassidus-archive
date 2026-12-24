@@ -1,0 +1,14 @@
+{
+ "dataset":"playlists",
+ "key":"pn",
+ "format":"jsonl",
+ "sorted_by":"pn",
+ "shard_rows":200,
+ "rows":98,
+ "bytes":35873,
+ "fields":["pn","playlist_id","title","tab_order","videos","captured","fetched","status","on_videos_tab","not_on_videos_tab","hours","speaker_ids","new_speakers","speaker","speaker_method"],
+ "built_by":"ytchassidus/scripts/build.py",
+ "shards":[
+  {"file":"ids-000001-000098.jsonl","rows":98,"key_min":1,"key_max":98,"bytes":35873,"sha256":"ef079a2d18950352e8e1f3a120d85a602f21a435f1c8c2aff3aaf09b38bb650a"}
+ ]
+}

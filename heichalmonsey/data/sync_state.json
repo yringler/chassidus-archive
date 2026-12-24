@@ -1,10 +1,11 @@
 {
  "project":"heichalmonsey",
  "site":"https://drive.google.com/drive/folders/1xAJZ-isOGBlJHD99bWhO9z6_qc7CppNL",
- "last_capture":"2026-12-24T14:03:38Z",
+ "last_capture":"2026-12-24T21:14:34Z",
  "resync":"python3 drive-sync/scripts/sync.py --project heichalmonsey: re-crawls the whole Drive (a few minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
  "written_by":"heichalmonsey/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; captures before 2026-12-20 were added by hand from the evidence in their `source`",
  "captures":[
-  {"captured":"2026-12-24T14:03:38Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"}
+  {"captured":"2026-12-24T14:03:38Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"},
+  {"captured":"2026-12-24T21:14:34Z","kind":"full","what":"https://www.youtube.com/@heichalmenachemmonsey: Videos, Live and Playlists tabs (1649 videos), 98 playlists read","source":"fetch.py all"}
  ]
 }

@@ -1,6 +1,6 @@
 # Survey, 2026-12-24
 
-**Measured.** Drive: 1437 files, last modified 2017-12-21 to 2026-12-23 (2017: 3, 2018: 32, 2019: 128, 2021: 223, 2022: 632, 2023: 111, 2024: 101, 2025: 85, 2026: 122). Channel: listed on 2026-12-24; its rows are added when all its playlists are captured. Drive size 45.5 GB; 1428 audio or video files (mp3 1419, (none) 9), 9 others.
+**Measured.** Drive: 1437 files, last modified 2017-12-21 to 2026-12-23 (2017: 3, 2018: 32, 2019: 128, 2021: 223, 2022: 632, 2023: 111, 2024: 101, 2025: 85, 2026: 122). Channel: 1649 videos, 1891 hours, listing dates 2012-12-25 to 2026-12-24 (approximate). Drive size 45.5 GB; 1428 audio or video files (mp3 1419, (none) 9), 9 others.
 
 **Teacher.** Teachers: named in most folder and file names. The Drive is the main source; the channel is for what the Drive lacks.
 

@@ -1,0 +1,25 @@
+{
+ "dataset":"items",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":1649,
+ "bytes":1105990,
+ "fields":[
+  "n","video_id","title","duration_s","views","likes","comments","upload_date","upload_date_method","upload_ts","tab","live_status","status","first_seen","last_seen","removed_seen","speaker_id","speaker_method","speakers_named","new_speaker",
+  "new_speaker_method","playlists","meta_seen","yt_language","caption_langs","chapters","has_description"
+ ],
+ "built_by":"ytchassidus/scripts/build.py",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":132031,"sha256":"c9ba46eef7379cef0ef7eb04a3a3f84ba71751c3a119bdd184d666163eaf8e77"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":134208,"sha256":"afb2b17e1169cfee6d91271e826594fce40dd4f1a8388ba1f6d67983744bd04b"},
+  {"file":"ids-000401-000600.jsonl","rows":200,"key_min":401,"key_max":600,"bytes":129744,"sha256":"32950aeb8b3c62c0c79eccda8894738d8d3c06474c9058dd9340efe5bba94eaf"},
+  {"file":"ids-000601-000800.jsonl","rows":200,"key_min":601,"key_max":800,"bytes":132540,"sha256":"34cb83b7c3bf6acacf612a410db845365707dc3dc91b56101c0ad22cf0ab14f8"},
+  {"file":"ids-000801-001000.jsonl","rows":200,"key_min":801,"key_max":1000,"bytes":134864,"sha256":"6eb066579a82a45ae566f53e3b41b4ce65e30b21dd4414f62568e9af82a8f60c"},
+  {"file":"ids-001001-001200.jsonl","rows":200,"key_min":1001,"key_max":1200,"bytes":135560,"sha256":"27db73210c1670d7e94fc4da47530438f06a7b4e6370a83561e4c8a28449af7f"},
+  {"file":"ids-001201-001400.jsonl","rows":200,"key_min":1201,"key_max":1400,"bytes":134654,"sha256":"8840ea6ad5641ded7757d8e166a92b6f7b75843b0f244f348295068ed7f4d397"},
+  {"file":"ids-001401-001600.jsonl","rows":200,"key_min":1401,"key_max":1600,"bytes":139330,"sha256":"42cf54b2b20a2c4834e7600ebbb0da8b9de91a9c8ad17e34eebdda4a96d03443"},
+  {"file":"ids-001601-001649.jsonl","rows":49,"key_min":1601,"key_max":1649,"bytes":33059,"sha256":"af5094d819f6d154862eec87b0b7008bbc600e05a188d926b98aee18b0138fb1"}
+ ]
+}
