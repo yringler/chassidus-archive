@@ -1,40 +1,3 @@
-{"n":2564,"video_id":"GrUDvu1Vifo","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2565,"video_id":"-in7eI6zASU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2566,"video_id":"PSMRPtRdir4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2567,"video_id":"OCTBQxgRVDo","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2568,"video_id":"H4uupauW_t4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2569,"video_id":"ZLkIl9XBzdU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2570,"video_id":"TvunxmebaSg","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2571,"video_id":"XhoNNC9LD3c","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":2572,"video_id":"8p6Dr7GnU9k","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":2573,"video_id":"B6C8r5lXyOk","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (commentary)"}
-{"n":2574,"video_id":"ldh16ypnSkc","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Ahavas Yisrael\""}
-{"n":2575,"video_id":"H8xEtr6HJB4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Ahavas Yisrael\""}
-{"n":2576,"video_id":"auXs85lJNYE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Ahavas Yisrael\""}
-{"n":2577,"video_id":"AU0HZYLCajY","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2578,"video_id":"VGMkS6h1jv4","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2579,"video_id":"YvROzp3gLKw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2580,"video_id":"U9G6hq8ODm8","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2581,"video_id":"hOSaHdq7MzY","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2582,"video_id":"qQ9hAJoiEcI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2583,"video_id":"3ikF6dSCJt0","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2584,"video_id":"HA0QYQ4lR4A","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2585,"video_id":"pPEaYiWcKZM","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":2586,"video_id":"YLLIatx2VwQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2587,"video_id":"z5xUbMsOsV4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2588,"video_id":"v7Sm42vmiVc","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Minu Melech\""}
-{"n":2589,"video_id":"c6RiM0CYxDI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2590,"video_id":"1U58S9migIk","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2591,"video_id":"V66C8DIPqRI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2592,"video_id":"Zr2I4gEAo1o","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2593,"video_id":"QxgtTC-HgSY","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Minu Melech\""}
-{"n":2594,"video_id":"_14FgQMW9sI","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Minu Melech\""}
-{"n":2595,"video_id":"CJ-bYF2fHQ0","decision":"exclude","method":"title_playlist_length","rule":"news","reason":"title is on the news"}
-{"n":2596,"video_id":"mZQnqj6QtrI","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvosecha - Minu Melech\""}
-{"n":2597,"video_id":"TL_sOWJGUWk","decision":"exclude","method":"title_playlist_length","rule":"news","reason":"title is on the news"}
-{"n":2598,"video_id":"M0gpm_evApw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2599,"video_id":"yYDHzSTh9Dc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2600,"video_id":"PjjnjXVdiAs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2601,"video_id":"FhEOSTPZ8vA","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2602,"video_id":"-wZRBbaYtUE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2603,"video_id":"God_Krhk5wA","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
@@ -119,6 +82,7 @@
 {"n":2682,"video_id":"Fxkn7RUHoRQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2683,"video_id":"d2r0Aq8B-YU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2684,"video_id":"x9c3HMleIhQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2685,"video_id":"NETSVSmfNtw","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2686,"video_id":"cjVluGN_3Jw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2687,"video_id":"rJAoiTJnE6c","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2688,"video_id":"4TWAvEadZIU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
@@ -134,6 +98,7 @@
 {"n":2698,"video_id":"o292YDWAE5Y","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2699,"video_id":"BoaBoFGqPDY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2700,"video_id":"2ibuEbvjHuc","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2701,"video_id":"eHSe6r7_tgQ","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2702,"video_id":"abX8MpX4ADw","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Taglachas Metzora\""}
 {"n":2703,"video_id":"b0-o7OIwWP0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Taglachas Metzora\""}
 {"n":2704,"video_id":"Hxe7kxrLbr8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Taglachas Metzora\""}
@@ -175,6 +140,7 @@
 {"n":2740,"video_id":"WSfqtQUZxss","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2741,"video_id":"gI3fqUqjyOI","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2742,"video_id":"G3fm4KQkrHg","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Ner Chanuka\""}
+{"n":2743,"video_id":"dMtEd7tH79Y","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2744,"video_id":"y-_pX9GaiBk","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Ner Chanuka\""}
 {"n":2745,"video_id":"8EHscicZpzA","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Ner Chanuka\""}
 {"n":2746,"video_id":"Pq1PkJ2qvMA","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Derech Mitzvasecha Ner Chanuka\""}

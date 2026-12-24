@@ -6,9 +6,9 @@ The channel covers far more than this archive does: classes in Chassidus, and al
 
 | Decision | Videos | Listed hours | Where |
 |---|---|---|---|
-| `include` | 1,428 | 658 | `data/youtube_decisions/` |
-| `wait` (for a transcript) | 366 | 169 | `data/youtube_waiting/` |
-| `exclude` | 965 | 61, without the 374 Shorts, which have no listed length | `data/youtube_decisions/` |
+| `include` | 1,499 | 679 | `data/youtube_decisions/` |
+| `wait` | 0 | 0 | `data/youtube_waiting/`, only when something waits |
+| `exclude` | 1,260 | 209, without the 374 Shorts, which have no listed length | `data/youtube_decisions/` |
 
 The first rule that applies wins.
 
@@ -33,8 +33,10 @@ The first rule that applies wins.
 | `farbrengen_title` | include | 83 | The title says it is a farbrengen |
 | `topic_title` | wait | 186 | A topic only ("Overcoming Weaknesses") |
 
-**What it gets right and wrong.** Checked by reading titles, not by listening. Right: "Hechaltzu chptr 25- Marriage is greater than chemistry" is in. Probably too strict: many of the waiting `topic_title` videos (n 633 to 830, about 40 minutes each, almost daily) look like the same daily class under a topical title. Possibly too loose: `tanya_playlist` trusts the playlist. `chassidic_history` goes by names in the title, so a talk that only mentions one of them in passing is in as well. Left out on purpose, and easy to change: nigunim.
+A `wait` is then settled by the owner's review: 366 videos waited, and the owner went through them by title (2026-12-24). A yes comes in (`owner_yes`, 71 videos, 21 hours); everything else stays out (`owner_not_yes`, 295). The answers are in `data/owner_review.jsonl`, by video id, with `answer` null where none was given. The review settles only waiting videos.
 
-**Waiting videos.** They have no row in `youtube_decisions/`, so the audio pass holds them like any undecided video. Once one has a transcript, add its number to `BY_HAND` in `scripts/decide.py` with the reason.
+**What it gets right and wrong.** Checked by reading titles, not by listening. Right: "Hechaltzu chptr 25- Marriage is greater than chemistry" is in. Possibly too loose: `tanya_playlist` trusts the playlist. `chassidic_history` goes by names in the title, so a talk that only mentions one of them in passing is in as well. Left out on purpose, and easy to change: nigunim.
+
+**New waiting videos.** A video that waits has no row in `youtube_decisions/`, so the audio pass holds it. Settle it with a row in `data/owner_review.jsonl`, or by number in `BY_HAND`.
 
 **A resync** finds new videos without a decision. They stay out until `decide.py` is run again and its result has been read and committed.

@@ -1,5 +1,5 @@
 """python3 dalfin/scripts/test_decide.py: the rules of decide.py on real titles."""
-from decide import decide
+from decide import decide, settle
 
 H = 1800
 CASES = [
@@ -28,5 +28,11 @@ CASES = [
 bad = [(c, decide(*c[1:])) for c in CASES if decide(*c[1:])[0] != c[0]]
 for c, got in bad:
     print('FAIL', c, got)
+W, X, I = ('wait', 'r', ''), ('exclude', 'clip', ''), ('include', 'text_title', '')
+YES, REST = {'decision': 'include'}, {'decision': 'exclude'}
+for res, review, want in [(W, YES, 'include'), (W, REST, 'exclude'), (W, None, 'wait'), (X, YES, 'exclude'), (I, REST, 'include')]:
+    if settle(res, review)[0] != want:
+        bad.append((res, review))
+        print('FAIL settle', res, review)
 print('FAILURES:', len(bad))
 raise SystemExit(bool(bad))
