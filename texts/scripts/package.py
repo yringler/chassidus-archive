@@ -23,6 +23,12 @@ def breaks(text):
     return [len(NOTE) + 1] if re.match(NOTE + r" \S", text) else []
 
 
+def titles(name):
+    """{Sefaria's reference: the part's name in Hebrew}"""
+    with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:
+        return {p["ref"]: p["title"]["he"] for p in json.load(f)["parts"]}
+
+
 def book(name):
     """{Sefaria's reference: [{id, chapter, p, text, marks}]} in the order of the book. `chapter` is 1 in a part without chapters."""
     with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:

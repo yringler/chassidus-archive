@@ -2,7 +2,7 @@
  * `site:text` for likkutei-torah: one maamar's or biur's printed text, to follow while a class plays
  * (framework/modules/follow-text.ts). Its place in the sefer, title and parsha are the data's (`FollowChapter`); a maamar no
  * class reads from has no page. Prev / next walk the printed order.
- * path: /<sefer>/text/:part/:n/ ; params: { book } (`torah_or`)
+ * path: /<sefer>/text/:part/:n/ ; params: { book } (`torah_or`, `likkutei_torah`)
  */
 import { bi, esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { followBox, openTexts, routeVars, word } from '../../../framework/modules/follow-text';

@@ -1,0 +1,42 @@
+{
+ "version": "1",
+ "text": "derech_mitzvosecha",
+ "text_id": "aad4ab236924160b",
+ "sure": {
+  "he": 34,
+  "yi": 30
+ },
+ "counts": {
+  "he_none": 8,
+  "he_timed": 273,
+  "yi_none": 20,
+  "yi_timed": 556
+ },
+ "files": {
+  "classes": [
+   {
+    "file": "classes-001.jsonl",
+    "rows": 470
+   },
+   {
+    "file": "classes-002.jsonl",
+    "rows": 387
+   }
+  ],
+  "visits": [
+   {
+    "file": "visits-001.jsonl",
+    "rows": 683
+   },
+   {
+    "file": "visits-002.jsonl",
+    "rows": 653
+   },
+   {
+    "file": "visits-003.jsonl",
+    "rows": 355
+   }
+  ],
+  "held": []
+ }
+}

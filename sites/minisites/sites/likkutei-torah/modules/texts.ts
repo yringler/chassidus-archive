@@ -1,9 +1,9 @@
 /**
  * The list of a sefer's printed texts that can be followed while a class plays: every maamar and biur in the printed order,
  * by parsha, with the number of classes that read from it. One no class reads from is greyed, with no link.
- * path: /<sefer>/text/ ; params: { book } (`torah_or`)
+ * path: /<sefer>/text/ ; params: { book } (`torah_or`, `likkutei_torah`). Each list links to the other sefer's.
  */
-import type { FollowChapter } from '@tlt/data/types';
+import type { Bilingual, FollowChapter } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { openTexts } from '../../../framework/modules/follow-text';
 import { need, sections, type Sec } from '../../../framework/modules/util';
@@ -44,7 +44,9 @@ const texts: ModuleDef = {
     const sub = `${num(n)} ${bi('maamarim', 'מאמרים')}`;
     const legend = `<p class="lt-legend">${bi('Open a maamar and play a class: AI marks the place in the printed text as the teacher reads. The numbers are classes that read from it; no class has been matched to one in grey.',
       'פותחים מאמר ומפעילים שיעור: הבינה המלאכותית מסמנת את המקום בפנים בזמן הקריאה. המספרים הם השיעורים שקוראים ממנו; למאמר באפור עדיין לא הותאם שיעור.')}</p>`;
-    return `${pageHead(ctx, ctx.b(page.title), sub)}<hr class="lt-rule">${legend}${sections(ctx, secs, { index: 'none', closed: true })}`;
+    const other = ctx.site.routes.filter((r) => r.module === 'site:texts' && r.path !== route.path && r.title && openTexts(ctx, r.params?.['book'] as string).length)
+      .map((r) => `<p class="lt-parsha"><a href="${esc(`${ctx.base}${r.path}`)}">${ctx.b(r.title as Bilingual)} →</a></p>`).join('');
+    return `${pageHead(ctx, ctx.b(page.title), sub)}<hr class="lt-rule">${legend}${other}${sections(ctx, secs, { index: 'none', closed: true })}`;
   },
 };
 export default texts;

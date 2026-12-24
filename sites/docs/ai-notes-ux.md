@@ -11,7 +11,7 @@ How the texts made from transcripts are met, opened, and put away, on the four s
 | The notes on a class (was "What's inside") | AI notes | סיכום AI |
 | Stories (was "Told in classes") | Stories from classes | סיפורים מתוך שיעורים |
 | Side by side (was "Passage by passage") | Teachers side by side | מגידי השיעור זה לצד זה |
-| Pages of the printed text, Tanya and Torah Or (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
+| Pages of the printed text: Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
 | Guides | Study guide(s) | מדריך לימוד, מדריכי לימוד |
 | Search | Search inside classes | חיפוש בתוך השיעורים |
 | The page that gathers them | Study aids (AI) | עזרי לימוד (AI) |
@@ -49,7 +49,7 @@ The data build writes them once, `dist/data/v1/aids.json` (`packages/data/src/ai
 
 ## F. One gathering page
 
-`collections…/study-aids/`: the full notice; search inside classes (a box that sends to explore); study guides; teachers side by side; the texts to follow, Tanya by part and Torah Or by its list; stories from classes; a sentence on AI notes with an example. Built from the data. Doors: a card on the landing page and on the list of collections, explore's menu and Stories page, and the footers of the archive and every collection.
+`collections…/study-aids/`: the full notice; search inside classes (a box that sends to explore); study guides; teachers side by side; the texts to follow, Tanya by part and the other sefarim by their lists; stories from classes; a sentence on AI notes with an example. Built from the data. Doors: a card on the landing page and on the list of collections, explore's menu and Stories page, and the footers of the archive and every collection.
 
 ## Not done, and why
 

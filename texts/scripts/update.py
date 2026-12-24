@@ -4,7 +4,7 @@
     python3 texts/scripts/update.py --version 0.2.0
     python3 texts/scripts/update.py --file FILE.tgz      # a package that was packed by hand; pins nothing
 
-The old text is fetched too, by the version pinned until now: the text of Torah Or is not kept here.
+The old text is fetched too, by the version pinned until now: only Tanya's text is kept here.
 
 Prints what changed. A reading under the threshold leaves visits-*.jsonl for held-*.jsonl, so no page shows it, until
 `follow_build.py place --held` and `write --held` match those classes with the audio's transcript again.
@@ -76,12 +76,13 @@ def main(version="latest", file=None):
     was = fetch.pinned()["version"]
     report = [f"{was} -> {fetch.fetch(version, file)}"]
     now = texts()
-    was_in, is_in = ({p["id"]: p["section"] for p in b["torah_or"].paras} for b in (old, now))
-    gone = sorted(set(was_in.values()) - set(is_in.values()))
-    other = sorted({f"{was_in[i]} -> {is_in[i]}" for i in was_in.keys() & is_in.keys() if was_in[i] != is_in[i]})
-    if gone or other:
-        raise SystemExit(f"Torah Or: the maamarim are cut at other places than before (gone: {gone}; lines that changed maamar: {other}). "
-                         "Read those openings, set the right ones in READ (torah_or_parts.py), undo texts/data and texts/source.json with git, and run again.")
+    for n in build_maamarim.CUT:
+        was_in, is_in = ({p["id"]: p["section"] for p in b[n].paras} for b in (old, now))
+        gone = sorted(set(was_in.values()) - set(is_in.values()))
+        other = sorted({f"{was_in[i]} -> {is_in[i]}" for i in was_in.keys() & is_in.keys() if was_in[i] != is_in[i]})
+        if gone or other:
+            raise SystemExit(f"{n}: the maamarim are cut at other places than before (gone: {gone}; lines that changed maamar: {other}). "
+                             f"Read those openings, set the right ones in {n}_parts.py, undo texts/data and texts/source.json with git, and run again.")
     for n, new in now.items():
         folder = os.path.join(books.DATA, new.folder)
         same = new.text_id == old[n].text_id and [p["id"] for p in new.paras] == [p["id"] for p in old[n].paras]

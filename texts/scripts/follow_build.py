@@ -1,5 +1,5 @@
 """Build data/follow/: where in Tanya each class is, second by second (../docs/follow.md; the method is in follow.py).
-With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/follow-torah-or.md). The texts: books.py.
+With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/follow-torah-or.md), and so for each book in books.py.
 
     python3 texts/scripts/follow_build.py place --cache DIR [--part 1/4]     # one file for each class in DIR/placed; goes on where it stopped
     python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/

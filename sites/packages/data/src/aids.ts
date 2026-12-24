@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BOOKS } from './follow';
+import { BOOKS, textGroup } from './follow';
 import { AIDS_FILE, type Aid, type Aids, type FollowChapter, type Guide, type LangCode, type NotesIndex, type PassagesFile, type RecordingDetail, type RecordingId, type Sid, type Speaker, type SpeakerId, type StoriesIndex, type Subject } from './types';
 
 /** His recording of a maamar is what the teachers teach, not one of them. */
@@ -66,16 +66,22 @@ export function buildAids(x: Input): Aids {
   const subject = new Map(x.subjects.map((s) => [s.sid, s]));
 
   // The text: each chapter, and each class at the first chapter it reads from (the page itself goes on to the next).
+  // A subject whose text is in several (the 12 chapters of האמנת אלקות) has one link, to them in the book's list.
+  const texts = new Map<Sid, FollowChapter[]>();
+  for (const c of x.follow) if (c.page && c.classes.length) for (const sid of c.sids) texts.set(sid, [...(texts.get(sid) ?? []), c]);
   const first = new Map<RecordingId, { at: number; aid: Aid }>();
   for (const c of x.follow) {
     const rows = c.classes.flatMap((k) => x.details[k.o] ?? []);
     if (!c.page || !rows.length) continue;
     const href = c.page;
-    const [en, he] = c.title_he !== null ? ['maamar', 'המאמר'] : c.sids.some((s) => subject.get(s)?.level === 'chapter') ? ['chapter', 'הפרק'] : ['text', 'הטקסט'];
+    const list = BOOKS[c.book]?.list;
+    const [en, he] = list ? list.one : c.sids.some((s) => subject.get(s)?.level === 'chapter') ? ['chapter', 'הפרק'] : ['text', 'הטקסט'];
     const lead: [string, string] = [`The printed ${en}. AI marks the place as the teacher reads.`, `${he} כפי שנדפס. הבינה המלאכותית מסמנת את המקום בזמן הקריאה.`];
-    const n = classes(rows);
     for (const sid of c.sids) {
-      const aid: Aid = { kind: 'text', href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}`, `${lead[1]} ${n[1]}`] };
+      const all = texts.get(sid) as FollowChapter[];
+      if (all[0] !== c) continue;
+      const n = classes(all.length > 1 ? [...new Set(all.flatMap((t) => t.classes.flatMap((k) => x.details[k.o] ?? [])))] : rows);
+      const aid: Aid = { kind: 'text', href: all.length > 1 && list ? `${list.href}#${textGroup(c)}` : href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}`, `${lead[1]} ${n[1]}`] };
       if (subject.get(sid)?.facet === 'piece') onPiece(sid, aid);
       else add(out.subjects, sid, aid);
     }
@@ -86,9 +92,9 @@ export function buildAids(x: Input): Aids {
       first.set(r.id, { at, aid: { kind: 'text', href: `${href}?with=${encodeURIComponent(r.id)}`, name: AID_NAME.text, line: lead } });
     }
   }
-  for (const [book, { index }] of Object.entries(BOOKS)) {
+  for (const [book, { list }] of Object.entries(BOOKS)) {
     const texts = x.follow.filter((c) => c.book === book && c.classes.length).length;
-    if (index && texts) out.books.push({ work: `work:${book}`, href: index, texts });
+    if (list && texts) out.books.push({ work: `work:${book}`, href: list.href, texts, unit: list.many });
   }
   for (const [id, { aid }] of first) add(out.recordings, id, aid);
 

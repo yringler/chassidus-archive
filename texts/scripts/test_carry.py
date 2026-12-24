@@ -99,8 +99,9 @@ class Committed(unittest.TestCase):
             for v in books._lines(os.path.join(folder, x["file"])):
                 self.assertTrue(all(0 <= r[2] < r[3] <= size[v["sec"], v["p"]] for r in v["reads"]), v["qid"])
 
-    def test_the_text_of_torah_or_is_not_committed(self):
-        self.assertFalse([f for f in os.listdir(books.DATA) if f.startswith("torah_or-") and f not in ("torah_or-maamarim.jsonl", "torah_or-pages.jsonl")])
+    def test_only_the_text_of_tanya_is_committed(self):
+        for b in ("torah_or", "likkutei_torah", "derech_mitzvosecha"):
+            self.assertFalse([f for f in os.listdir(books.DATA) if f.startswith(f"{b}-") and f not in (f"{b}-maamarim.jsonl", f"{b}-pages.jsonl")])
 
 
 if __name__ == "__main__":

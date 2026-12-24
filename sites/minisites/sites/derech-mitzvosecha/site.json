@@ -1,0 +1,260 @@
+{
+ "slug": "derech-mitzvosecha",
+ "name": {
+  "he": "דרך מצותיך",
+  "en": "Derech Mitzvosecha"
+ },
+ "tagline": {
+  "he": "ספרו של הצמח צדק, מצוה אחר מצוה: כל השיעורים על כל מצוה, לפי מגיד השיעור",
+  "en": "The Tzemach Tzedek’s sefer, mitzvah by mitzvah: every class on each, by teacher"
+ },
+ "group": "sefarim",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "green",
+  "scheme": "light"
+ },
+ "brand_key": "#1f4d3a",
+ "fonts": [
+  "frank-ruhl-libre",
+  "heebo"
+ ],
+ "select": {
+  "all": [
+   {
+    "has": [
+     "work",
+     "work:derech_mitzvosecha"
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   },
+   {
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "extra_sources": [
+   "gurari",
+   "mgourarie"
+  ]
+ },
+ "routes": [
+  {
+   "path": "/",
+   "module": "home",
+   "params": {
+    "doors": [
+     {
+      "href": "/mitzvos/",
+      "label": {
+       "he": "המצוות",
+       "en": "The mitzvos"
+      },
+      "sub": {
+       "he": "לפי סדר הספר",
+       "en": "In the order of the sefer"
+      },
+      "where": {
+       "any": [
+        {
+         "has": [
+          "section",
+          "sec:derech_mitzvosecha:*"
+         ]
+        },
+        {
+         "not": {
+          "eq": [
+           "piece_sid",
+           null
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "he": "לא על מצוה אחת",
+       "en": "Not on one mitzvah"
+      },
+      "where": {
+       "not": {
+        "any": [
+         {
+          "has": [
+           "section",
+           "sec:derech_mitzvosecha:*"
+          ]
+         },
+         {
+          "not": {
+           "eq": [
+            "piece_sid",
+            null
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "people": 8
+   }
+  },
+  {
+   "path": "/mitzvos/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:derech_mitzvosecha"
+   },
+   "title": {
+    "he": "המצוות",
+    "en": "The mitzvos"
+   },
+   "nav": {
+    "he": "המצוות",
+    "en": "Mitzvos"
+   }
+  },
+  {
+   "path": "/mitzvos/:n/",
+   "module": "site:section",
+   "params": {
+    "work": "work:derech_mitzvosecha"
+   }
+  },
+  {
+   "path": "/text/",
+   "module": "site:texts",
+   "params": {
+    "book": "derech_mitzvosecha"
+   },
+   "title": {
+    "he": "לעקוב בפנים",
+    "en": "Follow along in the text"
+   },
+   "nav": {
+    "he": "לעקוב בפנים",
+    "en": "Follow in the text"
+   }
+  },
+  {
+   "path": "/text/:part/",
+   "module": "site:text",
+   "params": {
+    "book": "derech_mitzvosecha"
+   }
+  },
+  {
+   "path": "/text/:part/:n/",
+   "module": "site:text",
+   "params": {
+    "book": "derech_mitzvosecha"
+   }
+  },
+  {
+   "path": "/more/",
+   "module": "shelf",
+   "params": {
+    "where": {
+     "not": {
+      "any": [
+       {
+        "has": [
+         "section",
+         "sec:derech_mitzvosecha:*"
+        ]
+       },
+       {
+        "not": {
+         "eq": [
+          "piece_sid",
+          null
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "intro": {
+     "he": "שיעורים על הספר שהנתונים אינם משייכים למצוה אחת, ובהם שיעורים על המאמרים שבסופו.",
+     "en": "Classes on the sefer that the data ties to no single mitzvah, among them classes on the maamarim at its end."
+    }
+   },
+   "title": {
+    "he": "לא על מצוה אחת",
+    "en": "Not on one mitzvah"
+   }
+  },
+  {
+   "path": "/teachers/",
+   "module": "people",
+   "title": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   },
+   "nav": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   }
+  },
+  {
+   "path": "/teachers/:speaker/",
+   "module": "course",
+   "params": {
+    "by": "speaker"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   }
+  }
+ ]
+}

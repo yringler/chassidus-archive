@@ -1,13 +1,14 @@
-"""Cut the text of Torah Or into maamarim (../docs/follow-torah-or.md). No language model.
+"""Cut the texts of Torah Or, Likkutei Torah and Derech Mitzvosecha into maamarim (../docs/follow-torah-or.md,
+../docs/follow-likkutei-torah.md). No language model.
 
     python3 -I texts/scripts/fetch.py && python3 -I texts/scripts/build_maamarim.py
 
-Run alone it leaves the places in data/follow_torah_or/ behind. To take a new version of the text, run update.py.
+Run alone it leaves the places in data/follow_*/ behind. To take a new version of the text, run update.py.
 
-The text comes from the npm package (package.py) and is not committed (owner, 2026-12-24): it goes to work/torah_or.jsonl, which git
-ignores. data/ gets where each maamar is (torah_or-maamarim.jsonl) and where each page of the print begins (torah_or-pages.jsonl).
+The text comes from the npm package (package.py) and is not committed (owner, 2026-12-24): it goes to work/<book>.jsonl, which git
+ignores. data/ gets where each maamar is (<book>-maamarim.jsonl) and where each page of the print begins (<book>-pages.jsonl).
 
-The text has numbered chapters and no list of maamarim. chabad.org's contents (../../chabadorg/data/nodes) has the maamarim in
+Derech Mitzvosecha is already divided by mitzvah (`mitzvos`). The others have numbered chapters and no list of maamarim. chabad.org's contents (../../chabadorg/data/nodes) has the maamarim in
 order, and its ids are those our own pieces are linked to (data/links/early.jsonl). `place` finds where in the text each entry
 begins, in order, and says how good each match is.
 """
@@ -21,15 +22,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import books          # noqa: E402
 import package        # noqa: E402
-from torah_or_parts import PARTS, READ, name          # noqa: E402
+import derech_mitzvosecha_parts      # noqa: E402
+import likkutei_torah_parts          # noqa: E402
+import torah_or_parts                # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, "..", "data"))
 NODES = os.path.normpath(os.path.join(HERE, "..", "..", "chabadorg", "data", "nodes"))
 PIECES = os.path.normpath(os.path.join(HERE, "..", "..", "chasidut", "data", "pieces"))
 SURE = 0.75                            # an entry is `sure` when this much of its title is there, at the head of one of Sefaria's chapters
 START = 0.75                           # what beginning a chapter of Sefaria's is worth beside the words
+CUT = {"torah_or": ("torah-or", torah_or_parts), "likkutei_torah": ("likutei-torah", likkutei_torah_parts),
+       "derech_mitzvosecha": ("derech-mitzvosecha", derech_mitzvosecha_parts)}          # book -> (its name in the package, its parts)
 LEAST = 0.6                            # less than this: the entry has no place, unless
 HEAD = 0.25                            # it is at the head of a chapter: then its place in the order speaks for it too
+HEADING = 60                           # letters: a line shorter than this is a heading
 FREE, PASSED = 4, 0.05                 # words of the text that may be passed over before each word of the title, and the cost of one
 
 
@@ -127,17 +133,8 @@ def contents(aid):
     return sorted(rows, key=lambda r: r["ord"])
 
 
-def parsha(section, aid, lines):
-    """`lines`: the part's lines in the package."""
-    flat = [(x["chapter"], x["p"], x["text"], x["marks"], x["id"]) for x in lines]
-    nodes = contents(aid)
-    first = {c: i for i, (c, *_) in reversed(list(enumerate(flat)))}
-    starts = [(first[c] == i, text) for i, (c, _, text, *_) in enumerate(flat)]
-    found = place([n["title_he"] for n in nodes], starts)
-    for i, n in enumerate(nodes):
-        if (section, n["ord"]) in READ:
-            at = next(k for k, x in enumerate(flat) if x[4] == READ[section, n["ord"]])
-            found[i] = (at, likeness(n["title_he"], flat[at][2]))
+def linked():
+    """{id on chabad.org: [our ids]}"""
     links = {}
     with open(os.path.join(DATA, "links", "early.jsonl"), encoding="utf-8") as f:
         for r in map(json.loads, f):
@@ -148,27 +145,84 @@ def parsha(section, aid, lines):
             for r in map(json.loads, f):
                 if r["chabadorg_aid"]:
                     links.setdefault(r["chabadorg_aid"], []).append(r["sid"])
+    return links
+
+
+def parsha(work, parts, section, aid, lines):
+    """`lines`: the part's lines in the package."""
+    flat = [(x["chapter"], x["p"], x["text"], x["marks"], x["id"]) for x in lines]
+    nodes = contents(aid) if aid else []          # without: each of Sefaria's chapters stands by itself
+    first = {c: i for i, (c, *_) in reversed(list(enumerate(flat)))}
+    starts = [(first[c] == i, text) for i, (c, _, text, *_) in enumerate(flat)]
+    found = place([n["title_he"] for n in nodes], starts)
+    for i, n in enumerate(nodes):
+        if (section, n["ord"]) in parts.READ:
+            line = parts.READ[section, n["ord"]]          # None: read, and it is not here
+            at = next(k for k, x in enumerate(flat) if x[4] == line) if line else None
+            found[i] = line and (at, likeness(n["title_he"], flat[at][2]))
+    links = linked()
     taken = {x[0] for x in found if x}
-    for i, (head, text) in enumerate(starts):
-        if head and i not in taken:
-            print(f"{section}: Sefaria's chapter {flat[i][0]} begins no entry: {text[:60]}", file=sys.stderr)
+    begins = {}          # where an entry was found -> where it begins: a heading of a few words over it is part of it
+    for at in taken:
+        begins[at] = at - 1 if at and not starts[at][0] and starts[at - 1][0] and len(starts[at - 1][1]) < HEADING and at - 1 not in taken else at
+    other = [i for i, (head, _) in enumerate(starts) if head and i not in begins.values()]
+    for i in other:
+        print(f"{section}: Sefaria's chapter {flat[i][0]} begins no entry, and stands by itself: {starts[i][1][:60]}", file=sys.stderr)
     heads, rows, pages = [], [], []
-    order = [(n, *x) for n, x in zip(nodes, found) if x]
+    order = [(begins[x[0]], x[0], n["ord"], n["title_he"], n["aid"], x[1]) for n, x in zip(nodes, found) if x]
+    order = sorted(order + [(i, i, f"c{flat[i][0]}", starts[i][1][:60].strip(), None, None) for i in other])
     for n in (n for n, x in zip(nodes, found) if not x):
         print(f"{section}: no place for {n['title_he']}", file=sys.stderr)
-    for k, (n, at, like) in enumerate(order):
-        end = order[k + 1][1] if k + 1 < len(order) else len(flat)
-        key = f"{section}/{n['ord']}"
-        sure = like >= SURE and (starts[at][0] or len(starts[at][1]) < 60)
-        heads.append({"work": "torah_or", "section": key, "part_he": name(section)[0], "part_en": name(section)[1],
-                      "title_he": n["title_he"], "chabadorg_aid": n["aid"], "sids": sorted(links.get(n["aid"], [])),
+    for k, (at, opens_at, number, title, node, like) in enumerate(order):
+        end = order[k + 1][0] if k + 1 < len(order) else len(flat)
+        key = f"{section}/{number}"
+        read = (section, number) in parts.READ
+        sure = node is None or like >= SURE and (starts[at][0] or len(starts[at][1]) < HEADING)
+        heads.append({"work": work, "section": key, "part_he": parts.name(section)[0], "part_en": parts.name(section)[1],
+                      "title_he": title, "chabadorg_aid": node, "sids": sorted(links.get(node, [])),
                       "sefaria_from": f"{flat[at][0]}:{flat[at][1]}", "sefaria_to": f"{flat[end - 1][0]}:{flat[end - 1][1]}", "paras": end - at,
-                      "chars": sum(len(x[2]) for x in flat[at:end]), "opens": flat[at][2][:60], "likeness": round(like, 2),
-                      "method": "read" if (section, n["ord"]) in READ else "toc_order+opening_words", "conf": "sure" if sure else "likely"})
+                      "chars": sum(len(x[2]) for x in flat[at:end]), "opens": flat[opens_at][2][:60], "likeness": like if like is None else round(like, 2),
+                      "method": "sefaria_chapter" if node is None else "read" if read else "toc_order+opening_words", "conf": "sure" if sure else "likely"})
         for p, (_, _, text, marks, line) in enumerate(flat[at:end], 1):
-            rows.append({"work": "torah_or", "section": key, "p": p, "id": line, "text": text})
+            rows.append({"work": work, "section": key, "p": p, "id": line, "text": text})
             pages += [{"section": key, "p": p, "at": a, "page": page} for a, page in marks]
     return heads, rows, pages
+
+
+def mitzvos(work, parts, title, lines):
+    """Derech Mitzvosecha: a section is one of the package's parts, or a chapter of it. `title`: {reference: its name in Hebrew}.
+    chabad.org has the same names, and cuts some in two ("(חלק א)", "סעיף א"): the first has the page we link to."""
+    links, pages_of = linked(), {}
+    for n in contents(parts.BOOK):
+        name = re.sub(r"^הקדמה: | \(חלק .\)$|: סעיף .*$", "", n["title_he"]).replace("חלול השם", "חילול השם")
+        pages_of.setdefault(name, []).append(n["aid"])
+    of = {v: k for k, v in parts.PIECES.items()}
+    heads, rows, pages = [], [], []
+    for section, ref in parts.PARTS.items():
+        cut = section in parts.CHAPTERS
+        for c in dict.fromkeys(x["chapter"] for x in lines[ref]) if cut else [None]:
+            mine = [x for x in lines[ref] if c in (None, x["chapter"])]
+            key = f"{section}/{c}" if cut else section
+            aids = pages_of.get(title[ref], [])
+            page_of = aids[c if c > 1 else 0] if cut and len(aids) > 1 else aids[0] if aids else None          # האמנת אלקות: a preface and 12 sections
+            name = mine[0]["text"].strip()[:60] if section in parts.TITLED else title[ref] + (f" פרק {gematria(c)}" if cut else "")
+            heads.append({"work": work, "section": key, "part_he": parts.name(section)[0], "part_en": parts.name(section)[1],
+                          "title_he": name, "chabadorg_aid": page_of,
+                          "sids": sorted({s for a in aids for s in links.get(a, [])} | ({of[key]} if key in of else set())),
+                          "sefaria_from": f"{mine[0]['chapter']}:{mine[0]['p']}", "sefaria_to": f"{mine[-1]['chapter']}:{mine[-1]['p']}", "paras": len(mine),
+                          "chars": sum(len(x["text"]) for x in mine), "opens": mine[0]["text"][:60], "likeness": None,
+                          "method": "sefaria_chapter" if cut else "sefaria_part", "conf": "sure"})
+            for p, x in enumerate(mine, 1):
+                rows.append({"work": work, "section": key, "p": p, "id": x["id"], "text": x["text"]})
+                pages += [{"section": key, "p": p, "at": a, "page": page} for a, page in x["marks"]]
+    for name in sorted(pages_of.keys() - set(title.values())):
+        print(f"{work}: Sefaria has no part for {name}", file=sys.stderr)
+    return heads, rows, pages
+
+
+def gematria(n):
+    """12 -> יב. Up to 99."""
+    return {15: "טו", 16: "טז"}.get(n) or " יכלמנסעפצ"[n // 10].strip() + " אבגדהוזחט"[n % 10].strip()
 
 
 def dump(folder, name, rows):
@@ -176,25 +230,40 @@ def dump(folder, name, rows):
         f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
-def main():
-    heads, every, pages, lines = [], [], [], package.book("torah-or")
-    for section, (ref, aid) in PARTS.items():
-        for out, new in zip((heads, every, pages), parsha(section, aid, lines[ref])):
+def cut(name):
+    """Cut one book, and write its text to work/ and the rest to data/."""
+    folder, parts = CUT[name]
+    heads, every, pages, lines = [], [], [], package.book(folder)
+    used = [r for x in parts.PARTS.values() for refs in [x if isinstance(x, str) else x[0]] for r in ((refs,) if isinstance(refs, str) else refs)]
+    assert sorted(used) == sorted(lines), f"{name}: parts of the package that are not used, or not there: {set(used) ^ set(lines)}"
+    if parts is derech_mitzvosecha_parts:
+        heads, every, pages = mitzvos(name, parts, package.titles(folder), lines)
+    for section, (refs, aid) in parts.PARTS.items() if parts is not derech_mitzvosecha_parts else ():
+        mine, last = [], 0
+        for ref in (refs,) if isinstance(refs, str) else refs:          # a second reference goes on numbering the chapters
+            mine += [{**x, "chapter": x["chapter"] + last} for x in lines[ref]]
+            last = mine[-1]["chapter"]
+        for out, new in zip((heads, every, pages), parsha(name, parts, section, aid, mine)):
             out += new
     os.makedirs(books.WORK, exist_ok=True)
-    dump(books.WORK, "torah_or.jsonl", every)
-    dump(DATA, "torah_or-maamarim.jsonl", heads)
-    dump(DATA, "torah_or-pages.jsonl", pages)
+    dump(books.WORK, f"{name}.jsonl", every)
+    dump(DATA, f"{name}-maamarim.jsonl", heads)
+    dump(DATA, f"{name}-pages.jsonl", pages)
     path = os.path.join(DATA, "manifest.json")
     with open(path, encoding="utf-8") as f:
         man = json.load(f)
-    man["texts"]["torah_or"] = {"committed": False, "rows": len(every), "text_id": books.TorahOr().text_id, "maamarim": "torah_or-maamarim.jsonl",
-                                "pages": "torah_or-pages.jsonl", "source": "Sefaria", "version": package.EDITION,
-                                "license": package.LICENSE, "copyright": "© Kehot Publication Society", "package": package.name()}
+    man["texts"][name] = {"committed": False, "rows": len(every), "text_id": books.BOOKS[name]().text_id, "maamarim": f"{name}-maamarim.jsonl",
+                          "pages": f"{name}-pages.jsonl", "source": "Sefaria", "version": package.EDITION,
+                          "license": package.LICENSE, "copyright": "© Kehot Publication Society", "package": package.name()}
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(len(every), "paragraphs,", len(heads), "maamarim,", len(pages), "pages")
+    print(f"{name}: {len(every)} paragraphs, {len(heads)} maamarim, {len(pages)} pages")
+
+
+def main():
+    for name in CUT:
+        cut(name)
 
 
 if __name__ == "__main__":

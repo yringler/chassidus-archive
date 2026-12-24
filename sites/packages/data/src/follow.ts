@@ -17,12 +17,17 @@ import type { FollowChapter, LangCode, RecordingDetail, Sid, Subject } from './t
 const TEXTS = '../texts/data';
 
 /**
- * The books. `places`: the folder of ../texts/data with the classes' places. `index`: the page that lists the book's texts, on
- * the mini-sites' host; a text's page is under it, at its section. Tanya has none: a text page belongs to its chapter's page.
+ * The books. `places`: the folder of ../texts/data with the classes' places. `list`: the page that lists the book's texts, on
+ * the mini-sites' host, and what a text of it is called there, one and many, in English and Hebrew; a text's page is under it, at
+ * its section. Tanya has none: a text page belongs to its chapter's page.
  */
-export const BOOKS: Readonly<Record<string, { places: string; index: string | null }>> = {
-  tanya: { places: 'follow', index: null },
-  torah_or: { places: 'follow_torah_or', index: '/likkutei-torah/torah-or/text/' },
+export interface TextList { href: string; one: readonly [string, string]; many: readonly [string, string] }
+const MAAMAR = { one: ['maamar', 'המאמר'], many: ['maamarim', 'מאמרים'] } as const;
+export const BOOKS: Readonly<Record<string, { places: string; list: TextList | null }>> = {
+  tanya: { places: 'follow', list: null },
+  torah_or: { places: 'follow_torah_or', list: { href: '/likkutei-torah/torah-or/text/', ...MAAMAR } },
+  likkutei_torah: { places: 'follow_likkutei_torah', list: { href: '/likkutei-torah/lt/text/', ...MAAMAR } },
+  derech_mitzvosecha: { places: 'follow_derech_mitzvosecha', list: { href: '/derech-mitzvosecha/text/', one: ['text', 'הטקסט'], many: ['chapters and maamarim', 'פרקים ומאמרים'] } },
 };
 
 interface Files { file: string; rows: number }
@@ -43,6 +48,9 @@ export const followPath = (sec: string): string => `follow/${dotted(sec)}.json`;
 /** Path of its text on the texts' Worker: `/tanya/likkutei_amarim.4.json`, from the ids alone, so that a page knows it without asking. */
 export const textFile = (book: string, sec: string): string => `/${book}/${dotted(sec.slice(book.length + 1))}.json`;
 
+/** The part of an address that names the group a text is under in its book's list (`ki-sisa` of `ki-sisa/2`): its id there. */
+export const textGroup = (c: Pick<FollowChapter, 'sec' | 'book'>): string => (c.sec.slice(c.book.length + 1).split('/')[0] as string).replace(/_/g, '-');
+
 /** The languages whose places may be shown. */
 export function followLangs(sitesRoot: string, env: string | undefined = process.env['FOLLOW_LANGS']): LangCode[] {
   if (env !== undefined) return env.split(',').filter((x): x is LangCode => x === 'he' || x === 'yi' || x === 'en');
@@ -62,7 +70,7 @@ function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: reado
   const common = (sec: string, n: number) => ({ sec, book, n, file: textFile(book, sec), copyright, license, classes: [] });
   if (meta.maamarim) {
     const known = new Set(subjects.map((s) => s.sid));
-    const index = BOOKS[book]?.index ?? null;
+    const index = BOOKS[book]?.list?.href ?? null;
     return lines<MaamarRow>(join(texts, meta.maamarim)).map((m, n) => ({
       ...common(`${m.work}:${m.section}`, n), sids: m.sids.filter((s) => known.has(s)), title_he: m.title_he, part: { he: m.part_he, en: m.part_en },
       page: index && `${index}${m.section.replace(/_/g, '-')}/`, paras: m.paras,

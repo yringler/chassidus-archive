@@ -78,6 +78,12 @@
 
 `follow_torah_or/`: the same two tables for the classes on Torah Or, with `sec` = `torah_or:<parsha>/<n>`. The likkutei-torah site shows it: [../docs/follow-torah-or.md](../docs/follow-torah-or.md). `text_id` in its `manifest.json` names the text its characters count in, and is the `text_id` of `torah_or` in `manifest.json` here.
 
+`likkutei_torah-maamarim.jsonl` and `-pages.jsonl`, `derech_mitzvosecha-maamarim.jsonl` and `-pages.jsonl`, and the folders `follow_likkutei_torah/` and `follow_derech_mitzvosecha/`: the same tables for these two sefarim, whose text is not here either ([../docs/follow-likkutei-torah.md](../docs/follow-likkutei-torah.md)). What differs:
+
+- `section` is `<part>/<n>` as in Torah Or, or `<part>/c<n>` for a chapter of Sefaria's that is not in chabad.org's contents. In Derech Mitzvosecha it is a mitzvah (`tzitzis`), or `<part>/<chapter>` in the four parts that are cut.
+- `method` may also be `sefaria_chapter` or `sefaria_part`: Sefaria's own division, with nothing looked for. Then `likeness` is null.
+- `sids` are a mitzvah's `sec:` ids in Derech Mitzvosecha. All the chapters of האמנת אלקות have the same one, and so do those of שורש מצות התפלה.
+
 `follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for Torah Or too.
 
 Not included: the title page, the approbations and the compiler's foreword.
