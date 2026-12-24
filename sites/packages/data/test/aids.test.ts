@@ -12,7 +12,7 @@ const rec = (o: number, l: LangCode | null, speaker_id: number, more: Partial<Re
 const details = [rec(0, 'he', 1), rec(1, 'yi', 2), rec(2, 'he', 2), rec(3, 'en', 87), rec(4, 'en', 5, { canonical: false }), rec(5, 'en', 6, { piece_sid: 'piece:x:2:b' })];
 const cls = (o: number, s: number): FollowChapter['classes'][number] => ({ o, visits: [{ s, e: s + 9, p: 1 }], away: [] });
 const chapter = (sid: string, page: string | null, classes: FollowChapter['classes'], more: Partial<FollowChapter> = {}): FollowChapter =>
-  ({ sec: sid.slice(4), book: 'tanya', n: 0, sids: [sid], title_he: null, part: null, page, file: '', copyright: '', license: '', paras: 1, classes, ...more });
+  ({ sec: sid.slice(4), book: 'tanya', n: 0, sids: [sid], title_he: null, part: null, page, file: '', edition: { en: '', he: '' }, copyright: '', license: '', paras: 1, classes, ...more });
 const [THREE, INTRO] = ['/tanya/likkutei-amarim/3/text/', '/tanya/likkutei-amarim/kabc/text/'];
 const speakers = [{ id: 1, name_en: 'Reb A', name_he: "ר' א" }];
 const at = (...ids: number[]) => ids.map((o) => ({ id: `r${o}`, s: 0, title: ['t', null] as const, gist: null, rough: false }));

@@ -11,7 +11,7 @@ How the texts made from transcripts are met, opened, and put away, on the four s
 | The notes on a class (was "What's inside") | AI notes | סיכום AI |
 | Stories (was "Told in classes") | Stories from classes | סיפורים מתוך שיעורים |
 | Side by side (was "Passage by passage") | Teachers side by side | מגידי השיעור זה לצד זה |
-| Pages of the printed text: Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
+| Pages of the printed text: Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, the Rambam (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
 | Guides | Study guide(s) | מדריך לימוד, מדריכי לימוד |
 | Search | Search inside classes | חיפוש בתוך השיעורים |
 | The page that gathers them | Study aids (AI) | עזרי לימוד (AI) |

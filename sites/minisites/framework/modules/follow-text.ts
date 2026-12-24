@@ -77,7 +77,7 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
 <nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria('goTo')}>${nums}</nav>
 <article class="tn-text" dir="rtl" lang="he"><p class="tn-wait">${word('loading')}</p><noscript><p class="tn-wait">${word('noscript')}</p></noscript>${places}</article>
-<p class="ms-note">${word('credit')} (${esc(c.copyright)}, ${esc(c.license)})</p>
+<p class="ms-note">${bi(FOLLOW.credit[0].replace('{}', c.edition.en), FOLLOW.credit[1].replace('{}', c.edition.he))} (${esc(c.copyright)}, ${esc(c.license)})</p>
 <dialog class="tn-sheet" data-f-sheet ${aria('choose')}></dialog>
 </div>`;
 }

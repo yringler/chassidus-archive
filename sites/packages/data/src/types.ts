@@ -1451,6 +1451,8 @@ export interface FollowChapter {
   page: string | null;
   /** Path of its file on the texts' Worker (`TextChapter`). */
   file: string;
+  /** The edition its text is from, as a reader is told of it, and that edition's terms. */
+  edition: { en: string; he: string };
   copyright: string;
   license: string;
   /** How many paragraphs it has; they are numbered from 1. */

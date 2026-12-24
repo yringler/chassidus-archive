@@ -18,7 +18,8 @@ import {
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const WORKERS_MAX_FILE_BYTES = 25 * 1024 * 1024;
-export const MAX_FILES = 1000;
+/** 1,009 of them are the chapters of the Rambam in `follow/`. */
+export const MAX_FILES = 3000;
 const SLUG = /^[a-z0-9/_-]+$/;
 
 function walk(dir: string): string[] {

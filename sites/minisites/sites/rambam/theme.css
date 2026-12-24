@@ -100,12 +100,12 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 /* Chapter strip: numbered squares in the book's colour. */
 .rb-stripbox { margin-block: var(--wa-space-s) var(--wa-space-m); }
 .rb-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; }
-.rb-strip a { display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; text-decoration: none; font-size: var(--wa-font-size-s); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--wa-color-text-normal); background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-end: 3px solid var(--book); }
+.rb-strip a, .rb-strip .rb-none { display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; text-decoration: none; font-size: var(--wa-font-size-s); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--wa-color-text-normal); background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-end: 3px solid var(--book); }
 .rb-strip a:hover, .rb-strip a:focus-visible { background: color-mix(in srgb, var(--book) 14%, var(--wa-color-surface-raised)); }
 .rb-strip a[aria-current] { background: var(--wa-color-surface-raised); color: var(--wa-color-text-normal); font-weight: 800; outline: 2px solid var(--book); outline-offset: -2px; border-block-end-width: 6px; }
 /* Under Hebrew chrome the square shows its Hebrew numeral (data-he); the digits stay for screen readers. */
-:root[data-ui="he"] .rb-strip a { font-size: 0; }
-:root[data-ui="he"] .rb-strip a::after { content: attr(data-he); font-size: var(--wa-font-size-s); }
+:root[data-ui="he"] .rb-strip :is(a, .rb-none) { font-size: 0; }
+:root[data-ui="he"] .rb-strip :is(a, .rb-none)::after { content: attr(data-he); font-size: var(--wa-font-size-s); }
 :root[data-ui="he"] .rb-stripcell .rb-strip a::after { font-size: var(--wa-font-size-xs); }
 .rb-stripcell .rb-strip a { inline-size: 1.55rem; block-size: 1.55rem; font-size: var(--wa-font-size-xs); border-block-end-width: 2px; }
 
@@ -216,3 +216,10 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
   .rb-cov tbody th, .rb-cov tbody td { padding-block: 0.1em; line-height: 1.3; }
   .rb-cov .rb-chlink { block-size: 1.3rem; }
 }
+
+/* The index of the text (site:texts): a line for each halachos with its chapters; grey where no class has been matched. */
+.rb-texts { list-style: none; margin: 0; padding: 0; }
+.rb-texts li { margin: 0; padding-block: 0.4rem; border-block-end: 1px solid var(--rb-rule); }
+.rb-texts .rb-strip { margin-block-start: 0.25rem; }
+.rb-texts .rb-none { color: var(--wa-color-text-quiet); }
+.rb-strip .rb-none { background: transparent; border-block-end-color: var(--rb-rule); font-weight: 400; }

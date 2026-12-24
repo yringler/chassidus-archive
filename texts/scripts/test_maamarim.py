@@ -2,12 +2,14 @@
 import json
 import os
 import sys
+import types
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import books                     # noqa: E402
 import build_maamarim as M       # noqa: E402
 import package                   # noqa: E402
+import rambam_parts              # noqa: E402
 
 
 class Likeness(unittest.TestCase):
@@ -96,6 +98,27 @@ class Catalog(unittest.TestCase):
         self.assertEqual(b.catalog({"piece": [], "section": ["sec:derech_mitzvosecha:ציצית"]}), ["derech_mitzvosecha:tzitzis"])
         self.assertEqual(len(b.catalog({"piece": [], "section": ["sec:derech_mitzvosecha:האמנת_אלקות"]})), 12)
         self.assertEqual(b.catalog({"piece": [], "section": []}), [])
+
+
+    def test_the_rambam_by_chapter(self):
+        b = books.Rambam()
+        t = {"piece": [], "section": ["sec:rambam/zemanim:שבת", "sec:rambam/zemanim:שבת:3"]}
+        self.assertEqual(b.catalog(t), ["rambam:zemanim/shabbos/3"])
+        self.assertEqual(b.wider(t), {f"rambam:zemanim/shabbos/{n}" for n in range(1, 31)})
+        self.assertEqual(b.wider({"section": ["sec:rambam:מסירת_תורה_שבעל_פה"]}), set())
+
+
+class Rambam(unittest.TestCase):
+    def test_a_section_is_a_chapter_and_names_another_edition(self):
+        part, text = "zemanim/shabbos", "hakdamah/mesiras_hatorah"
+        parts = types.SimpleNamespace(PARTS={part: "S", text: "I"}, SIDS={part: "sec:s", text: "sec:i"}, NO_SID={"zemanim/shabbos/2"}, name=rambam_parts.name)
+        line = lambda c, i: {"chapter": c, "id": i, "text": i}          # noqa: E731
+        heads, rows, _ = M.rambam("rambam", parts, {"S": "משנה תורה, הלכות שבת", "I": "מסירת תורה"}, {"S": package.TORAT_EMET, "I": package.WIKISOURCE},
+                                  {"S": [line(1, "a"), line(1, "b"), line(2, "c")], "I": [line(1, "d"), line(2, "e")]})
+        self.assertEqual([(h["section"], h["title_he"], h["sids"], h["paras"], "edition" in h) for h in heads], [
+            ("zemanim/shabbos/1", "הלכות שבת פרק א", ["sec:s:1"], 2, False), ("zemanim/shabbos/2", "הלכות שבת פרק ב", [], 1, False),
+            (text, "מסירת תורה", ["sec:i"], 2, True)])
+        self.assertEqual([(r["section"], r["p"], r["id"]) for r in rows][-2:], [(text, 1, "d"), (text, 2, "e")])
 
 
 class Parts(unittest.TestCase):

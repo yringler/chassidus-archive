@@ -17,8 +17,13 @@ afterAll(() => rmSync(top, { recursive: true }));
 const file = (name: string): { file: string; rows: number }[] => [{ file: name, rows: 1 }];
 const visit = (qid: string, s: number, sec: string, p: number, sure = true): object => ({ qid, s, e: s + 5, sec, p, sure, score: 90, reads: [[s, s + 5, 0, 4]] });
 const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100 });
-put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or'] });
-put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', copyright: 'C', license: 'L' }, torah_or: { maamarim: 'm.jsonl', source: 'S', copyright: 'C', license: 'L' } } });
+put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or', 'rambam'] });
+put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' }, torah_or: { maamarim: 'm.jsonl', source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' },
+  rambam: { maamarim: ['r1.jsonl', 'r2.jsonl'], source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' } } });
+const intro = { title: 'W', he: 'ויקי', copyright: 'WC', license: 'WL' };
+put('texts/data/r1.jsonl', [{ work: 'rambam', section: 'hakdamah/mitzvos_asei', part_he: 'הקדמה', part_en: 'Introduction', title_he: 'מצוות עשה', sids: [], paras: 2, edition: intro }]);
+put('texts/data/r2.jsonl', [{ work: 'rambam', section: 'ahava/krias_shema/2', part_he: 'ספר אהבה', part_en: 'Sefer Ahavah', title_he: 'הלכות קריאת שמע פרק ב', sids: [], paras: 3 }]);
+put('texts/data/follow_rambam/manifest.json', { files: { classes: [], visits: [] } });
 put('texts/data/m.jsonl', [{ work: 'torah_or', section: 'ki_sisa_hosafos/2', part_he: 'כי תשא, הוספות', part_en: 'Ki Sisa, Supplements', title_he: 'מאמר', sids: ['piece:a', 'piece:gone'], paras: 7 }]);
 put('texts/data/follow_torah_or/manifest.json', { files: { classes: [], visits: [] } });
 put('texts/data/t.jsonl', [{ work: 'tanya/x', section: '1', p: 1, text: 'אבגד הוז' }, { work: 'tanya/x', section: '2', p: 1, text: 'חטיכ למ', breaks: [5] }]);
@@ -62,8 +67,13 @@ describe('follow along with the text', () => {
   it('has each maamar with its title, its parsha and the ids the archive knows, also with no class', () => {
     expect(buildFollow(sites, recs, subjects, ['he'])[2]).toEqual({
       sec: 'torah_or:ki_sisa_hosafos/2', book: 'torah_or', n: 0, sids: ['piece:a'], title_he: 'מאמר', part: { he: 'כי תשא, הוספות', en: 'Ki Sisa, Supplements' },
-      page: '/likkutei-torah/torah-or/text/ki-sisa-hosafos/2/', file: '/torah_or/ki_sisa_hosafos.2.json', copyright: 'C', license: 'L', paras: 7, classes: [],
+      page: '/likkutei-torah/torah-or/text/ki-sisa-hosafos/2/', file: '/torah_or/ki_sisa_hosafos.2.json', edition: { en: 'V', he: 'ו' }, copyright: 'C', license: 'L', paras: 7, classes: [],
     });
+  });
+  it('has the Rambam from several files, each chapter under its own page, and the introduction with the edition it is from', () => {
+    const [a, b] = buildFollow(sites, recs, subjects, ['he']).slice(3);
+    expect(a).toMatchObject({ n: 0, page: '/rambam/hakdamah/mitzvos-asei/text/', edition: { en: 'W', he: 'ויקי' }, copyright: 'WC', license: 'WL' });
+    expect(b).toMatchObject({ n: 1, page: '/rambam/ahava/krias-shema/2/text/', file: '/rambam/ahava.krias_shema.2.json', edition: { en: 'V', he: 'ו' }, copyright: 'C', license: 'L' });
   });
   it('names the files by the ids', () => {
     expect(followPath('tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json');

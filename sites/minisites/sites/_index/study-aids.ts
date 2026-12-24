@@ -27,10 +27,15 @@ export function gather(study: StudyAids, subjects: readonly Subject[], guides: r
     return { en: s.label_en ?? s.label_he ?? '', he: s.label_he ?? s.label_en ?? '' };
   };
   const all = subjects.flatMap((s) => (study.aids.subjects[s.sid] ?? []).map((aid) => ({ s, sid: s.sid, name: nameOf(s), aid })));
+  const works = new Set(study.aids.books.map((b) => b.work));
+  const inBook = (s: Subject): boolean => {
+    for (let x: Subject | undefined = s; x; x = x.parent === null ? undefined : subjects[x.parent]) if (works.has(x.sid)) return true;
+    return false;
+  };
   const parts = new Map<Subject, (Item & { n: number | null; ord: number })[]>();
   for (const { s, ...x } of all) {
-    // a maamar's text, or a mitzvah's, is in its book's own list
-    const p = x.aid.kind === 'text' && s.parent !== null && !study.aids.books.some((b) => x.aid.href.startsWith(b.href)) ? subjects[s.parent] : undefined;
+    // a maamar's text, a mitzvah's, or a chapter's of the Rambam, is in its book's own list
+    const p = x.aid.kind === 'text' && s.parent !== null && !inBook(s) ? subjects[s.parent] : undefined;
     if (p) parts.set(p, [...(parts.get(p) ?? []), { ...x, n: s.n, ord: s.ord ?? 0 }]);
   }
   const of = (kind: Aid['kind']): Item[] => all.filter((x) => x.aid.kind === kind).map(({ sid, name, aid }) => ({ sid, name, aid }));
@@ -53,7 +58,7 @@ const LINES: Record<StudyPart, Bi> = {
   search: { en: 'What was said inside the classes, found from the AI notes. A result opens the class at that moment.', he: 'מה נאמר בתוך השיעורים, לפי סיכומי ה-AI. כל תוצאה פותחת את השיעור באותו רגע.' },
   guides: { en: 'One maamar, chapter by chapter, with the moments in the classes that explain it.', he: 'מאמר אחד, פרק אחר פרק, עם הרגעים בשיעורים שמבארים אותו.' },
   side: { en: 'One maamar, passage by passage: what each teacher says on it, and where to hear it.', he: 'מאמר אחד, קטע אחר קטע: מה אומר עליו כל מגיד שיעור, והיכן לשמוע.' },
-  text: { en: 'The printed text of Tanya, Torah Or, Likkutei Torah and Derech Mitzvosecha, a chapter or a maamar at a time. Play a class, and AI marks the place as the teacher reads.', he: 'הטקסט הנדפס של תניא, תורה אור, לקוטי תורה ודרך מצותיך, פרק או מאמר בכל פעם. מפעילים שיעור, והבינה המלאכותית מסמנת את המקום בזמן הקריאה.' },
+  text: { en: 'The printed text of Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha and the Rambam, a chapter or a maamar at a time. Play a class, and AI marks the place as the teacher reads.', he: 'הטקסט הנדפס של תניא, תורה אור, לקוטי תורה, דרך מצותיך ורמב״ם, פרק או מאמר בכל פעם. מפעילים שיעור, והבינה המלאכותית מסמנת את המקום בזמן הקריאה.' },
   stories: { en: 'Stories told in the middle of a class, by teacher. Each opens at the place where it is told.', he: 'סיפורים שסופרו באמצע שיעור, לפי מגיד השיעור. כל סיפור נפתח במקום שבו סופר.' },
   notes: { en: 'What a class covers, in parts with their times, with its sources and stories. They are under the player when a class plays, and on the class’s page in the Archive.', he: 'על מה מדבר השיעור, לפי חלקים עם זמניהם, עם המקורות והסיפורים שבו. הם מופיעים מתחת לנגן בעת ההשמעה, ובעמוד השיעור בארכיון.' },
 };
@@ -88,7 +93,7 @@ export function renderStudyAids(o: Shell, study: StudyAids, g: Gathered): string
   const jump = study.parts.map((p) => `<li><a class="ix-pill" href="#${p}">${bi(pair(STUDY_PARTS[p]))}</a></li>`).join('');
   return `${shellTop(o, {
     title: { en: `${label.en} · ${site.en}`, he: `${label.he} · ${site.he}` },
-    desc: { en: 'Study guides, teachers side by side, Tanya, Torah Or, Likkutei Torah and Derech Mitzvosecha to follow while listening, stories from classes, and a search inside classes. Made with AI from recordings of shiurim.', he: '' },
+    desc: { en: 'Study guides, teachers side by side, Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha and the Rambam to follow while listening, stories from classes, and a search inside classes. Made with AI from recordings of shiurim.', he: '' },
     skip: { en: 'Skip to the study aids', he: 'דלג לעזרי הלימוד' }, skipTo: `#${study.parts[0] ?? 'main'}`,
   })}
 <nav class="ix-crumb" aria-label="Breadcrumb"><a href="/">${bi({ en: 'All collections', he: 'כל האוספים' })}</a> <span aria-hidden="true">›</span> <span aria-current="page">${bi(label)}</span></nav>
