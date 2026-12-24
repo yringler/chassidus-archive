@@ -20,10 +20,11 @@
  *   (`unlistedSlices`), the same views.
  * Speakers with no recording get no page (nothing links to them).
  */
-import { type Facet, isRebbe, type Ordinal, type Speaker, type SpeakerId, type Subject, type SubjectIndex } from '@tlt/data/types';
+import { type Facet, isRebbe, type LangCode, type Ordinal, type Speaker, type SpeakerId, type Subject, type SubjectIndex } from '@tlt/data/types';
 import { definePage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import {
+  allInLang,
   byFacet,
   bySeries,
   type Catalog,
@@ -58,7 +59,8 @@ import {
   tot,
   totHours,
 } from './a2/list';
-import { elemLabel, elemName, ORDERED, readingOrder, scopeBody, sectionOrd, splitRows } from './a2/scope-view';
+import { langHref } from './a2/langs';
+import { elemLabel, elemName, ORDERED, readingOrder, scopeBody, sectionOrd, speakerLabel, speakerName, splitRows } from './a2/scope-view';
 import { folds, type Sec, secs } from './a2/secs';
 import { speakerBlock as zichronosBlock } from './a2/zichronos';
 import { basePath, chainSubjects, pageOf, type Scope, scopePlan, under } from './a2/scope';
@@ -160,6 +162,25 @@ const OUTLINE: readonly [Facet[], [string, string]][] = [
 const SHORT_FACETS: ReadonlySet<Facet> = new Set<Facet>(['rebbe', 'work', 'genre', 'topic']);
 
 /**
+ * The speaker's languages, each count opening their recordings in that language. A speaker recorded in one
+ * language only has no narrower page: the block says so and leads to the language.
+ */
+function languages(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, langs: ReadonlyMap<string, number>): string {
+  const list = [...langs]
+    .sort((a, b) => b[1] - a[1])
+    .map(([l, n]) => ({ l, n, t: langHref(model, l as LangCode, [{ k: 'sp', id: sp.id }]) }));
+  const only = list[0];
+  if (only?.t && only.t.n === cat.rows.length) return `<ul class="chips"><li>${allInLang(ctx, only.l)}</li></ul>`;
+  return countChips(
+    ctx,
+    list.map(({ l, n, t }): [string, number] => {
+      const name = ctx.ui(...(LANG_NAMES[l] ?? [l, l]));
+      return t ? [`<a href="${ctx.esc(t.href)}">${name}</a>`, t.n] : [name, n];
+    }),
+  );
+}
+
+/**
  * "What he teaches": every subject with a slice, its count linking to the slice. Works form a
  * tree (a work and its parts). A work that is the whole catalog (a Rambam teacher's Rambam) has
  * no slice but heads its parts. On a short page (`anchors`: the group ids of the list below),
@@ -225,14 +246,11 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
     const l = model.index.l[o];
     if (l) langs.set(l, (langs.get(l) ?? 0) + 1);
   }
-  const lang = [...langs]
-    .sort((a, b) => b[1] - a[1])
-    .map(([l, n]) => [`<a href="/languages/${l}">${ctx.ui(...(LANG_NAMES[l] ?? [l, l]))}</a>`, n] as [string, number]);
   // When the list below has its own "On this page" (it names every work group again), the works start closed.
   block(ctx.ui('Seforim', 'ספרים'), tree(['work']), indexed);
   // The Rebbe's own recordings are not divided by rebbe (owner decision 23).
   for (const [f, h] of OUTLINE) if (!(isRebbe(sp) && f.includes('rebbe'))) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
-  block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
+  block(ctx.ui('Languages', 'שפות'), languages(ctx, model, sp, cat, langs));
   // Each kind of subject is a closed block with its count once they pass two screens together.
   return folds(ctx, blocks, { budget: 60 });
 }
@@ -353,14 +371,6 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
 // Scopes: one speaker (or "Speaker not listed") on one subject, or on a chain of them (a2/scope.ts)
 // ---------------------------------------------------------------------------
 
-const speakerName = (model: Model, id: SpeakerId | null): string => {
-  const sp = model.speaker(id);
-  return sp ? (sp.name_en ?? sp.name_he ?? `#${sp.id}`) : S.noSpeaker[0];
-};
-const speakerLabel = (ctx: Ctx, model: Model, id: SpeakerId | null): string => {
-  const sp = model.speaker(id);
-  return sp ? ctx.label(sp) : ctx.ui(...S.noSpeaker);
-};
 /** Breadcrumbs above a scope: Speakers › speaker › the slices of the subject's ancestors (a slice), or the scopes it was reached from. */
 function scopeCrumbs(ctx: Ctx, model: Model, sc: Scope): Crumb[] {
   const plan = scopePlan(model);

@@ -8,7 +8,8 @@
  *   (`…/seforim/s/tanya`) goes to the work (`…/seforim/w/tanya`), so does a piece folder
  *   (`/seforim/p/likkutei_sichos/0`, see `pieceOwner`), a folder with one child to that
  *   child, and the site-wide id folders (`/r`, `/c`, `/seforim/p` …, thousands of children) to the
- *   index page that lists them.
+ *   index page that lists them, and a folder of a language scope (`/languages/en/seforim`) to the
+ *   nearest page above it: a list of what is under it would leave the language.
  */
 import type { Crumb, Ctx } from './contract';
 import { esc } from './html';
@@ -109,7 +110,11 @@ export function planFolders(paths: readonly string[], missing: Map<string, strin
     let to: string | null = null;
     if (FIXED[f]) to = FIXED[f]!;
     else if (/\/s\//.test(f + '/') && have.has(f.replace(/\/s(\/|$)/, '/w$1'))) to = f.replace(/\/s(\/|$)/, '/w$1');
-    else if (pieceOwner(f) && have.has(pieceOwner(f)!)) to = pieceOwner(f)!;
+    else if (f.startsWith('/languages/')) {
+      let up = parentOf(f);
+      while (up !== '/' && !have.has(up)) up = parentOf(up);
+      to = up;
+    } else if (pieceOwner(f) && have.has(pieceOwner(f)!)) to = pieceOwner(f)!;
     else if (kids.length === 1) to = kids[0]!;
     else if (kids.length > 400) to = parentOf(f);
     first.set(f, to);

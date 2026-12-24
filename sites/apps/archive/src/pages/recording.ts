@@ -186,6 +186,9 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail, line = ''): { html: 
   return { playable: false, html: '' };
 }
 
+/** A recording's language, linking to everything in it (no count: the link is not this recording's list). */
+const langLink = (ctx: Ctx, l: string): string => `<a href="/languages/${l}">${ctx.ui(...LANG_NAMES[l]!)}</a>`;
+
 function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [string, string][] = [], short = false): string {
   const rows: [string, string][] = [...extra];
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
@@ -194,7 +197,7 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
   } else if (lang)
     rows.push([
       ctx.ui(...S.language),
-      `${ctx.ui(...lang)}${r.spoken_lang ? '' : ` <span class="count">(${ctx.ui(...S.listedAs)}${r.lang && r.lang !== r.l ? ` ${ctx.text(r.lang)}` : ''})</span>`}`,
+      `${langLink(ctx, r.l!)}${r.spoken_lang ? '' : ` <span class="count">(${ctx.ui(...S.listedAs)}${r.lang && r.lang !== r.l ? ` ${ctx.text(r.lang)}` : ''})</span>`}`,
     ]);
   else if (r.spoken_lang_method === 'none_niggun') rows.push([ctx.ui(...S.language), ctx.ui(...S.noLanguageNiggun)]);
   if (r.duration_s !== null && !short) rows.push([ctx.ui(...S.duration), `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>`]);
@@ -222,7 +225,7 @@ function facts(ctx: Ctx, model: Model, r: RecordingDetail, extra: readonly [stri
 function factsLine(ctx: Ctx, r: RecordingDetail): string {
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
   const src = SRC_NAMES[r.src];
-  return `<p class="cn-facts">${[lang ? ctx.ui(...lang) : '', r.duration_s !== null ? `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>` : '', src ? ctx.ui(...src) : ''].filter(Boolean).join(' · ')}</p>`;
+  return `<p class="cn-facts">${[lang ? langLink(ctx, r.l!) : '', r.duration_s !== null ? `<bdi dir="ltr">${ctx.duration(r.duration_s)}</bdi>` : '', src ? ctx.ui(...src) : ''].filter(Boolean).join(' · ')}</p>`;
 }
 
 /** A closed section (C9 fold): the heading and its count in the summary, the body on demand. */

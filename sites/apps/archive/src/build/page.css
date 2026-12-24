@@ -322,6 +322,15 @@
     font-size: var(--wa-font-size-s);
     font-weight: normal;
   }
+  /* The language a scope is in, and a page's ways into one language. */
+  .lang-scope,
+  .langs {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .lang-scope strong {
+    color: var(--wa-color-text-normal);
+  }
   .h-by {
     display: block;
     font-size: 0.55em;

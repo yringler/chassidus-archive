@@ -1,10 +1,12 @@
 /**
  * How a scope (a narrowed set of recordings: a2/scope.ts) is rendered: the grouping of its rows, the
  * names of its chain's elements and of its outline's levels, and the body of its page. Used by
- * `pages/speakers.ts`. This folder is not a page module.
+ * `pages/speakers.ts` and `pages/languages.ts` (language scopes: a2/langs.ts). This folder is not a page module.
  */
-import type { Facet, Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
+import { type Facet, isRebbe, type Ordinal, type SpeakerId, type Subject, type SubjectIndex } from '@tlt/data/types';
 import type { Ctx, Model } from '../../build/contract';
+import { S } from '../../build/strings';
+import type { LElem, LLevelKind } from './langs';
 import {
   bySeries,
   classOrder,
@@ -23,7 +25,7 @@ import {
   sortGrouped,
 } from './list';
 import { folds } from './secs';
-import { type Elem, elemKey, LEVELS, type LevelKind, levelKeys, type OutlineLevel } from './scope';
+import { type Elem, elemKey, LEVELS, type LevelKind, levelKeys } from './scope';
 
 /** Facets tried, in order, to group rows that the subject's own parts do not split. */
 export const SPLIT: readonly Facet[] = ['work', 'parsha', 'year', 'calendar', 'topic', 'person', 'genre', 'rebbe'];
@@ -111,8 +113,12 @@ export function splitRows(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: S
   };
 }
 
+/** A tie-break between groups of one size. */
+const sortKey = (e: LElem): string => (e.k === 'sp' ? `p${e.id ?? -1}` : elemKey(e));
+
 /** Headings of the outline levels of a scope over `LIST_MAX`. */
-export const LEVEL_HEAD: Record<LevelKind, readonly [string, string]> = {
+export const LEVEL_HEAD: Record<LLevelKind, readonly [string, string]> = {
+  speaker: ['Speakers', 'מגידי שיעור'],
   part: ['Parts', 'חלקים'],
   work: ['Seforim', 'ספרים'],
   section: ['Sections', 'פרקים'],
@@ -129,10 +135,20 @@ export const LEVEL_HEAD: Record<LevelKind, readonly [string, string]> = {
   hm: ['Heichal Menachem folders', 'תיקיות בהיכל מנחם'],
 };
 /** Levels whose groups read in their own order (parts, years, days, parshiyos), not by size. */
-export const ORDERED_LEVEL: ReadonlySet<LevelKind> = new Set<LevelKind>(['part', 'year', 'calendar', 'parsha']);
+export const ORDERED_LEVEL: ReadonlySet<LLevelKind> = new Set<LLevelKind>(['part', 'year', 'calendar', 'parsha']);
 
-export const elemLabel = (ctx: Ctx, model: Model, e: Elem): string => (e.k === 's' ? ctx.label(model.subjects[e.i]!) : ctx.text(model.hmCategory(e.id)?.title ?? `#${e.id}`));
-export const elemName = (model: Model, e: Elem): string => {
+export const speakerName = (model: Model, id: SpeakerId | null): string => {
+  const sp = model.speaker(id);
+  return sp ? (sp.name_en ?? sp.name_he ?? `#${sp.id}`) : S.noSpeaker[0];
+};
+export const speakerLabel = (ctx: Ctx, model: Model, id: SpeakerId | null): string => {
+  const sp = model.speaker(id);
+  return sp ? ctx.label(sp) : ctx.ui(...S.noSpeaker);
+};
+export const elemLabel = (ctx: Ctx, model: Model, e: LElem): string =>
+  e.k === 'sp' ? speakerLabel(ctx, model, e.id) : e.k === 's' ? ctx.label(model.subjects[e.i]!) : ctx.text(model.hmCategory(e.id)?.title ?? `#${e.id}`);
+export const elemName = (model: Model, e: LElem): string => {
+  if (e.k === 'sp') return speakerName(model, e.id);
   if (e.k === 'hm') return model.hmCategory(e.id)?.title ?? `#${e.id}`;
   const s = model.subjects[e.i]!;
   return s.label_en ?? s.label_he ?? s.sid;
@@ -157,9 +173,9 @@ export function byFolder(ctx: Ctx, model: Model, folder: number): Grouping {
 /** What `scopeBody` renders: a scope's rows as a list, or its outline and what no linked page holds. */
 export interface ScopeBody {
   rows: readonly Ordinal[];
-  chain: readonly Elem[];
+  chain: readonly LElem[];
   /** Null for a list. */
-  outline: readonly OutlineLevel[] | null;
+  outline: readonly { kind: LLevelKind; groups: readonly { key: LElem; n: number; href: string }[] }[] | null;
   rest: readonly Ordinal[];
   path: string;
   page: number;
@@ -168,35 +184,41 @@ export interface ScopeBody {
   link: (g: Subject) => string | null;
   /** Overrides the list's default grouping (the subject's parts or its best facet; a folder's sub-folders). */
   grouping?: Grouping;
+  /** Name the speaker on the rows an outline lists inline (a scope that is not one speaker's). */
+  speakers?: boolean;
 }
 
 export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
   const { rows, chain, rest, path, page, pages } = q;
   const subjects = chain.flatMap((e) => (e.k === 's' ? [model.subjects[e.i]!] : []));
   const s = subjects[subjects.length - 1];
-  const last = chain[chain.length - 1]!;
+  const elems = chain.filter((e): e is Elem => e.k !== 'sp');
+  /** The last subject or folder (undefined: a speaker's recordings, not yet narrowed). */
+  const last = elems[elems.length - 1];
   if (q.outline) {
     const levels = q.outline
       .map((lv) => {
         const subs = lv.groups.flatMap((g) => (g.key.k === 's' ? [model.subjects[g.key.i]!] : []));
         const ord = ORDERED_LEVEL.has(lv.kind) ? readingOrder(model, subs) : null;
         const groups = [...lv.groups].sort((a, b) =>
-          ord && a.key.k === 's' && b.key.k === 's' ? ord.get(String(a.key.i))! - ord.get(String(b.key.i))! : b.n - a.n || (elemKey(a.key) < elemKey(b.key) ? -1 : 1),
+          ord && a.key.k === 's' && b.key.k === 's' ? ord.get(String(a.key.i))! - ord.get(String(b.key.i))! : b.n - a.n || (sortKey(a.key) < sortKey(b.key) ? -1 : 1),
         );
-        return {
-          head: ctx.ui(...LEVEL_HEAD[lv.kind]),
-          n: groups.length,
-          body: `<ul class="chips">${groups.map((g) => `<li><a href="${ctx.esc(g.href)}">${elemLabel(ctx, model, g.key)}</a> <span class="count">${ctx.count(g.n)}</span></li>`).join('')}</ul>`,
-        };
+        const chips = (l: typeof groups) =>
+          l.length ? `<ul class="chips">${l.map((g) => `<li><a href="${ctx.esc(g.href)}">${elemLabel(ctx, model, g.key)}</a> <span class="count">${ctx.count(g.n)}</span></li>`).join('')}</ul>` : '';
+        // The Rebbe is not one of the speakers (owner decision 23): his line stands above theirs, out of their count.
+        const his = groups.filter((g) => g.key.k === 'sp' && isRebbe(model.speaker(g.key.id)));
+        const rest = groups.filter((g) => !his.includes(g));
+        return { head: ctx.ui(...LEVEL_HEAD[lv.kind]), n: rest.length, body: chips(his) + chips(rest) };
       });
     const outline = q.outline;
     // What no linked page holds, under the first level (then any other) that names it.
-    const kinds = [...outline.map((lv) => lv.kind), ...LEVELS.filter((k) => !outline.some((lv) => lv.kind === k))];
+    const levelsHere = outline.flatMap((lv) => (lv.kind === 'speaker' ? [] : [lv.kind]));
+    const kinds: LevelKind[] = [...levelsHere, ...LEVELS.filter((k) => !levelsHere.includes(k))];
     const keyOf = new Map<Ordinal, { e: Elem; level: number } | null>();
     for (const o of rest) {
       let hit: { e: Elem; level: number } | null = null;
       for (let k = 0; k < kinds.length && !hit; k++) {
-        const e = levelKeys(model, o, kinds[k]!, last).find((x) => !chain.some((c) => elemKey(c) === elemKey(x)));
+        const e = levelKeys(model, o, kinds[k]!, last).find((x) => !elems.some((c) => elemKey(c) === elemKey(x)));
         if (e) hit = { e, level: k };
       }
       keyOf.set(o, hit);
@@ -225,7 +247,7 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
         return x.level * 1e9 + (ORDERED_LEVEL.has(kind) && x.e.k === 's' ? ord.get(String(x.e.i))! : -n);
       },
       within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
-      row: () => ({ speaker: false }),
+      row: () => ({ speaker: !!q.speakers }),
       id: (k) => (!k ? 'g-none' : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
       sub: bySeries(ctx, model),
       // The groups under the level that names them (parts, parshiyos, years …), as the outline above is.
@@ -252,7 +274,7 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
         : '')
     );
   }
-  const g = q.grouping ?? (last.k === 'hm' ? byFolder(ctx, model, last.id) : splitRows(ctx, model, rows, s, q.link));
+  const g = q.grouping ?? (last?.k === 'hm' ? byFolder(ctx, model, last.id) : splitRows(ctx, model, rows, s, q.link));
   const sorted = sortGrouped(model, rows, g);
   const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, base: path, page });
   return (
