@@ -4,16 +4,18 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":100,
- "rows":298,
- "bytes":317192,
+ "rows":418,
+ "bytes":454081,
  "fields":[
   "key","drive_id","drive_path","status","r2_audio_key","public_url","method","content_type","match_verdict","same_as","match_score","match_method","head_s","tail_s","others","matcher","duration_s","warnings","skip_reason","last_error",
   "attempts","quarantined","missing_since","source_format","source_codec","source_bit_rate","source_channels","source_size_bytes","source_sha256","output_size_bytes","output_sha256","synced_at"
  ],
  "built_by":"drive-sync/scripts/sync.py",
  "shards":[
-  {"file":"ids-7041395-363800342515.jsonl","rows":100,"key_min":7041395,"key_max":363800342515,"bytes":106658,"sha256":"735b1c08328305d18d85df6a9477d72605c8c02faf17455d707b281a234239a6"},
-  {"file":"ids-365514444197-747779235347.jsonl","rows":100,"key_min":365514444197,"key_max":747779235347,"bytes":105758,"sha256":"ede7e6e93cffc6101acb6aeb794529e66c37abd4f4795883c9c900b2a0244638"},
-  {"file":"ids-747988052349-1095166864825.jsonl","rows":98,"key_min":747988052349,"key_max":1095166864825,"bytes":104776,"sha256":"560ea72d61ce8c40885fd0e0558a159c5cc20dab3e830aecacfb6b927e24171c"}
+  {"file":"ids-7041395-281667622000.jsonl","rows":100,"key_min":7041395,"key_max":281667622000,"bytes":109140,"sha256":"4ab4652e77e1fb3a3fcc009e9060394ef3e1c1396c5927a324191663b748357b"},
+  {"file":"ids-283709023087-514566532682.jsonl","rows":100,"key_min":283709023087,"key_max":514566532682,"bytes":107757,"sha256":"99a6f874d97fcaa345c9aa26a961e68fc0ec14d163b5416df5a7501f72a48770"},
+  {"file":"ids-518043677883-770235237439.jsonl","rows":100,"key_min":518043677883,"key_max":770235237439,"bytes":108866,"sha256":"131884cba3ac270f07d2f5eaf6702126fa63a97b90859c49c427292061286f6d"},
+  {"file":"ids-771117522219-1037210625959.jsonl","rows":100,"key_min":771117522219,"key_max":1037210625959,"bytes":109638,"sha256":"4ed124d167f06f8a37356abb071fd9b21bee0d2c647fd7189a6fde8610433f63"},
+  {"file":"ids-1039717754906-1095166864825.jsonl","rows":18,"key_min":1039717754906,"key_max":1095166864825,"bytes":18680,"sha256":"23739332dea691e53a4ab3991c90bbf5dcf4a4e859b15a9a38af957c6cde6896"}
  ]
 }
