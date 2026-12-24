@@ -1,7 +1,7 @@
 /** What the Worker serves. */
 import type { FollowVisit, LangCode } from '@tlt/data/types';
 
-/** `/index.json`: the only address that is not permanent. */
+/** `/index.json`: what there is. */
 export interface TextIndex {
   books: TextBook[];
 }
@@ -19,7 +19,7 @@ export interface TextBook {
     sec: string;
     /** A maamar's title. Null for a chapter that has only its number. */
     title_he: string | null;
-    /** Its file, whose name changes with its content: `/tanya/likkutei_amarim.4.1a2b3c4d5e.json`. */
+    /** Its file: `/tanya/likkutei_amarim.4.json`. */
     file: string;
     classes: number;
   }[];

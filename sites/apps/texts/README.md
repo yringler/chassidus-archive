@@ -1,28 +1,27 @@
 # The Worker with the texts
 
-Serves the printed texts that classes teach, with the classes' places in them, so that a page can load a chapter when it is opened. Static JSON files, no script. **Not deployed yet**, and no site reads it: the Tanya site still has its text built in, from the same data.
+Serves the printed texts that classes teach, with the classes' places in them, so that a page can load a chapter when it is opened. Static JSON files, no script. It is at `https://texts.shiurim.torahlearningtools.com` (`texts` in `config/site.json`), and `.github/workflows/sites.yml` builds and deploys it with the sites.
 
 | Address | What | Kept by browsers |
 |---|---|---|
 | `/index.json` | the books, and for each chapter or maamar its file | 5 minutes |
-| `/<book>/<chapter>.<hash>.json` | one chapter: its lines, and each class's places in them | for good: another content has another address |
+| `/<book>/<chapter>.json`, such as `/tanya/likkutei_amarim.4.json` | one chapter: its lines, and each class's places in them | 5 minutes |
 
 The text and the places are in one file, so they can't be of two versions. The shapes are in [src/types.ts](src/types.ts). The build also hashes the text and stops when the places in `texts/data/` were made for another one.
 
 ```sh
-npm run build:texts                                  # the books in config/follow.json `served`
-TEXTS_BOOKS=tanya,torah_or npm run build:texts       # Torah Or too, on your own machine
+npm run fetch:texts        # Torah Or's text, from the npm package that texts/source.json pins
+npm run build:texts        # the books in config/follow.json `served`
 (cd apps/texts && npx wrangler dev)
 ```
 
-The text of Torah Or is not in the repository. Make it first, from the repository's root: `python3 -I texts/scripts/fetch.py && python3 -I texts/scripts/build_maamarim.py`.
+The text of Torah Or is not in the repository and must not be put there (the owner, 2026-12-24): `fetch:texts` writes it to a folder that git ignores.
+
+An address is made from the ids alone, so a page that knows its chapter needs one request.
 
 Built from 0.1.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB. The largest is 165 KB, 44 KB compressed.
 
-## To put it online
+## To add a book
 
-Each of these is the owner's decision:
-
-1. **Deploy it**: `(cd apps/texts && npx wrangler deploy)`, which creates `texts.shiurim.torahlearningtools.com`. To have GitHub do it, add it to the sites in `config/site.json`, `test/wrangler-config.ts` and `sites.yml`.
-2. **Torah Or**: add `torah_or` to `served` in `config/follow.json`, and the two Python commands above to the job that builds.
-3. **Let a page load from it**: the Tanya site's text page, or a new one for Torah Or.
+1. Its text, titles and places in `texts/` ([../../../texts/README.md](../../../texts/README.md)), and its folder of places in `PLACES` in [src/build.ts](src/build.ts).
+2. Its name in `served` in `config/follow.json`: from then on it is public at this address. That is the owner's decision (Tanya and Torah Or: 2026-12-24).

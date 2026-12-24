@@ -69,17 +69,16 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
   return { meta: { book, package: meta.package, text_id: id, credit }, chapters: [...chapters.values()] };
 }
 
-/** `/tanya/likkutei_amarim.4.1a2b3c4d5e.json`: another content is another address, so a copy may be kept for good. */
-export function fileOf(book: string, sec: string, body: string): string {
-  return `/${book}/${sec.replace(`${book}/`, '').replace(`${book}:`, '').replace(/[:/]/g, '.')}.${sha256(body).slice(0, 10)}.json`;
+/** `/tanya/likkutei_amarim.4.json`: made from the ids alone, so that a page knows it without asking first. */
+export function fileOf(book: string, sec: string): string {
+  return `/${book}/${sec.replace(`${book}/`, '').replace(`${book}:`, '').replace(/[:/]/g, '.')}.json`;
 }
 
 const HEADERS = `/*
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex
-/index.json
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 `;
 
 export function build(texts: string, out: string, books: readonly string[], langs: readonly LangCode[]): TextIndex {
@@ -92,7 +91,7 @@ export function build(texts: string, out: string, books: readonly string[], lang
       ...meta,
       chapters: chapters.map((c) => {
         const body = JSON.stringify(c);
-        const file = fileOf(book, c.sec, body);
+        const file = fileOf(book, c.sec);
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), body);
         return { sec: c.sec, title_he: c.title_he, file, classes: c.classes.length };
@@ -100,7 +99,7 @@ export function build(texts: string, out: string, books: readonly string[], lang
     });
   }
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
-  writeFileSync(join(out, '_headers'), HEADERS + books.map((b) => `/${b}/*\n  Cache-Control: public, max-age=31536000, immutable\n`).join(''));
+  writeFileSync(join(out, '_headers'), HEADERS);
   return index;
 }
 

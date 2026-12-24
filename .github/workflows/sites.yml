@@ -1,4 +1,4 @@
-# Build and test the four sites (sites/docs/stack.md#ci), then deploy them to Cloudflare on a
+# Build and test the four sites and the Worker with the texts (sites/docs/stack.md#ci), then deploy them to Cloudflare on a
 # push to main or a manual run of main (sites/docs/deploy.md). Needs the repository secrets
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and ANNOTATIONS_DEPLOY_KEY for the class notes.
 name: sites
@@ -6,13 +6,13 @@ name: sites
 on:
   push:
     branches: [main]
-    paths: ['sites/**', '*/data/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   pull_request:
-    paths: ['sites/**', '*/data/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
     inputs:
       force:
-        description: Deploy all four sites, also those whose files did not change
+        description: Deploy everything, also what did not change
         type: boolean
         default: false
 
@@ -176,8 +176,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  # The printed texts with the classes' places in them, for the Worker that pages load them from (sites/apps/texts).
+  # Torah Or's text is not in the repository: it is read here from the npm package that texts/source.json pins.
+  texts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - run: npm run fetch:texts
+      - run: npm run build:texts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-texts
+          path: sites/dist/texts
+          if-no-files-found: error
+          retention-days: 3
+
   home-and-test:
-    needs: [build, archive]
+    needs: [build, archive, texts]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -197,7 +218,7 @@ jobs:
           path: sites/dist-artifacts
       - name: Place the built sites under dist/
         run: |
-          for s in archive explore mini; do
+          for s in archive explore mini texts; do
             if [ -d "dist-artifacts/site-$s" ]; then mkdir -p "dist/$s" && cp -r "dist-artifacts/site-$s/." "dist/$s/"; fi
           done
       - run: npm run build:home   # reads dist/mini/sites.json
@@ -230,7 +251,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  # Deploy: the four Workers, each host a Workers Custom Domain from config/site.json (owner
+  # Deploy: the five Workers, each host a Workers Custom Domain from config/site.json (owner
   # decision 7). Runs on a push to main and on a manual run of main. One job per site, so that one
   # site's failure does not stop the others; the run still ends red. Each job takes the files that
   # were built and tested above, and deploys them only when they differ from what is live
@@ -277,6 +298,7 @@ jobs:
           - { site: explore, app: apps/explore, generated_config: true }
           - { site: mini, app: minisites }
           - { site: home, app: apps/home, generated_config: true }
+          - { site: texts, app: apps/texts }
     concurrency:
       group: sites-deploy-${{ matrix.site }}
       cancel-in-progress: false
