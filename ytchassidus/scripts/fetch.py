@@ -26,6 +26,8 @@ import shards, yt_project  # noqa: E402
 P = yt_project.take(sys.argv) if __name__ == '__main__' else yt_project.Project()
 ROOT, RAW, CHANNEL = P.root, P.raw, P.channel
 TABS = ['videos', 'streams', 'playlists']   # no shorts tab (2026-12-18)
+if P.shorts:
+    TABS.insert(2, 'shorts')
 SLEEP_REQUESTS = '0.5'   # yt-dlp pause between its own requests (<= 2 a second)
 PAUSE = 2.0              # between playlists
 BACKOFF = [30, 120, 300]

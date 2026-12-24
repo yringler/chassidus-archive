@@ -206,6 +206,10 @@ def allowed(rows):
         'video_ids': [r['video_id'] for r in sorted(wait, key=lambda r: r['n'])]}, indent=1)
     say(f'{NAME}: allow-list: {sum(v == "include" for v in dec.values())} include, '
         f'{sum(v == "exclude" for v in dec.values())} exclude, {len(wait)} without a decision (held, to_review.json)')
+    known = {r['video_id'] for r in rows.values()}
+    lost = [v for v, d in dec.items() if d == 'include' and v not in known]
+    if lost:
+        say(f'{NAME}: {len(lost)} included videos have no listed length or are gone, so they are not downloaded: {lost[:5]}')
     return {n: r for n, r in rows.items() if dec.get(r['video_id']) == 'include'}
 
 

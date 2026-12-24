@@ -21,12 +21,14 @@ class Project:
         if self.own:
             self.channel, self.first_capture = 'https://www.youtube.com/@chassidus', '2026-12-18'
             self.raw, self.data = os.path.join(self.root, 'raw'), os.path.join(self.root, 'data')
+            self.shorts = False
             return
         if not re.fullmatch(r'[a-z0-9]+', self.name):
             sys.exit(f'bad project name {self.name!r}')
         with open(os.path.join(self.root, 'sync.json'), encoding='utf-8') as f:
             yt = json.load(f).get('youtube') or {}
         self.channel, self.first_capture = yt.get('channel') or '', yt.get('first_capture')
+        self.shorts = yt.get('shorts') is True     # list the Shorts tab too (YouTube gives no length or date there)
         if not CHANNEL_RE.fullmatch(self.channel):
             sys.exit(f'{self.name}/sync.json: youtube.channel must be https://www.youtube.com/@handle')
         self.raw, self.data = os.path.join(self.root, 'raw', 'youtube'), os.path.join(self.root, 'data', 'youtube')

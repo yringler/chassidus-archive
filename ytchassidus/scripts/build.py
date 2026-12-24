@@ -77,6 +77,7 @@ def load_capture(d, kind):
         sys.exit(f'no listing capture in {d}: run fetch.py {"all" if kind == "full" else "update"} first')
     vids = load_gz(vp)
     sp = os.path.join(d, 'tabs', 'streams.json.gz')
+    hp = os.path.join(d, 'tabs', 'shorts.json.gz')
     pp = os.path.join(d, 'tabs', 'playlists.json.gz')
     pl_tab = [{'id': e['id'], 'title': e.get('title')} for e in load_gz(pp)['entries'] if e and e.get('id')] \
         if os.path.exists(pp) else None
@@ -88,6 +89,7 @@ def load_capture(d, kind):
             fetched[e['id']] = {'title': pd.get('title'),
                                 'ids': [x['id'] for x in pd.get('entries') or [] if x and x.get('id')]}
     return {'kind': kind, 'captured': vids['_captured'], 'videos': [e for e in vids['entries'] if e and e.get('id')],
+            'shorts': [e for e in (load_gz(hp)['entries'] if os.path.exists(hp) else []) if e and e.get('id')],
             'streams': [e for e in (load_gz(sp)['entries'] if os.path.exists(sp) else []) if e and e.get('id')],
             'pl_tab': pl_tab, 'fetched': fetched}
 
@@ -121,6 +123,8 @@ def merge(base, base_pls, base_extra, cap):
         on_videos = {e['id'] for e in cap['videos']}
         entries = list(cap['videos']) + [e for e in cap['streams'] if e['id'] not in on_videos]
         stream_ids = {e['id'] for e in cap['streams']}
+        short_ids = {e['id'] for e in cap.get('shorts') or []} - on_videos - stream_ids
+        entries += [e for e in cap.get('shorts') or [] if e['id'] in short_ids]
         listed = {e['id'] for e in entries}
         live_before = sum(r['status'] == 'live' for r in rows.values())
         gone = [r for r in rows.values() if r['status'] == 'live' and r['video_id'] not in listed]
@@ -148,7 +152,8 @@ def merge(base, base_pls, base_extra, cap):
             r['title'] = (e.get('title') or '').strip() or r['title']
             r['duration_s'] = e.get('duration') if e.get('duration') is not None else r['duration_s']
             r['views'] = e.get('view_count') if e.get('view_count') is not None else r['views']
-            r['tab'] = 'streams' if e['id'] in stream_ids and e['id'] not in on_videos else 'videos'
+            r['tab'] = 'streams' if e['id'] in stream_ids and e['id'] not in on_videos else \
+                'shorts' if e['id'] in short_ids else 'videos'
             if r['upload_date_method'] != 'watch_page':
                 r['live_status'] = e.get('live_status')
             r.update(status='live', last_seen=cd, removed_seen=None)
