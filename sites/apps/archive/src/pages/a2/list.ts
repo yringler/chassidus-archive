@@ -13,6 +13,7 @@ import { type Facet, isRebbe, type Ordinal, type Series, type Sid, type Speaker,
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, LANG_NAMES, S } from '../../build/strings';
 import { aidRows } from './aids';
+import { subjectLangs } from './langs';
 import { dayText, type Entry, folds, partStrip, type Sec, expandAll, hebYear, INDEX_OVER, monthGrid, plainText, recCount, sectionIndex, secs, sibs, TRIGGER, type Teach, unlink, whoTable, yearCalGrid, yearGrid } from './secs';
 export { TRIGGER } from './secs';
 
@@ -957,6 +958,28 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
   return whoTable(ctx, rows, { index: !!entries });
 }
 
+/** "All in English" and a way to the rest of what is in English, for a page that is entirely in one language. */
+export const allInLang = (ctx: Ctx, lang: string): string => {
+  const [en, he] = LANG_NAMES[lang]!;
+  return `${ctx.ui(`All in ${en}`, `הכול ב${he}`)} · <a href="/languages/${lang}">${ctx.ui(`More in ${en}`, `עוד ב${he}`)}</a>`;
+};
+
+/** "By language: Yiddish 4,375 · Hebrew 5,755", each count opening the subject's recordings in that language. */
+function byLanguage(ctx: Ctx, model: Model, s: Subject): string {
+  const langs = subjectLangs(model, s.i);
+  if (!langs.length) return '';
+  const body = langs[0]!.all
+    ? allInLang(ctx, langs[0]!.lang)
+    : `${ctx.ui('By language:', 'לפי שפה:')} ` +
+      langs
+        .map((x) => {
+          const name = ctx.ui(...LANG_NAMES[x.lang]!);
+          return `${x.href ? `<a href="${ctx.esc(x.href)}">${name}</a>` : name} <span class="count">${ctx.count(x.n)}</span>`;
+        })
+        .join(' · ');
+  return `<p class="langs">${body}</p>`;
+}
+
 /** The shared subject page: heading, aliases, lede, `top` and who teaches it, then the grouped list
  * (closed groups over two screens), or on a large subject only the recordings no speaker slice holds (`subjectPlan`). */
 export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>, spec: SubjectPageSpec = {}): string {
@@ -991,6 +1014,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
       s.speakers > 0 && nSpeakers(ctx, s.speakers),
       ...(spec.lede ?? []),
     ]) +
+    (page === 1 ? byLanguage(ctx, model, s) : '') +
     (aliases.length && page === 1 ? `<p class="count">${ctx.ui('Also called', 'נקרא גם')}: ${aliases.map((a) => ctx.text(a)).join(', ')}</p>` : '') +
     (page === 1 ? aidRows(ctx, model, model.aids.subjects[s.sid]) : '') +
     (spec.nav ?? '') +
@@ -1091,28 +1115,33 @@ const BANDS: readonly [number, readonly [string, string]][] = [
 ];
 const SPEAKER_BANDS_OVER = 40;
 
-/** Every speaker of a list with his count, largest first; over `SPEAKER_BANDS_OVER` speakers, under
- * count bands (100 or more, 10–99, fewer than 10). The count is plain text: it counts rows of this list,
- * which no single page holds. */
-export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[]): string {
-  const counts = speakerCounts(model, list);
-  const chips = (l: readonly [number, number][]) =>
-    `<ul class="chips">${l
-      .map(([id, n]) => {
-        const sp = model.speaker(id)!;
-        return `<li>${ctx.link(sp, ctx.pick(sp.name_he, sp.name_en))} <span class="count">${ctx.count(n)}</span></li>`;
-      })
-      .join('')}</ul>`;
-  if (!counts.length) return '';
-  if (counts.length <= SPEAKER_BANDS_OVER) return chips(counts);
-  // The Rebbe stands above the bands, which rank the teachers.
-  const his = counts.filter(([id]) => isRebbe(model.speaker(id)));
-  const teachers = counts.filter(([id]) => !isRebbe(model.speaker(id)));
-  return (his.length ? chips(his) : '') + BANDS.map(([min, label], k) => {
-    const max = k ? BANDS[k - 1]![0] : Infinity;
-    const l = teachers.filter(([, n]) => n >= min && n < max);
-    return l.length ? `<h3>${ctx.ui(...label)} <span class="count">${ctx.ui(`${l.length} speakers`, `${l.length} מגידי שיעור`)}</span></h3>${chips(l)}` : '';
-  }).join('');
+/** Every speaker with a count and the page it opens (a language's speakers, `[id, count, href]`; id
+ * null: "Speaker not listed", on a line of its own at the end). The Rebbe comes first and apart; over
+ * `SPEAKER_BANDS_OVER` speakers the others stand under count bands (100 or more, 10–99, fewer than 10). */
+export function speakerChips(ctx: Ctx, model: Model, items: readonly (readonly [SpeakerId | null, number, string])[]): string {
+  const chips = (l: typeof items) =>
+    l.length
+      ? `<ul class="chips">${l
+          .map(([id, n, href]) => {
+            const sp = model.speaker(id);
+            return `<li><a href="${ctx.esc(href)}">${sp ? ctx.pick(sp.name_he, sp.name_en) : ctx.ui(...S.noSpeaker)}</a> <span class="count">${ctx.count(n)}</span></li>`;
+          })
+          .join('')}</ul>`
+      : '';
+  const named = items.filter(([id]) => id !== null).sort((a, b) => b[1] - a[1] || a[0]! - b[0]!);
+  const his = named.filter(([id]) => isRebbe(model.speaker(id)));
+  const teachers = named.filter(([id]) => !isRebbe(model.speaker(id)));
+  const unlisted = chips(items.filter(([id]) => id === null));
+  if (teachers.length <= SPEAKER_BANDS_OVER) return chips(his) + chips(teachers) + unlisted;
+  return (
+    chips(his) +
+    BANDS.map(([min, label], k) => {
+      const max = k ? BANDS[k - 1]![0] : Infinity;
+      const l = teachers.filter(([, n]) => n >= min && n < max);
+      return l.length ? `<h3>${ctx.ui(...label)} <span class="count">${ctx.ui(`${l.length} speakers`, `${l.length} מגידי שיעור`)}</span></h3>${chips(l)}` : '';
+    }).join('') +
+    unlisted
+  );
 }
 
 

@@ -100,7 +100,8 @@ Every file of `dist/data/v1/` the pages need, loaded once: `manifest`, `site` (c
 | `/r/<id>` | A1 `recording.ts` | a recording |
 | `/c/<uid>` | A1 `unit.ts` | a unit (`Unit.path`); an HM category that is a unit |
 | `Speaker.path`, `/speakers` | A2 | a speaker |
-| `Subject.path`, `/seforim`, `/parsha`, `/calendar`, `/years`, `/topics`, `/people`, `/genres/<slug>`, `/languages/<l>` | A2 | a subject, a piece (its subject) |
+| `Subject.path`, `/seforim`, `/parsha`, `/calendar`, `/years`, `/topics`, `/people`, `/genres/<slug>` | A2 | a subject, a piece (its subject) |
+| `/languages/<l>`, `/languages/<l><path>` | A2 `languages.ts` | a language, and what is in it under a speaker and subjects ([language scopes](../../docs/concept-static.md#language-scopes)); about 3,900 files |
 | `Series.path` (`/series/<id>`, `/teachers/<name>/<k>`), `/series`, `/teachers/<name>` | A2 | a series or teacher folder |
 | `/sources/hm/<id>` (categories with children), `/sources/otzer/<id>` | A2 | an HM category with children; any otzer term |
 | `/search` | A2 (shell) + A3 (script) | — |
@@ -108,6 +109,8 @@ Every file of `dist/data/v1/` the pages need, loaded once: `manifest`, `site` (c
 ## What the build writes
 
 `dist/archive/`: the pages, `data/v1/` (a copy of `dist/data/v1/`, served with `Access-Control-Allow-Origin: *`), `assets/` (content-hashed CSS, JS, fonts, icons), `sitemap.xml` (an index) with `sitemap-<n>.xml` files of at most 45,000 URLs, `robots.txt`, `_headers` (cache rules, CSP with the language snippet's hash and the media hosts found in the data's `play`/`alts` URLs).
+
+The whole `dist/archive/` was 90,370 files on 2026-12-24 (`npm run check:deploy`; the Workers Paid limit is 100,000, [../../docs/checks.md](../../docs/checks.md#file-counts-per-worker)).
 
 ## Other packages used
 

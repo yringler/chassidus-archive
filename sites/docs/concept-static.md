@@ -67,7 +67,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Topic index, topic, tag | `/topics`, `/topics/<slug>`, `/topics/t/<slug>` | **[V]** 1 + 155 + 515 |
 | People index, person | `/people`, `/people/<slug>` | **[V]** 1 + 76 |
 | Genre | `/genres/<slug>` | **[V]** 10 |
-| Language | `/languages/<yi\|he\|en>` | 3 |
+| Language, and its scopes | `/languages/<yi\|he\|en>` and `/languages/<code><path>` ([language scopes](#language-scopes)) | **[V]** 3 + 3,219 scopes + 179 second pages (2026-12-24) |
 | Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 7 second pages (series of 201–400 recordings) |
 | Teacher archive, folder | `/teachers/<gurari\|baras>`, `/teachers/<name>/<k>` | **[V]** 2 + 111 (93 + 18) |
 | Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; the otzer work and topic terms (`../otzer/data/taxonomy/terms.json`; speaker and language terms get no page) |
@@ -78,7 +78,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 
 **Slug rule.** A subject's slug is the part of its `sid` after the facet prefix when that is ASCII (`work:tanya/likkutei_amarim`, `cal:09-19`, `topic:teshuva`), with `:` turned into `/`. **[V]** 4,016 sids contain Hebrew (2,350 pieces, 1,148 sections, 515 tags, 3 works); their slug is `k` + the subject's integer `key` in base 36 (8 characters). The Hebrew label is on the page and in the `<title>`, so nothing is lost but the pretty URL. Speaker slugs come from `name_en`; the 16 speakers with no `name_en` **[V]** get the id alone. The slug after the id is decoration: the build emits only the canonical form.
 
-**Page budget.** **[V]** 53,376 HTML files (53,427 files with assets and sitemaps), build of 2026-12-10. That is over the Workers Free limit of 20,000 files per Worker version and inside the Workers Paid limit of 100,000; see [stack.md](stack.md#file-count) for the choice.
+**Page budget.** **[V]** 90,370 files (`check:deploy`, 2026-12-24), of which the language scopes and their 524 folder redirects are about 3,900. That is over the Workers Free limit of 20,000 files per Worker version and inside the Workers Paid limit of 100,000; see [stack.md](stack.md#file-count) for the choice.
 
 ## Page types
 
@@ -128,7 +128,7 @@ A multi-part class as one playlist (over 400 parts, the one class of that size, 
 ### Speaker `/speakers/<id>-<slug>`
 
 - Name in both languages, counts (recordings, hours, distinct after duplicates), which sources (`otzer_classes`, `hm_items` from `../unified/data/speakers/`).
-- "What he teaches": an outline of the speaker's recordings by seforim (each work with its parts one level down), rebbes, genres, topics, people, parshiyos (chumash → parsha), days of the year (month → day), years of the text, maamarim and sichos, and languages. A count includes everything under the subject (Tanya counts its chapters). **Every count opens that speaker's slice of the subject** (below), never the subject's page for all speakers: the count promises "his recordings on this", so the link must deliver that (owner, 2026-12-10).
+- "What he teaches": an outline of the speaker's recordings by seforim (each work with its parts one level down), rebbes, genres, topics, people, parshiyos (chumash → parsha), days of the year (month → day), years of the text, maamarim and sichos, and languages (a count opens their recordings in that language; a speaker in one language only is told so, under the lede too). A count includes everything under the subject (Tanya counts its chapters). **Every count opens that speaker's slice of the subject** (below), never the subject's page for all speakers: the count promises "his recordings on this", so the link must deliver that (owner, 2026-12-10).
 - Series by this speaker (`series.json` where `speaker_id` matches): all of them, grouped by the top-level work they are on. A sefer page lists every series on the work or its parts, grouped by speaker (no "and N more").
 - Up to 200 recordings (`OUTLINE_OVER`): every recording on the page, grouped by work then section, in part order. Outline entries with fewer than 10 recordings link to their group in this list.
 - Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks, three when the slice is itself an outline of narrower scopes.
@@ -156,7 +156,7 @@ Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha,
 
 ### Pagination and outlines
 
-The owner's rule (AGENTS.md "Pagination and counts"): no list runs past two pages of 200 (`LIST_MAX` = 400 in `pages/a2/list.ts`), and every count links to a page holding exactly what it counts. In the archive: subject pages outline above 200 ([above](#subject-pages-over-200-recordings)); slices and scopes above 400 ([scopes](#speaker--subject-slice-speakersid-slugsubject-path)); a series or a class above 400 keeps its own order on one page with headings and a contents line; otzer terms above 400 become class outlines; no list is cut short ("the 60 with the most", "and N more" are gone: a rebbe's maamarim and sichos over 60 are grouped by year of the text, **[V]** the Rebbe 481 and the Rashab 204; a language page lists every speaker, under count bands of 100 or more, 10–99 and fewer than 10 when there are more than 40, **[V]** 183 in Yiddish, and every rebbe, work and genre). **[V]** The build's check (`find <out> -type d -name page`, more than one file) prints nothing; the longest lists left on one page are the class Sicha Yomi (990, under year and month headings), `/series/1001575` (639, under volume headings) and the 339 "Other recordings" of Reb Berel Bell on Rambam.
+The owner's rule (AGENTS.md "Pagination and counts"): no list runs past two pages of 200 (`LIST_MAX` = 400 in `pages/a2/list.ts`), and every count links to a page holding exactly what it counts. In the archive: subject pages outline above 200 ([above](#subject-pages-over-200-recordings)); slices and scopes above 400 ([scopes](#speaker--subject-slice-speakersid-slugsubject-path)); a series or a class above 400 keeps its own order on one page with headings and a contents line; otzer terms above 400 become class outlines; no list is cut short ("the 60 with the most", "and N more" are gone: a rebbe's maamarim and sichos over 60 are grouped by year of the text, **[V]** the Rebbe 481 and the Rashab 204; a language page lists every speaker, the Rebbe apart and, past 40 teachers, under count bands of 100 or more, 10–99 and fewer than 10, and every rebbe, work, genre, parsha, month and named day, topic, person and year). **[V]** The build's check (`find <out> -type d -name page`, more than one file) prints nothing; the longest lists left on one page are the class Sicha Yomi (990, under year and month headings), `/series/1001575` (639, under volume headings) and the 339 "Other recordings" of Reb Berel Bell on Rambam.
 
 ### Pages a reader can take in (sections, grids, folds)
 
@@ -185,7 +185,20 @@ Owner decisions #9–13 and the markup contract in `sites/test/consumable.ts` (`
 
 ### Topics, people, genres, years, languages
 
-One list template: label in both languages, aliases (`subjects.json` `aliases`), parent and children, recordings grouped by speaker, 200 a page (outlined over 200, as above). A year page shows every maamar and sicha of that year (**[V]** at most 60). A language page is a summary: every speaker, rebbe, work and genre with its count in that language (see [pagination](#pagination-and-outlines)). The year index is a strip by decade (**[V]** from 1 recording in the 5540s to 3,064 in the 5740s) coloured by rebbe.
+One list template: label in both languages, aliases (`subjects.json` `aliases`), parent and children, recordings grouped by speaker, 200 a page (outlined over 200, as above). A year page shows every maamar and sicha of that year (**[V]** at most 60). A subject page says how its recordings divide by language ("By language: Yiddish 3,297 · Hebrew 4,143 · English 1,476"), each opening that language's scope of it. A language page is a summary that leads into [language scopes](#language-scopes). The year index is a strip by decade (**[V]** from 1 recording in the 5540s to 3,064 in the 5740s) coloured by rebbe.
+
+### Language scopes
+
+A reader who enters a language (`/languages/en`) stays in it while drilling down (owner, 2026-12-24; [owner-decisions.md](owner-decisions.md) #24). The language is the outermost step of the path: `/languages/en/speakers/64-reb-manis-friedman`, `/languages/en/seforim/w/tanya`, `/languages/en/speakers/…/seforim/w/…`. No JavaScript, Worker or new data field: the language is the index column `l` (the spoken language, else the source's label; niggunim and unknowns have none and are under no language). `?lang=` stays the interface language. Code: `pages/a2/langs.ts` (the plan), `pages/languages.ts` (the pages), `pages/a2/scope-view.ts` (rendering shared with speaker scopes).
+
+- **Rows** are `listOnce` of the language's rows under the chain, so totals are the interactive site's (**[V]** Yiddish 26,267, Hebrew 16,143, English 8,282).
+- **Entry scopes** (one recording or more), linked from `/languages/<code>`: every speaker and "Speaker not listed", every rebbe, work, genre, chumash, parsha, year, topic, person, calendar month and named day. Not single days, sections, pieces or tags.
+- **Over 400 rows** a scope is an outline, as a speaker's scope is, with a level by speaker when it has none; a group of 10 or more links on, the rest is listed (by speaker when the scope is not one speaker's).
+- **The scope line** under the count: the language, all languages, the other languages, the same filter in the interactive site. Breadcrumbs stay in the language.
+- **No page twice.** A scope holding just what a page in all languages holds links that page (**[V]** 157 of 292 speakers are in one language only). Such a speaker's page or slice says "All in English" with a way back into the language; so does a subject page. Its breadcrumbs are that page's own, which lead to the pages in all languages.
+- **The edge** is a recording, class or series page: one shared page. The browser's Back returns to the scope.
+- A scope under 10 recordings is `noindex` and out of the sitemap. A folder under `/languages/` redirects to the page above it.
+- **File budget.** **[V]** about 3,900 files (3,219 scopes, 179 second pages, 524 redirects), taking the archive to 90,370 of 100,000. If the limit bites: a second Worker, or rendering on request.
 
 ### Series
 

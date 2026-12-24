@@ -2,7 +2,7 @@
  * Deploy readiness (I1): each Worker's Wrangler config names the Worker and attaches the host
  * that `config/site.json` gives it, as a Custom Domain (owner decision 7), and points at its built
  * `dist/` folder, which exists and holds fewer than 100,000 files (Workers Paid) with none over
- * 25 MiB. Reads the configs only; contacts nothing.
+ * 25 MiB; over 95,000 files it warns. Reads the configs only; contacts nothing.
  *
  *   npm run check:deploy [-- --only <site>]   (after `npm run build`: explore and home write their config then)
  */
@@ -51,6 +51,7 @@ for (const k of checked) {
   if (!existsSync(join(assets, 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
   const c = count(assets);
   if (c.files >= 100_000) bad.push(`${app}: ${c.files} files, over the Workers Paid limit`);
+  else if (c.files > 95_000) console.warn(`WARNING ${app}: ${c.files} files, ${100_000 - c.files} under the Workers Paid limit of 100,000`);
   for (const b of c.big) bad.push(`${app}: ${b} is over 25 MiB`);
   console.log(`${s.worker.padEnd(20)} ${hosts.join(', ').padEnd(44)} custom domain, ${String(c.files).padStart(6)} files${w.main ? `, script ${w.main}` : ', no script'}`);
 }
