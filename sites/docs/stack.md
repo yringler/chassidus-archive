@@ -229,11 +229,11 @@ Its two site cards carry `class="wa-theme-default … shiurim-archive"` and `cla
   2. `npm run build:data && npm run verify`
   3. `npm run build:explore` and `build:mini` in parallel jobs, each downloading the data artifact; then `build:archive` (which reads the mini-site registry for its speaker pages' collection links, `speaker_pages`), then `build:home` (which reads the registry too)
   4. `npm test` (unit tests, link check, size budgets)
-  5. `npx wrangler deploy` in each app, with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository secrets
+  5. For each site in its own job, `npx wrangler deploy` if its built files differ from what is live ([deploy.md](deploy.md#changed)), with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository secrets
 - Pull requests run steps 1–4 and upload a preview version of each Worker (`wrangler versions upload`), without changing production.
 - Local: the same npm scripts; `npx wrangler dev` in an app serves its `dist/` folder.
-- **Status (I1, 2026-12-10):** steps 1–4 run in `.github/workflows/sites.yml`, plus `check:links` and `check:mini`; the preview and deploy jobs are written and commented out. The first deploy is manual: [deploy.md](deploy.md).
-- A data refresh (a new crawl committed under `../unified/data` and the others) therefore redeploys all four sites with no code change. The first archive deploy uploads about 52,000 files; later ones upload only changed files.
+- **Status (I1, 2026-12-10):** steps 1–4 run in `.github/workflows/sites.yml`, plus `check:links` and `check:mini`; the preview job is written and commented out. The deploy jobs run on `main` ([deploy.md](deploy.md)): one per site since 2026-12-24, so one site's failure does not stop the others.
+- A data refresh (a new crawl committed under `../unified/data` and the others) therefore redeploys all four sites with no code change. The first archive deploy uploads about 52,000 files; later ones upload only changed files, which is why no page may carry a build id or a date ([deploy.md](deploy.md#uploads)).
 
 <a id="owner-decisions"></a>
 ## Owner decisions

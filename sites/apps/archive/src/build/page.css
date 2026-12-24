@@ -704,9 +704,6 @@
   .site-foot ul {
     gap: var(--wa-space-2xs) var(--wa-space-m);
   }
-  .site-foot .build {
-    margin-block: var(--wa-space-s) 0;
-  }
 
   /* C2 collapsible groups: details[data-sec] with the heading and count in the summary */
   details[data-sec],

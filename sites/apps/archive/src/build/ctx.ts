@@ -256,6 +256,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
         crumbs.map((c) => `<li>${c.href ? `<a href="${esc(c.href)}">${c.label}</a>` : `<span aria-current="page">${c.label}</span>`}</li>`).join('') +
         `</ol></nav>`
       : `<nav class="crumbs" id="crumbs" data-swap hidden aria-label="Breadcrumb"></nav>`;
+    // Nothing here may change from data alone (no build id, no date): a deploy uploads every file whose bytes changed.
     return (
       `<!DOCTYPE html>\n<html lang="en" dir="ltr" data-ui="en" class="${esc(assets.htmlClass)}">` +
       `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
@@ -285,7 +286,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
       `<li><a href="https://${esc(site.sites.mini.host)}/study-aids/">${u('studyAids')}</a></li>` +
       `<li><a id="explore-link" data-swap href="${esc(explore(p.explore))}">${u('exploreThis')}</a></li>` +
       `<li><a href="https://${esc(home.host)}/">${ui(esc(home.name.en), esc(home.name.he))}</a></li>` +
-      `</ul><p class="foot-ai">${notesSettingHtml()}</p><p class="build">${u('dataBuild')} <code>${esc(model.manifest.build)}</code></p></footer>` +
+      `</ul><p class="foot-ai">${notesSettingHtml()}</p></footer>` +
       `</body></html>\n`
     );
   };

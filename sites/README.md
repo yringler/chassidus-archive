@@ -79,6 +79,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run outbound:mini` | rewrite every `minisites/sites/<slug>/test/outbound.json` (the links leaving each mini-site) from the built `dist/mini/`; `-- --check` exits 1 when one is stale (`minisites/test/outbound.ts`) |
 | `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the home pages (31) (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
+| `npm run deploy:changed -- --site <site>` | in the deploy jobs: do the built files differ from what is live? (`test/deploy-changed.ts`; `docs/deploy.md#changed`) |
 | `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |
 
 ## Build and preview locally
