@@ -1,35 +1,47 @@
 /**
- * "Follow along with the text": ../texts/data/follow/ (where in the printed text each class is, second by second;
- * ../texts/docs/follow.md) and the text itself, as one file for each chapter.
+ * "Follow along with the text": which classes read from which chapter or maamar, from ../texts/data/ (../texts/docs/follow.md),
+ * as one file for each chapter. The text and the words being read are not here: the texts' Worker has them (apps/texts), and a
+ * page loads them when it is opened.
  *
- * Two gates, both decided here and nowhere else:
- * - `config/follow.json` `langs`: only classes in a language that the owner has switched on. With none, no
- *   file is written and no site shows anything. FOLLOW_LANGS=he,yi overrides it for a local preview.
+ * Three gates, all decided here and nowhere else:
+ * - `config/follow.json` `served`: only books that the Worker serves.
+ * - its `langs`: only classes in a language that the owner has switched on. With none, no file is written and no site shows
+ *   anything. FOLLOW_LANGS=he,yi overrides it for a local preview.
  * - The file a site plays must be the very file that was timed (`audio_url`): a copy may open differently, and every
  *   mark would be off.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FollowChapter, FollowRead, LangCode, RecordingDetail, Sid } from './types';
+import type { FollowChapter, LangCode, RecordingDetail, Sid, Subject } from './types';
 
-const FOLLOW = '../texts/data/follow';
 const TEXTS = '../texts/data';
 
+/**
+ * The books. `places`: the folder of ../texts/data with the classes' places. `index`: the page that lists the book's texts, on
+ * the mini-sites' host; a text's page is under it, at its section. Tanya has none: a text page belongs to its chapter's page.
+ */
+export const BOOKS: Readonly<Record<string, { places: string; index: string | null }>> = {
+  tanya: { places: 'follow', index: null },
+  torah_or: { places: 'follow_torah_or', index: '/likkutei-torah/torah-or/text/' },
+};
+
 interface Files { file: string; rows: number }
-interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_s: number }
-interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
-interface TextRow { work: string; section: string; p: number; text: string; breaks?: number[] }
+interface TextMeta { files?: Files[]; maamarim?: string; copyright: string; license: string }
+interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string }
+interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean }
+interface TextRow { work: string; section: string }
+interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number }
 
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 
-/** The text with a line break in place of the space before each of `breaks`, so that every character keeps its place. */
-const printed = (t: TextRow): string => (t.breaks ?? []).reduce((s, b) => `${s.slice(0, b - 1)}\n${s.slice(b)}`, t.text);
+const dotted = (sec: string): string => sec.replace(/[:/]/g, '.');
 
-/** Path of a chapter's text with its classes' places (`FollowChapter`); the sid's own words, `:` and `/` as `.`. */
-export function followPath(sid: Sid): string {
-  return `follow/${sid.slice(4).replace(/[:/]/g, '.')}.json`;
-}
+/** Path of a chapter's classes (`FollowChapter`) in the data build. */
+export const followPath = (sec: string): string => `follow/${dotted(sec)}.json`;
+
+/** Path of its text on the texts' Worker: `/tanya/likkutei_amarim.4.json`, from the ids alone, so that a page knows it without asking. */
+export const textFile = (book: string, sec: string): string => `/${book}/${dotted(sec.slice(book.length + 1))}.json`;
 
 /** The languages whose places may be shown. */
 export function followLangs(sitesRoot: string, env: string | undefined = process.env['FOLLOW_LANGS']): LangCode[] {
@@ -38,50 +50,66 @@ export function followLangs(sitesRoot: string, env: string | undefined = process
   return existsSync(f) ? json<{ langs: LangCode[] }>(f).langs : [];
 }
 
-export function buildFollow(sitesRoot: string, details: readonly RecordingDetail[], langs: readonly LangCode[]): FollowChapter[] {
-  const root = join(sitesRoot, FOLLOW);
-  if (!langs.length || !existsSync(join(root, 'manifest.json'))) return [];
-  const man = json<{ files: { classes: Files[]; visits: Files[] } }>(join(root, 'manifest.json'));
-  const tm = json<{ texts: { tanya: { files: Files[]; source: string; copyright: string; license: string } } }>(join(sitesRoot, TEXTS, 'manifest.json')).texts.tanya;
+/** `/tanya/likkutei-amarim/4/text/` (`site:text` routes of minisites/sites/tanya/site.json), or null for what is not a chapter of a part. */
+function tanyaPage(subjects: readonly Subject[], s: Subject | undefined): string | null {
+  const part = s && s.parent !== null ? subjects[s.parent]?.sid.split('/')[1] : undefined;
+  return s && part ? `/tanya/${part.replace(/_/g, '-')}/${s.slug.split('/').pop() as string}/text/` : null;
+}
+
+/** A book's chapters in order, with no class yet. */
+function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: readonly Subject[]): FollowChapter[] {
+  const { copyright, license } = meta;
+  const common = (sec: string, n: number) => ({ sec, book, n, file: textFile(book, sec), copyright, license, classes: [] });
+  if (meta.maamarim) {
+    const known = new Set(subjects.map((s) => s.sid));
+    const index = BOOKS[book]?.index ?? null;
+    return lines<MaamarRow>(join(texts, meta.maamarim)).map((m, n) => ({
+      ...common(`${m.work}:${m.section}`, n), sids: m.sids.filter((s) => known.has(s)), title_he: m.title_he, part: { he: m.part_he, en: m.part_en },
+      page: index && `${index}${m.section.replace(/_/g, '-')}/`, paras: m.paras,
+    }));
+  }
+  const by = new Map(subjects.map((s) => [s.sid, s]));
+  const paras = new Map<string, number>();
+  for (const f of meta.files ?? []) for (const t of lines<TextRow>(join(texts, f.file))) paras.set(`${t.work}:${t.section}`, (paras.get(`${t.work}:${t.section}`) ?? 0) + 1);
+  return [...paras].map(([sec, count], n) => ({ ...common(sec, n), sids: [`sec:${sec}`], title_he: null, part: null, page: tanyaPage(subjects, by.get(`sec:${sec}`)), paras: count }));
+}
+
+export function buildFollow(sitesRoot: string, details: readonly RecordingDetail[], subjects: readonly Subject[], langs: readonly LangCode[]): FollowChapter[] {
+  const texts = join(sitesRoot, TEXTS);
+  if (!langs.length || !existsSync(join(texts, 'manifest.json'))) return [];
+  const metas = json<{ texts: Record<string, TextMeta> }>(join(texts, 'manifest.json')).texts;
   const byUrl = new Map<string, RecordingDetail>();
   for (const d of details) if (d.canonical && d.play && !byUrl.has(d.play.url)) byUrl.set(d.play.url, d);
-  const of = new Map<string, RecordingDetail>();
-  for (const f of man.files.classes) {
-    for (const c of lines<ClassRow>(join(root, f.file))) {
+  return json<{ served: string[] }>(join(sitesRoot, 'config/follow.json')).served.flatMap((book) => {
+    const [at, meta] = [BOOKS[book], metas[book]];
+    if (!at || !meta) throw new Error(`config/follow.json: there is no book "${book}" in ${TEXTS}`);
+    const root = join(texts, at.places);
+    const man = json<{ files: { classes: Files[]; visits: Files[] } }>(join(root, 'manifest.json'));
+    const of = new Map<string, RecordingDetail>();
+    for (const c of man.files.classes.flatMap((f) => lines<ClassRow>(join(root, f.file)))) {
       const d = c.status === 'timed' && langs.includes(c.lang) ? byUrl.get(c.audio_url) : undefined;
       if (d) of.set(c.qid, d);
     }
-  }
-  const visits = new Map<string, VisitRow[]>();
-  for (const f of man.files.visits) {
-    for (const v of lines<VisitRow>(join(root, f.file))) {
+    const visits = new Map<string, VisitRow[]>();
+    for (const v of man.files.visits.flatMap((f) => lines<VisitRow>(join(root, f.file)))) {
       if (!v.sure || !of.has(v.qid)) continue;
       const l = visits.get(v.qid);
       if (l) l.push(v);
       else visits.set(v.qid, [v]);
     }
-  }
-  const chapters = new Map<Sid, FollowChapter>();
-  for (const f of tm.files) {
-    for (const t of lines<TextRow>(join(sitesRoot, TEXTS, f.file))) {
-      const sid = `sec:${t.work}:${t.section}`;
-      let c = chapters.get(sid);
-      if (!c) chapters.set(sid, (c = { sid, source: tm.source, copyright: tm.copyright, license: tm.license, paras: [], classes: [] }));
-      c.paras.push({ p: t.p, text: printed(t) });
+    const chapters = chaptersOf(texts, book, meta, subjects);
+    const bySec = new Map(chapters.map((c) => [c.sec, c]));
+    for (const [qid, vs] of visits) {
+      const d = of.get(qid) as RecordingDetail;
+      for (const sec of new Set(vs.map((v) => v.sec))) {
+        const away: [number, string][] = [];
+        vs.forEach((v, i) => {
+          if (v.sec !== sec && (i === 0 || vs[i - 1]?.sec !== v.sec)) away.push([v.s, v.sec]);
+        });
+        bySec.get(sec)?.classes.push({ o: d.o, visits: vs.filter((v) => v.sec === sec).map(({ s, e, p }) => ({ s, e, p })), away });
+      }
     }
-  }
-  for (const [qid, vs] of visits) {
-    const d = of.get(qid) as RecordingDetail;
-    for (const sid of new Set(vs.map((v): Sid => `sec:${v.sec}`))) {
-      const here = vs.filter((v) => `sec:${v.sec}` === sid);
-      const away: [number, Sid][] = [];
-      vs.forEach((v, i) => {
-        const s: Sid = `sec:${v.sec}`;
-        if (s !== sid && (i === 0 || vs[i - 1]?.sec !== v.sec)) away.push([v.s, s]);
-      });
-      chapters.get(sid)?.classes.push({ o: d.o, visits: here.map((v) => ({ s: v.s, e: v.e, p: v.p, reads: v.reads })), away });
-    }
-  }
-  for (const c of chapters.values()) c.classes.sort((a, b) => a.o - b.o);
-  return [...chapters.values()];
+    for (const c of chapters) c.classes.sort((a, b) => a.o - b.o);
+    return chapters;
+  });
 }

@@ -56,7 +56,7 @@ export interface Model {
   tanyaYomi: TanyaYomi | null;
   /** `TanyaYomiPortion` by `tyid` (empty without `tanyaYomi`). */
   portionByTyid: Map<number, TanyaYomiPortion>;
-  /** `follow/<chapter>.json` by chapter sid: the text and the classes' places in it (empty while no language is open, and in stories and tests that build a Model by hand). */
+  /** `follow/<chapter>.json` by `sec`, each book in its order: the classes that read from a chapter (empty while no language is open, and in stories and tests that build a Model by hand). */
   follow?: Map<string, FollowChapter>;
   site: SiteConfig;
   policy: AudioPolicy;
@@ -109,7 +109,7 @@ export function loadModel(dir: string): Model {
     guides: manifest.files.some((f) => f.path === GUIDES_FILE) ? json<Guide[]>(join(dir, GUIDES_FILE)) : [],
     tanyaYomi,
     portionByTyid: new Map((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p])),
-    follow: new Map(manifest.files.filter((f) => f.path.startsWith('follow/')).map((f) => json<FollowChapter>(join(dir, f.path))).map((c) => [c.sid, c])),
+    follow: new Map(manifest.files.filter((f) => f.path.startsWith('follow/')).map((f) => json<FollowChapter>(join(dir, f.path))).sort((a, b) => a.book.localeCompare(b.book) || a.n - b.n).map((c) => [c.sec, c])),
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
     // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
     notes: existsSync(notes) ? new Map(Object.entries(json<NotesIndex>(notes).parts)) : new Map<string, number>(),

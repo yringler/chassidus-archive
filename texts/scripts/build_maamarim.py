@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import books          # noqa: E402
 import package        # noqa: E402
-from torah_or_parts import PARTS, READ          # noqa: E402
+from torah_or_parts import PARTS, READ, name          # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, "..", "data"))
 NODES = os.path.normpath(os.path.join(HERE, "..", "..", "chabadorg", "data", "nodes"))
@@ -160,7 +160,8 @@ def parsha(section, aid, lines):
         end = order[k + 1][1] if k + 1 < len(order) else len(flat)
         key = f"{section}/{n['ord']}"
         sure = like >= SURE and (starts[at][0] or len(starts[at][1]) < 60)
-        heads.append({"work": "torah_or", "section": key, "title_he": n["title_he"], "chabadorg_aid": n["aid"], "sids": sorted(links.get(n["aid"], [])),
+        heads.append({"work": "torah_or", "section": key, "part_he": name(section)[0], "part_en": name(section)[1],
+                      "title_he": n["title_he"], "chabadorg_aid": n["aid"], "sids": sorted(links.get(n["aid"], [])),
                       "sefaria_from": f"{flat[at][0]}:{flat[at][1]}", "sefaria_to": f"{flat[end - 1][0]}:{flat[end - 1][1]}", "paras": end - at,
                       "chars": sum(len(x[2]) for x in flat[at:end]), "opens": flat[at][2][:60], "likeness": round(like, 2),
                       "method": "read" if (section, n["ord"]) in READ else "toc_order+opening_words", "conf": "sure" if sure else "likely"})

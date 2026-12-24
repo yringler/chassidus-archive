@@ -10,6 +10,7 @@ import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context'
 import { num } from '../../../framework/shared/format';
 import { need } from '../../../framework/modules/util';
 import { hrs, looseHtml, parshaSiteHref, pieceHref, pieceName, secName, sectionHref, secs, sefer, speakersOf } from './sefer';
+import { textsHref } from './texts';
 
 const section: ModuleDef = {
   name: 'site:section',
@@ -46,6 +47,8 @@ const section: ModuleDef = {
       ? `<section id="lt-loose" class="lt-loose-sec"><h2><span class="ui-en">Other classes on the parsha</span><span class="ui-he" lang="he" dir="rtl">שיעורים נוספים על הפרשה</span> <span class="ms-n">${num(at.loose.length)}</span></h2><div data-ms-queue>${looseHtml(ctx, at.loose)}</div></section>`
       : '';
     const parsha = at.def.parsha ? `<p class="lt-parsha"><a href="${esc(parshaSiteHref(ctx, at.def.parsha))}"><span class="ui-en">This parsha in the weekly parsha site</span><span class="ui-he" lang="he" dir="rtl">הפרשה באתר פרשת השבוע</span> →</a></p>` : '';
+    const texts = textsHref(ctx, sf.def.work.slice(5), at.def.sid);
+    const follow = texts ? `<p class="lt-parsha"><a href="${esc(texts)}"><span class="ui-en">Follow along in the text</span><span class="ui-he" lang="he" dir="rtl">לעקוב בפנים</span> →</a></p>` : '';
     const note = at.def.uncertain ? `<p class="lt-note"><span class="ui-en">Draft: place in the sefer to be checked.</span><span class="ui-he" lang="he" dir="rtl">טיוטה: מקומו בספר עדיין לבדיקה.</span></p>` : '';
     const live = sf.sections.filter((s) => s.rows.length);
     const i = live.indexOf(at);
@@ -54,7 +57,7 @@ const section: ModuleDef = {
       return s ? { href: sectionHref(ctx, key, s.def), label: secName(s.def) } : null;
     };
     const sub = `${num(at.pieces.filter((p) => p.rows.length).length)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${ctx.statsHtml(at.rows, true)}`;
-    return `${crumb}${pageHead(ctx, secName(at.def), sub)}${note}${items ? `<ol class="toc lt-section-toc">${items}</ol>` : ''}${loose}${parsha}${prevNext(ctx, nav(i - 1), nav(i + 1))}`;
+    return `${crumb}${pageHead(ctx, secName(at.def), sub)}${note}${follow}${items ? `<ol class="toc lt-section-toc">${items}</ol>` : ''}${loose}${parsha}${prevNext(ctx, nav(i - 1), nav(i + 1))}`;
   },
 };
 export default section;

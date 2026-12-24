@@ -245,11 +245,12 @@ for (const p of explorePaths) check('explore(data)→archive', 'explore:data', p
 // The aids: their addresses are composed in the data build (packages/data/src/aids.ts), the pages by the mini-sites.
 /** The classes a text page offers: those in the file the page names. */
 function classesOnTextPage(path: string): number {
-  const file = /\/tanya\/_\/data\/text-[^"?]+\.json/.exec(readFileSync(join(DIST, 'mini', path, 'index.html'), 'utf8'))?.[0];
+  const file = /\/[a-z-]+\/_\/data\/text-[^"?]+\.json/.exec(readFileSync(join(DIST, 'mini', path, 'index.html'), 'utf8'))?.[0];
   return file ? (JSON.parse(readFileSync(join(DIST, 'mini', decodeURIComponent(file)), 'utf8')) as { classes: unknown[] }).classes.length : -1;
 }
 const aids = data<Aids>('aids.json');
-for (const [by, map] of Object.entries(aids)) for (const [key, list] of Object.entries(map as Aids['subjects'])) for (const a of list) {
+for (const b of aids.books) check('aids.json(books)→mini', `aids.json:${b.work}`, b.href, new URL(b.href, `https://${SITE.sites.mini.host}/`), 'mini');
+for (const [by, map] of Object.entries({ subjects: aids.subjects, pieces: aids.pieces, recordings: aids.recordings })) for (const [key, list] of Object.entries(map as Aids['subjects'])) for (const a of list) {
   const url = new URL(a.href, `https://${SITE.sites.mini.host}/`);
   check(`aids.json(${by})→mini`, `aids.json:${key}`, a.href, url, 'mini');
   // Only a subject's line has the number; an address that is broken is already reported.

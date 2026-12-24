@@ -361,7 +361,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |
 | `calendar/counts.json` | recordings per `cal` sid and per parsha, by role; per `cal` sid the ordinals with role `delivered` / `both` and the headline about/said counts | **[V]** 106 KB |
-| `follow/<work>.<section>.json` | a chapter's printed text and the classes' places in it; 119 with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
+| `follow/<work>.<section>.json` | the classes that read from a chapter or maamar, and where its text is; 272 (Tanya 119, Torah Or 153) with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
 | `aids.json` | which text page, study guide and teachers side by side belong to a subject, a maamar and a recording ([Study aids](#aids)) | **[V]** 1.0 MB |
 | `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
 | `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
@@ -438,13 +438,16 @@ No site splits a label to get any of this. **[V]** `real.test.ts`: 30 Kislev 578
 <a id="follow-along"></a>
 ### Follow along with the text (pipeline d1-19)
 
-`src/follow.ts` joins `../texts/data/follow/` (where in Tanya each class is, second by second; [../../texts/docs/follow.md](../../texts/docs/follow.md)) and the printed text into `follow/<work>.<section>.json`, one `FollowChapter` for each chapter: its paragraphs, and for each class its stays (`visits`: seconds, paragraph, characters) and when it leaves for another chapter (`away`). What gets in:
+The words are not in the data build. The texts' Worker (`https://texts.shiurim.torahlearningtools.com`, [../apps/texts/README.md](../apps/texts/README.md)) serves one `TextChapter` for each chapter or maamar: its lines, and each class's places in them. A page loads it when it is opened, so there is one copy of a text and it is never of another version than its places (the owner, 2026-12-24).
 
-- **Only languages in `config/follow.json` `langs`.** With none, no file is written, and no site shows a page or a link. Each is its own switch; Hebrew and Yiddish are on. `FOLLOW_LANGS=he,yi npm run build:data` overrides it for a local preview.
+What the sites need to build their pages is in `follow/<work>.<section>.json`, one `FollowChapter` each, made by `src/follow.ts` from `../texts/data/` ([../../texts/docs/follow.md](../../texts/docs/follow.md)): the address of its page (`page`) and of its text (`file`), its title, parsha and `sids`, and for each class its stays (`visits`: seconds and paragraph) and when it leaves for another chapter (`away`). A book is one line in `BOOKS` there. What gets in:
+
+- **Only books in `config/follow.json` `served`**, the ones the Worker has.
+- **Only languages in its `langs`.** With none, no file is written, and no site shows a page or a link. Each is its own switch; Hebrew and Yiddish are on. `FOLLOW_LANGS=he,yi npm run build:data` overrides it for a local preview.
 - **Only canonical recordings whose `play.url` is the `audio_url` that was timed.** Another upload of the same class may start at another second.
 - **Only `sure` stays.**
 
-`verify` checks that every class plays, that times are in order and that every place is inside its paragraph. Consumer: tanya's `site:text` ([minisites/tanya.md](minisites/tanya.md#follow-along)).
+`verify` checks that every class plays, that times are in order and that every paragraph exists. Consumers: the `site:text` pages of tanya ([minisites/tanya.md](minisites/tanya.md#follow-along)) and likkutei-torah ([minisites/likkutei-torah.md](minisites/likkutei-torah.md#follow-along)), which share `framework/modules/follow-text.ts`; and `/_shared/follow.json` on the collections, from which every player there and explore's knows the page a class is on now (`minisites/build/texts.ts`).
 
 <a id="aids"></a>
 ### Study aids
@@ -453,7 +456,7 @@ No site splits a label to get any of this. **[V]** `real.test.ts`: 30 Kislev 578
 
 | Field | What |
 |---|---|
-| `subjects` | sid → its aids. A chapter of Tanya has its text; a maamar its guide and the teachers side by side |
+| `subjects` | sid → its aids. A chapter of Tanya has its text; a maamar its text (Torah Or), its guide and the teachers side by side |
 | `pieces` | the same for a maamar by its key on the `maamarim` site (first 10 hex digits of `sha256(piece_sid)`) |
 | `recordings` | recording id → the text at the first chapter it reads from (`?with=<id>`), and the guides made from it |
 | `Aid.kind` | `text`, `guide` or `side`; a list is in that order |

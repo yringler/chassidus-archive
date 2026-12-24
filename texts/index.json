@@ -8,7 +8,7 @@
   "data/follow/classes-*.jsonl": "one row a class on Tanya: status, the file timed, chapters read",
   "data/follow/visits-*.jsonl": "one row a stay on a paragraph: seconds, paragraph, characters, sure",
   "data/torah_or-maamarim.jsonl": "where each maamar and biur begins and ends in Sefaria's text, and its ids",
-  "data/follow_torah_or/*.jsonl": "as data/follow/, for the classes on Torah Or; no site reads it yet",
+  "data/follow_torah_or/*.jsonl": "as data/follow/, for the classes on Torah Or, shown on the likkutei-torah site",
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",

@@ -104,7 +104,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
   const seriesRetired = manifest.files.some((x) => x.path === DATA_FILES.seriesRetired) ? f<RetiredSeries[]>(DATA_FILES.seriesRetired) : [];
   const speakersRetired = manifest.files.some((x) => x.path === SPEAKERS_RETIRED_FILE) ? f<RetiredSpeaker[]>(SPEAKERS_RETIRED_FILE) : [];
   // The links to study aids (docs/ai-notes-ux.md, E): absent in a build without class notes and in the fixture.
-  const aids: Aids = manifest.files.some((x) => x.path === AIDS_FILE) ? f<Aids>(AIDS_FILE) : { subjects: {}, pieces: {}, recordings: {} };
+  const aids: Aids = manifest.files.some((x) => x.path === AIDS_FILE) ? f<Aids>(AIDS_FILE) : { subjects: {}, pieces: {}, recordings: {}, books: [] };
   const portionByTyid = new Map<number, TanyaYomiPortion>((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p]));
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));

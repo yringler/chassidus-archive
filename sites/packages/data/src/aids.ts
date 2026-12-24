@@ -1,21 +1,17 @@
 /**
- * What there is to help with a subject (docs/ai-notes-ux.md "Links where the subject is"): the Tanya text pages, the study
+ * What there is to help with a subject (docs/ai-notes-ux.md "Links where the subject is"): the text pages, the study
  * guides and the teachers side by side, as links with their words, in one `aids.json`. Written here once, so that the archive
  * and the mini-sites say the same thing and neither works out for itself what exists. Only links to pages, never a word of theirs.
  *
- * The addresses are the mini-sites' (`TEXT_PAGES`, a guide's `site` and `slug`, a maamar's key); test/cross-site.ts checks
+ * The addresses are the mini-sites' (`FollowChapter.page`, a guide's `site` and `slug`, a maamar's key); test/cross-site.ts checks
  * that each one was built and that the number of classes is the one its page says.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BOOKS } from './follow';
 import { AIDS_FILE, type Aid, type Aids, type FollowChapter, type Guide, type LangCode, type NotesIndex, type PassagesFile, type RecordingDetail, type RecordingId, type Sid, type Speaker, type SpeakerId, type StoriesIndex, type Subject } from './types';
 
-/** The part of Tanya a chapter is in, and its folder on the `tanya` site (`site:text` routes of minisites/sites/tanya/site.json). */
-const TEXT_PAGES: Readonly<Record<Sid, string>> = {
-  'work:tanya/likkutei_amarim': 'likkutei-amarim', 'work:tanya/shaar_hayichud': 'shaar-hayichud', 'work:tanya/igeres_hateshuva': 'igeres-hateshuva',
-  'work:tanya/igeres_hakodesh': 'igeres-hakodesh', 'work:tanya/kuntres_acharon': 'kuntres-acharon',
-};
 /** His recording of a maamar is what the teachers teach, not one of them. */
 const REBBE: SpeakerId = 87;
 
@@ -58,7 +54,7 @@ function classes(rows: readonly RecordingDetail[]): [string, string] {
 }
 
 export function buildAids(x: Input): Aids {
-  const out: Aids = { subjects: {}, pieces: {}, recordings: {} };
+  const out: Aids = { subjects: {}, pieces: {}, recordings: {}, books: [] };
   const add = (to: Record<string, Aid[]>, key: string, aid: Aid): void => {
     const l = [...(to[key] ?? []), aid];
     to[key] = l.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
@@ -72,21 +68,27 @@ export function buildAids(x: Input): Aids {
   // The text: each chapter, and each class at the first chapter it reads from (the page itself goes on to the next).
   const first = new Map<RecordingId, { at: number; aid: Aid }>();
   for (const c of x.follow) {
-    const s = subject.get(c.sid);
-    const part = s && s.parent !== null ? TEXT_PAGES[x.subjects[s.parent]?.sid ?? ''] : undefined;
     const rows = c.classes.flatMap((k) => x.details[k.o] ?? []);
-    if (!s || !part || !rows.length) continue;
-    const href = `/tanya/${part}/${s.slug.split('/').pop() as string}/text/`;
-    const whole = s.level === 'chapter';
-    const lead: [string, string] = [`The printed ${whole ? 'chapter' : 'text'}. AI marks the place as the teacher reads.`, `${whole ? 'הפרק' : 'הטקסט'} כפי שנדפס. הבינה המלאכותית מסמנת את המקום בזמן הקריאה.`];
+    if (!c.page || !rows.length) continue;
+    const href = c.page;
+    const [en, he] = c.title_he !== null ? ['maamar', 'המאמר'] : c.sids.some((s) => subject.get(s)?.level === 'chapter') ? ['chapter', 'הפרק'] : ['text', 'הטקסט'];
+    const lead: [string, string] = [`The printed ${en}. AI marks the place as the teacher reads.`, `${he} כפי שנדפס. הבינה המלאכותית מסמנת את המקום בזמן הקריאה.`];
     const n = classes(rows);
-    add(out.subjects, c.sid, { kind: 'text', href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}`, `${lead[1]} ${n[1]}`] });
+    for (const sid of c.sids) {
+      const aid: Aid = { kind: 'text', href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}`, `${lead[1]} ${n[1]}`] };
+      if (subject.get(sid)?.facet === 'piece') onPiece(sid, aid);
+      else add(out.subjects, sid, aid);
+    }
     for (const k of c.classes) {
       const r = x.details[k.o];
       const at = k.visits[0]?.s;
       if (!r || at === undefined || (first.get(r.id)?.at ?? Infinity) <= at) continue;
       first.set(r.id, { at, aid: { kind: 'text', href: `${href}?with=${encodeURIComponent(r.id)}`, name: AID_NAME.text, line: lead } });
     }
+  }
+  for (const [book, { index }] of Object.entries(BOOKS)) {
+    const texts = x.follow.filter((c) => c.book === book && c.classes.length).length;
+    if (index && texts) out.books.push({ work: `work:${book}`, href: index, texts });
   }
   for (const [id, { aid }] of first) add(out.recordings, id, aid);
 
@@ -119,7 +121,7 @@ export function buildAids(x: Input): Aids {
   }
   // In order of key, so that two builds of the same data give the same bytes.
   const sorted = (o: Record<string, Aid[]>): Record<string, Aid[]> => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return { subjects: sorted(out.subjects), pieces: sorted(out.pieces), recordings: sorted(out.recordings) };
+  return { subjects: sorted(out.subjects), pieces: sorted(out.pieces), recordings: sorted(out.recordings), books: out.books };
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +136,7 @@ export const STUDY_PARTS = {
   search: ['Search inside classes', 'חיפוש בתוך השיעורים'],
   guides: ['Study guides', 'מדריכי לימוד'],
   side: AID_NAME.side,
-  tanya: ['Follow along in Tanya', 'לעקוב בפנים התניא'],
+  text: AID_NAME.text,
   stories: ['Stories from classes', 'סיפורים מתוך שיעורים'],
   notes: ['AI notes', 'סיכומי AI'],
 } as const satisfies Record<string, readonly [string, string]>;
@@ -152,11 +154,11 @@ export interface StudyAids {
 /** Reads a data build and the notes beside it (`dist/data/v1/`, `dist/notes/v1/`). */
 export function readStudyAids(dataDir: string): StudyAids {
   const read = <T>(path: string, none: T): T => (existsSync(join(dataDir, path)) ? (JSON.parse(readFileSync(join(dataDir, path), 'utf8')) as T) : none);
-  const aids = read<Aids>(AIDS_FILE, { subjects: {}, pieces: {}, recordings: {} });
+  const aids = read<Aids>(AIDS_FILE, { subjects: {}, pieces: {}, recordings: {}, books: [] });
   const notes = Object.keys(read<Pick<NotesIndex, 'parts'>>('../../notes/v1/index.json', { parts: {} }).parts).length;
   const tellers = read<Pick<StoriesIndex, 'tellers'>>('../../notes/v1/stories/index.json', { tellers: [] }).tellers;
   const kinds = new Set(Object.values(aids.subjects).flatMap((l) => l.map((a) => a.kind)));
-  const has: Record<StudyPart, boolean> = { search: notes > 0, guides: kinds.has('guide'), side: kinds.has('side'), tanya: kinds.has('text'), stories: tellers.length > 0, notes: notes > 0 };
+  const has: Record<StudyPart, boolean> = { search: notes > 0, guides: kinds.has('guide'), side: kinds.has('side'), text: kinds.has('text'), stories: tellers.length > 0, notes: notes > 0 };
   return {
     aids, notes, stories: { told: tellers.reduce((n, t) => n + t.n, 0), tellers: tellers.length },
     parts: (Object.keys(STUDY_PARTS) as StudyPart[]).filter((p) => has[p]),

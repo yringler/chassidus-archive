@@ -1,5 +1,5 @@
-/** What the Worker serves. */
-import type { FollowVisit, LangCode } from '@tlt/data/types';
+/** What the Worker serves: this index, and `TextChapter` (@tlt/data/types), which the pages read too. */
+import type { TextCredit } from '@tlt/data/types';
 
 /** `/index.json`: what there is. */
 export interface TextIndex {
@@ -12,7 +12,7 @@ export interface TextBook {
   package: string;
   /** Changes when any word of the book changes. */
   text_id: string;
-  credit: Credit;
+  credit: TextCredit;
   /** In the order of the book. */
   chapters: {
     /** `<work>:<section>`, as in ../texts/data. */
@@ -23,18 +23,4 @@ export interface TextBook {
     file: string;
     classes: number;
   }[];
-}
-
-export interface Credit { source: string; edition: string; copyright: string; license: string }
-
-/** A chapter or maamar: its text, and the classes' places in this very text. */
-export interface TextChapter {
-  sec: string;
-  title_he: string | null;
-  text_id: string;
-  credit: Credit;
-  /** `id`: the line's permanent id in the package. `breaks`: characters after which a line of print begins. */
-  lines: { id: string; p: number; text: string; breaks?: number[] }[];
-  /** `audio_url`: the file that was timed; the seconds are true of no other copy. Only sure places, only languages open in config/follow.json. */
-  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string; visits: FollowVisit[] }[];
 }

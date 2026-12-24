@@ -11,7 +11,7 @@ How the texts made from transcripts are met, opened, and put away, on the four s
 | The notes on a class (was "What's inside") | AI notes | סיכום AI |
 | Stories (was "Told in classes") | Stories from classes | סיפורים מתוך שיעורים |
 | Side by side (was "Passage by passage") | Teachers side by side | מגידי השיעור זה לצד זה |
-| Tanya text pages (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
+| Pages of the printed text, Tanya and Torah Or (was "Open the text") | Follow along in the text; on a row or the player "Follow in the text" | לעקוב בפנים |
 | Guides | Study guide(s) | מדריך לימוד, מדריכי לימוד |
 | Search | Search inside classes | חיפוש בתוך השיעורים |
 | The page that gathers them | Study aids (AI) | עזרי לימוד (AI) |
@@ -43,13 +43,13 @@ A bordered button `AI notes` (no count: thirty different counts are noise), 32 p
 
 The data build writes them once, `dist/data/v1/aids.json` (`packages/data/src/aids.ts`); no site works them out itself. Under the title and counts of a maamar's or chapter's page, on the archive and on the collections: plain rows of at least 44 px with a divider, no boxes, no heading, in the order text, guide, side by side. None: nothing.
 
-- `Follow along in the text`: "The printed chapter. AI marks the place as the teacher reads. 96 classes, Hebrew and Yiddish." No AI tag: the text is Tanya's. The count and the languages come from the data.
+- `Follow along in the text`: "The printed chapter. AI marks the place as the teacher reads. 96 classes, Hebrew and Yiddish." On Torah Or, "The printed maamar". No AI tag: the text is the sefer's. The count and the languages come from the data.
 - `Study guide` and `Teachers side by side` have the tag; their one-line descriptions are left out on a phone.
 - A recording's page in the archive has them under its player.
 
 ## F. One gathering page
 
-`collections…/study-aids/`: the full notice; search inside classes (a box that sends to explore); study guides; teachers side by side; Tanya to follow, by part; stories from classes; a sentence on AI notes with an example. Built from the data. Doors: a card on the landing page and on the list of collections, explore's menu and Stories page, and the footers of the archive and every collection.
+`collections…/study-aids/`: the full notice; search inside classes (a box that sends to explore); study guides; teachers side by side; the texts to follow, Tanya by part and Torah Or by its list; stories from classes; a sentence on AI notes with an example. Built from the data. Doors: a card on the landing page and on the list of collections, explore's menu and Stories page, and the footers of the archive and every collection.
 
 ## Not done, and why
 

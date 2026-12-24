@@ -7,7 +7,7 @@ Serves the printed texts that classes teach, with the classes' places in them, s
 | `/index.json` | the books, and for each chapter or maamar its file | 5 minutes |
 | `/<book>/<chapter>.json`, such as `/tanya/likkutei_amarim.4.json` | one chapter: its lines, and each class's places in them | 5 minutes |
 
-The text and the places are in one file, so they can't be of two versions. The shapes are in [src/types.ts](src/types.ts). The build also hashes the text and stops when the places in `texts/data/` were made for another one.
+The text and the places are in one file, so they can't be of two versions. The shapes are `TextIndex` in [src/types.ts](src/types.ts) and `TextChapter` in [the data's types](../../packages/data/src/types.ts). The build also hashes the text and stops when the places in `texts/data/` were made for another one.
 
 ```sh
 npm run fetch:texts        # Torah Or's text, from the npm package that texts/source.json pins
@@ -23,5 +23,5 @@ Built from 0.1.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB. The large
 
 ## To add a book
 
-1. Its text, titles and places in `texts/` ([../../../texts/README.md](../../../texts/README.md)), and its folder of places in `PLACES` in [src/build.ts](src/build.ts).
+1. Its text, titles and places in `texts/` ([../../../texts/README.md](../../../texts/README.md)), and its line in `BOOKS` in [../../packages/data/src/follow.ts](../../packages/data/src/follow.ts): the folder of its places, and the page that lists its texts.
 2. Its name in `served` in `config/follow.json`: from then on it is public at this address. That is the owner's decision (Tanya and Torah Or: 2026-12-24).

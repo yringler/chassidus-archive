@@ -11,6 +11,7 @@ import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context'
 import { bySpeaker, chunkGroups, group, hebYear, need, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { pieceHref, pieceName, secName, sectionHref, sefer, teacherHref, type PieceAt, type SectionAt } from './sefer';
 import type { SiteCtx } from '../../../build/context';
+import { aidRows, aidsOf } from '../../../framework/modules/aids';
 
 /** A teacher's rows on one maamar, by class (series × taught year), the dated classes first by year. */
 function byClass(rows: RecordingDetail[]): { series: string | null; year: number | null; rows: RecordingDetail[] }[] {
@@ -80,7 +81,8 @@ const maamar: ModuleDef = {
     };
     const playAll = pc.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const sub = ctx.statsHtml(pc.rows, true);
-    return `${crumb}${pageHead(ctx, pieceName(pc), sub)}<div class="lt-maamar" data-ms-queue>${playAll}${body}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nav(i - 1), nav(i + 1))}`;
+    const text = aidRows(ctx, (aidsOf(ctx)?.subjects[pc.sid] ?? []).filter((a) => a.kind === 'text').map((aid) => ({ aid })));
+    return `${crumb}${pageHead(ctx, pieceName(pc), sub)}${text}<div class="lt-maamar" data-ms-queue>${playAll}${body}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nav(i - 1), nav(i + 1))}`;
   },
 };
 export default maamar;

@@ -6,7 +6,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 |---|---|
 | [data/](data/README.md) | `tanya-*.jsonl`: all of Tanya, one row for each paragraph, keyed by the archive's own section ids |
 | `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md) |
-| `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). No site uses it yet: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
+| `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). The likkutei-torah site shows it: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
 | `source.json` | the npm package the text comes from: its version, pinned, and the hash of its file |
@@ -34,4 +34,4 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 
 In all, 869 of the 1,266 maamarim and sichos have a link, 812 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,247 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
 
-**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript; and by the Tanya mini-site, to follow along with the text ([docs/follow.md](docs/follow.md)).
+**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript; and by the Tanya and likkutei-torah mini-sites, to follow along with the text ([docs/follow.md](docs/follow.md)).

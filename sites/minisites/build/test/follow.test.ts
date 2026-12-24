@@ -1,6 +1,8 @@
 /** Where a class is at a second of it (framework/shared/follow.ts), which decides everything the text page marks. */
 import { describe, expect, it } from 'vitest';
-import { placeAt, type FollowClass } from '../../framework/shared/follow';
+import type { FollowRead } from '@tlt/data/types';
+import { joinPlaces, placeAt, printed, type FollowClass, type FollowRow } from '../../framework/shared/follow';
+import type { RowData } from '../../framework/shared/row';
 
 const c: Pick<FollowClass, 'v' | 'a'> = {
   v: [[100, 130, 1, [[100, 110, 0, 20], [120, 130, 20, 40]]], [400, 410, 2, [[400, 410, 0, 9]]], [900, 910, 1, [[900, 910, 0, 20]]]],
@@ -26,4 +28,15 @@ describe('placeAt', () => {
     expect(at(905)).toBe('1 reading 0');
   });
   it('depends on the second alone: going back is the same as having been there', () => expect(at(402)).toBe('2 reading 0'));
+});
+
+describe('the text from the Worker', () => {
+  const row = (u: string | null): FollowRow => ({ r: { p: u === null ? null : { u, m: 'audio/mpeg' } } as RowData, x: null, a: [] });
+  it('gives a class its places by the file that was timed, and leaves out one with none', () => {
+    const text = { classes: [{ qid: 'q', lang: 'he' as const, audio_url: 'a.mp3', audio_sha256: 'x', visits: [{ s: 1, e: 9, p: 3, reads: [[1, 9, 0, 4] as FollowRead] }] }] };
+    expect(joinPlaces([row('a.mp3'), row('b.mp3'), row(null)], text).map((c) => c.v)).toEqual([[[1, 9, 3, [[1, 9, 0, 4]]]]]);
+  });
+  it('begins a new line of print where the text says so, and every character keeps its place', () => {
+    expect([printed({ text: 'אבגד הוז' }), printed({ text: 'חטיכ למ', breaks: [5] })]).toEqual(['אבגד הוז', 'חטיכ\nלמ']);
+  });
 });

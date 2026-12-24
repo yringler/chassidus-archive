@@ -1,4 +1,4 @@
-/** tanya: a chapter's text page (`site:text`) exists only where a class of the site has places, and links go only there. */
+/** tanya: a chapter's text page (`site:text`) exists only where a class has places, and links go only there. */
 import { describe, expect, it } from 'vitest';
 import type { FollowChapter } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
@@ -10,11 +10,10 @@ import text, { textHref } from '../modules/text';
 const base = loadModel(FIXTURE_DATA);
 const LA27 = 'sec:tanya/likkutei_amarim:27';
 const rows = base.rows.filter((r) => r.section.includes(LA27));
-const other = base.rows.find((r) => !rows.includes(r))!;
 const route = { path: '/likkutei-amarim/:n/text/', module: 'site:text', params: { work: 'work:tanya/likkutei_amarim' } } as unknown as RouteConfig;
 const chapter = (...os: number[]): FollowChapter => ({
-  sid: LA27, source: 'S', copyright: 'C & D', license: 'L', paras: [{ p: 1, text: 'א <ב>' }, { p: 2, text: 'ג' }],
-  classes: os.map((o) => ({ o, visits: [{ s: 5, e: 9, p: 2, reads: [[5, 9, 0, 1]] }], away: [] })),
+  sec: 'tanya/likkutei_amarim:27', book: 'tanya', n: 0, sids: [LA27], title_he: null, part: null, page: '/tanya/likkutei-amarim/27/text/', file: '/tanya/likkutei_amarim.27.json', copyright: 'C & D', license: 'L', paras: 2,
+  classes: os.map((o) => ({ o, visits: [{ s: 5, e: 9, p: 2 }], away: [] })),
 });
 const site = (follow?: Map<string, FollowChapter>): SiteCtx => {
   const m: Model = { ...base, ...(follow ? { follow } : {}) };
@@ -29,21 +28,23 @@ describe('tanya: the text page', () => {
     expect([...ctx.shards.keys()]).toEqual([]);
   });
 
-  it('is not there for a class that the site does not show', () => {
-    expect(text.pages(route, site(new Map([[LA27, chapter(other.o)]])))).toEqual([]);
+  it('is not there for a chapter that no class reads from', () => {
+    expect(text.pages(route, site(new Map([['27', chapter()]])))).toEqual([]);
   });
 
-  it('has every paragraph, the credit and the notice, and the player finds it by recording', () => {
+  it('has a link to every paragraph, the credit, the notice, its classes, and where the text is', () => {
     const r = rows[0]!;
-    const ctx = site(new Map([[LA27, chapter(r.o, other.o)]]));
+    const ctx = site(new Map([['27', chapter(r.o)]]));
     const [page] = text.pages(route, ctx);
     expect(page?.path).toBe('/likkutei-amarim/27/text/');
+    expect(page?.vars).toEqual({ n: '27' });
     expect(textHref(ctx, LA27)).toBe('/tanya/likkutei-amarim/27/text/');
     const html = text.render(page!, route, ctx);
-    expect(html.match(/class="tn-p"/g)).toHaveLength(2);
-    expect(html).toContain('א &lt;ב&gt;');
+    expect(html.match(/href="#p\d"/g)).toHaveLength(2);
+    expect(html.match(/id="p\d"/g)).toHaveLength(2);
+    expect(html).toContain('data-ms-text="https://texts.shiurim.torahlearningtools.com/tanya/likkutei_amarim.27.json"');
     expect(html).toContain('C &amp; D');
     expect(html).toContain('Expect mistakes');
-    expect(JSON.stringify([...ctx.shards.values()])).toContain(r.id);
+    expect(JSON.stringify(ctx.shards.get('text-likkutei-amarim-27.json'))).toContain(r.id);
   });
 });

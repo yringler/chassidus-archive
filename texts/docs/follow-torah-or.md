@@ -2,7 +2,7 @@
 
 Where in the printed text of Torah Or a class is, second by second: the whole sefer, with its supplements. The matching is the one built for Tanya ([follow.md](follow.md)). What is new is how the text is cut into maamarim, and a second try for classes that seem to be filed wrongly.
 
-**Nothing on the sites uses it.** It is in a folder of its own, `data/follow_torah_or/`, that no site reads. The owner's decision (2026-12-24): this is data matching only, and showing it waits for him. The text comes from the npm package seforim-offline since the same day: [package.md](package.md).
+**It is on the likkutei-torah site** since 2026-12-24, by the owner's decision: one page for each maamar, which loads the text and the places from the texts' Worker ([sites/docs/minisites/likkutei-torah.md](../../sites/docs/minisites/likkutei-torah.md#follow-along)). The text comes from the npm package seforim-offline since the same day: [package.md](package.md).
 
 **The text is not in the repository** (owner, 2026-12-24: it is too much of it). `scripts/fetch.py` and `build_maamarim.py` make it in `work/`, which git ignores. What is kept is where things are in it.
 

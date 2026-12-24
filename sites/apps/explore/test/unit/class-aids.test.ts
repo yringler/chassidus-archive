@@ -1,7 +1,7 @@
 /** What the player offers beside a class: notes with their parts, and the page of the Tanya text to follow in. */
 import { describe, expect, it } from 'vitest';
 import type { RecordingDetail } from '@tlt/data/types';
-import { followHref, onTanya, partsIn, type FollowIndex } from '../../src/lib/class-aids';
+import { followHref, onText, partsIn, type FollowIndex } from '../../src/lib/class-aids';
 
 type Zichronos = NonNullable<RecordingDetail['zichronos']>;
 const chapters = (n: number) => ({ installments: Array.from({ length: n }, (_, i) => ({ i, at_sec: i * 60 })) }) as unknown as Zichronos;
@@ -35,5 +35,5 @@ describe('followHref', () => {
 });
 
 it('asks for the text only on Tanya', () => {
-  expect([onTanya({ work: ['work:tanya', 'work:tanya/daily'] }), onTanya({ work: ['work:hayom_yom'] }), onTanya(null)]).toEqual([true, false, false]);
+  expect([onText({ work: ['work:tanya', 'work:tanya/daily'] }), onText({ work: ['work:torah_or'] }), onText({ work: ['work:hayom_yom'] }), onText(null)]).toEqual([true, true, false, false]);
 });

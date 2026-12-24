@@ -342,12 +342,12 @@ export const TanyaYomiC = obj({
 });
 
 const aids = rec(arr(obj({ kind: lit('text', 'guide', 'side'), href: str, name: arr(str), line: arr(str) })));
-export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids });
+export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids, books: arr(obj({ work: str, href: str, texts: int })) });
 
 export const FollowChapterC = obj({
-  sid: str, source: str, copyright: str, license: str, paras: arr(obj({ p: int, text: str })),
+  sec: str, book: str, n: int, sids: arr(str), title_he: nul(str), part: nul(obj({ he: str, en: str })), page: nul(str), file: str, copyright: str, license: str, paras: int,
   classes: arr(obj({
-    o: int, visits: arr(obj({ s: num, e: num, p: int, reads: arr(arr(num)) })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sid]', v))),
+    o: int, visits: arr(obj({ s: num, e: num, p: int })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sec]', v))),
   })),
 });
 
