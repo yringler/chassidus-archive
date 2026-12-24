@@ -6,6 +6,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import numpy as np  # noqa: E402
+import archive_probes as P  # noqa: E402
 import audio_match as M  # noqa: E402
 
 FAILS = 0
@@ -38,8 +39,43 @@ def main():
     check(v(np.r_[speech(5, 0.07), a[60:]], a) == "same", "a copy with a short intro and a head trim is same")
     j = M.compare(a, a[240 * 4:])
     check(j["verdict"] == "longer" and abs(j["head_s"] + 240) < 2, f"four more minutes at the start: longer ({j})")
-    check(v(a[240 * 4:], a) == "part_of", "the shorter one against it: part_of (uploaded, flagged)")
-    check(v(a[240 * 20: 240 * 30], a) == "part_of", "ten minutes out of the middle: part_of")
+    # the rule of 2026-12-24: a file that lies whole inside one we have is that one; extra audio goes in; silence is not audio
+    c = noisy(a, 21, gain=-6)
+    j = M.compare(c[240 * 3:], a)
+    check(j["verdict"] == "same" and abs(j["head_s"] - 180) < 2 and j["extra_s"] == 0, f"three minutes trimmed from the start: same ({j})")
+    check(v(c[: -240 * 5], a) == "same", "five minutes trimmed from the end: same")
+    check(v(a[240 * 20: 240 * 30], a) == "same", "ten minutes out of the middle: same")
+    check(v(np.r_[c[: 240 * 20], c[240 * 24:]], a) == "same", "four minutes cut out of its middle: same")
+    j = M.compare(c, np.r_[a[: 240 * 20], a[240 * 24:]])
+    check(j["verdict"] == "longer" and 235 < j["extra_s"] < 245, f"four minutes that ours lacks inside: longer ({j})")
+    j = M.compare(np.r_[speech(31, 0.75), c], a)
+    check(j["verdict"] == "longer" and 40 < j["extra_s"] < 50, f"45 more seconds before: longer ({j})")
+    hush = lambda m: np.full(int(240 * m), 33, np.float32)  # noqa: E731
+    check(v(np.r_[hush(2), c, hush(1.5)], a) == "same", "silence before and after is not extra audio: same")
+    check(v(np.r_[c[: 240 * 20], hush(1), c[240 * 20:]], a) == "same", "a minute of silence inside: same")
+    check(v(np.r_[c[240 * 3:], speech(32, 3)], a) == "partial", "each has minutes the other lacks: partial")
+    drift = np.interp(np.arange(0, len(a), 1.004), np.arange(len(a)), a).astype(np.float32)
+    check(v(noisy(drift, 4), a) == "same", "a tape that runs 0.4% faster is no cut: same")
+    wrong = [M.compare(speech(300 + k, 30 + k % 40), speech(700 + k, 30 + k % 40)) for k in range(300)]
+    check(all(x["verdict"] == "different" for x in wrong), f"300 wrong pairs, highest score {max(x['score'] or 0 for x in wrong)}")
+    # the search of every recording by a two-minute probe
+    rows, pr = [], {}
+    for k in range(400):
+        d = 1500 + 7 * k
+        e = speech(2000 + k, d / 60)
+        s = int(P.start_of(d) / M.FRAME_S)
+        rows.append(("hm", k, d))
+        pr[("hm", k)] = e[s: s + 4 * P.PROBE_S]
+    prob = P.Probes(pr, rows)
+    found = {}
+    for k in (3, 77, 250, 399):
+        e = noisy(speech(2000 + k, (1500 + 7 * k) / 60), k)
+        for name, x, shift in (("whole", e, 0), ("start trimmed", e[240 * 3:], 180), ("end trimmed", e[: -240 * 6], 0),
+                               ("intro added", np.r_[speech(9, 2), e], -120), ("cut before the probe", np.r_[e[: 240 * 5], e[240 * 8:]], 180)):
+            h = prob.search(x)
+            found[k, name] = bool(h) and h[0][:2] == ("hm", k) and abs(h[0][2] - shift) < 2
+    check(all(found.values()), f"a probe finds its recording among 400 and its offset: {sum(found.values())} of {len(found)}")
+    check(prob.search(speech(9999, 60)) == [], "a class that is not there finds none")
     check(v(a, a[240 * 20: 240 * 30]) == "longer", "a whole against one of its parts: longer")
     mixed = np.r_[a[: 240 * 25], b[: 240 * 25]]
     check(v(mixed, a) == "partial", "half of it another class: partial")

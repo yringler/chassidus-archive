@@ -1,0 +1,17 @@
+{
+ "dataset":"files",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":3,
+ "bytes":3103,
+ "fields":[
+  "key","drive_id","drive_path","status","r2_audio_key","public_url","method","content_type","match_verdict","same_as","match_score","match_method","head_s","tail_s","others","matcher","duration_s","warnings","skip_reason","last_error",
+  "attempts","quarantined","missing_since","source_format","source_codec","source_bit_rate","source_channels","source_size_bytes","source_sha256","output_size_bytes","output_sha256","synced_at"
+ ],
+ "built_by":"drive-sync/scripts/sync.py",
+ "shards":[
+  {"file":"ids-64099398180-947680541644.jsonl","rows":3,"key_min":64099398180,"key_max":947680541644,"bytes":3103,"sha256":"78ea3e14b853ef4dd366ba8e6e897ad67c6b29d1bbc68eae787a89dddc65cbc1"}
+ ]
+}

@@ -76,7 +76,7 @@ FILES_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", 
 # sync.json "audio_mode": "copy": what a row of data/audio/files/ holds instead (no loudness, no encode settings)
 COPY_VERSION = "copy-1"       # bump to copy every file again
 COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "method", "content_type", "match_verdict",
-             "same_as", "match_score", "match_method", "head_s", "tail_s", "others", "matcher", "duration_s", "warnings",
+             "same_as", "match_score", "match_method", "head_s", "tail_s", "extra_s", "contained_in", "others", "matcher", "duration_s", "warnings",
              "skip_reason", "last_error", "attempts", "quarantined", "missing_since", "source_format", "source_codec",
              "source_bit_rate", "source_channels", "source_size_bytes", "source_sha256", "output_size_bytes",
              "output_sha256", "synced_at"]
@@ -1072,7 +1072,8 @@ class Sync:
                 x = e.get("match") or {}
                 rows[-1].update(method=e.get("method"), content_type=e.get("content_type"), match_verdict=x.get("verdict"),
                                 same_as=x.get("same_as"), match_score=x.get("score"), match_method=x.get("method"),
-                                head_s=x.get("head_s"), tail_s=x.get("tail_s"), others=x.get("others") or [],
+                                head_s=x.get("head_s"), tail_s=x.get("tail_s"), extra_s=x.get("extra_s"),
+                                contained_in=x.get("contained_in"), others=x.get("others") or [],
                                 matcher=x.get("matcher"), duration_s=s.get("duration_s"))
             if e.get("last_error") and e["status"] == "uploaded":
                 rows[-1]["warnings"] = rows[-1]["warnings"] + [f"update failed: {e['last_error']}"]

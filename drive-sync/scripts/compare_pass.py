@@ -41,7 +41,7 @@ def load(name: str, folder: Path = FOLDER) -> dict:
 
 
 def fits(rec: dict | None, row: dict) -> bool:
-    return bool(rec and rec.get("match") and rec["size_bytes"] == row["size_bytes"]
+    return bool(rec and rec.get("match") and rec["match"].get("matcher") == M.VERSION and rec["size_bytes"] == row["size_bytes"]
                 and rec["drive_modified"] == row.get("drive_modified"))
 
 
