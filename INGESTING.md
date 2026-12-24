@@ -101,6 +101,7 @@ In Hebrew, put U+200E before a handle such as `@chassidus`, or the @ lands on th
 
 ## 6. Speakers and mini-sites after a big ingest
 
+- **Is any new "speaker" really the Rebbe?** (owner, 2026-12-24; AGENTS.md "The Rebbe is not one of the speakers") A source may file his sichos under a program, album or channel name, as HM did with Sicha Yomi. Look at every new speaker name that isn't a person's. His own recordings go to speaker 87; if they need a page of their own, give the row `role` `rebbe_collection`. `role` is a hand table (`unified/scripts/speakers.py` `ROLES`, keyed by HM author id: extend it for a row from another source), and **a row nobody set comes out as `teacher`**, which ranks and counts him among the teachers again.
 - **Speakers newly over 300 h** (AGENTS.md "Speaker mini-sites"; 250 h until 2026-12-21): the owner leans towards a site for everyone over the line, **unless there's a good reason not to** (owner, 2026-12-18):
   - another site already is effectively theirs;
   - one narrow body that a topic site shows whole;
