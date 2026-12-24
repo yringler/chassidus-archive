@@ -1,0 +1,11 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+   "title": "שיעורי ר' שלמה קפלן",
+   "title_method": "mounted_folder_name",
+   "read": "2026-12-24"
+  }
+ ]
+}

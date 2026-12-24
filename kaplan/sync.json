@@ -1,0 +1,13 @@
+{
+ "name": "kaplan",
+ "drive_root_id": "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+ "drive_local": true,
+ "r2_bucket": "chassidus",
+ "r2_prefix": "kaplan/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Shlomo Kaplan",
+ "album_format": [
+  "Rabbi Shlomo Kaplan"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

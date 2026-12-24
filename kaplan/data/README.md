@@ -1,0 +1,23 @@
+# data/
+
+JSONL shards with a `manifest.json` (format: `otzer/data/README.md`). Titles and paths are the source's own text, untouched. No teacher, date, part or language is derived here.
+
+## items/: one row per Drive file and per video
+
+| Column | Meaning |
+|---|---|
+| `item_id` | `drive:<drive id>` or `yt:<video id>`: never changes, whatever the file is renamed to |
+| `kind` | `drive_audio`, `drive_video`, `drive_other` (documents, pictures, shortcuts), `youtube` |
+| `status` | `live`; `removed` when a later listing no longer has it (the row stays) |
+| `title`, `path`, `root`, `ext` | file name without extension, full path, Drive root id, extension |
+| `content_type`, `size_bytes`, `modified` | as the mounted drive shows them; the content type is from the extension |
+| `duration_s`, `upload_date`, `upload_date_method`, `playlists`, `n` | videos only: listed length, date (approximate where the method says so), playlist ids, the channel's own numbering |
+| `same_size_items` | how many audio files of this Drive have exactly this size (1: none but itself); a hint of byte-identical copies, not proof |
+| `first_seen`, `last_seen`, `removed_seen` | days of the listings |
+
+## Others
+
+- `catalog/files/`: the Drive files in the columns `drive-sync/scripts/sync.py` reads, with `r2_audio_key` (`kaplan/staging/<drive id>.<ext>`) and `flags` (`empty_file`, `google_document`, `probe_failed`). `catalog/folders.csv`: the folders.
+- `source.json`: the folder's own title and how it was read.
+- `sync_state.json`: `last_capture`, `captures` (INGESTING.md section 7).
+- `audio/files/` (once the audio is processed): per Drive file the comparison and the copy. `status`: `uploaded` (in R2), `held` (confirmed by audio as a recording we have: `same_as`, `match_score`, `match_method`; never uploaded), `failed`, `skipped`. `match_verdict`: see `drive-sync/scripts/audio_match.py`. `method`: `copy` (byte for byte) or `derived_from_...` (mp3, mono, 64 kbps).

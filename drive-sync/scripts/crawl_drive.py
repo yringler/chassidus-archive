@@ -93,8 +93,18 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Crawl a public Drive folder tree into <project>/raw/drive_tree.json")
     project.add_project_arg(ap)
     ap.add_argument("--root", help="Drive folder id (default: drive_root_id from sync.json)")
+    ap.add_argument("--allow-missing", action="store_true", help="drive_local only: the owner did remove many files")
     a = ap.parse_args(argv)
     pdir = project.project_dir(a.project)
+    cfg = project.load_config(pdir)
+    if cfg.get("drive_local"):          # not public: read through Drive for desktop, sizes included
+        import local_drive
+        try:
+            d, f = local_drive.crawl(pdir, cfg, a.allow_missing)
+        except OSError as e:
+            raise SystemExit(str(e))
+        print(f"folders={d} files={f} (mounted drive)", file=sys.stderr)
+        return
     roots = [{"id": a.root, "label": "", "resource_key": None}] if a.root else project.roots(project.load_config(pdir), pdir)
     root = roots[0]["id"]
     OUT = pdir / "raw" / "drive_tree.json"

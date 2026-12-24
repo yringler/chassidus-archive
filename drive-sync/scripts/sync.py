@@ -269,6 +269,17 @@ def download(fid: str, dest: Path, want_size: int, rkey: str | None = None) -> t
     raise DownloadError(f"download failed after {DOWNLOAD_TRIES} tries: {last}")
 
 
+def get_source(cfg: dict, row: dict, dest: Path) -> tuple[str, int]:
+    """One catalog file's bytes: from the public Drive, or off the mounted drive (local_drive.py). (sha256, bytes)"""
+    if cfg.get("drive_local"):
+        import local_drive
+        try:
+            return local_drive.fetch(cfg, row["drive_id"], dest, row["size_bytes"])
+        except OSError as e:
+            raise DownloadError(f"reading the mounted drive failed: {e}")
+    return download(row["drive_id"], dest, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
+
+
 # ---------------------------------------------------------------- plan
 class Job:
     def __init__(self, action: str, drive_id: str, row: dict | None, prev: dict | None, reason: str = "",
@@ -792,7 +803,7 @@ class Sync:
             raise na.TransientError(f"under {MIN_FREE_GB} GB free on the disk: stopping")
         src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
         t0 = time.time()
-        sha, n = download(did, src, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
+        sha, n = get_source(self.cfg, row, src)
         self.stats["bytes_downloaded"] += n
         src_info = {"size_bytes": n, "drive_modified": row.get("drive_modified"), "sha256": sha,
                     "drive_last_modified": self.ctx.last_modified.get(did)}
@@ -823,7 +834,7 @@ class Sync:
                 return "unchanged_source", "same bytes" + (", moved" if moved else "") + (", retagged" if retag else "")
             except Fallback as e:
                 log(f"  {job.path}: {e}; re-encoding")
-                download(did, src, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
+                get_source(self.cfg, row, src)
 
         if copies(self.cfg):
             return self.copy_as_is(job, src, src_info, m, tmp, t0)

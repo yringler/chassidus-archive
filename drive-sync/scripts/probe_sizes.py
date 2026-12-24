@@ -46,6 +46,8 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Probe Drive file sizes into <project>/raw/drive_sizes.json")
     project.add_project_arg(ap)
     ROOT = project.project_dir(ap.parse_args(argv).project)
+    if project.load_config(ROOT).get("drive_local"):
+        return                          # local_drive.crawl wrote the sizes with the tree
     items = json.loads((ROOT / "raw/drive_tree.json").read_text(encoding="utf-8"))["items"]
     ids = [i["id"] for i in items if i["kind"] == "file"]
     keys = {i["id"]: i.get("resource_key") for i in items}

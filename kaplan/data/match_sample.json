@@ -1,0 +1,99 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 223,
+ "sampled": 25,
+ "checked": 3,
+ "verdicts": {
+  "new": 1,
+  "same": 2
+ },
+ "hours": 3.3,
+ "hours_same": 2.2,
+ "decoys": {
+  "pairs": 6,
+  "max_r": 0.265,
+  "at_or_over_0.4": 0,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "13vz96t8wGU_InKLWYndTVqnyulLQrEPV",
+   "path": "המשך החודש תרס ו/2. Vayolech 5666/Shiur 2 (165-6).mp3",
+   "size_bytes": 92059538,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 3835.5,
+   "sha256": "fc964987fddc2a5ea948c2335408009bdabc9e6730ef215282a66248c79d6c49",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.195,
+    0.265
+   ],
+   "seconds": [
+    3.0,
+    5.2,
+    13.6
+   ]
+  },
+  {
+   "drive_id": "1OQdHf6vgfZLoCuAn6kfFkPNrLXoC0iwv",
+   "path": "המשך החודש תרס ו/6. Odom Ki Yihyeh 5666/Shiur 3 (197-8).mp3",
+   "size_bytes": 103937526,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4330.5,
+   "sha256": "7bca33be32e0ec57e1388569fc88508a47027f8040ac3517a9a748784dcfb162",
+   "matcher": "1",
+   "same_as": "hm:47491",
+   "score": 0.998,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.213,
+    0.203
+   ],
+   "seconds": [
+    3.3,
+    5.8,
+    14.7
+   ]
+  },
+  {
+   "drive_id": "1xsB2zcaZ8WGIUadQMaXk4PiN9I5dB2cf",
+   "path": "מלוקט/23. Zos Chukas HaTorah 5729 (Partial)/Shiur 2 (6-8).mp3",
+   "size_bytes": 24928326,
+   "teacher_used": 59,
+   "candidates": 11,
+   "duration_s": 3560.5,
+   "sha256": "3f496096827143f8db95e8d758d6653efb706af1fafd20fb6b43374e6e514966",
+   "matcher": "1",
+   "same_as": "hm:47912",
+   "score": 1.0,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.149,
+    0.19
+   ],
+   "seconds": [
+    1.7,
+    2.0,
+    8.1
+   ]
+  }
+ ]
+}

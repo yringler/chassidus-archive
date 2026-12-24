@@ -78,7 +78,7 @@ def main(argv=None):
         with tempfile.TemporaryDirectory(dir=a.tmp_dir) as td:
             p = Path(td) / "source"
             try:
-                sha, n = sync.download(r["drive_id"], p, r["size_bytes"], *([r["resource_key"]] if r.get("resource_key") else []))
+                sha, n = sync.get_source(cfg, r, p)
                 rec["seconds"] = [round(time.time() - t1, 1)]
                 rec.update(sync.source_facts(p))
                 m = matcher.check(f"{cfg['name']}/drive:{r['drive_id']}", p, r["drive_path"], n, sha)

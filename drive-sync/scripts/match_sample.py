@@ -68,7 +68,7 @@ def main():
         with tempfile.TemporaryDirectory(dir=a.tmp_dir) as td:
             p = Path(td) / "source"
             try:
-                sha, _ = sync.download(r["drive_id"], p, r["size_bytes"], *([r["resource_key"]] if r.get("resource_key") else []))
+                sha, _ = sync.get_source(cfg, r, p)
                 t1 = time.time()
                 e = M.envelope(p)
                 t2 = time.time()

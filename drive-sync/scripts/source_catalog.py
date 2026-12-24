@@ -147,7 +147,7 @@ def merge_items(old: list[dict], files: list[dict] | None, seen: str, videos: li
 
 
 def write_source(pdir: Path, titles: list[dict], seen: str) -> None:
-    rows = [{"drive_root": t["id"], "title": t["title"], "title_method": "drive_folder_page_title", "read": seen} for t in titles]
+    rows = [{"drive_root": t["id"], "title": t["title"], "title_method": t.get("method", "drive_folder_page_title"), "read": seen} for t in titles]
     (pdir / "data" / "source.json").write_text(json.dumps({"built_by": BUILT_BY, "drive_roots": rows}, ensure_ascii=False,
                                                           indent=1) + "\n", encoding="utf-8", newline="\n")
 
