@@ -115,5 +115,27 @@ class LocalDrive(unittest.TestCase):
         self.assertEqual(seen, [("D", Path("x"), 5), ("D", Path("x"), 5, "0-k")])
 
 
+class Quota(unittest.TestCase):
+    def test_quota_page(self):
+        import io
+        class R(io.BytesIO):
+            headers = {"Content-Type": "text/html"}
+        calls, old = [], (sync.urllib.request.urlopen, sync.time.sleep)
+        sync.urllib.request.urlopen = lambda *a, **k: calls.append(1) or R(b"<html><title>Google Drive - Quota exceeded</title>")
+        sync.time.sleep = lambda s: None
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                with self.assertRaises(sync.DownloadError):               # gurari, baras: as before, after every try
+                    sync.download("D", Path(td) / "x", 5)
+                self.assertEqual(len(calls), sync.DOWNLOAD_TRIES)
+                sync.QUOTA_STOPS = True
+                with self.assertRaises(sync.QuotaError):                  # copied sources: once
+                    sync.download("D", Path(td) / "x", 5)
+                self.assertEqual(len(calls), sync.DOWNLOAD_TRIES + 1)
+        finally:
+            sync.QUOTA_STOPS = False
+            sync.urllib.request.urlopen, sync.time.sleep = old
+
+
 if __name__ == "__main__":
     unittest.main()

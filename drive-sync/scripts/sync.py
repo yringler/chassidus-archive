@@ -82,6 +82,7 @@ COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "
              "output_sha256", "synced_at"]
 CONTENT_TYPES = {"mp3": "audio/mpeg", "wav": "audio/wav", "mp4": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac",
                  "aac": "audio/aac", "amr": "audio/amr", "aiff": "audio/aiff"}
+QUOTA_STOPS = False           # set by the copied sources' runs: a quota page raises QuotaError at once
 MIN_FREE_GB = 40              # copy mode stops downloading under this
 DERIVE_KBPS = 64              # mono, as the archive's other mp3s made from video (INGESTING.md section 3)
 
@@ -107,6 +108,10 @@ def sha_json(obj) -> str:
 
 class Fallback(Exception):
     """A copy/retag could not use the object in R2; re-encode from the Drive source instead."""
+
+
+class QuotaError(Exception):
+    """Drive says a file's download quota is used up (copy mode only): the run stops; try again a day later."""
 
 
 class DownloadError(Exception):
@@ -257,6 +262,8 @@ def download(fid: str, dest: Path, want_size: int, rkey: str | None = None) -> t
                     f.write(chunk)
                     h.update(chunk)
                     n += len(chunk)
+            if QUOTA_STOPS and n < 100_000 and b"Quota exceeded" in Path(dest).read_bytes():
+                raise QuotaError("Drive: download quota exceeded")
             if ctype.startswith("text/html") or looks_html(head):
                 raise DownloadError(f"got an HTML page ({ctype}), not the file")
             if n != want_size:
@@ -718,6 +725,11 @@ class Sync:
         tmp = Path(tempfile.mkdtemp(prefix="drive-sync-", dir=self.a.tmp_dir))
         try:
             return self._run_job(job, tmp)
+        except QuotaError as e:             # not this file's fault: nothing is recorded against it
+            if not self.stop.is_set():
+                log(f"QUOTA: {e}; stopping. Run again in a day")
+            self.stop.set()
+            return "not_started", str(e)
         except na.TransientError as e:
             return self.fail(job, f"TransientError: {e}", transient=True)
         except Exception as e:  # noqa: BLE001  (one bad file must not stop the run)
@@ -801,6 +813,9 @@ class Sync:
         if copies(self.cfg) and shutil.disk_usage(tmp).free < MIN_FREE_GB * 1e9:
             self.stop.set()
             raise na.TransientError(f"under {MIN_FREE_GB} GB free on the disk: stopping")
+        if self.a.max_gb and self.stats["bytes_downloaded"] >= self.a.max_gb * 1e9:
+            self.stop.set()
+            return "not_started", "--max-gb reached"
         src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
         t0 = time.time()
         sha, n = get_source(self.cfg, row, src)
@@ -1166,6 +1181,7 @@ def main(argv=None) -> int:
     ap.add_argument("--retry-quarantined", action="store_true", help="retry files that failed 3 times")
     ap.add_argument("--reconcile", action="store_true",
                     help="list <prefix>audio/ and report objects the manifest does not explain; no other work")
+    ap.add_argument("--max-gb", type=float, help="stop starting new jobs after G GB of downloads (Drive has a daily quota)")
     ap.add_argument("--compared-only", action="store_true",
                     help="copy mode: only files compare_pass.py has finished; the rest wait")
     ap.add_argument("--no-crawl", action="store_true", help="reuse raw/ (skip crawl + size probe); still rebuild")
@@ -1274,6 +1290,8 @@ def main(argv=None) -> int:
         log(f"to download and encode: {sum(1 for j in jobs if j.action in HEAVY)} files, {heavy_bytes / 1e9:.2f} GB")
         jobs.sort(key=lambda j: j.action in HEAVY)
         if copies(cfg):
+            global QUOTA_STOPS
+            QUOTA_STOPS = True
             import compare_pass
             early = compare_pass.load(cfg["name"])
             s.compared = {r["drive_id"]: early[r["drive_id"]] for r in rows if compare_pass.fits(early.get(r["drive_id"]), r)}

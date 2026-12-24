@@ -65,6 +65,7 @@ def main(argv=None):
     FOLDER.mkdir(parents=True, exist_ok=True)
     lock, stop, t0 = threading.Lock(), threading.Event(), time.time()
     count, tot = Counter(), Counter()
+    sync.QUOTA_STOPS = True
 
     def one(r):
         if stop.is_set() or (a.max_hours and time.time() - t0 > a.max_hours * 3600):
@@ -85,6 +86,11 @@ def main(argv=None):
                 if m["duration_s"] < 1:
                     raise RuntimeError("nothing decoded")
                 rec["match"] = m
+            except sync.QuotaError as ex:
+                if not stop.is_set():
+                    print(f"QUOTA: {ex}: stopped", flush=True)
+                stop.set()
+                return
             except Exception as ex:  # noqa: BLE001  (one bad file must not stop the run; retried by the next)
                 rec["failed"] = f"{type(ex).__name__}: {str(ex)[:200]}"
         rec["seconds"] = [*rec.get("seconds", []), round(time.time() - t1, 1)]
