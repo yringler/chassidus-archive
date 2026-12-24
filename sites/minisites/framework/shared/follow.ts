@@ -12,6 +12,8 @@ export interface FollowRow {
   x: [string, string] | null;
   /** `[second, index in `chapters`]`. */
   a: [number, number][];
+  /** It has no place here: it plays beside the text, and nothing is marked. */
+  u?: true;
 }
 /** With its visits `[s, e, p, reads]`, which come with the text (`TextChapter`). */
 export interface FollowClass extends FollowRow {
@@ -31,12 +33,14 @@ const HOLD = 6;
 const FADE = 180;
 
 export type Place =
+  | { k: 'unmarked' }
   | { k: 'before'; first: number }
   | { k: 'away'; chapter: number }
   | { k: 'here'; p: number; read: FollowRead; how: 'reading' | 'recent' | 'old'; ago: number };
 
 /** Where a class is at second `at`. */
 export function placeAt(c: Pick<FollowClass, 'v' | 'a'>, at: number): Place {
+  if (!c.v.length) return { k: 'unmarked' };
   let v: FollowClass['v'][number] | undefined;
   for (const x of c.v) if (x[0] <= at) v = x;
   let away: [number, number] | undefined;
@@ -49,10 +53,11 @@ export function placeAt(c: Pick<FollowClass, 'v' | 'a'>, at: number): Place {
   return { k: 'here', p: v[2], read, how: ago <= HOLD ? 'reading' : ago <= FADE ? 'recent' : 'old', ago };
 }
 
-/** The classes with their places: those of the page whose very file was timed. */
+/** The classes with their places: those of the page whose very file was timed, and the ones known to have none. */
 export function joinPlaces(rows: readonly FollowRow[], text: Pick<TextChapter, 'classes'>): FollowClass[] {
   const by = new Map(text.classes.map((c) => [c.audio_url, c.visits]));
   return rows.flatMap((c) => {
+    if (c.u) return [{ ...c, v: [] }];
     const visits = c.r.p ? by.get(c.r.p.u) : undefined;
     return visits?.length ? [{ ...c, v: visits.map((v): FollowClass['v'][number] => [v.s, v.e, v.p, v.reads]) }] : [];
   });
@@ -80,6 +85,7 @@ export const FOLLOW = {
   back: ['Back to the place', 'חזרה למקום'],
   playFrom: ['Play from {}', 'ניגון מ־{}'],
   read: ['Read in this class', 'נקרא בשיעור זה'],
+  unmarked: ['The place is not marked in this class', 'המקום אינו מסומן בשיעור זה'],
   notRead: ['Not read in this class', 'לא נקרא בשיעור זה'],
   others: ['Classes that read this paragraph', 'שיעורים שקוראים פסקה זו'],
   points: ['Vowel points', 'ניקוד'],

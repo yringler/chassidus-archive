@@ -27,6 +27,7 @@ describe('placeAt', () => {
     expect(placeAt(c, 700)).toEqual({ k: 'away', chapter: 0 });
     expect(at(905)).toBe('1 reading 0');
   });
+  it('has no place at any second in a class with none', () => expect(placeAt({ v: [], a: [] }, 50)).toEqual({ k: 'unmarked' }));
   it('depends on the second alone: going back is the same as having been there', () => expect(at(402)).toBe('2 reading 0'));
 });
 
@@ -36,6 +37,7 @@ describe('the text from the Worker', () => {
     const text = { classes: [{ qid: 'q', lang: 'he' as const, audio_url: 'a.mp3', audio_sha256: 'x', visits: [{ s: 1, e: 9, p: 3, reads: [[1, 9, 0, 4] as FollowRead] }] }] };
     expect(joinPlaces([row('a.mp3'), row('b.mp3'), row(null)], text).map((c) => c.v)).toEqual([[[1, 9, 3, [[1, 9, 0, 4]]]]]);
   });
+  it('keeps a class that is known to have no place', () => expect(joinPlaces([{ ...row('b.mp3'), u: true }], { classes: [] }).map((c) => c.v)).toEqual([[]]));
   it('begins a new line of print where the text says so, and every character keeps its place', () => {
     expect([printed({ text: 'אבגד הוז' }), printed({ text: 'חטיכ למ', breaks: [5] })]).toEqual(['אבגד הוז', 'חטיכ\nלמ']);
   });

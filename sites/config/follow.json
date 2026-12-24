@@ -2,5 +2,7 @@
  "note": "Languages whose places in the text are shown (texts/docs/follow.md). Each language is its own switch: take it out to turn it off. Both are on without a listening check, with a notice on the page. With none, the sites show nothing of it.",
  "langs": ["he", "yi"],
  "served_note": "Books the Worker with the texts serves (apps/texts/README.md). Torah Or, Likkutei Torah and Derech Mitzvosecha since 2026-12-24, the owner's decision; the Rambam since the same day, asked for by the owner.",
+ "unmarked_note": "Teachers whose classes stand on the pages of the chapters they are filed under also where no place was found: they play beside the text and nothing is marked. By book, unified speaker ids. The Rambam: Reb Shloime Schwartzberg (214), 2026-12-24, asked for by the owner.",
+ "unmarked": { "rambam": [214] },
  "served": ["tanya", "torah_or", "likkutei_torah", "derech_mitzvosecha", "rambam"]
 }

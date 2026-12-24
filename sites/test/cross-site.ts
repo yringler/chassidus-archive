@@ -243,10 +243,10 @@ for (const k of KEYS) if (k !== 'explore') check(`explore(shell)→${k}`, 'explo
 for (const p of explorePaths) check('explore(data)→archive', 'explore:data', p, new URL(`https://${SITE.sites.archive.host}${p}`), 'archive');
 
 // The aids: their addresses are composed in the data build (packages/data/src/aids.ts), the pages by the mini-sites.
-/** The classes a text page offers: those in the file the page names. */
+/** The classes a text page marks: those in the file the page names, without the ones that only play beside the text. */
 function classesOnTextPage(path: string): number {
   const file = /\/[a-z-]+\/_\/data\/text-[^"?]+\.json/.exec(readFileSync(join(DIST, 'mini', path, 'index.html'), 'utf8'))?.[0];
-  return file ? (JSON.parse(readFileSync(join(DIST, 'mini', decodeURIComponent(file)), 'utf8')) as { classes: unknown[] }).classes.length : -1;
+  return file ? (JSON.parse(readFileSync(join(DIST, 'mini', decodeURIComponent(file)), 'utf8')) as { classes: { u?: true }[] }).classes.filter((c) => !c.u).length : -1;
 }
 const aids = data<Aids>('aids.json');
 for (const b of aids.books) check('aids.json(books)→mini', `aids.json:${b.work}`, b.href, new URL(b.href, `https://${SITE.sites.mini.host}/`), 'mini');

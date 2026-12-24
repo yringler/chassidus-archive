@@ -99,7 +99,8 @@ The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source
 
 The owner asked for it on 2026-12-24. `/<book>/<halachos>/<n>/text/` (`site:text`, `modules/text.ts`) shows a chapter as printed and marks the place while a class that reads from it plays. It is the page of the Tanya site ([tanya.md](tanya.md#follow-along)) with this site's look. The text and the places come from the texts' Worker. How the classes were matched, and how accurately: [texts/docs/follow-rambam.md](../../../texts/docs/follow-rambam.md).
 
-- **Yiddish classes only**, and the pages say so: Reb Elazar Nisan Rubin's cycle, and some from the @chassidus channel. The transcripts of the English classes can't be compared with the Hebrew text.
+- **Yiddish classes only** are marked, and the pages say so: Reb Elazar Nisan Rubin's cycle, and some from the @chassidus channel. The transcripts of the English classes can't be compared with the Hebrew text.
+- **Reb Shloime Schwartzberg's classes, in English, play beside the text with nothing marked** (asked for by the owner, 2026-12-24): 1,000 classes, one on each of 1,000 chapters. He is listed after the marked classes, and the page and the player say "The place is not marked in this class". His 17 other classes are on no chapter. The switch is `unmarked` in `config/follow.json`; the other English teachers are not in it.
 - `/text/` (`site:texts`) lists the 1,009 chapters and texts of the introduction in 15 closed groups, by halachos, as strips of numbers. All of them have a class now; a chapter without one would be grey.
 - The four texts of the introduction have pages under `/hakdamah/<text>/text/`. They are Wikisource's, under CC-BY-SA, and each page credits its own edition.
 - **Ways in:** the menu, a chapter's page, "Follow in the text" on every row that has it, the player on every collection and in explore, the archive's pages of the chapter and of the class, and `/study-aids/`.

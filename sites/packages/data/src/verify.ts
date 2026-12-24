@@ -312,6 +312,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const c = read<FollowChapter>(p);
     check(C.FollowChapterC, c, p);
     for (const s of c.sids) if (!sidSet.has(s)) bad(`${p}: ${s} is not a subject`);
+    for (const o of c.unmarked ?? []) {
+      if (!details[o]?.play) bad(`${p}: unmarked class ${o} does not play`);
+      if (c.classes.some((k) => k.o === o)) bad(`${p}: class ${o} has places and is called unmarked`);
+    }
     for (const k of c.classes) {
       if (!details[k.o]?.play) bad(`${p}: class ${k.o} does not play`);
       k.visits.forEach((v, i) => {

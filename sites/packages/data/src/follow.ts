@@ -7,12 +7,13 @@
  * - `config/follow.json` `served`: only books that the Worker serves.
  * - its `langs`: only classes in a language that the owner has switched on. With none, no file is written and no site shows
  *   anything. FOLLOW_LANGS=he,yi overrides it for a local preview.
+ * - its `unmarked`: whose classes stand on their chapter's page also with no place in it (`FollowChapter.unmarked`).
  * - The file a site plays must be the very file that was timed (`audio_url`): a copy may open differently, and every
  *   mark would be off.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FollowChapter, LangCode, RecordingDetail, Sid, Subject } from './types';
+import type { FollowChapter, LangCode, RecordingDetail, Sid, SpeakerId, Subject } from './types';
 
 const TEXTS = '../texts/data';
 
@@ -93,7 +94,8 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
   const metas = json<{ texts: Record<string, TextMeta> }>(join(texts, 'manifest.json')).texts;
   const byUrl = new Map<string, RecordingDetail>();
   for (const d of details) if (d.canonical && d.play && !byUrl.has(d.play.url)) byUrl.set(d.play.url, d);
-  return json<{ served: string[] }>(join(sitesRoot, 'config/follow.json')).served.flatMap((book) => {
+  const config = json<{ served: string[]; unmarked?: Record<string, SpeakerId[]> }>(join(sitesRoot, 'config/follow.json'));
+  return config.served.flatMap((book) => {
     const [at, meta] = [BOOKS[book], metas[book]];
     if (!at || !meta) throw new Error(`config/follow.json: there is no book "${book}" in ${TEXTS}`);
     const root = join(texts, at.places);
@@ -123,6 +125,15 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
       }
     }
     for (const c of chapters) c.classes.sort((a, b) => a.o - b.o);
+    const extra = new Set(config.unmarked?.[book]);
+    if (extra.size) {
+      const bySid = new Map<Sid, FollowChapter[]>();
+      for (const c of chapters) for (const s of c.sids) bySid.set(s, [...(bySid.get(s) ?? []), c]);
+      for (const d of details) {
+        if (!d.canonical || !d.play || d.speaker_id === null || !extra.has(d.speaker_id)) continue;
+        for (const c of new Set(d.section.flatMap((s) => bySid.get(s) ?? []))) if (!c.classes.some((k) => k.o === d.o)) (c.unmarked ??= []).push(d.o);
+      }
+    }
     return chapters;
   });
 }

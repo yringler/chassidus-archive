@@ -27,6 +27,13 @@ describe('rows', () => {
     expect(ctx.row(base.rows[4]!)).not.toContain('data-f');
   });
 
+  it('leads a class with no place to the chapter it is filed under, unless it reads somewhere', () => {
+    const follow = new Map([['27', { ...chapter(27, 3, [50]), unmarked: [4] }], ['28', { ...chapter(28, 5, [9]), unmarked: [3] }]]);
+    expect(textPages({ ...base, follow }).get(4)).toBe('/tanya/likkutei-amarim/27/text/');
+    expect(textPages({ ...base, follow }).get(3)).toBe('/tanya/likkutei-amarim/27/text/');
+    expect(followIndex({ ...base, follow }).at).toMatchObject({ [base.rows[3]!.id]: [[50, 0]], [base.rows[4]!.id]: [[0, 0]] });
+  });
+
   it('offers "With AI notes" when 10 or more have them, but not all', () => {
     const rows = base.rows.slice(0, 12);
     const chips = (n: number): string => langChips(ctxOf({ notes: new Map(rows.slice(0, n).map((r) => [r.id, 2])) }), rows);
