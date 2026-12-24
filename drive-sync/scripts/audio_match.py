@@ -287,7 +287,7 @@ class Archive:
         self.rows = []
         for src, L in overlap.load_sources().items():
             self.rows += [(src, c["id"], c["dur"], c["spk"], c["tok"]) for c in L if (src, c["id"]) in self.play]
-        spk = {r["n"]: r["unified_speaker_id"] for r in AC.rd("ytchassidus/data/archive_ids")}
+        spk = {r["key"]: r["unified_speaker_id"] for r in AC.rd("ytchassidus/data/archive_ids")}
         items = {r["n"]: r for r in AC.rd("ytchassidus/data/items")}
         for r in AC.rd("ytchassidus/data/r2"):
             self.play[("ytchassidus", r["key"])] = (r["public_url"], r["bytes"], r["duration_s"])

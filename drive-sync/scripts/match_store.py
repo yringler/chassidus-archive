@@ -15,7 +15,7 @@ import audio_match
 import project
 
 WORK = Path(__file__).resolve().parents[1] / "work" / "envelopes"
-TEACHER = {"alperowitz": 27, "klyne": 66}    # one teacher's Drive: whom to listen to when a path names nobody
+TEACHER = {"alperowitz": 27, "klyne": 66, "greenwald": 10033}    # one teacher's Drive: whom to listen to when a path names nobody
 MANIFESTS = ("catalog/manifest.json", "catalog/youtube.json")
 
 

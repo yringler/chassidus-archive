@@ -123,6 +123,22 @@ def main():
             check(run() == 0 and len(asked) == n + 1 and man()["F8"]["status"] == "held"
                   and man()["F8"]["match"]["same_as"] == "newsrc/drive:F1",
                   "a later run on another computer compares with the envelopes in R2 and names the kept recording")
+            # compared before the bucket could be written: a held copy is not downloaded again
+            import compare_pass
+            shutil.copy(src / "F2", src / "F9")
+            with (src / "F9").open("ab") as f:
+                f.write(b"\0" * 50)
+            capture(dict(names, F8=("a", "again.mp3"), F9=("a", "and again.mp3")), when="2026-12-23T12:00:00Z")
+            row = next(r for r in tables.load(P, "files") if r["drive_id"] == "F9")
+            m9 = matcher(cfg, sync.R2("b", "newsrc/", True)).check("newsrc/drive:F9", src / "F9", "", None, "s9")
+            compare_pass.FOLDER = td / "cmp"
+            compare_pass.FOLDER.mkdir()
+            (compare_pass.FOLDER / "newsrc.jsonl").write_text(json.dumps({"drive_id": "F9", "size_bytes": row["size_bytes"],
+                "drive_modified": row["drive_modified"], "format": "mp3", "codec": "mp3", "match": m9}) + "\n", encoding="utf-8")
+            compare_pass.load.__defaults__ = (compare_pass.FOLDER,)
+            k = len(asked)
+            check(run() == 0 and len(asked) == k and man()["F9"]["status"] == "held"
+                  and man()["F9"]["match"]["same_as"] == "newsrc/drive:F1", "a copy confirmed by an earlier compare pass is held without a download")
             # a file gone from Drive keeps its object, its manifest entry and its row
             gone = {k: v for k, v in names.items() if k != "F3"}
             capture(gone, when="2026-12-24T00:00:00Z")

@@ -280,6 +280,22 @@ class Job:
         return (self.row or {}).get("drive_path") or (self.prev or {}).get("drive_path") or self.drive_id
 
 
+def source_facts(src: Path) -> dict:
+    """{"format", "video", "codec", "channels", "bit_rate"} of a downloaded file, from its bytes; codec None: no audio."""
+    with src.open("rb") as fh:
+        fmt = na._sniff(fh.read(1 << 20))[0]
+    out = {"format": fmt, "video": False, "codec": None, "channels": None, "bit_rate": None}
+    info = na._ffprobe(src, na.AUDIO_DEMUXERS[fmt]) if fmt in na.AUDIO_DEMUXERS else None
+    streams = (info or {}).get("streams", [])
+    audio = [x for x in streams if x.get("codec_type") == "audio"]
+    if audio:
+        a = audio[0]
+        out.update(codec=a.get("codec_name"), channels=a.get("channels"),
+                   bit_rate=int(a.get("bit_rate") or info["format"].get("bit_rate") or 0) or None,
+                   video=any(x.get("codec_type") == "video" and not x.get("disposition", {}).get("attached_pic") for x in streams))
+    return out
+
+
 def copies(cfg: dict) -> bool:
     return cfg.get("audio_mode") == "copy"
 
@@ -478,6 +494,7 @@ class Sync:
         self.lock_etag = ""
         self.lock_released = threading.Event()
         self.matcher = None                   # copy mode: audio_match.Matcher, set by main()
+        self.compared = {}                    # copy mode: compare_pass.py answers not yet in the manifest
         self.version = version(cfg)
         self.stats = Counter()
         self.failures: list[tuple[str, str, str]] = []
@@ -758,6 +775,17 @@ class Sync:
         m = self.current(did) or job.prev
         if not row.get("size_bytes"):
             return self.fail(job, "catalog has no size for this file (size probe failed); not downloading")
+        early = self.compared.get(did) if copies(self.cfg) else None
+        if early and early["match"]["verdict"] == "same" and job.action in ("new", "retry"):
+            x = early["match"]
+            self.put_envelope(f"drive:{did}")
+            self.record(did, {"drive_id": did, "drive_path": row["drive_path"], "ok": True, "warnings": [], "status": "held",
+                              "r2_audio_key": None, "normalizer_version": self.version, "tags": {}, "tags_sha256": sha_json({}),
+                              "synced_at": now(), "match": x, "source": {
+                                  "size_bytes": row["size_bytes"], "drive_modified": row.get("drive_modified"), "sha256": x["sha256"],
+                                  "drive_last_modified": self.ctx.last_modified.get(did), "duration_s": x["duration_s"],
+                                  **{k: early.get(k) for k in ("format", "codec", "channels", "bit_rate")}}})
+            return "held", f"same as {x['same_as']} (compared earlier)"
         src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
         t0 = time.time()
         sha, n = download(did, src, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
@@ -865,25 +893,19 @@ class Sync:
         """Copy mode: compare first, then upload the source's own bytes. A video or a WMA gives an mp3 of its audio.
         A file the comparison confirms as a recording we already have is `held`: recorded, never uploaded."""
         row, did = job.row, job.drive_id
-        with src.open("rb") as fh:
-            fmt = na._sniff(fh.read(1 << 20))[0]
+        facts = source_facts(src)
+        fmt, video = facts["format"], facts.pop("video")
         base = {"drive_id": did, "drive_path": row["drive_path"], "ok": True, "warnings": [], "r2_audio_key": None,
-                "source": dict(src_info, format=fmt), "normalizer_version": self.version, "tags": {},
+                "source": dict(src_info, **facts), "normalizer_version": self.version, "tags": {},
                 "tags_sha256": sha_json({}), "synced_at": now()}
         if fmt in na.NOT_AUDIO_KINDS:
             self.record(did, dict(base, status="skipped", ok=False, skip_reason=f"not_audio:{fmt}"))
             return "skipped", f"not audio: {fmt}"
-        info = na._ffprobe(src, na.AUDIO_DEMUXERS[fmt]) if fmt in na.AUDIO_DEMUXERS else None
-        streams = (info or {}).get("streams", [])
-        audio = [x for x in streams if x.get("codec_type") == "audio"]
-        if not audio:
+        if not facts["codec"]:
             return self.fail(job, f"no audio stream found (bytes look like {fmt})", sha=src_info["sha256"])
-        a = audio[0]
-        base["source"].update(codec=a.get("codec_name"), channels=a.get("channels"),
-                              bit_rate=int(a.get("bit_rate") or info["format"].get("bit_rate") or 0) or None)
-        video = any(x.get("codec_type") == "video" and not x.get("disposition", {}).get("attached_pic") for x in streams)
-        match = self.matcher.check(f"{self.cfg['name']}/drive:{did}", src, row["drive_path"], src_info["size_bytes"],
-                                   src_info["sha256"], na.FFMPEG)
+        early = (self.compared.get(did) or {}).get("match")
+        match = early if early and early["sha256"] == src_info["sha256"] else self.matcher.check(
+            f"{self.cfg['name']}/drive:{did}", src, row["drive_path"], src_info["size_bytes"], src_info["sha256"], na.FFMPEG)
         base["match"] = match
         base["source"]["duration_s"] = match["duration_s"]
         if match["duration_s"] < 1:
@@ -1241,6 +1263,10 @@ def main(argv=None) -> int:
         if copies(cfg) and any(j.action in HEAVY for j in jobs):
             import match_store
             s.matcher = match_store.matcher(cfg, s.r2, log)
+            import compare_pass
+            early = compare_pass.load(cfg["name"])
+            s.compared = {r["drive_id"]: early[r["drive_id"]] for r in rows if compare_pass.fits(early.get(r["drive_id"]), r)
+                          and f"{cfg['name']}/drive:{r['drive_id']}" in s.matcher.store.index.env}
 
         # 4-5. work, saving the manifest as it goes
         done = s.execute(jobs, deadline)
