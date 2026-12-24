@@ -7,12 +7,22 @@
  * - a recording page without JavaScript carries title, speaker, facets, parts and, for an R2
  *   recording, a native `<audio controls>` with the R2 URL;
  * - a recording with no speaker and no facets has no empty block;
- * - every non-canonical recording has `rel="canonical"` to its canonical page.
+ * - every non-canonical recording has `rel="canonical"` to its canonical page;
+ * - the language scopes (`/languages/<code>/**`): internal links resolve, a count equals the count of
+ *   the page it opens, every row listed is in the language, and nothing in the page's body leaves it
+ *   (but for the scope line, the breadcrumbs and the shared recording, class, series and source pages);
+ *   the language links of speaker and subject pages open pages with the count they show.
  * The sampled HTML validation is `build.ts --validate <n>`.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listOnce } from '@tlt/data-client';
+import type { Ordinal } from '@tlt/data/types';
+import { catalog, UNLISTED } from '../pages/a2/list';
+import { SCOPED_LANGS } from '../pages/a2/langs';
+import { rowSubjects, scopePlan } from '../pages/a2/scope';
+import { readBuilt } from './folders';
 import { loadModel } from './model';
 
 const SITES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -102,6 +112,99 @@ if (existsSync(registry)) {
   ok(lacking === 0, `${lacking} of ${links} collection speaker pages not linked from their archive speaker page`);
   console.log(`collection speaker pages linked from the archive: ${links - lacking}/${links}`);
 } else console.log(`no collection registry at ${registry}: collection links not checked`);
+
+// Language scopes.
+{
+  const read = new Map<string, string | null>();
+  /** A built page by path, or null when there is none. */
+  const html = (p: string): string | null => {
+    let h = read.get(p);
+    if (h === undefined) {
+      const f = join(out, p === '/' ? 'index.html' : `${p.slice(1)}.html`);
+      read.set(p, (h = existsSync(f) ? readFileSync(f, 'utf8') : null));
+    }
+    return h;
+  };
+  const stub = (h: string) => h.includes('http-equiv="refresh"');
+  const walk = (dir: string): string[] =>
+    existsSync(join(out, dir))
+      ? readdirSync(join(out, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`/${dir}/${e.name.replace(/\.html$/, '')}`]))
+      : [];
+
+  // The rows of every page in all languages that a scope may link: whether it is all in one language.
+  const rowsAt = new Map<string, readonly Ordinal[]>();
+  const bySubject = new Map<number, Ordinal[]>();
+  for (let o = 0; o < model.index.n; o++)
+    for (const i of rowSubjects(model, o)) {
+      let l = bySubject.get(i);
+      if (!l) bySubject.set(i, (l = []));
+      l.push(o);
+    }
+  for (const s of model.subjects) rowsAt.set(s.path, listOnce(model.index, bySubject.get(s.i) ?? []));
+  for (const s of model.speakers) if (s.recordings > 0) rowsAt.set(s.path, catalog(model, s.id).rows);
+  rowsAt.set(UNLISTED, catalog(model, null).rows);
+  for (const sc of scopePlan(model).scopes.values()) rowsAt.set(sc.path, sc.rows);
+
+  const problems = new Map<string, string[]>();
+  const fail = (kind: string, where: string) => {
+    let l = problems.get(kind);
+    if (!l) problems.set(kind, (l = []));
+    l.push(where);
+  };
+  // Recording, class, series and source pages are shared by every language: a teacher folder's series
+  // live under `/teachers/`, so series and classes are known by their paths.
+  const items = new Set([...model.series.map((s) => s.path), ...model.units.map((u) => u.path)]);
+  const shared = (href: string) => /^\/(r|c|series|sources)\//.test(href) || items.has(href);
+  let counts = 0;
+  /** `<a href="/x">…</a> <span class="count">n</span>`: the page at `/x` says it has n recordings. */
+  const checkCounts = (from: string, h: string, only: (href: string) => boolean) => {
+    for (const m of h.matchAll(/<a\s[^>]*href="(\/[^"#]*)"[^>]*>(?:(?!<\/a>)[\s\S])*?<\/a>\s*<span class="count">([\d,]+)<\/span>/g)) {
+      const href = m[1]!;
+      if (!only(href) || shared(href)) continue;
+      counts++;
+      const to = html(href);
+      const n = to && !stub(to) ? readBuilt(to).n : null;
+      if (n !== Number(m[2]!.replace(/,/g, ''))) fail('counts', `${from} -> ${href}: says ${m[2]}, the page ${to ? `says ${n}` : 'is missing'}`);
+    }
+  };
+
+  let scoped = 0;
+  for (const l of SCOPED_LANGS) {
+    for (const path of [`/languages/${l}`, ...walk(`languages/${l}`)]) {
+      const h = html(path);
+      if (h === null) {
+        fail('missing', path);
+        continue;
+      }
+      if (stub(h)) continue;
+      scoped++;
+      for (const m of h.matchAll(/\shref="(\/(?!\/)[^"#?]*)[^"]*"/g)) {
+        const href = m[1]!;
+        if (/^\/(r|c|series|sources|assets)\//.test(href)) continue;
+        if (html(href) === null) fail('dead links', `${path} -> ${href}`);
+      }
+      checkCounts(path, h, () => true);
+      for (const m of h.matchAll(/<li class="rec"[^>]*>/g)) if (!m[0].includes(` data-l="${l}"`)) fail('rows of another language', `${path}: ${m[0]}`);
+      const body = (/<main[^>]*>([\s\S]*)<\/main>/.exec(h)?.[1] ?? '').replace(/<p class="lang-scope">[\s\S]*?<\/p>/, '');
+      for (const m of body.matchAll(/<a\s[^>]*href="(\/[^"#?]*)/g)) {
+        const href = m[1]!;
+        if (shared(href) || href === `/languages/${l}` || href.startsWith(`/languages/${l}/`)) continue;
+        const rows = rowsAt.get(href);
+        if (!rows?.length || rows.some((o) => model.index.l[o] !== l)) fail('links out of the language', `${path} -> ${href}`);
+      }
+    }
+  }
+  // The language links of the pages in all languages.
+  let ways = 0;
+  for (const path of rowsAt.keys()) {
+    const h = html(path);
+    if (h === null || stub(h)) continue;
+    ways++;
+    checkCounts(path, h, (href) => href.startsWith('/languages/'));
+  }
+  for (const [kind, l] of problems) fails.push(`language scopes, ${l.length} ${kind}:\n  ${l.slice(0, 8).join('\n  ')}`);
+  console.log(`language scopes: ${scoped} pages and ${ways} pages in all languages checked, ${counts} counts`);
+}
 
 if (fails.length) {
   console.error('FAIL\n' + fails.join('\n'));
