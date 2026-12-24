@@ -9,7 +9,7 @@
  */
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num, hours } from '../../shared/format';
-import { bySpeaker, group, numParam, rowsUnder, str } from '../util';
+import { apart, group, numParam, rebbeBlock, rowsUnder, str } from '../util';
 
 const people: ModuleDef = {
   name: 'people',
@@ -31,7 +31,10 @@ const people: ModuleDef = {
       return head + (items.length ? `<ul class="ms-people">${items.join('')}</ul>` : '');
     }
     const cover = (Array.isArray(p['cover']) ? p['cover'] : []) as string[];
-    const all = bySpeaker(ctx.rows).filter(([, rs]) => rs.length >= min);
+    // The Rebbe stands above the teachers, not among them.
+    const { rebbe, teachers } = apart(ctx.rows);
+    const all = teachers.filter(([, rs]) => rs.length >= min);
+    const his = rebbeBlock(ctx, rebbe, (id) => ctx.href('course', (q) => q['by'] === 'speaker', { speaker: String(id) }));
     // Many teachers: cards for the TOP with most recordings, the rest as closed bands of names (a ranked
     // index, so count bands are the natural split).
     // Cards that list what each teacher covers are tall: 6 of them, else 12.
@@ -58,7 +61,7 @@ const people: ModuleDef = {
       return `<li class="ms-person">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
     });
     const bands = many ? bandHtml(10, 1e9, 'More teachers, 10 recordings or more', 'עוד מגידי שיעור, 10 שיעורים ומעלה') + bandHtml(2, 9, 'Teachers with 2–9 recordings', 'מגידי שיעור עם 2–9 שיעורים') + bandHtml(1, 1, 'Teachers with one recording', 'מגידי שיעור עם שיעור אחד') : '';
-    return head + (items.length ? `<ul class="ms-people">${items.join('')}</ul>` : '') + bands;
+    return head + his + (his && items.length ? `<h2>${ctx.t('teachers')}</h2>` : '') + (items.length ? `<ul class="ms-people">${items.join('')}</ul>` : '') + bands;
   },
 };
 export default people;

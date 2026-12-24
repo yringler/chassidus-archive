@@ -305,7 +305,7 @@ export interface ManifestCounts {
   hours: number;
   /** The same over canonical rows only. */
   canonical_hours: number;
-  /** Rows of `speakers.json` (208 unified + Rabbi Baras). */
+  /** Rows of `speakers.json` that are not the Rebbe's (`isRebbe`): he is not counted among the speakers. */
   speakers: number;
   /** Rows of `subjects.json`. */
   subjects: number;
@@ -345,7 +345,7 @@ export interface Totals {
   recordings: number;
   /** Their hours, one decimal. */
   hours: number;
-  /** Distinct speakers of them. */
+  /** Distinct speakers of them, the Rebbe left out (`isRebbe`). */
   speakers: number;
 }
 
@@ -660,6 +660,8 @@ export interface RecordingDetail {
   src: Src;
   title: string;
   speaker_id: SpeakerId | null;
+  /** The Rebbe's own words (`isRebbe` of the speaker); absent on every other recording. Lists by speaker put him first and apart, and `speakers` counts leave him out. */
+  rebbe_speaks?: true;
   speaker_method: SpeakerMethod;
   /** The source site's label (`yi`, `en`, `לשון הקודש`, `אידיש`, `אנגלית`), not the spoken language. */
   lang: string | null;
@@ -1209,6 +1211,18 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   // 2026-12-23, yoelchazara rows: the index's own language tag, of the file or of one it shares its audio with
   | 'source_language' | 'source_language_copy';
 
+/**
+ * Who a speaker row is (unified `speakers.role`, 2026-12-24): `rebbe` the Rebbe; `rebbe_collection` his own sichos filed
+ * under a program's name (Sicha Yomi); `collection` a name that is no one person (Various, Maros Kodesh); `teacher`.
+ */
+export type SpeakerRole = 'rebbe' | 'rebbe_collection' | 'collection' | 'teacher';
+
+/**
+ * Is this row the Rebbe's own words? He is not one of the teachers: no list, rank, chart or count of speakers holds
+ * him; every site shows him apart and first (owner decision 23). Recordings: `RecordingDetail.rebbe_speaks`.
+ */
+export const isRebbe = (s: { role?: SpeakerRole } | null | undefined): boolean => s?.role === 'rebbe' || s?.role === 'rebbe_collection';
+
 export interface Speaker {
   id: SpeakerId;
   name_he: string | null;
@@ -1226,6 +1240,8 @@ export interface Speaker {
   /** Archive path: `/speakers/<id>-<slug>`, or `/speakers/<id>`. */
   path: string;
   is_person: boolean;
+  /** Absent in the fixture (then a `teacher`). */
+  role?: SpeakerRole;
   /** Every row with this speaker. */
   recordings: number;
   /** Canonical rows. */
@@ -1307,7 +1323,7 @@ export interface Subject {
   canonical: number;
   /** Hours of canonical rows, one decimal. */
   hours: number;
-  /** Distinct speakers of canonical rows. */
+  /** Distinct speakers of canonical rows, the Rebbe left out (`isRebbe`). */
   speakers: number;
   /**
    * Headline totals (`Totals`) over this subject and every subject under it. **Use these for any

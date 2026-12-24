@@ -121,7 +121,7 @@
   let spCounts = $state<[FacetValue, number][]>([]);
   let lCounts = $state<[FacetValue, number][]>([]);
   function oncounts(c: Partial<Record<FacetGroup, [FacetValue, number][]>>) {
-    spCounts = (c.sp ?? []).filter(([v, n]) => n > 0 || v === spSel).sort((a, b) => b[1] - a[1]);
+    spCounts = (c.sp ?? []).filter(([v, n]) => n > 0 || v === spSel).sort((a, b) => data.rebbeFirst(Number(a[0]), Number(b[0])) || b[1] - a[1]);
     lCounts = (c.l ?? []).filter(([v, n]) => n > 0 || v === langSel);
   }
   const LANGS: Record<string, [string, string]> = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'יידיש'], en: ['English', 'אנגלית'] };

@@ -29,6 +29,7 @@ import {
   tot,
   groupSeries,
   seriesTree,
+  rebbeKey,
 } from './a2/list';
 import { folds, yearGrid } from './a2/secs';
 import { portionsBlock } from './a2/tanya';
@@ -107,6 +108,7 @@ function seriesOf(ctx: Ctx, model: Model, sid: string): string {
       const sp = k ? model.speaker(Number(k)) : undefined;
       return sp ? ctx.link(sp, ctx.pick(sp.name_he, sp.name_en)) : ctx.ui(...S.noSpeaker);
     },
+    (k) => rebbeKey(model, k),
   );
   // The page is about the work and each line names the speaker: the title keeps only what is left of the path.
   return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id }) || ctx.seriesTitle(s));

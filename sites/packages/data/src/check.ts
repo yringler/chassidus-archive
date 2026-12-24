@@ -146,7 +146,7 @@ export const YoelchazaraFieldsC = obj({
 });
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
-  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),
+  id: str, o: int, src, title: str, speaker_id: nul(int), rebbe_speaks: bool, speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),
   lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority', 'series_majority', 'owner_override', 'owner_default', 'audio_check', 'playlist_map', 'playlist_language_word', 'youtube_de_nl', 'youtube_en_latin_title', 'chasidut_match', 'audio_lid', 'audio_tiebreak', 'audio_lid_v3', 'transcript_he_yi', 'transcript_read', 'source_language', 'source_language_copy', 'none_niggun', 'folder_name', 'inferred', 'gurari_row', 'series_siblings', 'source', 'default_en')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
@@ -203,16 +203,16 @@ export const RecordingDetailC = obj({
   }),
   pass: obj({ key: str, year: int, pos: int, method: lit('section_restart', 'section_restart_upload', 'date_in_pass', 'from_chasidut_copy'), work: str, cycle: str }, ['work', 'cycle']),
   event: obj({ key: str, method: lit('occasion_year', 'occasion_year_upload_day', 'occasion_year_part_split', 'occasion_upload_day', 'occasion_upload_day_part_split', 'from_chasidut_copy') }),
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'chasidut', 'ytchassidus', 'yoelchazara', 'farbrengen',
+}, ['rebbe_speaks', 'hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'chasidut', 'ytchassidus', 'yoelchazara', 'farbrengen',
   'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'rebbe_method',
   'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method', 'pass', 'event']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
 export const SpeakerC = obj({
-  id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source', 'transliteration')), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
+  id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source', 'transliteration')), slug: str, path: str, is_person: bool, role: lit('rebbe', 'rebbe_collection', 'collection', 'teacher'), recordings: int, canonical: int, hours: num,
   by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
-}, ['total', 'name_en_method']);
+}, ['total', 'name_en_method', 'role']);
 
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),

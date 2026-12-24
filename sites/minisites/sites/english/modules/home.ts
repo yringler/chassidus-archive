@@ -12,7 +12,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
-import { bySpeaker } from '../../../framework/modules/util';
+import { apart } from '../../../framework/modules/util';
 import { pathRows, startPaths, term } from './lib';
 import { scopeHtml } from '../../_lib/headline';
 
@@ -56,7 +56,7 @@ const home: ModuleDef = {
 
     const n = typeof p['people'] === 'number' ? p['people'] : 0;
     if (n > 0) {
-      const top = bySpeaker(ctx.rows).filter(([id]) => id !== null).slice(0, n);
+      const top = apart(ctx.rows).teachers.filter(([id]) => id !== null).slice(0, n);
       const items = top.map(([id, rs]) => `<li><a href="${esc(`${ctx.base}/teachers/${id}/`)}"><span class="ms-person-n">${ctx.speakerHtml(id)}</span> <span class="ms-n">${num(rs.length)}</span></a></li>`);
       out.push(`<section class="ms-strip"><h2>${ctx.t('teachers')} <a class="ms-more" href="${esc(`${ctx.base}/teachers/`)}">${ctx.t('all')} →</a></h2><ul>${items.join('')}</ul></section>`);
     }

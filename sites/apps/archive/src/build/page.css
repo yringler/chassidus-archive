@@ -672,6 +672,19 @@
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     gap: 0 var(--wa-space-xl);
   }
+  /* The Rebbe, apart from and above the speakers (a2/list.ts, speakers.ts). */
+  .rebbe-block {
+    margin-block: var(--wa-space-m) var(--wa-space-l);
+    padding: var(--wa-space-s) var(--wa-space-m);
+    border-inline-start: 4px solid var(--wa-color-brand-border-loud);
+    background: var(--wa-color-surface-raised);
+  }
+  .rebbe-block :is(h2, p) {
+    margin: 0;
+  }
+  .who-rebbe :is(th, td) {
+    border-block-end-width: 3px;
+  }
   .ranked {
     margin: 0;
     padding-inline-start: var(--wa-space-l);

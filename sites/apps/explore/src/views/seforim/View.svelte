@@ -28,7 +28,7 @@
   });
 
   const OTHER = 'other-pieces';
-  const tree = $derived(data.index && data.subjects ? getTree(data.index, data.subjects) : null);
+  const tree = $derived(data.index && data.subjects && data.speakers ? getTree(data.index, data.subjects, data.speakers) : null);
   const target = $derived.by(() => {
     if (!tree) return undefined;
     const p = route.params['path'];

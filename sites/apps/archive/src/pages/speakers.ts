@@ -2,6 +2,8 @@
  * `/speakers`, `/speakers/<id>-<slug>` and a speaker's slices `/speakers/<id>-<slug><subject path>`
  * (concept-static.md#speaker-speakersid-slug). A2.
  *
+ * - The Rebbe is not one of the speakers (owner decision 23): `rebbeBlock` stands above them, no band or count holds him,
+ *   and his pages are not under "Speakers" in the breadcrumb. Sicha Yomi is his own sichos and is under him.
  * - `/speakers`: a sortable table of every speaker with two or more recordings, then the
  *   speakers with one recording as a short list (so the table stays under 200 rows).
  * - A speaker: names, counts, sources, "what he teaches" as an outline (works with their parts,
@@ -18,7 +20,7 @@
  *   (`unlistedSlices`), the same views.
  * Speakers with no recording get no page (nothing links to them).
  */
-import type { Facet, Ordinal, Speaker, SpeakerId, Subject, SubjectIndex } from '@tlt/data/types';
+import { type Facet, isRebbe, type Ordinal, type Speaker, type SpeakerId, type Subject, type SubjectIndex } from '@tlt/data/types';
 import { definePage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import {
@@ -57,6 +59,7 @@ import {
   sliceCount,
   slicePath,
   slicesOf,
+  speakerTrail,
   slicePage,
   SLICE_MIN,
   sortGrouped,
@@ -81,8 +84,22 @@ type Data = SpeakerData | ScopeData | { kind: 'unlisted' } | null;
 
 const speakersOf = (model: Model): Speaker[] => model.speakers.filter((s) => s.recordings > 0);
 
+/** The Rebbe, on his own, with the collections of his sichos: above the speakers on `/speakers` and the home page. */
+export function rebbeBlock(ctx: Ctx, model: Model): string {
+  const r = model.speakers.find((s) => s.role === 'rebbe' && s.recordings > 0);
+  if (!r) return '';
+  const line = (s: Speaker) => `${nRecordings(ctx, tot(s))}, ${ctx.hours(totHours(s))}`;
+  const more = model.speakers.filter((s) => s.role === 'rebbe_collection' && s.recordings > 0);
+  return (
+    `<section class="rebbe-block" aria-labelledby="rebbe-h"><h2 id="rebbe-h">${ctx.link(r)}</h2>` +
+    `<p>${ctx.ui('Sichos, maamarim and farbrengens in the Rebbe’s own voice', 'שיחות, מאמרים והתוועדויות בקולו של הרבי')} <span class="count">${line(r)}</span></p>` +
+    more.map((s) => `<p>${ctx.link(s)}: ${ctx.ui('a short sicha of the Rebbe for each day', 'שיחה קצרה של הרבי לכל יום')} <span class="count">${line(s)}</span></p>`).join('') +
+    `</section>`
+  );
+}
+
 function index(model: Model, ctx: Ctx, path: string): string {
-  const all = speakersOf(model).sort((a, b) => tot(b) - tot(a) || a.id - b.id);
+  const all = speakersOf(model).filter((s) => !isRebbe(s)).sort((a, b) => tot(b) - tot(a) || a.id - b.id);
   const big = all.filter((s) => s.canonical >= 2);
   const small = all.filter((s) => s.canonical < 2);
   const srcs = (s: Speaker) =>
@@ -113,6 +130,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const main =
     `<h1>${ctx.ui(...S.speakers)}</h1>` +
     lede(ctx, [ctx.ui(`${all.length} speakers`, `${all.length} מגידי שיעור`), ctx.ui('counts are distinct recordings, copies left out', 'המספרים ללא עותקים כפולים')]) +
+    rebbeBlock(ctx, model) +
     `<div class="groups">${secs(ctx, groups, { closed: true, level: 2 })}</div>` +
     `<p class="more"><a href="${UNLISTED}">${ctx.ui('Recordings with no speaker listed', 'הקלטות ללא מגיד שיעור')}</a></p>`;
   return ctx.layout({
@@ -239,7 +257,7 @@ const SHORT_FACETS: ReadonlySet<Facet> = new Set<Facet>(['rebbe', 'work', 'genre
  * tree (a work and its parts). A work that is the whole catalog (a Rambam teacher's Rambam) has
  * no slice but heads its parts. On a short page (`anchors`: the group ids of the list below),
  * rebbes, works, genres and topics with fewer than `SLICE_MIN` recordings are listed too, linked
- * to their group below when the list has one.
+ * to their group below when the list has one. The Rebbe's own pages have no "Rebbes" block.
  */
 function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: ReadonlySet<string> | null, indexed = false): string {
   const shown = (s: Subject) =>
@@ -305,7 +323,8 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
     .map(([l, n]) => [`<a href="/languages/${l}">${ctx.ui(...(LANG_NAMES[l] ?? [l, l]))}</a>`, n] as [string, number]);
   // When the list below has its own "On this page" (it names every work group again), the works start closed.
   block(ctx.ui('Seforim', 'ספרים'), tree(['work']), indexed);
-  for (const [f, h] of OUTLINE) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
+  // The Rebbe's own recordings are not divided by rebbe (owner decision 23).
+  for (const [f, h] of OUTLINE) if (!(isRebbe(sp) && f.includes('rebbe'))) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
   block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
   // Each kind of subject is a closed block with its count once they pass two screens together.
   return folds(ctx, blocks, { budget: 60 });
@@ -349,7 +368,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
   let list: string;
   if (long) {
     // Only the rows no slice holds are listed here; the outline reaches the rest.
-    const slices = new Set(slicesOf(model, id).map((s) => s.i));
+    // On the Rebbe's page the outline has no rebbes, so a row only they hold is listed.
+    const slices = new Set(slicesOf(model, id).filter((s) => !(isRebbe(sp) && s.facet === 'rebbe')).map((s) => s.i));
     // zichronos.app's recordings are held by its hub (Through the year, the index, the listing pages; `zichronosBlock`).
     const rest = cat.rows.filter((o) => model.index.src[o] !== 'zichronos' && !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
     const g = splitRows(ctx, model, rest, undefined, (x) => (isSlice(cat, x.i) ? slicePath(sp, x) : null));
@@ -382,6 +402,10 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${index}${b.html}</section>` : '';
   }
   const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => (sp.by_src[k] ?? 0) > 0);
+  const collections = section(
+    ctx.ui('Collections of his sichos', 'לקטים משיחותיו'),
+    countChips(ctx, model.speakers.filter((s) => s.role === 'rebbe_collection' && s.recordings > 0).map((s): [string, number] => [ctx.link(s), tot(s)])),
+  );
   const main =
     `<h1>${ctx.label(sp)}</h1>` +
     lede(ctx, [
@@ -390,7 +414,9 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
       sp.recordings > tot(sp) && ctx.ui(`${ctx.count(sp.recordings)} listings with copies`, `${ctx.count(sp.recordings)} רישומים כולל עותקים`),
       srcs.map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k]))).join(', '),
     ]) +
-    (sp.is_person
+    (sp.role === 'rebbe_collection'
+      ? `<p class="note">${ctx.ui('Sichos of the Rebbe, in his own voice: a short selection for each day. The program’s own site is', 'שיחות של הרבי, בקולו: קטע קצר לכל יום. אתר התוכנית:')} <a href="https://thedailysicha.com/" rel="external noopener">thedailysicha.com</a>.</p>`
+      : sp.is_person || isRebbe(sp)
       ? ''
       : `<p class="note">${ctx.ui(
           'This entry is not one person: the source sites file these recordings under this name.',
@@ -398,7 +424,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
         )}</p>`) +
     miniBlock(model, ctx, id) +
     zichronosBlock(ctx, model, id, long) +
-    section(ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
+    (sp.role === 'rebbe' ? collections : '') +
+    section(isRebbe(sp) ? ctx.ui('By subject', 'לפי נושא') : ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(model, ctx, id)) +
     list;
   const nm = sp.name_en ?? sp.name_he ?? `#${sp.id}`;
@@ -406,10 +433,10 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     title: nm,
     path: route.path,
     main,
-    crumbs: [{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.label(sp), name: nm }],
+    crumbs: [...speakerTrail(ctx, model, sp), { label: ctx.label(sp), name: nm }],
     description: `${[sp.name_en, sp.name_he].filter(Boolean).join(' · ')}: ${tot(sp)} recordings`,
     explore: `/speakers/${sp.id}`,
-    jsonLd: [{ '@context': 'https://schema.org', '@type': sp.is_person ? 'Person' : 'Organization', name: nm, url: ctx.abs(sp.path) }],
+    jsonLd: [{ '@context': 'https://schema.org', '@type': sp.is_person || sp.role === 'rebbe' ? 'Person' : 'Organization', name: nm, url: ctx.abs(sp.path) }],
     bodyClass: 'page-speaker',
   });
 }
@@ -473,7 +500,7 @@ function scopeCrumbs(ctx: Ctx, model: Model, sc: Scope): Crumb[] {
   const sp = model.speaker(sc.sp);
   const e = sc.chain[sc.chain.length - 1]!;
   return [
-    { label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] },
+    ...speakerTrail(ctx, model, sp),
     { label: speakerLabel(ctx, model, sc.sp), href: sp ? sp.path : UNLISTED, name: speakerName(model, sc.sp) },
     ...trail.sort((a, b) => (a.href ?? '').length - (b.href ?? '').length),
     { label: elemLabel(ctx, model, e), name: elemName(model, e) },

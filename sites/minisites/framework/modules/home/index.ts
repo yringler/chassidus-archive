@@ -9,7 +9,7 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../shared/format';
-import { bool, bySpeaker, numParam, type Params } from '../util';
+import { bool, apart, numParam, type Params } from '../util';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown }
 interface ShelfP { title: Bilingual; where?: unknown; sort?: string; limit?: number; href?: string }
@@ -52,7 +52,7 @@ const home: ModuleDef = {
     }
     const nPeople = numParam(p, 'people', 0);
     if (nPeople > 0) {
-      const top = bySpeaker(ctx.rows).filter(([id]) => id !== null).slice(0, nPeople);
+      const top = apart(ctx.rows).teachers.filter(([id]) => id !== null).slice(0, nPeople);
       if (top.length) {
         const items = top.map(([id, rs]) => {
           const href = ctx.href('course', (q) => q['by'] === 'speaker', { speaker: String(id) });

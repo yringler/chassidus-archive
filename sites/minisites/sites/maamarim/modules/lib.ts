@@ -46,7 +46,7 @@ export interface PieceInfo {
   rebbe: Sid | null;
   /** Canonical rows of the selection, ordinal order. */
   rows: RecordingDetail[];
-  /** Distinct non-null speakers, the Rebbe included. */
+  /** Distinct teachers; the Rebbe is not one of them (`hasRebbe`). */
   speakers: number[];
   hasRebbe: boolean;
   /** Rows matched on the opening words only (`piece_method` = `dibur_only`). */
@@ -116,7 +116,7 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
         owner,
         rebbe: rebbeOf(ctx, owner),
         rows,
-        speakers: sp,
+        speakers: sp.filter((x) => x !== REBBE),
         hasRebbe: sp.includes(REBBE),
         dibur: rows.filter((r) => r.piece_method === 'dibur_only').length,
         seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0),

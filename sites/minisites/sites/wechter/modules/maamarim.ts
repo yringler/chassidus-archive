@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebYear } from '../../../framework/modules/course/index';
-import { sections, sortInClass, type Sec, onMaamarimSite } from '../../../framework/modules/util';
+import { others, sections, sortInClass, type Sec, onMaamarimSite } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { params, strList, type Params } from './lib';
 
@@ -46,9 +46,9 @@ export function othersLink(ctx: SiteCtx, p: Params, sid: string, compact = false
   const href = othersHref(ctx, p, sid);
   const pc = ctx.model.pieces.get(sid);
   if (!href || !pc) return '';
-  const n = pc.speakers.length - 1;
-  if (compact) return `<a class="ry-others" href="${esc(href)}" aria-describedby="ry-oth">+${n}</a>`;
-  return `<a class="ry-others" href="${esc(href)}">${ctx.b({ en: `+ ${n} other ${n === 1 ? 'teacher' : 'teachers'}`, he: `ועוד ${n} מגידי שיעור` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
+  const o = others(ctx, pc.speakers);
+  if (compact) return `<a class="ry-others" href="${esc(href)}" aria-describedby="ry-oth">${ctx.b(o.short)}</a>`;
+  return `<a class="ry-others" href="${esc(href)}">${ctx.b({ en: `+ ${o.text.en}`, he: `+ ${o.text.he}` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
 }
 
 /** "12 · 3.5" with the units drawn by CSS (the board is long; a full stats span per line is too heavy). */
@@ -110,7 +110,7 @@ const ryMaamarim: ModuleDef = {
     const all = [...m.values()].flat();
     const intro = p['intro'] ? `<p class="ry-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
     const sub = `${num(m.size)} ${ctx.b({ en: 'maamarim', he: 'מאמרים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
-    const legend = p['others'] ? `<p class="ry-legend" id="ry-oth">${ctx.b({ en: '+N: other teachers have classes on this maamar; the link opens all of them in the Maamarim collection.', he: '+N: מגידי שיעור נוספים לימדו מאמר זה; הקישור פותח את כל השיעורים עליו באוסף המאמרים.' })}</p>` : '';
+    const legend = p['others'] ? `<p class="ry-legend" id="ry-oth">${ctx.b({ en: 'The Rebbe: his own recording of the maamar. +N: other teachers have classes on this maamar; the link opens all of them in the Maamarim collection.', he: 'הרבי: הקלטת המאמר מהרבי עצמו. +N: מגידי שיעור נוספים לימדו מאמר זה; הקישור פותח את כל השיעורים עליו באוסף המאמרים.' })}</p>` : '';
     return `${pageHead(ctx, ctx.b(page.title), sub)}${intro}${legend}${body}`;
   },
 };

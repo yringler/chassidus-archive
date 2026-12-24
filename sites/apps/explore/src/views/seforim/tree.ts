@@ -13,7 +13,7 @@
  * (largest remainder), so the hours shown for the children and the rest always add up to the
  * hours shown for the node; elsewhere each is rounded on its own.
  */
-import type { RecordingIndex, Subject, SubjectIndex } from '@tlt/data/types';
+import { isRebbe, type RecordingIndex, type Speaker, type Subject, type SubjectIndex } from '@tlt/data/types';
 
 const TREE = new Set(['rebbe', 'work', 'section', 'piece']);
 /** Chart colours of the rebbes with recordings, in order: lib/rebbe-colors.ts (CVD-checked). */
@@ -39,7 +39,7 @@ export interface TNode {
   overlap: number;
   /** Canonical recordings. */
   n: number;
-  /** Distinct speakers. */
+  /** Distinct teachers; the Rebbe is not one of them. */
   sp: number;
   /** Displayed hours, in tenths. */
   t: number;
@@ -59,16 +59,17 @@ export interface Tree {
   up: (i: SubjectIndex) => number;
 }
 
-let cache: { index: RecordingIndex; subjects: Subject[]; tree: Tree } | null = null;
+let cache: { index: RecordingIndex; subjects: Subject[]; speakers: readonly Speaker[]; tree: Tree } | null = null;
 
-export function getTree(index: RecordingIndex, subjects: Subject[]): Tree {
-  if (cache && cache.index === index && cache.subjects === subjects) return cache.tree;
-  const tree = buildTree(index, subjects);
-  cache = { index, subjects, tree };
+export function getTree(index: RecordingIndex, subjects: Subject[], speakers: readonly Speaker[]): Tree {
+  if (cache && cache.index === index && cache.subjects === subjects && cache.speakers === speakers) return cache.tree;
+  const tree = buildTree(index, subjects, speakers);
+  cache = { index, subjects, speakers, tree };
   return tree;
 }
 
-export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
+export function buildTree(index: RecordingIndex, subjects: Subject[], people: readonly Speaker[]): Tree {
+  const rebbe = new Set(people.filter((s) => isRebbe(s)).map((s) => s.id));
   // Only maamarim and sichos are pieces here: `PieceKind` 'category' (`piece:none:…`, HM leaf
   // categories: sicha topics, niggun albums, dates) and 'label' (a mis-parsed series name or chapter
   // range, such as "ר' יואל כהן - Series #1" under Derech Mitzvosecha) are left out. `kind` is on
@@ -117,7 +118,7 @@ export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
       x.value += d;
       x.n++;
       if (!inner.has(k)) x.rest += d;
-      if (sp != null) {
+      if (sp != null && !rebbe.has(sp)) {
         let set = speakers.get(k);
         if (!set) speakers.set(k, (set = new Set()));
         set.add(sp);

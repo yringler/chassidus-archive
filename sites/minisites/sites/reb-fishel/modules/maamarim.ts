@@ -22,7 +22,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { subjectAids } from '../../../framework/modules/aids';
-import { hebYear, siblings, yearNum } from '../../../framework/modules/util';
+import { hebYear, others as othersOn, siblings, yearNum } from '../../../framework/modules/util';
 import { othersHref } from '../../reb-yoel/modules/maamarim';
 import { afterHead, courseBody, ledgerLine, note, ordIn, params, rowsOf, SEP, t2, taughtTag } from './lib';
 
@@ -123,8 +123,8 @@ function renderClass(page: PageSpec, route: Parameters<ModuleDef['render']>[1], 
     const href = othersHref(ctx, params(route), p);
     const pc = ctx.model.pieces.get(p);
     if (!href || !pc) return '';
-    const n = pc.speakers.length - 1;
-    return `<a class="rf-out" href="${esc(href)}"><bdi>${ctx.subjectHtml(p)}</bdi>: ${ctx.b({ en: `${n} other ${n === 1 ? 'teacher' : 'teachers'}`, he: `עוד ${n} מגידי שיעור` })} <span class="rf-arr" aria-hidden="true">→</span></a>`;
+    const o = othersOn(ctx, pc.speakers).text;
+    return `<a class="rf-out" href="${esc(href)}"><bdi>${ctx.subjectHtml(p)}</bdi>: ${ctx.b(o)} <span class="rf-arr" aria-hidden="true">→</span></a>`;
   }).filter(Boolean).join(SEP);
   const othersHtml = others ? `<p class="rf-others">${others}</p>` : '';
   const at = ks.findIndex((x) => x.uid === k.uid);

@@ -212,9 +212,13 @@ export interface Teach {
   classes: string;
   n: number;
   hours: number;
+  /** The Rebbe's own recordings: a body of their own above the teachers. */
+  rebbe?: boolean;
 }
-export function whoTable(ctx: Ctx, rows: readonly Teach[], o: { caption?: string; index?: boolean } = {}): string {
-  if (!rows.length) return '';
+export function whoTable(ctx: Ctx, all: readonly Teach[], o: { caption?: string; index?: boolean } = {}): string {
+  if (!all.length) return '';
+  const his = all.filter((r) => r.rebbe);
+  const rows = all.filter((r) => !r.rebbe);
   const head =
     `<thead><tr><th scope="col">${ctx.ui('Teacher', 'מגיד שיעור')}</th><th scope="col" class="w-l">${ctx.ui('Language', 'שפה')}</th>` +
     `<th scope="col">${ctx.ui('Recordings', 'הקלטות')}</th><th scope="col" class="w-h">${ctx.ui('Hours', 'שעות')}</th></tr></thead>`;
@@ -226,7 +230,7 @@ export function whoTable(ctx: Ctx, rows: readonly Teach[], o: { caption?: string
   const shown = rows.length > 10 ? rows.slice(0, 6) : rows;
   const rest = rows.length > 10 ? rows.slice(6) : [];
   return (
-    `<table class="who"${idx}><caption>${o.caption ?? ctx.ui('Who teaches this', 'מי מלמד את זה')}</caption>${head}<tbody>${shown.map(tr).join('')}</tbody></table>` +
+    `<table class="who"${idx}><caption>${o.caption ?? ctx.ui('Who teaches this', 'מי מלמד את זה')}</caption>${head}${his.length ? `<tbody class="who-rebbe">${his.map(tr).join('')}</tbody>` : ''}${shown.length ? `<tbody>${shown.map(tr).join('')}</tbody>` : ''}</table>` +
     (rest.length
       ? `<details class="fold sub-fold"><summary><h3>${ctx.ui(`${rest.length} more teachers, with fewer recordings`, `עוד ${rest.length} מגידי שיעור, עם פחות הקלטות`)}</h3></summary><table class="who"${idx}>${head}<tbody>${rest.map(tr).join('')}</tbody></table></details>`
       : '')

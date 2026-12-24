@@ -47,6 +47,10 @@ The owner's rule (2026-12-10; `sites/docs/owner-decisions.md` #10–12):
 - Before you finish, check the built output: `find dist/<site> -type d -name page` must show no list with more than 2 pages.
 - Also run `npm run check:consumable` (in `sites/`): it fails when any rule, site or page family has more consumable/navigable failures than `sites/test/consumable.baseline.json` allows (see `sites/docs/checks.md`).
 
+## The Rebbe is not one of the speakers
+
+The owner's rule (2026-12-24; `sites/docs/owner-decisions.md` #23): never rank, chart, count or compare the Rebbe with the teachers. He stands first, in a block of his own, and Sicha Yomi (his sichos under a program's name) goes with him. Read it from the data: `speakers.role` in `unified/data/`, `isRebbe()` / `rebbe_speaks` in the sites. Any new list of speakers, "top" list or "N speakers" count has to leave him out and show him apart.
+
 ## Speaker mini-sites
 
 The owner's rule (2026-12-14; the line raised from 250 to 300 hours on 2026-12-21): **any speaker with more than 300 hours of content should be considered for their own mini-site.** Hours are the speaker's counted total (`total.hours` in the data build's `speakers.json`: canonical, non-duplicate rows). Being over 300 hours means the question must be asked and the answer recorded, not that a site is automatic: the verdict and its reasons go in `sites/docs/minisites/speaker-review.md`. A speaker under 300 hours can still get one when the owner asks; the exceptions so far are Rabbi Baras, Rabbi Michoel Seligson (his Zichronos stories) and Reb Noson Gurary. Sites built under the 250-hour line stay. A speaker's mini-site should make that speaker easier to reach than the archive's speaker page does: organized the way the speaker taught (courses, sefarim, the year), not just a longer list.

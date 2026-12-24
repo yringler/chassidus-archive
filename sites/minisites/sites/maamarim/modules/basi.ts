@@ -33,7 +33,7 @@ function langs(rows: RecordingDetail[]): [keyof typeof LANG, number][] {
 
 /** "73 recordings · 11 teachers · English 46 · Hebrew 14 · …" */
 function facts(p: PieceInfo): string {
-  const t = p.speakers.filter((x) => x !== REBBE).length;
+  const t = p.speakers.length;
   const l: [string, string, number][] = langs(p.rows).map(([k, n]) => [LANG[k][0], LANG[k][1], n]);
   // Every recording is in the line, so the numbers add up to the first.
   const his = p.rows.filter((r) => r.speaker_id === REBBE).length;

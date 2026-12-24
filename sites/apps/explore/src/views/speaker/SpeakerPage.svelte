@@ -9,9 +9,11 @@
   no entry holds are listed (AGENTS.md "Pagination and counts"). Every series with recordings is
   shown, grouped by sefer when there are more than 8. On arrival the page is the charts and closed
   groups (`details[data-sec]`): series by sefer, the outlines, the rows grouped by series or by 25.
+  The Rebbe's own pages (owner decision 23): every recording is his, so there are no charts by rebbe or by
+  work, and the years are not split by rebbe; Sicha Yomi has no year chart, its years being the program's.
 -->
 <script lang="ts">
-  import type { Series, SpeakerId, Subject } from '@tlt/data/types';
+  import { isRebbe, type Series, type SpeakerId, type Subject } from '@tlt/data/types';
   import { formatHours, formatCount } from '../../lib/format';
   import { nameOf, labelOf, tr, ui } from '../../lib/i18n.svelte';
   import { archiveUrl } from '../../lib/config';
@@ -43,6 +45,8 @@
     work: readKey('work', route.query.get('work')),
     ...readRange(route.query),
   });
+  /** The Rebbe's own recordings: nothing here divides them by rebbe or by work. */
+  const his = $derived(isRebbe(sp));
   const tables = $derived(new Set(route.query.getAll('tbl')));
 
   const label = (k: number, facet: 'rebbe' | 'work') =>
@@ -67,8 +71,15 @@
       .sort((a, b) => b.h - a.h || a.k - b.k);
   });
   const yearRows = $derived(sub('year'));
-  const stacks = $derived(yearStacks(yearRows));
-  const yearKeys = $derived(look ? [...look.rebbes.map((r) => r.i), NONE] : []);
+  const stacks = $derived.by(() => {
+    const m = yearStacks(yearRows);
+    return his ? new Map([...m].map(([y, s]) => [y, new Map([[NONE, [...s.values()].reduce((a, b) => a + b, 0)]])])) : m;
+  });
+  const yearKeys = $derived(his ? [NONE] : look ? [...look.rebbes.map((r) => r.i), NONE] : []);
+  const yearColor = (k: number) => (his ? 'var(--wa-color-brand-60)' : color(k));
+  const yearName = (k: number) => (his ? tr('Recordings', 'הקלטות') : label(k, 'rebbe'));
+  /** The table's columns beside the total. */
+  const yearCols = $derived(his ? [] : yearKeys.filter((k) => [...stacks.values()].some((m) => m.has(k))));
   const withYear = $derived(yearRows.filter((f) => f.y.length).length);
   const listed = $derived(sub(null));
   const listedHours = $derived(listed.reduce((s, f) => s + f.h, 0));
@@ -220,9 +231,15 @@
   const recs = (n: number) => `${formatCount(n, ui.lang)} ${n === 1 ? tr('recording', 'הקלטה') : tr('recordings', 'הקלטות')}`;
 
   // Breadcrumb, and the speakers ranked by hours on either side.
-  const ranked = $derived((data.speakers ?? []).filter((s) => s.canonical > 0).sort((a, b) => b.hours - a.hours || a.id - b.id));
+  const ranked = $derived((data.speakers ?? []).filter((s) => s.canonical > 0 && !isRebbe(s)).sort((a, b) => b.hours - a.hours || a.id - b.id));
   $effect(() => {
     if (!sp) return;
+    // The Rebbe is not one of the speakers: no "Speakers" above him, no next and previous; Sicha Yomi is under him.
+    if (isRebbe(sp)) {
+      const r = (data.speakers ?? []).find((s) => s.role === 'rebbe');
+      place.set({ trail: [{ href: '/', label: tr('Explore', 'סייר') }, ...(sp.role === 'rebbe_collection' && r ? [{ href: `/speakers/${r.id}`, label: nameOf(r) }] : [])], current: nameOf(sp) });
+      return;
+    }
     const k = ranked.findIndex((s) => s.id === id);
     const link = (s: typeof sp | undefined) => (s ? { href: `/speakers/${s.id}`, label: nameOf(s) } : null);
     place.set({ trail: [{ href: '/speakers', label: tr('Speakers', 'מגידי שיעור') }], current: nameOf(sp), prev: link(ranked[k - 1]), next: link(ranked[k + 1]), sibs: tr('Speakers by hours', 'מגידי שיעור לפי שעות') });
@@ -244,6 +261,7 @@
       {#if copies > 0}· {formatCount(copies, ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
       {#if pieces > 0}· {formatCount(pieces, ui.lang)} <T en="more are parts of his longer recordings, listed with them" he="נוספות הן חלקים מהקלטות ארוכות שלו, ומופיעות איתן" />{/if}
     </p>
+    {#if sp.role === 'rebbe_collection'}<p><T en="Sichos of the Rebbe, in his own voice: a short selection for each day." he="שיחות של הרבי, בקולו: קטע קצר לכל יום." /> <a href="https://thedailysicha.com/" rel="external noopener">thedailysicha.com</a></p>{/if}
   </header>
 
   {#if !rows}
@@ -256,13 +274,17 @@
         {#if sel.work !== null}<button class="chip" onclick={() => pick('work', sel.work!)}>{label(sel.work, 'work')} ✕</button>{/if}
         {#if sel.from !== null}<button class="chip" onclick={() => setRange(null, null)}>{yearLabel(sel.from, ui.lang)}{sel.to !== sel.from ? '–' + yearLabel(sel.to ?? sel.from, ui.lang) : ''} ✕</button>{/if}
         <button class="link" onclick={clearAll}><T en="Clear all" he="נקה הכול" /></button>
-      {:else}
+      {:else if sp.role === 'rebbe'}
+        <span class="quiet"><T en="Select a range of years to filter the rest." he="בחרו טווח שנים כדי לסנן את השאר." /></span>
+      {:else if !his}
         <span class="quiet"><T en="Select a bar, a tile or a range of years to filter the rest." he="בחרו עמודה, אריח או טווח שנים כדי לסנן את השאר." /></span>
       {/if}
       <a class="browse" href={browse}><T en="Open in Browse" he="פתח בעיון" /></a>
     </div>
 
+    {#if sp.role !== 'rebbe_collection'}
     <div class="charts">
+      {#if !his}
       <section class="card">
         <div class="ch"><h2><T en="Hours by rebbe" he="שעות לפי רבי" /></h2><button class="link" aria-pressed={tables.has('rebbe')} onclick={() => toggleTable('rebbe')}>{tables.has('rebbe') ? tr('Show as chart', 'הצג כתרשים') : tr('Show as table', 'הצג כטבלה')}</button></div>
         {#if tables.has('rebbe')}
@@ -284,35 +306,37 @@
         {/if}
         <p class="note"><T en="A recording on two works counts in both." he="הקלטה על שני ספרים נספרת בשניהם." /></p>
       </section>
+      {/if}
       <section class="card wide">
         <div class="ch">
-          <h2><T en="Year of the text taught" he="שנת הטקסט הנלמד" /></h2>
+          <h2>{#if his}<T en="By year" he="לפי שנה" />{:else}<T en="Year of the text taught" he="שנת הטקסט הנלמד" />{/if}</h2>
           <button class="link" aria-pressed={tables.has('year')} onclick={() => toggleTable('year')}>{tables.has('year') ? tr('Show as chart', 'הצג כתרשים') : tr('Show as table', 'הצג כטבלה')}</button>
         </div>
         <p class="note">
-          <T en="The year a maamar or sicha was said or written, not the date of the class." he="השנה שבה נאמר או נכתב המאמר או השיחה, לא תאריך השיעור." />
+          {#if !his}<T en="The year a maamar or sicha was said or written, not the date of the class." he="השנה שבה נאמר או נכתב המאמר או השיחה, לא תאריך השיעור." />{/if}
           {formatCount(withYear, ui.lang)} <T en="of these recordings carry a year." he="מההקלטות האלה נושאות שנה." />
         </p>
         {#if tables.has('year')}
           <div class="tw">
             <table>
-              <thead><tr><th><T en="Year" he="שנה" /></th><th><T en="Recordings" he="הקלטות" /></th>{#each yearKeys.filter((k) => [...stacks.values()].some((m) => m.has(k))) as k (k)}<th>{label(k, 'rebbe')}</th>{/each}</tr></thead>
+              <thead><tr><th><T en="Year" he="שנה" /></th><th><T en="Recordings" he="הקלטות" /></th>{#each yearCols as k (k)}<th>{label(k, 'rebbe')}</th>{/each}</tr></thead>
               <tbody>
                 {#each [...stacks.entries()].sort((a, b) => a[0] - b[0]) as [yr, m] (yr)}
                   <tr class:on={sel.from !== null && yr >= sel.from && yr <= (sel.to ?? sel.from)}>
                     <td><button class="link" onclick={() => setRange(yr, yr)}>{yearLabel(yr, ui.lang)}</button></td>
                     <td>{[...m.values()].reduce((a, b) => a + b, 0)}</td>
-                    {#each yearKeys.filter((k) => [...stacks.values()].some((mm) => mm.has(k))) as k (k)}<td>{m.get(k) ?? ''}</td>{/each}
+                    {#each yearCols as k (k)}<td>{m.get(k) ?? ''}</td>{/each}
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
         {:else}
-          <YearChart {stacks} keys={yearKeys} {color} name={(k) => label(k, 'rebbe')} from={sel.from} to={sel.to} onrange={setRange} height={150} label={tr('Recordings by year of the text taught; arrow keys move, Shift extends, Enter selects', 'הקלטות לפי שנת הטקסט; חיצים לתזוזה, Shift להרחבה, Enter לבחירה')} />
+          <YearChart {stacks} keys={yearKeys} color={yearColor} name={yearName} from={sel.from} to={sel.to} onrange={setRange} height={150} label={tr('Recordings by year of the text taught; arrow keys move, Shift extends, Enter selects', 'הקלטות לפי שנת הטקסט; חיצים לתזוזה, Shift להרחבה, Enter לבחירה')} />
         {/if}
       </section>
     </div>
+    {/if}
 
     {#if mySeries.length}
       <section class="series" id="series">
@@ -349,7 +373,7 @@
       <div class="gs">
         {#each plan.sections as sec (sec.level)}
           <details data-sec id="o-{sec.level}">
-            <summary><h3>{tr(...LEVEL_NAMES[sec.level])}</h3> <span class="quiet n">{formatCount(sec.entries.length, ui.lang)}</span></summary>
+            <summary><h3>{his && (sec.level === 'year' || sec.level === 'page') ? tr('By year', 'לפי שנה') : tr(...LEVEL_NAMES[sec.level])}</h3> <span class="quiet n">{formatCount(sec.entries.length, ui.lang)}</span></summary>
             <ul class="ol">
               {#each sec.entries as e (e.v)}
                 <li><a dir="auto" href={entryHref(sec.level, e.v)}>{entryLabel(sec.level, e.v)}</a> <span class="quiet">{formatCount(e.n, ui.lang)}</span></li>

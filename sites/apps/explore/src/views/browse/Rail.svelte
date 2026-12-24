@@ -5,7 +5,7 @@
 -->
 <svelte:options css="injected" />
 <script lang="ts">
-  import type { Facet, Subject } from '@tlt/data/types';
+  import { isRebbe, type Facet, type Subject } from '@tlt/data/types';
   import type { FacetGroup, FacetValue, Filter } from '@tlt/data-client';
   import { data } from '../../lib/data.svelte';
   import { labelOf, nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
@@ -115,7 +115,7 @@
   const flat = (f: Facet) => (): Item[] => (byFacet.get(f) ?? []).map((s) => subItem(s));
   const ordered = (f: Facet) => (): Item[] => (byFacet.get(f) ?? []).toSorted((a, b) => a.ord - b.ord).map((s) => subItem(s));
   const speakers = (): Item[] =>
-    (data.speakers ?? []).map((s) => ({ v: s.id, label: nameOf(s) || String(s.id), alt: `${s.name_en ?? ''} ${s.name_he ?? ''}` }));
+    (data.speakers ?? []).map((s) => ({ v: s.id, label: nameOf(s) || String(s.id), alt: `${s.name_en ?? ''} ${s.name_he ?? ''}`, first: isRebbe(s) }));
   const series = (): Item[] =>
     (data.series ?? []).map((s) => ({ v: s.id, label: s.name || s.label, alt: s.label }));
   const fixed = (m: Record<string, [string, string]>) => (): Item[] => Object.entries(m).map(([v, [en, he]]) => ({ v, label: pick({ en, he }) }));

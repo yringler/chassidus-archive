@@ -10,7 +10,7 @@
 import type { PageSpec } from '../../../build/context';
 import { esc, type ModuleDef } from '../../../build/context';
 import course from '../../../framework/modules/course/index';
-import { pageTitle } from '../../../framework/modules/util';
+import { others, pageTitle } from '../../../framework/modules/util';
 import { seferId } from './courses';
 import { afterHead, courses, fill, moadimHref, occHref, params, pieceName, seferHtml, sha10 } from './lib';
 
@@ -50,9 +50,9 @@ const rzCourse: ModuleDef = {
     if (all) links.push(a(`${all}#${seferId(c)}`, seferHtml(ctx, c)));
     const out: string[] = [];
     if (c.pieceSid) {
-      const n = (c.piece?.speakers.length ?? 1) - 1;
+      const o = others(ctx, c.piece?.speakers ?? []);
       const h = fill(p['maamarim'], sha10(c.pieceSid));
-      if (h) out.push(a(h, n > 0 ? ctx.b({ en: `This maamar with ${n} other ${n === 1 ? 'teacher' : 'teachers'}`, he: `המאמר אצל עוד ${n} מגידי שיעור` }) : ctx.b({ en: 'This maamar in Maamarim', he: 'המאמר באתר המאמרים' })));
+      if (h) out.push(a(h, o.rebbe || o.n > 0 ? ctx.b({ en: `This maamar from ${o.text.en}`, he: `המאמר אצל ${o.text.he}` }) : ctx.b({ en: 'This maamar in Maamarim', he: 'המאמר באתר המאמרים' })));
     }
     if (c.occ) {
       const h = moadimHref(ctx, p, c.occ);

@@ -25,7 +25,7 @@
   let { route }: ViewProps = $props();
 
   $effect(() => {
-    void data.load('pieces', 'zichronos').catch(() => {});
+    void data.load('pieces', 'zichronos', 'speakers').catch(() => {});
   });
 
   const look = $derived(data.subjects ? getLook(data.subjects) : null);
@@ -43,6 +43,8 @@
   const keys = $derived(look ? [...look.rebbes.map((r) => r.i), NONE] : []);
   const shownKeys = $derived(keys.filter((k) => !hide.has(slugOf(k))));
   const name = (k: number) => (k === NONE ? tr('No rebbe tagged', 'ללא רבי') : labelOf(look?.subjects[k]));
+  /** Teachers on a piece; the Rebbe is named, not counted. */
+  const taught = (ids: readonly number[]) => ids.filter((x) => !data.isRebbe(x)).length;
   const color = (k: number) => look?.color.get(k) ?? 'var(--wa-color-gray-60)';
 
   const rows = $derived(all ? all.filter((f) => f.y.length && !hide.has(slugOf(f.r[0]!))) : []);
@@ -219,7 +221,7 @@
                   <span class="sw" style:background={color(it.rebbe)}></span>
                   <span class="date">{it.date ? labelOf(it.date) : ''}</span>
                   <a class="pl" dir="auto" href="/voices/{it.s?.slug ?? ''}">{labelOf(it.s) || it.p.label_he}</a>
-                  <span class="quiet small">{it.p.r.length} <T en="rec." he="הקל׳" /> · {it.p.speakers.length} {#if it.p.speakers.length === 1}<T en="speaker" he="מגיד" />{:else}<T en="speakers" he="מגידים" />{/if}</span>
+                  <span class="quiet small">{it.p.r.length} <T en="rec." he="הקל׳" /> {#if it.p.speakers.some((x) => data.isRebbe(x))}· <T en="the Rebbe himself" he="הרבי עצמו" />{/if}{#if taught(it.p.speakers)} · {taught(it.p.speakers)} {#if taught(it.p.speakers) === 1}<T en="speaker" he="מגיד" />{:else}<T en="speakers" he="מגידים" />{/if}{/if}</span>
                   <button class="play" onclick={() => player.play(it.p.r[0]!)} aria-label={tr('Play the first recording', 'נגן את ההקלטה הראשונה')}><Icon name="play" /></button>
                 </li>
               {/each}

@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
 import { subjectAids } from '../../../framework/modules/aids';
-import { sections } from '../../../framework/modules/util';
+import { others, sections } from '../../../framework/modules/util';
 import { hours } from '../../../framework/shared/format';
 import { doorOf, params, pieceKey, pieceRows, pieceTitle, pieceTitleHtml, runBlock, runLabel, runs, shiurim, t2, twoCopiesNote, SEP } from './lib';
 
@@ -41,9 +41,9 @@ const piece: ModuleDef = {
     if (hm?.maamar && typeof p['hemshech'] === 'string') {
       links.push(`<a href="${esc((p['hemshech'] as string).replace(':hemshech', hm.hemshech).replace(':maamar', hm.maamar))}">${t2('This maamar in the Hemshechim collection, with other teachers', 'המאמר באוסף ההמשכים, עם מגידי שיעור נוספים')}</a>`);
     } else if (pc && pc.speakers.length >= 2 && typeof p['others'] === 'string') {
-      const n = pc.speakers.length - 1;
+      const o = others(ctx, pc.speakers).text;
       const k = createHash('sha256').update(sid).digest('hex').slice(0, 10);
-      links.push(`<a href="${esc((p['others'] as string).replace(':piece', k))}">${t2(`${n} other ${n === 1 ? 'teacher' : 'teachers'} on this maamar`, `עוד ${n} מגידי שיעור על מאמר זה`)}</a>`);
+      links.push(`<a href="${esc((p['others'] as string).replace(':piece', k))}">${t2(`Also on this maamar: ${o.en}`, `גם על מאמר זה: ${o.he}`)}</a>`);
     }
     const srcs = new Set(rs.map((x) => x.src));
     const sub = `${shiurim(ctx, rows)}${rs.length > 1 ? `${SEP}${rs.length} ${t2('runs', 'מהלכים')}` : ''}`;

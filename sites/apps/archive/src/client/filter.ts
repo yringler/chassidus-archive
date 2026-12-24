@@ -4,7 +4,7 @@
  *
  * Lists: a `[data-filter]` element holds recording rows `.rec` (A1's `recordingRow`) that
  * carry `data-sp` (speaker id, empty for none), `data-l` (`he`/`yi`/`en`, or empty) and
- * `data-d` (seconds, or empty). The speaker's name is read from the row's
+ * `data-d` (seconds, or empty); `data-rebbe` marks the Rebbe's own recordings, first in the speaker menu. The speaker's name is read from the row's
  * `a[href^="/speakers/"]`. Rows may sit in `[data-group]` wrappers (by speaker, by work…); a
  * wrapper whose rows are all hidden is hidden too; a collapsible one (`details[data-sec]`) with
  * a match opens while the filter is on. Above the list come a text filter (the
@@ -41,6 +41,8 @@ function filterable(list: HTMLElement): void {
   });
   const groups = [...list.querySelectorAll<HTMLElement>('[data-group]')];
   const names = new Map<string, string>();
+  // The Rebbe first, then the speakers by count (owner decision 23).
+  const his = new Set(rows.filter((r) => r.el.dataset['rebbe'] !== undefined).map((r) => r.sp));
   const tally = (k: 'sp' | 'l' | 'b') => {
     const m = new Map<string, number>();
     for (const r of rows) if (r[k] || k === 'sp') m.set(r[k], (m.get(r[k]) ?? 0) + 1);
@@ -62,7 +64,7 @@ function filterable(list: HTMLElement): void {
     fx.append(s);
   };
   add('sp', tr('Speaker', 'מגיד שיעור'), tr('All speakers', 'כל המגידים'),
-    tally('sp').map(([v, n]) => [v, `${names.get(v) ?? (v ? '#' + v : tr('Speaker not listed', 'ללא שם מגיד'))} (${n})`]));
+    tally('sp').sort((a, b) => +his.has(b[0]) - +his.has(a[0])).map(([v, n]) => [v, `${names.get(v) ?? (v ? '#' + v : tr('Speaker not listed', 'ללא שם מגיד'))} (${n})`]));
   add('l', tr('Language', 'שפה'), tr('All languages', 'כל השפות'),
     tally('l').map(([v, n]) => [v, `${LANGS[v] ? tr(...LANGS[v]) : v} (${n})`]));
   add('b', tr('Length', 'אורך'), tr('Any length', 'כל אורך'),

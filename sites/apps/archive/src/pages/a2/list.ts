@@ -9,7 +9,7 @@
  * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
  * - every data string goes through a ctx helper; numbers are the only interpolated values.
  */
-import type { Facet, Ordinal, Series, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
+import { type Facet, isRebbe, type Ordinal, type Series, type Sid, type Speaker, type SpeakerId, type Subject, type SubjectIndex, type Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, LANG_NAMES, S } from '../../build/strings';
 import { aidRows } from './aids';
@@ -482,7 +482,20 @@ export function plainList(ctx: Ctx, list: readonly Ordinal[], opts: (o: Ordinal,
   return `<ol class="recs"${start > 1 ? ` start="${start}"` : ''}${list.length > 50 ? ' data-filter' : ''}>${list.map((o, k) => ctx.recordingRow(o, opts(o, k))).join('')}</ol>`;
 }
 
-/** Group by speaker: largest first, "Speaker not listed" last; the speaker is in the heading, not the rows.
+/** The Rebbe's own rows, in a list by speaker (a speaker id as text, '' for none): he comes first, never ranked among the teachers. */
+export const rebbeKey = (model: Model, k: string): boolean => k !== '' && isRebbe(model.speaker(Number(k)));
+
+/** Breadcrumbs above a speaker's own page. The Rebbe is not under "Speakers", and Sicha Yomi is under the Rebbe. */
+export function speakerTrail(ctx: Ctx, model: Model, sp: Speaker | undefined): Crumb[] {
+  if (sp?.role === 'rebbe') return [];
+  if (sp?.role === 'rebbe_collection') {
+    const r = model.speakers.find((x) => x.role === 'rebbe');
+    return r ? [{ label: ctx.label(r), href: r.path, name: r.name_en ?? r.name_he ?? `#${r.id}` }] : [];
+  }
+  return [{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }];
+}
+
+/** Group by speaker: the Rebbe first, then largest first, "Speaker not listed" last; the speaker is in the heading, not the rows.
  * On a subject's page (`about`), a speaker with a slice page on it gets a link there as the group's first line. */
 export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
   return {
@@ -501,7 +514,7 @@ export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
       return ctx.link(sp, ctx.ui('Speaker page', 'דף מגיד השיעור')) + (href ? ` <a class="slice" href="${ctx.esc(href)}">${sliceLabel(ctx, sliceCount(catalog(model, sp.id), about!.i))}</a>` : '');
     },
     id: (k) => `t-${k || 'none'}`,
-    rank: (k, n) => (k ? -n : 1),
+    rank: (k, n) => (k ? (rebbeKey(model, k) ? -1e9 - n : -n) : 1),
     row: () => ({ speaker: false }),
     single: () => ({ speaker: true }),
     singlesHead: (n) => ctx.ui(`Speakers with one recording (${n})`, `מגידי שיעור עם הקלטה אחת (${n})`),
@@ -695,14 +708,15 @@ export function facetCounts(model: Model, list: readonly Ordinal[], facet: Facet
   return [...m].map(([i, n]) => [model.subjects[i]!, n] as [Subject, number]).sort((a, b) => b[1] - a[1] || a[0].i - b[0].i);
 }
 
-/** Count of rows per speaker, largest first, speakers only. */
+/** Count of rows per speaker: the Rebbe first, then largest first, speakers only. */
 export function speakerCounts(model: Model, list: readonly Ordinal[]): [number, number][] {
   const m = new Map<number, number>();
   for (const o of list) {
     const sp = model.index.sp[o];
     if (sp !== null && sp !== undefined) m.set(sp, (m.get(sp) ?? 0) + 1);
   }
-  return [...m].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const r = (id: number) => Number(isRebbe(model.speaker(id)));
+  return [...m].sort((a, b) => r(b[0]) - r(a[0]) || b[1] - a[1] || a[0] - b[0]);
 }
 
 /** Links with counts as chips: `[html link, count][]`. */
@@ -868,6 +882,7 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
   const pos = new Map(listed.map((o, i) => [o, i]));
   const hoursOf = (os: readonly Ordinal[]): number => Math.round(os.reduce((t, o) => t + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10;
   const rows: (Teach & { key: number })[] = [];
+  const his = (id: number): boolean => id >= 0 && isRebbe(model.speaker(id));
   let singles: Ordinal[] = [];
   for (const [id, os] of by) {
     const sp = id < 0 ? undefined : model.speaker(id);
@@ -893,6 +908,7 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
         const part = os.filter((o) => pos.has(o) && Math.floor(pos.get(o)! / PAGE) === onPages[k]);
         rows.push({
           key: e.n ?? part.length,
+          rebbe: his(id),
           name: (ctx.pick(sp!.name_he, sp!.name_en) || ctx.label(sp!)) + ctx.ui(`, page ${onPages[k]! + 1}`, `, עמוד ${onPages[k]! + 1}`),
           href: e.href,
           langs,
@@ -905,6 +921,7 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
     }
     rows.push({
       key: sp ? n : -1,
+      rebbe: his(id),
       name: sp ? ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp) : ctx.ui(...S.noSpeaker),
       href: onPage ? onPage.href : target,
       langs,
@@ -1088,9 +1105,12 @@ export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[]): 
       .join('')}</ul>`;
   if (!counts.length) return '';
   if (counts.length <= SPEAKER_BANDS_OVER) return chips(counts);
-  return BANDS.map(([min, label], k) => {
+  // The Rebbe stands above the bands, which rank the teachers.
+  const his = counts.filter(([id]) => isRebbe(model.speaker(id)));
+  const teachers = counts.filter(([id]) => !isRebbe(model.speaker(id)));
+  return (his.length ? chips(his) : '') + BANDS.map(([min, label], k) => {
     const max = k ? BANDS[k - 1]![0] : Infinity;
-    const l = counts.filter(([, n]) => n >= min && n < max);
+    const l = teachers.filter(([, n]) => n >= min && n < max);
     return l.length ? `<h3>${ctx.ui(...label)} <span class="count">${ctx.ui(`${l.length} speakers`, `${l.length} מגידי שיעור`)}</span></h3>${chips(l)}` : '';
   }).join('');
 }
@@ -1257,7 +1277,7 @@ function bySeriesWork(l: readonly Series[]): (a: Series, b: Series) => number {
 }
 
 /** Series grouped by `key`, groups by their recordings (largest first, `''` last); inside a group, series of one part together. */
-export function groupSeries(list: readonly Series[], key: (s: Series) => string, head: (key: string, series: Series[]) => string): SeriesGroup[] {
+export function groupSeries(list: readonly Series[], key: (s: Series) => string, head: (key: string, series: Series[]) => string, first: (key: string) => boolean = () => false): SeriesGroup[] {
   const m = new Map<string, Series[]>();
   for (const s of list) {
     const k = key(s);
@@ -1268,7 +1288,7 @@ export function groupSeries(list: readonly Series[], key: (s: Series) => string,
   const sum = (l: Series[]) => l.reduce((n, s) => n + s.count, 0);
   return [...m]
     .map(([k, l]) => ({ key: k, head: head(k, l), series: l.sort(bySeriesWork(l)) }))
-    .sort((a, b) => (a.key === '' ? 1 : 0) - (b.key === '' ? 1 : 0) || sum(b.series) - sum(a.series) || (a.key < b.key ? -1 : 1));
+    .sort((a, b) => (a.key === '' ? 1 : 0) - (b.key === '' ? 1 : 0) || Number(first(b.key)) - Number(first(a.key)) || sum(b.series) - sum(a.series) || (a.key < b.key ? -1 : 1));
 }
 
 /** Groups as a tree: each heading with its series count, its series as chips one level down. With

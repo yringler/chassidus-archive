@@ -21,7 +21,7 @@ import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../.
 import { hours, num } from '../../../framework/shared/format';
 import course from '../../../framework/modules/course/index';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, type Level, type OutlinePage } from '../../../framework/modules/outline';
-import { bySeries, bySpeaker, chunkGroups, group, pagePath, PAGE_SIZE, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
+import { apart, bySeries, bySpeaker, chunkGroups, group, pagePath, PAGE_SIZE, pageTitle, rebbeBlock, seriesTitle, sortInClass } from '../../../framework/modules/util';
 import { ELSEWHERE, NOT_ELSEWHERE, teaches, withPagedWhy, type Link } from './lib';
 import { ownDoors } from './ownsite';
 import { unnamedRows } from './unnamed';
@@ -175,7 +175,9 @@ export const teachers: ModuleDef = {
       const meta = `<span class="ms-person-meta"><span class="ms-n">${num(rs.length)}</span> ${ctx.t('recordings')}${h > 0 ? ` · ${num(h)} ${ctx.t('hours')}` : ''}</span>`;
       return `<li class="ms-person"><a href="${esc(href)}"><span class="ms-person-n">${ctx.speakerHtml(id)}</span>${meta}${teachesLine(ctx, rs)}</a></li>`;
     }).join('')}</ul>`;
-    const all = bySpeaker(ctx.rows).filter(([id]) => id !== null);
+    const { rebbe, teachers } = apart(ctx.rows);
+    const all = teachers.filter(([id]) => id !== null);
+    const his = rebbeBlock(ctx, rebbe, (id) => `${ctx.base}/teachers/${id}/`);
     const some = all.filter(([, rs]) => rs.length < MAIN && rs.length >= 4);
     const few = all.filter(([, rs]) => rs.length < 4);
     const none = unnamedRows(ctx);
@@ -185,7 +187,7 @@ export const teachers: ModuleDef = {
       + group(ctx.b({ en: 'Teachers with one to three classes', he: 'מגידי שיעור עם שיעור אחד עד שלושה' }), cards(few), { open: false, count: few.length, id: 'few' })
       + (none.length && noneHref ? `<p><a href="${esc(noneHref)}">${ctx.b({ en: 'Classes whose teacher is not named', he: 'שיעורים ששם מגיד השיעור לא צוין' })} <span class="ms-n">${num(none.length)}</span> <span class="ms-arr" aria-hidden="true">→</span></a></p>` : '');
     const intro = `<p class="page-intro"><span class="ui-en">Every teacher here teaches in English. Pick a name to see all of his classes, series by series.</span><span class="ui-he" lang="he" dir="rtl">כל מגידי השיעור כאן מלמדים באנגלית. בחרו שם כדי לראות את כל השיעורים שלו, סדרה אחר סדרה.</span></p>`;
-    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(ctx.rows, true))}${intro}${items}`;
+    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(ctx.rows, true))}${his}${intro}${items}`;
   },
 };
 

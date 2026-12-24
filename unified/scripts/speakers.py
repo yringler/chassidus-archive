@@ -10,6 +10,8 @@ Rules (ported from the analyst's speakers.py, on norm.name_key):
   (two HM author ids for one teacher of one course, category 56077; docs/speakers.md).
 - `name_en`, `name_en_method`: speaker_names.py (HM author's name, else the otzer files' ID3 artist tag).
 - Unmerged otzer terms become otzer-only speakers (term id + 1,000); tier B when a candidate needs review.
+- `role`: `rebbe` (the Rebbe), `rebbe_collection` (his own sichos under a program's name: Sicha Yomi), `collection`
+  (a name that is no one person: Various, Maros Kodesh) or `teacher`; the hand table ROLES.
 - Source teachers (source_speakers.py, 2026-12-21): Rabbi Baras and the teachers the @chassidus channel and
   video.chasidut.net name whom otzer and HM do not have. Each becomes a row of its own (method `source_teacher`,
   ids 9,001 / 10,000 + n / 20,000 + n) or is merged into an existing speaker by a decision; `source_ids` lists the
@@ -46,6 +48,15 @@ import speaker_names
 
 OVERRIDES = ('speakers', 'attributions')
 NOT_PERSON = {87, 211, 215, 205}          # הרבי, שונים, שיחה יומי, מראות קודש
+# `role`, by hand (owner, 2026-12-24; docs/speakers.md "The Rebbe is not one of the speakers"): HM author id -> role; everyone
+# else is `teacher`. The Rebbe is never ranked, counted or listed among the teachers, and Sicha Yomi is his own sichos.
+ROLES = {87: 'rebbe', 215: 'rebbe_collection', 211: 'collection', 205: 'collection'}
+
+
+def role(r):
+    return next((ROLES[a] for a in r['hm_author_ids'] if a in ROLES), 'teacher')
+
+
 RANK = {'exact': 0, 'strong': 1, 'weak': 2, 'surname-only': 3}
 HM_COURTESY = 'היכל מנחם'
 
@@ -304,6 +315,7 @@ def run(ctx):
     was = {n: r['name_en'] for n, r in by_spk.items()}
     for r in rows:
         r['name_he_method'] = 'source'
+        r['role'] = role(r)
     for d in name_ov:
         kind, n = d['key'].split(':')
         n = int(n)

@@ -32,7 +32,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_FILES, type Bilingual, type Hemshech, type RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { calOrder, dayHtml, hebYear, MONTH_ORDER, secId, sections, sortInClass, type Sec } from '../../../framework/modules/util';
+import { calOrder, dayHtml, hebYear, MONTH_ORDER, others, secId, sections, sortInClass, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { courseHref, courseOfRow, oneTeacher, othersHref, params, type Params } from './lib';
 
@@ -157,8 +157,8 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
     } else g.rows = sortInClass(g.rows);
     if (by === 'piece' && g.key !== OTHER) {
       const h = othersHref(ctx, typeof p['others'] === 'string' ? p['others'] : null, g.key);
-      const n = (ctx.model.pieces.get(g.key)?.speakers.length ?? 1) - 1;
-      if (h) g.links = `<a class="rl-golink" href="${esc(h)}">${ctx.b({ en: `Every class on it, with ${n} other ${n === 1 ? 'teacher' : 'teachers'}`, he: `כל השיעורים עליו, עם עוד ${n} מגידי שיעור` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
+      const o = others(ctx, ctx.model.pieces.get(g.key)?.speakers ?? []).text;
+      if (h) g.links = `<a class="rl-golink" href="${esc(h)}">${ctx.b({ en: `Everything on it, with ${o.en}`, he: `כל ההקלטות עליו, עם ${o.he}` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
     }
     if (by === 'hemshech' && g.key !== OTHER && typeof p['others_hemshech'] === 'string') {
       g.links = `<a class="rl-golink" href="${esc(p['others_hemshech'].replace(':key', encodeURIComponent(g.key)))}">${ctx.b({ en: 'This maamar with every teacher, in the Hemshechim collection', he: 'מאמר זה אצל כל מגידי השיעור, באוסף ההמשכים' })} <span class="ry-arr" aria-hidden="true">→</span></a>`;

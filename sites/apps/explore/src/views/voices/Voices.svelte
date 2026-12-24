@@ -24,12 +24,15 @@
 
   let { node, route, top: TOP = 12 }: { node: TNode; route: Route; top?: number } = $props();
 
-  const voices = $derived(data.index ? voicesOf(data.index, subtreeKeys(node)) : []);
+  const found = $derived(data.index ? voicesOf(data.index, subtreeKeys(node)) : []);
+  /** The Rebbe's own recordings stand above the teachers: not in their order, their count or their bars' scale. */
+  const his = $derived(found.filter((v) => data.isRebbe(v.sp)));
+  const voices = $derived(found.filter((v) => !data.isRebbe(v.sp)));
   const spKey = (v: Voice) => (v.sp == null ? 'none' : String(v.sp));
-  const chosen = $derived(voices.find((v) => spKey(v) === route.query.get('sp')));
+  const chosen = $derived(found.find((v) => spKey(v) === route.query.get('sp')));
   const asTable = $derived(route.query.get('table') === '1');
   const bar = $derived(scaleLinear().domain([0, Math.max(1, ...voices.map((v) => v.seconds))]).range([0, 100]));
-  const total = $derived(voices.reduce((a, v) => a + v.rows.length, 0));
+  const total = $derived(found.reduce((a, v) => a + v.rows.length, 0));
   const named = $derived(voices.filter((v) => v.sp != null).length);
 
   const name = (v: Voice) => (v.sp == null ? tr('No speaker named', 'ללא שם מגיד שיעור') : nameOf(data.speaker(v.sp)) || `#${v.sp}`);
@@ -111,8 +114,8 @@
           </tr>
         </thead>
         <tbody>
-          {#each voices as v (spKey(v))}
-            <tr>
+          {#each [...his, ...voices] as v (spKey(v))}
+            <tr class:his={data.isRebbe(v.sp)}>
               <th scope="row"><a href={spHref(v)}><bdi dir="auto">{name(v)}</bdi></a></th>
               <td>{formatCount(v.rows.length, ui.lang)}</td>
               <td data-seconds={Math.round(v.seconds)}>{hoursText(tenths(v.seconds), ui.lang)}</td>
@@ -124,13 +127,18 @@
       </table>
     </div>
   {:else}
+    {#if his.length && !(chosen && his.includes(chosen))}
+      <ul class="xv-list xv-his" data-testid="voices-rebbe">
+        {#each his as v (spKey(v))}{@render teacher(v)}{/each}
+      </ul>
+    {/if}
     <ul class="xv-list">
       {#each shown as v (spKey(v))}{@render teacher(v)}{/each}
     </ul>
     {#if chosen}
       <div class="xv-parts" data-testid="voice-parts">
         <p class="xv-links">
-          {#if chosen.sp != null}<a href={`/speakers/${chosen.sp}`}>{tr('About this teacher', 'על מגיד השיעור')}</a>{/if}
+          {#if chosen.sp != null}<a href={`/speakers/${chosen.sp}`}>{data.isRebbe(chosen.sp) ? tr('All of the Rebbe’s recordings', 'כל ההקלטות של הרבי') : tr('About this teacher', 'על מגיד השיעור')}</a>{/if}
           <a href={spHref(null)}>{tr('All teachers', 'כל מגידי השיעור')}</a>
         </p>
         {#if outline}
@@ -207,13 +215,20 @@
       · {list(v.srcs, SRC)}
       {#if v.also.length}<span class="xv-also">· {tr('also on ', 'גם ב')}{list(v.also, SRC)}</span>{/if}
     </span>
-    <svg class="xv-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+    {#if !data.isRebbe(v.sp)}<svg class="xv-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
       <rect x={ui.dir === 'rtl' ? 100 - bar(v.seconds) : 0} y="0" width={Math.max(0.5, bar(v.seconds))} height="6" rx="1" />
-    </svg>
+    </svg>{/if}
   </li>
 {/snippet}
 
 <style>
+  .xv-his {
+    margin-block-end: var(--wa-space-m);
+    border-block-end: 3px solid var(--wa-color-surface-border);
+  }
+  .his :is(th, td) {
+    border-block-end-width: 3px;
+  }
   .xv-sum {
     margin: 0 0 var(--wa-space-s);
     color: var(--wa-color-text-quiet);
