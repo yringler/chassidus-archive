@@ -330,6 +330,18 @@ class Placer:
         self.known.add(sid)
         self.parent_sid[sid] = parent
 
+    def by_hand(self, key, d):
+        """The piece data/overrides/pieces.json gives an item (its transcript reads this maamar). A piece unified does
+        not have comes with its `new` (owner, section, label_he, chabadorg_aid) and is minted."""
+        sid, new = d['piece'], d.get('new')
+        if new and (sid not in self.known or sid in self.minted):
+            sec = new['section']
+            self._mint(sid, new['owner'], 0, sec, sec, [new['label_he']], d['method'])
+            self.minted[sid]['chabadorg_aid'] = new['chabadorg_aid']
+        elif sid not in self.known:
+            raise ValueError(f'overrides/pieces.json: item {key}: no piece {sid}')
+        return sid
+
     def canonical_sids(self):
         """{minted sid: sid}: a dibur_title_new piece is named after the wording most of its items give, not after the
         first item's ('ובהגיע תור אסתר' six times, 'וובהגיע' once). Renames the minted pieces; archive_ids applies the
@@ -363,5 +375,6 @@ class Placer:
             m = self.minted[sid]
             lab = sorted(m['labels'].items(), key=lambda x: (-x[1], -len(x[0]), x[0]))[0][0]
             out.append({'sid': sid, 'label_he': lab, 'owner': m['owner'], 'year': m['year'], 'section': m['section'],
-                        'parent_sid': m['parent_sid'], 'method': m['method'], 'items': m['items']})
+                        'parent_sid': m['parent_sid'], 'method': m['method'], 'items': m['items'],
+                        'chabadorg_aid': m.get('chabadorg_aid')})
         return out

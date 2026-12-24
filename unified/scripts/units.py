@@ -56,6 +56,7 @@ import re
 import class_titles
 import ids
 import norm
+import pieces as pieces_mod
 import text_fields
 
 RUN_BASE = 1_000_000
@@ -301,6 +302,7 @@ def apply(ctx, rows):
     ctx.fact('classes_mirror_split', sum(1 for rids in mgroups if len({by_rid[x]['class_uid'] for x in rids}) > 1))
 
     # class rows
+    refiled = ctx.state['pieces.refiled']
     primary_n = collections.Counter(r['class_uid'] for r in rows if r['class_uid'] is not None)
     ser_no = {s['ser_id']: s['series_no'] for s in ctx.rows('series')}
     out = []
@@ -311,12 +313,20 @@ def apply(ctx, rows):
                 and (cats[cats[uid]['parent_id']]['title'] or '').strip():
             title, tmethod = cats[cats[uid]['parent_id']]['title'].strip(), 'speaker_parent'
         else:
-            title, tmethod = class_titles.class_title(src_title, [r['title'] or '' for r in mem])
+            title, tmethod = class_titles.class_title(src_title, 
+                [(refiled.get(r['rid']) or {}).get('source_title') or r['title'] or '' for r in mem])
+        # 2026-12-24: every part names another maamar than its transcript reads: the class takes the right one too
+        rt = pieces_mod.class_retitle(ctx, [r['rid'] for r in mem])
+        if rt and method != 'chelek_run':
+            new = pieces_mod.retitle(title, rt)
+            title, tmethod = (new, 'transcript') if new != title else (title, tmethod)
         spk, _ = _most([r['speaker_id'] for r in mem])
         lang, lang_how = _most([r['lang'] for r in mem])
         work, work_how = _work(mem, series_mod.best_work)
-        pc = collections.Counter(r['piece_sid'] for r in mem if r['piece_sid'])
-        piece = pc.most_common(1)[0][0] if pc and pc.most_common(1)[0][1] * 2 > len(mem) else None
+        # a part whose transcript reads another maamar (2026-12-24) has no say in what its class studies, unless all do
+        say = [r for r in mem if r['rid'] not in refiled] or mem
+        pc = collections.Counter(r['piece_sid'] for r in say if r['piece_sid'])
+        piece = pc.most_common(1)[0][0] if pc and pc.most_common(1)[0][1] * 2 > len(say) else None
         sers = collections.Counter(r['series_id'] for r in mem if r['series_id'] is not None)
         out.append({'uid': uid, 'src': csrc, 'title': title, 'title_method': tmethod,
                     'source_title': src_title if title != src_title else None, 'parts': len(mem),

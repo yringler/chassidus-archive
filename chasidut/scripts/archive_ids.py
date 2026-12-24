@@ -37,7 +37,7 @@ PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'p
                 'genre': 'genre', 'topic': 'topics', 'tag': 'topics', 'person': 'persons', 'piece': 'piece'}
 FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons', 'piece']
 # strongest first: the item's subject_method is the strongest method among its sids
-METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
+METHOD_RANK = ['transcript', 'item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
                'title_section', 'dibur_subcategory', 'dibur_title', 'dibur_subcategory_variant', 'dibur_title_variant',
                'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
                'piece_section', 'title_genre_word', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe',
@@ -199,6 +199,39 @@ def read_overrides():
     return lang, dup
 
 
+def read_piece_overrides():
+    """data/overrides/pieces.json (2026-12-24): an item whose transcript reads another maamar than the site's title or
+    subcategory names -> {item key: {piece, method transcript, retitle, reason, new}}. `piece` is the maamar it reads;
+    `retitle` (optional) the pairs [words of the site's title that name the wrong one, the right words]; `new` the
+    entry of `new_pieces` for a piece unified does not have. A key no item has, or words not in its title, fail."""
+    path = os.path.join(DATA, 'overrides', 'pieces.json')
+    d = read_json(path) if os.path.exists(path) else {}
+    new = d.get('new_pieces') or {}
+    out = {}
+    for k, v in (d.get('items') or {}).items():
+        if v.get('method') != 'transcript' or not str(v.get('piece')).startswith('piece:') or not v.get('reason'):
+            raise ValueError(f'overrides/pieces.json: item {k}: needs piece, method transcript and reason')
+        out[int(k)] = dict(v, new=new.get(v['piece']))
+    return out
+
+
+def write_refiled(refiled):
+    with open(os.path.join(DATA, 'refiled.json'), 'w', encoding='utf-8') as f:
+        f.write('{"built_by":"%s","items":{\n' % BY + ',\n'.join(
+            f'"{k}":{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in sorted(refiled.items())) + '\n}}\n')
+
+
+def retitle(title, pairs):
+    """The title with each pair's words changed; '' without pairs."""
+    if not pairs:
+        return ''
+    for old, right in pairs:
+        if title.count(old) != 1:
+            raise ValueError(f'overrides/pieces.json: {old!r} is not once in the title {title!r}')
+        title = title.replace(old, right)
+    return title
+
+
 def speaker_matcher(speakers, corpus=()):
     """name -> (speaker_id, method) or (None, ''): a title_speaker name against unified's speakers
     (archive_rules.SpeakerNames, whose `match` also says why a name matched no one)."""
@@ -265,6 +298,11 @@ def build():
     subs = {s['sub_id']: s for s in shards.read_shards(os.path.join(DATA, 'subcategories'))}
     overlap = {r['key']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
     lang_ov, dup_ov = read_overrides()
+    piece_ov = read_piece_overrides()
+    refiled = {}                          # item key -> its row of data/refiled.json
+    unknown_items = set(piece_ov) - {it['key'] for it in items}
+    if unknown_items:
+        raise ValueError(f'overrides/pieces.json: no item {sorted(unknown_items)}')
     r2dir = os.path.join(DATA, 'r2')
     r2 = {r['key']: r for r in shards.read_shards(r2dir)} if os.path.exists(os.path.join(r2dir, 'manifest.json')) else {}
     subject_rows = shards.read_shards(os.path.join(UDATA, 'subjects'))
@@ -436,6 +474,16 @@ def build():
                     stats['dibur_other_section_dropped'] += 1
                 for s0, m0 in got:
                     add(s0, m0)
+        # 2026-12-24: the maamar the transcript reads, over the one the site's words name (overrides/pieces.json)
+        pov = piece_ov.get(it['key'])
+        if pov:
+            named = next((s for s in sm if s.startswith('piece:')), '')
+            title = retitle(it['title_he'], pov.get('retitle'))
+            refiled[it['key']] = {'piece': pov['piece'], 'piece_method': pov['method'], 'piece_catalog': named,
+                                  'title': title or it['title_he'], 'title_method': pov['method'] if title else 'source',
+                                  'source_title': it['title_he']}
+            sm = {s: m for s, m in sm.items() if not s.startswith('piece:')}
+            add(PL.by_hand(it['key'], pov), pov['method'])
         # a maamarim category (archive_map.json `genre`): its genre, where neither the taxonomy nor a hand entry gave one
         if not cur('genre:'):
             for c in it['categories']:
@@ -851,6 +899,9 @@ def build():
     shards.write_shards(os.path.join(DATA, 'archive_ids'), rows, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'series'), series, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'archive_review'), rv, 'key', shard_rows=200, built_by=BY)
+    # the items refiled by their transcripts: the maamar and title the site gave, and the right ones (one item a line;
+    # not columns of archive_ids, whose longest rows are at the line limit)
+    write_refiled(refiled)
     # the pieces these items name that unified does not have (archive_place: dibur_title_new, ls_title)
     minted = PL.minted_rows()
     for m in minted:

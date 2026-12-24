@@ -246,7 +246,9 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
   | 'ls_sicha'
   // 2026-12-22 (unified/scripts/pieces.py): `split` a recording that unified/data/overrides/pieces.json assigns
   // to its own maamar where two open with the same words; `override` the piece unified/data/overrides/recordings.json gives one recording.
-  | 'split' | 'override';
+  | 'split' | 'override'
+  // 2026-12-24 (texts/docs/follow-torah-or.md): the maamar the class's transcript reads, where the source names another; see `refiled`.
+  | 'transcript';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
@@ -736,7 +738,10 @@ export interface RecordingDetail {
   /** Sids added upstream to `work`, `section`, `parsha`, `cal` or `genre`, each with the rule that added it. */
   fills?: Record<Sid, FillMethod>;
   /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
-  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part';
+  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript';
+  /** The transcript reads another maamar than the source names (`piece_method` `transcript`): what the source said, the
+   * title only where `title` was changed (`title_method` `transcript`). ../unified/data/overrides/pieces.json, ../chasidut/data/refiled.json. */
+  refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_title: string | null };
   /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
   rebbe_method?: 'piece_owner';
   series_id: SeriesId | null;
@@ -1574,7 +1579,7 @@ export interface SeriesSegment {
  * `hm_path_less_speaker`: a teacher's category under a work, section or piece, named by that parent alone
  * (`Tanya - Likutei Amarim`; the teacher is `speaker_id`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang'
+export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang'
   // pipeline d1-15: a video.chasidut.net series, named by the site's category and subcategory (`תניא - ספר של בינונים / פרק יב`) or category
   | 'site_category_subcategory' | 'site_category'
   // a numbered run of titles ("גנזים באנגלית - 1" … "- 34") in a series the site made from a whole category (archive_rules.dash_runs)
@@ -1832,7 +1837,8 @@ export interface Cluster {
 // units.json
 // ---------------------------------------------------------------------------
 
-export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
+/** `transcript` (2026-12-24): every part reads another maamar than the source's title names. */
+export type TitleMethod = 'transcript' | 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
 
 export interface Unit {
   uid: UnitId;

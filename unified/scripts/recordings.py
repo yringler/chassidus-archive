@@ -80,6 +80,7 @@ import hemshech
 import hm_category_facts as hcf
 import ids
 import norm
+import pieces as pieces_mod
 import class_titles
 import courses
 import dates
@@ -273,6 +274,15 @@ def run(ctx):
                     'series_id': ser_item.get(i), 'cluster_id': cl_of.get(i), 'xmatch_tier': hm_tier.get(i),
                     'flags': sorted(flags[i]) + [f'from_title:{x}' for x in f['from_title']]})
         rows.append(row)
+    # 2026-12-24: a maamar the transcript reads (overrides/pieces.json `method` `transcript`): the title names it, and
+    # the section is its own; rec_facts gives the title's method and the source's title
+    refiled = ctx.state['pieces.refiled']
+    for r in rows:
+        x = refiled.get(r['rid'])
+        if x:
+            x['source_title'] = r['title']
+            r['title'] = pieces_mod.retitle(r['title'], x.get('retitle'), must=True)
+            r.update(x.get('facets') or {})
     for r in rows:                              # the title parses (text_fields.py), each with its method
         stem, n, how = text_fields.title_part(r['title'])
         r.update({'title_stem': stem, 'title_part': n, 'title_part_method': how})
@@ -304,6 +314,9 @@ def run(ctx):
     # ---- team 5 (sections.py): sections from the piece (hemshech maamar, Kuntres Acharon siman, piece peers) and
     # the methods of the sections the row rules gave or narrowed (title_narrow, title, ls_sicha), in section_method
     sections.apply(ctx, rows)
+    for r in rows:                              # 2026-12-24: the refiled recordings' sections (facets, above)
+        for s in (refiled.get(r['rid']) or {}).get('facets', {}).get('section', ()):
+            r['section_method'] = {**(r['section_method'] or {}), s: 'transcript'}
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
@@ -325,7 +338,9 @@ def run(ctx):
         for c in full_cats[r['rid']] or []:
             cat = cats.get(c)
             if cat:
-                paths.append([(i, (cats[i]['title'] or '').strip() if i in cats else '') for i in cat['path_ids']])
+                rt = (refiled.get(r['rid']) or {}).get('retitle')
+                paths.append([(i, pieces_mod.retitle((cats[i]['title'] or '').strip(), rt) if i in cats else '')
+                              for i in cat['path_ids']])
         if 'work:tanya/daily' in (r['work'] or []):
             r['tanya_cycle'] = hcf.tanya_cycle(paths)
             if r['tanya_cycle']:

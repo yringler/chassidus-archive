@@ -32,6 +32,17 @@
    "version": "Kehot Publication Society",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society"
+  },
+  "torah_or": {
+   "committed": false,
+   "rows": 2983,
+   "text_id": "65d3c1059e6d398e",
+   "maamarim": "torah_or-maamarim.jsonl",
+   "pages": "torah_or-pages.jsonl",
+   "source": "Sefaria",
+   "version": "Kehot Publication Society",
+   "license": "CC-BY-NC",
+   "copyright": "© Kehot Publication Society"
   }
  }
 }

@@ -76,7 +76,28 @@ import norm as N  # noqa: E402
 # (`label_method` `override`). For two maamarim the same words open: each gets its own sid, which word joins then
 # leave alone. `ext` (`["chabadorg:3140534"]`, ext_maamarim src:ext_id) names the external lists' entries for
 # the piece, where its words fit a wrong one or its lists give two years (ext_sources.py). Any one of the three may stand alone.
+# Or (2026-12-24) `{"rids": [...], "method": "transcript"}`: the recordings' transcripts read the key's maamar and not
+# the one the catalog names (`piece_method` `transcript`). `piece_raw_sid` stays the catalog's, so both can be read.
+# With it, both optional: `retitle` pairs of [the words of the title that name the wrong maamar, the right ones] (recordings
+# `title`, with recording_facts `title_method` `transcript` and `source_title`; a title without the words fails the
+# build) and `facets` {"section": [...], "parsha": [...]}, which replace the recordings' (another parsha's maamar).
 OVERRIDES = ('pieces',)
+PREFIX = {'section': 'sec:', 'parsha': 'parsha:'}
+
+
+def retitle(title, rt, must=False):
+    """A title with a refiled recording's `retitle` applied, as is without one. `must`: the words have to be there."""
+    for old, new in rt or ():
+        if must and title.count(old) != 1:
+            raise ValueError(f'overrides/pieces.json: retitle {old!r} is not once in the title {title!r}')
+        title = title.replace(old, new)
+    return title
+
+
+def class_retitle(ctx, rids):
+    """The one `retitle` all these recordings have, else None: their class or series is then renamed too."""
+    x = [(ctx.state['pieces.refiled'].get(i) or {}).get('retitle') for i in rids]
+    return x[0] if x and all(v == x[0] for v in x) else None
 
 
 def validate_override(ctx, name, d):
@@ -84,7 +105,21 @@ def validate_override(ctx, name, d):
     if not isinstance(k, str) or not re.fullmatch(r'piece:[^:\s]+:\d+:\S+', k):
         return 'key must be a piece sid'
     if isinstance(dec, dict):
-        if not dec or not set(dec) <= {'rids', 'label_he', 'ext'} or not isinstance(dec.get('rids', []), list) or \
+        extra = {'method', 'retitle', 'facets'} & set(dec)
+        if extra and (dec.get('method') != 'transcript' or not dec.get('rids')):
+            return 'retitle and facets need "rids" and "method": "transcript" (the only method)'
+        rt = dec.get('retitle', [['a', 'b']])
+        if not isinstance(rt, list) or not rt or any(
+                not isinstance(p, list) or len(p) != 2 or not all(isinstance(x, str) and x for x in p) or p[0] == p[1]
+                for p in rt):
+            return 'retitle must be a list of [words in the title, words to put there]'
+        fc = dec.get('facets', {})
+        if fc and any(r < 1_000_000 for r in dec['rids']):
+            return 'facets are for otzer recordings, whose facets are their class\'s; an HM item has overrides/recordings.json'
+        if not isinstance(fc, dict) or not set(fc) <= {'section', 'parsha'} or \
+                any(not isinstance(v, list) or any(not str(s).startswith(PREFIX[f]) for s in v) for f, v in fc.items()):
+            return 'facets must be {"section": [sec: sids], "parsha": [parsha: sids]}'
+        if not dec or not set(dec) - extra <= {'rids', 'label_he', 'ext'} or not isinstance(dec.get('rids', []), list) or \
                 any(type(r) is not int for r in dec.get('rids', [])):
             return 'an object decision is {"rids": [recording ids], "label_he": text, "ext": [src:ext_id]}, any of them'
         if 'ext' in dec and (not dec['ext'] or not isinstance(dec['ext'], list)):
@@ -622,6 +657,7 @@ def run(ctx):
     ov = ctx.overrides
     split = {}                                          # sid -> label_he or None
     by_hand = {}                                        # sid -> [src:ext_id]
+    refiled = {}                                        # rid -> {'retitle', 'facets'}, the transcript's (recordings, units)
     for d in ov.decisions('pieces'):
         dec = d['decision']
         if not isinstance(dec, dict):
@@ -633,12 +669,19 @@ def run(ctx):
         ch = 'label_he' in dec or 'ext' in dec
         for rid in dec.get('rids', ()):
             ch = ch or rows[rid]['raw'] != d['key']
-            rows[rid].update(raw=d['key'], how='split', hit=None)
+            if dec.get('method') == 'transcript':
+                rows[rid]['catalog'] = rows[rid]['raw']         # finish() gives it as the row's piece_raw_sid
+                refiled[rid] = {k: dec[k] for k in ('retitle', 'facets') if k in dec}
+                if 'parsha' in dec.get('facets', {}):
+                    rows[rid]['occ'] = {x for x in rows[rid]['occ'] if not x.startswith('parsha:')} | \
+                        set(dec['facets']['parsha'])
+            rows[rid].update(raw=d['key'], how=dec.get('method', 'split'), hit=None)
         if 'ext' in dec:
             by_hand[d['key']] = dec['ext']
-        if 'rids' in dec or 'label_he' in dec:
+        if 'rids' in dec and 'method' not in dec or 'label_he' in dec:
             split[d['key']] = dec.get('label_he')
         ov.applied('pieces', d['key'], changed=ch)
+    ctx.state['pieces.refiled'] = refiled
 
     # ---- 4. join the sids that name one maamar
     counts = collections.Counter(r['raw'] for r in rows.values() if r['raw'])
@@ -724,7 +767,7 @@ def finish(ctx, st):
         elif r['hit']:
             out[rid] = (canon_of[r['hit']], r['raw'], r['how'])
         elif r['raw']:
-            out[rid] = (canon_of[r['raw']], r['raw'], r['how'])
+            out[rid] = (canon_of[r['raw']], r.get('catalog') or r['raw'], r['how'])
         else:
             out[rid] = (None, None, r['how'])
     ctx.state['pieces.of_rid'] = out
@@ -1046,8 +1089,15 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     import sections
     rec_secs = {}
     rec_occ = {}
+    refiled_n = collections.Counter()           # sid -> recordings the transcripts' `facets` add to it or take away
     for rid in out:
         f = (facets.get(rid) if rid < 1_000_000 else oz_f.get(cls_of.get(rid))) or {}
+        fix = ctx.state['pieces.refiled'].get(rid, {}).get('facets')
+        if fix:
+            for k, new in fix.items():
+                refiled_n.update(set(new) - set(f.get(k) or []))
+                refiled_n.subtract(set(f.get(k) or []) - set(new))
+            f = {**f, **fix}
         rec_secs[rid] = list(f.get('section') or []) + ([ys_rec[rid][0]] if rid in ys_rec else [])
         rec_occ[rid] = [x for x in (f.get('parsha') or []) + (f.get('cal') or []) if not re.fullmatch(r'cal:\d\d', x)]
     adds, new_secs = sections.rid_sections(ctx.state['pieces.hemshech'], ctx.read_json(hemshech.VOCAB), out, rec_secs,
@@ -1064,6 +1114,8 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
             adds.setdefault(rid, []).append((f'sec:{mel}:v{vol_of[p]}', 'piece_volume'))
     ctx.state['sections.of_rid'] = adds
     sec_n = collections.defaultdict(collections.Counter)
+    for s, n in refiled_n.items():
+        sec_n[s]['otzer'] += n                  # HM items have facets of their own (overrides/recordings.json)
     for rid, xs in adds.items():
         for sec, _how in xs:
             sec_n[sec]['otzer' if rid >= 1_000_000 else 'hm'] += 1
@@ -1226,6 +1278,19 @@ def _selftest():
         ms = maamar_sids(json.load(fh), S.piece_sid)
     assert ms[('samach-vav', 'hachodesh')][0] == 'piece:hemshech_samach_vav:0:החודש_הזה'
     assert ms[('ayin-beis', 'shoftim')][0] != ms[('ayin-beis', 'shoftim-veshotrim')][0]
+    # a maamar the transcript reads (2026-12-24)
+    d = {'key': 'piece:torah_or:0:א', 'decision': {'rids': [1000001], 'method': 'transcript', 'retitle': [['א', 'ב']],
+                                                   'facets': {'section': ['sec:torah_or:noach']}}}
+    assert validate_override(None, 'pieces', d) is None
+    for bad in ({'method': 'heard'}, {'rids': []}, {'retitle': ['א', 'ב']}, {'retitle': [['א', 'א']]},
+                {'facets': {'year': []}}, {'facets': {'section': ['parsha:noach']}}, {'rids': [6507]}):
+        assert validate_override(None, 'pieces', {**d, 'decision': {**d['decision'], **bad}}), bad
+    assert retitle('X א - #1', [['א', 'ב']], must=True) == 'X ב - #1' and retitle('X', None) == 'X' == retitle('X', [['א', 'ב']])
+    try:
+        retitle('X', [['א', 'ב']], must=True)
+        raise AssertionError('words that are not in the title')
+    except ValueError:
+        pass
     # 5. year sections (d1-8)
     assert heb_year(5659) == 'תרנ"ט' and heb_year(5680) == 'תר"פ' and heb_year(5700) == 'ת"ש' and heb_year(5715) == 'תשט"ו'
     wk = {'sefer_hamaamarim': {'genre': 'maamar', 'year_series': ['rashab', 'rayatz', 'rebbe'], 'he': 'ספר המאמרים',
