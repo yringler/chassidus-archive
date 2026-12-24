@@ -43,7 +43,7 @@
    },
    {
     "file": "visits-004.jsonl",
-    "rows": 1324
+    "rows": 1323
    },
    {
     "file": "visits-005.jsonl",
@@ -59,11 +59,11 @@
    },
    {
     "file": "visits-008.jsonl",
-    "rows": 1300
+    "rows": 1301
    },
    {
     "file": "visits-009.jsonl",
-    "rows": 1131
+    "rows": 1129
    }
   ]
  }

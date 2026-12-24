@@ -1130,13 +1130,6 @@
    "pages": 1
   },
   {
-   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4l9hu2o1",
-   "from": [
-    "/baruch-wilhelm/parsha/megillas-esther/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4maw5w50",
    "from": [
     "/baruch-wilhelm/parsha/vaera/"
@@ -1315,6 +1308,13 @@
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k729wbtpj",
    "from": [
     "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k73c05lme",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
    ],
    "pages": 1
   },
@@ -1725,7 +1725,7 @@
  "source_links": {
   "otzerhachassidus.com": 166,
   "video.chasidut.net": 19,
-  "www.chabad.org": 94,
+  "www.chabad.org": 95,
   "www.youtube.com": 47
  }
 }

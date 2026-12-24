@@ -24,7 +24,8 @@ manifest size limits. Columns, in this order (null where the rule does not apply
   title_stem, title_part, title_part_method (recordings columns, row 24): `hm_file_part`: HM items with one
                       title and no part marker in it (`קרבן פסח ברוחניות`, twice) whose file names are one stem
                       and `_part_<n>` with distinct n (file_part): title_stem is the title, title_part that n
-  title_method, source_title   `strip_bidi`: the source title had Unicode bidi controls, removed here
+  title_method, source_title   `transcript` (2026-12-24): the title named another maamar than the transcript reads, and
+                      names the right one here (overrides/pieces.json `retitle`; source_title the original); `strip_bidi`: the source title had Unicode bidi controls, removed here
                       (`title` is the cleaned text, source_title the original); `strip_bidi_rlo_part`: also a part
                       marker typed under a right-to-left override (`21#` → `#12`). text_fields.clean_title
   facet_fill_method   {sid: method} for each sid this module added to `work`, `section`, `parsha` or `genre`
@@ -295,6 +296,11 @@ def apply(ctx, rows):
 
     # gap 17: titles with bidi controls, cleaned before anything reads them again
     for r in rows:
+        x = ctx.state['pieces.refiled'].get(r['rid'])
+        if x and x['source_title'] != r['title']:       # 2026-12-24: retitled by recordings (overrides/pieces.json)
+            r['source_title'], r['title_method'] = x['source_title'], 'transcript'
+            c['title_transcript'] += 1
+            continue
         t, how = text_fields.clean_title(r['title'])
         if how:
             r['source_title'] = r['title']

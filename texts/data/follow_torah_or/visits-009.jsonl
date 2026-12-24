@@ -1,5 +1,3 @@
-{"qid":"rid:82","s":3877.9,"e":3888.1,"sec":"torah_or:yisro/1","p":9,"sure":false,"score":29,"reads":[[3877.9,3888.1,230,284]]}
-{"qid":"rid:82","s":3900.0,"e":3921.8,"sec":"torah_or:yisro/1","p":10,"sure":true,"score":104,"reads":[[3900.0,3921.8,8,144]]}
 {"qid":"rid:82","s":3989.1,"e":3996.9,"sec":"torah_or:yisro/1","p":9,"sure":false,"score":26,"reads":[[3989.1,3996.9,230,299]]}
 {"qid":"rid:82","s":4045.7,"e":4049.3,"sec":"torah_or:yisro/1","p":10,"sure":true,"score":35,"reads":[[4045.7,4049.3,220,266]]}
 {"qid":"rid:84","s":210.8,"e":257.8,"sec":"torah_or:yisro/2","p":1,"sure":true,"score":118,"reads":[[210.8,223.8,90,231],[254.0,257.8,245,274]]}

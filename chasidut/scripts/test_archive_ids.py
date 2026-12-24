@@ -11,6 +11,7 @@ PROJ = os.path.dirname(HERE)
 MONO = os.path.dirname(PROJ)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(MONO, 'otzer', 'scripts'))
+import archive_ids as A  # noqa: E402
 import archive_rules as AR  # noqa: E402
 import shards  # noqa: E402
 
@@ -451,10 +452,36 @@ def test_committed_placement():
     pieces = list(shards.read_shards(os.path.join(PROJ, 'data', 'pieces')))
     used = {s for r in rows for s in r['piece']}
     eq([p['sid'] for p in pieces if p['sid'] not in used], [], 'every minted piece is some row\'s')
-    eq({p['method'] for p in pieces} <= {'dibur_title_new', 'ls_title'}, True, 'minted piece methods')
+    eq({p['method'] for p in pieces} <= {'dibur_title_new', 'ls_title', 'transcript'}, True, 'minted piece methods')
     hm = {r['key']: r for r in rows}
     eq(hm[13806]['cal'], ['cal:07-15'], 'c-ani is a Pesach talk (item_map drop)')
     eq(hm[9855]['work'], ['work:likkutei_torah'], 'c-7lr is Likkutei Torah')
+
+
+def test_refiled():
+    """data/overrides/pieces.json: the maamar the transcript reads, over the one the site names, and what the site said."""
+    eq(A.retitle('א ב ג', [['ב', 'ד']]), 'א ד ג', 'the words of the title that name the wrong maamar change')
+    eq(A.retitle('א ב ג', None), '', 'no new title')
+    for bad in ('א ג', 'ב ב'):
+        try:
+            A.retitle(bad, [['ב', 'ד']])
+            eq(True, False, f'{bad}: the words must be in the title once')
+        except ValueError:
+            pass
+    ov = A.read_piece_overrides()
+    with open(os.path.join(PROJ, 'data', 'refiled.json'), encoding='utf-8') as f:
+        done = {int(k): v for k, v in json.load(f)['items'].items()}
+    eq(set(done), set(ov), 'refiled.json has every item of the overrides')
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
+    items = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'items'))}
+    for k, d in done.items():
+        eq((rows[k]['piece'], rows[k]['piece_method']), ([ov[k]['piece']], 'transcript'), f'item {k}: its maamar')
+        eq(d['piece_catalog'] not in ('', d['piece']), True, f'item {k}: the maamar the site named is kept')
+        eq(d['source_title'], items[k]['title_he'], f'item {k}: the site\'s title is kept')
+    eq(rows[13735]['piece'], ['piece:torah_or:0:ויושט_המלך'], 'part 2 of the series stays with ויושט המלך')
+    new = [p for p in shards.read_shards(os.path.join(PROJ, 'data', 'pieces')) if p['method'] == 'transcript']
+    eq([(p['sid'], p['chabadorg_aid'], p['items']) for p in new], [('piece:torah_or:0:זכור_את_יום_א', 7440955, 2)],
+       'the first זכור את יום השבת is a piece of its own')
 
 
 def test_words_variant():

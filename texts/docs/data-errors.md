@@ -49,6 +49,10 @@ The same check, run over every recording of Torah Or and Likkutei Torah, found m
 
 The recordings of video.chasidut.net and YouTube get their maamar from these same pieces, so they moved with them (`chasidut/scripts/archive_place.py`; rule and counts in [archive-ingest.md](../../chasidut/docs/archive-ingest.md)). 29 moved to the right maamar, 16 that had none got one, 32 kept theirs and got its section, and 4 lost theirs (below).
 
+## Fixed from the transcripts (2026-12-24)
+
+35 classes on Torah Or read another maamar than the catalogs gave them. The table, the evidence and where the catalogs' own words are kept: [follow-torah-or.md](follow-torah-or.md) "What it found in the catalogs".
+
 ## Not a mistake
 
 otzer's 21 recordings of the four 5675 maamarim keep `year` 5672: it is the year otzer gives the whole hemshech, and a recording says what its source says. The maamar's own year, 5675, is in `pieces/`.

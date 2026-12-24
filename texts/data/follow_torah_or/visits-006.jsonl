@@ -505,7 +505,6 @@
 {"qid":"rid:1013506","s":586.5,"e":660.4,"sec":"torah_or:megillas_esther/8","p":12,"sure":true,"score":626,"reads":[[586.5,597.2,0,91],[606.3,626.6,86,167],[637.4,660.4,168,323]]}
 {"qid":"rid:1013506","s":672.2,"e":743.4,"sec":"torah_or:megillas_esther/8","p":13,"sure":true,"score":626,"reads":[[672.2,683.7,0,41],[716.8,723.2,87,117],[732.4,743.4,112,161]]}
 {"qid":"rid:1013506","s":777.9,"e":784.5,"sec":"torah_or:megillas_esther/8","p":14,"sure":true,"score":626,"reads":[[777.9,784.5,20,75]]}
-{"qid":"rid:1013506","s":785.0,"e":792.6,"sec":"torah_or:megillas_esther/11","p":19,"sure":false,"score":35,"reads":[[785.0,792.6,656,686]]}
 {"qid":"rid:1013506","s":812.8,"e":857.4,"sec":"torah_or:megillas_esther/8","p":14,"sure":true,"score":298,"reads":[[812.8,835.3,59,206],[845.9,857.4,207,318]]}
 {"qid":"rid:1013507","s":53.5,"e":164.8,"sec":"torah_or:megillas_esther/8","p":15,"sure":true,"score":136,"reads":[[53.5,100.3,0,173],[136.9,139.3,245,276],[145.1,164.8,186,293]]}
 {"qid":"rid:1013507","s":210.9,"e":308.0,"sec":"torah_or:megillas_esther/8","p":16,"sure":true,"score":107,"reads":[[210.9,216.2,0,39],[251.8,261.0,0,55],[278.5,287.7,56,129],[300.2,308.0,130,165]]}
@@ -1233,3 +1232,4 @@
 {"qid":"rid:2044","s":3167.3,"e":3175.8,"sec":"torah_or:zachor/1","p":27,"sure":true,"score":45,"reads":[[3167.3,3175.8,48,150]]}
 {"qid":"rid:21","s":93.0,"e":98.1,"sec":"torah_or:vayera/1","p":2,"sure":true,"score":41,"reads":[[93.0,98.1,668,708]]}
 {"qid":"rid:21","s":538.4,"e":548.9,"sec":"torah_or:vayera/1","p":5,"sure":false,"score":27,"reads":[[538.4,548.9,423,486]]}
+{"qid":"rid:21","s":765.3,"e":948.7,"sec":"torah_or:vayera/1","p":6,"sure":true,"score":89,"reads":[[765.3,779.1,6,129],[870.2,902.5,146,327],[943.7,948.7,328,392]]}
