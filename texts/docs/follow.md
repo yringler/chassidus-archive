@@ -2,6 +2,8 @@
 
 `data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not by listening. The site shows Hebrew and Yiddish, with a notice that mistakes are to be expected and that the spoken shiur is the authority (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
 
+The same matching on Torah Or: [follow-torah-or.md](follow-torah-or.md).
+
 ## The result (2026-12-23)
 
 | | Classes tried | With sure places | None found | Transcript unusable | Hours of the timed classes | Of them, sure reading |

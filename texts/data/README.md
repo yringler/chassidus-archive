@@ -11,6 +11,23 @@
 | `p` | the paragraph's number in the chapter, from 1. It is Sefaria's division, not Kehot's |
 | `text` | the text with its points, and `\n` for a line break in print. Sefaria's markup and its Vilna page markers are left out |
 
+**Torah Or's text is not here** (owner, 2026-12-24): `scripts/build_maamarim.py` makes it in `work/torah_or.jsonl`, which git ignores, with the fields of Tanya. There `work` is `torah_or`; `section` is `<parsha>/<n>`, the n-th entry of that parsha in chabad.org's contents, and `<parsha>_hosafos/<n>` in the supplements (הוספות), which is not one of the archive's `sec:` ids; and `p` is the paragraph's number in the maamar, by Sefaria's division. `text_id` in `manifest.json` is a hash of it.
+
+`torah_or-maamarim.jsonl`, one row for each maamar or biur:
+
+| Field | Meaning |
+|---|---|
+| `work`, `section` | as above |
+| `title_he`, `chabadorg_aid` | its title and id in chabad.org's contents |
+| `sids` | the archive's ids for it (`piece:…`), from `links/early.jsonl`. The biurim have none |
+| `sefaria_from`, `sefaria_to` | its first and last paragraph in that parsha on Sefaria, as `chapter:paragraph` |
+| `paras`, `chars` | how long it is |
+| `opens` | its first 60 characters |
+| `likeness` | 0 to 1: the share of the title's words that the paragraph opens with |
+| `method`, `conf` | `toc_order+opening_words`: derived, by the rule in [../docs/follow-torah-or.md](../docs/follow-torah-or.md); `read`: set by reading, where the rule was wrong. `sure`, or `likely`: a person should look |
+
+`torah_or-pages.jsonl`, one row for each column of the Vilna print, as Sefaria marks it: `section` and `p`, the paragraph it begins in; `at`, the character of that paragraph; `page` (`לג,ב`).
+
 `links/*.jsonl`, one row for each of the archive's ids that has a page online. No text. An id is in one file only: `tanya.jsonl`, `early.jsonl` (the Alter Rebbe to the Tzemach Tzedek), `later.jsonl` (the Maharash to the Rayatz), `rebbe.jsonl` (the Rebbe), and `pieces-*.jsonl` (what `unified/` had already linked and no other file has):
 
 | Field | Meaning |
@@ -53,6 +70,8 @@
 | `score` | how strong its best match is |
 | `reads` | `[from second, to second, first character, last character]` of the paragraph's `text`, counted from 0, the last one not included |
 
-`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said.
+`follow_torah_or/`: the same two tables for the classes on Torah Or, with `sec` = `torah_or:<parsha>/<n>`. No site reads it yet: [../docs/follow-torah-or.md](../docs/follow-torah-or.md). `text_id` in its `manifest.json` names the text its characters count in, and is the `text_id` of `torah_or` in `manifest.json` here.
+
+`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for Torah Or too.
 
 Not included: the title page, the approbations and the compiler's foreword.
