@@ -58,10 +58,14 @@ def main():
         size += n
         total += 1
     flush()
-    with open(os.path.join(DATA, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"texts": {"tanya": {"rows": total, "files": files, "source": "Sefaria",
-                                       "version": "Kehot Publication Society", "license": "CC-BY-NC",
-                                       "copyright": "© Kehot Publication Society"}}}, f, ensure_ascii=False, indent=1)
+    path, texts = os.path.join(DATA, "manifest.json"), {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            texts = json.load(f)["texts"]                 # the other texts have their own scripts
+    texts["tanya"] = {"rows": total, "files": files, "source": "Sefaria", "version": "Kehot Publication Society",
+                      "license": "CC-BY-NC", "copyright": "© Kehot Publication Society"}
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"texts": texts}, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(total, "rows,", files)
 
