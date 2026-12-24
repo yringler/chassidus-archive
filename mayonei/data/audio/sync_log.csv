@@ -1,2 +1,4 @@
 ﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
 2026-12-24T21:45:55Z,2026-12-24T21:46:22Z,27,"--project mayonei --no-build --compared-only --only 1tfifkzvxb5CDc9X1njIiZhNX33bybHAT,1hpzohydxUNw_xUztWSXeik5AoossQuq4,1wa8gsMEnk9OiHWKPFoRrmLfR2aqQQR9A,197FLsVaC8IBPUutSKN1fYN8rH5ksw2c9,16kkov3gUtGtsPJdoczrv_Ccs0jIeOmKx --jobs 3 --tmp-dir ../tmp",copy-1,2509,0,5,new=5,new=5,0,554080008,554080008,7.672,
+2026-12-24T21:47:41Z,2026-12-24T21:49:34Z,113,--project mayonei --no-build --compared-only --jobs 4 --show 0 --tmp-dir ../tmp,copy-1,2509,5,109,new=2491;noop=5,held=67;new=37,0,3446923584,3446923584,46.465,
+2026-12-24T21:51:00Z,2026-12-24T21:53:24Z,144,--project mayonei --no-build --compared-only --jobs 4 --show 0 --tmp-dir ../tmp,copy-1,2509,109,178,held=67;new=2387;noop=42,held=8;new=61,0,5981929754,5981929754,75.221,
