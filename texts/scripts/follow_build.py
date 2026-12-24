@@ -7,8 +7,9 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
     python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
 
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
-Classes are chosen by the catalogs and need a full transcript by the model of the language spoken. English
-transcripts spell Hebrew in English letters, so English classes have no row.
+Classes are chosen by the catalogs and need a full transcript by the model of the language spoken. A transcript in
+English spells the Hebrew that is read in English letters, so an English class needs one by the Hebrew model as well,
+and is matched by that; without it, it has no row (../docs/follow-rambam.md, "The English classes").
 """
 import argparse
 import collections
@@ -47,7 +48,10 @@ def background(lang):
 def classes(book):
     """[(catalog row, transcript row)]: every recording on the book with a transcript that can be used."""
     spoken = T.spoken_langs()
-    files, _ = wanted.choose(list(sources.jsonl("transcripts/data/files/*/*.jsonl")), spoken)
+    rows = list(sources.jsonl("transcripts/data/files/*/*.jsonl"))
+    files, _ = wanted.choose(rows, spoken)
+    hebrew, _ = wanted.choose([r for r in rows if r["lang"] == "he" and spoken.get(r["qid"]) == "en"], {})
+    files = {**files, **hebrew}
     return sorted(((t, files[t["qid"]]) for t in sources.targets()
                    if book.has(t) and t["qid"] in files
                    and files[t["qid"]]["lang"] in F.DROP and "genre:rebbe_voice" not in t["genre"]), key=lambda x: x[0]["qid"])
@@ -148,7 +152,7 @@ def place(a):
     book = books.BOOKS[a.book]()
     folder = placed(a)
     os.makedirs(folder, exist_ok=True)
-    matchers, done = {}, 0
+    matchers, done, spoken = {}, 0, T.spoken_langs()
     only = some(a, book)
     for t, f in [x for x in classes(book) if only is None or x[0]["qid"] in only][n - 1::of]:
         out = os.path.join(folder, f"{t['qid'].replace(':', '-')}.json")
@@ -163,7 +167,7 @@ def place(a):
         grade, _ = T.grade(doc)
         vs = [] if grade == "D" else matchers[lang].place(doc, book.catalog(t), book.wider(t))
         with open(out + ".part", "w", encoding="utf-8") as h:
-            json.dump({"qid": t["qid"], "content_id": content, "text_id": book.text_id, "lang": lang, "grade": grade, "audio_url": doc["audio"]["url"],
+            json.dump({"qid": t["qid"], "content_id": content, "text_id": book.text_id, "lang": lang, "spoken": spoken.get(t["qid"]) or lang, "grade": grade, "audio_url": doc["audio"]["url"],
                        "audio_sha256": doc["audio"]["sha256"], "audio_s": round(doc["audio"]["duration_s"], 1),
                        "catalog": book.catalog(t), "visits": vs}, h, ensure_ascii=False)
         os.replace(out + ".part", out)
@@ -213,7 +217,7 @@ def class_rows(d, book, texts):
     s = summary(vs)
     secs = [c["sec"] for c in s["chapters"]]
     head = {"qid": d["qid"], "status": "timed" if secs else "unusable" if d["grade"] == "D" else "none",
-            **{k: d[k] for k in ("lang", "content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
+            "lang": (spoken := d.get("spoken", d["lang"])), **({"by": d["lang"]} if spoken != d["lang"] else {}), **{k: d[k] for k in ("content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
             "catalog_agrees": any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None}
     return head, [{"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}} for v in vs] if secs else []
 
