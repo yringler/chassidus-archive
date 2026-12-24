@@ -3,11 +3,13 @@
 
 Reads data/items/ and data/youtube/playlists/; writes data/youtube_decisions/ (include, exclude: the audio pass's
 allow-list) and data/youtube_waiting/ (videos that title, playlist and length do not settle: held until a transcript
-does). Every video lands in exactly one of the two. The first rule that applies wins; `rule` names it.
+does). data/owner_review.jsonl holds the owner's answers by video id: they settle a video that would wait. Every video lands in exactly one of the two. The first rule that applies wins; `rule` names it.
 Run from the monorepo root: python3 dalfin/scripts/decide.py [--dry-run]
 """
+import json
 import os
 import re
+import shutil
 import sys
 from collections import Counter, defaultdict
 
@@ -122,13 +124,30 @@ def decide(n, title, seconds, playlists):
     return 'wait', 'topic_title', 'title gives a topic but not what is taught'
 
 
+def settle(result, review):
+    """The owner's review of the waiting videos: a yes comes in, anything else stays out. Never touches a settled one."""
+    if result[0] != 'wait' or review is None:
+        return result
+    if review['decision'] == 'include':
+        return 'include', 'owner_yes', 'the owner said yes, going by the title'
+    return 'exclude', 'owner_not_yes', 'reviewed by the owner, going by the title, without a yes'
+
+
+def load_review():
+    with open(os.path.join(PROJ, 'data', 'owner_review.jsonl'), encoding='utf-8') as f:
+        return {r['video_id']: r for r in map(json.loads, f)}
+
+
 def main(argv):
+    review = load_review()
     pl = {p['playlist_id']: p['title'].strip() for p in shards.read_shards(os.path.join(PROJ, 'data/youtube/playlists'))}
     rows = sorted(shards.read_shards(os.path.join(PROJ, 'data/items')), key=lambda r: r['n'])
     out, hours, rules = [], defaultdict(float), Counter()
     for r in rows:
-        d, rule, why = decide(r['n'], r['title'] or '', r['duration_s'], [pl.get(p[0], '') for p in r['playlists'] or []])
-        out.append({'n': r['n'], 'video_id': r['item_id'].split(':', 1)[1], 'decision': d, 'method': METHOD if rule != 'by_hand' else 'by_hand',
+        vid = r['item_id'].split(':', 1)[1]
+        d, rule, why = settle(decide(r['n'], r['title'] or '', r['duration_s'], [pl.get(p[0], '') for p in r['playlists'] or []]),
+                              review.get(vid))
+        out.append({'n': r['n'], 'video_id': vid, 'decision': d, 'method': 'by_hand' if rule in ('by_hand', 'owner_yes', 'owner_not_yes') else METHOD,
                     'rule': rule, 'reason': why})
         hours[d] += (r['duration_s'] or 0) / 3600
         rules[d, rule] += 1
@@ -136,8 +155,11 @@ def main(argv):
         print(d, sum(o['decision'] == d for o in out), f'{hours[d]:.0f} h', {k[1]: v for k, v in rules.most_common() if k[0] == d})
     if '--dry-run' not in argv:
         for folder, keep in (('youtube_decisions', ('include', 'exclude')), ('youtube_waiting', ('wait',))):
-            shards.write_shards(os.path.join(PROJ, 'data', folder), [o for o in out if o['decision'] in keep], 'n',
-                                built_by='dalfin/scripts/decide.py')
+            picked = [o for o in out if o['decision'] in keep]
+            if picked:
+                shards.write_shards(os.path.join(PROJ, 'data', folder), picked, 'n', built_by='dalfin/scripts/decide.py')
+            else:   # nothing is waiting: no folder, rather than an old list
+                shutil.rmtree(os.path.join(PROJ, 'data', folder), ignore_errors=True)
     return out
 
 

@@ -8,9 +8,9 @@
   "hours_listed": 888.8,
   "playlists": 73,
   "stable_key": "item_id: yt:<video id>",
-  "included": 1428,
-  "waiting_for_transcript": 366,
-  "excluded": 965
+  "included": 1499,
+  "waiting": 0,
+  "excluded": 1260
  },
  "files": [
   {
@@ -35,7 +35,11 @@
   },
   {
    "path": "data/youtube_waiting/",
-   "about": "videos held until a transcript"
+   "about": "videos held for a decision; absent when there are none"
+  },
+  {
+   "path": "data/owner_review.jsonl",
+   "about": "the owner's answers on the videos that waited"
   },
   {
    "path": "docs/decisions.md",

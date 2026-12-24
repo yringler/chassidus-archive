@@ -1,83 +1,12 @@
-{"n":1913,"video_id":"RCUwNVWCaE0","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1914,"video_id":"i7bU2MfpQus","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1915,"video_id":"XtmyWlBuCso","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1916,"video_id":"h2Gskl4ZZFE","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1917,"video_id":"JJSERsJvCMY","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1918,"video_id":"rAZA50Rc31c","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1919,"video_id":"o5gBuO8Q9zw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1925,"video_id":"HeAFGPAWWgk","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1926,"video_id":"SZgaJKuQAw4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1927,"video_id":"qyzNCZKEFsI","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1928,"video_id":"Gi6Glf8rqXM","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1929,"video_id":"OdDylSPn1RQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1930,"video_id":"Ez0Sca424Vg","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1931,"video_id":"RV-JR1KQpXU","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1933,"video_id":"TuU4J9UjyBY","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1934,"video_id":"1xpuKlMVWOg","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
-{"n":1935,"video_id":"ymQddJUNlno","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1936,"video_id":"dYzj3tmGn_o","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1937,"video_id":"4IL9G2N26_M","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1938,"video_id":"2HP-K4L0nnE","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
-{"n":1939,"video_id":"6BgssYA32-g","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1940,"video_id":"iUU4EcbtHaE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1941,"video_id":"scFKIodBs2M","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1942,"video_id":"q6cGKm5kLG8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1943,"video_id":"S46t6m4upL4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1944,"video_id":"hzo5ERaNM5g","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
-{"n":1945,"video_id":"VWMj66CiYsw","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1946,"video_id":"2xsSXwTU18g","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1947,"video_id":"xzScQeijIck","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1948,"video_id":"4Hk0l2PXdcE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1950,"video_id":"XGB8ID5krR4","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
-{"n":1951,"video_id":"VV5psCXm99E","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1953,"video_id":"j5ujRefpMGY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1954,"video_id":"1fg47cRgvhM","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1955,"video_id":"hOqxuGW3Xu0","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1956,"video_id":"uI5WQ-biPgk","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1957,"video_id":"V3fixMaiKU8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1958,"video_id":"-PpPtLR1Qb4","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1960,"video_id":"eGtb6wLceyc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1962,"video_id":"0_Zk7aBCgTM","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1963,"video_id":"XtZ1euCCYcg","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1964,"video_id":"2cG9B3S4vFY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1966,"video_id":"7ssOMpz1-2s","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1967,"video_id":"iDtf-uYzKrE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1968,"video_id":"_XyxfowRZmI","decision":"include","method":"title_playlist_length","rule":"tanya_playlist","reason":"in his Tanya playlist"}
-{"n":1969,"video_id":"PNk9TtS6aq4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1970,"video_id":"6tO7uNv80bI","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1971,"video_id":"VcgSR_zuy_U","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1972,"video_id":"G8m4V3GD0KE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Igeres Hateshuva\""}
-{"n":1973,"video_id":"VEdGLS9uySw","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1974,"video_id":"kakVdlU1mGE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1975,"video_id":"dRG-ICafijs","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1977,"video_id":"DURaemDN7wE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1978,"video_id":"zYZsv0tf0e0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1979,"video_id":"cP4MqGN4-w4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1980,"video_id":"I2QBRn09LJE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1981,"video_id":"wyzvlG--nQo","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1982,"video_id":"kjZfSeFftZc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1983,"video_id":"AA-QRAq19Po","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1984,"video_id":"wbUUVUalOeU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1985,"video_id":"3mUhT30oRY0","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1986,"video_id":"kzZZ2RvpcDA","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1987,"video_id":"GEvidQqD0lU","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1988,"video_id":"9MI6YYGNxj4","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1989,"video_id":"oGGJEpJi-oI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1990,"video_id":"Bi5M6rK_zBI","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
-{"n":1993,"video_id":"Q57VjUzhCxs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1994,"video_id":"AuTyQj2xZrk","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1995,"video_id":"Hc2nd6Wn13g","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":1996,"video_id":"8HF2B0QBc2c","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":1997,"video_id":"i44EXdOaZrQ","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1998,"video_id":"hvWincZOjsU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1999,"video_id":"1obBj4zNuC8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2000,"video_id":"RZQhoLsxqMs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2001,"video_id":"x4GscHKgJMc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2002,"video_id":"H_9XBYjlK68","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2003,"video_id":"34dzkhaTG6I","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2004,"video_id":"d9JOzD4NvL0","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2005,"video_id":"HFM0SAqCORY","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2006,"video_id":"dbRtrDDflzo","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2007,"video_id":"lh6BJ-m4gEo","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2008,"video_id":"TQ1YhaPkrnM","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":2009,"video_id":"rpLZuuiR_bo","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":2010,"video_id":"FXWwB_HkR2A","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2011,"video_id":"U59RgB3JI68","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2012,"video_id":"OqXiz_Ne2KI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
@@ -85,12 +14,14 @@
 {"n":2014,"video_id":"efPZ_IkaRAQ","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2015,"video_id":"gggyhDzfXL4","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2016,"video_id":"K7Bv5QaOCbE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2017,"video_id":"v8wXhPT6yq8","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2018,"video_id":"g-iFvrvbYOQ","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2019,"video_id":"TiYaUHpLaGk","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2020,"video_id":"XzMhsHQGxfc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2021,"video_id":"AxeXwq0bxes","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2022,"video_id":"sVBlWyW-kco","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2023,"video_id":"0-qwTd5haVU","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":2024,"video_id":"ok4QAwkr4PU","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2025,"video_id":"2Gk7yCV8Vs8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2026,"video_id":"Cl3obZ5vtrQ","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2027,"video_id":"aYdWZ-Hb5sE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
@@ -98,6 +29,7 @@
 {"n":2029,"video_id":"lYnv-I5ytqs","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2030,"video_id":"IDt-Ea9iQbw","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2031,"video_id":"Q1aVBpSZx00","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2032,"video_id":"yXBuWJ7ZJ-Q","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":2033,"video_id":"w839OOy02tw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2034,"video_id":"VzAgrB3dDZE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2035,"video_id":"Hb7Xk5fevHk","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
@@ -105,6 +37,7 @@
 {"n":2037,"video_id":"jaGgt0xNB80","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2038,"video_id":"RfSvoA6G4Zo","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2039,"video_id":"YdRESchEOtI","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":2040,"video_id":"hXXJqwV7dLk","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2041,"video_id":"vlNbmUBksWk","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2042,"video_id":"wR8Mxt9Bvw0","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2043,"video_id":"g_D25JwBz1A","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
@@ -136,6 +69,7 @@
 {"n":2069,"video_id":"4Z_62w6Cqak","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2070,"video_id":"YWwRDl0SbnU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2071,"video_id":"XUiK7ask-qQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2072,"video_id":"__CCWbFy-A8","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2073,"video_id":"TcjgxburXvI","decision":"exclude","method":"title_playlist_length","rule":"not_a_class","reason":"title says a person, place, song or news item"}
 {"n":2074,"video_id":"lkjcO_D_Zs0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2075,"video_id":"6S3LVux-qMc","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya: Igeres HaKodesh\""}
@@ -154,11 +88,15 @@
 {"n":2088,"video_id":"eo0Z6_djSAs","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2089,"video_id":"fNb3wWv4O9Q","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2090,"video_id":"_RfzoaiyaXE","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":2091,"video_id":"RcMSKGVaiQ0","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2092,"video_id":"4j_p8xysgCQ","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2093,"video_id":"s4enyOQ8pmQ","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2094,"video_id":"TOas94zZ-hw","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2095,"video_id":"lh97-gRuaMI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2096,"video_id":"9-J1_6IYFuo","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2097,"video_id":"LKPpHAZdnqQ","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2098,"video_id":"0cqUl7SRSWk","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2099,"video_id":"DImIjoE55zA","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2100,"video_id":"OqqoknqQ5T8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2101,"video_id":"8nlZv9Igfs0","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (commentary)"}
 {"n":2102,"video_id":"ayovYYSLJEQ","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
@@ -167,6 +105,7 @@
 {"n":2105,"video_id":"zc1jbOuTsHs","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2106,"video_id":"fe2qxcrRTWQ","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
 {"n":2107,"video_id":"lNUdQDq1SvY","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya- Igeres HaKodesh\""}
+{"n":2108,"video_id":"5_65uq8Mglo","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2109,"video_id":"JQvj7ToniRc","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2110,"video_id":"w-wzfSUNfSQ","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2111,"video_id":"75FGMzJz8Eo","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
@@ -198,3 +137,64 @@
 {"n":2137,"video_id":"YtTNW9sHE1M","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2138,"video_id":"AWtNm5ToaVo","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":2139,"video_id":"nFduUnrtn34","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2140,"video_id":"7xlAjvUyI90","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2141,"video_id":"hfvpSsTKoc8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2142,"video_id":"yRwHiQ4jE0Q","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2143,"video_id":"2Zvb3aegxgw","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2144,"video_id":"E9S4FwX-X1k","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2145,"video_id":"15QKoGNmk1U","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2146,"video_id":"08-xJkGZnLE","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2147,"video_id":"1JEJyfdX8ys","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2148,"video_id":"BFGnFmbKz7I","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2149,"video_id":"aVYBka3LbpA","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
+{"n":2150,"video_id":"CPfXAazQGNs","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
+{"n":2151,"video_id":"MdHSEzJyen4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2152,"video_id":"1L84oV_Sa_w","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2153,"video_id":"BKVaTJe8E3w","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2154,"video_id":"fXHlkTHT85I","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2155,"video_id":"AmUTh31qo-U","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":2156,"video_id":"Km5HKiTIJYI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2157,"video_id":"9ZbRSIh9CoE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2158,"video_id":"lc42LyRRYfU","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":2159,"video_id":"1koS7YIXo6I","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2160,"video_id":"sbZCe_wuFhQ","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2161,"video_id":"KZT8cIjvI6M","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":2162,"video_id":"_E-Qlwc66wo","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
+{"n":2163,"video_id":"hTz6vpbIBVE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2164,"video_id":"Og2pnF08B1k","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2165,"video_id":"xsP4vzCgqoc","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2166,"video_id":"K3-WK0ajWZ0","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2167,"video_id":"Ze2oOtkHTmw","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2168,"video_id":"maL_SRFnqjU","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2169,"video_id":"nq-t92v3bkk","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
+{"n":2170,"video_id":"Wka6jXl0gJE","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (commentary)"}
+{"n":2171,"video_id":"cJAPx3HYUu4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2172,"video_id":"a5Wz3L5vVfo","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2173,"video_id":"v4jKelPdI3E","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2174,"video_id":"yaIbIKs0apA","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
+{"n":2175,"video_id":"IXv8kxhEvxE","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2176,"video_id":"KkvWlFzgmh8","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2177,"video_id":"oVPkhlk4KVM","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2178,"video_id":"hZkXYwZh7Uk","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2179,"video_id":"dP7779a41Ps","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2180,"video_id":"0fVCXgqp71g","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2181,"video_id":"0CgVXj3jve0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2182,"video_id":"UeHKk-Kw66I","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2183,"video_id":"LrORILbb1r8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2184,"video_id":"BuPVhOOOF1M","decision":"exclude","method":"title_playlist_length","rule":"other_playlist","reason":"in a playlist of another kind (commentary)"}
+{"n":2185,"video_id":"C3uTbgb_BYQ","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2186,"video_id":"AnoBt6dYy-s","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2187,"video_id":"KdGzrf8oOSM","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2188,"video_id":"GUXXJlgiF1w","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2189,"video_id":"PrMKkCvoM2o","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2190,"video_id":"PM73AI4_c2w","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2191,"video_id":"3v3F0UXhZO8","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2192,"video_id":"BYrIvS8fmrM","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2193,"video_id":"rfucR_GjSB4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2194,"video_id":"RL-oKjmr8nw","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
+{"n":2195,"video_id":"hWLkSjalKFw","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2196,"video_id":"BAPonsz5zVo","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
+{"n":2197,"video_id":"eNXALUswFVg","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2198,"video_id":"YJV4suLILRg","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2199,"video_id":"vTPnY2uVQI4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
+{"n":2200,"video_id":"rU3b87lelSg","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Tanya - Kuntres Acharon\""}
