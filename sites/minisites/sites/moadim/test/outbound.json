@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 481
+   "pages": 480
   },
   {
    "href": "/farbrengen/",
@@ -695,7 +695,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 481
+   "pages": 480
   },
   {
    "href": "/yomi/",
@@ -1040,12 +1040,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 481
+   "pages": 480
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 13744,
+  "distinct": 13714,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -1061,7 +1061,7 @@
   "otzerhachassidus.com": 1,
   "podcasters.spotify.com": 139,
   "t.me": 2,
-  "video.chasidut.net": 2374,
+  "video.chasidut.net": 2344,
   "www.hebcal.com": 1,
   "www.youtube.com": 2823,
   "zichronos.app": 278

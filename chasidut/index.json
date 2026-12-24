@@ -67,7 +67,7 @@
     {"path": "data/overrides/spoken_lang.json", "about": "the owner's spoken-language decisions (method owner_override); win over spoken_lang/"},
     {"path": "data/overrides/spoken_lang_series/", "about": "shards, per series (undecided first): decided language or owner review, sampled rows, per-clip labels, model, confidence"},
     {"path": "data/transcript_checks/manifest.json", "about": "the 131 size_otzer_B items compared with their archive recording by full transcript: verdict (78 same, 51 different, 2 without a transcript), word overlap, time offset; counts, rule and control in data/transcript_checks.json", "key": "key"},
-    {"path": "data/overrides/transcript_duplicates.json", "about": "the pairs transcript_checks found the same and the owner approved merging (9)"},
+    {"path": "data/overrides/transcript_duplicates.json", "about": "the pairs transcript_checks found the same and the owner approved merging (78)"},
     {"path": "data/overrides/duplicates.json", "about": "audio check: chasidut item -> the HM recording it is (r, offset, windows, parts); pairs checked different and unclear"},
     {"path": "scripts/audio_overrides.py", "about": "language ID and duplicate audio checks -> data/overrides/"},
     {"path": "scripts/archive_ids.py", "about": "builds archive_ids/, series/, pieces/, archive_review/, archive_ids.json; reads data/overrides/ when present"},
