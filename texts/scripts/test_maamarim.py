@@ -46,11 +46,6 @@ class Place(unittest.TestCase):
 
 
 class Text(unittest.TestCase):
-    def test_page_marks_leave_the_text_and_keep_their_place(self):
-        text, pages = M.page_marks('<i data-overlay="Vilna Pages" data-value="ל,ג"></i> <b>ויהי מקץ</b> שנתים <i data-overlay="Vilna Pages" data-value="ל,ד"></i> ימים')
-        self.assertEqual(text, "ויהי מקץ שנתים ימים")
-        self.assertEqual(pages, [[0, "ל,ג"], [text.index("ימים"), "ל,ד"]])
-
     def test_the_places_are_in_the_version_of_the_text_that_the_manifest_names(self):
         def manifest(*path):
             with open(os.path.join(books.DATA, *path, "manifest.json"), encoding="utf-8") as f:

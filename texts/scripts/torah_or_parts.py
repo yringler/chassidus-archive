@@ -32,7 +32,7 @@ PARTS = {          # our section, in the order of the book -> (Sefaria's referen
     "vayakhel_hosafos": ("Torah Ohr, Supplements, Vayakhel", 7440741),
     "megillas_esther_hosafos": ("Torah Ohr, Supplements, Megillat Esther", 7440742),
 }
-# Places set by reading, where the rule was wrong: (part, number in chabad.org's contents) -> Sefaria's chapter and paragraph
+# Places set by reading, where the rule was wrong: (part, number in chabad.org's contents) -> the id of its first line in the package
 READ = {
-    ("shemos", 5): (4, 10),          # "ערבים עלי": the maamar opens "להבין מארז"ל ע"פ כי טובים דודיך מיין. ערבים עלי"; the rule took a later quotation (4:19)
+    ("shemos", 5): "xbdrsjvc",       # (4:10) "ערבים עלי": the maamar opens "להבין מארז"ל ע"פ כי טובים דודיך מיין. ערבים עלי"; the rule took a later quotation (4:19)
 }

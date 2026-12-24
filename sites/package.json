@@ -13,6 +13,7 @@
     "apps/archive",
     "apps/explore",
     "apps/home",
+    "apps/texts",
     "minisites"
   ],
   "scripts": {
@@ -22,6 +23,7 @@
     "build:explore": "npm run build --workspace @tlt/explore --",
     "build:mini": "npm run build --workspace @tlt/minisites --",
     "build:home": "npm run build --workspace @tlt/home --",
+    "build:texts": "npm run build --workspace @tlt/texts --",
     "build": "npm run build:data && npm run verify && npm run build:mini && npm run build:archive && npm run build:explore && npm run build:home",
     "check:links": "tsx test/cross-site.ts",
     "check:mini": "tsx minisites/test/collection.ts",

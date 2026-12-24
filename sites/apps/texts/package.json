@@ -1,0 +1,16 @@
+{
+  "name": "@tlt/texts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The printed texts with the classes' places in them, one JSON file a chapter or maamar (Worker shiurim-texts)",
+  "scripts": {
+    "build": "tsx src/build.ts"
+  },
+  "dependencies": {
+    "@tlt/data": "0.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.0"
+  }
+}

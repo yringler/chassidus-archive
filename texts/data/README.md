@@ -1,6 +1,6 @@
 # texts/data
 
-`manifest.json` lists the files of each text, with its source, version, license and copyright line.
+`manifest.json` lists the files of each text, with its source, version, license and copyright line; `package`, the npm package and version it is from; and `text_id`, a hash of the text that changes with any word.
 
 `tanya-01.jsonl` … `tanya-06.jsonl`, in the order of the book. 1,578 rows, one for each paragraph as Sefaria divides it:
 
@@ -9,9 +9,11 @@
 | `work` | the archive's work id (`unified/data/vocab/works.json`): `tanya/likkutei_amarim`, `tanya/shaar_hayichud`, `tanya/igeres_hateshuva`, `tanya/igeres_hakodesh`, `tanya/kuntres_acharon` |
 | `section` | the chapter or siman, as in the archive's `sec:<work>:<section>` ids. The introduction to Shaar HaYichud is `חינוך_קטן` |
 | `p` | the paragraph's number in the chapter, from 1. It is Sefaria's division, not Kehot's |
-| `text` | the text with its points, and `\n` for a line break in print. Sefaria's markup and its Vilna page markers are left out |
+| `id` | the line's permanent id in the package. It stays when the line is edited or gets another number |
+| `text` | the text with its points, on one line |
+| `breaks` | only in a paragraph that opens with the heading הגהה: the character after which a new line of print begins. Derived from `text` by that word alone (`breaks` in `scripts/package.py`), because the package does not say where lines of print end. It finds 22 of the 23 breaks Sefaria marks; the other is in the opening of Kuntres Acharon |
 
-**Torah Or's text is not here** (owner, 2026-12-24): `scripts/build_maamarim.py` makes it in `work/torah_or.jsonl`, which git ignores, with the fields of Tanya. There `work` is `torah_or`; `section` is `<parsha>/<n>`, the n-th entry of that parsha in chabad.org's contents, and `<parsha>_hosafos/<n>` in the supplements (הוספות), which is not one of the archive's `sec:` ids; and `p` is the paragraph's number in the maamar, by Sefaria's division. `text_id` in `manifest.json` is a hash of it.
+**Torah Or's text is not here** (owner, 2026-12-24): `scripts/build_maamarim.py` makes it in `work/torah_or.jsonl`, which git ignores, with `id` and the other fields of Tanya. There `work` is `torah_or`; `section` is `<parsha>/<n>`, the n-th entry of that parsha in chabad.org's contents, and `<parsha>_hosafos/<n>` in the supplements (הוספות), which is not one of the archive's `sec:` ids; and `p` is the paragraph's number in the maamar, by Sefaria's division. `text_id` in `manifest.json` is a hash of it.
 
 `torah_or-maamarim.jsonl`, one row for each maamar or biur:
 
@@ -69,6 +71,9 @@
 | `sure` | whether a page may show it. The others are kept for study |
 | `score` | how strong its best match is |
 | `reads` | `[from second, to second, first character, last character]` of the paragraph's `text`, counted from 0, the last one not included |
+| `kept` | only after a change of the text: the lowest share of a reading's letters that was still there when it was moved ([../docs/package.md](../docs/package.md)) |
+
+`follow/held-*.jsonl`, only when there are any: readings that could not be moved surely into a new version of the text and wait for a new match. `qid`, `s`, `e`; `id`, the line they were in; `sure`, as it was; `score`, the best place found.
 
 `follow_torah_or/`: the same two tables for the classes on Torah Or, with `sec` = `torah_or:<parsha>/<n>`. No site reads it yet: [../docs/follow-torah-or.md](../docs/follow-torah-or.md). `text_id` in its `manifest.json` names the text its characters count in, and is the `text_id` of `torah_or` in `manifest.json` here.
 

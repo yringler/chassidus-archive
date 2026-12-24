@@ -2,7 +2,7 @@
 
 Where in the printed text of Torah Or a class is, second by second: the whole sefer, with its supplements. The matching is the one built for Tanya ([follow.md](follow.md)). What is new is how the text is cut into maamarim, and a second try for classes that seem to be filed wrongly.
 
-**Nothing on the sites uses it.** It is in a folder of its own, `data/follow_torah_or/`, that no site reads. The owner's decision (2026-12-24): this is data matching only, and showing it waits for the npm package with Sefaria's texts from his Emunas app.
+**Nothing on the sites uses it.** It is in a folder of its own, `data/follow_torah_or/`, that no site reads. The owner's decision (2026-12-24): this is data matching only, and showing it waits for him. The text comes from the npm package seforim-offline since the same day: [package.md](package.md).
 
 **The text is not in the repository** (owner, 2026-12-24: it is too much of it). `scripts/fetch.py` and `build_maamarim.py` make it in `work/`, which git ignores. What is kept is where things are in it.
 
@@ -101,15 +101,13 @@ Nobody has listened, and nothing in the catalogs was changed. In 59 classes the 
 
 ## When the text changes
 
-Positions in `visits-*.jsonl` are characters of `text` in `work/torah_or.jsonl`, and mean nothing in another text. `text_id` in both manifests is a hash of that text. `follow_build.py place` matches a class again when its `text_id` is not the current one, `write` refuses places from another text, and a test compares the two manifests. Where a text comes from is known only to `scripts/fetch.py`, `torah_or_parts.py` and `build_maamarim.py`; the matching asks `scripts/books.py`.
-
-The owner's direction (also 2026-12-24) is that such an update should one day run by itself, estimate how good the new match is and accept what is above a threshold, perhaps as a build artifact published to a worker of its own. That is not built. `likeness`, `score` and `text_id` are there for it.
+`scripts/update.py` takes a new version of the package and moves the places into it: [package.md](package.md). It stops when a maamar would begin at another line than before, because then `sec` would no longer mean the same maamar; the right line goes in `READ`.
 
 ## Rebuild
 
 ```
 pip install numpy numba
-python3 -I texts/scripts/fetch.py torah_or                                             # 31 requests, about 1.5 minutes
+python3 -I texts/scripts/fetch.py
 python3 -I texts/scripts/build_maamarim.py
 python3 texts/scripts/follow_build.py place --book torah_or --cache DIR --part 1/4     # and 2/4, 3/4, 4/4 at the same time: about 50 minutes on 4 processors
 python3 texts/scripts/follow_build.py write --book torah_or --cache DIR

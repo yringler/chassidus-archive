@@ -19,7 +19,7 @@ const visit = (qid: string, s: number, sec: string, p: number, sure = true): obj
 const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100 });
 put('sites/config/follow.json', { note: '', langs: ['he'] });
 put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', copyright: 'C', license: 'L' } } });
-put('texts/data/t.jsonl', [{ work: 'tanya/x', section: '1', p: 1, text: 'אבגד הוז' }, { work: 'tanya/x', section: '2', p: 1, text: 'חטיכ' }]);
+put('texts/data/t.jsonl', [{ work: 'tanya/x', section: '1', p: 1, text: 'אבגד הוז' }, { work: 'tanya/x', section: '2', p: 1, text: 'חטיכ למ', breaks: [5] }]);
 put('texts/data/follow/manifest.json', { files: { classes: file('c.jsonl'), visits: file('v.jsonl') } });
 put('texts/data/follow/c.jsonl', [row('cn:1', 'he', 'https://a/1.mp3'), row('cn:2', 'yi', 'https://a/2.mp3'), row('cn:3', 'he', 'https://a/3.mp3'), row('cn:4', 'he', 'https://a/4.mp3')]);
 put('texts/data/follow/v.jsonl', [visit('cn:1', 10, 'tanya/x:1', 1), visit('cn:1', 20, 'tanya/x:2', 1), visit('cn:1', 30, 'tanya/x:1', 1, false), visit('cn:1', 40, 'tanya/x:1', 1),
@@ -49,6 +49,10 @@ describe('follow along with the text', () => {
     expect(one?.classes[0]?.visits.map((v) => v.s)).toEqual([10, 40]);
     expect(one?.classes[0]?.away).toEqual([[20, 'sec:tanya/x:2']]);
     expect(two?.classes[0]?.away).toEqual([[10, 'sec:tanya/x:1'], [40, 'sec:tanya/x:1']]);
+  });
+  it('begins a new line of print where the text says so, and every character keeps its place', () => {
+    const [one, two] = buildFollow(sites, recs, ['he']);
+    expect([one?.paras[0]?.text, two?.paras[0]?.text]).toEqual(['אבגד הוז', 'חטיכ\nלמ']);
   });
   it('names a chapter file by its sid', () => expect(followPath('sec:tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json'));
 });

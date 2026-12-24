@@ -7,6 +7,7 @@
     { "path": "apps/archive" },
     { "path": "apps/explore" },
     { "path": "apps/home" },
+    { "path": "apps/texts" },
     { "path": "minisites" }
   ]
 }

@@ -18,10 +18,13 @@ const TEXTS = '../texts/data';
 interface Files { file: string; rows: number }
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_s: number }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
-interface TextRow { work: string; section: string; p: number; text: string }
+interface TextRow { work: string; section: string; p: number; text: string; breaks?: number[] }
 
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
+
+/** The text with a line break in place of the space before each of `breaks`, so that every character keeps its place. */
+const printed = (t: TextRow): string => (t.breaks ?? []).reduce((s, b) => `${s.slice(0, b - 1)}\n${s.slice(b)}`, t.text);
 
 /** Path of a chapter's text with its classes' places (`FollowChapter`); the sid's own words, `:` and `/` as `.`. */
 export function followPath(sid: Sid): string {
@@ -64,7 +67,7 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
       const sid = `sec:${t.work}:${t.section}`;
       let c = chapters.get(sid);
       if (!c) chapters.set(sid, (c = { sid, source: tm.source, copyright: tm.copyright, license: tm.license, paras: [], classes: [] }));
-      c.paras.push({ p: t.p, text: t.text });
+      c.paras.push({ p: t.p, text: printed(t) });
     }
   }
   for (const [qid, vs] of visits) {

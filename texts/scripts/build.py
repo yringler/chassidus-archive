@@ -1,73 +1,70 @@
-"""Build data/tanya-*.jsonl and data/manifest.json from raw/tanya/*.json (scripts/fetch.py). See ../data/README.md.
+"""Build data/tanya-*.jsonl and its part of data/manifest.json from the npm package (scripts/fetch.py). See ../data/README.md.
 
     python3 -I texts/scripts/build.py
+
+Run alone it leaves the places in data/follow/ behind. To take a new version of the text, run update.py.
 """
-import html
+import glob
 import json
 import os
-import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAW, DATA = (os.path.normpath(os.path.join(HERE, "..", d)) for d in ("raw", "data"))
+sys.path.insert(0, HERE)
+import books          # noqa: E402
+import package        # noqa: E402
+
+DATA = os.path.normpath(os.path.join(HERE, "..", "data"))
 LIMIT, LINE = 240_000, 2_000          # bytes in a file, characters in a line
-PARTS = ("likkutei_amarim", "chinuch_katan", "shaar_hayichud", "igeres_hateshuva", "igeres_hakodesh", "kuntres_acharon")
-BREAK = "\n"
+SHAAR = "Tanya, Part II; Shaar HaYichud VehaEmunah"
+PARTS = {          # Sefaria's reference -> our work, and its section when the part is one section
+    "Tanya, Part I; Likkutei Amarim": ("tanya/likkutei_amarim", None),
+    "Tanya, Part II; Shaar HaYichud VehaEmunah, Chinukh Katan": ("tanya/shaar_hayichud", "חינוך_קטן"),
+    SHAAR: ("tanya/shaar_hayichud", None),
+    "Tanya, Part III; Iggeret HaTeshuvah": ("tanya/igeres_hateshuva", None),
+    "Tanya, Part IV; Iggeret HaKodesh": ("tanya/igeres_hakodesh", None),
+    "Tanya, Part V; Kuntres Acharon": ("tanya/kuntres_acharon", None),
+}
 
 
-def clean(s):
-    """Sefaria's HTML as plain pointed text. The page markers go, but not words inside one (Igeres Hakodesh 23:4); a line break stays."""
-    s = re.sub(r"</?i\b[^>]*>", " ", s)
-    s = re.sub(r"<br\s*/?>", BREAK, s)
-    s = html.unescape(re.sub(r"<[^>]+>", "", s)).replace("\u200f", "")
-    return BREAK.join(" ".join(x.split()) for x in s.split(BREAK)).strip()
-
-
-def rows():
-    for part in PARTS:
-        with open(os.path.join(RAW, "tanya", part + ".json"), encoding="utf-8") as f:
-            v = json.load(f)["versions"][0]
-        assert v["license"] == "CC-BY-NC" and v["versionTitle"] == "Kehot Publication Society", (part, v["license"])
-        chapters = [v["text"]] if isinstance(v["text"][0], str) else v["text"]
-        for n, chapter in enumerate(chapters, 1):
-            work = "tanya/shaar_hayichud" if part == "chinuch_katan" else f"tanya/{part}"
-            for p, s in enumerate(chapter, 1):
-                s = clean(s)
-                if s:
-                    yield {"work": work, "section": "חינוך_קטן" if part == "chinuch_katan" else str(n), "p": p, "text": s}
+def rows(lines):
+    for ref, (work, section) in PARTS.items():
+        for x in lines[ref]:
+            r = {"work": work, "section": section or str(x["chapter"]), "p": x["p"], "id": x["id"], "text": x["text"]}
+            if package.breaks(x["text"]):
+                r["breaks"] = package.breaks(x["text"])
+            yield r
 
 
 def main():
-    os.makedirs(DATA, exist_ok=True)
-    files, buf, size, total = [], [], 0, 0
+    files, part, size = [], [], 0
+    for old in glob.glob(os.path.join(DATA, "tanya-[0-9]*.jsonl")):
+        os.remove(old)
 
     def flush():
-        nonlocal buf, size
-        name = f"tanya-{len(files) + 1:02d}.jsonl"
-        with open(os.path.join(DATA, name), "w", encoding="utf-8", newline="\n") as f:
-            f.write("".join(buf))
-        files.append({"file": name, "rows": len(buf)})
-        buf, size = [], 0
+        files.append({"file": f"tanya-{len(files) + 1:02d}.jsonl", "rows": len(part)})
+        with open(os.path.join(DATA, files[-1]["file"]), "w", encoding="utf-8", newline="\n") as f:
+            f.write("".join(part))
 
-    for r in rows():
+    text = list(rows(package.book("tanya")))
+    for r in text:
         line = json.dumps(r, ensure_ascii=False) + "\n"
         assert len(line) <= LINE, (r["work"], r["section"], r["p"], len(line))
-        n = len(line.encode())
-        if size + n > LIMIT:
+        if size + len(line.encode()) > LIMIT:
             flush()
-        buf.append(line)
-        size += n
-        total += 1
+            part, size = [], 0
+        part.append(line)
+        size += len(line.encode())
     flush()
-    path, texts = os.path.join(DATA, "manifest.json"), {}
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            texts = json.load(f)["texts"]                 # the other texts have their own scripts
-    texts["tanya"] = {"rows": total, "files": files, "source": "Sefaria", "version": "Kehot Publication Society",
-                      "license": "CC-BY-NC", "copyright": "© Kehot Publication Society"}
+    path = os.path.join(DATA, "manifest.json")
+    with open(path, encoding="utf-8") as f:
+        man = json.load(f)
+    man["texts"]["tanya"] = {"rows": sum(x["rows"] for x in files), "files": files, "source": "Sefaria", "version": package.EDITION,
+                             "license": package.LICENSE, "copyright": "© Kehot Publication Society", "package": package.name(), "text_id": books.text_id(text)}
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"texts": texts}, f, ensure_ascii=False, indent=1)
+        json.dump(man, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(total, "rows,", files)
+    print("tanya:", man["texts"]["tanya"]["rows"], "rows in", len(files), "files")
 
 
 if __name__ == "__main__":
