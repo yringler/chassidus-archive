@@ -282,8 +282,10 @@ def get_source(cfg: dict, row: dict, dest: Path) -> tuple[str, int]:
         import local_drive
         try:
             return local_drive.fetch(cfg, row["drive_id"], dest, row["size_bytes"])
-        except OSError as e:
+        except local_drive.LocalDriveError as e:
             raise DownloadError(f"reading the mounted drive failed: {e}")
+        except OSError as e:       # the drive itself refuses (it gives no reason: a quota, signed out, offline): stop the run
+            raise QuotaError(f"the mounted drive refuses to read ({e.strerror})")
     return download(row["drive_id"], dest, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
 
 

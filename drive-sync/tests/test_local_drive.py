@@ -103,6 +103,9 @@ class LocalDrive(unittest.TestCase):
             sync.get_source(self.cfg, row, dest)
         with self.assertRaises(sync.DownloadError):
             sync.get_source(self.cfg, dict(row, size_bytes=9), dest)
+        p.unlink()                                                        # the drive cannot give the file: the run stops
+        with self.assertRaises(sync.QuotaError):
+            sync.get_source(self.cfg, row, dest)
 
     def test_public_drive_is_untouched(self):
         seen, old = [], sync.download
