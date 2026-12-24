@@ -10,7 +10,8 @@ as for a public Drive, a rename changes only `path`, and every copy is checked a
 Names are the ones Windows can show: a character it does not allow in a file name (such as ") is replaced by the drive.
 
 crawl() is what crawl_drive.py and probe_sizes.py do for a public Drive: it writes raw/drive_tree.json and
-raw/drive_sizes.json. It refuses to write anything when the drive is not mounted, the folder is another one, a folder
+raw/drive_sizes.json. A public Drive that also has a shortcut there can be read this way for one run (sync.py --mounted):
+the ids are the same, so either route continues the other's work. It refuses to write anything when the drive is not mounted, the folder is another one, a folder
 cannot be read, a file has no id, no file is there, or many known files are missing: a drive that is off must never
 look like a folder its owner emptied.
 """
@@ -35,6 +36,7 @@ MAX_GONE = 0.1                                     # of the known files; more th
 GOOGLE = re.compile(r"\.g(doc|sheet|slides|draw|form|map|site|link|script|table)$", re.I)
 _index: dict[str, dict[str, Path]] = {}
 _lock = threading.Lock()
+_reading = threading.BoundedSemaphore(2)           # files read off the drive at once, whatever --jobs says: it is one person's account
 
 
 class LocalDriveError(OSError):
@@ -62,6 +64,8 @@ def folder(cfg: dict) -> Path:
         p = json.loads(SETTINGS.read_text(encoding="utf-8")).get(name)
     if not p:
         raise LocalDriveError(f"{name}: say where its folder is mounted, in {var} or drive-sync/work/local.json")
+    if os.name == "nt" and not str(p).startswith("\\\\"):
+        p = "\\\\?\\" + os.path.abspath(p)      # else a path over 260 characters cannot be opened
     p = Path(p)
     if not p.is_dir():
         raise LocalDriveError(f"{name}: its folder is not there: is Google Drive running and signed in?")
@@ -135,7 +139,7 @@ def fetch(cfg: dict, fid: str, dest: Path, want_size: int) -> tuple[str, int]:
     if src is None:
         raise LocalDriveError(f"file {fid} is not in the mounted folder")
     sha, md5, n = hashlib.sha256(), hashlib.md5(), 0
-    with open(src, "rb") as r, open(dest, "wb") as w:
+    with _reading, open(src, "rb") as r, open(dest, "wb") as w:
         for b in iter(lambda: r.read(1 << 20), b""):
             w.write(b)
             sha.update(b)

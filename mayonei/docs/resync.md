@@ -16,6 +16,7 @@ python mayonei/scripts/build_catalog.py
 python ytchassidus/scripts/audio_check.py run --project mayonei --audio DIR    # a scratch folder outside the repository
 ```
 
+- **Quota.** Google limits downloads from one Drive (about 55 GB in half an hour was too much on 2026-12-24). Use `--max-gb 40` a day for a big update. Or, on a computer where Google Drive for desktop shows this folder, add `--mounted` and say where it is in `drive-sync/work/local.json` (gitignored; see `drive-sync/scripts/local_drive.py`).
 - **Cost.** Listing the Drive takes minutes. After that only new or changed files are fetched, one temporary file per worker on disk. YouTube is read slowly (5 s between videos, 30 min between batches); on a bot check stop and try another day.
 - **Duplicates.** Every new file is compared by audio with the archive, with the other copied sources and with this source's own files before it is uploaded. A confirmed copy is recorded as `held` and never uploaded, also in later runs. Anything longer, partial or unclear is uploaded and flagged.
 - **Renames and moves** change `path` only: everything is keyed on the Drive id.

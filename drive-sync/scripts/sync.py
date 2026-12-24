@@ -1195,6 +1195,8 @@ def main(argv=None) -> int:
     ap.add_argument("--retry-quarantined", action="store_true", help="retry files that failed 3 times")
     ap.add_argument("--reconcile", action="store_true",
                     help="list <prefix>audio/ and report objects the manifest does not explain; no other work")
+    ap.add_argument("--mounted", action="store_true", help="this run reads the files through Google Drive for "
+                    "desktop (local_drive.py) instead of the public download; the listing stays public")
     ap.add_argument("--max-gb", type=float, help="stop starting new jobs after G GB of downloads (Drive has a daily quota)")
     ap.add_argument("--compared-only", action="store_true",
                     help="copy mode: only files compare_pass.py has finished; the rest wait")
@@ -1210,6 +1212,8 @@ def main(argv=None) -> int:
     deadline = t_start + a.max_hours * 3600 if a.max_hours else None
     pdir = project.project_dir(a.project)
     cfg = project.load_config(pdir)
+    if a.mounted:
+        cfg["drive_local"] = True       # the files only; the listing stays the public one, whose names are complete
     s = Sync(pdir, cfg, a)
 
     signals = {"n": 0}
