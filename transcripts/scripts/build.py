@@ -1,6 +1,7 @@
 """Build transcripts/data/ from the collected kernel outputs (raw/out/) and the committed data.
 
     python -P transcripts/scripts/build.py
+    python -P transcripts/scripts/build.py --verdicts    # only data/lang/ again, from the committed verdicts
 
 Writes
   data/lang/             one row per recording with a language reading (pass 1), key `key`
@@ -69,12 +70,32 @@ def compact_windows(rec, wins):
 
 
 def held_verdicts():
-    """{qid: row} of data/held_language.jsonl: held rows settled by full transcripts (scripts/vast/settle_lang.py)."""
-    p = os.path.join(PROJ, "data", "held_language.jsonl")
+    """{qid: verdict} of what full transcripts by both models settled (scripts/vast/settle_lang.py's rule): the held
+    rows (data/held_language.jsonl), over the bulk runs' two-model recordings the rule settles
+    (data/pair_language.jsonl)."""
+    def read(name):
+        p = os.path.join(PROJ, "data", name)
+        if not os.path.exists(p):
+            return []
+        with open(p, encoding="utf-8") as f:
+            return [r for r in map(json.loads, f) if r.get("qid")]
+
+    pairs = {r["qid"]: {"spoken_lang": r["spoken_lang"], "spoken_lang_method": "transcript_he_yi",
+                         "spoken_lang_conf": r["conf"]}
+             for r in read("pair_language.jsonl")}
+    return {**pairs, **{r["qid"]: r for r in read("held_language.jsonl")}}
+
+
+def checked_verdicts():
+    """{qid: verdict} from data/lang_check.jsonl: recordings whose Hebrew or English transcript reads as Yiddish (`yi`)
+    or largely Yiddish (`mix`). Owner, 2026-12-23: file them all as Yiddish (the language taught is mostly Yiddish, even
+    with much Hebrew in it)."""
+    p = os.path.join(PROJ, "data", "lang_check.jsonl")
     if not os.path.exists(p):
         return {}
     with open(p, encoding="utf-8") as f:
-        return {r["qid"]: r for r in map(json.loads, f) if r.get("qid")}
+        return {r["qid"]: {"spoken_lang": "yi", "spoken_lang_method": "transcript_read", "spoken_lang_conf": r["conf"]}
+                for r in map(json.loads, f) if r["verdict"] in ("yi", "mix")}
 
 
 def transcript_cols(v):
@@ -92,9 +113,37 @@ def applied(d, cat, cmeth, tr=None, genres=None):
             "override": bool(audio and cat and lang != cat and meth != lang_apply.NIGGUN_METHOD), "held": held}
 
 
+def with_maybe_copies(by):
+    """sources.by_qid() and the chasidut and channel rows that may be copies (tier B): targets() leaves them out, and the
+    bulk runs transcribed them."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vast"))
+    import bulk_queue
+    return {**{t["qid"]: t for t in bulk_queue.maybe_copies()}, **by}
+
+
+def unread_rows(rows, by, verdicts):
+    """A row for each verdict on a recording the audio detectors never read: the transcript's label alone."""
+    have, out, by = {r["qid"] for r in rows}, [], with_maybe_copies(by)
+    for q, v in verdicts.items():
+        if q in have or q not in by:
+            continue
+        t, tr = by[q], transcript_cols(v)
+        if not tr["transcript_lang"]:
+            continue
+        d = {"spoken_lang": None, "spoken_lang_method": None}
+        out.append({
+            "key": key_of(q), "qid": q, "src": t["src"],
+            "src_id": t.get("rid") if t.get("rid") is not None else t.get("key"),
+            **d, "spoken_lang_conf": None, "mixed": False, "windows": [], "windows_v3": [], "lid_models": None,
+            "tiebreak": None, "spoken_lang_catalog": t["lang"], "spoken_lang_catalog_method": t["lang_method"],
+            "agrees": None, **tr, **applied(d, t["lang"], t["lang_method"], tr, t.get("genre")), "run": None,
+        })
+    return out
+
+
 def lang_rows(recs, by, lanes):
     rows = []
-    verdicts = held_verdicts()
+    verdicts = {**checked_verdicts(), **held_verdicts()}     # both models' full transcripts over a read of one
     for q, r in recs.items():
         if not r.get("lid") or q not in by:
             continue
@@ -121,6 +170,7 @@ def lang_rows(recs, by, lanes):
             **applied(d, data_lang, t["lang_method"], tr, t.get("genre")),
             "run": lid_run,
         })
+    rows += unread_rows(rows, by, verdicts)
     rows.sort(key=lambda x: x["key"])
     return rows
 
@@ -241,14 +291,41 @@ def lang_summary(rows):
     return s
 
 
+def write_lang(rows):
+    shards.write_shards(os.path.join(DATA, "lang"), rows, "key", shard_rows=500, built_by="transcripts/scripts/build.py")
+    ls = lang_summary(rows)
+    shards.write_small_json(os.path.join(DATA, "lang_summary.json"), ls)
+    return ls
+
+
+def apply_verdicts():
+    """`build.py --verdicts`: put the committed verdicts on the committed data/lang/, without the kernel outputs."""
+    rows = shards.read_shards(os.path.join(DATA, "lang"))
+    by, verdicts = sources.by_qid(), {**checked_verdicts(), **held_verdicts()}
+    n = 0
+    for r in rows:
+        v = verdicts.get(r["qid"])
+        if v and (tr := transcript_cols(v))["transcript_lang"]:
+            n += tr["transcript_lang"] != r["applied_lang"]
+            r.update(tr)
+            r.update(applied(r, r["spoken_lang_catalog"], r["spoken_lang_catalog_method"], tr,
+                             (by.get(r["qid"]) or {}).get("genre")))
+    added = unread_rows(rows, by, verdicts)
+    n += len(added)
+    rows = sorted(rows + added, key=lambda x: x["key"])
+    write_lang(rows)
+    missing = sorted(set(verdicts) - {r["qid"] for r in rows})
+    print(n, "rows changed language;", len(missing), "verdicts have no row in data/lang/", missing[:20])
+
+
 def main():
+    if sys.argv[1:] == ["--verdicts"]:
+        return apply_verdicts()
     recs = outputs.merged(skip_runs=("smoke",))
     by = sources.by_qid()
     lanes = runs_meta()
     lr = lang_rows(recs, by, lanes)
-    shards.write_shards(os.path.join(DATA, "lang"), lr, "key", shard_rows=500, built_by="transcripts/scripts/build.py")
-    ls = lang_summary(lr)
-    shards.write_small_json(os.path.join(DATA, "lang_summary.json"), ls)
+    ls = write_lang(lr)
     langs = {r["qid"]: r["spoken_lang"] for r in lr if r["spoken_lang"]}
     orows = opening_rows(recs, by, langs)
     if orows:

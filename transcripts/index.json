@@ -12,7 +12,7 @@
   "transcript_storage": "full transcripts in R2 (bucket chassidus, transcripts/<src>/<id>/<model>-<revision>-<settings>.json.gz), publicly readable, not in git, not linked from any site (owner 2026-12-22); the list is data/files/",
   "lid_rule": "ECAPA + Whisper turbo windows (audio_lid), he/yi transcript tie-break (audio_tiebreak), Whisper large-v3 as a third vote (audio_lid_v3); on 409 calibration rows 395 agree with the catalog, 6 differ, 8 open",
   "full_transcripts": "measured on Vast.ai 2026-12-22 (docs/vast.md): RTX 5070 Ti 240x sustained, $1.00 per 1,000 audio hours all in; the archive (31,462 h counted once) about $27-35 [E]; settings fp16-beam5-b16-vad2-words-repair, a time for every word (median error 0.10 s); nothing in bulk yet",
-  "bulk_run": "prepared, not started (owner 2026-12-22: from a Claude Code cloud session, docs/run-from-cloud.md); r1 = everything but HM, 19,059 h, about $16-21 [E]; hm = HM, 12,403 h, after its language run; state, lease and scratch in R2 under transcripts/_run, public status at transcripts/_public/status.json"
+  "bulk_run": "prepared, not started (owner 2026-12-22: from a Claude Code cloud session, docs/run-from-cloud.md); r1 = everything but HM, 19,059 h, about $16-21 [E]; hm = HM, 12,403 h, after its language run; yk = yoelchazara, 167 h, after hm; state, lease and scratch in R2 under transcripts/_run, public status at transcripts/_public/status.json"
  },
  "files": {
   "docs/bakeoff.md": "pass 0: speed, session facts, LID per classifier and the combined rule, ASR task accuracy per model, Yiddish samples",
@@ -52,6 +52,8 @@
   "scripts/apply_counts.py": "counts for docs/apply.md and docs/language.md: per source labelled, open, overrides, hours",
   "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run",
   "docs/vast.md": "full transcripts on rented GPUs: measured speeds, prices, settings, quality, word-time checks, archive cost and time, ledger, bulk-run runbook, the 102 held rows",
+  "data/pair_language.jsonl": "Two-model recordings settled as Yiddish or Hebrew by their full transcripts (rule of scripts/vast/settle_lang.py)",
+  "data/lang_check.jsonl": "Hebrew and English transcripts that look like the wrong language (read by models, not checked against audio)",
   "data/held_language.jsonl": "the 102 held otzer rows: the language the teacher speaks, from full transcripts by the Hebrew and the Yiddish model, with shares and a quote",
   "scripts/vast/run.py": "Vast.ai runner: spending cap, ledger, results home continuously and checked, guaranteed teardown",
   "scripts/vast/worker.py": "runs on the instance: download, CPU preparation, batched transcription, loop repair, word times",

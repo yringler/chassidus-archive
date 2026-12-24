@@ -7,6 +7,8 @@ This project writes `transcripts/data/`. The spoken language is **applied** (202
 **Owner's decision, 2026-12-21: audio wins.** `lang_apply.decide(audio, catalog, catalog_method)`:
 
 1. an owner's decision for the recording (method `override` in unified, `owner_override` elsewhere) wins over the audio;
+**A transcript read as Yiddish** (owner, 2026-12-23): 171 recordings whose Hebrew or English transcript reads as Yiddish or largely Yiddish ([`../data/lang_check.jsonl`](../data/lang_check.jsonl), method `transcript_read`) are filed as Yiddish, over the windows and the catalog; an owner's override still wins. Gurari and Baras (7 rows) were edited in their committed tables, as their full builds need raw captures.
+
 2. **held** (decided 2026-12-22; settled by full transcripts where `data/lang/` has `transcript_lang`, method `transcript_he_yi`, which then wins like an audio label and is never held): the catalog says Yiddish in the source's own words (`otzer_lang`, `otzer_match`, `folder_name`, `source`) and the audio says Hebrew: the catalog's value stays and the row is flagged held, until transcripts of several stretches settle whether the teacher explains in Yiddish between passages read in Lashon Kodesh ([language.md](language.md#held-the-sources-own-yiddish-against-audio-hebrew));
 3. otherwise the audio's label (`audio_lid`, `audio_tiebreak`, `audio_lid_v3`) wins wherever the audio labelled the row, over every label and rule (including chasidut's earlier `audio_check`, a whisper-small sample per series, which is a rule here, not an owner's decision);
 4. where the audio left the row open, the catalog's value stays;

@@ -116,7 +116,10 @@ def targets():
         if r["audio_status"] != "ok" or not r.get("audio_url") or (not held and r.get("same_as_id")):
             continue
         copy_of.update({q: f"yk:{r['key']}" for q in held})
-        out.append(_side("yk", r, r["audio_url"], r.get("audio_bytes")))
+        t = _side("yk", r, r["audio_url"], r.get("audio_bytes"))
+        if not t["lang"]:  # this source's catalog column is empty where the language was set after it (owner_default: yi)
+            t["lang"], t["lang_method"] = r.get("spoken_lang"), r.get("spoken_lang_method")
+        out.append(t)
     for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
         cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
         # mgourarie keeps the pre-audio language in catalog/language/ (its files/ rows are at the line cap)

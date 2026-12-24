@@ -9,7 +9,7 @@
 `go` works from a fresh clone: it installs boto3 beside itself, makes the queue from the repository's data, runs the check, and
 controls the run until its time is over or the run is. Run it in the background and run it again when it ends, or whenever the
 session wakes up: a session that sleeps or loses its machine costs nothing but time (controller.py). --run r1 is everything but
-HM, --run hm is HM. What it says also goes to ~/transcripts-run.log.
+HM, --run hm is HM, --run yk is R' Yoel Kahn's chazaras (yoelchazara). What it says also goes to ~/transcripts-run.log.
 """
 import argparse
 import datetime as dt
@@ -104,7 +104,7 @@ def show(s):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("status", "check", "go", "stop", "cleanup"))
-    ap.add_argument("--run", default="r1", help="r1: everything but HM (the default); hm: HM")
+    ap.add_argument("--run", default="r1", help="r1: everything but HM (the default); hm: HM; yk: yoelchazara")
     ap.add_argument("--minutes", type=float, default=95, help="go: how long this session controls the run")
     ap.add_argument("--boxes", type=int, default=6, help="computers at once, never over 6")
     ap.add_argument("--keep", type=float, default=1.0, help="dollars of credit that must be left")

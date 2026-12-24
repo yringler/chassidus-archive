@@ -4,7 +4,7 @@ For the owner (first part) and for the cloud session that carries the run (secon
 
 **What happens.** Rented computers with GPUs (Vast.ai) transcribe the archive's recordings. A small program, the *controller*, runs in the cloud session: it rents them, gives them work, checks each transcript, puts it in the public storage (R2) and gives the computers back. Everything it needs to know is kept in R2, so the session can fall asleep, crash or be replaced at any moment. The computers go on by themselves for up to 6 hours and end by themselves; the next start collects what they did.
 
-**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known.
+**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known. **Third run, `yk`:** R' Yoel Kahn's chazaras (`yoelchazara/`, added after `r1` began): 189 recordings, 167 hours, 41 of them heard by both the Hebrew and the Yiddish model, well under $1 **[E]**. It starts after `hm` has ended: one controller holds the runs at a time.
 
 ## For the owner
 
@@ -73,7 +73,7 @@ python3 transcripts/scripts/vast/cloud.py stop       # end the run now
 python3 transcripts/scripts/vast/cloud.py cleanup    # after the end
 ```
 
-Add `--run hm` to each for the second run; without it they mean `r1`.
+Add `--run hm` to each for the second run, `--run yk` for the third; without it they mean `r1`. In step 4, put the run's name where it says `r1`.
 
 ### Limits you never pass
 
