@@ -1,0 +1,30 @@
+{
+ "project": "dalfin",
+ "subject": "Rabbi Chaim Dalfin's YouTube channel, taken selectively (allow-list)",
+ "entry_doc": "README.md",
+ "facts": {
+  "channel": "https://www.youtube.com/@rabbidalfin2301",
+  "videos": 2759,
+  "hours_listed": 888.8,
+  "playlists": 73,
+  "stable_key": "item_id: yt:<video id>"
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per video"
+  },
+  {
+   "path": "data/youtube/playlists/",
+   "about": "playlist titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "counts, playlists"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  }
+ ]
+}

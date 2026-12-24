@@ -21,6 +21,7 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [alperowitz/](alperowitz/README.md) | Rabbi Zushe Alperowitz: classes and farbrengens on two public Google Drives (1,258 files). Catalog only so far |
 | [klyne/](klyne/README.md) | Rabbi Yosef Klyne: classes on a public Google Drive (209 files). Catalog only so far |
 | [greenwald/](greenwald/README.md) | Reb Nochum Greenwald: classes on a public Google Drive (235 files). Catalog only so far |
+| [dalfin/](dalfin/README.md) | Rabbi Chaim Dalfin: the YouTube channel @rabbidalfin2301 (2,759 videos), taken selectively: classes that teach Chassidus. Catalog only so far |
 | [hebrewbooks/](hebrewbooks/README.md) | hebrewbooks.org: the Kehot table of contents (מפתח) of Hemshech Samach-Vav and Ayin-Beis, 154 maamarim with occasion and page, compared with our hand-made hemshech order (one small owner-approved capture; permission request pending) |
 | [drive-sync/](drive-sync/README.md) | Tooling, not an archive: the re-runnable Drive → R2 sync and audio normalizer used by gurari/ and baras/ |
 | [sites/](sites/README.md) | Design for four public websites on Cloudflare Workers over the data above: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, with one shared data layer. Design docs and build plan only; no site code yet |

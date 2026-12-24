@@ -1,0 +1,8 @@
+# data/
+
+JSONL shards with a `manifest.json` (format: `otzer/data/README.md`).
+
+- `items/`: one row per video. `item_id` `yt:<video id>`, `status` (`live`, `removed`), `title`, `duration_s` (null for Shorts), `upload_date` with `upload_date_method` (`listing_relative`: worked out from "3 weeks ago", approximate), `playlists` (`[playlist id, position]`), `url`, `n` (the channel's own numbering, oldest first), first, last and removed seen. The Drive columns are empty.
+- `youtube/`: the channel's tables as in `ytchassidus/data/README.md`, without speakers. `items/` `tab` says `videos`, `streams` or `shorts`; `playlists/` has the titles. The listing gives no description text, so there is none.
+- `youtube_decisions/` (to come): `n`, `video_id`, `decision` (`include` or `exclude`), and how and why it was decided.
+- `sync_state.json`: scrape points (INGESTING.md section 7).
