@@ -10,6 +10,11 @@ on:
   pull_request:
     paths: ['sites/**', '*/data/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
+    inputs:
+      force:
+        description: Deploy all four sites, also those whose files did not change
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -134,6 +139,13 @@ jobs:
           path: sites/dist/${{ matrix.site }}
           if-no-files-found: ignore
           retention-days: 3
+      - uses: actions/upload-artifact@v4   # written by the build (gitignored); the deploy needs it
+        if: matrix.site == 'explore'
+        with:
+          name: wrangler-explore
+          path: sites/apps/explore/wrangler.jsonc
+          if-no-files-found: error
+          retention-days: 3
 
   # The archive after the collection: its speaker pages link to the collection pages dedicated to each
   # speaker, read from the collection's registry dist/mini/sites.json (`speaker_pages`).
@@ -191,6 +203,7 @@ jobs:
       - run: npm run build:home   # reads dist/mini/sites.json
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run test:checks   # the checks' own tests, and what decides whether a site is deployed
       - run: npm run check:links    # cross-site links (archive, explore, home, collections)
       - run: npm run check:pages    # no list past 2 pages, no unlinked "and N more"
       - run: npm run check:sources    # every page that lists the sources names all it shows (INGESTING.md §5)
@@ -204,13 +217,24 @@ jobs:
           path: sites/minisites/test/contact-*.png
           if-no-files-found: ignore
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-home
+          path: sites/dist/home
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4   # written by the build (gitignored); the deploy needs it
+        with:
+          name: wrangler-home
+          path: sites/apps/home/wrangler.json
+          if-no-files-found: error
+          retention-days: 3
 
   # Deploy: the four Workers, each host a Workers Custom Domain from config/site.json (owner
-  # decision 7). Runs on a push to main and on a manual run of main. The job rebuilds from the same
-  # commit and the same filtered class notes (about 40 s; the build is deterministic within a calendar month) so the generated
-  # Wrangler configs of explore and home (gitignored) exist next to their dist/ folders.
-  # Order: the archive first (the other three link into it), then explore and the collection,
-  # the landing page last.
+  # decision 7). Runs on a push to main and on a manual run of main. One job per site, so that one
+  # site's failure does not stop the others; the run still ends red. Each job takes the files that
+  # were built and tested above, and deploys them only when they differ from what is live
+  # (test/deploy-changed.ts, docs/deploy.md#changed; any doubt deploys).
   #
   # PR previews (a Worker version with a preview URL per PR): off; uncomment to enable.
   # preview:
@@ -237,19 +261,27 @@ jobs:
   #         done
   #
   deploy:
-    needs: [notes, home-and-test]
+    name: deploy ${{ matrix.site }}
+    needs: home-and-test
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      actions: read   # did the job that made the live deploy succeed?
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: archive, app: apps/archive }
+          - { site: explore, app: apps/explore, generated_config: true }
+          - { site: mini, app: minisites }
+          - { site: home, app: apps/home, generated_config: true }
     concurrency:
-      group: sites-deploy
+      group: sites-deploy-${{ matrix.site }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4   # the same notes that were tested; none is an error (the job notes fails on main)
-        with:
-          name: class-notes
-          path: annotations/data/public
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -261,21 +293,24 @@ jobs:
           [ -n "$T" ] || { echo "::error::Repository secret CLOUDFLARE_API_TOKEN is not set (sites/docs/deploy.md)"; exit 1; }
           [ -n "$A" ] || { echo "::error::Repository secret CLOUDFLARE_ACCOUNT_ID is not set (sites/docs/deploy.md)"; exit 1; }
       - run: npm ci
-      - run: npm run build
-      - run: npm run check:deploy   # names, Custom Domain hosts and dist/ folders match config/site.json
-      - name: Deploy shiurim-archive (archive.shiurim.torahlearningtools.com)
-        working-directory: sites/apps/archive
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-        run: npx wrangler deploy --message "${{ github.sha }}"
-      - name: Deploy shiurim-explore (explore.shiurim.torahlearningtools.com)
-        working-directory: sites/apps/explore
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-        run: npx wrangler deploy --message "${{ github.sha }}"
-      - name: Deploy shiurim-collections (collections.shiurim.torahlearningtools.com)
-        working-directory: sites/minisites
-        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
-        run: npx wrangler deploy --message "${{ github.sha }}"
-      - name: Deploy shiurim-home (shiurim.torahlearningtools.com)
-        working-directory: sites/apps/home
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-${{ matrix.site }}
+          path: sites/dist/${{ matrix.site }}
+      - uses: actions/download-artifact@v4
+        if: matrix.generated_config
+        with:
+          name: wrangler-${{ matrix.site }}
+          path: sites/${{ matrix.app }}
+      - name: Compare with what is live
+        id: changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: npm run deploy:changed -- --site ${{ matrix.site }} $FORCE
+      - run: npm run check:deploy -- --only ${{ matrix.site }}   # name, Custom Domain host and dist/ folder match config/site.json
+      - name: Deploy
+        if: steps.changed.outputs.deploy != 'false'
+        working-directory: sites/${{ matrix.app }}
         env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
         run: npx wrangler deploy --message "${{ github.sha }}"

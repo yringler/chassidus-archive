@@ -402,6 +402,14 @@
       "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
     },
     {
+      "path": "test/deploy-changed.ts",
+      "about": "npm run deploy:changed -- --site <site>: whether a site has to be deployed, from its built files against the live /deploy.json (docs/deploy.md#changed); any doubt deploys"
+    },
+    {
+      "path": "test/wrangler-config.ts",
+      "about": "where each site's Wrangler config is and how to read it; used by the two above"
+    },
+    {
       "path": "test/sources.ts",
       "about": "npm run check:sources: every page that lists the sources names each public source it shows (INGESTING.md, Every place that names the sources)"
     },
