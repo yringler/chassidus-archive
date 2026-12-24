@@ -44,7 +44,7 @@ def load(name: str) -> dict:
 def apply(pdir, cfg) -> int:
     name, got = cfg["name"], load(cfg["name"])
     s = sync.Sync(pdir, cfg, argparse.Namespace(dry_run=False, tmp_dir=None, prune=False, max_gb=None))
-    s.r2 = sync.R2(cfg["r2_bucket"], cfg["r2_prefix"])
+    s.r2 = sync.R2(cfg["r2_bucket"], cfg["r2_prefix"], read_only=False)
     store = M.Store(match_store.WORK)
     store.load()
     s.acquire_lock()
