@@ -484,7 +484,8 @@
        },
        "parsha": "parsha:pekudei",
        "pieces": [
-        "piece:likkutei_torah:0:אלה_פקודי"
+        "piece:likkutei_torah:0:אלה_פקודי",
+        "piece:likkutei_torah:0:ביאור_אלה_פקודי"
        ]
       }
      ]
@@ -1041,6 +1042,8 @@
        },
        "pieces": [
         "piece:likkutei_torah:0:ביום_השמיני_עצרת_דרושים_לשמיני_עצרת",
+        "piece:likkutei_torah:0:ביום_השמיני_שלח",
+        "piece:likkutei_torah:0:להבין_ענין_יוט_שני",
         "piece:likkutei_torah:0:ה_לי_בעוזרי",
         "piece:likkutei_torah:0:טוב_לחסות_הא"
        ]

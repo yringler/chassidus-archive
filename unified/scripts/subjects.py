@@ -1583,6 +1583,9 @@ def run(ctx):
         # of them, and its section groups (the five books), even before an otzer or HM row names one
         all_sids |= {f'sec:{w}:{k}' for k in range(1, (V.works[w].get('section_count') or 0) + 1)}
         all_sids |= {f'sec:{w}:{g["slug"]}' for g in (V.works[w].get('section_groups') or {}).get('groups', [])}
+        # 2026-12-24: and each named section works.json labels by hand (Derech Mitzvosecha's ספירת העומר, which only
+        # chasidut.net and the @chassidus channel have classes on)
+        all_sids |= {f'sec:{w}:{k}' for k in V.works[w].get('section_labels') or {}}
     all_sids |= {'parsha:' + p for p in V.parsha} | {'chumash:' + c for c in V.chumash}
     all_sids |= {V.cal_month(m) for m in V.months} | {V.day_sid(d) for d in V.days}
     all_sids |= {'rebbe:' + r for r in V.rebbes} | {'genre:' + g for g in V.genres}

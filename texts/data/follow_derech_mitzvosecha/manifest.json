@@ -26,15 +26,15 @@
   "visits": [
    {
     "file": "visits-001.jsonl",
-    "rows": 683
+    "rows": 684
    },
    {
     "file": "visits-002.jsonl",
-    "rows": 653
+    "rows": 654
    },
    {
     "file": "visits-003.jsonl",
-    "rows": 355
+    "rows": 358
    }
   ],
   "held": []

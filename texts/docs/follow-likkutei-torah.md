@@ -13,7 +13,7 @@ The owner asked for both on 2026-12-24. Likkutei Torah is on the likkutei-torah 
 | Derech Mitzvosecha, Hebrew | 281 | 273 | 8 | 168 | 28 |
 | Derech Mitzvosecha, Yiddish | 576 | 556 | 20 | 431 | 40 |
 
-These are all the Hebrew and Yiddish classes on them that have a full transcript. Likkutei Torah: 9,495 stays on a paragraph, 8,702 of them sure, in 195 of its 278 sections. Derech Mitzvosecha: 1,691 stays, 1,579 sure, in 67 of 133 sections; its paragraphs are long, so a stay lasts longer. The pages count fewer sections, 184 and 63, because a site shows only classes whose playing file is the one that was timed.
+These are all the Hebrew and Yiddish classes on them that have a full transcript. Likkutei Torah: 9,493 stays on a paragraph, 8,698 of them sure, in 200 of its 278 sections. Derech Mitzvosecha: 1,696 stays, 1,582 sure, in 68 of 133 sections; its paragraphs are long, so a stay lasts longer. The pages count fewer sections, 184 and 63, because a site shows only classes whose playing file is the one that was timed.
 
 ## Cutting Likkutei Torah
 
@@ -59,7 +59,7 @@ More than in Torah Or, where it was 2 of 256 and 7 of 333. The 26 in Likkutei To
 
 In most of the 13 the teacher is retelling the line.
 
-**The section.** Taking the one with the most words read:
+**The section.** Taking the one with the most words read, against the catalogs as they were before the refiling below:
 
 | | Classes | The catalog's | Another | The catalog gives none | No sure place |
 |---|---|---|---|---|---|
@@ -72,54 +72,70 @@ In 13 of the 48 in Likkutei Torah, and 3 of the 8 in Derech Mitzvosecha, the cat
 
 ## What it found in the catalogs
 
-**Nothing here was changed.** The owner's word to refile by the transcript was about Torah Or's 35 classes. These wait for one of their own. Nobody has listened.
+**Refiled 2026-12-24** (owner: "the things which you can refile based on the transcript, you should refile based on the transcript"): 37 classes of Likkutei Torah and 27 of Derech Mitzvosecha. They have `piece_method` or `section_method` `transcript`, and what the source said is kept beside it: `piece_raw_sid` and `recording_facts` `source_title` in `unified/data/`, `refiled.json` in `chasidut/data/` and `ytchassidus/data/`. The decisions, each with the words and paragraphs read, are in the three projects' `data/overrides/pieces.json`. A title that named the wrong maamar names the right one now (`title_method` `transcript`, 26 titles). An AI agent read the evidence; nobody has listened.
 
-### Likkutei Torah: another maamar, 25 classes
+### Likkutei Torah: another maamar, 26 classes
 
-None has a sure place in the maamar the catalog gives.
+None has a sure place in the maamar the catalog gave, but `rid:4177`, with 24 words there and 730 in the other.
 
-| Classes | The catalog says | They read from |
+| Classes | The catalog said | They read from, and are filed under |
 |---|---|---|
-| `cn:10782`, `10787`, `10792`, `10794`, `10795`, `10796`, `10799`, `10800`, `10802` | Bamidbar, וידבר ה' אל משה במדבר סיני (1) | וידבר אלקים את כל הדברים (17) |
-| `cn:10803` | the same | בשעה שהקדימו (14), then 17 |
+| `cn:10782`, `10787`, `10792`, `10794`, `10795`, `10796`, `10799`, `10800`, `10802`, `10803` | Bamidbar, וידבר ה' אל משה במדבר סיני (1) | וידבר אלקים את כל הדברים (17), ten parts in order. The last ends it (214 words) and then reads 227 words of בשעה שהקדימו (14) |
 | `cn:11112` | Reeh, ראה אנכי נותן (1) | Eikev, ויאכילך את המן (1) |
 | `cn:11299` to `11302` | Sukkos, the second ושאבתם מים בששון (2) | the first (1) |
 | `rid:1003547` to `1003549` | Sukkos, ביום השמיני עצרת (4) | Shemini Atzeres, ביום השמיני שלח את העם (4) |
-| `rid:1003550` | the same | Shemini Atzeres, להבין ענין יו"ט שני (8) |
+| `rid:1003550` | the same | Shemini Atzeres, להבין ענין יו"ט שני (8), a new piece |
 | `rid:1003551`, `1003552` | Shemini Atzeres, ביום השמיני עצרת (2) | ביום השמיני שלח את העם (4) |
 | `rid:1003553` | the same | Sukkos, ביום השמיני עצרת (4) |
-| `rid:4176`, `4178` | Tzav, להבין מ"ש בהגדה מצה זו (6) | ששת ימים תאכל מצות (7) |
+| `rid:4176` to `4178` | Tzav, להבין מ"ש בהגדה מצה זו (6) | the first ששת ימים תאכל מצות (7) |
 | `yt:7169` | Shir HaShirim, קול דודי (14) | Behar, כי תבואו אל הארץ (1) |
 
-**The biur, 7 classes.** Filed under a maamar and read only from the biur on it, which has no id in our data: `rid:1003530` to `1003532` (bamidbar/18), `rid:1010774` (pekudei/2), `rid:1013584` to `1013586` (shemini/2).
+### Likkutei Torah: the biur, 7 classes
 
-**Too little to say, 3 classes:** `rid:118`, `rid:1009832`, `rid:1009833`.
+Filed under a maamar and read only from the biur on it.
 
-### Derech Mitzvosecha: another section, 4 classes
-
-| Class | The catalog says | It reads from |
-|---|---|---|
-| `cn:5482` | שורש מצות התפלה | ספירת העומר |
-| `rid:1801` | שורש מצות התפלה | נדרים, 108 words |
-| `rid:6564`, `rid:6565` | אחדות ה', the first two of the series | האמנת אלקות, chapters 1 and 2. Later parts of the series do read אחדות ה', so these may be its introduction |
-
-`yt:12232` has too little to say.
-
-**Classes with no mitzvah in the catalog.** 32 have one by what they read:
-
-| They read from | Classes |
+| Classes | The biur on |
 |---|---|
-| ספירת העומר | `cn:12917`, `12920`, `12926`, `12936`, `12943`, `12945`, `12952`, `12954`, `yt:5086` |
-| ציצית | `cn:15044` to `15048`, `cn:15050` |
-| שביעית | `cn:15049`, `15051`, `15052`, `15053` |
-| חמץ ומצה | `yt:3324`, `4914`, `4926`, `4983` |
-| אכילת חמץ | `cn:2389` |
-| נר חנוכה | `cn:756`, `cn:9048` |
-| the maamarim, 1 and 2 | `yt:12749`, `12767`, `12781` |
-| the maamarim, 10 | `yt:12674`, `12740` |
-| the maamarim, 12 (one short reading) | `cn:13965` |
+| `rid:1003530` to `1003532` | Bamidbar, וידבר אלקים (bamidbar/18) |
+| `rid:1013584` to `1013586`, whose titles say so | Shemini, לויתן זה יצרת (shemini/2) |
+| `rid:1010774` | Pekudei, אלה פקודי המשכן (pekudei/2), a new piece |
 
-ספירת העומר has no `sec:` id of its own in the archive yet.
+### Likkutei Torah: one of several with the same opening, 4 classes
+
+The catalogs did not say which ([data-errors.md](data-errors.md) "Still open", until now).
+
+| Classes | They read from |
+|---|---|
+| `cn:14810`, `14812`, `14814` | Masei, the third אלה מסעי, three parts in order |
+| `cn:14815` | the first |
+
+`rid:2212`, also open until now, reads the second of Shemini Atzeres's two ביום השמיני עצרת (246 words, and 11 of the first). That is the maamar its piece is linked to, so it stays.
+
+### Derech Mitzvosecha: 27 classes
+
+| They read from | Classes | The catalog said |
+|---|---|---|
+| ספירת העומר | `cn:5482` | שורש מצות התפלה. Its title says ספירת העומר |
+| ספירת העומר | `cn:12917`, `12920`, `12926`, `12936`, `12943`, `12945`, `12952`, `12954`, `yt:5086` | no mitzvah |
+| ציצית | `cn:15044` to `15048`, `cn:15050` | no mitzvah |
+| שביעית | `cn:15049`, `15051`, `15052`, `15053` | no mitzvah |
+| חמץ ומצה | `yt:3324`, `4914`, `4926`, `4983` | no mitzvah |
+| אכילת חמץ | `cn:2389` | no mitzvah |
+| נר חנוכה | `cn:756`, `cn:9048` | no mitzvah |
+
+Where the catalog gave no mitzvah, the title agrees with the transcript. ספירת העומר is a new section, `sec:derech_mitzvosecha:ספירת_העומר` (`section_labels` in `unified/data/vocab/works.json`).
+
+### Not settled, left as they were
+
+| Class | The catalog says | Why it stays |
+|---|---|---|
+| `rid:118`, `1009832`, `1009833` | Likkutei Torah | too little is read to say |
+| `rid:1801` | שורש מצות התפלה, part 13 | 108 words of נדרים in 19 minutes, but parts 12 and 14 read chapters 19 and 20 of שורש מצות התפלה |
+| `rid:6564`, `6565` | אחדות ה', parts 1 and 2 | 105 and 124 words of האמנת אלקות, chapters 1 and 2, in long classes. Parts 3 to 5 read אחדות ה', so these are probably its introduction |
+| `yt:12232` | Derech Mitzvosecha | too little is read to say |
+| `cn:13965` | Derech Mitzvosecha | 41 words of a maamar on Pesach; its title is a maamar of 5706, בשעה שעלה משה למרום |
+| `yt:12749`, `12767`, `12781` | no mitzvah | they read the maamarim on Hallel at the end of the sefer (1 and 2), which have no id here |
+| `yt:12674`, `12740` | no mitzvah | they read כי תבואו גו' ושבתה הארץ (maamarim, 10), which has no id here. The titles say מצות שביעית |
 
 ## Rebuild
 

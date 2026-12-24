@@ -14,7 +14,7 @@
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",
-  "docs/follow-likkutei-torah.md": "the same for Likkutei Torah and Derech Mitzvosecha, with the classes that look misfiled (listed, not changed)",
+  "docs/follow-likkutei-torah.md": "the same for Likkutei Torah and Derech Mitzvosecha, with the classes refiled by their transcripts and those left as they were",
   "data/manifest.json": "files, source, license",
   "source.json": "the npm package with the text: version and hash, pinned",
   "docs/package.md": "where the text comes from, and how places move into a new version of it: method, threshold, accuracy",

@@ -3,6 +3,7 @@
     python3 -I ytchassidus/scripts/test_archive_ids.py
 """
 import collections
+import json
 import os
 import sys
 from urllib.parse import quote
@@ -242,6 +243,21 @@ def test_replan_gaps():
     eq(IR.hayom_yom_apart(hy, day, {'work': hy, 'cal': ['cal:03-18']}), False, 'the same day stays')
     eq(IR.hayom_yom_apart(hy, day, {'work': hy, 'cal': ['cal:03']}), False, 'no day: stays')
     eq(IR.hayom_yom_apart(['work:tanya'], day, {'work': [], 'cal': []}), False, 'not a Hayom Yom class')
+
+
+def test_refiled():
+    """data/overrides/pieces.json: what the transcript reads, over what the title gives, and what the title gave."""
+    ov = AI.CA.read_piece_overrides(DATA)
+    with open(os.path.join(DATA, 'refiled.json'), encoding='utf-8') as f:
+        done = {int(k): v for k, v in json.load(f)['items'].items()}
+    eq(set(done), set(ov), 'refiled.json has every video of the overrides')
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(DATA, 'archive_ids'))}
+    for k, d in ov.items():
+        eq(rows[k]['piece'], [d['piece']] if 'piece' in d else [], f'video {k}: its maamar')
+        eq((rows[k]['section'], rows[k]['subject_methods'][d['section']]), ([d['section']], 'transcript'), f'video {k}: its section')
+    eq((done[7169]['piece_catalog'], done[7169]['section_catalog']),
+       ('piece:likkutei_torah:0:קול_דודי', 'sec:likkutei_torah:shir_hashirim'), 'what the title gave is kept')
+    eq(done[7169]['title'].startswith('לקוטי תורה פרשת בהר ד"ה כי תבואו אל הארץ חלק א'), True, 'its title')
 
 
 def test_title_speakers():

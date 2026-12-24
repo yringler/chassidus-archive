@@ -475,9 +475,18 @@ def test_refiled():
     rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
     items = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'items'))}
     for k, d in done.items():
-        eq((rows[k]['piece'], rows[k]['piece_method']), ([ov[k]['piece']], 'transcript'), f'item {k}: its maamar')
-        eq(d['piece_catalog'] not in ('', d['piece']), True, f'item {k}: the maamar the site named is kept')
+        if 'piece' in ov[k]:
+            eq((rows[k]['piece'], rows[k]['piece_method']), ([ov[k]['piece']], 'transcript'), f'item {k}: its maamar')
+            eq(d['piece_catalog'] != d['piece'], True, f'item {k}: the maamar the site named is kept')
+        if 'section' in ov[k]:
+            eq((rows[k]['section'], rows[k]['subject_methods'][ov[k]['section']]), ([ov[k]['section']], 'transcript'),
+               f'item {k}: its section, and no other')
+            eq(d['section_catalog'] != d['section'], True, f'item {k}: the section the site gave is kept')
         eq(d['source_title'], items[k]['title_he'], f'item {k}: the site\'s title is kept')
+    eq((done[11112]['section_catalog'], done[5482]['section_catalog'], done[15044]['section_catalog']),
+       ('sec:likkutei_torah:reeh', 'sec:derech_mitzvosecha:שורש_מצות_התפלה', ''), 'what the site gave, or nothing')
+    eq({k for k, d in done.items() if d.get('piece_catalog') == ''}, {14810, 14812, 14814, 14815}, 'the site named no maamar')
+    eq(rows[11113]['piece'], ['piece:likkutei_torah:0:ראה_אנכי_נותן'], 'part 5 of the series stays with ראה אנכי')
     eq(rows[13735]['piece'], ['piece:torah_or:0:ויושט_המלך'], 'part 2 of the series stays with ויושט המלך')
     new = [p for p in shards.read_shards(os.path.join(PROJ, 'data', 'pieces')) if p['method'] == 'transcript']
     eq([(p['sid'], p['chabadorg_aid'], p['items']) for p in new], [('piece:torah_or:0:זכור_את_יום_א', 7440955, 2)],
