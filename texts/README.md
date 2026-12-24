@@ -9,12 +9,14 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). No site uses it yet: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
-| `scripts/fetch.py`, `scripts/build.py`, `scripts/link_*.py`, `scripts/toc.py` | the download, the text, the links, the tables of contents |
-| `scripts/build_maamarim.py`, `scripts/torah_or_parts.py`, `scripts/test_maamarim.py` | Sefaria's Torah Or cut into maamarim by chabad.org's contents, its tests |
+| `source.json` | the npm package the text comes from: its version, pinned, and the hash of its file |
+| `scripts/update.py`, `scripts/carry.py`, `scripts/carry_check.py`, `scripts/test_carry.py` | a new version of the package: take it and move every place into it, with a score: [docs/package.md](docs/package.md) |
+| `scripts/fetch.py`, `scripts/package.py`, `scripts/build.py`, `scripts/link_*.py`, `scripts/toc.py` | the download, reading the package, the text, the links, the tables of contents |
+| `scripts/build_maamarim.py`, `scripts/torah_or_parts.py`, `scripts/test_maamarim.py` | Torah Or cut into maamarim by chabad.org's contents, its tests |
 | `scripts/books.py` | what the matching knows of a book: its chapters, its classes, the version of its text |
 | `scripts/follow.py`, `scripts/follow_build.py`, `scripts/test_follow.py` | the matching, its build, its tests |
 
-**Source and license.** Sefaria's copy of the Kehot edition, © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit Kehot and Sefaria.
+**Source and license.** Sefaria's copy of the Kehot edition, through the npm package [seforim-offline](https://www.npmjs.com/package/seforim-offline), © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit Kehot and Sefaria.
 
 **The text of every other sefer: chabad.org first, chabadlibrary.org second.** (Torah Or, Likkutei Torah and Derech Mitzvosecha are also on Sefaria; Torah Or is taken from there for now, owner 2026-12-24.) Both are under copyright and only ids and links are kept here. If permission comes, the text can be fetched by those ids and put beside our own section and piece ids, with nothing to match again. Where the ids are:
 

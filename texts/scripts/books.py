@@ -2,8 +2,7 @@
 
 follow_build.py asks a book for four things: its chapters, which of them the catalogs give a class, where the result
 goes, and `text_id`, a hash of the text itself. Character positions in data/follow*/ mean something only in the text
-with that hash. To take a text from another source, change where a book reads its
-rows, not the matching.
+with that hash. The texts come from the npm package seforim-offline (package.py).
 """
 import collections
 import functools
@@ -41,7 +40,7 @@ class Tanya:
 
     @functools.cached_property
     def paras(self):
-        return [{k: r[k] for k in ("work", "section", "p", "text")} for r in self.rows()]
+        return [{k: r[k] for k in ("work", "section", "p", "id", "text")} for r in self.rows()]
 
     @functools.cached_property
     def text_id(self):
@@ -83,7 +82,7 @@ class TorahOr(Tanya):
     def rows(self):
         path = os.path.join(WORK, "torah_or.jsonl")
         if not os.path.exists(path):
-            raise SystemExit("The text of Torah Or is not kept here: run fetch.py torah_or, then build_maamarim.py")
+            raise SystemExit("The text of Torah Or is not kept here: run fetch.py, then build_maamarim.py")
         return _lines(path)
 
     def catalog(self, t):

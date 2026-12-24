@@ -1,4 +1,3 @@
-{"qid":"rid:1013009","s":586.8,"e":588.7,"sec":"tanya/likkutei_amarim:29","p":25,"sure":true,"score":37,"reads":[[586.8,588.7,163,227]]}
 {"qid":"rid:1013009","s":590.1,"e":605.0,"sec":"tanya/likkutei_amarim:29","p":26,"sure":true,"score":37,"reads":[[590.1,605.0,0,187]]}
 {"qid":"rid:1013010","s":74.1,"e":122.5,"sec":"tanya/likkutei_amarim:29","p":17,"sure":true,"score":26,"reads":[[74.1,89.8,125,295],[110.7,122.5,304,399]]}
 {"qid":"rid:1013010","s":220.2,"e":268.3,"sec":"tanya/likkutei_amarim:29","p":18,"sure":true,"score":36,"reads":[[220.2,268.3,0,341]]}
@@ -1405,3 +1404,4 @@
 {"qid":"yt:4018","s":1575.7,"e":1579.0,"sec":"tanya/likkutei_amarim:12","p":8,"sure":true,"score":47,"reads":[[1575.7,1579.0,164,223]]}
 {"qid":"yt:4018","s":1609.4,"e":1616.7,"sec":"tanya/likkutei_amarim:12","p":9,"sure":true,"score":47,"reads":[[1609.4,1616.7,0,107]]}
 {"qid":"yt:4018","s":1746.6,"e":1749.4,"sec":"tanya/likkutei_amarim:12","p":8,"sure":false,"score":22,"reads":[[1746.6,1749.4,164,213]]}
+{"qid":"yt:4018","s":1751.0,"e":1788.4,"sec":"tanya/likkutei_amarim:12","p":9,"sure":true,"score":48,"reads":[[1751.0,1757.2,19,134],[1786.1,1788.4,292,339]]}

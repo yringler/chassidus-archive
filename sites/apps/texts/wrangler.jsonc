@@ -1,0 +1,13 @@
+// The Worker with the printed texts (README.md): static files only, no script. Built by `npm run build:texts` into
+// ../../dist/texts, deployed by .github/workflows/sites.yml.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "shiurim-texts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../dist/texts",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "routes": [{ "pattern": "texts.shiurim.torahlearningtools.com", "custom_domain": true }]
+}

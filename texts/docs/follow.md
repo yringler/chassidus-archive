@@ -11,7 +11,7 @@ The same matching on Torah Or: [follow-torah-or.md](follow-torah-or.md).
 | Hebrew | 4,200 | 4,103 | 97 | 0 | 2,358 | 250 |
 | Yiddish | 469 | 439 | 27 | 3 | 349 | 31 |
 
-42,288 stays on a paragraph, sure or not. The Tanya site shows 3,849 of the timed classes, 3,621 of them Hebrew; the rest are copies, or play from another file than the one timed.
+42,287 stays on a paragraph, sure or not. The Tanya site shows 3,849 of the timed classes, 3,621 of them Hebrew; the rest are copies, or play from another file than the one timed.
 
 ## What is derived, from what
 
@@ -123,6 +123,7 @@ In these the class reads at least 100 words of one chapter and has no sure place
 - **Reading or quoting?** A line of Tanya quoted from memory looks the same as a line read.
 - **The English classes** have no rows: their transcripts spell Hebrew in English letters. A Hebrew transcript of the same class would do.
 - **The text is Sefaria's division** into paragraphs. The words are Kehot's.
+- **When the text changes**, the places are moved into the new one by comparing the two, without the audio: [package.md](package.md).
 
 ## Rebuild
 

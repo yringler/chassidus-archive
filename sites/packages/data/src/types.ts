@@ -2303,6 +2303,8 @@ export interface SiteConfig {
   /** True while the hostnames are placeholders; the owner accepted stack.md's proposal on 2026-12-10 (docs/owner-decisions.md). */
   placeholder: boolean;
   sites: Record<SiteKey, SiteEntry>;
+  /** The Worker with the printed texts and the classes' places in them (apps/texts): JSON files that pages load, no pages of its own. */
+  texts: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */

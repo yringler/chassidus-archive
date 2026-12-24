@@ -3,6 +3,7 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
 
     python3 texts/scripts/follow_build.py place --cache DIR [--part 1/4]     # one file for each class in DIR/placed; goes on where it stopped
     python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/
+    python3 texts/scripts/follow_build.py place|write --cache DIR --held     # only the classes update.py held readings of
     python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
 
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
@@ -148,7 +149,8 @@ def place(a):
     folder = placed(a)
     os.makedirs(folder, exist_ok=True)
     matchers, done = {}, 0
-    for t, f in classes(book)[n - 1::of]:
+    only = some(a, book)
+    for t, f in [x for x in classes(book) if only is None or x[0]["qid"] in only][n - 1::of]:
         out = os.path.join(folder, f"{t['qid'].replace(':', '-')}.json")
         if os.path.exists(out):
             old = T.read_json(out)
@@ -193,36 +195,76 @@ def shards(folder, name, rows):
     return files
 
 
+def summary(vs):
+    """What a class's row says of its visits: from the sure ones, except `visits`."""
+    secs = collections.OrderedDict()
+    sure = [v for v in vs if v["sure"]]
+    for v in sure:
+        paras = secs.setdefault(v["sec"], {})
+        paras.setdefault(v["p"], v["s"])
+    return {"first": sure[0]["s"] if sure else None, "read_s": round(sum(r[1] - r[0] for v in sure for r in v["reads"])), "visits": len(vs),
+            "chapters": [{"sec": k, "paras": len(v), "p0": min(v), "p1": max(v), "s": min(v.values())} for k, v in secs.items()]}
+
+
+def class_rows(d, book, texts):
+    """A placed class -> its row, and its visits (none when no place is sure)."""
+    assert d.get("text_id", book.text_id) == book.text_id, f"{d['qid']}: placed in another version of the text; run place again"
+    vs = moves(lasting(d["visits"], texts), d["lang"], book.sure)
+    s = summary(vs)
+    secs = [c["sec"] for c in s["chapters"]]
+    head = {"qid": d["qid"], "status": "timed" if secs else "unusable" if d["grade"] == "D" else "none",
+            **{k: d[k] for k in ("lang", "content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
+            "catalog_agrees": any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None}
+    return head, [{"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}} for v in vs] if secs else []
+
+
+def read(folder):
+    """The committed (classes, visits, readings held back) of a book."""
+    with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as f:
+        files = json.load(f)["files"]
+    return tuple([r for x in files.get(k, []) for r in books._lines(os.path.join(folder, x["file"]))] for k in ("classes", "visits", "held"))
+
+
+def save(folder, book, heads, rows, held=()):
+    count = collections.Counter((h["lang"], h["status"]) for h in heads)
+    files = {"classes": shards(folder, "classes", heads), "visits": shards(folder, "visits", rows), "held": shards(folder, "held", held)}
+    with open(os.path.join(folder, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"version": VERSION, "text": book.name, "text_id": book.text_id, "sure": book.sure,
+                   "counts": {f"{k[0]}_{k[1]}": v for k, v in sorted(count.items())}, "files": files}, f, indent=1)
+        f.write("\n")
+    print(book.name, dict(count), len(rows), "visits,", len(held), "readings held back")
+
+
 def write(a):
-    heads, rows, count = [], [], collections.Counter()
+    """The placed classes -> data/follow*/. With --qids or --held only those classes, and the rest stays as committed."""
     book = books.BOOKS[a.book]()
     out = os.path.join(DATA, book.folder)
     os.makedirs(out, exist_ok=True)
     texts = {(f"{x['work']}:{x['section']}", x["p"]): x["text"] for x in book.paras}
-    for p in sorted(glob.glob(os.path.join(placed(a), "*.json"))):
-        d = T.read_json(p)
-        assert d.get("text_id", book.text_id) == book.text_id, f"{p}: placed in another version of the text; run place again"
-        vs = moves(lasting(d["visits"], texts), d["lang"], book.sure)
-        sure = [v for v in vs if v["sure"]]
-        secs = collections.OrderedDict()
-        for v in sure:
-            secs.setdefault(v["sec"], {}).setdefault(v["p"], v["s"])
-        read = sum(r[1] - r[0] for v in sure for r in v["reads"])
-        status = "timed" if sure else "unusable" if d["grade"] == "D" else "none"
-        heads.append({"qid": d["qid"], "status": status, "lang": d["lang"], "content_id": d["content_id"],
-                      "audio_url": d["audio_url"], "audio_sha256": d["audio_sha256"], "audio_s": d["audio_s"],
-                      "first": sure[0]["s"] if sure else None, "read_s": round(read), "visits": len(vs),
-                      "chapters": [{"sec": k, "paras": len(v), "p0": min(v), "p1": max(v), "s": min(v.values())} for k, v in secs.items()],
-                      "catalog_agrees": (any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None)})
-        count[d["lang"], status] += 1
-        for v in vs if sure else []:
-            rows.append({"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}})
-    files = {"classes": shards(out, "classes", heads), "visits": shards(out, "visits", rows)}
-    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"version": VERSION, "text": book.name, "text_id": book.text_id, "sure": book.sure,
-                   "counts": {f"{k[0]}_{k[1]}": v for k, v in sorted(count.items())}, "files": files}, f, indent=1)
-        f.write("\n")
-    print(dict(count), len(rows), "visits")
+    only = some(a, book)
+    if only == []:
+        print(f"{book.name}: no readings are held back")
+        return
+    names = sorted(glob.glob(os.path.join(placed(a), "*.json"))) if only is None else [os.path.join(placed(a), f"{q.replace(':', '-')}.json") for q in only]
+    new = {d["qid"]: class_rows(d, book, texts) for d in map(T.read_json, names)}
+    heads, visits, held = {}, {}, []
+    if only is not None:
+        committed = read(out)
+        heads = {h["qid"]: h for h in committed[0]}
+        for v in committed[1]:
+            visits.setdefault(v["qid"], []).append(v)
+        held = [h for h in committed[2] if h["qid"] not in new]
+    for q, (head, vs) in new.items():
+        heads[q], visits[q] = head, vs
+    order = sorted(heads, key=lambda q: q.replace(":", "-") + ".json")
+    save(out, book, [heads[q] for q in order], [v for q in order for v in visits.get(q, [])], held)
+
+
+def some(a, book):
+    """The classes --qids or --held name, or None for all."""
+    if a.held:
+        return sorted({h["qid"] for h in read(os.path.join(DATA, book.folder))[2]})
+    return a.qids.split(",") if a.qids else None
 
 
 def learn(a):
@@ -262,6 +304,8 @@ if __name__ == "__main__":
     ap.add_argument("--cache", required=True)
     ap.add_argument("--book", choices=list(books.BOOKS), default="tanya")
     ap.add_argument("--part", default="1/1")
+    ap.add_argument("--qids", help="place, write: only these classes, with commas between")
+    ap.add_argument("--held", action="store_true", help="place, write: only the classes with readings that update.py held back")
     ap.add_argument("--classes", type=int, default=60, help="learn: how many classes of each language")
     ap.add_argument("--langs", default="he,yi")
     a = ap.parse_args()

@@ -1,6 +1,7 @@
 {
  "version": "1",
  "text": "tanya",
+ "text_id": "12331e0aaff4b692",
  "sure": {
   "he": 34,
   "yi": 26
@@ -174,8 +175,9 @@
    },
    {
     "file": "visits-029.jsonl",
-    "rows": 495
+    "rows": 494
    }
-  ]
+  ],
+  "held": []
  }
 }

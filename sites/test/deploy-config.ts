@@ -8,7 +8,7 @@
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { APPS, configFile, readConfig, ROOT, SITE, siteArg, type Site } from './wrangler-config';
+import { APPS, configFile, readConfig, ROOT, siteArg, WORKERS, type Site } from './wrangler-config';
 
 /** `--only <site>`: that site alone (the deploy jobs, which hold one site each). */
 const only = process.argv.indexOf('--only');
@@ -37,7 +37,7 @@ for (const k of checked) {
   const f = configFile(k);
   if (!f) { bad.push(`${app}: no wrangler config (explore and home write theirs during the build)`); continue; }
   const w = readConfig(f);
-  const s = SITE.sites[k];
+  const s = WORKERS[k];
   const hosts = [s.host, ...s.aliases];
   if (w.name !== s.worker) bad.push(`${app}: name ${w.name}, config/site.json says ${s.worker}`);
   const routes = w.routes ?? [];
@@ -48,7 +48,7 @@ for (const k of checked) {
   }
   const assets = resolve(dirname(f), w.assets.directory);
   if (assets !== join(ROOT, 'dist', k)) bad.push(`${app}: assets.directory ${w.assets.directory} is not dist/${k}`);
-  if (!existsSync(join(assets, 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
+  if (!existsSync(join(assets, k === 'texts' ? 'index.json' : 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
   const c = count(assets);
   if (c.files >= 100_000) bad.push(`${app}: ${c.files} files, over the Workers Paid limit`);
   else if (c.files > 95_000) console.warn(`WARNING ${app}: ${c.files} files, ${100_000 - c.files} under the Workers Paid limit of 100,000`);
@@ -59,4 +59,4 @@ if (bad.length) {
   for (const b of bad) console.error(`FAIL ${b}`);
   process.exit(1);
 }
-console.log(`deploy config: ${only > 0 ? `the Worker of ${checked[0]} matches` : 'the four Workers match'} config/site.json`);
+console.log(`deploy config: ${only > 0 ? `the Worker of ${checked[0]} matches` : 'the five Workers match'} config/site.json`);

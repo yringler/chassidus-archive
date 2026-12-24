@@ -1,4 +1,4 @@
-# Deploying the four sites
+# Deploying the four sites and the texts
 
 The exact steps for the first deploy, by hand or from GitHub Actions, then the DNS notes, a smoke test and how to roll back. Nothing in this repository has been deployed; every command below that changes Cloudflare is marked **(changes Cloudflare)**. Names and hosts come from `config/site.json`; Cloudflare facts were read from developers.cloudflare.com and from Wrangler 4.173.0 (the pinned version, `node_modules/wrangler`) on 2026-12-10.
 
@@ -8,13 +8,14 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 | `shiurim-explore` | `apps/explore/` | `explore.shiurim.torahlearningtools.com` | `dist/explore/` (153) | none |
 | `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, redirects for removed pages, themed 404s) |
 | `shiurim-home` | `apps/home/` | `shiurim.torahlearningtools.com` | `dist/home/` (57) | none |
+| `shiurim-texts` | `apps/texts/` | `texts.shiurim.torahlearningtools.com` | `dist/texts/` (273; JSON that pages load, no pages; [../apps/texts/README.md](../apps/texts/README.md)) | none |
 
 `apps/archive/wrangler.jsonc` and `minisites/wrangler.jsonc` are committed; `apps/explore/wrangler.jsonc` and `apps/home/wrangler.json` are written by `build:explore` and `build:home` from `config/site.json` (gitignored), so **always build before deploying**. `npm run check:deploy` confirms that each config names the right Worker, attaches its host as a Custom Domain and points at a built folder under the file limits.
 
 ## Before the first deploy
 
 1. **The account.** The Cloudflare account that holds the `torahlearningtools.com` zone, on **Workers Paid** (owner decision 8: the archive's 90,370 files are over the Free plan's 20,000, and under 10,000 short of the Paid plan's 100,000). The zone must be active on Cloudflare (its nameservers point there), because a Workers Custom Domain can only be attached in a zone of the same account.
-2. **The four hostnames must be free.** In the zone's DNS, there must be no record named `shiurim`, `archive.shiurim`, `explore.shiurim` or `collections.shiurim`. Wrangler creates the record for each Custom Domain itself and stops with an error if a record (A, AAAA or CNAME) of that name already exists; delete it first. Leave the apex, `www` and `chassidus.` (the R2 audio host) alone.
+2. **The five hostnames must be free.** In the zone's DNS, there must be no record named `shiurim`, `texts.shiurim`, `archive.shiurim`, `explore.shiurim` or `collections.shiurim`. Wrangler creates the record for each Custom Domain itself and stops with an error if a record (A, AAAA or CNAME) of that name already exists; delete it first. Leave the apex, `www` and `chassidus.` (the R2 audio host) alone.
 3. **Node 22 and the tools**, in `sites/`: `npm ci`. Wrangler is a pinned dev dependency, so every command is `npx wrangler …` from the folder in the table.
 4. **Sign in**, one of:
    - **Interactive:** `npx wrangler login` opens a browser to authorise Wrangler for your account (OAuth). Then `npx wrangler whoami` shows the account; if you belong to several, set `CLOUDFLARE_ACCOUNT_ID` to the right one.
@@ -54,7 +55,7 @@ Each command uploads the assets that changed (all of them the first time), creat
 
 ### Deploying from GitHub Actions
 
-`.github/workflows/sites.yml` builds and tests on every push and PR that touches `sites/` or a project's `data/`; its four `deploy` jobs (`deploy archive`, `explore`, `mini`, `home`) then deploy the Workers whose built files changed ([below](#changed)), **on a push to `main`** or **on a manual run** (*Actions → sites → Run workflow*, branch `main`; tick *force* to deploy all four whatever changed). A manual run only appears once the workflow is on `main`. The `preview` job (a Worker version with a preview URL per PR) stays commented out.
+`.github/workflows/sites.yml` builds and tests on every push and PR that touches `sites/` or a project's `data/`; its five `deploy` jobs (`deploy archive`, `explore`, `mini`, `home`, `texts`) then deploy the Workers whose built files changed ([below](#changed)), **on a push to `main`** or **on a manual run** (*Actions → sites → Run workflow*, branch `main`; tick *force* to deploy all five whatever changed). A manual run only appears once the workflow is on `main`. The `preview` job (a Worker version with a preview URL per PR) stays commented out.
 
 This is also a way to do the **first** deploy without a local machine: add the secrets, then merge to `main` (or run the workflow by hand). It cannot be done from a Claude cloud session: that session's proxy replaces the `Authorization` header on every call to `api.cloudflare.com`, including the asset upload, which must carry the short-lived upload token Wrangler gets from the upload session; Cloudflare answers 401 (tried 2026-12-10, nothing was created).
 
@@ -66,9 +67,9 @@ One-time setup:
    - `CLOUDFLARE_ACCOUNT_ID`: `e322efb12ac128e7a8205351af2aea08`.
    - `ANNOTATIONS_DEPLOY_KEY`: the private half of the deploy key that reads the class notes' repository ([../../annotations/docs/runbook.md](../../annotations/docs/runbook.md#publish)). Without it `main` fails in the job `notes`.
    The job's first step fails with a clear message if one is missing.
-3. **Optional approval gate.** The deploy jobs use the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production* (one approval can cover the four jobs).
+3. **Optional approval gate.** The deploy jobs use the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production* (one approval can cover the five jobs).
 
-A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change (each publishes the data's build id in at least one file). The sites deploy at the same time and independently: one that fails leaves the others alone, and the run ends red; rerun its job (*Re-run failed jobs*, within the 3 days the built files are kept) or roll back as below. For a minute one site may link to a page another has not published yet. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds everything and deploys what differs from what is live. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
+A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change (each publishes the data's build id in at least one file). The sites deploy at the same time and independently: one that fails leaves the others alone, and the run ends red; rerun its job (*Re-run failed jobs*, within the 3 days the built files are kept) or roll back as below. For a minute one site may link to a page another has not published yet. The texts were deployed before the first page that loads from them; since then a page whose text is newer than what is served says that the text did not load, until the texts' job is done. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds everything and deploys what differs from what is live. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
 
 <a id="changed"></a>
 ### Which sites are deployed

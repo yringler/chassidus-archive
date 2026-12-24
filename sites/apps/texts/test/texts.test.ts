@@ -1,0 +1,51 @@
+/** The files the Worker with the texts serves (../src/build.ts), on a small made-up book. */
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { build, textId } from '../src/build';
+import type { TextChapter } from '../src/types';
+
+const top = mkdtempSync(join(tmpdir(), 'texts-'));
+afterAll(() => rmSync(top, { recursive: true }));
+const put = (path: string, value: unknown): void => {
+  mkdirSync(join(top, path, '..'), { recursive: true });
+  writeFileSync(join(top, path), Array.isArray(value) ? value.map((r) => `${JSON.stringify(r)}\n`).join('') : JSON.stringify(value));
+};
+
+const text = [{ work: 'tanya/x', section: '1', p: 1, id: 'aaaa', text: 'הגהה אבגד', breaks: [5] }, { work: 'tanya/x', section: '2', p: 1, id: 'bbbb', text: 'הוזח' }];
+const visit = (qid: string, sec: string, sure = true): object => ({ qid, s: 1, e: 5, sec, p: 1, sure, score: 90, reads: [[1, 5, 0, 4]] });
+const row = (qid: string, lang: string): object => ({ qid, status: 'timed', lang, audio_url: `https://a/${qid}`, audio_sha256: 'x' });
+const meta = { files: [{ file: 't.jsonl' }], text_id: textId(text), package: 'seforim-offline@9.9.9', source: 'S', version: 'V', copyright: 'C', license: 'L' };
+const places = (id: string): void => put('data/follow/manifest.json', { text_id: id, files: { classes: [{ file: 'c.jsonl' }], visits: [{ file: 'v.jsonl' }] } });
+put('data/manifest.json', { texts: { tanya: meta, torah_or: { ...meta, files: undefined } } });
+put('data/t.jsonl', text);
+places(textId(text));
+put('data/follow/c.jsonl', [row('cn:1', 'he'), row('cn:2', 'yi')]);
+put('data/follow/v.jsonl', [visit('cn:1', 'tanya/x:1'), visit('cn:1', 'tanya/x:2', false), visit('cn:2', 'tanya/x:1')]);
+
+const out = join(top, 'dist');
+const read = (file: string): TextChapter => JSON.parse(readFileSync(join(out, file), 'utf8')) as TextChapter;
+
+describe('the files with the texts', () => {
+  it('has text and places together, only sure ones, only in an open language', () => {
+    const [book] = build(top, out, ['tanya'], ['he']).books;
+    const [one, two] = (book?.chapters ?? []).map((c) => read(c.file));
+    expect(book?.package).toBe('seforim-offline@9.9.9');
+    expect(one?.lines).toEqual([{ id: 'aaaa', p: 1, text: 'הגהה אבגד', breaks: [5] }]);
+    expect(one?.classes.map((c) => c.qid)).toEqual(['cn:1']);
+    expect(two?.classes).toEqual([]);
+  });
+  it('makes a file\'s address from its ids alone', () => {
+    const files = (langs: ('he' | 'yi')[]): string[] => (build(top, out, ['tanya'], langs).books[0]?.chapters ?? []).map((c) => c.file);
+    const [a, b] = [files(['he']), files(['he', 'yi'])];
+    expect(a).toEqual(['/tanya/x.1.json', '/tanya/x.2.json']);
+    expect(b).toEqual(a);
+  });
+  it('stops when the places are in another version of the text', () => {
+    places('0000000000000000');
+    expect(() => build(top, out, ['tanya'], ['he'])).toThrow(/update\.py/);
+    places(textId(text));
+  });
+  it('stops when a text that is not in the repository was not fetched', () => expect(() => build(top, out, ['torah_or'], ['he'])).toThrow(/fetch\.py/));
+});
