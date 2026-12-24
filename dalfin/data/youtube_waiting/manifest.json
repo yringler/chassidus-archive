@@ -4,12 +4,12 @@
  "format":"jsonl",
  "sorted_by":"n",
  "shard_rows":200,
- "rows":309,
- "bytes":50588,
+ "rows":366,
+ "bytes":60235,
  "fields":["n","video_id","decision","method","rule","reason"],
  "built_by":"dalfin/scripts/decide.py",
  "shards":[
-  {"file":"ids-000378-001633.jsonl","rows":200,"key_min":378,"key_max":1633,"bytes":32356,"sha256":"500508332ca3ba51fc0e8d7dc3c50e66f4391c0f131579d7b7e20a307922b431"},
-  {"file":"ids-001634-002743.jsonl","rows":109,"key_min":1634,"key_max":2743,"bytes":18232,"sha256":"4bc9bfb4f79008f10509ee45a7f4c098a6d0da39a450ea46b971d05888efcc95"}
+  {"file":"ids-000375-001039.jsonl","rows":200,"key_min":375,"key_max":1039,"bytes":32361,"sha256":"f3e5296b1210728f7594f12446081275b62f22c5a004cfef6dd9c0d527d58354"},
+  {"file":"ids-001052-002743.jsonl","rows":166,"key_min":1052,"key_max":2743,"bytes":27874,"sha256":"01c57d582249736ff1b7c3cccceffffdf2346e95e2804064fb40ef154e8d4212"}
  ]
 }

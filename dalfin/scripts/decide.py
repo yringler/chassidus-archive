@@ -42,11 +42,24 @@ RISK = re.compile(
     r"|LSD|alcohol|drink|drunk|mashke|l.chaim|global warming|ramadan|carlebach|critics|controvers|divorce"
     r"|Real Estate|Yeshiva University)", re.I)
 NOT_A_CLASS = re.compile(
-    r"(gravesite|\bgrave\b|cemetery|cemetary|\bshul (BP|46)|book sale|book review|\bpianist|Chabad (&|and) Friends"
-    r"|Constructive Criticism|Meaningful Interview|\bTribute|\binterview|Olympics|Williamsburg|Bensonhurst"
-    r"|in America #|Crown Heights 1929|Moshe Feinstein|\bnigun:|nigun (series )?#|\bsings\b)", re.I)
+    r"(gravesite|^grave of|book sale|book review|\bpianist|^constructive criticism|Olympics"
+    r"|^\W*niguni?( series)? ?(:|#|\d)|\bsings\b)", re.I)
+# A person, community or event of chassidim, or one connected to them ("Reb Aron Kotler and Chabad")
+CHASSIDIM = re.compile(
+    r"(chabad|lubav|chass?id|chasid|\bchozer\b|rebbe|raayatz|rashab\b|rashag|ma?ha?rash\b|baal hatanya|baal shem|besht"
+    r"|\b770\b|\bohel\b|yoel|\bRY\b|kahan\b|futerfas|reb mendel|itche|mayore?\b|drizin|serebr|raichik|kesselman|zwi[eb]bu?l|zwiebel"
+    r"|simpson|hodakov|\bshlia?ch|\bshluch|shlichus|shlucha|yechidus|mashpia|\banash\b|tomchei|yeshivas? ocean|\bULY\b"
+    r"|farbreng|breslov|satmar|\bbobov|vishnitz|\bger\b|\bbelz|skver|skwer|boyan|ruzhin|stolin|karlin|chernobyl|tzernobel|kotzk|klausenb"
+    r"|spinka|munkat|amshinov|skulen|kopust|strashel|shpole|nachman|schneers|levi yitzchak|reb levik|chaya mu|rebbetzin ch"
+    r"|tanya|ma+mar|torah ohr|likutei|twersk[iy]|steinzaltz|altein|groner|marlow|garelik|\bkorf\b|butman|zilberstrum|lipskar|denberg"
+    r"|hiskashrus|mekush|\btomim\b|gimmel tammuz|yud (tes|shevat|beis|kislev|alef)|hey teves|tes adar|zalman (schachter|moshe)|sche?chter"
+    r"|חב|חסיד|ליובאוו|הרבי|התוועד|ר' יואל|הרה.ח|הריי.ץ|הרש.ב|שניאורסא)", re.I)
+# Today's news, whoever it is about
+NEWS = re.compile(
+    r"(trump|biden|election|netanyahu|zelensk|ukraine|hostage|hamas|israel(:| war)|ceasefire|tunnel|vandal|walder|miron issue|meat issue"
+    r"|disgrace|indictment|mamdani|mayor\b(?!e)|tucker|covid|corona|omicron|real estate|update w|July 4)", re.I)
 TANYA, MAAMARIM, FARB = 'Tanya', 'Maamarim', ('Farbrengens', 'Chasidus and Farbrengens')
-# Playlists about people, places, news and songs: not classes in Chassidus
+# Playlists about people, places, news and songs. History and people come in when they are about chassidim
 OTHER = {
     'history': ('History', "Who's Who in Chabad", 'Rebbe & Family', 'Chabad Mesora', 'Holocaust',
                 'Holocaust - Rabbi Chaim Dalfin', 'Rabbi Silver & Rebbe Raayatz 1930', 'Gurary Moshe Reb',
@@ -56,6 +69,8 @@ OTHER = {
     'commentary': ('Constructive Criticism', 'Current Events', 'July 4, 2026 - 250 years'),
     'other': ('2-Minute Inspiration', "Rabbi Dalfin's Book Series", 'Promotions'),
 }
+CHASSIDIC_PLAYLISTS = {"Who's Who in Chabad", 'Rebbe & Family', 'Chabad Mesora', 'Gurary Moshe Reb', 'Yochanon Gurary, Holon, EY',
+                      'Kahan Yoel Reb', 'ULY Ocean Parkway', 'Sand mm'}
 KIND = {p: k for k, ps in OTHER.items() for p in ps}
 OPEN = (TANYA, MAAMARIM, *FARB, 'Davening-Prayer', 'Avodas HaTfila', 'Torah on Mental Health')
 
@@ -77,12 +92,19 @@ def decide(n, title, seconds, playlists):
     farb = any(p in FARB for p in playlists) or (FARBRENGEN.search(title) and not kinds)
     if NOT_A_CLASS.search(title) and not (FARBRENGEN.search(title) and seconds >= CLASS_S):
         return 'exclude', 'not_a_class', 'title says a person, place, song or news item'
-    if kinds and not farb:
-        return 'exclude', 'other_playlist', f'in a playlist of another kind ({kinds[0]})'
-    if kinds and 'commentary' in kinds:
-        return 'wait', 'mixed_playlists', 'in both a farbrengen and a current-events playlist'
-    if playlists and not any(p in OPEN for p in playlists) and not farb:
-        return 'exclude', 'place_playlist', 'in a playlist about a place or an event'
+    elsewhere = playlists and not any(p in OPEN for p in playlists)
+    if (elsewhere or kinds) and not farb:
+        if 'nigunim' in kinds:
+            return 'exclude', 'nigunim_playlist', 'a nigun'
+        if NEWS.search(title):
+            return 'exclude', 'news', 'title is on the news'
+        if 'commentary' in kinds or 'other' in kinds:
+            return 'exclude', 'other_playlist', f'in a playlist of another kind ({kinds[0]})'
+        if CHASSIDIM.search(title) or 'Aron Dalfin' in playlists or set(playlists) & CHASSIDIC_PLAYLISTS:
+            return 'include', 'chassidic_history', 'history of chassidim, or connected to them'
+        if any(p.startswith('Holocaust') for p in playlists):
+            return 'exclude', 'other_history', 'history with no link to chassidim in the title'
+        return 'wait', 'history_unclear', 'history, but the title does not say of whom'
     if seconds < CLASS_S and not NUMBERED.search(title):
         return 'wait', 'brief', '5 to 10 minutes, and the title does not settle it'
     if TEXT_TITLE.search(title) and (not farb or FARBRENGEN.search(title)):
@@ -95,6 +117,8 @@ def decide(n, title, seconds, playlists):
         return 'include', 'tanya_playlist', 'in his Tanya playlist'
     if FARBRENGEN.search(title):
         return 'include', 'farbrengen_title', 'title says it is a farbrengen'
+    if farb and CHASSIDIM.search(title):
+        return 'include', 'chassidic_history', 'history of chassidim, or connected to them'
     return 'wait', 'topic_title', 'title gives a topic but not what is taught'
 
 
