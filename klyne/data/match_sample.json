@@ -1,0 +1,673 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 170,
+ "sampled": 25,
+ "checked": 25,
+ "verdicts": {
+  "new": 6,
+  "same": 17,
+  "too_short": 1,
+  "longer": 1
+ },
+ "hours": 32.8,
+ "hours_same": 23.3,
+ "decoys": {
+  "pairs": 50,
+  "max_r": 0.356,
+  "at_or_over_0.4": 0,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "19qMjJzCNbbCSjsJaWq_dhY34UpOiKrYU",
+   "path": "שיעורים/אידיש/לקוטי אמרים - תניא - הרב יוסף קליין/ספר התניא [פרק ו, חלק ד - פרק ז, חלק א], סדרת שיעורים שבועיים שנמסרו בבית מדרש ד'מאדא - מאנסי, מידי יום רביעי 18 (פרשת בהעלתך תשפ”ו) - הרב יוסף קליין.mp3",
+   "size_bytes": 73098144,
+   "teacher_used": 66,
+   "candidates": 6,
+   "duration_s": 3683.2,
+   "sha256": "73ab32b87d0dfeba47862a2af3bb9c665c1d6f9ffdf7f42cf9ce9094db87ce47",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.224,
+    0.213
+   ],
+   "seconds": [
+    6.4,
+    5.7,
+    25.2
+   ]
+  },
+  {
+   "drive_id": "1b__9JJLCw059GegjWxR627J9enPLG2jg",
+   "path": "שיעורים/English/Understanding Ahavas Yisroel (Mamer Heicholtzu 5659) - Rabbi Yosef Klyne/Understanding Ahavas Yisroel (Mamer Heicholtzu 5659) Shiur 2 - Live Shiur to the Beis HaMedrash L'Shluchim, a project of Chazak of Merkos - 302 - Rabbi Yosef Klyne.mp3",
+   "size_bytes": 38099542,
+   "teacher_used": 66,
+   "candidates": 7,
+   "duration_s": 2380.8,
+   "sha256": "91b283b5df456aca6cf96226ca0aa236986fd79836abbd139b3e4217f7e53297",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.269,
+    0.256
+   ],
+   "seconds": [
+    3.8,
+    3.5,
+    48.1
+   ]
+  },
+  {
+   "drive_id": "1lUwn5kzhFZvu7s2sRrof7S0R_qnkRjjh",
+   "path": "שיעורים/אידיש/סוגיית ברכת ה' היא תעשיר - הרב יוסף קליין/סוגיית ברכת ה' היא תעשיר #1, בבית מדרש היכל מנחם - מאנסי (מוצש\"ק פ' חיי שרה תשפ\"ד) - הרב יוסף קליין",
+   "size_bytes": 31989428,
+   "teacher_used": 66,
+   "candidates": 5,
+   "duration_s": 5267.5,
+   "sha256": "822daf69fde39bdb03def6f2f3a24eaabe492a017f0438315f73bac14ec6f501",
+   "matcher": "1",
+   "same_as": "ytchassidus:7977",
+   "score": 0.985,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.301,
+    0.215
+   ],
+   "seconds": [
+    3.5,
+    7.9,
+    44.1
+   ]
+  },
+  {
+   "drive_id": "1uqILcbdpQjnjSB-vKD3NBCBiDHbXPSf6",
+   "path": "שיעורים/אידיש/מאמרי ד\"ה באתי לגני - הרב יוסף קליין/מאמר ד\"ה באתי לגני תשכ\"ו - הרב יוסף קליין/שיעור במאמר באתי לגני תשכ”ו #1, בהיכל מנחם - מאנסי, כהכנה לקראת יו”ד שבט (מוצש”ק פ' שמות תשפ”ו) - הרב יוסף קליין.mp3",
+   "size_bytes": 103346235,
+   "teacher_used": 66,
+   "candidates": 6,
+   "duration_s": 5271.2,
+   "sha256": "41b01932e14aa2739d21d9f8eabaffbbfa01a2129ac2907731c6c5d4f611eee4",
+   "matcher": "1",
+   "same_as": "ytchassidus:11623",
+   "score": 0.973,
+   "head_s": 0.0,
+   "tail_s": 0.7,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.23,
+    0.226
+   ],
+   "seconds": [
+    8.4,
+    10.3,
+    42.0
+   ]
+  },
+  {
+   "drive_id": "1pCGh-ALc-K5-SbW6SfRgTLQlcKgLc-TV",
+   "path": "התוועדויות/לה\"ק/התוועדות [בלה”ק] מוצאי צום גדליה תשפ”ג, לתלמידי התמימים מארה”ק שבאו להסתופף בבית חיינו במשך חודש תשרי, באירגון ועד תלמידי התמימים העולמי - הרב יוסף קליין.mp3",
+   "size_bytes": 203452735,
+   "teacher_used": 66,
+   "candidates": 2,
+   "duration_s": 12715.2,
+   "sha256": "53e046258324be3bfcf20fe9fc22ac81419f04601cfb303e79e9309d4bd24ef3",
+   "matcher": "1",
+   "same_as": "ytchassidus:5576",
+   "score": 1.0,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.0,
+    0.0
+   ],
+   "seconds": [
+    9.8,
+    21.0,
+    33.6
+   ]
+  },
+  {
+   "drive_id": "1PThKqLeVpB8oHOhYF-3t8hfm0_mOn9rC",
+   "path": "שיעורים/אידיש/לקוטי אמרים - תניא - הרב יוסף קליין/ספר התניא [פרק ב, חלק ג], סדרת שיעורים שבועיים שנמסרו בבית מדרש ד'מאדא - מאנסי, מידי יום רביעי 06 (פרשת ויחי תשפ”ו) - הרב יוסף קליין.mp3",
+   "size_bytes": 83738401,
+   "teacher_used": 66,
+   "candidates": 5,
+   "duration_s": 3258.8,
+   "sha256": "c06ee618d73303800e54feb722ba1ab2594f4c08ccfa025a50f6de7e486b8fcf",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.199,
+    0.275
+   ],
+   "seconds": [
+    7.3,
+    7.8,
+    15.1
+   ]
+  },
+  {
+   "drive_id": "137T6HO_3BmsYCXJD7tZYRU55yeH2rk1T",
+   "path": "שיעורים/אידיש/חגים וזמנים - הרב יוסף קליין/העבודה בראש השנה - קבלת עול, במה זה שונה מהקבלת עול של כל השנה, בבית מדרש ד'מאדא - מאנסי (כב אלול תשפד) - הרב יוסף קליין.mp3",
+   "size_bytes": 96688927,
+   "teacher_used": 66,
+   "candidates": 7,
+   "duration_s": 3926.2,
+   "sha256": "9569abfbdf66ccb366b51d648ea8e1505e0a93229f2d08d059d9dffa4956a7a7",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.216,
+    0.215
+   ],
+   "seconds": [
+    9.3,
+    8.7,
+    33.3
+   ]
+  },
+  {
+   "drive_id": "1Vjb6e3yRsCAGVjGpUggHuZVWvv2yKbAS",
+   "path": "שיעורים/אידיש/מאמרי תורה אור, לקוטי תורה וסידור עם דא\"ח - הרב יוסף קליין/תורה אור - מאמר ד\"ה לכן אמור [יציאת מצרים בעבודת האדם] - הרב יוסף קליין/שיעור בתורה אור פרשת וארא [דף נז] ד”ה לכן אמור [יציאת מצרים בעבודה] 3 (ר”ח ניסן תשפ”ד) - בבית מדרש ד'מאדא - מאנסי - הרב יוסף קליין.mp3",
+   "size_bytes": 28467699,
+   "teacher_used": 66,
+   "candidates": 8,
+   "duration_s": 3601.5,
+   "sha256": "343a2800ed16919dc92c178908bd6f0181e1713994adc2e340b60ad014cb6afa",
+   "matcher": "1",
+   "same_as": "ytchassidus:8823",
+   "score": 0.986,
+   "head_s": 0.0,
+   "tail_s": 0.3,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.241,
+    0.222
+   ],
+   "seconds": [
+    2.4,
+    4.3,
+    21.0
+   ]
+  },
+  {
+   "drive_id": "1y4SkN9Re8sOGVJ9WyFzJ9Udpf0Wm6irv",
+   "path": "התוועדויות/אידיש/התוועדות חג הגאולה י”ט כסלו תשפ”ג, שנת הקהל, בבית מדרש בית מנחם - בארא-פארק - הרב יוסף קליין.mp3",
+   "size_bytes": 256771519,
+   "teacher_used": 66,
+   "candidates": 1,
+   "duration_s": 16047.8,
+   "sha256": "dfbb0fdaf121cd5b47662a0c9b4fb2d231a2c418793c2676403c4bdf1e03036a",
+   "matcher": "1",
+   "same_as": "ytchassidus:6082",
+   "score": 0.995,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.0,
+    0.286
+   ],
+   "seconds": [
+    10.4,
+    24.5,
+    46.0
+   ]
+  },
+  {
+   "drive_id": "1Exmg-5oFHIY9LoJ0VgOkGryuTHoF5vOW",
+   "path": "שיעורים/אידיש/דרך מצותיך - הרב יוסף קליין/05 - דרך מצוותיך מצות משא הארון בכתף ב' - תורה הוא שעשוע הקב\"ה בעצמותו, למשתתפי רשת כוללי בוקר בבארא-פארק, לייקוואוד ומאנסי - הרב יוסף קליין (ד' סיון תשפ\"ו).mp3",
+   "size_bytes": 59943381,
+   "teacher_used": 66,
+   "candidates": 6,
+   "duration_s": 2901.0,
+   "sha256": "138336df5af2457b3a3f801cfb57ebf997923f13da9d5ece7d4dabfdba253a1d",
+   "matcher": "1",
+   "same_as": "ytchassidus:12034",
+   "score": 0.994,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.321,
+    0.275
+   ],
+   "seconds": [
+    5.2,
+    6.5,
+    31.7
+   ]
+  },
+  {
+   "drive_id": "1-wEhNdBXUuwZRMcvvp5Mk1ETtOfB5HMl",
+   "path": "שיעורים/אידיש/דרך מצותיך - הרב יוסף קליין/20 - דרך מצוותיך מצות אחדות השם א' - פתיחה, למשתתפי רשת כוללי בוקר ללימוד החסידות - הרב יוסף קליין (ב מרחשון תשפז).mp3",
+   "size_bytes": 54147430,
+   "teacher_used": 66,
+   "candidates": 9,
+   "duration_s": 3359.2,
+   "sha256": "09fbc154b5b7e21e67048d6439a30bf381a14cdac1557b9afaa8d18f8ea5beb7",
+   "matcher": "1",
+   "same_as": "ytchassidus:12543",
+   "score": 0.978,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.215,
+    0.272
+   ],
+   "seconds": [
+    1.8,
+    4.7,
+    43.9
+   ]
+  },
+  {
+   "drive_id": "1rMwQqDRtCFpV4GklneGf7k70NPmb13sf",
+   "path": "שיעורים/אידיש/סוגיית ברכת ה' היא תעשיר - הרב יוסף קליין/סוגיית ברכת ה' היא תעשיר #3, בבית מדרש היכל מנחם - מאנסי (מוצש\"ק פ' ויצא תשפ\"ד) - הרב יוסף קליין",
+   "size_bytes": 28024545,
+   "teacher_used": 66,
+   "candidates": 3,
+   "duration_s": 4614.8,
+   "sha256": "88b48561ae5df67db3dd23a9d98a6a671b3ccbcb741a7d943643245bd8920e80",
+   "matcher": "1",
+   "same_as": "ytchassidus:8157",
+   "score": 0.951,
+   "head_s": 0.0,
+   "tail_s": 1.4,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.248,
+    0.258
+   ],
+   "seconds": [
+    1.4,
+    5.1,
+    49.0
+   ]
+  },
+  {
+   "drive_id": "1wCn6EEqQh5C2Y3BYJPwUZKTVTH7u4swj",
+   "path": "שיעורים/אידיש/מאמרי ד\"ה באתי לגני - הרב יוסף קליין/מאמר ד\"ה באתי לגני תשכ\"ה - הרב יוסף קליין/שיעור במאמר ד”ה באתי לגני תשכ”ה #3, בהיכל מנחם - מאנסי, כהכנה ליו”ד שבט (יום ראשון פרשת בא תשפ”ה) - הרב יוסף קליין.mp3",
+   "size_bytes": 40750892,
+   "teacher_used": 66,
+   "candidates": 3,
+   "duration_s": 5142.8,
+   "sha256": "2e0d78747185000ed49e05011c5f91c0b151f50c99c5bad564ad087aee916eaa",
+   "matcher": "1",
+   "same_as": "ytchassidus:10354",
+   "score": 0.985,
+   "head_s": 0.0,
+   "tail_s": 1.8,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.3,
+    0.273
+   ],
+   "seconds": [
+    2.4,
+    5.3,
+    43.2
+   ]
+  },
+  {
+   "drive_id": "1HvFl3nwwx8NtbvrgFUbLr0pjAgnqRPey",
+   "path": "קובצים/לקוטי תורה, פרשת במדבר [דף 30] - מאמר ד\"ה וידבר אלקים את כל הדברים האלה לאמר",
+   "size_bytes": 193686,
+   "teacher_used": 66,
+   "candidates": 1,
+   "duration_s": 0.0,
+   "sha256": "88b48091db11f4015ebbaa6f863ad817f39acb6faf308f8dc8fac105b4ea2d86",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": null,
+   "verdict": "too_short",
+   "decoys": [
+    0.0,
+    0.0
+   ],
+   "seconds": [
+    0.6,
+    0.1,
+    18.5
+   ]
+  },
+  {
+   "drive_id": "15VbI4Dt4apJCH0kqzILcV8DFIuhzdMhX",
+   "path": "שיעורים/אידיש/דרך מצותיך - הרב יוסף קליין/16 - דרך מצוותיך מצות וידוי ותשובה א' [פרק א], למשתתפי רשת כוללי בוקר בבארא-פארק, לייקוואוד ומאנסי - הרב יוסף קליין (ז אלול תשפו).mp3",
+   "size_bytes": 47521700,
+   "teacher_used": 66,
+   "candidates": 8,
+   "duration_s": 2952.2,
+   "sha256": "775348214a665efe4dee72da1324f5a5f2757268d0d9fae2d93dda3644ae5b63",
+   "matcher": "1",
+   "same_as": "ytchassidus:12359",
+   "score": 0.989,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.287,
+    0.338
+   ],
+   "seconds": [
+    1.7,
+    3.7,
+    36.4
+   ]
+  },
+  {
+   "drive_id": "1L6Jmuaw24t9gMpuPK7a7rk4yqnIBXXn-",
+   "path": "שיעורים/אידיש/לקוטי אמרים - תניא - הרב יוסף קליין/ספר התניא [פרק ט], סדרת שיעורים שבועיים שנמסרו בבית מדרש ד'מאדא - מאנסי, מידי יום רביעי 22 (פרשת נח תשפ”ז) - הרב יוסף קליין.mp3",
+   "size_bytes": 42927160,
+   "teacher_used": 66,
+   "candidates": 8,
+   "duration_s": 3615.8,
+   "sha256": "cb5dc1e2896d6427705256b870e232119a2437766e44914abe91f20a1caec577",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.251,
+    0.263
+   ],
+   "seconds": [
+    1.0,
+    3.3,
+    32.8
+   ]
+  },
+  {
+   "drive_id": "1Sw9XXSsX6U48XXvOyyFqZaB869PSjGq0",
+   "path": "שיעורים/English/Shiurim in Mamorei Bosi L'Gani - Rabbi Yosef Klyne/Bosi L'Gani 5721 - Rabbi Yosef Klyne/Bosi L'Gani 5721 [Part 4] Live Chassidus Shiur for Talmidim HaShluchim, in the Mamer which is being learned for Yud Shvat 5781 - Rabbi Yosef Klyne.mp3",
+   "size_bytes": 51536821,
+   "teacher_used": 66,
+   "candidates": 4,
+   "duration_s": 3148.8,
+   "sha256": "273111a4fa685edab81f42868227bb7d878fd77e2744ac3d8c1edc4a9b282f58",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.205,
+    0.204
+   ],
+   "seconds": [
+    1.7,
+    3.8,
+    15.4
+   ]
+  },
+  {
+   "drive_id": "1SqvNj71Jsvgremk8z8fshwGPZW3abvQ4",
+   "path": "שיעורים/אידיש/דרך מצותיך - הרב יוסף קליין/06 - דרך מצוותיך מצות תגלחת מצורע א' - האם שערות הם דבר טוב או לא, למשתתפי רשת כוללי בוקר בבארא-פארק, לייקוואוד ומאנסי - הרב יוסף קליין (י' סיון תשפ\"ו).mp3",
+   "size_bytes": 41651796,
+   "teacher_used": 66,
+   "candidates": 7,
+   "duration_s": 2602.8,
+   "sha256": "a7b66d6f4c6f1d2e5be0b4a2efa1179a7952def628dc1515e194a283c75415f8",
+   "matcher": "1",
+   "same_as": "ytchassidus:12058",
+   "score": 0.995,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.329,
+    0.356
+   ],
+   "seconds": [
+    1.6,
+    3.0,
+    49.6
+   ]
+  },
+  {
+   "drive_id": "1m47FlMxkQXgxCQDBk6PVJvnrV_6hQy6Z",
+   "path": "שיעורים/אידיש/דרך מצותיך - הרב יוסף קליין/27 - דרך מצוותיך - מצוות יעוד ופדיון אמה העבריה ג' - יעוד, למשתתפי רשת כוללי בוקר ללימוד החסידות - הרב יוסף קליין (כא כסלו תשפז).mp3",
+   "size_bytes": 50149693,
+   "teacher_used": 66,
+   "candidates": 3,
+   "duration_s": 2441.0,
+   "sha256": "9a365cb8cca98b4d4aff4d127f5289b32287182a04ebeeeb07b91508be9265ca",
+   "matcher": "1",
+   "same_as": "ytchassidus:12726",
+   "score": 0.928,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.256,
+    0.237
+   ],
+   "seconds": [
+    1.7,
+    3.2,
+    40.9
+   ]
+  },
+  {
+   "drive_id": "1v4TGh4pBKx4N93mOnoYCiKwWNMX0c0wd",
+   "path": "שיעורים/English/Nes and Teva In The Rebbe's Torah - In depth Shiur to the Bochurim from the Yeshiva in 770 (16 Adar I 5782) - Rabbi Yosef Klyne.mp3",
+   "size_bytes": 58796390,
+   "teacher_used": 66,
+   "candidates": 5,
+   "duration_s": 3674.5,
+   "sha256": "2530943d11e75827d342277fb34af1b12f55412541f8b1917290c781e6a6ae74",
+   "matcher": "1",
+   "same_as": "ytchassidus:4666",
+   "score": 0.998,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.262,
+    0.22
+   ],
+   "seconds": [
+    2.0,
+    4.6,
+    39.5
+   ]
+  },
+  {
+   "drive_id": "1qr5mgsC2UsvyWFbg-AcwixrK08D_u133",
+   "path": "שיעורים/אידיש/מאמרי תורה אור, לקוטי תורה וסידור עם דא\"ח - הרב יוסף קליין/תורה אור פרשת וישלח [דף כו ע”א] ד”ה ויאבק איש עמו (תשפ”ב), בבית ר' יואל - היכל מנחם - בארא-פארק - הרב יוסף קליין.mp3",
+   "size_bytes": 68666051,
+   "teacher_used": 66,
+   "candidates": 11,
+   "duration_s": 4291.2,
+   "sha256": "741767d84b4270f211b72671e162a7a8a2664bbbfa14f198735aaf43d6c6ee48",
+   "matcher": "1",
+   "same_as": "ytchassidus:4161",
+   "score": 0.994,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.29,
+    0.307
+   ],
+   "seconds": [
+    2.2,
+    5.6,
+    38.3
+   ]
+  },
+  {
+   "drive_id": "1yJEmmwiq_vW7exkYp3Clv5zr-9FUWB7y",
+   "path": "התוועדויות/אידיש/התוועדות יב תמוז תשפ”א 2, בבית מדרש בית מנחם - בארא-פארק, בארגון היכל מנחם - בארא-פארק - הרב יוסף קליין.mp3",
+   "size_bytes": 101455423,
+   "teacher_used": 66,
+   "candidates": 1,
+   "duration_s": 6340.5,
+   "sha256": "ddf8f6312e89ecf33ebfb12da4f2b679a998f2ce0ead227dc8b0fe54b1520350",
+   "matcher": "1",
+   "same_as": "ytchassidus:5296",
+   "score": 0.984,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.247,
+    0.215
+   ],
+   "seconds": [
+    2.5,
+    8.6,
+    31.3
+   ]
+  },
+  {
+   "drive_id": "1C7DPPzTPCrT75sIUx8PMH1mlOsQTueOD",
+   "path": "התוועדויות/לה\"ק/נאום [בלה”ק] להיות מונחים בחסידות, בעת כינוס צאתכם לשלום, לתמימים מארה”ק שבאו להסתופף בבית חיינו במשך חודש תשרי (תשפ”ב), באירגון ועד תלמידי התמימים העולמי - הרב יוסף קליין.mp3",
+   "size_bytes": 11673151,
+   "teacher_used": 66,
+   "candidates": 7,
+   "duration_s": 729.0,
+   "sha256": "ddf3e222577c6ffb7aec5e2dc4eb60a5126828712958eb3689aca320999562ad",
+   "matcher": "1",
+   "same_as": "ytchassidus:4060",
+   "score": 1.0,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.299,
+    0.29
+   ],
+   "seconds": [
+    0.7,
+    1.2,
+    36.1
+   ]
+  },
+  {
+   "drive_id": "1h0BEp1VeKcBLnNf9fSXNuL91cdIXFIbv",
+   "path": "התוועדויות/אידיש/התוועדות מוצאי יום כיפור תשפ”ג, שנת הקהל, בהיכל מנחם - מאנסי - הרב יוסף קליין.mp3",
+   "size_bytes": 341711899,
+   "teacher_used": 66,
+   "candidates": 1,
+   "duration_s": 14237.5,
+   "sha256": "136ee3600a49602c6db3a194482ca1b7b2cac58dd5241a3b9c09c4f1f6d00584",
+   "matcher": "1",
+   "same_as": "ytchassidus:5618",
+   "score": 0.95,
+   "head_s": -551.6,
+   "tail_s": -180.8,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "longer",
+   "decoys": [
+    0.0,
+    0.0
+   ],
+   "seconds": [
+    8.6,
+    17.7,
+    10.1
+   ]
+  },
+  {
+   "drive_id": "1WQTAZXyFPoyUdYPHhFxWt1z3kFOceQOI",
+   "path": "שיעורים/English/Mamorim VaYehi B'Etzem HaYom HaZe 5655, V'Ovarti B'Eretz Mitzrayim 5719 in the topic of Golus and Yetzias Mitzrayim in Avodas Hashem - Rabbi Yosef Klyne/Mamorim VaYehi B'Etzem HaYom HaZe 5655, V'Ovarti B'Eretz Mitzrayim 5719 in the topic of Golus and Yetzias Mitzrayim in Avodas Hashem [Part 1] (5780) - Rabbi Yosef Klyne.mp3",
+   "size_bytes": 28143682,
+   "teacher_used": 66,
+   "candidates": 6,
+   "duration_s": 1758.5,
+   "sha256": "d2e1627f11926a4349d19c3383e005ac9bae99099fb8e1a639967cb741102252",
+   "matcher": "1",
+   "same_as": "ytchassidus:1932",
+   "score": 0.977,
+   "head_s": 0.0,
+   "tail_s": 0.4,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.246,
+    0.208
+   ],
+   "seconds": [
+    1.2,
+    2.1,
+    28.6
+   ]
+  }
+ ]
+}
