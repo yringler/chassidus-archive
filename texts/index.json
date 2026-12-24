@@ -1,6 +1,6 @@
 {
  "project": "texts",
- "subject": "The printed text of the sefarim that classes teach, from Sefaria, CC-BY-NC: Tanya, and places in Torah Or without its text",
+ "subject": "The printed text of the sefarim that classes teach, from Sefaria, CC-BY-NC: Tanya, and places in Torah Or, Likkutei Torah and Derech Mitzvosecha without their text",
  "entry_doc": "README.md",
  "files": {
   "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, id, text",
@@ -9,9 +9,12 @@
   "data/follow/visits-*.jsonl": "one row a stay on a paragraph: seconds, paragraph, characters, sure",
   "data/torah_or-maamarim.jsonl": "where each maamar and biur begins and ends in Sefaria's text, and its ids",
   "data/follow_torah_or/*.jsonl": "as data/follow/, for the classes on Torah Or, shown on the likkutei-torah site",
+  "data/likkutei_torah-*.jsonl, data/derech_mitzvosecha-*.jsonl": "as torah_or-*.jsonl, for these two sefarim",
+  "data/follow_likkutei_torah/*.jsonl, data/follow_derech_mitzvosecha/*.jsonl": "as data/follow/, for the classes on them, shown on the likkutei-torah and derech-mitzvosecha sites",
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",
+  "docs/follow-likkutei-torah.md": "the same for Likkutei Torah and Derech Mitzvosecha, with the classes that look misfiled (listed, not changed)",
   "data/manifest.json": "files, source, license",
   "source.json": "the npm package with the text: version and hash, pinned",
   "docs/package.md": "where the text comes from, and how places move into a new version of it: method, threshold, accuracy",
@@ -22,7 +25,7 @@
   "scripts/carry_check.py": "measure that, on changes whose right answer is known",
   "scripts/test_carry.py": "tests of the package, and of moving places",
   "scripts/build.py": "build the text of Tanya",
-  "scripts/build_maamarim.py": "cut Torah Or into maamarim by chabad.org's contents; its text goes to work/, not committed",
+  "scripts/build_maamarim.py": "cut Torah Or, Likkutei Torah and Derech Mitzvosecha into maamarim; their text goes to work/, not committed",
   "scripts/books.py": "what the matching knows of a book: chapters, classes, version of the text",
   "scripts/test_maamarim.py": "tests of both",
   "scripts/follow.py": "the matching of a class with the text",
@@ -31,6 +34,8 @@
   "scripts/link_*.py": "build data/links/",
   "scripts/toc.py": "tables of contents of both sites, politely",
   "scripts/torah_or_parts.py": "the parts of Torah Or: Sefaria's references, chabad.org's ids, places set by reading",
+  "scripts/likkutei_torah_parts.py": "the same for Likkutei Torah",
+  "scripts/derech_mitzvosecha_parts.py": "the same for Derech Mitzvosecha",
   "data/torah_or-pages.jsonl": "where each page of the print begins"
  }
 }

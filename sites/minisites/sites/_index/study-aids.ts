@@ -3,7 +3,7 @@
  * that leads to it from the list of collections. What there is comes from the data (`readStudyAids`): a part with nothing in it
  * is not on the page, and the card names only the parts the page has.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AID_NAME, STUDY_AIDS_NAME, STUDY_AIDS_PATH, STUDY_PARTS, type StudyAids, type StudyPart } from '@tlt/data/aids';
 import type { Aid, BasiLegani, Guide, Sid, Subject } from '@tlt/data/types';
@@ -60,7 +60,8 @@ const LINES: Record<StudyPart, Bi> = {
 
 export function gatherAids(study: StudyAids, dataDir: string): Gathered {
   const read = <T>(f: string): T => JSON.parse(readFileSync(join(dataDir, f), 'utf8')) as T;
-  return gather(study, read<Subject[]>('subjects.json'), read<Guide[]>('guides.json'), read<BasiLegani | null>('basi-legani.json'));
+  // A build without the class notes has no guides, and still has texts.
+  return gather(study, read<Subject[]>('subjects.json'), existsSync(join(dataDir, 'guides.json')) ? read<Guide[]>('guides.json') : [], read<BasiLegani | null>('basi-legani.json'));
 }
 
 export function renderStudyAids(o: Shell, study: StudyAids, g: Gathered): string {

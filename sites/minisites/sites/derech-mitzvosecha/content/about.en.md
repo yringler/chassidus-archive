@@ -8,7 +8,13 @@ Every class in the archive on the sefer. The mitzvos stand in the order of the p
 
 The counts on each page are computed when the site is built, from the archive's catalog.
 
-Every recording links to its page on the source site. All rights stay with the teachers and the source sites.
+## Follow along in the text
+
+[Follow in the text](/derech-mitzvosecha/text/) has the printed text of the mitzvos that classes read from. Play a class there, and AI marks the place as the teacher reads. The text is the Kehot edition, from Sefaria (CC-BY-NC). It lacks a few mitzvos that the printed sefer has.
+
+## Sources
+
+Classes from Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com), video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. Every recording links to its page on the source site. All rights stay with the teachers and the source sites.
 
 ## Find more
 

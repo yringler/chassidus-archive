@@ -20,7 +20,7 @@ const subjects = [
 ];
 const texts = { 's:b1': [aid('text', '/t/b/1/text/')], 's:a2': [aid('text', '/t/a/2/text/')], 's:a0': [aid('text', '/t/a/0/text/')] };
 const study = (over: Partial<StudyAids> = {}): StudyAids => ({
-  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:a', href: '/t/list/', texts: 12 }] },
+  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:a', href: '/t/list/', texts: 12, unit: ['maamarim', 'מאמרים'] }] },
   notes: 1200, stories: { told: 3, tellers: 2 }, parts: ['search', 'guides', 'side', 'text', 'stories', 'notes'], ...over,
 });
 const guides = [{ classes: [{ id: 'r1' }] }] as unknown as Guide[];

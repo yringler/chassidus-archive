@@ -361,7 +361,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |
 | `calendar/counts.json` | recordings per `cal` sid and per parsha, by role; per `cal` sid the ordinals with role `delivered` / `both` and the headline about/said counts | **[V]** 106 KB |
-| `follow/<work>.<section>.json` | the classes that read from a chapter or maamar, and where its text is; 272 (Tanya 119, Torah Or 153) with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
+| `follow/<work>.<section>.json` | the classes that read from a chapter or maamar, and where its text is; 683 (Tanya 119, Torah Or 153, Likkutei Torah 278, Derech Mitzvosecha 133) with Hebrew and Yiddish on, none while no language is open (d1-19, [Follow along](#follow-along)) | |
 | `aids.json` | which text page, study guide and teachers side by side belong to a subject, a maamar and a recording ([Study aids](#aids)) | **[V]** 1.0 MB |
 | `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
 | `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
@@ -456,7 +456,7 @@ What the sites need to build their pages is in `follow/<work>.<section>.json`, o
 
 | Field | What |
 |---|---|
-| `subjects` | sid → its aids. A chapter of Tanya has its text; a maamar its text (Torah Or), its guide and the teachers side by side |
+| `subjects` | sid → its aids. A chapter of Tanya has its text; a mitzvah of Derech Mitzvosecha its text, or its place in the list when that is in several chapters; a maamar its text (Torah Or, Likkutei Torah), its guide and the teachers side by side |
 | `pieces` | the same for a maamar by its key on the `maamarim` site (first 10 hex digits of `sha256(piece_sid)`) |
 | `recordings` | recording id → the text at the first chapter it reads from (`?with=<id>`), and the guides made from it |
 | `Aid.kind` | `text`, `guide` or `side`; a list is in that order |

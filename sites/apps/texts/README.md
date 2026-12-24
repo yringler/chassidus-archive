@@ -10,18 +10,18 @@ Serves the printed texts that classes teach, with the classes' places in them, s
 The text and the places are in one file, so they can't be of two versions. The shapes are `TextIndex` in [src/types.ts](src/types.ts) and `TextChapter` in [the data's types](../../packages/data/src/types.ts). The build also hashes the text and stops when the places in `texts/data/` were made for another one.
 
 ```sh
-npm run fetch:texts        # Torah Or's text, from the npm package that texts/source.json pins
+npm run fetch:texts        # the texts that are not in the repository, from the npm package that texts/source.json pins
 npm run build:texts        # the books in config/follow.json `served`
 (cd apps/texts && npx wrangler dev)
 ```
 
-The text of Torah Or is not in the repository and must not be put there (the owner, 2026-12-24): `fetch:texts` writes it to a folder that git ignores.
+The text of Torah Or, Likkutei Torah and Derech Mitzvosecha is not in the repository and must not be put there (the owner, 2026-12-24): `fetch:texts` writes it to a folder that git ignores.
 
 An address is made from the ids alone, so a page that knows its chapter needs one request.
 
-Built from 0.1.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB. The largest is 165 KB, 44 KB compressed.
+Built from 0.1.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB; Likkutei Torah 278 files, 8.3 MB; Derech Mitzvosecha 133 files, 2.7 MB. The largest is 165 KB, 44 KB compressed.
 
 ## To add a book
 
-1. Its text, titles and places in `texts/` ([../../../texts/README.md](../../../texts/README.md)), and its line in `BOOKS` in [../../packages/data/src/follow.ts](../../packages/data/src/follow.ts): the folder of its places, and the page that lists its texts.
-2. Its name in `served` in `config/follow.json`: from then on it is public at this address. That is the owner's decision (Tanya and Torah Or: 2026-12-24).
+1. Its text, titles and places in `texts/` ([../../../texts/README.md](../../../texts/README.md)), and its line in `BOOKS` in [../../packages/data/src/follow.ts](../../packages/data/src/follow.ts): the folder of its places, the page that lists its texts, and what a text is called there.
+2. Its name in `served` in `config/follow.json`: from then on it is public at this address. That is the owner's decision (all four: 2026-12-24).

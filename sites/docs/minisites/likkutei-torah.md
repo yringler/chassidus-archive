@@ -302,4 +302,6 @@ The owner asked for it on 2026-12-24. `/torah-or/text/<parsha>/<n>/` (`site:text
 - **Ways in:** the menu, the page of the sefer and of each parsha, a maamar's page, "Follow in the text" on every row that has it, the player on every collection and in explore, the archive's pages of the maamar and of the class, and `/study-aids/`.
 - The text has no vowel points, so the page has no button for them.
 
-**To add Likkutei Torah or another sefer:** its line in `BOOKS` (`packages/data/src/follow.ts`) and in `served` (`config/follow.json`), and two routes here with its `book`.
+**Likkutei Torah** has the same pages since the same day, at `/lt/text/`: 184 of its 278 sections have a class ([texts/docs/follow-likkutei-torah.md](../../../texts/docs/follow-likkutei-torah.md)). The menu's link goes to Torah Or's list, and each list links to the other.
+
+**To add another sefer:** its line in `BOOKS` (`packages/data/src/follow.ts`) and in `served` (`config/follow.json`), its work in `WITH_TEXT` (`apps/explore/src/lib/class-aids.ts`), and two routes with its `book`.
