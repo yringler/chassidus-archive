@@ -4,7 +4,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 
 | Worker | Folder (run Wrangler here) | Host, attached as a Custom Domain | Serves | Script |
 |---|---|---|---|---|
-| `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (53,620 files) | none |
+| `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (90,370 files, 2026-12-24) | none |
 | `shiurim-explore` | `apps/explore/` | `explore.shiurim.torahlearningtools.com` | `dist/explore/` (153) | none |
 | `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, redirects for removed pages, themed 404s) |
 | `shiurim-home` | `apps/home/` | `shiurim.torahlearningtools.com` | `dist/home/` (57) | none |
@@ -13,7 +13,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 
 ## Before the first deploy
 
-1. **The account.** The Cloudflare account that holds the `torahlearningtools.com` zone, on **Workers Paid** (owner decision 8: the archive's 53,620 files are over the Free plan's 20,000). The zone must be active on Cloudflare (its nameservers point there), because a Workers Custom Domain can only be attached in a zone of the same account.
+1. **The account.** The Cloudflare account that holds the `torahlearningtools.com` zone, on **Workers Paid** (owner decision 8: the archive's 90,370 files are over the Free plan's 20,000, and under 10,000 short of the Paid plan's 100,000). The zone must be active on Cloudflare (its nameservers point there), because a Workers Custom Domain can only be attached in a zone of the same account.
 2. **The four hostnames must be free.** In the zone's DNS, there must be no record named `shiurim`, `archive.shiurim`, `explore.shiurim` or `collections.shiurim`. Wrangler creates the record for each Custom Domain itself and stops with an error if a record (A, AAAA or CNAME) of that name already exists; delete it first. Leave the apex, `www` and `chassidus.` (the R2 audio host) alone.
 3. **Node 22 and the tools**, in `sites/`: `npm ci`. Wrangler is a pinned dev dependency, so every command is `npx wrangler …` from the folder in the table.
 4. **Sign in**, one of:
@@ -44,13 +44,13 @@ Each dry run ends with `--dry-run: exiting now.` Wrangler's "Read N files" line 
 Then deploy, the archive first (every other site links into it) and the landing page last (it links to the other three) **(changes Cloudflare)**:
 
 ```sh
-(cd apps/archive && npx wrangler deploy --message "first deploy")   # uploads ~52,000 files; the slow one
+(cd apps/archive && npx wrangler deploy --message "first deploy")   # uploads ~90,000 files; the slow one
 (cd apps/explore && npx wrangler deploy --message "first deploy")
 (cd minisites    && npx wrangler deploy --message "first deploy")
 (cd apps/home    && npx wrangler deploy --message "first deploy")
 ```
 
-Each command uploads the assets that changed (all of them the first time), creates a new version, makes it the live deployment and attaches the Custom Domain from the config, printing the host at the end. **[E]** The archive's first upload takes the longest (about 700 MB in 52,000 files); later deploys upload only the files whose hash changed. If a command stops on a DNS conflict, delete the record named in the message (step 2 above) and run it again: a rerun with nothing changed uploads nothing.
+Each command uploads the assets that changed (all of them the first time), creates a new version, makes it the live deployment and attaches the Custom Domain from the config, printing the host at the end. **[E]** The archive's first upload takes the longest (about 1 GB of HTML in 90,000 files); later deploys upload only the files whose hash changed. If a command stops on a DNS conflict, delete the record named in the message (step 2 above) and run it again: a rerun with nothing changed uploads nothing.
 
 ### Deploying from GitHub Actions
 

@@ -91,10 +91,14 @@ General changes, which every site gets:
 
 | Worker | Files | Of 100,000 | Size | Largest file |
 |---|---|---|---|---|
-| `shiurim-archive` | 54,474 (2026-12-14; 53,620 on 2026-12-10) | 54% | 692 MB | `data/v1/recordings/index.json`, 4.1 MiB |
+| `shiurim-archive` | 90,370 (2026-12-24, with the language scopes; 86,448 without them, 54,474 on 2026-12-14) | 90% | 1,027 MB of HTML | `data/v1/recordings/index.json`, 4.1 MiB |
 | `shiurim-explore` | 160 | 0.2% | 60 MB | the same, 4.1 MiB |
 | `shiurim-home` | 57 | 0.1% | 1.2 MB | `index.html`, 0.15 MiB |
 | `shiurim-collections` | 11,759 (cap 15,000 then, 20,000 since 2026-12-23; 2026-12-14, 31 sites) | 12% (59% of Free's 20,000) | 377 MB | `gurari/feed.xml`, 0.55 MiB |
+
+**2026-12-24, the archive is near the limit.** Another source the size of the last two (12,000–12,800 recordings, a page each) would pass 100,000 files, with or without the language scopes (about 3,900 of them). `check:deploy` warns over 95,000. The ways out, not yet chosen: a second Worker, or rendering `/c/` pages on request ([concept-static.md](concept-static.md#language-scopes)).
+
+`npm run check --workspace @tlt/archive` also checks the language scopes: internal links resolve, a count equals the count of the page it opens (the language links of speaker and subject pages too), every row is in the language, and nothing in a page's body leaves it.
 
 `_headers` is one of the files and is not uploaded as an asset. `wrangler deploy --dry-run` prints "Read 52,325 files" for the archive and 17,646 for the collection: Wrangler 4.173 counts folders in that message (`readdir` with `recursive`), but leaves them out of the asset manifest it uploads and checks (read in `node_modules/wrangler/wrangler-dist/cli.js`, `buildAssetManifest`). The dry runs pass for all four.
 
