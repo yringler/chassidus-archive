@@ -1,10 +1,11 @@
 {
  "project":"klyne",
  "site":"https://drive.google.com/drive/folders/1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
- "last_capture":"2026-12-24T14:00:52Z",
+ "last_capture":"2026-12-24T22:28:39Z",
  "resync":"python3 drive-sync/scripts/sync.py --project klyne: re-crawls the whole Drive (a few minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
  "written_by":"klyne/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; captures before 2026-12-20 were added by hand from the evidence in their `source`",
  "captures":[
-  {"captured":"2026-12-24T14:00:52Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"}
+  {"captured":"2026-12-24T14:00:52Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"},
+  {"captured":"2026-12-24T22:28:39Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/drive_tree.json crawled_at (end of the crawl)"}
  ]
 }

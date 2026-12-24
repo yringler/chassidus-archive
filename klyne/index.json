@@ -1,14 +1,15 @@
 {
  "project": "klyne",
- "subject": "The public Drive \"Reb Yosef Klyne - הרב יוסף קליין\"",
+ "subject": "Two public Drive folders of Rabbi Yosef Klyne's classes: \"Reb Yosef Klyne - הרב יוסף קליין\" and \"קול יוסף\" (shiurim given in the yeshiva in Baltimore)",
  "entry_doc": "README.md",
  "facts": {
   "drive_roots": [
-   "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE"
+   "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+   "1-FzxXTBrOhbOz0c2fNgYHKfPvAZWK_dO"
   ],
-  "drive_files": 209,
-  "drive_audio_or_video": 170,
-  "drive_gb": 14.0,
+  "drive_files": 353,
+  "drive_audio_or_video": 314,
+  "drive_gb": 15.6,
   "r2": "bucket chassidus, prefix klyne/ (staging/<id>.<ext>)",
   "stable_key": "item_id: drive:<drive id> or yt:<video id>"
  },

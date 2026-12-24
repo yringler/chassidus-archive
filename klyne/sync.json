@@ -1,6 +1,18 @@
 {
  "name": "klyne",
- "drive_root_id": "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+ "drive_roots": [
+  {
+   "id": "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+   "label": "הרב יוסף קליין"
+  },
+  {
+   "id": "1-FzxXTBrOhbOz0c2fNgYHKfPvAZWK_dO",
+   "label": "קול יוסף",
+   "about": "A collection of shiurim given in the yeshiva in Baltimore",
+   "teacher": "Rabbi Yosef Klyne (unified speaker 66)",
+   "evidence": "owner, 2026-12-24"
+  }
+ ],
  "r2_bucket": "chassidus",
  "r2_prefix": "klyne/",
  "audio_mode": "copy",

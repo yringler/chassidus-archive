@@ -2,7 +2,11 @@
 
 The public Drive "Reb Yosef Klyne - הרב יוסף קליין". Teacher: unified speaker 66, from the folder title.
 
-Drive: 209 files, last modified 2023-05-02 to 2026-12-23 (2023: 75, 2024: 11, 2025: 26, 2026: 97).
+**Two Drive folders.** Every path starts with its folder's label, "הרב יוסף קליין" or "קול יוסף". The rows and R2 keys follow the Drive id.
+
+The first Drive: 209 files, last modified 2023-05-02 to 2026-12-23 (2023: 75, 2024: 11, 2025: 26, 2026: 97).
+
+A second public Drive folder, "קול יוסף" (added 2026-12-24): a collection of shiurim given in the yeshiva in Baltimore. The teacher is Rabbi Yosef Klyne too (source: the owner, 2026-12-24; nothing in the folder says so). 144 files, 1.56 GB, last modified February to June 2018. Their language is not stated anywhere, so it is left empty until it is detected from the audio.
 
 **Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
 

@@ -19,7 +19,7 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [mayonei/](mayonei/README.md) | Mayonei Yisroel: classes of many teachers on a public Google Drive (2,509 files) and the YouTube channel @mayonaiyisroel (1,159 videos). Catalog only so far |
 | [heichalmonsey/](heichalmonsey/README.md) | Heichal Menachem Monsey: classes on a public Google Drive (1,437 files) and the YouTube channel @heichalmenachemmonsey (1,649 videos). Catalog only so far |
 | [alperowitz/](alperowitz/README.md) | Rabbi Zushe Alperowitz: classes and farbrengens on two public Google Drives (1,258 files). Catalog only so far |
-| [klyne/](klyne/README.md) | Rabbi Yosef Klyne: classes on a public Google Drive (209 files). Catalog only so far |
+| [klyne/](klyne/README.md) | Rabbi Yosef Klyne: classes on two public Google Drive folders (353 files). Catalog only so far |
 | [greenwald/](greenwald/README.md) | Reb Nochum Greenwald: classes on a public Google Drive (235 files). Catalog only so far |
 | [kaplan/](kaplan/README.md) | Reb Shlomo Kaplan: classes on a Google Drive folder that is not public (223 files). Catalog only so far |
 | [dalfin/](dalfin/README.md) | Rabbi Chaim Dalfin: the YouTube channel @rabbidalfin2301 (2,759 videos), taken selectively: classes that teach Chassidus. Catalog only so far |

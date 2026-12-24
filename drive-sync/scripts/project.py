@@ -22,6 +22,7 @@ gurari and baras always have:
   "drive_roots": [{"id": "...", "label": "...", "resource_key": "..."}]   instead of drive_root_id, for several Drive
                   folders. With more than one, every path starts with its root's label. resource_key (an old link's
                   `resourcekey=`) is optional; the crawl picks up the keys of subfolders and files by itself.
+                  "about", "teacher" and "evidence" (who said so) are optional and only copied to data/source.json.
   "drive_local": true       the folder is shared with one account, not public: read it through Google Drive for desktop
                   (local_drive.py; where it is mounted is a setting of the computer, never committed)
   "youtube": {"channel": "https://www.youtube.com/@..."}   the channel of the same source (ytchassidus/scripts/yt_project.py)

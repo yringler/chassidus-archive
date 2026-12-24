@@ -148,8 +148,10 @@ def merge_items(old: list[dict], files: list[dict] | None, seen: str, videos: li
     return list(rows.values())
 
 
-def write_source(pdir: Path, titles: list[dict], seen: str) -> None:
-    rows = [{"drive_root": t["id"], "title": t["title"], "title_method": t.get("method", "drive_folder_page_title"), "read": seen} for t in titles]
+def write_source(pdir: Path, titles: list[dict], seen: str, roots: list[dict] = ()) -> None:
+    told = {r["id"]: {k: r[k] for k in ("label", "about", "teacher", "evidence") if r.get(k)} for r in roots}
+    rows = [{"drive_root": t["id"], "title": t["title"], "title_method": t.get("method", "drive_folder_page_title"), "read": seen,
+             **told.get(t["id"], {})} for t in titles]
     (pdir / "data" / "source.json").write_text(json.dumps({"built_by": BUILT_BY, "drive_roots": rows}, ensure_ascii=False,
                                                           indent=1) + "\n", encoding="utf-8", newline="\n")
 
@@ -170,7 +172,7 @@ def build(pdir: Path) -> dict:
         tables.write_csv(pdir / "data" / "catalog" / "folders.csv", folders, list(folders[0]))
         tables.record_crawl(pdir, tree)
         if tree.get("root_titles"):
-            write_source(pdir, tree["root_titles"], seen)
+            write_source(pdir, tree["root_titles"], seen, cfg.get("drive_roots") or ())
     elif (cfg.get("drive_roots") or cfg.get("drive_root_id")) and tables.load(pdir, "files") is None:
         raise SystemExit(f"{pdir}: no Drive capture and no committed catalog: run crawl_drive.py and probe_sizes.py")
     yt = pdir / "data" / "youtube"
