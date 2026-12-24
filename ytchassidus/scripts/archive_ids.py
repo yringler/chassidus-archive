@@ -5,7 +5,7 @@ reading any text.
     python3 -I ytchassidus/scripts/archive_ids.py
 
 Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers.json and
-archive_map.json (hand-made); unified/data/subjects, pieces, recordings, clusters and vocab/works.json; chasidut's
+archive_map.json, overrides/pieces.json (hand-made); unified/data/subjects, pieces, recordings, clusters and vocab/works.json; chasidut's
 archive_ids (the items a skipped copy is the same as) and its rules (ingest_rules.CR, read-only). Writes nothing outside
 data/.
 
@@ -41,7 +41,7 @@ CDATA = os.path.join(MONO, 'chasidut', 'data')
 PREFIX_FACET = CA.PREFIX_FACET
 FACETS = CA.FACETS
 # strongest first: a row's subject_method is the strongest method among its sids
-METHOD_RANK = ['yoelchazara_match', 'playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_year_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_chazara', 'title_day', 'title_work_alias',
+METHOD_RANK = ['transcript', 'yoelchazara_match', 'playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_year_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_chazara', 'title_day', 'title_work_alias',
                'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'ls_playlist', 'title_mitzva', 'hemshech_work', 'hemshech',
                'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
                'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'dibur_words_year', 'piece_section',
@@ -617,6 +617,9 @@ def build():
         # a long video that only holds a stretch of one (`joins` false) keeps its own genre
         chazara_audio = {m['id'] for m in json.load(f)['matches'] if m['src'] == 'yt' and m['joins']}
     rows, review, hems, stats = [], [], [], collections.Counter()
+    piece_ov, refiled = CA.read_piece_overrides(DATA), {}       # {n: decision}, {n: its row of data/refiled.json}
+    if set(piece_ov) - {it['n'] for it in items}:
+        raise ValueError(f'overrides/pieces.json: no video {sorted(set(piece_ov) - {it["n"] for it in items})}')
     lang_check = collections.Counter()
     for it in sorted(items, key=lambda r: r['n']):
         n = it['n']
@@ -707,6 +710,8 @@ def build():
                 del sm[s]
             add('genre:chazara', cm)
         fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year)
+        if n in piece_ov:       # 2026-12-24: what the transcript reads, over what the title names (overrides/pieces.json)
+            refiled[n] = CA.refile(n, it['title'], piece_ov[n], sm, known)
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
             p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')
@@ -966,6 +971,7 @@ def build():
     summary['class_audio'] = cl_summary
     summary['event_parts'] = ev_summary
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
+    CA.write_refiled(refiled, DATA, BY)
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
     return rows, series
 

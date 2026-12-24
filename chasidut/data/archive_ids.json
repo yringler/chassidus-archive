@@ -24,21 +24,21 @@
  },
  "subject_method":{
   "category_genre":13,
-  "category_map":1060,
+  "category_map":1059,
   "item_map":39,
   "none":482,
-  "subcategory_map":4246,
-  "subcategory_rule":6109,
+  "subcategory_map":4212,
+  "subcategory_rule":6103,
   "title_classifier":138,
   "title_genre_word":5,
   "title_topic_class_on":2,
-  "transcript":10
+  "transcript":51
  },
  "sids_by_method":{
   "category_genre":1500,
   "category_map":10632,
   "dibur_subcategory":98,
-  "dibur_title":645,
+  "dibur_title":630,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -49,30 +49,30 @@
   "item_map":44,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5214,
-  "subcategory_rule":6400,
-  "subject_parent":9323,
+  "subcategory_map":5213,
+  "subcategory_rule":6399,
+  "subject_parent":9344,
   "title_classifier":1588,
   "title_day":791,
   "title_genre_word":6,
   "title_section":88,
   "title_topic_class_on":4,
-  "transcript":10,
+  "transcript":52,
   "work_genre":1597,
   "work_parent":65,
-  "work_rebbe":910
+  "work_rebbe":889
  },
  "facet_rows":{
   "rebbe":7221,
   "work":7671,
-  "section":6475,
+  "section":6496,
   "parsha":1066,
   "cal":3072,
   "year":1616,
   "genre":4286,
   "topics":2653,
   "persons":40,
-  "piece":1930
+  "piece":1934
  },
  "unknown_sids_dropped":{
   "sec:derech_chaim:21":3,
@@ -198,7 +198,7 @@
  },
  "piece_method":{
   "dibur_subcategory":98,
-  "dibur_title":645,
+  "dibur_title":630,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -206,10 +206,10 @@
   "hemshech":76,
   "item_map":9,
   "ls_title":175,
-  "none":10174,
+  "none":10170,
   "subcategory_map":299,
   "subcategory_rule":267,
-  "transcript":10
+  "transcript":29
  },
  "pieces_minted":{
   "dibur_title_new":56,

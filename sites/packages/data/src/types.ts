@@ -247,7 +247,7 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
   // 2026-12-22 (unified/scripts/pieces.py): `split` a recording that unified/data/overrides/pieces.json assigns
   // to its own maamar where two open with the same words; `override` the piece unified/data/overrides/recordings.json gives one recording.
   | 'split' | 'override'
-  // 2026-12-24 (texts/docs/follow-torah-or.md): the maamar the class's transcript reads, where the source names another; see `refiled`.
+  // 2026-12-24 (texts/docs/follow-torah-or.md, follow-likkutei-torah.md): the maamar the class's transcript reads, where the source names another; see `refiled`.
   | 'transcript';
 
 /**
@@ -739,9 +739,10 @@ export interface RecordingDetail {
   fills?: Record<Sid, FillMethod>;
   /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
   title_method?: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript';
-  /** The transcript reads another maamar than the source names (`piece_method` `transcript`): what the source said, the
-   * title only where `title` was changed (`title_method` `transcript`). ../unified/data/overrides/pieces.json, ../chasidut/data/refiled.json. */
-  refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_title: string | null };
+  /** The transcript reads another maamar or section than the source names, or one where it names none: what the source
+   * said. `source_section` only where the section was refiled, the title only where `title` was changed (`title_method`
+   * `transcript`). ../unified/data/overrides/pieces.json; refiled.json in ../chasidut/data and ../ytchassidus/data. */
+  refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_section?: Sid | null; source_title: string | null };
   /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
   rebbe_method?: 'piece_owner';
   series_id: SeriesId | null;

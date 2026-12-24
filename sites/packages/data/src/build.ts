@@ -548,7 +548,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       folder: sk === undefined ? null : `y-${b36(sk)}`, o: 0,
       r: {
         rid: null, src: 'ytchassidus', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: item.title, speaker_id: arch.unified_speaker_id,
+        title: inp.ytchassidus.refiled[String(arch.key)]?.title ?? item.title, speaker_id: arch.unified_speaker_id,
         speaker_method: (arch.unified_speaker_id === null ? undefined : YT_SPEAKER_METHOD[arch.speaker_method]) ?? 'none',
         lang: arch.spoken_lang, spoken_lang: arch.spoken_lang, spoken_lang_method: arch.spoken_lang_method || null,
         duration_s: arch.duration_s, part_no: arch.part_no,
@@ -1183,12 +1183,15 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   };
   // 2026-12-24: the maamar the transcript reads, where the source names another: what the source said
   const refiledField = (x: Row): Partial<RecordingDetail> => {
-    const c = x.c ? inp.chasidut.refiled[String(x.c.arch.key)] : undefined;
+    const c = x.c ? inp.chasidut.refiled[String(x.c.arch.key)] : x.y ? inp.ytchassidus.refiled[String(x.y.arch.key)] : undefined;
     if (c) {
       const changed = c.title_method === 'transcript';
       return {
         ...(changed ? { title_method: 'transcript' as const } : {}),
-        refiled: { method: 'transcript', source_piece_sid: PIECE_ALIAS.get(c.piece_catalog) ?? nz(c.piece_catalog), source_title: changed ? c.source_title : null },
+        refiled: {
+          method: 'transcript', source_piece_sid: c.piece_catalog ? (PIECE_ALIAS.get(c.piece_catalog) ?? c.piece_catalog) : null,
+          ...(c.section ? { source_section: nz(c.section_catalog ?? '') } : {}), source_title: changed ? c.source_title : null,
+        },
       };
     }
     if (x.r.piece_method !== 'transcript') return {};

@@ -199,25 +199,29 @@ def read_overrides():
     return lang, dup
 
 
-def read_piece_overrides():
+def read_piece_overrides(data=DATA):
     """data/overrides/pieces.json (2026-12-24): an item whose transcript reads another maamar than the site's title or
-    subcategory names -> {item key: {piece, method transcript, retitle, reason, new}}. `piece` is the maamar it reads;
+    subcategory names -> {item key: {piece, section, method transcript, retitle, reason, new}}. `piece` is the maamar it
+    reads; `section` the section, where it is another than the site's or the site gives none (Derech Mitzvosecha, whose
+    mitzvos are sections and not pieces, has only this); one of the two is needed;
     `retitle` (optional) the pairs [words of the site's title that name the wrong one, the right words]; `new` the
-    entry of `new_pieces` for a piece unified does not have. A key no item has, or words not in its title, fail."""
-    path = os.path.join(DATA, 'overrides', 'pieces.json')
+    entry of `new_pieces` for a piece unified does not have. A key no item has, or words not in its title, fail.
+    `data`: the project's data folder (ytchassidus/scripts/archive_ids.py reads its own file with this)."""
+    path = os.path.join(data, 'overrides', 'pieces.json')
     d = read_json(path) if os.path.exists(path) else {}
     new = d.get('new_pieces') or {}
     out = {}
     for k, v in (d.get('items') or {}).items():
-        if v.get('method') != 'transcript' or not str(v.get('piece')).startswith('piece:') or not v.get('reason'):
-            raise ValueError(f'overrides/pieces.json: item {k}: needs piece, method transcript and reason')
-        out[int(k)] = dict(v, new=new.get(v['piece']))
+        if v.get('method') != 'transcript' or not (v.get('piece') or v.get('section')) or not v.get('reason') or \
+                not v.get('piece', 'piece:').startswith('piece:') or not v.get('section', 'sec:').startswith('sec:'):
+            raise ValueError(f'overrides/pieces.json: item {k}: needs piece or section, method transcript and reason')
+        out[int(k)] = dict(v, new=new.get(v.get('piece')))
     return out
 
 
-def write_refiled(refiled):
-    with open(os.path.join(DATA, 'refiled.json'), 'w', encoding='utf-8') as f:
-        f.write('{"built_by":"%s","items":{\n' % BY + ',\n'.join(
+def write_refiled(refiled, data=DATA, by=BY):
+    with open(os.path.join(data, 'refiled.json'), 'w', encoding='utf-8') as f:
+        f.write('{"built_by":"%s","items":{\n' % by + ',\n'.join(
             f'"{k}":{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for k, v in sorted(refiled.items())) + '\n}}\n')
 
 
@@ -230,6 +234,27 @@ def retitle(title, pairs):
             raise ValueError(f'overrides/pieces.json: {old!r} is not once in the title {title!r}')
         title = title.replace(old, right)
     return title
+
+
+def refile(key, source_title, pov, sm, known, piece_sid=None):
+    """Puts what an item's transcript reads (`pov`, its entry of overrides/pieces.json) in `sm` {sid: method}, over what
+    the site's words name, and returns its row of refiled.json, which keeps what the site said ('' where it said
+    nothing). `piece_sid`: the piece's sid when it is a new one (archive_place Placer.by_hand)."""
+    row = {}
+    for facet, sid, own in (('piece', piece_sid or pov.get('piece'), 'piece:'),
+                            ('section', pov.get('section'), (pov.get('section') or ':').rsplit(':', 1)[0] + ':')):
+        if not sid:
+            continue
+        if sid not in known:
+            raise ValueError(f'overrides/pieces.json: item {key}: no {facet} {sid}')
+        named = sorted(s for s in sm if s.startswith(own))      # a section: those of its own work
+        for s in named:
+            del sm[s]
+        sm[sid] = pov['method']
+        row.update({facet: sid, f'{facet}_method': pov['method'], f'{facet}_catalog': (named or [''])[0]})
+    title = retitle(source_title, pov.get('retitle'))
+    return {**row, 'title': title or source_title, 'title_method': pov['method'] if title else 'source',
+            'source_title': source_title}
 
 
 def speaker_matcher(speakers, corpus=()):
@@ -477,13 +502,8 @@ def build():
         # 2026-12-24: the maamar the transcript reads, over the one the site's words name (overrides/pieces.json)
         pov = piece_ov.get(it['key'])
         if pov:
-            named = next((s for s in sm if s.startswith('piece:')), '')
-            title = retitle(it['title_he'], pov.get('retitle'))
-            refiled[it['key']] = {'piece': pov['piece'], 'piece_method': pov['method'], 'piece_catalog': named,
-                                  'title': title or it['title_he'], 'title_method': pov['method'] if title else 'source',
-                                  'source_title': it['title_he']}
-            sm = {s: m for s, m in sm.items() if not s.startswith('piece:')}
-            add(PL.by_hand(it['key'], pov), pov['method'])
+            refiled[it['key']] = refile(it['key'], it['title_he'], pov, sm, known,
+                                        PL.by_hand(it['key'], pov) if pov.get('piece') else None)
         # a maamarim category (archive_map.json `genre`): its genre, where neither the taxonomy nor a hand entry gave one
         if not cur('genre:'):
             for c in it['categories']:
@@ -845,7 +865,10 @@ def build():
         first = by_item[mem[0]['key']]
         cat = first['categories'][0] if first['categories'] else ''
         sub = subs.get(int(ref)) if kind == 'sub' else None
-        sids = sorted(set.intersection(*[set(s for f in FACETS for s in r[f]) for r in mem]))
+        # a few items refiled by their transcripts (a tenth at most) do not change what the site's series is on
+        say = [r for r in mem if r['key'] not in refiled]
+        say = say if 10 * (len(mem) - len(say)) <= len(mem) else mem
+        sids = sorted(set.intersection(*[set(s for f in FACETS for s in r[f]) for r in say]))
         if kind == 'run':
             name, nmethod, sub_name = f'{cat} / {run_stem[skey]}', 'title_numbered_run', run_stem[skey]
         elif sub:

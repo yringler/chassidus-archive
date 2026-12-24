@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 887
+   "pages": 892
   },
   {
    "href": "/likkutei-torah/lt/text/balak/3/",
@@ -33,6 +33,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/lt/text/bamidbar/18/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/kdvowx0tf/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/lt/text/bamidbar/19/",
    "from": [
     "/reb-chaim-shalom/maamarim/ka9dokvvo/"
@@ -43,6 +50,13 @@
    "href": "/likkutei-torah/lt/text/behaaloscha/1/",
    "from": [
     "/reb-chaim-shalom/maamarim/k25zin2r0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/lt/text/behar/1/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/k1dg4gnc4/"
    ],
    "pages": 1
   },
@@ -103,6 +117,20 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/lt/text/masei/1/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/k757atdno/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/lt/text/masei/4/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/kb20nexjl/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/lt/text/reeh/2/",
    "from": [
     "/reb-chaim-shalom/maamarim/k8hh8h1lx/"
@@ -127,13 +155,6 @@
    "href": "/likkutei-torah/lt/text/shlach/5/",
    "from": [
     "/reb-chaim-shalom/maamarim/kdyd2xez5/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/likkutei-torah/lt/text/shmini-atzeres/2/",
-   "from": [
-    "/reb-chaim-shalom/maamarim/k1oajs594/"
    ],
    "pages": 1
   },
@@ -672,6 +693,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/3836d18731/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k1dg4gnc4/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/3ed615f481/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -764,14 +793,6 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k1tthebp0/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/589aae2b05/",
-   "from": [
-    "/reb-chaim-shalom/maamarim/",
-    "/reb-chaim-shalom/maamarim/k1oajs594/"
    ],
    "pages": 2
   },
@@ -920,6 +941,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/905e998076/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kk1evf6/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/913b2c94c3/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -1024,6 +1053,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/a5d8489bd6/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kdvowx0tf/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/aac1e5137a/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -1096,6 +1133,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/bba1051de7/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k757atdno/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/bc5e0b50d8/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -1140,6 +1185,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k25zin2r0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/cab1d6fc29/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kb20nexjl/"
    ],
    "pages": 2
   },
@@ -1358,7 +1411,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 887
+   "pages": 892
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -1367,7 +1420,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 887
+   "pages": 892
   }
  ],
  "archive_rows": {
