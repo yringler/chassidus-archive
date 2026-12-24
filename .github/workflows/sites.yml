@@ -190,6 +190,18 @@ jobs:
       - run: npm ci
       - run: npm run fetch:texts
       - run: npm run build:texts
+      # The text pages are empty without the Worker. Only a warning: what is live must not keep a repair from being deployed.
+      - name: Look at the live Worker, as a page of the collections would
+        run: |
+          for p in index.json tanya/likkutei_amarim.4.json torah_or/miketz.1.json; do
+            head=$(curl -sS -m 30 -D - -o /tmp/live.json -H 'Origin: https://collections.shiurim.torahlearningtools.com' "https://texts.shiurim.torahlearningtools.com/$p" || true)
+            if grep -qi '^access-control-allow-origin: \*' <<<"$head" && jq -e '.books // .lines | length > 0' /tmp/live.json > /dev/null; then
+              echo "$p: $(head -1 <<<"$head" | tr -d '\r'), $(wc -c < /tmp/live.json) bytes, $(cmp -s /tmp/live.json "dist/texts/$p" && echo 'the same as built here' || echo 'not the same as built here')"
+            else
+              echo "::warning::https://texts.shiurim.torahlearningtools.com/$p does not answer as the text pages need"
+              echo "$head"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: site-texts
