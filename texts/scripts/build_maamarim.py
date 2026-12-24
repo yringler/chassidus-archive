@@ -23,6 +23,7 @@ from torah_or_parts import PARTS, READ          # noqa: E402
 
 RAW, DATA = (os.path.normpath(os.path.join(HERE, "..", d)) for d in ("raw", "data"))
 NODES = os.path.normpath(os.path.join(HERE, "..", "..", "chabadorg", "data", "nodes"))
+PIECES = os.path.normpath(os.path.join(HERE, "..", "..", "chasidut", "data", "pieces"))
 SURE = 0.75                            # an entry is `sure` when this much of its title is there, at the head of one of Sefaria's chapters
 START = 0.75                           # what beginning a chapter of Sefaria's is worth beside the words
 LEAST = 0.6                            # less than this: the entry has no place, unless
@@ -165,6 +166,11 @@ def parsha(section, aid):
         for r in map(json.loads, f):
             if r.get("chabadorg_aid"):
                 links.setdefault(r["chabadorg_aid"], []).append(r["sid"])
+    for path in sorted(glob.glob(os.path.join(PIECES, "*.jsonl"))):          # a piece only chasidut.net's classes have
+        with open(path, encoding="utf-8") as f:
+            for r in map(json.loads, f):
+                if r["chabadorg_aid"]:
+                    links.setdefault(r["chabadorg_aid"], []).append(r["sid"])
     taken = {x[0] for x in found if x}
     for i, (head, text) in enumerate(starts):
         if head and i not in taken:

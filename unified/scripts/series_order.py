@@ -37,6 +37,8 @@ import collections
 import re
 import unicodedata
 
+import pieces as pieces_mod
+
 ORD_METHOD = 'speaker_work_span'
 COLUMNS = ('start_section', 'end_section', 'sections_covered', 'span_recordings', 'span_method',
            'series_ord', 'series_ord_method')
@@ -354,6 +356,15 @@ def emit(ctx, recordings):
     pm = ctx.state.get('series_order.pos_method') or {}      # team 4 (d1-12): how series_pos is ordered
     for x in rows:
         x['series_pos_method'] = pm.get(x['ser_id'])
+    # 2026-12-24: a series whose every recording was refiled by its transcript is named by the right maamar
+    # (overrides/pieces.json `retitle`); its `label` and `path` stay the folder's own words
+    members = collections.defaultdict(list)
+    for r in recordings:
+        members[r['series_id']].append(r['rid'])
+    for x in rows:
+        name = pieces_mod.retitle(x['name'], pieces_mod.class_retitle(ctx, members[x['ser_id']])) if x['name'] else x['name']
+        if name != x['name']:
+            x['name'], x['name_method'] = name, 'transcript'
     ctx.emit('series', rows, 'ser_id')
     by = collections.Counter(r['span_method'] for r in rows)
     ctx.fact('series_span_members', by['members'])

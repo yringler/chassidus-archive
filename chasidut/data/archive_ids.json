@@ -27,17 +27,18 @@
   "category_map":1060,
   "item_map":39,
   "none":482,
-  "subcategory_map":4254,
-  "subcategory_rule":6111,
+  "subcategory_map":4246,
+  "subcategory_rule":6109,
   "title_classifier":138,
   "title_genre_word":5,
-  "title_topic_class_on":2
+  "title_topic_class_on":2,
+  "transcript":10
  },
  "sids_by_method":{
   "category_genre":1500,
   "category_map":10632,
-  "dibur_subcategory":106,
-  "dibur_title":647,
+  "dibur_subcategory":98,
+  "dibur_title":645,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -56,6 +57,7 @@
   "title_genre_word":6,
   "title_section":88,
   "title_topic_class_on":4,
+  "transcript":10,
   "work_genre":1597,
   "work_parent":65,
   "work_rebbe":910
@@ -195,8 +197,8 @@
   "ok":12096
  },
  "piece_method":{
-  "dibur_subcategory":106,
-  "dibur_title":647,
+  "dibur_subcategory":98,
+  "dibur_title":645,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -206,11 +208,13 @@
   "ls_title":175,
   "none":10174,
   "subcategory_map":299,
-  "subcategory_rule":267
+  "subcategory_rule":267,
+  "transcript":10
  },
  "pieces_minted":{
   "dibur_title_new":56,
-  "ls_title":49
+  "ls_title":49,
+  "transcript":1
  },
  "piece_other_section_dropped":45,
  "speaker_name":{

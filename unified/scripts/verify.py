@@ -408,6 +408,8 @@ def check_series():
             want = (r['name'], 'hm_shelf_speaker')
         elif r['series_method'] == 'otzer_subject':
             want = (r['name'], 'otzer_subject_lang')
+        if r['name_method'] == 'transcript':    # 2026-12-24: every recording refiled (overrides/pieces.json `retitle`)
+            want = (r['name'] if r['name'] != SR.series_name(r['path']) else None, 'transcript')
         if not r['name'] or (r['name'], r['name_method']) != want:
             errs.append(f'series {r["ser_id"]}: name {r["name"]!r} / {r["name_method"]} breaks its rule')
     for path, want in (([{'label': 'אידיש', 'seg': 'structural'}, {'label': 'ונחה עליו - תשכ"ה', 'seg': 'piece'},
@@ -540,7 +542,8 @@ def check_piece_layer():
                'chabadorg_title_year', 'chabadorg_toc_parsha', 'cl_opening_year', 'cl_heading', 'toc_number',
                'hb_opening', 'chabadorg_translit_year', 'hm_lehavin',
                'ls_sicha',                      # team 5 (sichos.py): a Likkutei Sichos sicha
-               'split', 'override'}             # 2026-12-22: overrides/pieces.json, overrides/recordings.json
+               'split', 'override',             # 2026-12-22: overrides/pieces.json, overrides/recordings.json
+               'transcript'}                    # 2026-12-24: overrides/pieces.json, a maamar the transcript reads
     for r in rec:
         if r['piece_method'] is not None and r['piece_method'] not in methods:
             errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')

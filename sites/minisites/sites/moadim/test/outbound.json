@@ -72,13 +72,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/148ad4414b/",
-   "from": [
-    "/moadim/03-25/maamar/torah-or/148ad4414b/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/1744d36fee/",
    "from": [
     "/moadim/03-25/maamar/sefer-hamaamarim-melukat/1744d36fee/"
@@ -591,6 +584,13 @@
    "href": "/maamarim/m/d2f8009706/",
    "from": [
     "/moadim/01-01/maamar/likkutei-torah/d2f8009706/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d32b09e673/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/d32b09e673/"
    ],
    "pages": 1
   },

@@ -515,7 +515,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       folder: sk === undefined ? null : `c-${b36(sk)}`, o: 0,
       r: {
         rid: null, src: 'chasidut', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: item.title_he, speaker_id: arch.unified_speaker_id, speaker_method: chasidutSpeakerMethod(arch),
+        title: inp.chasidut.refiled[String(arch.key)]?.title ?? item.title_he, speaker_id: arch.unified_speaker_id, speaker_method: chasidutSpeakerMethod(arch),
         lang: arch.spoken_lang, spoken_lang: arch.spoken_lang, spoken_lang_method: arch.spoken_lang_method || null,
         duration_s: arch.duration_s, part_no: arch.part_no,
         rebbe: known(arch.rebbe), work: known(arch.work), section: known(arch.section), parsha: known(arch.parsha), cal,
@@ -1181,6 +1181,21 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(f.rebbe_method ? { rebbe_method: f.rebbe_method } : {}),
     };
   };
+  // 2026-12-24: the maamar the transcript reads, where the source names another: what the source said
+  const refiledField = (x: Row): Partial<RecordingDetail> => {
+    const c = x.c ? inp.chasidut.refiled[String(x.c.arch.key)] : undefined;
+    if (c) {
+      const changed = c.title_method === 'transcript';
+      return {
+        ...(changed ? { title_method: 'transcript' as const } : {}),
+        refiled: { method: 'transcript', source_piece_sid: PIECE_ALIAS.get(c.piece_catalog) ?? nz(c.piece_catalog), source_title: changed ? c.source_title : null },
+      };
+    }
+    if (x.r.piece_method !== 'transcript') return {};
+    const raw = x.r.piece_raw_sid ?? null;
+    const f = x.r.rid === null ? undefined : RF.get(x.r.rid);
+    return { refiled: { method: 'transcript', source_piece_sid: raw === null ? null : (PIECE_ALIAS.get(raw) ?? raw), source_title: f?.title_method === 'transcript' ? f.source_title : null } };
+  };
   // the longer version of a cluster (canonical_method) lists the series of the recordings it holds, method `cluster`, as
   // unified's placements do for the canonical row of its own clusters
   const heldSeries = (x: Row): Pick<RecordingDetail, 'series_ids'> => {
@@ -1281,6 +1296,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
       ...((f) => (kFilled.has(x.id) ? { ...f, fills: { ...(f.fills ?? {}), ...kFilled.get(x.id) } } : f))(factFields(x.teacher || x.z || x.c || x.y || x.k ? undefined : RF.get(r.rid as number))),
+      ...refiledField(x),
       // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
       ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {
         class_date: {

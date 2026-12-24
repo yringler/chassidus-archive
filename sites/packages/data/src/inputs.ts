@@ -18,7 +18,7 @@ export interface URecordingFacts {
   part_no_method: 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | null;
   /** otzer: position in its class once the parts are in `part_no` order; null for HM and a class of one. */
   class_ord: number | null;
-  title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | null;
+  title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript' | null;
   source_title: string | null;
   facet_fill_method: Record<string, FillMethod> | null;
   rebbe_method: 'piece_owner' | null;
@@ -58,7 +58,7 @@ export interface URecording {
   persons: string[] | null;
   cal_role: Record<string, CalRole> | null;
   piece_sid: string | null;
-  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | 'split' | 'override' | null;
+  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | 'split' | 'override' | 'transcript' | null;
   /** The piece sid the recording's own evidence names, before cross-site identity. Added in pipeline d1-6. */
   piece_raw_sid?: string | null;
   series_id: number | null;
@@ -227,7 +227,7 @@ export interface UClass {
   uid: number;
   src: 'hm' | 'otzer';
   title: string;
-  title_method: 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
+  title_method: 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent' | 'transcript';
   source_title: string | null;
   parts: number;
   /** Team 4 (d1-12), `unified/scripts/units.py`: how the class was formed, its majority speaker, language, work, piece, runs. */
@@ -787,9 +787,19 @@ export interface CPiece {
   year: number | null;
   section: string | null;
   parent_sid: string;
-  /** `dibur_title_new` or `ls_title`. */
+  /** `dibur_title_new`, `ls_title` or `transcript`. */
   method: string;
   items: number;
+}
+
+/** `../chasidut/data/refiled.json`: an item whose transcript reads another maamar than the site names, with what the site said. */
+export interface CRefiled {
+  piece: string;
+  piece_method: 'transcript';
+  piece_catalog: string;
+  title: string;
+  title_method: 'transcript' | 'source';
+  source_title: string;
 }
 
 /** `../chasidut/data/r2/`: one row per item's copy on R2 (chasidut/scripts/upload.py); the only source of its URL. */
@@ -804,6 +814,7 @@ export interface CR2 {
 export interface Chasidut {
   items: Dataset<CItem>;
   archiveIds: Dataset<CArchiveIds>;
+  refiled: Record<string, CRefiled>;
   series: Dataset<CSeries>;
   pieces: Dataset<CPiece>;
   r2: Dataset<CR2>;
@@ -1327,6 +1338,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       archiveIds: optDs('../chasidut/data/archive_ids'),
       series: optDs('../chasidut/data/series'),
       pieces: optDs('../chasidut/data/pieces'),
+      refiled: existsSync(join(sitesRoot, '../chasidut/data/refiled.json')) ? json<{ items: Record<string, CRefiled> }>('../chasidut/data/refiled.json').items : {},
       r2: optDs('../chasidut/data/r2'),
     },
     ytchassidus: {

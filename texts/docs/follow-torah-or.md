@@ -75,19 +75,23 @@ So where the catalogs name a maamar and the matching finds one, they agree in 1,
 
 ## What it found in the catalogs
 
-Nobody has listened, and nothing in the catalogs was changed. In 59 classes the catalog's maamar has no sure place at all.
+Nobody has listened. In 59 classes the catalog's maamar had no sure place at all. 35 of them read from another maamar, and those are now filed there; 24 are left as they were.
 
-**Another maamar, 35 classes:**
+**Another maamar, 35 classes, corrected 2026-12-24** (owner: the transcripts settle it; refile and note the source). None of them has a sure place in the maamar the catalog gave. Each now has the maamar it reads, with `piece_method` `transcript`, and what the catalog said is kept beside it: `piece_raw_sid` in `unified/data/recordings` and `source_title` in `recording_facts`, or `chasidut/data/refiled.json` for the `cn:` classes. The decisions, each with the words and paragraphs that were read, are in `unified/data/overrides/pieces.json` (25 classes) and `chasidut/data/overrides/pieces.json` (10). A title that named the wrong maamar names the right one now (`title_method` `transcript`, 27 titles).
 
-| Classes | The catalogs say | They read from |
+| Classes | The catalogs said | They read from |
 |---|---|---|
-| `rid:1003424` to `rid:1003433` (`…430` rests on one short reading) | Miketz, ענין חנוכה | ת"ר מצות נר חנוכה, the maamar after it |
+| `rid:1003424` to `rid:1003433` (`…430` rests on one short reading, 16 words, that falls between its neighbours') | Miketz, ענין חנוכה | ת"ר מצות נר חנוכה, the maamar after it |
 | `rid:6552` to `rid:6558` | Miketz, ת"ר מצות נר חנוכה | נר חנוכה מצוה להניחה |
 | `cn:6679`, `6684`, `6688`, `6702`, `6712`, `6714`, `6718`, `rid:1008708`, `1010415`, `1013506` to `1013509` | Megillas Esther, חייב אינש לבסומי (entry 12) | the other חייב אינש לבסומי (entry 8) |
 | `cn:10447`, `cn:10455` | Yisro, the second זכר את יום השבת | the first |
 | `rid:6507` | Miketz, the first רני ושמחי | the second |
-| `cn:13716` | Megillas Esther, ויושט המלך לאסתר | ומרדכי יצא מלפני המלך |
+| `cn:13716` | Megillas Esther, ויושט המלך לאסתר | ומרדכי יצא מלפני המלך, before parts 2 to 4 of its series, which do read ויושט המלך |
 | `rid:1013259` | Vayishlach, וישלח יעקב מלאכים | Vayeshev, וישב יעקב בארץ |
+
+- **The first זכור את יום השבת had no id.** It is `piece:torah_or:0:זכור_את_יום_א` now, in `chasidut/data/pieces`, with chabad.org's entry (7440955).
+- **`rid:1013259` is the same file, byte for byte, as `1013273`**, part 2 of וישב יעקב. So otzer has no part 2 of וישלח יעקב. The two are not joined as one recording: that stays as it was decided for a wrong file at the source ([pairing.md](../../unified/docs/pairing.md)).
+- **The first רני ושמחי** had two ids, one from each site: HM's (א), whose only recording was `6507`, and otzer's (הא'). They are one now.
 
 **The biur, 21 classes.** They are filed under a maamar and read only from the biur on it, which has no id in our data: `cn:10049`, `10050`, `10051`, `10061`, `10071`, `10072`, `10100`, `10108`, `10112`, `10641`, `10642`, `10647`, `10661`, `11332`, `11646`, `rid:49034`, `1013223`, `1013224`, `1013350`, `1013485`, `yt:5881`. These are not mistakes so much as something the data can't say yet.
 

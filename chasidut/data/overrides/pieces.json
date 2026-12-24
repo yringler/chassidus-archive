@@ -1,0 +1,18 @@
+{
+"about":"chasidut.net items whose transcript reads another maamar than the site names (2026-12-24), read by scripts/archive_ids.py read_piece_overrides: piece = the maamar it reads, retitle = the words of the site's title that change, new_pieces = maamarim unified has no piece for. The site's own title stays in data/items, its maamar in data/refiled.json piece_catalog. How the transcripts were read: ../../../texts/docs/follow-torah-or.md.",
+"new_pieces":{
+"piece:torah_or:0:זכור_את_יום_א":{"owner": "torah_or", "section": "sec:torah_or:yisro", "label_he": "זכור את יום השבת (א)", "chabadorg_aid": 7440955}
+},
+"items":{
+"6679":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 579 words, paragraphs 1 to 9; the parts go through it in order. The site calls it the second."},
+"6684":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 175 words, paragraphs 8 to 10; the parts go through it in order. The site calls it the second."},
+"6688":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 222 words, paragraphs 9 to 12; the parts go through it in order. The site calls it the second."},
+"6702":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 359 words, paragraphs 12 to 17; the parts go through it in order. The site calls it the second."},
+"6712":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 373 words, paragraphs 29 to 33; the parts go through it in order. The site calls it the second."},
+"6714":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 462 words, paragraphs 16 to 25; the parts go through it in order. The site calls it the second."},
+"6718":{"piece": "piece:torah_or:0:חייב_אינש_א", "method": "transcript", "retitle": [["מאמר ב", "מאמר א"]], "reason": "Reads the first חייב אינש (page צה), 177 words, paragraphs 28 to 29; the parts go through it in order. The site calls it the second."},
+"10447":{"piece": "piece:torah_or:0:זכור_את_יום_א", "method": "transcript", "reason": "Reads the first זכור את יום השבת of Yisro, 755 words, paragraphs 1 to 9. The site gives no number, and the only piece of that opening was the second."},
+"10455":{"piece": "piece:torah_or:0:זכור_את_יום_א", "method": "transcript", "reason": "Reads the first זכור את יום השבת of Yisro, 942 words, paragraphs 10 to 21. The site gives no number, and the only piece of that opening was the second."},
+"13716":{"piece": "piece:torah_or:0:ומרדכי_יצא", "method": "transcript", "retitle": [["ויושט המלך", "ומרדכי יצא"]], "reason": "Reads ומרדכי יצא whole (650 words, page צב), as a class before ויושט המלך, which parts 2 to 4 of the series read. The site's title and subcategory are the series'."}
+}
+}
