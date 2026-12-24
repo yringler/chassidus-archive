@@ -15,8 +15,8 @@ BREAK = "\n"
 
 
 def clean(s):
-    """Sefaria's HTML as plain pointed text. The page markers go; a line break stays a line break."""
-    s = re.sub(r"<i\b[^>]*>.*?</i>", " ", s)
+    """Sefaria's HTML as plain pointed text. The page markers go, but not words inside one (Igeres Hakodesh 23:4); a line break stays."""
+    s = re.sub(r"</?i\b[^>]*>", " ", s)
     s = re.sub(r"<br\s*/?>", BREAK, s)
     s = html.unescape(re.sub(r"<[^>]+>", "", s)).replace("\u200f", "")
     return BREAK.join(" ".join(x.split()) for x in s.split(BREAK)).strip()

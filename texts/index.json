@@ -15,6 +15,7 @@
   "scripts/follow.py": "the matching of a class with the text",
   "scripts/follow_build.py": "build data/follow/ (learn, place, write)",
   "scripts/test_follow.py": "tests of both",
+  "scripts/test_build.py": "tests of how build.py cleans Sefaria's markup",
   "scripts/link_*.py": "build data/links/",
   "scripts/toc.py": "tables of contents of both sites, politely"
  }
