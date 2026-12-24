@@ -29,7 +29,8 @@ class LocalDrive(unittest.TestCase):
         self.md5 = {}
         old = L.stream, L.SETTINGS
         self.addCleanup(lambda: (setattr(L, "stream", old[0]), setattr(L, "SETTINGS", old[1]), L._index.clear()))
-        L.stream = lambda p, n: self.ids.get(Path(p)) if n == "id" else self.md5.get(Path(p))
+        plain = lambda p: Path(str(p).removeprefix("\\\\?\\"))          # noqa: E731  (the long-path form on Windows)
+        L.stream = lambda p, n: (self.ids if n == "id" else self.md5).get(plain(p))
         L.SETTINGS = t / "local.json"
         L.SETTINGS.write_text(json.dumps({"src": str(self.M)}), encoding="utf-8")
         L._index.clear()
