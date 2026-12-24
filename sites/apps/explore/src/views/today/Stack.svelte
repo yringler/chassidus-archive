@@ -133,7 +133,7 @@
         else m.set(v, (m.get(v) ?? 0) + 1);
       }
       if (m.size < 2) continue;
-      return { level, entries: [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))), rest };
+      return { level, entries: [...m].sort((a, b) => (level === 'sp' ? data.rebbeFirst(Number(a[0]), Number(b[0])) : 0) || b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))), rest };
     }
     return null;
   });

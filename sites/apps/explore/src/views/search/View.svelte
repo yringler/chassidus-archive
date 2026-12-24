@@ -132,6 +132,8 @@
     return `${route.path}?${p}`;
   };
   const LANG: Record<LangCode, [string, string]> = { he: ['Hebrew audio', 'שמע בעברית'], yi: ['Yiddish audio', 'שמע באידיש'], en: ['English audio', 'שמע באנגלית'] };
+  /** The Rebbe first, then the teachers as they were. */
+  const byRebbe = <T extends { v: number },>(l: readonly T[]): T[] => [...l].sort((a, b) => data.rebbeFirst(a.v, b.v));
   const speaker = (id: number) => nameOf(data.speaker(id)) || tr('No teacher listed', 'ללא שם מגיד');
   const series = (id: string) => data.seriesOf(id)?.name || id;
   const chips = $derived(names.flatMap((h) => { const href = entityHref(h.entity, (i) => data.subjects?.[i]); return href ? [{ href, h }] : []; }));
@@ -188,7 +190,7 @@
     <div data-ai-part>
     <div class="filters">
       {@render pickOne('kind', tr('Kind', 'סוג'), tr('All kinds', 'כל הסוגים'), by.kind, res.kinds, (k: KindKey) => tr(KINDS[k].label[0], KINDS[k].label[1]))}
-      {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), res.speakers, speaker)}
+      {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), byRebbe(res.speakers), speaker)}
       {@render pickOne('language', tr('Audio language', 'שפת השמע'), tr('All languages', 'כל השפות'), by.l, res.langs, (l: LangCode) => tr(...LANG[l]))}
       {#if by.se}<button class="off" onclick={() => router.updateQuery({ se: null })}><bdi dir="auto">{series(by.se)}</bdi> ✕</button>{/if}
     </div>
@@ -232,7 +234,7 @@
       <section class="split" aria-labelledby="sx-split">
         <h2 id="sx-split">{split === 'sp' ? tr(`These are the best ${MOST} classes. All of them, by teacher`, `אלה ${MOST} השיעורים המתאימים ביותר. כולם, לפי מגיד השיעור`) : tr(`These are the best ${MOST} classes. All of them, by series`, `אלה ${MOST} השיעורים המתאימים ביותר. כולם, לפי סדרה`)}</h2>
         <ul>
-          {#each split === 'sp' ? res.speakers : res.series as c (c.v)}
+          {#each split === 'sp' ? byRebbe(res.speakers) : res.series as c (c.v)}
             <li><a href={link(split === 'sp' ? { sp: String(c.v) } : { se: String(c.v) })}><bdi dir="auto">{split === 'sp' ? speaker(c.v as number) : series(c.v as string)}</bdi></a> <span class="quiet">{n(c.classes)}</span></li>
           {/each}
         </ul>

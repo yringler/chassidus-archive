@@ -162,6 +162,7 @@
 :where(.ms-who caption) { text-align: start; font-weight: 600; padding-block-end: var(--wa-space-2xs); }
 :where(.ms-who th, .ms-who td) { text-align: start; padding: var(--wa-space-2xs) var(--wa-space-xs); border-block-end: 1px solid var(--wa-color-surface-border); vertical-align: top; }
 :where(.ms-who thead th) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); font-weight: 400; }
+:where(.ms-who-rebbe th, .ms-who-rebbe td) { border-block-end-width: 3px; font-weight: 600; }
 :where(.ms-who-t) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-s); }
 :where(.ms-q) { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
 @media (max-width: 560px) { :where(.ms-c-l, .ms-c-h) { display: none; } }

@@ -288,7 +288,7 @@
         out.push({ h: describe(g, k).label, n: rows.length, g, v: k, rows, sub });
       }
     }
-    return out.sort((a, b) => (a.v === null ? 1 : b.v === null ? -1 : b.n - a.n));
+    return out.sort((a, b) => (a.v === null ? 1 : b.v === null ? -1 : (by === 'speaker' ? data.rebbeFirst(Number(a.v), Number(b.v)) : 0) || b.n - a.n));
   });
   const headOf = (x: Group): Head => ({ h: x.h, n: x.n, g: x.g, v: x.v });
   /** Page of the unselectable rows when they are paged (back to the first when the rows change). */

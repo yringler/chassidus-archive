@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { RecordingDetail } from '@tlt/data/types';
 import { loadModel } from '../../build/data';
 import { FIXTURE_DATA } from '../../build/paths';
-import { sortInClass } from './util';
+import { apart, bySpeaker, sortInClass } from './util';
 
 const model = loadModel(FIXTURE_DATA);
 let seq = 0;
@@ -29,5 +29,21 @@ describe('sortInClass', () => {
     const a2 = row({ part_no: 2 });
     const a1 = row({ part_no: 1 });
     expect(sortInClass([b, a2, a1]).map((r) => r.id)).toEqual([a1, a2, b].map((r) => r.id));
+  });
+});
+
+describe('bySpeaker and apart: the Rebbe is not ranked among the teachers', () => {
+  const rows = [
+    row({ speaker_id: null }), row({ speaker_id: null }), row({ speaker_id: null }),
+    row({ speaker_id: 5 }), row({ speaker_id: 6 }), row({ speaker_id: 6 }),
+    row({ speaker_id: 87, rebbe_speaks: true }),
+  ];
+  it('puts him first, then the teachers by count, then rows with no speaker', () => {
+    expect(bySpeaker(rows).map(([id]) => id)).toEqual([87, 6, 5, null]);
+  });
+  it('splits his rows from the teachers', () => {
+    const { rebbe, teachers } = apart(rows);
+    expect(rebbe.map(([id]) => id)).toEqual([87]);
+    expect(teachers.map(([id]) => id)).toEqual([6, 5, null]);
   });
 });

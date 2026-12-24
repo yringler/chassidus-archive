@@ -9,6 +9,7 @@ const ctx = {
   base: '/s',
   t: (k: StringKey) => STRINGS[k][0],
   subject: () => undefined,
+  isRebbe: (id: number | null) => id === 87,
   speakerHtml: (id: number | null) => (id === null ? 'Unattributed' : `T${id}`),
 } as unknown as SiteCtx;
 
@@ -93,5 +94,15 @@ describe('components', () => {
     expect(t.indexOf('T2')).toBeLessThan(t.indexOf('T1'));
     expect(t).not.toContain('T3');
     expect(t).toContain('href="#t-one"');
+  });
+  it('whoTable(): the Rebbe is in a body of his own above the teachers, however few his recordings', () => {
+    const t = whoTable(ctx, [
+      { sp: 2, langs: ['he'], classes: 9, hours: 5, href: '#t-2' },
+      { sp: 87, langs: ['yi'], classes: 1, hours: 1, href: '#t-87' },
+    ], { singles: '#t-one' });
+    const his = /<tbody class="ms-who-rebbe">.*?<\/tbody>/s.exec(t)?.[0] ?? '';
+    expect(his).toContain('T87');
+    expect(his).not.toContain('T2');
+    expect(t.indexOf('T87')).toBeLessThan(t.indexOf('T2'));
   });
 });

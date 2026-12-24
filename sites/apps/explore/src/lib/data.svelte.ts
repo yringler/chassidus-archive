@@ -22,6 +22,7 @@ import {
   type RecordingId,
   type RecordingIndex,
   type SearchEntity,
+  isRebbe,
   type Series,
   type SeriesId,
   type Sid,
@@ -295,6 +296,15 @@ export class DataStore {
   speaker(id: SpeakerId | null | undefined): Speaker | undefined {
     void this.speakers;
     return id == null ? undefined : this.#speakerById.get(id);
+  }
+
+  /** The Rebbe's own rows (the Rebbe, Sicha Yomi): shown first and apart, never ranked or counted among the teachers. */
+  isRebbe(id: SpeakerId | null | undefined): boolean {
+    return isRebbe(this.speaker(id));
+  }
+  /** Sorts the Rebbe before everyone else; 0 between two teachers. */
+  rebbeFirst(a: SpeakerId | null | undefined, b: SpeakerId | null | undefined): number {
+    return Number(this.isRebbe(b)) - Number(this.isRebbe(a));
   }
 
   subject(i: SubjectIndex | null | undefined): Subject | undefined {

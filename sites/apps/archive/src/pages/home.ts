@@ -4,11 +4,12 @@
  * A1 (concept-static.md#home-).
  */
 import { sourceList } from '@tlt/data/sources';
-import type { Sid } from '@tlt/data/types';
+import { isRebbe, type Sid } from '@tlt/data/types';
 import { definePage, type Model } from '../build/contract';
 import { jsonScript } from '../build/html';
 import { S, TANYA_PART } from '../build/strings';
 import { tot } from './a2/list';
+import { rebbeBlock } from './speakers';
 
 const TOP = 12;
 
@@ -66,7 +67,7 @@ export default definePage<null>({
     }).length;
     const entry = (key: keyof typeof S, href: string, n: string, he: string, en: string) =>
       `<li class="tlt-card"><h2><a href="${href}">${ctx.ui(...S[key])}</a></h2><p>${ctx.ui(en, he)}</p></li>`;
-    const speakers = [...model.speakers].sort((a, b) => tot(b) - tot(a) || a.id - b.id).slice(0, TOP);
+    const speakers = model.speakers.filter((s) => !isRebbe(s)).sort((a, b) => tot(b) - tot(a) || a.id - b.id).slice(0, TOP);
     const works = model
       .facetSubjects('work')
       .map((i) => model.subjects[i]!)
@@ -91,6 +92,7 @@ export default definePage<null>({
       entry('series', '/series', '', `${ctx.count(c.series)} סדרות, ${c.teacher_folders} תיקיות בארכיוני המגידים`, `${ctx.count(c.series)} series, ${c.teacher_folders} teacher-archive folders`) +
       entry('sources', '/sources', '', 'העצים של היכל מנחם ואוצר החסידות, ושאר המקורות', 'The Heichal Menachem and Otzer HaChassidus trees, and the other sources') +
       `</ul>` +
+      rebbeBlock(ctx, model) +
       `<div class="cols">` +
       `<section><h2 id="top-sp">${ctx.ui('Speakers with the most recordings', 'מגידי השיעור עם הכי הרבה הקלטות')}</h2><ol class="ranked">` +
       speakers.map((s) => `<li>${ctx.link(s)} <span class="count">${ctx.count(tot(s))}</span></li>`).join('') +

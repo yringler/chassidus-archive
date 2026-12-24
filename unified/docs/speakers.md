@@ -2,6 +2,26 @@
 
 Data-gaps gap 18 (`../../sites/docs/integration-todo.md`). Rules: `scripts/speaker_names.py` (tests `scripts/test_speaker_names.py`), applied by the `speakers` stage (`scripts/speakers.py`). Columns: `data/README.md` "speakers/". Counts are from `data/summary.json` `facts` (`speakers_name_en_*`).
 
+<a id="rebbe"></a>
+## The Rebbe is not one of the speakers (2026-12-24)
+
+Kavod for the Rebbe: his own recordings are a category of their own, not an entry beside the teachers who explain him. A reader's comment on the owner's post said it, pointing at "person #2 in number of recordings", and the owner agreed: "it shouldn't be compared or like, with something else".
+
+The data could not say this before. `is_person` is false for four rows that are three different things, so a consumer either ranked the Rebbe with the teachers or called him "not one person". `role` separates them:
+
+| `role` | Rows | What it is |
+|---|---|---|
+| `rebbe` | 87 | the Rebbe |
+| `rebbe_collection` | 215 Sicha Yomi | the Rebbe's own sichos, a short selection for each day, which HM files under the program's name as if it were an author. The program's site is thedailysicha.com |
+| `collection` | 211 Various, 205 Maros Kodesh | a name that is no one person |
+| `teacher` | all others | a teacher |
+
+Method: a hand table by HM author id (`scripts/speakers.py` `ROLES`), not a rule on names. That Sicha Yomi is the Rebbe's is the commenter's statement and agrees with the program's public descriptions; the 990 recordings were not each listened to.
+
+**Sicha Yomi keeps its own `speaker_id`.** Its recordings are dated by the program's schedule (5786, 5787), not by when the Rebbe spoke, so merging them into 87 would put 990 clips in the wrong years of the Rebbe's recordings. Sites show it under the Rebbe. Joining each clip to its farbrengen is not done.
+
+For a consumer: leave both roles out of every list, rank, chart and count of speakers, and show them apart and first. The sites do (`../../sites/docs/owner-decisions.md` #23).
+
 ## English names (`name_en`, `name_en_method`)
 
 **Before:** 16 of 208 speakers had `name_en` null, all of them otzer-only speakers (an otzer presenter term that matched no HM author), Rabbi Boruch Wilhelm (1587) among them. The sites make a speaker's URL slug from `name_en` (`sites/packages/data/src/slug.ts`), so these 16 had an empty slug and the bare `/speakers/<id>` path, and an English page had no English name to show.

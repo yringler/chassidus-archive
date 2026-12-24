@@ -1,11 +1,12 @@
 <!--
   The speakers (concept-interactive.md §5): a field of circles sized by hours, grouped by each
-  speaker's main language, with a name filter. Speakers with five or more recordings by
+  speaker's main language, with a name filter. The Rebbe is not one of the circles (owner decision 23):
+  he and the collections of his sichos stand on their own above them. Speakers with five or more recordings by
   default (`all=1` shows the rest), `q` filters names, `tbl=1` shows the table.
 -->
 <script lang="ts">
   import { hierarchy, pack } from 'd3-hierarchy';
-  import type { LangCode, Speaker, SpeakerId } from '@tlt/data/types';
+  import { isRebbe, type LangCode, type Speaker, type SpeakerId } from '@tlt/data/types';
   import { formatHours, formatCount } from '../../lib/format';
   import { nameOf, tr, ui } from '../../lib/i18n.svelte';
   import { router, type Route } from '../../lib/router.svelte';
@@ -44,13 +45,16 @@
   });
 
   const norm = (s: string) => s.toLocaleLowerCase().replace(/[֑-ׇ"'׳״.]/g, '');
+  const rebbe = $derived((data.speakers ?? []).find((s) => s.role === 'rebbe'));
+  const collections = $derived((data.speakers ?? []).filter((s) => s.role === 'rebbe_collection'));
+  const teachers = $derived((data.speakers ?? []).filter((s) => !isRebbe(s)));
   const list = $derived.by(() => {
     const n = norm(q.trim());
-    return (data.speakers ?? [])
+    return teachers
       .filter((s) => (all || s.recordings >= 5) && (!n || norm(`${s.name_en ?? ''} ${s.name_he ?? ''}`).includes(n)))
       .sort((a, b) => b.hours - a.hours || a.id - b.id);
   });
-  const hidden = $derived((data.speakers ?? []).filter((s) => s.recordings < 5).length);
+  const hidden = $derived(teachers.filter((s) => s.recordings < 5).length);
 
   let w = $state(800);
   const H = $derived(Math.round(Math.min(w, 620)));
@@ -90,6 +94,16 @@
 </script>
 
 <h1><T en="Speakers" he="מגידי שיעור" /></h1>
+{#if rebbe}
+  <section class="rebbe" data-testid="rebbe">
+    <h2><a href="/speakers/{rebbe.id}"><bdi dir="auto">{nameOf(rebbe)}</bdi></a></h2>
+    <p><T en="Sichos, maamarim and farbrengens in the Rebbe’s own voice" he="שיחות, מאמרים והתוועדויות בקולו של הרבי" /></p>
+    {#each collections as s (s.id)}
+      <p><a href="/speakers/{s.id}"><bdi dir="auto">{nameOf(s)}</bdi></a>: <T en="a short sicha of the Rebbe for each day" he="שיחה קצרה של הרבי לכל יום" /></p>
+    {/each}
+  </section>
+{/if}
+
 <p class="quiet"><T en="Circle size is hours of recordings; circles are grouped by each speaker's main language." he="גודל העיגול הוא שעות ההקלטות; העיגולים מקובצים לפי השפה העיקרית של כל מגיד שיעור." /></p>
 
 <div class="bar">
@@ -154,6 +168,15 @@
 <style>
   .quiet {
     color: var(--wa-color-text-quiet);
+  }
+  .rebbe {
+    margin: var(--wa-space-m) 0 var(--wa-space-l);
+    padding: var(--wa-space-s) var(--wa-space-m);
+    border-inline-start: 4px solid var(--wa-color-brand-border-loud);
+    background: var(--wa-color-surface-raised);
+  }
+  .rebbe :is(h2, p) {
+    margin: 0;
   }
   .bar {
     display: flex;

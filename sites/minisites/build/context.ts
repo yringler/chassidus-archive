@@ -2,7 +2,7 @@
  * What a module gets when it renders: the site, its selection, the model, and helpers
  * for bilingual chrome, recording rows, links between routes and data shards.
  */
-import type { Bilingual, RecordingDetail, Subject } from '@tlt/data/types';
+import { isRebbe, type Bilingual, type RecordingDetail, type Subject } from '@tlt/data/types';
 import { hours, num } from '../framework/shared/format';
 import { STRINGS, type StringKey } from '../framework/shared/i18n';
 import { renderRow, type RowData, type RowLabels } from '../framework/shared/row';
@@ -137,6 +137,11 @@ export class SiteCtx {
     return s ? [s.name_he, s.name_en] : null;
   }
 
+  /** The Rebbe's own row (the Rebbe, Sicha Yomi): shown first and apart, never ranked or counted among the teachers. */
+  isRebbe(id: number | null): boolean {
+    return id !== null && isRebbe(this.model.speakers.get(id));
+  }
+
   speakerHtml(id: number | null): string {
     const p = this.speakerPair(id);
     return p ? bi(p[1], p[0]) : this.t('noSpeaker');
@@ -211,12 +216,13 @@ export class SiteCtx {
     return `<div class="ms-listwrap">${bar}<ul class="ms-list${compact}${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list${by ? ` data-by="${esc(JSON.stringify(by))}"` : ''}>${items}</ul></div>`;
   }
 
+  /** `speakers`: distinct teachers; the Rebbe is not one of them. */
   stats(rows: RecordingDetail[]): { n: number; h: number; speakers: number } {
     let s = 0;
     const sp = new Set<number>();
     for (const r of rows) {
       s += r.duration_s ?? 0;
-      if (r.speaker_id !== null) sp.add(r.speaker_id);
+      if (r.speaker_id !== null && !r.rebbe_speaks) sp.add(r.speaker_id);
     }
     return { n: rows.length, h: hours(s), speakers: sp.size };
   }

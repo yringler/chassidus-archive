@@ -133,7 +133,7 @@ A multi-part class as one playlist (over 400 parts, the one class of that size, 
 - Up to 200 recordings (`OUTLINE_OVER`): every recording on the page, grouped by work then section, in part order. Outline entries with fewer than 10 recordings link to their group in this list.
 - Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks, three when the slice is itself an outline of narrower scopes.
 - Canonical recordings only; a row whose recording has copies shows "2 copies".
-- For the 4 non-person speakers ("The Rebbe" as a voice, Maros Kodesh, Various, Sicha Yomi, `is_person` false **[V]**) the heading says what the entry is.
+- For the two collections (`role` `collection`: Maros Kodesh, Various) the page says the entry is not one person. The Rebbe is not in the speakers list: he and, under him, Sicha Yomi stand in a block above it ([owner decision 23](owner-decisions.md)).
 
 ### Speaker × subject (slice) `/speakers/<id>-<slug><subject path>`
 

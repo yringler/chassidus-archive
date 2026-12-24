@@ -92,6 +92,7 @@ import {
   type NameEnMethod,
   type SpokenLangMethod,
   type SpeakerMethod,
+  isRebbe,
 } from './types';
 
 export interface BuildOptions {
@@ -407,6 +408,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const HC = new Map(inp.hmCategories.rows.map((c) => [c.id, c]));
   /** Unified's fields on HM category titles (subject_sources: `label_script`, `label_no`), by category id. */
   const HCS = new Map(inp.subjectSources.rows.filter((r) => r.src_kind === 'hm_category').map((r) => [r.src_id, r]));
+  const REBBE_IDS = new Set(inp.speakers.rows.filter((s) => isRebbe(s)).map((s) => s.speaker_id));
   const HEAD = new Map(inp.mediaHead.rows.map((h) => [h.id, h]));
   const OM = new Map(inp.otzerMedia.rows.map((m) => [m.id, m]));
   const SH = new Map(inp.otzerShiurim.rows.map((s) => [s.shiur_id, s]));
@@ -1227,7 +1229,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
     return {
-      id: x.id, o: x.o, src: r.src, title: r.title, speaker_id: r.speaker_id, speaker_method: r.speaker_method,
+      id: x.id, o: x.o, src: r.src, title: r.title, speaker_id: r.speaker_id, ...(r.speaker_id !== null && REBBE_IDS.has(r.speaker_id) ? { rebbe_speaks: true as const } : {}), speaker_method: r.speaker_method,
       lang: r.lang, spoken_lang: r.spoken_lang, spoken_lang_method: (r.spoken_lang_method ?? null) as SpokenLangMethod | null, l: x.l, duration_s: r.duration_s, part_no: r.part_no,
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
@@ -1319,9 +1321,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const f = zPieceOf.get(d.id);
     return f === undefined ? undefined : DET.get(f);
   };
+  /** Distinct speakers, the Rebbe left out: he is not counted among the teachers (owner decision 23). */
   const totalsOf = (ds: RecordingDetail[]): Totals => ({
     recordings: ds.length, hours: hours(secs(ds)),
-    speakers: new Set(ds.map((d) => d.speaker_id).filter((x) => x !== null)).size,
+    speakers: new Set(ds.filter((d) => !d.rebbe_speaks).map((d) => d.speaker_id).filter((x) => x !== null)).size,
   });
 
   // ---- speakers
@@ -1335,7 +1338,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // every speaker is unified's, Rabbi Baras (9001) and the other source teachers included (2026-12-21); Baras keeps
   // the slug in ../baras/sync.json so his URL (/speakers/9001-rabbi-baras) never moves with his English name
   const speakerRows = inp.speakers.rows.map((s) => ({
-    id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
+    id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, role: s.role ?? 'teacher', otzer_term_ids: s.otzer_term_ids ?? [],
     hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     slug: s.speaker_id === inp.baras.speakerId ? inp.barasSpeaker.slug : undefined,
   })).sort((a, b) => a.id - b.id);
@@ -1345,7 +1348,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const slug = speakerSlug(s.name_en, s.slug);
     return {
       id: s.id, name_he: s.name_he, name_en: s.name_en, name_en_method: s.name_en_method, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
-      is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
+      is_person: s.is_person, role: s.role, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
       total: totalsOf(cs.filter((d) => !dups.has(d.id) && (!zPieceOf.has(d.id) || fullOf(d)?.speaker_id !== d.speaker_id))),
       by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, chasidut: 0, ytchassidus: 0, yoelchazara: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
       otzer_term_ids: s.otzer_term_ids, hm_author_ids: s.hm_author_ids, otzer_classes: s.otzer_classes, hm_items: s.hm_items,
@@ -1362,7 +1365,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (d.canonical) {
       a.canon++;
       a.secs += d.duration_s ?? 0;
-      if (d.speaker_id !== null) a.sp.add(d.speaker_id);
+      if (d.speaker_id !== null && !d.rebbe_speaks) a.sp.add(d.speaker_id);
     }
   }
   // headline totals: each counted row counts once for every subject it carries and every ancestor of those
@@ -1393,7 +1396,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       const t = tot[a] as (typeof tot)[number];
       t.n++;
       t.secs += d.duration_s ?? 0;
-      if (d.speaker_id !== null) t.sp.add(d.speaker_id);
+      if (d.speaker_id !== null && !d.rebbe_speaks) t.sp.add(d.speaker_id);
     }
   }
   const ALSO_IN = new Map(inp.workRelations.relations.filter((x) => ALL.has(x.work) && ALL.has(x.also_in)).map((x) => [x.work, {
@@ -2062,7 +2065,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     playable: d.filter((x) => x.play !== null).length,
     hours: hours(secs(d)),
     canonical_hours: hours(secs(canon)),
-    speakers: m.speakers.length,
+    speakers: m.speakers.filter((s) => !isRebbe(s)).length,
     subjects: m.subjects.length,
     by_facet: byFacet,
     series: m.series.filter((s) => s.kind === 'series').length,

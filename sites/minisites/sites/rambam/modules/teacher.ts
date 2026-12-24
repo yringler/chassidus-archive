@@ -16,7 +16,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum as hebNumber, num } from '../../../framework/shared/format';
-import { bySpeaker, chunkGroups, group, secAllButton, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, group, rebbeBlock, secAllButton, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { bookName, chapterOrder, crumbs, halHref, halName, isShm, numeral, rambam, t, T, type Book, type Hal, type Rambam } from './lib';
 
@@ -181,14 +181,16 @@ export const teachers: ModuleDef = {
   },
   render(_page, _route, ctx) {
     const R = rambam(ctx);
-    const li = speakers(ctx, R).map(([sp, rs]) => {
+    const all = speakers(ctx, R);
+    const his = all.filter(([sp]) => ctx.isRebbe(sp));
+    const li = all.filter(([sp]) => !ctx.isRebbe(sp)).map(([sp, rs]) => {
       const have = new Set(rs.flatMap((r) => r.section));
       const n = R.chaps.filter((c) => have.has(c.sid)).length;
       const l = rs[0]?.l;
       const pct = Math.round((100 * n) / Math.max(1, R.chaps.length));
       return `<tr><th scope="row"><a href="${esc(`${ctx.base}/teachers/${sp}/`)}">${ctx.speakerHtml(sp)}</a></th><td>${l ? ctx.t(l) : ''}</td><td class="rb-num">${num(rs.length)}</td><td class="rb-num">${num(n)}</td><td class="rb-bar"><span style="--p:${pct}%"></span></td></tr>`;
     }).join('');
-    return `${crumbs(ctx, [{ href: null, html: t('teachers') }])}${pageHead(ctx, t('teachers'))}<div class="rb-scroll"><table class="rb-table rb-teachtable"><thead><tr><th scope="col">${t('teachers')}</th><th scope="col">${ctx.t('language')}</th><th scope="col">${t('classes')}</th><th scope="col">${t('chapters')}</th><th scope="col"><span class="ms-vh">%</span></th></tr></thead><tbody>${li}</tbody></table></div>`;
+    return `${crumbs(ctx, [{ href: null, html: t('teachers') }])}${pageHead(ctx, t('teachers'))}${rebbeBlock(ctx, his, (id) => `${ctx.base}/teachers/${id}/`)}<div class="rb-scroll"><table class="rb-table rb-teachtable"><thead><tr><th scope="col">${t('teachers')}</th><th scope="col">${ctx.t('language')}</th><th scope="col">${t('classes')}</th><th scope="col">${t('chapters')}</th><th scope="col"><span class="ms-vh">%</span></th></tr></thead><tbody>${li}</tbody></table></div>`;
   },
 };
 

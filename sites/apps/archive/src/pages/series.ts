@@ -13,7 +13,7 @@ import type { Series } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
 import type { Ordinal } from '@tlt/data/types';
-import { deepest, groupMeta, groupSeries, lede, LIST_MAX, nRecordings, orderedChunks, type Paged, pagedRoutes, pagedWhy, pageNote, pager, pageTitle, PAGE, section, seriesRows, seriesTree, slicePage, topWork } from './a2/list';
+import { deepest, groupMeta, groupSeries, lede, LIST_MAX, nRecordings, orderedChunks, type Paged, pagedRoutes, pagedWhy, pageNote, pager, pageTitle, PAGE, rebbeKey, section, seriesRows, seriesTree, slicePage, topWork } from './a2/list';
 import { type Sec, sectionIndex, secs } from './a2/secs';
 
 type Data = Paged<string | null>;
@@ -36,11 +36,12 @@ function index(model: Model, ctx: Ctx, route: Route<Data>): string {
         const sp = k ? model.speaker(Number(k)) : undefined;
         return sp ? ctx.link(sp, ctx.pick(sp.name_he, sp.name_en)) : ctx.ui(...S.noSpeaker);
       },
+      (k) => rebbeKey(model, k),
     );
   const id = (k: string) => `w-${k || 'none'}`;
   const groups: Sec[] = works.map((g) => {
     const top = g.key ? model.subjects[Number(g.key)]!.sid : null;
-    const n = new Set(g.series.map((x) => x.speaker_id)).size;
+    const n = new Set(g.series.map((x) => x.speaker_id).filter((x) => !rebbeKey(model, String(x ?? '')))).size;
     return {
       id: id(g.key),
       label: head(g.key),

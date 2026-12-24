@@ -9,7 +9,7 @@
 import type { Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
-import { bySpeaker, deepest, grid, type Grouping, liveChildren, type Paged, renderSubject, section, siblingNav, subjectPlan, subjectRoutes, subjectsWithPages } from './a2/list';
+import { bySpeaker, rebbeKey, deepest, grid, type Grouping, liveChildren, type Paged, renderSubject, section, siblingNav, subjectPlan, subjectRoutes, subjectsWithPages } from './a2/list';
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -79,7 +79,7 @@ function parshaPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): 
     id: (k) => `t-${split(k)[1] || 'none'}-w${split(k)[0] || 'none'}`,
     rank: (k) => {
       const [w, x] = split(k);
-      return workOrder.get(w)! * 1e5 + (x ? 5e4 - (spSize.get(k) ?? 0) : 9e4);
+      return workOrder.get(w)! * 1e5 + (x ? (rebbeKey(model, x) ? 0 : 5e4 - (spSize.get(k) ?? 0)) : 9e4);
     },
     outer: {
       key: (k) => split(k)[0],

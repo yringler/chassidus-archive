@@ -83,6 +83,7 @@ export function seriesTitle(ctx: SiteCtx, s: Series): string {
 }
 
 /** Groups rows by speaker (most rows first; no speaker last). */
+/** Rows per speaker: the Rebbe first (never ranked among the teachers), then most recordings first, no speaker last. */
 export function bySpeaker(rows: RecordingDetail[]): [number | null, RecordingDetail[]][] {
   const m = new Map<number | null, RecordingDetail[]>();
   for (const r of rows) {
@@ -90,7 +91,37 @@ export function bySpeaker(rows: RecordingDetail[]): [number | null, RecordingDet
     l.push(r);
     m.set(r.speaker_id, l);
   }
-  return [...m.entries()].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length || (a[0] ?? 0) - (b[0] ?? 0));
+  const rank = ([id, rs]: [number | null, RecordingDetail[]]) => (id === null ? 2 : rs[0]?.rebbe_speaks ? 0 : 1);
+  return [...m.entries()].sort((a, b) => rank(a) - rank(b) || b[1].length - a[1].length || (a[0] ?? 0) - (b[0] ?? 0));
+}
+
+/** `bySpeaker` in two: the Rebbe's own rows, and the teachers (no speaker last). For lists that rank or count teachers. */
+export function apart(rows: RecordingDetail[]): { rebbe: [number, RecordingDetail[]][]; teachers: [number | null, RecordingDetail[]][] } {
+  const all = bySpeaker(rows);
+  const his = (x: [number | null, RecordingDetail[]]): x is [number, RecordingDetail[]] => x[0] !== null && !!x[1][0]?.rebbe_speaks;
+  return { rebbe: all.filter(his), teachers: all.filter((x) => !his(x)) };
+}
+
+/** The Rebbe's own recordings, on a card of their own above a page's teachers, with no heading (his name is one); '' when there are none. */
+export function rebbeBlock(ctx: SiteCtx, rebbe: [number, RecordingDetail[]][], href: (id: number) => string | null): string {
+  if (!rebbe.length) return '';
+  const li = rebbe.map(([id, rs]) => {
+    const h = href(id);
+    const inner = `<span class="ms-person-n">${ctx.speakerHtml(id)}</span> <span class="ms-person-meta">${ctx.statsHtml(rs)}</span>`;
+    return `<li class="ms-person">${h ? `<a href="${esc(h)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
+  });
+  return `<ul class="ms-people ms-rebbe">${li.join('')}</ul>`;
+}
+
+/** Who else is on a maamar besides the page's teacher: the Rebbe himself, named, and the number of other teachers. */
+export function others(ctx: SiteCtx, speakers: readonly number[]): { rebbe: boolean; n: number; text: Bilingual; short: Bilingual } {
+  const rebbe = speakers.some((x) => ctx.isRebbe(x));
+  const n = speakers.filter((x) => !ctx.isRebbe(x)).length - 1;
+  const t: Bilingual = { en: `${n} other ${n === 1 ? 'teacher' : 'teachers'}`, he: n === 1 ? 'עוד מגיד שיעור אחד' : `עוד ${n} מגידי שיעור` };
+  const more: Bilingual = { en: `+${n}`, he: `+${n}` };
+  if (!rebbe) return { rebbe, n, text: t, short: more };
+  if (n < 1) return { rebbe, n, text: { en: 'the Rebbe himself', he: 'הרבי עצמו' }, short: { en: 'The Rebbe', he: 'הרבי' } };
+  return { rebbe, n, text: { en: `the Rebbe himself, and ${t.en}`, he: `הרבי עצמו, ו${t.he}` }, short: { en: `The Rebbe, +${n}`, he: `הרבי, +${n}` } };
 }
 
 /** Plain-text name of a series (its id when the model has no such series). */
@@ -420,7 +451,9 @@ const ctxless = { t: (k: keyof typeof STRINGS) => `<span class="ui-en">${STRINGS
 export interface Teach { sp: number | null; langs: string[]; classes: number; series?: number; hours: number; href: string }
 export function whoTable(ctx: SiteCtx, rows: Teach[], o: { singles?: string } = {}): string {
   if (!rows.length) return '';
-  let list = [...rows].sort((a, b) => b.classes - a.classes || b.hours - a.hours);
+  // The Rebbe's row is in a body of its own above the teachers, who are ranked without him.
+  const his = rows.filter((r) => ctx.isRebbe(r.sp));
+  let list = rows.filter((r) => !ctx.isRebbe(r.sp)).sort((a, b) => b.classes - a.classes || b.hours - a.hours);
   let single: Teach[] = [];
   if (o.singles) {
     single = list.filter((r) => r.classes === 1);
@@ -428,16 +461,16 @@ export function whoTable(ctx: SiteCtx, rows: Teach[], o: { singles?: string } = 
     else single = [];
   }
   const lang = (ls: string[]) => ls.map((l) => (l === 'he' || l === 'yi' || l === 'en' ? ctx.t(l) : esc(l))).join(', ');
-  const tr = list
-    .map((r) => {
+  const line = (r: Teach): string => {
       const ser = r.series && r.series > 1 ? ` <span class="ms-q">${ctx.t('inSeries')} ${num(r.series)} ${ctx.t('seriesN')}</span>` : '';
       return `<tr${r.sp !== null ? ` data-sp="${r.sp}"` : ''}><th scope="row"><a href="${esc(r.href)}">${ctx.speakerHtml(r.sp)}</a></th><td class="ms-c-l">${lang(r.langs)}</td><td>${num(r.classes)}${ser}</td><td class="ms-c-h">${num(r.hours)}</td></tr>`;
-    })
-    .join('');
+  };
+  const tr = list.map(line).join('');
+  const top = his.length ? `<tbody class="ms-who-rebbe">${his.map(line).join('')}</tbody>` : '';
   const tail = single.length
     ? `<tr><th scope="row"><a href="${esc(o.singles as string)}">${ctx.t('oneEach')}</a> <span class="ms-q">(${num(single.length)})</span></th><td class="ms-c-l">${lang([...new Set(single.flatMap((r) => r.langs))])}</td><td>${num(single.length)}</td><td class="ms-c-h">${num(Math.round(single.reduce((a, r) => a + r.hours, 0) * 10) / 10)}</td></tr>`
     : '';
-  return `<table class="ms-who" data-sec-index><caption>${ctx.t('whoTeaches')}</caption><thead><tr><th scope="col">${ctx.t('colTeacher')}</th><th scope="col" class="ms-c-l">${ctx.t('language')}</th><th scope="col">${ctx.t('colClasses')}</th><th scope="col" class="ms-c-h">${ctx.t('colHours')}</th></tr></thead><tbody>${tr}${tail}</tbody></table>`;
+  return `<table class="ms-who" data-sec-index><caption>${ctx.t('whoTeaches')}</caption><thead><tr><th scope="col">${ctx.t('colTeacher')}</th><th scope="col" class="ms-c-l">${ctx.t('language')}</th><th scope="col">${ctx.t('colClasses')}</th><th scope="col" class="ms-c-h">${ctx.t('colHours')}</th></tr></thead>${top}${tr || tail ? `<tbody>${tr}${tail}</tbody>` : ''}</table>`;
 }
 
 /** C3 piece variant: maamarim with year, parts, hours and who taught each (with part counts). */
@@ -447,7 +480,7 @@ export function pieceTable(ctx: SiteCtx, rows: PieceRow[]): string {
   const tr = rows
     .map((r) => {
       const yr = r.year ? `<span class="ui-en">${r.year}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(r.year)}</span>` : '';
-      const who = [...r.teachers].sort((a, b) => b.parts - a.parts)
+      const who = [...r.teachers].sort((a, b) => Number(ctx.isRebbe(b.sp)) - Number(ctx.isRebbe(a.sp)) || b.parts - a.parts)
         .map((t) => `<li${t.sp !== null ? ` data-sp="${t.sp}"` : ''}><a href="${esc(t.href)}">${ctx.speakerHtml(t.sp)}</a> <span class="ms-n">${num(t.parts)}</span></li>`).join('');
       return `<tr><th scope="row" dir="auto"><a href="${esc(r.href)}">${r.label}</a></th><td class="ms-c-y">${yr}</td><td>${num(r.parts)}</td><td class="ms-c-h">${num(r.hours)}</td><td><ul class="ms-who-t">${who}</ul></td></tr>`;
     })

@@ -212,7 +212,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
     if (opts.copies !== false && r.cluster && r.canonical && r.cluster.members.length > 1)
       meta.push(`<span class="rec-copies">${r.cluster.members.length} ${u('copies')}</span>`);
     return (
-      `<li class="rec"${opts.current ? ' aria-current="true"' : ''} ${r.speaker_id !== null ? ` data-sp="${r.speaker_id}"` : ''}${r.l ? ` data-l="${r.l}"` : ''}${r.duration_s !== null ? ` data-d="${r.duration_s}"` : ''}>` +
+      `<li class="rec"${opts.current ? ' aria-current="true"' : ''} ${r.speaker_id !== null ? ` data-sp="${r.speaker_id}"${r.rebbe_speaks ? ' data-rebbe' : ''}` : ''}${r.l ? ` data-l="${r.l}"` : ''}${r.duration_s !== null ? ` data-d="${r.duration_s}"` : ''}>` +
       (lead ? `<span class="rec-lead">${lead}</span> ` : '') +
       `<a href="/r/${esc(r.id)}">${label(r)}</a>` +
       (meta.length ? ` <span class="rec-meta">${meta.join(' · ')}</span>` : '') +

@@ -15,7 +15,7 @@ import type { Sec } from '../../../framework/modules/util';
 import type { RouteConfig } from '../../../build/config';
 import { orderIn } from '../../../build/derive';
 import { hebNum, num } from '../../../framework/shared/format';
-import { hebYear } from '../../../framework/modules/util';
+import { hebYear, others } from '../../../framework/modules/util';
 
 export type Params = Record<string, unknown>;
 
@@ -201,8 +201,8 @@ export function othersLink(ctx: SiteCtx, piece: string | null): string {
   if (!piece) return '';
   const pc = ctx.model.pieces.get(piece);
   if (!pc || pc.kind !== 'maamar' || piece.startsWith('piece:none:') || pc.speakers.length < 2) return '';
-  const n = pc.speakers.length - 1;
-  return `<a class="of-others" href="/maamarim/m/${pieceHash(piece)}/">${bi(`${n} other ${n === 1 ? 'teacher' : 'teachers'} on this maamar`, `עוד ${num(n)} ${n === 1 ? 'מגיד שיעור' : 'מגידי שיעור'} על מאמר זה`)} <span aria-hidden="true">→</span></a>`;
+  const o = others(ctx, pc.speakers).text;
+  return `<a class="of-others" href="/maamarim/m/${pieceHash(piece)}/">${bi(`Also on this maamar: ${o.en}`, `גם על מאמר זה: ${o.he}`)} <span aria-hidden="true">→</span></a>`;
 }
 
 /** The PDF of the text a class is on (units.json `pdf`, otzer). */

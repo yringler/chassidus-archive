@@ -182,6 +182,9 @@ def check_speakers():
             errs.append(f'speaker {r["speaker_id"]}: id should be {want}')
         if r['is_person'] == bool(set(r['hm_author_ids']) & {87, 211, 215, 205}):
             errs.append(f'speaker {r["speaker_id"]}: is_person wrong')
+        want = {87: 'rebbe', 215: 'rebbe_collection', 211: 'collection', 205: 'collection'}.get(r['speaker_id'], 'teacher')
+        if r['role'] != want:
+            errs.append(f'speaker {r["speaker_id"]}: role {r["role"]}, should be {want}')
     # no two speakers share a name or a URL slug (the sites' slug rule, sites/packages/data/src/slug.ts)
     for col in ('name_he', 'name_en', 'slug'):
         c = collections.Counter(re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', r['name_en'] or '')

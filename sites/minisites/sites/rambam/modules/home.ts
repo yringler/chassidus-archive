@@ -8,7 +8,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bySpeaker, todayBoxHtml } from '../../../framework/modules/util';
+import { apart, todayBoxHtml } from '../../../framework/modules/util';
 import { bookHref, bookName, numeral, rambam, t, T, type Book, type Chap, type Rambam } from './lib';
 import { archiveHtml, heroLines, subjectTotal } from '../../_lib/headline';
 import { withStories } from '../../_lib/stories';
@@ -72,7 +72,7 @@ const home: ModuleDef = {
     // Teachers, with chapters covered.
     const per = new Map<number, Set<string>>();
     for (const c of R.chaps) for (const r of c.rows) if (r.speaker_id !== null) per.set(r.speaker_id, (per.get(r.speaker_id) ?? new Set()).add(c.sid));
-    const top = bySpeaker(ctx.rows).filter(([id]) => id !== null && (per.get(id)?.size ?? 0) > 0);
+    const top = apart(ctx.rows).teachers.filter(([id]) => id !== null && (per.get(id)?.size ?? 0) > 0);
     const tl = top.map(([id, rs]) => {
       const href = `${ctx.base}/teachers/${id}/`;
       const l = rs[0]?.l;

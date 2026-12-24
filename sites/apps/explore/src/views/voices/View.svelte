@@ -17,7 +17,7 @@
   $effect(() => {
     data.load('index', 'subjects', 'speakers').catch(() => {});
   });
-  const tree = $derived(data.index && data.subjects ? getTree(data.index, data.subjects) : null);
+  const tree = $derived(data.index && data.subjects && data.speakers ? getTree(data.index, data.subjects, data.speakers) : null);
   const node = $derived(tree?.bySlug.get(route.params['slug'] ?? ''));
 </script>
 

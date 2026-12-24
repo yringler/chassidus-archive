@@ -398,7 +398,7 @@ const piece: ModuleDef = {
           ? `<div class="tc-tabs" role="radiogroup" aria-label="${esc(S.tabsLabel[0])}">${cols.map((c, i) => `<label><input type="radio" name="tc" value="${i}"${i === 0 ? ' checked' : ''}><span class="tc-tab">${ctx.speakerHtml(c.sp)}</span></label>`).join('')}</div>`
           : '';
         out.push(`<section class="piece-teachers"><h2>${s('teachersCols')}</h2>${tabs}<div class="teacher-cols" style="--n:${Math.min(cols.length, 4)}">${cols.map((c, i) => column(ctx, p, c.sp, c.rows, i, false)).join('')}</div></section>`);
-      } else if (p.hasRebbe && p.speakers.length === 1) out.push(`<p class="ms-note">${s('noClasses')}</p>`);
+      } else if (p.hasRebbe && p.speakers.length === 0) out.push(`<p class="ms-note">${s('noClasses')}</p>`);
     } else {
       if (pd.paging.pages > 1) out.push(`<p class="ms-note" data-paged-why>${bilingual(S.pagedWhy, '', num(p.rows.length), num(pd.paging.pages))}</p>`);
       out.push(groupsHtml(ctx, p, pd));

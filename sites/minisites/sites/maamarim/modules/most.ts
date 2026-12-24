@@ -33,7 +33,7 @@ const most: ModuleDef = {
     const { paging, start, items } = page.data as MostPage;
     const sep = '<span class="ms-sep" aria-hidden="true">·</span>';
     const tr = (p: PieceInfo, i: number) => {
-      const names = p.speakers.map((sp) => (sp === REBBE ? `<strong>${ctx.speakerHtml(sp)}</strong>` : ctx.speakerHtml(sp))).join(sep);
+      const names = [...(p.hasRebbe ? [`<strong>${ctx.speakerHtml(REBBE)}</strong>`] : []), ...p.speakers.map((sp) => ctx.speakerHtml(sp))].join(sep);
       return `<tr><td class="mt-rank">${start + i + 1}</td><th scope="row"><a class="most-t" href="${esc(pieceHref(ctx, p))}"><span class="cat-dh" dir="auto">${esc(p.label)}</span>${yearMark(p, 'cat-y')}</a><div class="most-names">${names}</div></th><td class="mt-o" dir="auto">${esc(ownerShort(ctx, p.owner))}</td><td class="mt-n">${num(p.speakers.length)}</td><td class="mt-n">${num(p.rows.length)}</td><td class="mt-n">${num(hrs(p.seconds))}</td></tr>`;
     };
     const head = `<thead><tr><th scope="col">#</th><th scope="col">${s('maamar')}</th><th scope="col">${s('whose')}</th><th scope="col">${ctx.t('speakers')}</th><th scope="col">${ctx.t('recordings')}</th><th scope="col">${ctx.t('hours')}</th></tr></thead>`;

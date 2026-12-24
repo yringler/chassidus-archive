@@ -13,6 +13,8 @@
     alt?: string;
     depth?: number;
     head?: boolean;
+    /** Listed before the others, whatever its count (the Rebbe, among the speakers). */
+    first?: boolean;
   }
 </script>
 
@@ -53,7 +55,7 @@
     const sel = pool.filter((x) => selected.has(x.v));
     const rest = pool
       .filter((x) => !selected.has(x.v) && (all || t || count(x.v) > 0))
-      .sort((a, b) => count(b.v) - count(a.v));
+      .sort((a, b) => Number(b.first ?? false) - Number(a.first ?? false) || count(b.v) - count(a.v));
     return [...sel, ...(all || t ? rest : rest.slice(0, Math.max(0, limit - sel.length)))];
   });
   const hidden = $derived(

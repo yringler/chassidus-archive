@@ -5,11 +5,11 @@
  "sorted_by":"speaker_id",
  "shard_rows":200,
  "rows":293,
- "bytes":118202,
- "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person","source_ids","name_he_method"],
+ "bytes":123196,
+ "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person","source_ids","name_he_method","role"],
  "built_by":"scripts/speakers.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":72938,"sha256":"a9e4c7df9d23aeca926c5ee051c518a3f57dfbbe23d75a7a413dfa8d3d2e3309"},
-  {"file":"ids-001686-020023.jsonl","rows":93,"key_min":1686,"key_max":20023,"bytes":45264,"sha256":"41fc0e3cb553d265fb404297b8cb905bd0ce7e433d505b4e06b09a1b20ce035a"}
+  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":76351,"sha256":"3f5d8de8168b340bcb00bc0d9ed011c2c191475996f25a488c072abf94e47216"},
+  {"file":"ids-001686-020023.jsonl","rows":93,"key_min":1686,"key_max":20023,"bytes":46845,"sha256":"d1d3d02552317e99fca4146c9597ddacea90d55d00faa1c4e9a04e83ef2835d2"}
  ]
 }

@@ -3,11 +3,11 @@
  * Works with JavaScript off: the player is `<audio controls>` inside `<tlt-player>`.
  */
 import { playback } from '@tlt/data-client';
-import type { Ordinal, PlaySource, RecordingDetail, Subject } from '@tlt/data/types';
+import { isRebbe, type Ordinal, type PlaySource, type RecordingDetail, type Subject } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model } from '../build/contract';
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import { attrJson } from '../build/html';
-import { speakerTarget } from './a2/list';
+import { speakerTarget, speakerTrail } from './a2/list';
 import { sibs } from './a2/secs';
 import { partOf, portionId } from './a2/tanya';
 import { aidRows } from './a2/aids';
@@ -79,7 +79,7 @@ export function recordingCrumbs(model: Model, ctx: Ctx, subject: Subject | undef
     return under(c);
   }
   const sp = model.speaker(speakerId);
-  if (sp) return under([{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.label(sp), href: sp.path }]);
+  if (sp) return under([...speakerTrail(ctx, model, sp), { label: ctx.label(sp), href: sp.path }]);
   const genre = r?.genre.map((g) => model.subject(g)).find((g) => !!g && g.recordings > 0);
   if (genre) {
     const c = ctx.crumbs(genre);
@@ -433,7 +433,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
   };
   if (r.duration_s !== null) audio['duration'] = isoDuration(r.duration_s);
   if (r.l) audio['inLanguage'] = r.l;
-  if (sp) audio['creator'] = { '@type': sp.is_person ? 'Person' : 'Organization', name: sp.name_en ?? sp.name_he };
+  if (sp) audio['creator'] = { '@type': sp.is_person || isRebbe(sp) ? 'Person' : 'Organization', name: (isRebbe(sp) ? model.speakers.find((x) => x.role === 'rebbe') : undefined)?.name_en ?? sp.name_en ?? sp.name_he };
   if (r.play?.src === 'r2') audio['contentUrl'] = r.play.url;
 
   return ctx.layout({

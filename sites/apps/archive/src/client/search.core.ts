@@ -11,7 +11,7 @@
  * - copies (non-canonical members of a tier-A cluster) are left out;
  * - filters: speaker, language, duration bucket, each counted with its own group left out.
  */
-import type { LangCode, RecordingId, RecordingIndex, SearchEntity, Speaker, Src } from '@tlt/data/types';
+import { isRebbe, type LangCode, type RecordingId, type RecordingIndex, type SearchEntity, type Speaker, type Src } from '@tlt/data/types';
 import { durationBucket, prepareEntities, prepareTitles, searchEntities, searchRecordings, type EntitySearch } from '@tlt/data-client';
 
 export interface Query {
@@ -140,7 +140,9 @@ export function recordings(x: Loaded, q: Query, first: Answer): Answer {
     const s = x.speakers!.get(id);
     c.sp.push([id, s?.name_he ?? null, s?.name_en ?? null, n]);
   }
-  c.sp.sort((a, b) => b[3] - a[3] || a[0] - b[0]).splice(40);
+  // The Rebbe first, then the teachers by count.
+  const his = (id: number) => Number(isRebbe(x.speakers!.get(id)));
+  c.sp.sort((a, b) => his(b[0]) - his(a[0]) || b[3] - a[3] || a[0] - b[0]).splice(40);
   c.l = [...cl].sort((a, b) => b[1] - a[1]);
   c.dur = [...cd].sort((a, b) => a[0] - b[0]);
 

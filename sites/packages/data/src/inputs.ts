@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HemshechPlace, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HemshechPlace, HmEvent, Lesson, Occasion, SiteConfig, SpeakerRole, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -111,6 +111,8 @@ export interface USpeaker {
   otzer_classes: number | null;
   hm_items: number | null;
   is_person: boolean;
+  /** Absent in builds before 2026-12-24. */
+  role?: SpeakerRole;
   /** `exact`, `strong`, `otzer_only`, `hm_only`, `override`, `ambiguous`, or `source_teacher` (2026-12-21: a teacher
    * from another source, unified/scripts/source_speakers.py). */
   method?: string;
