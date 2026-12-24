@@ -82,6 +82,7 @@ COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "
              "output_sha256", "synced_at"]
 CONTENT_TYPES = {"mp3": "audio/mpeg", "wav": "audio/wav", "mp4": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac",
                  "aac": "audio/aac", "amr": "audio/amr", "aiff": "audio/aiff"}
+MIN_FREE_GB = 40              # copy mode stops downloading under this
 DERIVE_KBPS = 64              # mono, as the archive's other mp3s made from video (INGESTING.md section 3)
 
 
@@ -786,6 +787,9 @@ class Sync:
                                   "drive_last_modified": self.ctx.last_modified.get(did), "duration_s": x["duration_s"],
                                   **{k: early.get(k) for k in ("format", "codec", "channels", "bit_rate")}}})
             return "held", f"same as {x['same_as']} (compared earlier)"
+        if copies(self.cfg) and shutil.disk_usage(tmp).free < MIN_FREE_GB * 1e9:
+            self.stop.set()
+            raise na.TransientError(f"under {MIN_FREE_GB} GB free on the disk: stopping")
         src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
         t0 = time.time()
         sha, n = download(did, src, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
@@ -904,6 +908,8 @@ class Sync:
         if not facts["codec"]:
             return self.fail(job, f"no audio stream found (bytes look like {fmt})", sha=src_info["sha256"])
         early = (self.compared.get(did) or {}).get("match")
+        if self.matcher.archive is None and self.a.compared_only and not (early and early["sha256"] == src_info["sha256"]):
+            return "not_started", "its bytes changed since it was compared: left for a full run"
         match = early if early and early["sha256"] == src_info["sha256"] else self.matcher.check(
             f"{self.cfg['name']}/drive:{did}", src, row["drive_path"], src_info["size_bytes"], src_info["sha256"], na.FFMPEG)
         base["match"] = match
@@ -1149,6 +1155,8 @@ def main(argv=None) -> int:
     ap.add_argument("--retry-quarantined", action="store_true", help="retry files that failed 3 times")
     ap.add_argument("--reconcile", action="store_true",
                     help="list <prefix>audio/ and report objects the manifest does not explain; no other work")
+    ap.add_argument("--compared-only", action="store_true",
+                    help="copy mode: only files compare_pass.py has finished; the rest wait")
     ap.add_argument("--no-crawl", action="store_true", help="reuse raw/ (skip crawl + size probe); still rebuild")
     ap.add_argument("--no-build", action="store_true", help="use data/catalog/ as it is (skip step 1 entirely)")
     ap.add_argument("--verify", action="store_true", help="HEAD every uploaded object; re-encode missing/wrong ones")
@@ -1254,6 +1262,14 @@ def main(argv=None) -> int:
         heavy_bytes = sum((j.row or {}).get("size_bytes") or 0 for j in jobs if j.action in HEAVY)
         log(f"to download and encode: {sum(1 for j in jobs if j.action in HEAVY)} files, {heavy_bytes / 1e9:.2f} GB")
         jobs.sort(key=lambda j: j.action in HEAVY)
+        if copies(cfg):
+            import compare_pass
+            early = compare_pass.load(cfg["name"])
+            s.compared = {r["drive_id"]: early[r["drive_id"]] for r in rows if compare_pass.fits(early.get(r["drive_id"]), r)}
+            if a.compared_only:
+                wait = len(jobs)
+                jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
+                log(f"--compared-only: {len(jobs)} job(s) now, {wait - len(jobs)} not compared yet")
         if a.limit is not None:
             jobs = jobs[:a.limit]
         if a.dry_run:
@@ -1262,11 +1278,10 @@ def main(argv=None) -> int:
 
         if copies(cfg) and any(j.action in HEAVY for j in jobs):
             import match_store
-            s.matcher = match_store.matcher(cfg, s.r2, log)
-            import compare_pass
-            early = compare_pass.load(cfg["name"])
-            s.compared = {r["drive_id"]: early[r["drive_id"]] for r in rows if compare_pass.fits(early.get(r["drive_id"]), r)
-                          and f"{cfg['name']}/drive:{r['drive_id']}" in s.matcher.store.index.env}
+            s.matcher = match_store.matcher(cfg, s.r2, log, archive=not a.compared_only)
+            s.compared = {i: x for i, x in s.compared.items() if f"{cfg['name']}/drive:{i}" in s.matcher.store.index.env}
+            if a.compared_only:
+                jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
 
         # 4-5. work, saving the manifest as it goes
         done = s.execute(jobs, deadline)

@@ -78,7 +78,7 @@ def main():
         sync.download = dl
         store = td / "env"
 
-        def matcher(c, r2, log=print, folder=store):
+        def matcher(c, r2, log=print, folder=store, archive=True):
             st = audio_match.Store(folder)
             st.load()
             match_store.fill(st, lambda _: r2, [cfg], log)
@@ -137,7 +137,7 @@ def main():
                 "drive_modified": row["drive_modified"], "format": "mp3", "codec": "mp3", "match": m9}) + "\n", encoding="utf-8")
             compare_pass.load.__defaults__ = (compare_pass.FOLDER,)
             k = len(asked)
-            check(run() == 0 and len(asked) == k and man()["F9"]["status"] == "held"
+            check(run("--compared-only") == 0 and len(asked) == k and man()["F9"]["status"] == "held"
                   and man()["F9"]["match"]["same_as"] == "newsrc/drive:F1", "a copy confirmed by an earlier compare pass is held without a download")
             # a file gone from Drive keeps its object, its manifest entry and its row
             gone = {k: v for k, v in names.items() if k != "F3"}

@@ -65,10 +65,12 @@ def fill(store: audio_match.Store, reader, projects: list[dict], log=print) -> i
     return n
 
 
-def matcher(cfg: dict, r2, log=print, folder: Path = WORK) -> audio_match.Matcher:
+def matcher(cfg: dict, r2, log=print, folder: Path = WORK, archive: bool = True) -> audio_match.Matcher:
     import sync
     store = audio_match.Store(folder)
     log(f"envelopes on this computer: {store.load()}")
     fill(store, lambda c: sync.R2(c["r2_bucket"], c["r2_prefix"], read_only=True, client=r2.s3), copied_projects(), log)
+    if not archive:
+        return audio_match.Matcher(store, None)
     log("loading the archive's recordings to compare with")
     return audio_match.Matcher(store, audio_match.Archive(TEACHER.get(cfg["name"])))

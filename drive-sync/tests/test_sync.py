@@ -117,7 +117,7 @@ class FakeS3:
 
 
 def args(**kw):
-    d = dict(dry_run=False, prune=False, retry_quarantined=False, jobs=4, tmp_dir=str(FX / "tmp"), only=None)
+    d = dict(dry_run=False, prune=False, retry_quarantined=False, compared_only=False, jobs=4, tmp_dir=str(FX / "tmp"), only=None)
     d.update(kw)
     return SimpleNamespace(**d)
 
