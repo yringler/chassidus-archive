@@ -61,6 +61,9 @@ NAME/data/youtube/audio_pass/, keys <r2_prefix>staging/<video_id>.mp3, the manif
 and step 2 is drive-sync/scripts/audio_match.py, which compares with the channel's own Drive files, the other copied
 sources and the archive. Its verdict `same` is held (state skipped_copy) whatever the source; everything else goes up.
 Every video is compared, whatever its upload date.
+"youtube": {"allow_list": true} in sync.json (off by default) makes the channel selective: a video is downloaded only
+when NAME/data/youtube_decisions/ has a row for it with decision `include`. `exclude` is left alone; a video with no
+row, as every new one after a resync, is held, listed in NAME/data/youtube/to_review.json, and never downloaded.
 """
 import concurrent.futures as cf
 import gzip, hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
@@ -175,6 +178,49 @@ def channel_rows():
         return {r['n']: r for r in AC.rd('ytchassidus/data/overlap_items')}
     rows = shards.read_shards(str(Path(TARGET.data) / 'items'))
     return {r['n']: r for r in rows if r['status'] == 'live' and r['duration_s']}
+
+
+DECISIONS = ('include', 'exclude')
+
+
+def allowed(rows):
+    """With the allow-list setting: only the rows whose committed decision is `include`; the undecided ones go to
+    to_review.json. Without it: every row."""
+    if TARGET is None:
+        return rows
+    with open(Path(TARGET.root) / 'sync.json', encoding='utf-8') as f:
+        setting = (json.load(f).get('youtube') or {}).get('allow_list', False)
+    if setting is False:
+        return rows
+    if setting is not True:
+        sys.exit(f'{NAME}/sync.json: youtube.allow_list must be true or false')
+    folder = Path(TARGET.root) / 'data' / 'youtube_decisions'
+    dec = {}
+    for d in shards.read_shards(str(folder)) if (folder / 'manifest.json').exists() else []:
+        if d['decision'] not in DECISIONS or d['video_id'] in dec:
+            sys.exit(f'{folder}: {d["video_id"]}: decision must be one of {DECISIONS}, one row a video')
+        dec[d['video_id']] = d['decision']
+    wait = [r for r in rows.values() if r['video_id'] not in dec]
+    AC.save_json(Path(TARGET.data) / 'to_review.json', {
+        'built_by': 'ytchassidus/scripts/audio_pass.py', 'videos': len(wait),
+        'video_ids': [r['video_id'] for r in sorted(wait, key=lambda r: r['n'])]}, indent=1)
+    say(f'{NAME}: allow-list: {sum(v == "include" for v in dec.values())} include, '
+        f'{sum(v == "exclude" for v in dec.values())} exclude, {len(wait)} without a decision (held, to_review.json)')
+    return {n: r for n, r in rows.items() if dec.get(r['video_id']) == 'include'}
+
+
+def uncovered(rows):
+    """Without the videos drive_cover.py found on the same source's Drive (its audio sample stays in)."""
+    if TARGET is None:
+        return rows
+    folder = Path(TARGET.data) / 'drive_cover'
+    with open(Path(TARGET.root) / 'sync.json', encoding='utf-8') as f:
+        on = (json.load(f).get('youtube') or {}).get('cover', True)
+    if not on or not (folder / 'manifest.json').exists():
+        return rows
+    skip = {r['video_id'] for r in shards.read_shards(str(folder)) if not r['in_sample']}
+    say(f'{NAME}: {len(skip)} videos are on the Drive by title and length: not downloaded (drive_cover.py)')
+    return {n: r for n, r in rows.items() if r['video_id'] not in skip}
 
 
 def held_copy(r):
@@ -615,7 +661,7 @@ def run(a, client=None, downloader=None, matcher=None):
     sample_by_vn = {}
     for r in sample:
         sample_by_vn.setdefault(r['vn'], []).append(r)
-    order = sorted(ov)
+    order = sorted(uncovered(allowed(ov)))
     if a.sample:
         order = [n for n in order if n in sample_by_vn]
     if a.only:

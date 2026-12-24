@@ -1,5 +1,5 @@
 """The catalog of a source that is copied as it is (sync.json "audio_mode": "copy"): one Drive (or several) and,
-where sync.json has "youtube", the channel of the same source. Each project's scripts/build_catalog.py calls build().
+where sync.json has "youtube", the channel of the same source (or the channel alone). Each project's scripts/build_catalog.py calls build().
 
 Reads raw/drive_tree.json (crawl_drive.py) and raw/drive_sizes.json (probe_sizes.py), and data/youtube/ (the channel's
 committed tables, ytchassidus/scripts/build.py --project NAME). Writes
@@ -169,7 +169,7 @@ def build(pdir: Path) -> dict:
         tables.record_crawl(pdir, tree)
         if tree.get("root_titles"):
             write_source(pdir, tree["root_titles"], seen)
-    elif tables.load(pdir, "files") is None:
+    elif (cfg.get("drive_roots") or cfg.get("drive_root_id")) and tables.load(pdir, "files") is None:
         raise SystemExit(f"{pdir}: no Drive capture and no committed catalog: run crawl_drive.py and probe_sizes.py")
     yt = pdir / "data" / "youtube"
     videos = shards.read_shards(str(yt / "items")) if (yt / "items" / "manifest.json").exists() else []

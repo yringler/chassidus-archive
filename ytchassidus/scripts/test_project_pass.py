@@ -56,6 +56,32 @@ def main():
         def never(*_):
             raise AssertionError('a finished channel downloads nothing')
         AP.run(a, client=s3, downloader=never, matcher=audio_match.Matcher(store, None))
+
+        # allow-list: only `include` is downloaded, whatever --only asks for; undecided videos are listed for review
+        Q = tmp / 'picky'
+        (Q / 'data').mkdir(parents=True)
+        cfg = {'name': 'picky', 'r2_bucket': 'chassidus', 'r2_prefix': 'picky/', 'audio_mode': 'copy',
+               'youtube': {'channel': 'https://www.youtube.com/@y', 'allow_list': True}}
+        (Q / 'sync.json').write_text(json.dumps(cfg))
+        shutil.copytree(P / 'data/youtube/items', Q / 'data/youtube/items')
+        s3, got = FakeS3(), []
+        a = ap.parse_args(['--project', 'picky', '--audio', str(tmp / 'audio'), '--only', '1,2'])
+        AP.COLS = [c for c in AP.COLS if c != 'match']
+
+        def dl2(vid, outdir):
+            got.append(vid)
+            return dl(vid, outdir)
+        run = lambda: AP.run(a, client=s3, downloader=dl2, matcher=audio_match.Matcher(audio_match.Store(tmp / 'env2'), None))  # noqa: E731
+        run()
+        assert got == [] and not [k for k in s3.store if 'staging' in k], 'no decisions: nothing is downloaded'
+        rev = json.loads((Q / 'data/youtube/to_review.json').read_text(encoding='utf-8'))
+        assert rev['video_ids'] == [vids[1], vids[2]], rev
+        shards.write_shards(str(Q / 'data/youtube_decisions'), [{'n': 1, 'video_id': vids[1], 'decision': 'exclude'},
+                            {'n': 2, 'video_id': vids[2], 'decision': 'include'}], 'n', built_by='test')
+        AP.COLS = [c for c in AP.COLS if c != 'match']
+        run()
+        assert got == [vids[2]] and [k for k in s3.store if 'staging' in k] == [f'picky/staging/{vids[2]}.mp3'], got
+        assert json.loads((Q / 'data/youtube/to_review.json').read_text(encoding='utf-8'))['video_ids'] == []
         print('ok')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

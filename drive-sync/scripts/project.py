@@ -23,6 +23,7 @@ gurari and baras always have:
                   folders. With more than one, every path starts with its root's label. resource_key (an old link's
                   `resourcekey=`) is optional; the crawl picks up the keys of subfolders and files by itself.
   "youtube": {"channel": "https://www.youtube.com/@..."}   the channel of the same source (ytchassidus/scripts/yt_project.py)
+                           "allow_list": true: download only videos with a committed `include` decision (audio_pass.py)
 
 `--project` accepts a folder name under the monorepo root or a path to the folder.
 """
@@ -53,7 +54,8 @@ def load_config(pdir: Path) -> dict:
     missing = [k for k in REQUIRED if not cfg.get(k)]
     if missing:
         raise SystemExit(f"{pdir}/sync.json: missing {', '.join(missing)}")
-    roots(cfg, pdir)
+    if not cfg.get("youtube") or cfg.get("drive_roots") or cfg.get("drive_root_id"):   # a channel alone has no Drive
+        roots(cfg, pdir)
     pre = cfg["r2_prefix"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/", pre):
         raise SystemExit(f"{pdir}/sync.json: r2_prefix {pre!r} must be one plain path segment ending in '/'")

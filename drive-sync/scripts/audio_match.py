@@ -19,7 +19,8 @@ Verdicts, from WINDOWS windows spread over the new file (A) against the other (B
   longer     A holds all of B that was heard, plus EXTRA_S or more at its start or end: uploaded
   part_of    A lies whole inside a longer B: uploaded and flagged
   partial    some windows match and others do not (a cut, an edit, a shared stretch): uploaded and flagged
-  unclear    no two windows agree at SAME, but one candidate reaches DIFF: uploaded and flagged
+  unclear    no two windows agree at SAME, but two reach DIFF (WHOLE_UNCLEAR in a copied source's file): uploaded and
+             flagged
   new        nothing reaches that: uploaded
   too_short  under MIN_S: not compared, uploaded
   archive_error  a candidate could not be read and nothing else is the same: uploaded and flagged
@@ -43,6 +44,10 @@ MONO = HERE.parents[1]
 FRAME_S = 0.25
 COARSE = 4                      # coarse frames of 1 s for the search through every copied file
 SAME, DIFF = 0.7, 0.4
+# Searching a window through whole files finds higher chance scores than reading near an expected place: among 1,721
+# pairs of different recordings (2026-12-24) the second-best window reached 0.56 at most, a single window 0.7 in 0.3%.
+WHOLE_UNCLEAR = 0.6
+SHORT_WIN_S, STRICT = 60, 0.85  # windows under a minute, or only one window that is not silence: ask for more
 COARSE_KEEP = 0.5               # a coarse hit worth reading closely
 WIN_S, COARSE_WIN_S = 120, 180
 WINDOWS = 6
@@ -50,7 +55,9 @@ MIN_S = 60
 EXTRA_S = 60                    # chasidut's figure for a stretch only one side has
 EDGE_S = 8
 FLAT_DB = 1.0
-LAG_S = 180                     # archive: how far around the expected place to search
+LAG_S = 180                     # archive: how far around the expected place to search, once a first window has matched
+FIRST_LAG_S = 60                # ... and for the first window (ytchassidus Q_PAD_S: one window, then the profile)
+NEAR_MISS = 0.3                 # a first window this close to DIFF gets a second one before the pair is let go
 BLOCK = 1 << 16
 MAX_ARCHIVE = 12
 VERSION = "1"
@@ -123,20 +130,22 @@ def window_starts(d: float, w: float, count=WINDOWS) -> list[float]:
 
 
 # ---------------------------------------------------------------- verdict
-def judge(ws: list, da: float, db: float) -> dict:
+def judge(ws: list, da: float, db: float, unclear: float = DIFF, need: float = SAME) -> dict:
     """ws: [(t in A, r, place in B)] of A's windows that are not silence. Lengths da, db (seconds)."""
     ws = [w for w in ws if w[1] is not None]
     if not ws:
         return {"verdict": "unclear", "score": None}
     rs = sorted((w[1] for w in ws), reverse=True)
     score = round(rs[1] if len(rs) > 1 else rs[0], 3)
-    good = [w for w in ws if w[1] >= SAME]
+    if len(ws) == 1:
+        need = max(need, STRICT)
+    good = [w for w in ws if w[1] >= need]
     # two windows must agree on the order of the audio; a single one can be a niggun, a trim or a fluke
     good = [w for w in good if len(ws) == 1 or any(
         v is not w and abs((v[2] - w[2]) - (v[0] - w[0])) <= max(20.0, 0.1 * abs(v[0] - w[0])) for v in good)]
     out = {"score": score}
     if not good:
-        out["verdict"] = "unclear" if score >= DIFF and len(ws) > 1 or rs[0] >= SAME else "different"
+        out["verdict"] = "unclear" if score >= unclear else "different"
         return out
     first, last = min(good), max(good)
     head = first[2] - first[0]                     # + : B has more before; - : A has more before
@@ -255,7 +264,7 @@ def compare(a: np.ndarray, b: np.ndarray, count=WINDOWS) -> dict:
         m = best_lag(a[k: k + n], b)
         if m:
             ws.append((t, m[0], m[1] * FRAME_S))
-    j = judge(ws, da, db)
+    j = judge(ws, da, db, WHOLE_UNCLEAR, STRICT if w < SHORT_WIN_S else SAME)
     if j["verdict"] in ("different", "unclear") and db < 0.8 * da:   # b may be a part of a: ask from b's side
         r = compare(b, a, count)
         if r["verdict"] in ("same", "part_of"):
@@ -336,7 +345,7 @@ class Archive:
         da = len(e) * FRAME_S
         w = min(WIN_S, 0.6 * da, 0.6 * db)
         n, delta = int(w / FRAME_S), db - da
-        lo, hi = min(0, delta) - LAG_S, max(0, delta) + LAG_S
+        lo, hi = min(0, delta) - FIRST_LAG_S, max(0, delta) + FIRST_LAG_S
         hi, lo = min(hi, 1500), max(lo, -1500)     # a much longer or shorter file: its first and last 25 minutes only
 
         def at(t):
@@ -349,13 +358,15 @@ class Archive:
         ts = window_starts(da, w)
         mid = at(ts[len(ts) // 2])
         if mid is None or mid[1] < DIFF:           # one window says no: ask a second before letting it go
-            two = at(ts[max(0, len(ts) // 2 - 1)]) if len(ts) > 2 else None
+            two = at(ts[max(0, len(ts) // 2 - 1)]) if len(ts) > 2 and (mid is None or mid[1] >= NEAR_MISS) else None
             if two is None or two[1] < DIFF:
                 return {"verdict": "different", "score": round(max(x[1] for x in (mid, two) if x), 3) if mid or two else None}
         off = mid[2] - mid[0] if mid and mid[1] >= SAME else None
         if off is not None:
-            lo, hi = off - LAG_S, off + LAG_S      # the place is known: read less
-        return judge([x for x in (at(t) for t in ts) if x], da, db)
+            lo, hi = off - LAG_S, off + LAG_S      # the place is known
+        else:
+            lo, hi = max(min(0, delta) - LAG_S, -1500), min(max(0, delta) + LAG_S, 1500)
+        return judge([x for x in (at(t) for t in ts) if x], da, db, need=STRICT if w < SHORT_WIN_S else SAME)
 
 
 # ---------------------------------------------------------------- one file
