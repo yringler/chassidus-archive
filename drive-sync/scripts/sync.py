@@ -83,6 +83,7 @@ COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "
 CONTENT_TYPES = {"mp3": "audio/mpeg", "wav": "audio/wav", "mp4": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac",
                  "aac": "audio/aac", "amr": "audio/amr", "aiff": "audio/aiff"}
 QUOTA_STOPS = False           # set by the copied sources' runs: a quota page raises QuotaError at once
+LOSSLESS = {"wav", "aif", "aiff", "flac"}
 MIN_FREE_GB = 40              # copy mode stops downloading under this
 DERIVE_KBPS = 64              # mono, as the archive's other mp3s made from video (INGESTING.md section 3)
 
@@ -1299,6 +1300,12 @@ def main(argv=None) -> int:
                 wait = len(jobs)
                 jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
                 log(f"--compared-only: {len(jobs)} job(s) now, {wait - len(jobs)} not compared yet")
+        if copies(cfg):      # owner 2026-12-24: never copied as they are; they wait for the step that makes an mp3 of them
+            n = len(jobs)
+            jobs = [j for j in jobs if j.action not in HEAVY
+                    or not {(j.row.get("ext") or ""), j.row["r2_audio_key"].rpartition(".")[2]} & LOSSLESS]
+            if n > len(jobs):
+                log(f"lossless files waiting: {n - len(jobs)} (WAV, AIFF, FLAC)")
         if a.limit is not None:
             jobs = jobs[:a.limit]
         if a.dry_run:

@@ -85,6 +85,12 @@ def main():
             return audio_match.Matcher(st, None)
         match_store.matcher = matcher
         run = lambda *x: sync.main(["--project", str(P), "--no-build", "--jobs", "1", "--tmp-dir", str(td), *x])  # noqa: E731
+        said, old_log = [], sync.log
+        sync.log = lambda m: said.append(m)
+        run("--dry-run")
+        sync.log = old_log
+        check(any("lossless files waiting: 2" in m for m in said), "WAV, AIFF and FLAC wait: none is copied as it is")
+        sync.LOSSLESS = set()          # the rest of this test follows the WAVs through
         man = lambda: json.loads(fake.objs["newsrc/catalog/manifest.json"]["body"])["files"]  # noqa: E731
         try:
             check(run("--dry-run") == 0 and not fake.objs, "a dry run writes nothing")

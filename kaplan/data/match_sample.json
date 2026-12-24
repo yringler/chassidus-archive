@@ -3,16 +3,17 @@
  "seed": 20261224,
  "population": 223,
  "sampled": 25,
- "checked": 3,
+ "checked": 25,
  "verdicts": {
-  "new": 1,
-  "same": 2
+  "new": 7,
+  "same": 17,
+  "longer": 1
  },
- "hours": 3.3,
- "hours_same": 2.2,
+ "hours": 26.1,
+ "hours_same": 17.9,
  "decoys": {
-  "pairs": 6,
-  "max_r": 0.265,
+  "pairs": 50,
+  "max_r": 0.396,
   "at_or_over_0.4": 0,
   "at_or_over_0.7": 0
  },
@@ -93,6 +94,578 @@
     1.7,
     2.0,
     8.1
+   ]
+  },
+  {
+   "drive_id": "1r_qCDwck4Z2O3D7mu92nUDaB_K8wO8HF",
+   "path": "המשך החודש תרס ו/2. Vayolech 5666/Shiur 6 (168).mp3",
+   "size_bytes": 101540106,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4230.5,
+   "sha256": "5072683148feb0d075ad65568a1e51b280edfad6bced55fa900999b0283ca2d3",
+   "matcher": "1",
+   "same_as": "hm:47460",
+   "score": 0.898,
+   "head_s": 1.5,
+   "tail_s": 1.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.266,
+    0.165
+   ],
+   "seconds": [
+    2.4,
+    5.0,
+    16.2
+   ]
+  },
+  {
+   "drive_id": "1ZOwnSWSk_Yt6PbiS3Bt-R4b1HHAlSWE4",
+   "path": "מלוקט/18. Podo B'Sholom 5726/Shiur 3 (6-8).mp3",
+   "size_bytes": 25449745,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 3635.0,
+   "sha256": "4f8fcfec40b16ea176e44038fdc88c9d1f684a54a856adee81cc87629fc039a0",
+   "matcher": "1",
+   "same_as": "hm:48781",
+   "score": 0.985,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.196,
+    0.179
+   ],
+   "seconds": [
+    1.0,
+    2.2,
+    14.3
+   ]
+  },
+  {
+   "drive_id": "1gXS5tjjLZwc479O2nqzGUN9LEhHiuBf6",
+   "path": "מלוקט/19. Lehovin Inyan Neros Chanukah 5726/Shiur 5 (12-15).mp3",
+   "size_bytes": 17644777,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 2520.0,
+   "sha256": "eacfb504c69b7ba1e28355e8654217aebf9c602ec6de92943b459d75eadd59c2",
+   "matcher": "1",
+   "same_as": "hm:48410",
+   "score": 0.998,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.212,
+    0.22
+   ],
+   "seconds": [
+    0.8,
+    1.4,
+    14.4
+   ]
+  },
+  {
+   "drive_id": "1__RarCs7pgIkY4rlchrcXPbmSuT8i6oD",
+   "path": "המשך החודש תרס ו/4. Ki Imcha 5666/Shiur 7 (184-6).mp3",
+   "size_bytes": 102857305,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4285.5,
+   "sha256": "0393c0e74e778a581abc911692db7f104b406456e0e1357d59bcc65d438be54c",
+   "matcher": "1",
+   "same_as": "hm:47481",
+   "score": 0.999,
+   "head_s": 0.0,
+   "tail_s": 2.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.204,
+    0.199
+   ],
+   "seconds": [
+    1.7,
+    5.5,
+    13.3
+   ]
+  },
+  {
+   "drive_id": "1G-VWgrxV7H6D0HShu5iHZ3kcaOP1Hu1Y",
+   "path": "המשך החודש תרס ו/2. Vayolech 5666/Shiur 7 (168-9).mp3",
+   "size_bytes": 93977344,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 3915.5,
+   "sha256": "b7fbee8ee524fa81732f6c5aab4e7ffd36dbaa414bf7081ca29ec1484d25c47a",
+   "matcher": "1",
+   "same_as": "hm:47461",
+   "score": 0.992,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.273,
+    0.23
+   ],
+   "seconds": [
+    1.9,
+    5.1,
+    16.3
+   ]
+  },
+  {
+   "drive_id": "10BZg1x7DETHeykPxQKQX8l4n7gBdffu6",
+   "path": "מלוקט/12. Al Kein 5713/Shiur 2 (5-7).mp3",
+   "size_bytes": 22824802,
+   "teacher_used": 59,
+   "candidates": 9,
+   "duration_s": 3260.0,
+   "sha256": "83f457323230cd1fc0a0baa771177bfe55050d42e582a8724518288fda740d6e",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.22,
+    0.193
+   ],
+   "seconds": [
+    0.8,
+    3.2,
+    20.6
+   ]
+  },
+  {
+   "drive_id": "1Imt3m_vWo66QQzjbrTACWiYgZFOfgcYD",
+   "path": "מלוקט/22. Besha'a Sheolo 5725/Shiur 12 (9-11).mp3",
+   "size_bytes": 18698380,
+   "teacher_used": 59,
+   "candidates": 10,
+   "duration_s": 2670.5,
+   "sha256": "c83243f5d8a41d3803ec10291d85cfefa2bdf10f1b6c449ee779c11e5922fcfb",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.259,
+    0.19
+   ],
+   "seconds": [
+    0.7,
+    1.3,
+    19.5
+   ]
+  },
+  {
+   "drive_id": "1la2cpPXupmB5oubthAgOlI2AhWEi7obB",
+   "path": "מלוקט/4. Beyom Ashtei Osor Yom 5731/Shiur 11.mp3",
+   "size_bytes": 22236035,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 3175.8,
+   "sha256": "01b10e87ff2aab5a68d114e12727eeafa93830d6506b751d33c4a91a68f3cb7b",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.267,
+    0.314
+   ],
+   "seconds": [
+    1.3,
+    1.9,
+    16.4
+   ]
+  },
+  {
+   "drive_id": "1qJfQqWmOMkOtxKRZUt3_aDWN81qGrT15",
+   "path": "מלוקט/17. Torah Tzivah 5723/Shiur 3 (6-7).mp3",
+   "size_bytes": 23560212,
+   "teacher_used": 59,
+   "candidates": 11,
+   "duration_s": 3365.0,
+   "sha256": "6620c92806a0c0c88c4c7a6eea21bc25a3355cbc3edb3c492ef8b80f1b1d8283",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.214,
+    0.396
+   ],
+   "seconds": [
+    1.1,
+    1.8,
+    22.9
+   ]
+  },
+  {
+   "drive_id": "1wc6-IoEixzhSz-J8fV41hO8iGbaif9lU",
+   "path": "מלוקט/18. Podo B'Sholom 5726/Shiur 4 (8-9).mp3",
+   "size_bytes": 24752461,
+   "teacher_used": 59,
+   "candidates": 9,
+   "duration_s": 3535.2,
+   "sha256": "469c012c08fc55185b8614e12ff6e61c0be38fe38fcb15c3ef973f35b1a7e3bb",
+   "matcher": "1",
+   "same_as": "hm:48782",
+   "score": 0.991,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.2,
+    0.218
+   ],
+   "seconds": [
+    0.8,
+    1.9,
+    10.9
+   ]
+  },
+  {
+   "drive_id": "18ta8i1ZkUDhD-Opx4C_74CoH9gQ4trES",
+   "path": "מלוקט/26. Shir Hamaalos 5725/Shiur 3 (5-9).mp3",
+   "size_bytes": 95778546,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 3990.5,
+   "sha256": "b348d369dc5dc621da62cc55fbf30950e14d0464cf29ef3bc6fbef9a905ee4f5",
+   "matcher": "1",
+   "same_as": "ytchassidus:9745",
+   "score": 0.929,
+   "head_s": -6.0,
+   "tail_s": 5.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.198,
+    0.16
+   ],
+   "seconds": [
+    2.2,
+    4.6,
+    7.5
+   ]
+  },
+  {
+   "drive_id": "1-U6-84qNjla1u9_WKuuCcupAU20IEYLo",
+   "path": "מלוקט/4. Beyom Ashtei Osor Yom 5731/Shiur 4.mp3",
+   "size_bytes": 33114571,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 4730.0,
+   "sha256": "c5e3dfb1531592d1d2faed7a910e6fc8cf9dcec1e5728e836c3d3764949064ad",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.195,
+    0.215
+   ],
+   "seconds": [
+    0.8,
+    3.4,
+    14.7
+   ]
+  },
+  {
+   "drive_id": "1cn7KapEDGTKJPLJIy7dp31RUgx1qEUXO",
+   "path": "מלוקט/21. Ki Yisholcho 5738/Shiur 8 (8).mp3",
+   "size_bytes": 22233178,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 3175.5,
+   "sha256": "ca709671ed4d18e51f389102bee6c8ddb7acbb8433c390d91cf7ad798c3a203f",
+   "matcher": "1",
+   "same_as": "hm:47892",
+   "score": 0.995,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.212,
+    0.265
+   ],
+   "seconds": [
+    0.8,
+    2.0,
+    7.1
+   ]
+  },
+  {
+   "drive_id": "1u6LEOPjevofVHe2xPEZ4iU4KWnlheVaH",
+   "path": "מלוקט/21. Ki Yisholcho 5738/Shiur 3 (4).mp3",
+   "size_bytes": 23598262,
+   "teacher_used": 59,
+   "candidates": 11,
+   "duration_s": 3370.5,
+   "sha256": "c8ceb161b3ecd41a277789917a6c72e086c476495d185f6ad9ae01ab1dc19b45",
+   "matcher": "1",
+   "same_as": "hm:47886",
+   "score": 0.997,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.182,
+    0.192
+   ],
+   "seconds": [
+    0.7,
+    1.8,
+    10.4
+   ]
+  },
+  {
+   "drive_id": "1Bx6Imk_fL_cpoDcyZRnJZHbRd4vVVlMq",
+   "path": "מלוקט/25. Zeh Hayom 5725/Shiur 3 (5-7).mp3",
+   "size_bytes": 97707003,
+   "teacher_used": 59,
+   "candidates": 10,
+   "duration_s": 4070.8,
+   "sha256": "734d850b21f23f7bec0c213a39999399d6e7fe481b0b3b4ced7084ae74b039d1",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.182,
+    0.233
+   ],
+   "seconds": [
+    2.9,
+    4.5,
+    21.7
+   ]
+  },
+  {
+   "drive_id": "135Y7pv_7ISo7a2g_wLW5QUFQ-yrvTdVz",
+   "path": "מלוקט/6. V'Nocho Olov 5714/Shiur 7 (7-8).mp3",
+   "size_bytes": 23318286,
+   "teacher_used": 59,
+   "candidates": 9,
+   "duration_s": 3330.5,
+   "sha256": "f4909d97a91887c22779dad050845789992ede5fde9bd0b1884a54d696a8f121",
+   "matcher": "1",
+   "same_as": "hm:48916",
+   "score": 0.999,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.225,
+    0.226
+   ],
+   "seconds": [
+    0.7,
+    1.9,
+    12.4
+   ]
+  },
+  {
+   "drive_id": "1Da2BHqo8bkNdoHnkaYrcQXGp4AF8pVW_",
+   "path": "מלוקט/1. Margela Bepumei D'Rava 5740/Shiur 8 (8. Haoros 24-28) .mp3",
+   "size_bytes": 31334668,
+   "teacher_used": 59,
+   "candidates": 7,
+   "duration_s": 4475.5,
+   "sha256": "7b3e41788a42eb9cd89e4d17326ff635adfae92e987ac8f8ba038eb517d86b87",
+   "matcher": "1",
+   "same_as": "hm:47903",
+   "score": 0.996,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.266,
+    0.269
+   ],
+   "seconds": [
+    1.1,
+    2.0,
+    14.8
+   ]
+  },
+  {
+   "drive_id": "1oN9E6JIfKQy7_PxefQwSL-SIn3UMDoK3",
+   "path": "מלוקט/24. Kuntres Inyono Shel Toras HaChassidus/Shiur 1 (1-3).mp3",
+   "size_bytes": 104417779,
+   "teacher_used": 59,
+   "candidates": 11,
+   "duration_s": 4350.5,
+   "sha256": "0f1ac9b8267788bf47d924d1e15772d2b66d87b4102bbcb0bf691a74fe596824",
+   "matcher": "1",
+   "same_as": "hm:47558",
+   "score": 0.949,
+   "head_s": 7.2,
+   "tail_s": -135.8,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "longer",
+   "decoys": [
+    0.217,
+    0.217
+   ],
+   "seconds": [
+    2.0,
+    6.2,
+    34.6
+   ]
+  },
+  {
+   "drive_id": "1miTRK_CzA5GZCeO6flS11LsQXhClzDQu",
+   "path": "מלוקט/21. Ki Yisholcho 5738/Shiur 1 (1-3).mp3",
+   "size_bytes": 22548433,
+   "teacher_used": 59,
+   "candidates": 10,
+   "duration_s": 3220.5,
+   "sha256": "b76820d8a85eb1a724986bde59e4e64e9e5ebd8dfbccd3201a791dfaa9536309",
+   "matcher": "1",
+   "same_as": "hm:47884",
+   "score": 0.992,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.202,
+    0.227
+   ],
+   "seconds": [
+    0.7,
+    2.2,
+    6.6
+   ]
+  },
+  {
+   "drive_id": "1IXHILgsmxQT-X0LsDmMqm30QiuLHuJi-",
+   "path": "המשך החודש תרס ו/6. Odom Ki Yihyeh 5666/Shiur 5 (201-2).mp3",
+   "size_bytes": 98417957,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4100.5,
+   "sha256": "859a742202bc5793df9b9597980a79765c23534dfb0806441c599e51e101a0a0",
+   "matcher": "1",
+   "same_as": "hm:47493",
+   "score": 0.982,
+   "head_s": -5.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.202,
+    0.208
+   ],
+   "seconds": [
+    1.7,
+    5.4,
+    22.5
+   ]
+  },
+  {
+   "drive_id": "1ISObuiFg7TQ00C3n-09fitMkwuoC27Rv",
+   "path": "מלוקט/28. Bosi L'Gani 5725/Shiur 6 (4).mp3",
+   "size_bytes": 99137054,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4130.2,
+   "sha256": "9bcfda9a684e431c521c7bbcf7e6d660ea59e290bfdc2b898fc98aaac5f18f03",
+   "matcher": "1",
+   "same_as": "hm:48856",
+   "score": 0.963,
+   "head_s": -6.5,
+   "tail_s": 0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.24,
+    0.241
+   ],
+   "seconds": [
+    3.1,
+    4.8,
+    20.3
+   ]
+  },
+  {
+   "drive_id": "1ZkH3OVtxK9Rtrv8qr9qU5V5Kaau__Y3G",
+   "path": "מלוקט/28. Bosi L'Gani 5725/Shiur 1 (1-2).mp3",
+   "size_bytes": 109337973,
+   "teacher_used": 59,
+   "candidates": 8,
+   "duration_s": 4555.5,
+   "sha256": "1807b5e276833d5c74c4150124af0614d65796d9e310f5bb80c275ed0b25cc60",
+   "matcher": "1",
+   "same_as": "ytchassidus:10266",
+   "score": 0.969,
+   "head_s": 0.5,
+   "tail_s": 1.7,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.202,
+    0.205
+   ],
+   "seconds": [
+    3.6,
+    6.1,
+    11.5
    ]
   }
  ]

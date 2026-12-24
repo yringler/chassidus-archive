@@ -1,6 +1,6 @@
 # Survey, 2026-12-24
 
-**Measured** from file details only; no audio was opened. 223 mp3 files, 9.8 GB, last modified 2019-07-16 to 2026-07-22 (2019: 25, 2020: 81, 2021: 41, 2022: 7, 2023: 16, 2024: 39, 2025: 7, 2026: 7), in 36 folders: one per maamar.
+**Measured** from file details. 223 mp3 files, 9.8 GB, last modified 2019-07-16 to 2026-07-22 (2019: 25, 2020: 81, 2021: 41, 2022: 7, 2023: 16, 2024: 39, 2025: 7, 2026: 7), in 36 folders: one per maamar.
 
 **Estimated.** Roughly 170 to 340 hours, depending on the bit rate (128 to 64 kbps).
 
