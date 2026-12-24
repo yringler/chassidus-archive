@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildFollow, followLangs, followPath } from '../src/follow';
-import type { RecordingDetail } from '../src/types';
+import { buildFollow, followLangs, followPath, textFile } from '../src/follow';
+import type { RecordingDetail, Subject } from '../src/types';
 
 const top = mkdtempSync(join(tmpdir(), 'follow-'));
 const sites = join(top, 'sites');
@@ -17,8 +17,10 @@ afterAll(() => rmSync(top, { recursive: true }));
 const file = (name: string): { file: string; rows: number }[] => [{ file: name, rows: 1 }];
 const visit = (qid: string, s: number, sec: string, p: number, sure = true): object => ({ qid, s, e: s + 5, sec, p, sure, score: 90, reads: [[s, s + 5, 0, 4]] });
 const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100 });
-put('sites/config/follow.json', { note: '', langs: ['he'] });
-put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', copyright: 'C', license: 'L' } } });
+put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or'] });
+put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', copyright: 'C', license: 'L' }, torah_or: { maamarim: 'm.jsonl', source: 'S', copyright: 'C', license: 'L' } } });
+put('texts/data/m.jsonl', [{ work: 'torah_or', section: 'ki_sisa_hosafos/2', part_he: 'כי תשא, הוספות', part_en: 'Ki Sisa, Supplements', title_he: 'מאמר', sids: ['piece:a', 'piece:gone'], paras: 7 }]);
+put('texts/data/follow_torah_or/manifest.json', { files: { classes: [], visits: [] } });
 put('texts/data/t.jsonl', [{ work: 'tanya/x', section: '1', p: 1, text: 'אבגד הוז' }, { work: 'tanya/x', section: '2', p: 1, text: 'חטיכ למ', breaks: [5] }]);
 put('texts/data/follow/manifest.json', { files: { classes: file('c.jsonl'), visits: file('v.jsonl') } });
 put('texts/data/follow/c.jsonl', [row('cn:1', 'he', 'https://a/1.mp3'), row('cn:2', 'yi', 'https://a/2.mp3'), row('cn:3', 'he', 'https://a/3.mp3'), row('cn:4', 'he', 'https://a/4.mp3')]);
@@ -29,9 +31,11 @@ const rec = (o: number, url: string, canonical = true): RecordingDetail => ({ o,
 // recording 2's file is another upload of the class that was timed (cn:3); recording 3 is a copy
 const recs = [rec(0, 'https://a/1.mp3'), rec(1, 'https://a/2.mp3'), rec(2, 'https://b/3.mp3'), rec(3, 'https://a/4.mp3', false)];
 
+const subjects = [{ sid: 'work:tanya/x', parent: null, slug: 'x' }, { sid: 'sec:tanya/x:1', parent: 0, slug: 'tanya/x/1' }, { sid: 'piece:a', parent: null, slug: 'a' }] as unknown as Subject[];
+
 describe('follow along with the text', () => {
   it('writes nothing when no language is open', () => {
-    expect(buildFollow(sites, recs, [])).toEqual([]);
+    expect(buildFollow(sites, recs, subjects, [])).toEqual([]);
     expect(followLangs(join(top, 'nowhere'), undefined)).toEqual([]);
   });
   it('reads the open languages from config/follow.json, or from FOLLOW_LANGS for a preview', () => {
@@ -40,19 +44,29 @@ describe('follow along with the text', () => {
     expect(followLangs(sites, '')).toEqual([]);
   });
   it('keeps only classes in an open language whose playing file is the one that was timed', () => {
-    const [one] = buildFollow(sites, recs, ['he']);
+    const [one] = buildFollow(sites, recs, subjects, ['he']);
     expect(one?.classes.map((c) => c.o)).toEqual([0]);
-    expect(buildFollow(sites, recs, ['he', 'yi'])[0]?.classes.map((c) => c.o)).toEqual([0, 1]);
+    expect(buildFollow(sites, recs, subjects, ['he', 'yi'])[0]?.classes.map((c) => c.o)).toEqual([0, 1]);
   });
   it('keeps only sure places, and says when the class is in another chapter', () => {
-    const [one, two] = buildFollow(sites, recs, ['he']);
+    const [one, two] = buildFollow(sites, recs, subjects, ['he']);
     expect(one?.classes[0]?.visits.map((v) => v.s)).toEqual([10, 40]);
-    expect(one?.classes[0]?.away).toEqual([[20, 'sec:tanya/x:2']]);
-    expect(two?.classes[0]?.away).toEqual([[10, 'sec:tanya/x:1'], [40, 'sec:tanya/x:1']]);
+    expect(one?.classes[0]?.away).toEqual([[20, 'tanya/x:2']]);
+    expect(two?.classes[0]?.away).toEqual([[10, 'tanya/x:1'], [40, 'tanya/x:1']]);
   });
-  it('begins a new line of print where the text says so, and every character keeps its place', () => {
-    const [one, two] = buildFollow(sites, recs, ['he']);
-    expect([one?.paras[0]?.text, two?.paras[0]?.text]).toEqual(['אבגד הוז', 'חטיכ\nלמ']);
+  it('names a chapter by its subject, its page and its file, and counts its paragraphs', () => {
+    const [one, two] = buildFollow(sites, recs, subjects, ['he']);
+    expect(one).toMatchObject({ sec: 'tanya/x:1', book: 'tanya', n: 0, sids: ['sec:tanya/x:1'], page: '/tanya/x/1/text/', file: '/tanya/x.1.json', paras: 1 });
+    expect(two?.page).toBeNull();
   });
-  it('names a chapter file by its sid', () => expect(followPath('sec:tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json'));
+  it('has each maamar with its title, its parsha and the ids the archive knows, also with no class', () => {
+    expect(buildFollow(sites, recs, subjects, ['he'])[2]).toEqual({
+      sec: 'torah_or:ki_sisa_hosafos/2', book: 'torah_or', n: 0, sids: ['piece:a'], title_he: 'מאמר', part: { he: 'כי תשא, הוספות', en: 'Ki Sisa, Supplements' },
+      page: '/likkutei-torah/torah-or/text/ki-sisa-hosafos/2/', file: '/torah_or/ki_sisa_hosafos.2.json', copyright: 'C', license: 'L', paras: 7, classes: [],
+    });
+  });
+  it('names the files by the ids', () => {
+    expect(followPath('tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json');
+    expect(textFile('tanya', 'tanya/likkutei_amarim:3')).toBe('/tanya/likkutei_amarim.3.json');
+  });
 });

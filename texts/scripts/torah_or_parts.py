@@ -36,3 +36,37 @@ PARTS = {          # our section, in the order of the book -> (Sefaria's referen
 READ = {
     ("shemos", 5): "xbdrsjvc",       # (4:10) "ערבים עלי": the maamar opens "להבין מארז"ל ע"פ כי טובים דודיך מיין. ערבים עלי"; the rule took a later quotation (4:19)
 }
+
+# What a reader sees: (Hebrew, English). A supplement has its parsha's name and SUPPLEMENTS.
+NAMES = {
+    "bereishis": ("בראשית", "Bereishis"),
+    "noach": ("נח", "Noach"),
+    "lech_lecha": ("לך לך", "Lech Lecha"),
+    "vayera": ("וירא", "Vayera"),
+    "chayei_sarah": ("חיי שרה", "Chayei Sarah"),
+    "toldos": ("תולדות", "Toldos"),
+    "vayetzei": ("ויצא", "Vayetzei"),
+    "vayishlach": ("וישלח", "Vayishlach"),
+    "vayeshev": ("וישב", "Vayeshev"),
+    "miketz": ("מקץ", "Miketz"),
+    "vayigash": ("ויגש", "Vayigash"),
+    "vayechi": ("ויחי", "Vayechi"),
+    "shemos": ("שמות", "Shemos"),
+    "vaera": ("וארא", "Vaera"),
+    "bo": ("בא", "Bo"),
+    "beshalach": ("בשלח", "Beshalach"),
+    "yisro": ("יתרו", "Yisro"),
+    "mishpatim": ("משפטים", "Mishpatim"),
+    "terumah": ("תרומה", "Terumah"),
+    "tetzaveh": ("תצוה", "Tetzaveh"),
+    "zachor": ("פרשת זכור", "Parshas Zachor"),
+    "ki_sisa": ("כי תשא", "Ki Sisa"),
+    "vayakhel": ("ויקהל", "Vayakhel"),
+    "megillas_esther": ("מגילת אסתר", "Megillas Esther"),
+}
+SUPPLEMENTS = ("הוספות", "Supplements")
+
+
+def name(section):
+    he, en = NAMES[section.removesuffix("_hosafos")]
+    return (f"{he}, {SUPPLEMENTS[0]}", f"{en}, {SUPPLEMENTS[1]}") if section.endswith("_hosafos") else (he, en)

@@ -21,7 +21,7 @@ import { cspHash, DATE_SCRIPT, SCHEME_SCRIPT } from './layout';
 import { DEFAULT_DATA, DEFAULT_OUT, FIXTURE_DATA, NODE_MODULES, SITES_DIR } from './paths';
 import { select } from './select';
 import { buildStories } from './stories';
-import { FOLLOW_INDEX } from './texts';
+import { FOLLOW_INDEX, followIndex } from './texts';
 
 const BUDGET_JS_GZ = 120 * 1024;
 // 25 KB plus the 1.5 KB the section components (DESIGN C1–C9) may add to framework.css; lowered to
@@ -150,6 +150,8 @@ async function main(): Promise<void> {
     write(join(out, '404.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found</title></head><body><h1>Not found</h1><p><a href="/">All collections</a></p></body></html>');
   }
 
+  if (model.follow?.size) write(join(out, FOLLOW_INDEX), JSON.stringify(followIndex(model)));
+
   // _headers: caching, explore's reading of the index of the text pages, and the CSP (media hosts from the play URLs actually written).
   const media = new Set<string>();
   for (const r of model.rows) for (const p of [r.play, ...r.alts]) if (p) media.add(new URL(p.url).origin);
@@ -159,11 +161,11 @@ async function main(): Promise<void> {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self' ${STATS_ORIGIN}${model.notes.size ? ` https://${model.site.sites.explore.host}` : ''}`,
+    `connect-src 'self' ${STATS_ORIGIN}${model.notes.size ? ` https://${model.site.sites.explore.host}` : ''}${model.follow?.size ? ` https://${model.site.texts.host}` : ''}`,
     `media-src ${[...media].sort().join(' ') || "'none'"}`,
     "frame-src 'self'",
   ].join('; ');
-  write(join(out, '_headers'), `/_shared/ms.*\n  Cache-Control: public, max-age=31536000, immutable\n/_shared/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/theme.*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/data/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400\n${FOLLOW_INDEX}\n  Access-Control-Allow-Origin: https://${model.site.sites.explore.host}\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: ${csp}\n`);
+  write(join(out, '_headers'), `/_shared/ms.*\n  Cache-Control: public, max-age=31536000, immutable\n/_shared/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/theme.*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/data/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400\n${FOLLOW_INDEX}\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400\n  Access-Control-Allow-Origin: https://${model.site.sites.explore.host}\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: ${csp}\n`);
 
   // Report and budgets.
   const jsGz = gzipSync(js.code, { level: 9 }).length;

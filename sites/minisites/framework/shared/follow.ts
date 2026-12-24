@@ -2,24 +2,28 @@
  * "Follow along with the text": what the page (`site:text`) and its browser code (client/follow.ts) share: the shape of
  * the shards and the words. Kept out of i18n.ts, whose every string is in the bundle each page loads.
  */
-import type { FollowRead } from '@tlt/data/types';
+import type { FollowRead, TextChapter } from '@tlt/data/types';
 import type { RowData } from './row';
 
-/** A class on the page: its row, what it covers here, its visits `[s, e, p, reads]`, and when it leaves for another chapter. */
-export interface FollowClass {
+/** A class that reads here: its row, and when it leaves for another chapter. */
+export interface FollowRow {
   r: RowData;
   /** Year of the pass or the series, to tell a teacher's classes apart: [en, he]. */
   x: [string, string] | null;
-  v: [s: number, e: number, p: number, reads: FollowRead[]][];
   /** `[second, index in `chapters`]`. */
   a: [number, number][];
 }
+/** With its visits `[s, e, p, reads]`, which come with the text (`TextChapter`). */
+export interface FollowClass extends FollowRow {
+  v: [s: number, e: number, p: number, reads: FollowRead[]][];
+}
+/** `/_/data/text-<chapter>.json` of the site that has the page. */
 export interface FollowShard {
-  classes: FollowClass[];
+  classes: FollowRow[];
   /** The other chapters the classes reach: page address (null when it has none), label [en, he]. */
   chapters: { h: string | null; l: [string, string] }[];
 }
-/** `/_/data/follow.json`: recording id → `[from second, index in `pages`]`, in order of time. */
+/** `/_shared/follow.json`: recording id → `[from second, index in `pages`]`, in order of time. */
 export interface FollowIndex { pages: string[]; at: Record<string, [number, number][]> }
 
 /** Seconds: words stay "being read" this long after their last; the line under them goes after this long. */
@@ -45,9 +49,22 @@ export function placeAt(c: Pick<FollowClass, 'v' | 'a'>, at: number): Place {
   return { k: 'here', p: v[2], read, how: ago <= HOLD ? 'reading' : ago <= FADE ? 'recent' : 'old', ago };
 }
 
+/** The classes with their places: those of the page whose very file was timed. */
+export function joinPlaces(rows: readonly FollowRow[], text: Pick<TextChapter, 'classes'>): FollowClass[] {
+  const by = new Map(text.classes.map((c) => [c.audio_url, c.visits]));
+  return rows.flatMap((c) => {
+    const visits = c.r.p ? by.get(c.r.p.u) : undefined;
+    return visits?.length ? [{ ...c, v: visits.map((v): FollowClass['v'][number] => [v.s, v.e, v.p, v.reads]) }] : [];
+  });
+}
+
+/** A paragraph as printed: a line break in place of the space before each of `breaks`, so that every character keeps its place. */
+export const printed = (t: Pick<TextChapter['lines'][number], 'text' | 'breaks'>): string => (t.breaks ?? []).reduce((s, b) => `${s.slice(0, b - 1)}\n${s.slice(b)}`, t.text);
+
 /** [en, he] */
 export const FOLLOW = {
   text: ['Text', 'הטקסט'],
+  classes: ['Classes on this maamar', 'השיעורים על המאמר'],
   choose: ['Choose a class', 'בחירת שיעור'],
   change: ['Change', 'החלפה'],
   paragraphs: ['Paragraphs', 'פסקאות'],
@@ -75,6 +92,9 @@ export const FOLLOW = {
   close: ['Close', 'סגירה'],
   allLangs: ['All', 'הכל'],
   noTeacher: ['No name', 'ללא שם'],
-  failed: ['The classes did not load. Reload the page to try again.', 'השיעורים לא נטענו. טענו את העמוד מחדש.'],
+  loading: ['Loading the text', 'הטקסט נטען'],
+  failed: ['The text did not load.', 'הטקסט לא נטען.'],
+  again: ['Try again', 'לנסות שוב'],
+  noscript: ['The text is loaded by a script, so this page needs JavaScript.', 'הטקסט נטען באמצעות סקריפט, ולכן העמוד זקוק ל־JavaScript.'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type FollowKey = keyof typeof FOLLOW;

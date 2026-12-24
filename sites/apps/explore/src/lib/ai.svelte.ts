@@ -9,7 +9,7 @@ class Ai {
   mode = $state<NotesMode>('line');
   /** `notes/v1/index.json`: the parts of every recording with notes. */
   parts = $state.raw<Record<RecordingId, number> | null>(null);
-  /** The collections' index of the Tanya classes that can be followed in the text. */
+  /** The collections' index of the classes that can be followed in the text. */
   follow = $state.raw<FollowIndex | null>(null);
   #asked = new Set<string>();
 
@@ -31,7 +31,7 @@ class Ai {
     this.#once<{ parts: Record<RecordingId, number> }>(`${NOTES_BASE}index.json?b=${data.build ?? ''}`, (x) => (this.parts = x.parts));
   }
   needFollow(): void {
-    this.#once<FollowIndex>(collectionsUrl('/tanya/_/data/follow.json'), (x) => (this.follow = x));
+    this.#once<FollowIndex>(collectionsUrl('/_shared/follow.json'), (x) => (this.follow = x));
   }
 }
 

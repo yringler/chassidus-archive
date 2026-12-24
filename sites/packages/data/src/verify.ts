@@ -306,17 +306,16 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   for (const s of [...Object.keys(calCounts.cal), ...Object.keys(calCounts.parsha)]) if (!sidSet.has(s)) bad(`calendar counts: ${s} is not a subject`);
   // ---- d1-10: Tanya Yomi portions. Every chapter sid is a subject; a portion's rows are daily-Tanya rows that
   // name it in `tanya_portion`; by_sid indexes exactly the portions that cover each sid; a luach portion is a portion.
-  // follow/<chapter>.json: every class is a playable recording, every place a real stretch of a real paragraph, in order
+  // follow/<chapter>.json: every class is a playable recording, every place a real paragraph, in order. The words are checked where the text is (apps/texts)
   for (const p of expected.filter((x) => x.startsWith('follow/'))) {
     const c = read<FollowChapter>(p);
     check(C.FollowChapterC, c, p);
-    if (!subjects.some((s) => s.sid === c.sid)) bad(`${p}: ${c.sid} is not a subject`);
-    const len = new Map(c.paras.map((x) => [x.p, x.text.length]));
+    for (const s of c.sids) if (!sidSet.has(s)) bad(`${p}: ${s} is not a subject`);
     for (const k of c.classes) {
       if (!details[k.o]?.play) bad(`${p}: class ${k.o} does not play`);
       k.visits.forEach((v, i) => {
         if (v.e < v.s || (i > 0 && v.s < (k.visits[i - 1]?.s ?? 0))) bad(`${p}: class ${k.o}: times out of order at ${v.s}`);
-        if (v.reads.some(([a, b, x, y]) => b < a || x >= y || y > (len.get(v.p) ?? 0))) bad(`${p}: class ${k.o}: a place outside paragraph ${v.p}`);
+        if (v.p < 1 || v.p > c.paras) bad(`${p}: class ${k.o}: there is no paragraph ${v.p}`);
       });
     }
   }

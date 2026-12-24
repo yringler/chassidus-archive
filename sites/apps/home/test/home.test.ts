@@ -201,8 +201,8 @@ describe('the study aids strip', () => {
   const assets: Assets = { css: '', headScripts: [], todayScript: '', downloadScript: '', langSwitch: '', ogImage: '/og.png' };
   it('stands between today and the two sites, with a link to each part there is', async () => {
     const { model } = await build('sites.json');
-    const html = renderIndex({ ...model, study: { notes: 1234, parts: ['guides', 'tanya'] } }, assets);
-    expect([...html.matchAll(/href="https:\/\/collections[^"]*(\/study-aids\/[^"]*)"/g)].map((m) => m[1])).toEqual(['/study-aids/', '/study-aids/#guides', '/study-aids/#tanya']);
+    const html = renderIndex({ ...model, study: { notes: 1234, parts: ['guides', 'text'] } }, assets);
+    expect([...html.matchAll(/href="https:\/\/collections[^"]*(\/study-aids\/[^"]*)"/g)].map((m) => m[1])).toEqual(['/study-aids/', '/study-aids/#guides', '/study-aids/#text']);
     const at = ['id="today"', 'id="h-aids"', 'id="h-ways"'].map((x) => html.indexOf(x));
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(html).toContain('AI notes are ready for 1,234 recordings');

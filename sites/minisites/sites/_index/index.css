@@ -405,7 +405,7 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
 @media (min-width: 64rem) {
   /* Short parts share a row; the search and Tanya's take the whole of one. */
   .ix-sa { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
-  .ix-sa-search, .ix-sa-tanya { grid-column: 1 / -1; }
+  .ix-sa-search, .ix-sa-text { grid-column: 1 / -1; }
 }
 
 @media (max-width: 40rem) {

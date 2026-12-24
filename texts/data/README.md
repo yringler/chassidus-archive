@@ -20,6 +20,7 @@
 | Field | Meaning |
 |---|---|
 | `work`, `section` | as above |
+| `part_he`, `part_en` | the parsha or part it is in, for readers: `ויחי, הוספות`, `Vayechi, Supplements` (`NAMES` in `scripts/torah_or_parts.py`) |
 | `title_he`, `chabadorg_aid` | its title and id in chabad.org's contents |
 | `sids` | the archive's ids for it (`piece:…`), from `links/early.jsonl`. The biurim have none |
 | `sefaria_from`, `sefaria_to` | its first and last paragraph in that parsha on Sefaria, as `chapter:paragraph` |
@@ -75,7 +76,7 @@
 
 `follow/held-*.jsonl`, only when there are any: readings that could not be moved surely into a new version of the text and wait for a new match. `qid`, `s`, `e`; `id`, the line they were in; `sure`, as it was; `score`, the best place found.
 
-`follow_torah_or/`: the same two tables for the classes on Torah Or, with `sec` = `torah_or:<parsha>/<n>`. No site reads it yet: [../docs/follow-torah-or.md](../docs/follow-torah-or.md). `text_id` in its `manifest.json` names the text its characters count in, and is the `text_id` of `torah_or` in `manifest.json` here.
+`follow_torah_or/`: the same two tables for the classes on Torah Or, with `sec` = `torah_or:<parsha>/<n>`. The likkutei-torah site shows it: [../docs/follow-torah-or.md](../docs/follow-torah-or.md). `text_id` in its `manifest.json` names the text its characters count in, and is the `text_id` of `torah_or` in `manifest.json` here.
 
 `follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for Torah Or too.
 

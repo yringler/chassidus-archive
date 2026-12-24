@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { build, textId } from '../src/build';
-import type { TextChapter } from '../src/types';
+import type { TextChapter } from '@tlt/data/types';
 
 const top = mkdtempSync(join(tmpdir(), 'texts-'));
 afterAll(() => rmSync(top, { recursive: true }));

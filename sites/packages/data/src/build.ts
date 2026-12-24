@@ -1968,8 +1968,8 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   }
   files.set(DATA_FILES.tanyaYomi, tanyaYomi);
 
-  // follow/<chapter>.json: the text and where each class is in it (only languages in config/follow.json)
-  for (const c of buildFollow(opts.sitesRoot, details, followLangs(opts.sitesRoot))) files.set(followPath(c.sid), c);
+  // follow/<chapter>.json: which classes read from it (only books and languages in config/follow.json)
+  for (const c of buildFollow(opts.sitesRoot, details, m.subjects, followLangs(opts.sitesRoot))) files.set(followPath(c.sec), c);
 
   // calendar/luach.json, calendar/counts.json
   const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3, tanyaYomi: tanyaYomi.portions });

@@ -8,21 +8,20 @@ import { langChips } from '../../framework/modules/util';
 import { SiteCtx } from '../context';
 import { loadModel, type Model } from '../data';
 import { FIXTURE_DATA } from '../paths';
-import { textPages } from '../texts';
+import { followIndex, textPages } from '../texts';
 
 const base = loadModel(FIXTURE_DATA);
-const LA27 = 'sec:tanya/likkutei_amarim:27';
-const LA28 = 'sec:tanya/likkutei_amarim:28';
-const chapter = (sid: string, o: number, s: number): FollowChapter => ({
-  sid, source: 'S', copyright: 'C', license: 'L', paras: [{ p: 1, text: 'א' }],
-  classes: [{ o, visits: [{ s, e: s + 4, p: 1, reads: [[s, s + 4, 0, 1]] }], away: [] }],
+const chapter = (n: number, o: number, visits: number[], away: [number, string][] = []): FollowChapter => ({
+  sec: `tanya/likkutei_amarim:${n}`, book: 'tanya', n, sids: [`sec:tanya/likkutei_amarim:${n}`], title_he: null, part: null, page: `/tanya/likkutei-amarim/${n}/text/`, file: '', copyright: 'C', license: 'L', paras: 1,
+  classes: [{ o, visits: visits.map((s) => ({ s, e: s + 4, p: 1 })), away }],
 });
 const ctxOf = (m: Partial<Model>): SiteCtx => new SiteCtx({ slug: 'x' } as never, { ...base, ...m }, base.rows, { cycle: new Map() }, [], [], { contentDir: '.' });
 
 describe('rows', () => {
   it('leads to the first chapter a class reads from, on any collection', () => {
-    const follow = new Map([[LA27, chapter(LA27, 3, 50)], ...(base.bySid.has(LA28) ? [[LA28, chapter(LA28, 3, 900)] as const] : [])]);
+    const follow = new Map([['27', chapter(27, 3, [50, 60, 1900], [[900, 'tanya/likkutei_amarim:28']])], ['28', chapter(28, 3, [900], [[50, 'tanya/likkutei_amarim:27'], [1900, 'tanya/likkutei_amarim:27']])]]);
     expect([...textPages({ ...base, follow })]).toEqual([[3, '/tanya/likkutei-amarim/27/text/']]);
+    expect(followIndex({ ...base, follow })).toEqual({ pages: ['/tanya/likkutei-amarim/27/text/', '/tanya/likkutei-amarim/28/text/'], at: { [base.rows[3]!.id]: [[50, 0], [900, 1], [1900, 0]] } });
     const ctx = ctxOf({ follow });
     expect(ctx.row(base.rows[3]!)).toContain('data-f="/tanya/likkutei-amarim/27/text/"');
     expect(ctx.row(base.rows[4]!)).not.toContain('data-f');

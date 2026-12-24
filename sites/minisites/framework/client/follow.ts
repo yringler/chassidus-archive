@@ -2,6 +2,9 @@
  * The text page's behaviour (`site:text`): marks where the playing class is, follows it down the page, and starts a class
  * from a paragraph. Its own chunk, loaded on a page that has `[data-ms-follow]`.
  *
+ * It first loads the text with the classes' places in it, from the texts' Worker (`data-ms-text`, a `TextChapter`), and the classes
+ * themselves from the site (`data-ms-follow`, a `FollowShard`).
+ *
  * What is marked depends only on the class's current second, so seeking, going back and recaps need nothing special:
  *   reading now             the paragraph's bar, and a tint on the words
  *   within 3 minutes after  the bar, and a line under the words last read
@@ -12,8 +15,8 @@
  * The status line stands on the player, in one strip with the AI notes' line (`slot="state"` of <ms-player>).
  * `?with=<id>` chooses a class. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
  */
-import type { FollowRead } from '@tlt/data/types';
-import { FOLLOW, placeAt, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
+import type { FollowRead, TextChapter } from '@tlt/data/types';
+import { FOLLOW, joinPlaces, placeAt, printed, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
 import { clock } from '../shared/format';
 import { timeFromUrl } from '@tlt/ui/player';
 import { uiLang } from './i18n';
@@ -54,10 +57,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   const off = new AbortController();
   const on = { signal: off.signal };
   const $ = <T extends HTMLElement>(s: string): T => box.querySelector<T>(s) as T;
-  const paras = new Map(Array.from(box.querySelectorAll<HTMLElement>('.tn-p')).map((e) => {
-    const p = e.querySelector('p') as HTMLElement;
-    return [Number(e.dataset['p']), { e, p, text: p.textContent ?? '' }] as const;
-  }));
+  const paras = new Map<number, { e: HTMLElement; p: HTMLElement; text: string }>();
   const state = el('span');
   const back = button('', () => {
     following = true;
@@ -71,7 +71,8 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   const sheet = $<HTMLDialogElement>('[data-f-sheet]');
   let points = pref.get('points') !== '0';
   let size = Number(pref.get('textsize') ?? 1) || 0;
-  let data: FollowShard = { classes: [], chapters: [] };
+  let data: { classes: FollowClass[]; chapters: FollowShard['chapters'] } = { classes: [], chapters: [] };
+  let loaded = false;
   let sel: FollowClass | undefined;
   let following = true;
   let shown = '';
@@ -123,6 +124,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       stop();
       return;
     }
+    if (!loaded) return;
     const cur = player.currentId;
     const c = data.classes.find((x) => x.r.id === cur);
     let line = '';
@@ -232,6 +234,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
 
   /** The words that depend on the class and the interface language. */
   function label(): void {
+    if (!loaded) return;
     back.textContent = L('back');
     const line = $('[data-f-class]');
     line.replaceChildren();
@@ -362,7 +365,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     tick();
   };
 
-  $('[data-f-choose]').addEventListener('click', () => openSheet(), on);
+  $('[data-f-choose]').addEventListener('click', () => loaded && openSheet(), on);
   $('[data-f-points]').addEventListener('click', () => {
     points = !points;
     pref.set('points', points ? '1' : '0');
@@ -388,7 +391,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }, on);
   $('.tn-text').addEventListener('click', (e) => {
     const p = (e.target as Element).closest<HTMLElement>('.tn-p');
-    if (p && !getSelection()?.toString()) openPanel(Number(p.dataset['p']));
+    if (loaded && p && !getSelection()?.toString()) openPanel(Number(p.dataset['p']));
   }, on);
   // The reader's own scrolling: a wheel, a finger, a key, or the scroll bar.
   for (const t of ['wheel', 'touchmove'] as const) addEventListener(t, (e) => {
@@ -426,15 +429,61 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     if (following) scroll();
   }, on);
 
-  look();
-  try {
-    const res = await fetch(box.dataset['msFollow'] ?? '');
+  // --- the text ------------------------------------------------------------------------------
+
+  const get = async <T>(url: string | undefined): Promise<T> => {
+    const res = await fetch(url ?? '');
     if (!res.ok) throw new Error(String(res.status));
-    data = (await res.json()) as FollowShard;
-  } catch {
-    $('[data-f-class]').textContent = L('failed');
+    return (await res.json()) as T;
+  };
+
+  /** The paragraphs, in place of the empty ones. */
+  function write(lines: TextChapter['lines']): void {
+    const rows = lines.map((x) => {
+      const e = el('div', 'tn-p');
+      e.id = `p${x.p}`;
+      e.dataset['p'] = String(x.p);
+      const n = button('', () => {}, 'tn-pn');
+      n.setAttribute('aria-expanded', 'false');
+      n.append(el('span', '', String(x.p)));
+      const p = el('p');
+      e.append(n, p);
+      paras.set(x.p, { e, p, text: printed(x) });
+      return e;
+    });
+    $('.tn-text').replaceChildren(...rows);
+    // The button is for a text with vowel points; a word with them here and there does not make it one.
+    $('[data-f-points]').hidden = lines.filter((x) => x.text.search(POINTS) >= 0).length * 2 < lines.length;
+  }
+
+  async function load(): Promise<void> {
+    const [text, shard] = await Promise.all([get<TextChapter>(box.dataset['msText']), get<FollowShard>(box.dataset['msFollow'])]);
+    write(text.lines);
+    data = { classes: joinPlaces(shard.classes, text), chapters: shard.chapters };
+    loaded = true;
+  }
+
+  for (;;) {
+    try {
+      await load();
+      break;
+    } catch {
+      if (!box.isConnected) break;
+      const wait = el('p', 'tn-wait', `${L('failed')} `);
+      wait.dir = uiLang() === 'he' ? 'rtl' : 'ltr';
+      wait.lang = uiLang();
+      wait.setAttribute('role', 'alert');
+      await new Promise<void>((again) => {
+        wait.append(button(L('again'), again));
+        $('.tn-text').replaceChildren(wait);
+      });
+    }
+  }
+  if (!box.isConnected) {
+    stop();
     return;
   }
+  look();
   const want = new URL(location.href).searchParams.get('with') ?? player.currentId;
   const at = timeFromUrl();
   choose(data.classes.find((c) => c.r.id === want));
@@ -447,4 +496,5 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   label();
   tick();
   if (sel && marked) scroll(true);
+  else if (/^#p\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
 }

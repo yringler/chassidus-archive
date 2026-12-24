@@ -11,8 +11,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FollowRead, LangCode } from '@tlt/data/types';
-import type { Credit, TextBook, TextChapter, TextIndex } from './types';
+import { BOOKS, textFile } from '@tlt/data/follow';
+import type { FollowRead, LangCode, TextChapter, TextCredit } from '@tlt/data/types';
+import type { TextBook, TextIndex } from './types';
 
 interface Files { file: string }
 interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[] }
@@ -20,9 +21,6 @@ interface TextMeta { files?: Files[]; maamarim?: string; text_id: string; packag
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
 interface Maamar { work: string; section: string; title_he: string }
-
-/** Where each book's places are, in texts/data. */
-const PLACES: Readonly<Record<string, string>> = { tanya: 'follow', torah_or: 'follow_torah_or' };
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
@@ -34,7 +32,7 @@ export function textId(rows: readonly Pick<TextRow, 'work' | 'section' | 'p' | '
 }
 
 export function buildBook(texts: string, book: string, langs: readonly LangCode[]): { meta: Omit<TextBook, 'chapters'>; chapters: TextChapter[] } {
-  const folder = PLACES[book];
+  const folder = BOOKS[book]?.places;
   const meta = json<{ texts: Record<string, TextMeta> }>(join(texts, 'data/manifest.json')).texts[book];
   if (!folder || !meta) throw new Error(`no book "${book}"`);
   const kept = join(texts, `work/${book}.jsonl`);
@@ -46,7 +44,7 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
   if (id !== places.text_id) throw new Error(`${book}: the text is ${id}, but the places are in ${places.text_id}; run texts/scripts/update.py`);
 
   const titles = new Map((meta.maamarim ? lines<Maamar>(join(texts, 'data', meta.maamarim)) : []).map((m) => [`${m.work}:${m.section}`, m.title_he]));
-  const credit: Credit = { source: meta.source, edition: meta.version, copyright: meta.copyright, license: meta.license };
+  const credit: TextCredit = { source: meta.source, edition: meta.version, copyright: meta.copyright, license: meta.license };
   const chapters = new Map<string, TextChapter>();
   for (const { work, section, p, id: line, text, breaks } of rows) {
     const sec = `${work}:${section}`;
@@ -69,11 +67,6 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
   return { meta: { book, package: meta.package, text_id: id, credit }, chapters: [...chapters.values()] };
 }
 
-/** `/tanya/likkutei_amarim.4.json`: made from the ids alone, so that a page knows it without asking first. */
-export function fileOf(book: string, sec: string): string {
-  return `/${book}/${sec.replace(`${book}/`, '').replace(`${book}:`, '').replace(/[:/]/g, '.')}.json`;
-}
-
 const HEADERS = `/*
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
@@ -91,7 +84,7 @@ export function build(texts: string, out: string, books: readonly string[], lang
       ...meta,
       chapters: chapters.map((c) => {
         const body = JSON.stringify(c);
-        const file = fileOf(book, c.sec);
+        const file = textFile(book, c.sec);
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), body);
         return { sec: c.sec, title_he: c.title_he, file, classes: c.classes.length };

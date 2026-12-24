@@ -303,7 +303,7 @@ The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source
 <a id="follow-along"></a>
 ## Follow along with the text (2026-12-23)
 
-`/<part>/<n>/text/` (`site:text`, `modules/text.ts`; browser code `framework/client/follow.ts`) shows a chapter's printed text. While a class that reads from it plays, the paragraph has a bar, the words being read have a tint, and the page scrolls along. The places are data: `follow/<chapter>.json` ([data-layer.md](../data-layer.md#follow-along)).
+`/<part>/<n>/text/` (`site:text`, `modules/text.ts`; browser code `framework/client/follow.ts`) shows a chapter's printed text. While a class that reads from it plays, the paragraph has a bar, the words being read have a tint, and the page scrolls along. The page loads the text and the places from the texts' Worker since 2026-12-24 (the owner); without a script or that Worker it shows no text, and says so with a button to try again. Which chapters have a page is data: `follow/<chapter>.json` ([data-layer.md](../data-layer.md#follow-along)). What it shares with the Torah Or pages is `framework/modules/follow-text.ts` and `framework/styles/follow.css`.
 
 **Hebrew and Yiddish are on, each with its own switch** (`config/follow.json`). With no language there, there is no text page, no button on the chapter page and no link in the player. A text page always opens with the owner's notice (2026-12-23): the marked line was found by computer, expect mistakes, the spoken shiur is the authority. It cannot be closed. The words follow `notice()` in `packages/ui/src/notes.ts`.
 
