@@ -1,0 +1,2 @@
+﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
+2026-12-24T22:41:12Z,2026-12-24T22:57:23Z,971,--project kaplan --no-build --mounted --max-gb 70 --jobs 6 --show 0 --tmp-dir ../tmp,copy-1,223,0,223,new=223,held=93;new=130,0,9815768661,5369720439,133.768,
