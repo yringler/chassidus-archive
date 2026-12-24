@@ -9,7 +9,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1168
+   "pages": 1170
   },
   {
    "href": "/derech-mitzvosecha/text/maamarim/16/",
@@ -2396,6 +2396,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/lt/text/pekudei/2/",
+   "from": [
+    "/maamarim/m/c375d9173c/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/lt/text/pinchas/1/",
    "from": [
     "/maamarim/m/9295cc9c97/"
@@ -3603,7 +3610,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1168
+   "pages": 1170
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -3612,12 +3619,12 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1168
+   "pages": 1170
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 9459,
+  "distinct": 9463,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3630,8 +3637,8 @@
   "chabadlibrary.org": 88,
   "chassidus-content.com": 3754,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 1396,
-  "www.chabad.org": 334,
+  "video.chasidut.net": 1400,
+  "www.chabad.org": 336,
   "www.youtube.com": 730
  }
 }

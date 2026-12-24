@@ -99,7 +99,7 @@ MITZVOS = {
     "וידוי_ותשובה": "מצות וידוי ותשובה", "מילה": "מצות מילה", "אהבת_ישראל": "איסור שנאת ישראל ומצות אהבת ישראל",
     "משא_הארון_בכתף": "מצות משא הארון בכתף", "נר_חנוכה": "מצות נר חנוכה", "פרי_ורבי": "מצות פריה ורביה",
     "בנין_מקדש": "מצות בנין מקדש", "עבודת_האדמה_והאילנות_בשביעית": "איסור עבודת האדמה והאילנות בשביעית",
-    "אכילת_חמץ": "איסור אכילת חמץ",
+    "אכילת_חמץ": "איסור אכילת חמץ", "ספירת_העומר": "מצות הקרבת וספירת העומר",
 }
 LIBRARY_SPELLING = {"מצות פריה ורביה": "מצות פרי' ורבי'"}
 # works only the library has: sid -> (the part of the work that the class names, the opening)
@@ -122,6 +122,8 @@ SKIP = re.compile(r"^(?:קיצור|קיצורים)")
 NTH = {"א": 1, "הא": 1, "הראשון": 1, "1": 1, "ב": 2, "הב": 2, "השני": 2, "2": 2, "ג": 3, "הג": 3, "השלישי": 3, "3": 3}
 VALUE = {c: v for v, cs in ((1, "אבגדהוזחט"), (10, "יכלמנסעפצ"), (100, "קרשת")) for v, c in zip(range(v, v * 10, v), cs)}
 FINAL = str.maketrans("ךםןףץ", "כמנפצ")
+# the page of a maamar whose only class that named one was refiled by its transcript (HM 6507, "(א) - לו.", 2026-12-24)
+PAGES = {"piece:torah_or:0:רני_ושמחי_הא": " - לו."}
 CHECK = {
     "piece:torah_or:0:חייב_אינש_2": "the label and the page say the second; most classes say only the opening",
 }
@@ -266,7 +268,7 @@ class Piece:
                 if name in SECTIONS[TO] or name in SECTIONS[LT]:
                     self.parsha[name] += 1
         starts = [side(r["title"]) for r in recs if not re.search(r"#(?!1\s*$)\d+\s*$|קטע|אות [ב-ת]", r["title"])]
-        self.starts = collections.Counter(s for s in starts if s)
+        self.starts = collections.Counter(s for s in starts + [side(PAGES.get(self.sid, ""))] if s)
         titles = [r["title"] for r in recs]
         self.marks = {self.mark(self.label)} - {None} or {self.mark(t) for t in titles if "(" in t} - {None}
         self.marks = self.marks if len(self.marks) == 1 else set()

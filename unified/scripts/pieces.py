@@ -80,9 +80,12 @@ import norm as N  # noqa: E402
 # the one the catalog names (`piece_method` `transcript`). `piece_raw_sid` stays the catalog's, so both can be read.
 # With it, both optional: `retitle` pairs of [the words of the title that name the wrong maamar, the right ones] (recordings
 # `title`, with recording_facts `title_method` `transcript` and `source_title`; a title without the words fails the
-# build) and `facets` {"section": [...], "parsha": [...]}, which replace the recordings' (another parsha's maamar).
+# build) and `facets` {"section": [...], "parsha": [...], "cal": [...]}, which replace the recordings' (another
+# parsha's or festival's maamar).
+# A list may hold both kinds, sids and objects: a piece that is joined and has recordings refiled to it, or two groups of
+# recordings with another `retitle` each (a key is decided once in the file).
 OVERRIDES = ('pieces',)
-PREFIX = {'section': 'sec:', 'parsha': 'parsha:'}
+PREFIX = {'section': 'sec:', 'parsha': 'parsha:', 'cal': 'cal:'}
 
 
 def retitle(title, rt, must=False):
@@ -100,10 +103,22 @@ def class_retitle(ctx, rids):
     return x[0] if x and all(v == x[0] for v in x) else None
 
 
+def decision_parts(dec):
+    """A decision's (sids that name the same maamar, objects), whichever way it is written."""
+    xs = [dec] if isinstance(dec, dict) else dec
+    return [x for x in xs if not isinstance(x, dict)], [x for x in xs if isinstance(x, dict)]
+
+
 def validate_override(ctx, name, d):
-    k, dec = d['key'], d['decision']
-    if not isinstance(k, str) or not re.fullmatch(r'piece:[^:\s]+:\d+:\S+', k):
+    if not isinstance(d['key'], str) or not re.fullmatch(r'piece:[^:\s]+:\d+:\S+', d['key']):
         return 'key must be a piece sid'
+    if not isinstance(d['decision'], (dict, list)):
+        return 'decision must be a list of piece sids or an object'
+    joins, objects = decision_parts(d['decision'])
+    return validate_part(joins) or next((e for e in map(validate_part, objects) if e), None)
+
+
+def validate_part(dec):
     if isinstance(dec, dict):
         extra = {'method', 'retitle', 'facets'} & set(dec)
         if extra and (dec.get('method') != 'transcript' or not dec.get('rids')):
@@ -116,9 +131,9 @@ def validate_override(ctx, name, d):
         fc = dec.get('facets', {})
         if fc and any(r < 1_000_000 for r in dec['rids']):
             return 'facets are for otzer recordings, whose facets are their class\'s; an HM item has overrides/recordings.json'
-        if not isinstance(fc, dict) or not set(fc) <= {'section', 'parsha'} or \
+        if not isinstance(fc, dict) or not set(fc) <= set(PREFIX) or \
                 any(not isinstance(v, list) or any(not str(s).startswith(PREFIX[f]) for s in v) for f, v in fc.items()):
-            return 'facets must be {"section": [sec: sids], "parsha": [parsha: sids]}'
+            return 'facets must be {"section": [sec: sids], "parsha": [parsha: sids], "cal": [cal: sids]}'
         if not dec or not set(dec) - extra <= {'rids', 'label_he', 'ext'} or not isinstance(dec.get('rids', []), list) or \
                 any(type(r) is not int for r in dec.get('rids', [])):
             return 'an object decision is {"rids": [recording ids], "label_he": text, "ext": [src:ext_id]}, any of them'
@@ -658,29 +673,32 @@ def run(ctx):
     split = {}                                          # sid -> label_he or None
     by_hand = {}                                        # sid -> [src:ext_id]
     refiled = {}                                        # rid -> {'retitle', 'facets'}, the transcript's (recordings, units)
+    changed = {}                                        # key -> whether its objects changed anything
     for d in ov.decisions('pieces'):
-        dec = d['decision']
-        if not isinstance(dec, dict):
-            continue
-        gone = [r for r in dec.get('rids', ()) if r not in rows]
+        objects = decision_parts(d['decision'])[1]
+        gone = [r for dec in objects for r in dec.get('rids', ()) if r not in rows]
         if gone:
             ov.missing('pieces', d['key'], f'no recording {gone}')
             continue
-        ch = 'label_he' in dec or 'ext' in dec
-        for rid in dec.get('rids', ()):
-            ch = ch or rows[rid]['raw'] != d['key']
-            if dec.get('method') == 'transcript':
-                rows[rid]['catalog'] = rows[rid]['raw']         # finish() gives it as the row's piece_raw_sid
-                refiled[rid] = {k: dec[k] for k in ('retitle', 'facets') if k in dec}
-                if 'parsha' in dec.get('facets', {}):
-                    rows[rid]['occ'] = {x for x in rows[rid]['occ'] if not x.startswith('parsha:')} | \
-                        set(dec['facets']['parsha'])
-            rows[rid].update(raw=d['key'], how=dec.get('method', 'split'), hit=None)
-        if 'ext' in dec:
-            by_hand[d['key']] = dec['ext']
-        if 'rids' in dec and 'method' not in dec or 'label_he' in dec:
-            split[d['key']] = dec.get('label_he')
-        ov.applied('pieces', d['key'], changed=ch)
+        for dec in objects:
+            ch = bool({'label_he', 'ext', 'retitle', 'facets'} & set(dec))
+            for rid in dec.get('rids', ()):
+                ch = ch or rows[rid]['raw'] != d['key']
+                if dec.get('method') == 'transcript':
+                    rows[rid]['catalog'] = rows[rid]['raw']         # finish() gives it as the row's piece_raw_sid
+                    refiled[rid] = {k: dec[k] for k in ('retitle', 'facets') if k in dec}
+                    for f in ('parsha', 'cal'):
+                        if f in dec.get('facets', {}):
+                            rows[rid]['occ'] = {x for x in rows[rid]['occ'] if not x.startswith(PREFIX[f])} | \
+                                set(dec['facets'][f])
+                rows[rid].update(raw=d['key'], how=dec.get('method', 'split'), hit=None)
+            if 'ext' in dec:
+                by_hand[d['key']] = dec['ext']
+            if 'rids' in dec and 'method' not in dec or 'label_he' in dec:
+                split[d['key']] = dec.get('label_he')
+            changed[d['key']] = changed.get(d['key'], False) or ch
+        if isinstance(d['decision'], dict):
+            ov.applied('pieces', d['key'], changed=changed[d['key']])
     ctx.state['pieces.refiled'] = refiled
 
     # ---- 4. join the sids that name one maamar
@@ -708,16 +726,16 @@ def run(ctx):
     for d in ov.decisions('pieces'):
         if isinstance(d['decision'], dict):
             continue
-        sids = [d['key']] + list(d['decision'])
+        sids = [d['key']] + decision_parts(d['decision'])[0]
         unknown = [p for p in sids if p not in J.parent]
         if unknown:
             ov.missing('pieces', d['key'], f'no recording or subject carries {", ".join(unknown)}')
             continue
-        changed = any(J.find(p) != J.find(d['key']) for p in sids[1:])
+        ch = changed.get(d['key'], False) or any(J.find(p) != J.find(d['key']) for p in sids[1:])
         for p in sids[1:]:
             if not J.join(d['key'], p, 'owner_join'):
                 ov.missing('pieces', d['key'], f'{p} and {d["key"]} are two hemshech maamarim')
-        ov.applied('pieces', d['key'], changed=changed)
+        ov.applied('pieces', d['key'], changed=ch)
     for rid, r in sorted(rows.items()):
         if r['hit'] and r['hit'] != r['raw']:
             J.join(r['hit'], r['raw'], 'otzer_hm')
@@ -1321,6 +1339,12 @@ def _selftest():
     assert yr['sec:sefer_hamaamarim:rashab:5659']['parent_sid'] == 'sec:sefer_hamaamarim:rashab'
     assert yr['sec:sefer_hamaamarim:rashab']['parent_sid'] == 'work:sefer_hamaamarim'
     assert yr['sec:sefer_hamaamarim:rashab']['hm_recordings'] == 1 and yr['sec:sefer_hamaamarim:rebbe:5729']['otzer_recordings'] == 0
+    # overrides/pieces.json: a decision is sids to join, an object, or a list of both
+    rf = {'rids': [1], 'method': 'transcript', 'retitle': [['a', 'b']]}
+    assert decision_parts(['piece:x:0:b', rf]) == (['piece:x:0:b'], [rf]) and decision_parts(rf) == ([], [rf])
+    for dec, ok in ((['piece:x:0:b', rf], True), ([rf, rf], True), ([rf, 'b'], False), ([{'rids': ['1']}], False),
+                    ({**rf, 'facets': {'cal': ['cal:01-22']}}, False), ('piece:x:0:b', False)):
+        assert (validate_override(None, 'pieces', {'key': 'piece:x:0:a', 'decision': dec}) is None) == ok, dec
     print('pieces: self-tests passed')
 
 

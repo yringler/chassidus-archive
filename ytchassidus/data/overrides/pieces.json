@@ -1,0 +1,11 @@
+{
+"about":"Videos whose transcript reads another maamar or mitzvah than the title or playlist gives, or one where they give none (2026-12-24), read by scripts/archive_ids.py: piece = the maamar it reads, section = the section, retitle = the words of the title that change. The same format as ../../../chasidut/data/overrides/pieces.json. YouTube's own title stays in data/items, what it gave in data/refiled.json. How the transcripts were read: ../../../texts/docs/follow-likkutei-torah.md.",
+"items":{
+"3324":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
+"4914":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
+"4926":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
+"4983":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
+"5086":{"section": "sec:derech_mitzvosecha:ספירת_העומר", "method": "transcript", "reason": "Reads מצות ספירת העומר, as its title says. The mitzvah had no section in the archive."},
+"7169":{"piece": "piece:likkutei_torah:0:כי_תבואו_אל", "section": "sec:likkutei_torah:behar", "method": "transcript", "retitle": [["שיר השירים ד\"ה קול דודי דופק", "פרשת בהר ד\"ה כי תבואו אל הארץ"]], "reason": "Reads כי תבואו אל הארץ of Behar, 1,269 words, paragraphs 2 to 14, and nothing of קול דודי."}
+}
+}

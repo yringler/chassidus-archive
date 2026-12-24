@@ -13,9 +13,7 @@ What waits for the transcripts, or for a person. Move an answered item to **Done
    | 47949 | צו את בני ישראל (א) | [(א)](https://www.chabad.org/7441134) or [(ב)](https://www.chabad.org/7441136) |
    | 45297 | וידבר ה׳ (Bamidbar) | the first or the second of these words in Bamidbar; unified has one piece for both |
    | 48379 | תקעו בחדש שופר (א) | [(א)](https://www.chabad.org/7441201) or [(ב)](https://www.chabad.org/7441202) |
-   | 2212, 1003551–1003553 | ביום השמיני עצרת (Shemini Atzeres) | Likkutei Torah has two there; unified has one piece for both, with no link |
-   | chasidut.net 14810, 14812, 14814, 14815 | nothing | אלה מסעי [(א)](https://www.chabad.org/7441144), [(ב)](https://www.chabad.org/7441145) or [(ג)](https://www.chabad.org/7441147) |
-   | chasidut.net 8814, 9577 | כי ביום הזה יכפר (א) | [(א)](https://www.chabad.org/7441042) or [(ב)](https://www.chabad.org/7441043) |
+   | chasidut.net 9577 | כי ביום הזה יכפר (א) | [(א)](https://www.chabad.org/7441042) or [(ב)](https://www.chabad.org/7441043) |
    | 6482 (the Rebbe himself) | באתי לגני 5733, מאמר א׳ | מאמר א׳ or מאמר ב׳ of 10 Shevat 5733 |
    | 1045773, 1045775–1045780 | Likkutei Sichos 20, 19 Kislev, no number | which sicha of that volume |
    | 1002532–1002543, 1009450 | זאת חוקת 5729 (Melukat) | that maamar, or another: otzer tags them Parshas Parah, and Melukat's is of Chukas-Balak |

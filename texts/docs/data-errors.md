@@ -53,6 +53,8 @@ The recordings of video.chasidut.net and YouTube get their maamar from these sam
 
 35 classes on Torah Or read another maamar than the catalogs gave them. The table, the evidence and where the catalogs' own words are kept: [follow-torah-or.md](follow-torah-or.md) "What it found in the catalogs".
 
+The same for 37 classes on Likkutei Torah and 27 on Derech Mitzvosecha: [follow-likkutei-torah.md](follow-likkutei-torah.md) "What it found in the catalogs". Two rows of "Still open" were settled with them (2212 and 1003551–1003553; chasidut.net 14810–14815).
+
 ## Not a mistake
 
 otzer's 21 recordings of the four 5675 maamarim keep `year` 5672: it is the year otzer gives the whole hemshech, and a recording says what its source says. The maamar's own year, 5675, is in `pieces/`.
@@ -68,8 +70,6 @@ The transcripts will probably settle these (owner, 2026-12-22): they are item 1 
 | Recording or id | What is not known |
 |---|---|
 | 48847, 47442, 47949, 45297, 48379 | HM titles them only `Likutei Torah`, and the file names (`001_5_`) say nothing. Each stays with the maamar its opening gave: ושאבתם מים בששון, בהעלותך את הנרות, צו את בני ישראל, וידבר ה׳ and תקעו בחדש שופר. Each of those openings has a second maamar. Somebody has to listen. |
-| 2212, 1003551–1003553 | ביום השמיני עצרת of Shemini Atzeres: Likkutei Torah has two there and no title says which. No link. |
-| chasidut.net 14810, 14812, 14814, 14815 | אלה מסעי with no number; Masei has three. No maamar is set (they were on the undivided one). |
 | 6482 | HM's באתי לגני of 10 Shevat 5733: which of the two of that year. It stays with מאמר א׳. |
 | 1045773–1045780 | Likkutei Sichos 20, 19 Kislev, with no number (7 recordings). They stay apart from sicha 2. |
 | `piece:rebbe:5729:זאת_חוקת`, 13 otzer recordings (1002532–43, 1009450) | otzer calls them Melukat but tags them Parshas Parah. Melukat has only the maamar of Chukas-Balak, so they stay there. |

@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 480
+   "pages": 478
   },
   {
    "href": "/farbrengen/",
@@ -453,13 +453,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/99df57f889/",
-   "from": [
-    "/moadim/09-06/maamar/likkutei-torah/99df57f889/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/9ca65a92c6/",
    "from": [
     "/moadim/03-25/maamar/torah-or/9ca65a92c6/"
@@ -484,13 +477,6 @@
    "href": "/maamarim/m/a84bd8beb2/",
    "from": [
     "/moadim/03-19/maamar/sefer-hamaamarim-melukat/a84bd8beb2/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/ab27c982d8/",
-   "from": [
-    "/moadim/07-15/maamar/likkutei-torah/ab27c982d8/"
    ],
    "pages": 1
   },
@@ -695,7 +681,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 480
+   "pages": 478
   },
   {
    "href": "/yomi/",
@@ -1040,12 +1026,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 480
+   "pages": 478
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 13714,
+  "distinct": 13709,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
