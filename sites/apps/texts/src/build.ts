@@ -22,7 +22,7 @@ interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; 
 interface Maamar { work: string; section: string; title_he: string }
 
 /** Where each book's places are, in texts/data. */
-const PLACES: Readonly<Record<string, string>> = { tanya: 'follow', torah_or: 'follow_torah_or' };
+const PLACES: Readonly<Record<string, string>> = { tanya: 'follow', torah_or: 'follow_torah_or', likkutei_torah: 'follow_likkutei_torah', derech_mitzvosecha: 'follow_derech_mitzvosecha' };
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);

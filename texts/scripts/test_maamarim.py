@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import books                     # noqa: E402
 import build_maamarim as M       # noqa: E402
+import package                   # noqa: E402
 
 
 class Likeness(unittest.TestCase):
@@ -45,25 +46,36 @@ class Place(unittest.TestCase):
         self.assertEqual((got[0][0], got[1]), (0, None))
 
 
+CUT = [b for b in books.BOOKS.values() if issubclass(b, books.Cut)]
+
+
 class Text(unittest.TestCase):
     def test_the_places_are_in_the_version_of_the_text_that_the_manifest_names(self):
         def manifest(*path):
             with open(os.path.join(books.DATA, *path, "manifest.json"), encoding="utf-8") as f:
                 return json.load(f)
-        self.assertEqual(manifest(books.TorahOr.folder)["text_id"], manifest()["texts"]["torah_or"]["text_id"])
+        for b in CUT:
+            self.assertEqual(manifest(b.folder)["text_id"], manifest()["texts"][b.name]["text_id"], b.name)
 
-    @unittest.skipUnless(os.path.exists(os.path.join(books.WORK, "torah_or.jsonl")), "the text is not in the repository: build_maamarim.py makes it")
+    @unittest.skipUnless(all(os.path.exists(os.path.join(books.WORK, f"{b.name}.jsonl")) for b in CUT), "the texts are not in the repository: build_maamarim.py makes them")
     def test_every_place_is_inside_its_paragraph(self):
-        b = books.TorahOr()
-        folder = os.path.join(books.DATA, b.folder)
-        with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as f:
-            man = json.load(f)
-        self.assertEqual(man["text_id"], b.text_id)
-        texts = {(f"{p['work']}:{p['section']}", p["p"]): p["text"] for p in b.paras}
-        for x in man["files"]["visits"]:
-            for v in books._lines(os.path.join(folder, x["file"])):
-                for r in v["reads"]:
-                    self.assertTrue(0 <= r[2] < r[3] <= len(texts[v["sec"], v["p"]]), v["qid"])
+        for b in (b() for b in CUT):
+            folder = os.path.join(books.DATA, b.folder)
+            with open(os.path.join(folder, "manifest.json"), encoding="utf-8") as f:
+                man = json.load(f)
+            self.assertEqual(man["text_id"], b.text_id)
+            texts = {(f"{p['work']}:{p['section']}", p["p"]): p["text"] for p in b.paras}
+            for x in man["files"]["visits"]:
+                for v in books._lines(os.path.join(folder, x["file"])):
+                    for r in v["reads"]:
+                        self.assertTrue(0 <= r[2] < r[3] <= len(texts[v["sec"], v["p"]]), v["qid"])
+
+    @unittest.skipUnless(os.path.exists(package.RAW), "the package is not here: fetch.py")
+    def test_no_line_of_the_package_is_lost_or_twice(self):
+        for name, (folder, _) in M.CUT.items():
+            there = [x["id"] for part in package.book(folder).values() for x in part]
+            cut = [p["id"] for p in books.BOOKS[name]().paras]
+            self.assertEqual(sorted(there), sorted(cut), name)
 
 
 class Catalog(unittest.TestCase):
@@ -74,6 +86,21 @@ class Catalog(unittest.TestCase):
         self.assertFalse(any("miketz" in k for k in b.wider(t)))
         self.assertEqual(b.catalog({"piece": ["piece:torah_or:0:תר_מצות_נר"], "section": ["sec:torah_or:miketz"]}), ["torah_or:miketz/4"])
         self.assertEqual(b.catalog({"piece": [], "section": ["sec:torah_or:miketz"]}), [])
+
+    def test_likkutei_torah(self):
+        b = books.LikkuteiTorah()
+        self.assertTrue({"likkutei_torah:shir_hashirim/1", "likkutei_torah:shir_hashirim_hosafos/c1"} <= b.wider({"section": ["sec:likkutei_torah:shir_hashirim"]}))
+
+    def test_a_mitzvah_is_a_section(self):
+        b = books.DerechMitzvosecha()
+        self.assertEqual(b.catalog({"piece": [], "section": ["sec:derech_mitzvosecha:ציצית"]}), ["derech_mitzvosecha:tzitzis"])
+        self.assertEqual(len(b.catalog({"piece": [], "section": ["sec:derech_mitzvosecha:האמנת_אלקות"]})), 12)
+        self.assertEqual(b.catalog({"piece": [], "section": []}), [])
+
+
+class Parts(unittest.TestCase):
+    def test_numbers_as_letters(self):
+        self.assertEqual([M.gematria(n) for n in (1, 10, 15, 16, 21, 49)], ["א", "י", "טו", "טז", "כא", "מט"])
 
 
 if __name__ == "__main__":

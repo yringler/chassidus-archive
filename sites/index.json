@@ -190,6 +190,10 @@
       "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
     },
     {
+      "path": "docs/minisites/derech-mitzvosecha.md",
+      "about": "mini-site spec: derech-mitzvosecha — דרך מצותיך, by mitzvah, in the order of the sefer"
+    },
+    {
       "path": "docs/minisites/english.md",
       "about": "mini-site spec: english — Chassidus in English: start here, this time of year, farbrengens, teachers, books, topics"
     },

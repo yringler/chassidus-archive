@@ -65,24 +65,23 @@ class Tanya:
         return any(w.split("/")[0] == self.work for w in t["work"])
 
 
-class TorahOr(Tanya):
-    """Its chapters are the maamarim, `<parsha>/<number in chabad.org's contents>` (build_maamarim.py). Its text is not in the
-    repository (owner, 2026-12-24): build_maamarim.py writes it to work/, which git ignores."""
-    name, folder, work = "torah_or", "follow_torah_or", "work:torah_or"
-    sure = {"he": 34, "yi": 30}          # ../docs/follow-torah-or.md: at 26, Yiddish had 1.5 false matches an hour
+class Cut(Tanya):
+    """A sefer that build_maamarim.py cuts into maamarim: its chapters are `<part>/<number in chabad.org's contents>`. The text is not in
+    the repository (owner, 2026-12-24): build_maamarim.py writes it to work/, which git ignores."""
 
     def __init__(self, data=DATA):
         super().__init__(data)
         self.of, self.parts = {}, {}
-        for m in _lines(os.path.join(data, "torah_or-maamarim.jsonl")):
-            self.parts.setdefault(m["section"].split("/")[0].removesuffix("_hosafos"), set()).add(f"torah_or:{m['section']}")
+        for m in _lines(os.path.join(data, f"{self.name}-maamarim.jsonl")):
+            key = f"{self.name}:{m['section']}"
+            self.parts.setdefault(m["section"].split("/")[0].removesuffix("_hosafos"), set()).add(key)
             for s in m["sids"]:
-                self.of[s] = f"torah_or:{m['section']}"
+                self.of[s] = key
 
     def rows(self):
-        path = os.path.join(WORK, "torah_or.jsonl")
+        path = os.path.join(WORK, f"{self.name}.jsonl")
         if not os.path.exists(path):
-            raise SystemExit("The text of Torah Or is not kept here: run fetch.py, then build_maamarim.py")
+            raise SystemExit(f"The text of {self.name} is not kept here: run fetch.py, then build_maamarim.py")
         return _lines(path)
 
     def catalog(self, t):
@@ -94,4 +93,35 @@ class TorahOr(Tanya):
         return {k for s in t["section"] for k in self.parts.get(s.split(":")[-1], ())}
 
 
-BOOKS = {b.name: b for b in (Tanya, TorahOr)}
+class TorahOr(Cut):
+    name, folder, work = "torah_or", "follow_torah_or", "work:torah_or"
+    sure = {"he": 34, "yi": 30}          # ../docs/follow-torah-or.md: at 26, Yiddish had 1.5 false matches an hour
+
+
+class LikkuteiTorah(Cut):
+    name, folder, work = "likkutei_torah", "follow_likkutei_torah", "work:likkutei_torah"
+    sure = TorahOr.sure
+
+
+class DerechMitzvosecha(Cut):
+    """Its chapters are the mitzvos, `<mitzvah>`, or `<part>/<chapter>` in the four long parts."""
+    name, folder, work = "derech_mitzvosecha", "follow_derech_mitzvosecha", "work:derech_mitzvosecha"
+    sure = TorahOr.sure
+
+    def __init__(self, data=DATA):
+        super().__init__(data)
+        self.of = {}
+        for m in _lines(os.path.join(data, f"{self.name}-maamarim.jsonl")):
+            for s in m["sids"]:
+                self.of.setdefault(s, set()).add(f"{self.name}:{m['section']}")
+
+    def catalog(self, t):
+        """The mitzvah of its section, with all its chapters."""
+        return sorted({k for s in t["piece"] + t["section"] for k in self.of.get(s, ())})
+
+    def wider(self, t):
+        """All its chapters again: when they are many (Shoresh Mitzvas HaTefillah has 47), follow_build.py tries only the likeliest at first."""
+        return set(self.catalog(t))
+
+
+BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha)}

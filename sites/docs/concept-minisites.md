@@ -75,7 +75,7 @@ Rows 20–31 are the speaker sites: every speaker with more than 250 counted hou
 | Chinuch | `topic:chinuch` 134 / 29 h | Thin; a shelf inside `english` and `kol-rabbeinu` |
 | Tefila / davening | `topic:tefila` 374 / 208 h, 193 of them one speaker | One series dominates; it is a course in `series`, not a site |
 | Pirkei Avos | 207 / 131 h | Seasonal and small; a summer block inside `moadim` |
-| Derech Mitzvosecha | 670 / 496 h, 20 sections | Solid, and a one-config add later with the `sefer` modules (see "Adding a mini-site"). Left out of the first round to keep quality |
+| Derech Mitzvosecha | 670 / 496 h, 20 sections | Left out of the first round. Built 2026-12-24 as `derech-mitzvosecha`: [minisites/derech-mitzvosecha.md](minisites/derech-mitzvosecha.md) |
 | Likkutei Sichos | 430 / 327 h | Lives inside `parsha` (222 carry a parsha) |
 | The Rebbeim's lineage | `rebbe` facet covers 7 Rebbeim, but 102 / 52 h for the Mitteler Rebbe and 55 / 33 h for the Rebbe Maharash | Too uneven for a site of its own. The lineage is the navigation spine of `sippurim` and a view in `maamarim` |
 | Yechidus | 303 / 76 h | A section of `kol-rabbeinu` |

@@ -46,6 +46,30 @@
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
    "package": "seforim-offline@0.1.0"
+  },
+  "likkutei_torah": {
+   "committed": false,
+   "rows": 5166,
+   "text_id": "d155f8b4c73859f5",
+   "maamarim": "likkutei_torah-maamarim.jsonl",
+   "pages": "likkutei_torah-pages.jsonl",
+   "source": "Sefaria",
+   "version": "Kehot Publication Society",
+   "license": "CC-BY-NC",
+   "copyright": "© Kehot Publication Society",
+   "package": "seforim-offline@0.1.0"
+  },
+  "derech_mitzvosecha": {
+   "committed": false,
+   "rows": 431,
+   "text_id": "aad4ab236924160b",
+   "maamarim": "derech_mitzvosecha-maamarim.jsonl",
+   "pages": "derech_mitzvosecha-pages.jsonl",
+   "source": "Sefaria",
+   "version": "Kehot Publication Society",
+   "license": "CC-BY-NC",
+   "copyright": "© Kehot Publication Society",
+   "package": "seforim-offline@0.1.0"
   }
  }
 }

@@ -1,0 +1,150 @@
+/* derech-mitzvosecha: tanya's printed column (docs/minisites/derech-mitzvosecha.md), with green type for the links,
+   one gilt accent for the current chapter and the play button; a centred printed-page column. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.0625;
+  --wa-font-weight-heading: 700;
+  --wa-line-height-normal: 1.7;
+  --wa-border-radius-scale: 0.5;
+  --wa-space-scale: 1.1;
+  --ms-accent: #b08d2f;
+  --ms-ink: #1d2433;
+  --ms-play-bg: var(--ms-accent);
+  --ms-play-fg: #1d2433;
+  --ms-column: 60rem;
+  --ms-cell: 6rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f2e7;
+  --wa-color-surface-raised: #fffdf7;
+  --wa-color-surface-lowered: #efe7d6;
+  --wa-color-surface-border: #d9cdb4;
+  --wa-color-text-normal: #1d2433;
+  --wa-color-text-quiet: #5d6475;
+  --wa-color-text-link: #1f4d3a;
+  --wa-shadow-s: 0 1px 0 #d9cdb4;
+  --wa-shadow-m: 0 2px 10px rgb(60 45 20 / 0.10);
+  --ms-rule: #c9b68a;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #14181f;
+  --wa-color-surface-raised: #1c222c;
+  --wa-color-surface-lowered: #0f1217;
+  --wa-color-surface-border: #2c3542;
+  --wa-color-text-normal: #ece6d8;
+  --wa-color-text-quiet: #a59f90;
+  --wa-color-text-link: #9ccfb4;
+  --wa-shadow-s: 0 1px 0 #2c3542;
+  --wa-shadow-m: 0 2px 12px rgb(0 0 0 / 0.35);
+  --ms-accent: #c9a64a;
+  --ms-rule: #6b5a30;
+}
+
+/* The page: a printed column. Chapter, teacher and prose pages are narrower still. */
+main[data-module="section"], main[data-module="course"], main[data-module="prose"] { --ms-column: 44rem; }
+.ms-header { border-block-end: 1px solid var(--ms-rule); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; letter-spacing: 0.01em; }
+.ms-pagehead { text-align: center; padding-block: var(--wa-space-m) var(--wa-space-s); border-block-end: 1px double var(--ms-rule); margin-block-end: var(--wa-space-l); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); margin-block: 0 0.2em; line-height: 1.2; }
+.ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
+
+/* The large chapter letter (א … נג) on chapter pages and in the grid, in either interface language. */
+.ms-bignum { display: inline-block; font-size: 1.5em; line-height: 1; color: var(--ms-accent); margin-inline-end: 0.3em; vertical-align: -0.1em; }
+:root:not([data-ui="he"]) .ms-bignum .ui-he, :root:not([data-ui="he"]) .ms-cell-num .ui-he { display: inline !important; }
+.ms-bignum .ui-en, .ms-cell-num .ui-en { display: none; }
+.ms-cell-num { font-size: 2.1em; color: var(--wa-color-text-normal); font-weight: 700; }
+
+/* Chapter grid: six across on a desk, three on a phone. */
+.ms-toc-grid { grid-template-columns: repeat(6, 1fr); gap: var(--wa-space-s); }
+@media (max-width: 40rem) { .ms-toc-grid { grid-template-columns: repeat(3, 1fr); } }
+.ms-cell > a, .ms-cell > span { align-items: center; text-align: center; border-inline-start: 3px solid var(--ms-rule); }
+.ms-cell > a:hover, .ms-cell > a:focus-visible { border-color: var(--ms-accent); background: var(--wa-color-surface-raised); }
+.ms-toc-front .ms-cell > a { align-items: flex-start; text-align: start; }
+
+/* Doors and teacher cards: a gilt edge, like the spine of a sefer. */
+.ms-door, .ms-person > a, .ms-person > span { border-inline-start: 3px solid var(--ms-accent); }
+.ms-door-t { font-size: var(--wa-font-size-xl); }
+
+/* Rows: the gilt play button; the current recording marked in gilt. */
+.ms-row.is-current { background: color-mix(in srgb, var(--ms-accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--ms-accent); }
+.ms-group { box-shadow: var(--wa-shadow-s); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.ms-ticks li.on { background: var(--ms-accent); }
+.ms-prose { margin-inline: auto; }
+ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
+.ms-toc-fronthead, .ms-toc-sub h2 { font-size: var(--wa-font-size-m); color: var(--wa-color-text-quiet); text-align: center; margin-block: 0 var(--wa-space-xs); font-family: var(--wa-font-family-body); font-weight: 500; letter-spacing: 0.04em; }
+/* Web Awesome's native li margin (1.125em) squeezes the framework's grids; reset until the
+   framework does (REQUESTS.md). */
+:is(.ms-ticks, .ms-tags, .ms-toc-grid, .ms-toc-front, .ms-list, .ms-people, .ms-doors ul, .ms-month-grid, .ms-legend, .ms-strip ul, .ms-index, .ms-cards) > li { margin-inline-start: 0; }
+.ms-hero { text-align: center; padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 1px double var(--ms-rule); }
+.ms-hero h1 { font-size: var(--wa-font-size-4xl); margin-block: 0 0.15em; }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-longform); font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); }
+.ms-today-link { text-align: center; margin-block: var(--wa-space-m) 0; }
+.ms-today-link .ms-btn { background: transparent; color: var(--wa-color-text-link); border: 1px solid var(--ms-accent); }
+.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+:root[dir="rtl"] .ms-today-link [aria-hidden="true"] { display: inline-block; transform: scaleX(-1); }
+/* Closed groups side by side: the summary at body size, so a teacher's name and count fit one line
+   (check:heights); the page's index in smaller type. */
+.ms-secs-grid > .ms-group:not([open]) > summary { font-size: var(--wa-font-size-m); }
+@media (min-width: 64rem) {
+  main[data-module="site:section"] .ms-secs { font-size: var(--wa-font-size-s); }
+  main[data-module="site:section"] .ms-pagehead { padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-xs); }
+}
+/* R' Chaim Shalom's pass grid (site:passes): years down, parts across; a pass that reaches every chapter in gilt. */
+.tn-gridwrap { overflow-x: auto; }
+.tn-grid th, .tn-grid td { text-align: center; font-variant-numeric: tabular-nums; }
+.tn-grid th[scope="row"] { text-align: start; }
+.tn-grid td.tn-whole { background: color-mix(in srgb, var(--ms-accent) 18%, transparent); }
+.tn-grid td.tn-none { color: var(--wa-color-text-quiet); }
+.tn-grid .tn-mark { color: var(--ms-accent); font-size: var(--wa-font-size-s); }
+.tn-grid tr.tn-nopass th, .tn-grid tr.tn-nopass td { border-block-start: 2px solid var(--wa-color-surface-border); }
+.tn-passes .ms-badge { margin-inline-start: var(--wa-space-2xs); }
+.tn-also { text-align: center; }
+.ms-pass-note { font-size: var(--wa-font-size-s); }
+
+/* Follow along with the text (`site:text`): the printed page. The bar, the line and the circles are ink, so none of them
+   leans on colour alone; gilt is only the tint behind the words being read. */
+main[data-module="site:text"] { --ms-column: 44rem; }
+.tn-class { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
+.tn-class p { margin: 0; flex: 1 1 14rem; }
+.tn-textbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem 1rem; }
+.tn-notice { margin-block: .75rem; padding: .6rem .8rem; border: 1px solid var(--wa-color-surface-border); border-radius: 6px; font-size: .9rem; }
+.tn-nums { display: flex; flex-wrap: wrap; gap: .25rem; margin-block-end: 1rem; }
+.tn-nums a { display: grid; place-items: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; border-radius: 6px; text-decoration: none; }
+.tn-nums a.is-read { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
+.tn-nums a:hover, .tn-nums a:focus-visible { background: var(--wa-color-surface-raised); }
+.tn-textbar .ms-btn { background: transparent; color: var(--wa-color-text-link); box-shadow: inset 0 0 0 1px var(--wa-color-surface-border); }
+.tn-class .ms-n { color: inherit; }
+.tn-textbar .ms-btn, .tn-panel .ms-btn, .tn-class .ms-btn { min-block-size: 2.75rem; }
+.tn-textbar [aria-pressed="true"], .tn-chips [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--wa-color-text-link); }
+.tn-text { font-family: "Frank Ruhl Libre", serif; font-size: calc(1.375rem * var(--tn-size, 1)); line-height: 1.9; }
+@media (min-width: 56rem) { .tn-text { font-size: calc(1.5rem * var(--tn-size, 1)); } }
+.tn-p { display: grid; grid-template-columns: 2.75rem 1fr; border-inline-start: 4px solid transparent; cursor: pointer; }
+.tn-p > p { margin: 0; padding-block: .35rem; white-space: pre-line; }
+.tn-p.is-here { border-inline-start-color: var(--wa-color-text-link); background: color-mix(in srgb, var(--ms-accent) 7%, transparent); }
+.tn-pn { font: 500 .8rem/1 var(--wa-font-family-body); color: var(--wa-color-text-quiet); background: none; border: 0; cursor: pointer; inline-size: 2.75rem; min-block-size: 2.75rem; align-self: start; padding: 0; }
+.tn-pn span { display: inline-grid; place-items: center; min-inline-size: 1.75rem; block-size: 1.75rem; border-radius: 1rem; border: 1.5px solid transparent; }
+.tn-p.is-unread .tn-pn span { border-color: currentColor; }
+.tn-p.is-read .tn-pn span { background: var(--wa-color-text-link); color: var(--wa-color-surface-default); }
+.tn-pn:focus-visible { outline: 2px solid var(--wa-color-text-link); }
+.tn-p mark { color: inherit; background: none; }
+.tn-p mark.is-now { background: color-mix(in srgb, var(--ms-accent) 38%, transparent); box-shadow: 0 2px 0 var(--wa-color-text-link); }
+.tn-p mark.is-last { text-decoration: underline 1.5px var(--wa-color-text-link); text-underline-offset: .3em; }
+.tn-panel { position: sticky; inset-block-end: calc(var(--tn-player, 0px) + 3.5rem); z-index: 2; font: 1rem/1.5 var(--wa-font-family-body); display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem; margin-block: .25rem .75rem; background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: 6px; }
+.tn-status { position: fixed; inset-inline: 0; inset-block-end: var(--tn-player, 0px); z-index: 49; display: flex; gap: 1rem; align-items: center; justify-content: center; min-block-size: 3rem; padding: .25rem 1rem; background: var(--wa-color-surface-raised); border-block-start: 1px solid var(--ms-rule); }
+.tn-status[hidden], .tn-status [hidden] { display: none; }
+.tn-follow { padding-block-end: 6rem; }
+.tn-sheet { box-sizing: border-box; inline-size: min(34rem, 100vw); max-inline-size: 100vw; max-block-size: 85dvh; margin: auto auto 0; border: 1px solid var(--ms-rule); border-radius: 10px 10px 0 0; background: var(--wa-color-surface-default); color: inherit; padding: 0 1rem 1rem; }
+@media (min-width: 56rem) { .tn-sheet { margin: auto; border-radius: 10px; } }
+.tn-sheet::backdrop { background: rgb(0 0 0 / .4); }
+.tn-sheet-h { position: sticky; inset-block-start: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-block: .75rem; background: inherit; }
+.tn-sheet-h h2 { font-size: 1.15rem; margin: 0; }
+.tn-chips { display: flex; gap: .4rem; flex-basis: 100%; }
+.tn-sheet details { border: 0; border-block-start: 1px solid var(--wa-color-surface-border); border-radius: 0; background: none; padding: 0; margin: 0; }
+.tn-sheet summary { cursor: pointer; padding: .7rem 0; margin: 0; }
+.tn-sheet ul, .tn-sheet li { list-style: none; margin: 0; padding: 0; }
+.tn-pick { display: grid; justify-items: start; justify-content: start; gap: .1rem; block-size: auto; white-space: normal; line-height: 1.4; inline-size: 100%; text-align: start; font: inherit; color: inherit; background: none; border: 0; padding: .55rem .5rem; min-block-size: 2.75rem; cursor: pointer; }
+.tn-pick:hover, .tn-pick[aria-current] { background: var(--wa-color-surface-raised); }
+.tn-pick small { color: var(--wa-color-text-quiet); }
