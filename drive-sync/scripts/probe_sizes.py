@@ -14,13 +14,18 @@ import project
 URL = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
 
 
-def probe(fid: str) -> dict:
+def rk_header(fid: str, rkey: str | None) -> dict:
+    """The header Drive wants for an item of an old link that carries a resource key."""
+    return {"X-Goog-Drive-Resource-Keys": f"{fid}/{rkey}"} if rkey else {}
+
+
+def probe(fid: str, rkey: str | None = None) -> dict:
     """{size, content_type, last_modified, status, ok}. ok=False means "unknown", never "not audio":
     the request failed, or Drive answered with an HTML page (quota/virus-scan/sign-in) instead of the file."""
     err = ""
     for i in range(5):
         try:
-            req = urllib.request.Request(URL.format(fid), headers={"Range": "bytes=0-0"})
+            req = urllib.request.Request(URL.format(fid), headers={"Range": "bytes=0-0", **rk_header(fid, rkey)})
             with urllib.request.urlopen(req, timeout=60) as r:
                 ctype = r.headers.get("Content-Type") or ""
                 cr = r.headers.get("Content-Range", "")
@@ -43,8 +48,9 @@ def main(argv=None) -> None:
     ROOT = project.project_dir(ap.parse_args(argv).project)
     items = json.loads((ROOT / "raw/drive_tree.json").read_text(encoding="utf-8"))["items"]
     ids = [i["id"] for i in items if i["kind"] == "file"]
+    keys = {i["id"]: i.get("resource_key") for i in items}
     with ThreadPoolExecutor(12) as ex:
-        res = dict(zip(ids, ex.map(probe, ids)))
+        res = dict(zip(ids, ex.map(lambda i: probe(i, keys[i]) if keys[i] else probe(i), ids)))
     (ROOT / "raw/drive_sizes.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     bad = [k for k, v in res.items() if not v["ok"]]
     print(f"probed={len(res)} total_bytes={sum(v['size'] or 0 for v in res.values())} failed={len(bad)}", file=sys.stderr)

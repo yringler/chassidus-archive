@@ -16,6 +16,14 @@ sync.json:
    "speaker": {"name_en": "...", "name_he": "...", "slug": "..."}}  # optional, not read here: how the sites name a
                                            # speaker with no unified row (baras); `slug` keeps his URL when the name changes
 
+Optional, for a source copied as it is (mayonei, heichalmonsey, alperowitz, klyne); without them a project behaves as
+gurari and baras always have:
+  "audio_mode": "copy"      keep the source's bytes (default "normalize"); audio goes to <prefix>staging/<drive_id>.<ext>
+  "drive_roots": [{"id": "...", "label": "...", "resource_key": "..."}]   instead of drive_root_id, for several Drive
+                  folders. With more than one, every path starts with its root's label. resource_key (an old link's
+                  `resourcekey=`) is optional; the crawl picks up the keys of subfolders and files by itself.
+  "youtube": {"channel": "https://www.youtube.com/@..."}   the channel of the same source (ytchassidus/scripts/yt_project.py)
+
 `--project` accepts a folder name under the monorepo root or a path to the folder.
 """
 from __future__ import annotations
@@ -27,7 +35,7 @@ from urllib.parse import quote
 from pathlib import Path
 
 MONOREPO = Path(__file__).resolve().parents[2]
-REQUIRED = ("name", "drive_root_id", "r2_bucket", "r2_prefix", "artist", "album_format")
+REQUIRED = ("name", "r2_bucket", "r2_prefix", "artist", "album_format")
 
 
 def project_dir(arg: str) -> Path:
@@ -45,6 +53,7 @@ def load_config(pdir: Path) -> dict:
     missing = [k for k in REQUIRED if not cfg.get(k)]
     if missing:
         raise SystemExit(f"{pdir}/sync.json: missing {', '.join(missing)}")
+    roots(cfg, pdir)
     pre = cfg["r2_prefix"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/", pre):
         raise SystemExit(f"{pdir}/sync.json: r2_prefix {pre!r} must be one plain path segment ending in '/'")
@@ -54,6 +63,23 @@ def load_config(pdir: Path) -> dict:
     if isinstance(cfg["album_format"], str):
         cfg["album_format"] = [cfg["album_format"]]
     return cfg
+
+
+def roots(cfg: dict, pdir="") -> list[dict]:
+    """The project's Drive folders: [{"id", "label", "resource_key"}]. One unlabelled root for `drive_root_id`."""
+    rs = cfg.get("drive_roots") or ([{"id": cfg["drive_root_id"]}] if cfg.get("drive_root_id") else [])
+    if not rs or not all(r.get("id") for r in rs):
+        raise SystemExit(f"{pdir}/sync.json: missing drive_root_id (or drive_roots with an id each)")
+    labels = [r.get("label") or "" for r in rs]
+    if len(rs) > 1 and (len(set(labels)) != len(rs) or any(not x or "/" in x for x in labels)):
+        raise SystemExit(f"{pdir}/sync.json: with several drive_roots each needs its own plain label")
+    return [{"id": r["id"], "label": x if len(rs) > 1 else "", "resource_key": r.get("resource_key")}
+            for r, x in zip(rs, labels)]
+
+
+def audio_dir(cfg: dict) -> str:
+    """Where the project's audio lives under its prefix: 'audio/', or 'staging/' in copy mode (INGESTING.md section 4)."""
+    return "staging/" if cfg.get("audio_mode") == "copy" else "audio/"
 
 
 def public_url(cfg: dict, r2_key: str | None) -> str:

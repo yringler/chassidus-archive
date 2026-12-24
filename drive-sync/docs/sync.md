@@ -176,3 +176,17 @@ A run with nothing to do takes about 25 s for baras and 1.5 minutes for gurari, 
 - **Lost lock:** stop, save nothing, exit 3.
 - **Orphans** (objects the manifest does not know, e.g. from a run killed between upload and save): `--reconcile` lists them; `--reconcile --prune` deletes them.
 - **Object missing or tampered with in R2:** `--verify` finds it and re-encodes.
+
+## Copied sources: `"audio_mode": "copy"`
+
+mayonei/, heichalmonsey/, alperowitz/, klyne/ and greenwald/ keep the source's own bytes instead of a normalized MP3. A project without the setting (gurari/, baras/) works exactly as described above. In copy mode:
+
+| Setting in `sync.json` | Effect |
+|---|---|
+| `"audio_mode": "copy"` | Upload the bytes unchanged to `<prefix>staging/<drive_id>.<ext>`. The key depends on the Drive id alone, so a rename or a move changes nothing in R2. A video or a WMA gives an mp3 of its audio (mono, 64 kbps; `method` `derived_from_...`) |
+| `"drive_roots": [{"id", "label", "resource_key"}]` | Instead of `drive_root_id`: several Drive folders in one project (each path starts with its label), or a folder that needs a resource key |
+| `"youtube": {"channel": "https://www.youtube.com/@..."}` | The same source's channel, read by `ytchassidus/scripts/` with `--project NAME` |
+
+**Duplicate hold.** Before an upload every new file is compared by audio (`scripts/audio_match.py`: loudness envelopes, r ≥ 0.7 the same, r < 0.4 different) with the archive's recordings, with every file of the copied sources checked before it, and by sha256. Only a confirmed copy (`same`) is `held`: recorded in the manifest and `data/audio/files/`, never uploaded, not downloaded again while the source is unchanged. A longer, partial or unclear match goes up and keeps its verdict. Envelopes are kept in R2 (`<prefix>catalog/envelopes/`, about 14 KB an hour) and fetched at the start of a run (`scripts/match_store.py`), so a fresh clone compares without downloading audio again.
+
+The guards are the same: complete-crawl validation, the run lock, the prefix guard, the manifest in R2, no deletion without `--prune`. The catalog is built by `scripts/source_catalog.py`, called by each project's `scripts/build_catalog.py`. Tests: `tests/test_audio_match.py`, `tests/test_copy.py`. On Windows set `PYTHONUTF8=1`.
