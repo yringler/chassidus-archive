@@ -27,6 +27,7 @@ import check as C         # noqa: E402
 import results as R       # noqa: E402
 import source_text as X   # noqa: E402
 import transcript as T    # noqa: E402
+import wanted as W        # noqa: E402
 
 BASE = "https://chassidus.torahlearningtools.com/"
 AGENT = "chassidus-annotations/1.0"
@@ -121,7 +122,9 @@ def silent():
 
 def prepare(a):
     repo, v = R.home(a.repo), version()
-    jobs = T.read_json(a.rows or os.path.join(repo, "wanted", "batches", f"{a.batch}.json"))
+    put_off = a.batch and a.batch.startswith("l")       # a batch of the later list (wanted.py)
+    jobs = T.read_json(a.rows or os.path.join(repo, "wanted", "later" if put_off else "batches", f"{a.batch}.json"))
+    aside = {} if a.rows or put_off else W.listed(repo, "later")
     status = R.statuses(repo)
     work = os.path.abspath(a.work)
     os.makedirs(work, exist_ok=True)
@@ -133,6 +136,9 @@ def prepare(a):
             full = f"{v}-{variant}"
             jk = job_key(row, v, a.model)
             name = R.stem(row["content_id"], full, a.model)
+            if aside and W.key(row["qid"], row["content_id"], row["version"]) in aside:
+                counts["on the later list"] += 1
+                continue
             old = status.get(jk, {}).get("status")
             if old in ("done", "skipped", "failed") and not a.again:
                 counts[old] += 1

@@ -28,6 +28,7 @@ python3 annotations/scripts/job.py push --session s1
 
 - **After any stop**, run `prepare` for the same batch: it lists only what is missing.
 - **Several sessions**: each has its own `--session` name and its own batches. They push to the same branch; their files never overlap.
+- **The later list** (owner, 2026-12-24): some teachers taught the whole Tanya many times. `config/later.json` names them, the series that are read in the normal order, and why. The unread recordings of the others are in `wanted/later/` (batches `l00001` and on): `prepare` leaves them out of their first batch, and `prepare --batch l00001` reads them, only when the owner asks. `wanted.py --write` puts new transcripts of those series there by itself.
 - `job.py status` counts what is done, skipped and failed. `--again` redoes jobs that are marked done, skipped or failed.
 
 ## Notes on Yiddish classes

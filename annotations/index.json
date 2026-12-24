@@ -25,6 +25,7 @@
   "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/ (not in git), run by the sites workflow for each build",
   "scripts/names.py": "which people a public text may name",
   "config/release.json": "the languages and the study guides the owner has switched on",
+  "config/later.json": "teachers with several series on the whole Tanya: which are read first; the others wait on a list of their own",
   "config/rights.json": "sources, teachers and recordings switched off",
   "scripts/test_annotations.py": "tests",
   "instructions/notes.md": "what the agent that writes notes on a Yiddish class is told; notes_check.md for the one that checks them",

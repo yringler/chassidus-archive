@@ -356,10 +356,9 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         if o and o["kind"] in ("logistics", "dedication") and words_end - TALK <= o["s"] < words_end and any(
                 f["level"] in ("trim", "hold") and f["s"] < o["e"] and f["e"] > o["s"] for f in items["flags"]):
             words_end = max([s[1] for s in segs if round(s[0]) < o["s"]] or [lo])
-        for g in core["quality"]["garbled"]:    # nor has an ending of scattered words that make no sense
+        for g in sorted(core["quality"]["garbled"], key=lambda g: -g["s"]):     # nor has an ending of words that make no sense,
             if g["s"] < words_end <= g["e"] + GAP and (words_end - TALK <= g["s"] or pace(segs, g["s"], words_end) < SUNG):
-                words_end = max([s[1] for s in segs if round(s[0]) < g["s"]] or [lo])
-                break
+                words_end = max([s[1] for s in segs if round(s[0]) < g["s"]] or [lo])       # in one stretch or several in a row
         if last < words_end - max(END_SHARE * length, 90):
             err.append(f"nothing was copied from the last part (after {words_end - max(END_SHARE * length, 90):.0f}). Read to the "
                        "end, then set last_words of the last covers row, or a citation or moment from there")
