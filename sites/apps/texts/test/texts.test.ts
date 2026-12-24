@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { build, textId } from '../src/build';
-import type { TextChapter } from '../src/types';
+import type { TextChapter } from '@tlt/data/types';
 
 const top = mkdtempSync(join(tmpdir(), 'texts-'));
 afterAll(() => rmSync(top, { recursive: true }));
@@ -36,11 +36,11 @@ describe('the files with the texts', () => {
     expect(one?.classes.map((c) => c.qid)).toEqual(['cn:1']);
     expect(two?.classes).toEqual([]);
   });
-  it('gives another content another address', () => {
+  it('makes a file\'s address from its ids alone', () => {
     const files = (langs: ('he' | 'yi')[]): string[] => (build(top, out, ['tanya'], langs).books[0]?.chapters ?? []).map((c) => c.file);
     const [a, b] = [files(['he']), files(['he', 'yi'])];
-    expect(a[0]).not.toBe(b[0]);
-    expect(a[1]).toBe(b[1]);
+    expect(a).toEqual(['/tanya/x.1.json', '/tanya/x.2.json']);
+    expect(b).toEqual(a);
   });
   it('stops when the places are in another version of the text', () => {
     places('0000000000000000');

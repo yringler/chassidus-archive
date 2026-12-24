@@ -20,8 +20,8 @@ const subjects = [
 ];
 const texts = { 's:b1': [aid('text', '/t/b/1/text/')], 's:a2': [aid('text', '/t/a/2/text/')], 's:a0': [aid('text', '/t/a/0/text/')] };
 const study = (over: Partial<StudyAids> = {}): StudyAids => ({
-  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {} },
-  notes: 1200, stories: { told: 3, tellers: 2 }, parts: ['search', 'guides', 'side', 'tanya', 'stories', 'notes'], ...over,
+  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:a', href: '/t/list/', texts: 12 }] },
+  notes: 1200, stories: { told: 3, tellers: 2 }, parts: ['search', 'guides', 'side', 'text', 'stories', 'notes'], ...over,
 });
 const guides = [{ classes: [{ id: 'r1' }] }] as unknown as Guide[];
 const shell: Shell = { css: 'x.css', js: 'x.js', icon: 'x.svg', lang: '', meta: '{}', hosts: { home: 'h.example', archive: 'a.example', explore: 'e.example', mini: { en: 'Collections', he: 'אוספים' } } };
@@ -35,14 +35,15 @@ group('the study aids page', () => {
   const g = gather(s, subjects, guides, basi);
   const html = renderStudyAids({ ...shell, study: s }, s, g);
   it('groups the texts by part, both in the order of the book', () => {
-    expect(g.tanya.map((p) => [p.name.en, p.items.map((x) => x.aid.href)])).toEqual([['Part One', ['/t/a/0/text/', '/t/a/2/text/']], ['Part Two', ['/t/b/1/text/']]]);
+    expect(g.texts.map((p) => [p.name.en, p.items.map((x) => x.aid.href)])).toEqual([['Part One', ['/t/a/0/text/', '/t/a/2/text/']], ['Part Two', ['/t/b/1/text/']]]);
   });
   it('names a maamar of the Basi LeGani series by its year, another by its label', () => {
     expect(g.guides[0]?.name.en).toBe('Basi LeGani 5711');
     expect(gather(s, subjects, guides, null).guides[0]?.name.en).toBe('מאמר');
   });
   it('links every aid, the stories, an example, and a search that works without a script', () => {
-    for (const h of ['/x/guides/g/', '/m/1/passages/', '/t/b/1/text/', 'https://e.example/stories/told', 'https://a.example/r/r1#ai-notes']) expect(html).toContain(`href="${h}"`);
+    expect(html).toContain('12 maamarim');
+    for (const h of ['/t/list/', '/x/guides/g/', '/m/1/passages/', '/t/b/1/text/', 'https://e.example/stories/told', 'https://a.example/r/r1#ai-notes']) expect(html).toContain(`href="${h}"`);
     expect(html).toMatch(/<form [^>]*action="https:\/\/e\.example\/search" method="get">/);
     expect(html).toContain('1,200');
   });
@@ -52,7 +53,7 @@ group('the study aids page', () => {
     for (const [, id] of html.matchAll(/class="ix-pill" href="#(\w+)"/g)) expect(html).toContain(`<section id="${id}"`);
   });
   it('leaves out a part with nothing in it, on the page and on the card', () => {
-    const few = study({ parts: ['tanya'] });
+    const few = study({ parts: ['text'] });
     const only = renderStudyAids({ ...shell, study: few }, few, g);
     expect(only.match(/<section id="/g)).toHaveLength(1);
     expect(aidsCard(few).match(/href="\/study-aids\/#/g)).toHaveLength(1);

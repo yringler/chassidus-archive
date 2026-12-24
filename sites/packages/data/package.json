@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./types": "./src/types.ts",
     "./aids": "./src/aids.ts",
+    "./follow": "./src/follow.ts",
     "./sources": "./src/sources.ts",
     "./notes-search": "./src/notes-search.ts",
     "./fixtures/*": "./fixtures/*"

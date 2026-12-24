@@ -50,7 +50,7 @@ A real update should be much gentler than this: most lines won't change at all, 
 
 ## The Worker
 
-`sites/apps/texts` builds one file for each chapter or maamar, with its text and its places together. It is not deployed: [its README](../../sites/apps/texts/README.md).
+`sites/apps/texts` builds one file for each chapter or maamar, with its text and its places together, and the pages of the Tanya and likkutei-torah sites load them from there: [its README](../../sites/apps/texts/README.md).
 
 ## What is missing
 

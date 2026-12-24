@@ -1,7 +1,7 @@
 /**
  * Does a site have to be deployed? (docs/deploy.md#changed; the `deploy` jobs of .github/workflows/sites.yml)
  *
- *   npm run deploy:changed -- --site archive|explore|mini|home [--force]
+ *   npm run deploy:changed -- --site archive|explore|mini|home|texts [--force]
  *
  * Compares what was built with what is live, never which source files a commit touched: the sites share packages and data.
  *
@@ -22,7 +22,7 @@ import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFi
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APPS, configFile, readConfig, ROOT, SITE, siteArg, type Site } from './wrangler-config';
+import { APPS, configFile, readConfig, ROOT, siteArg, WORKERS, type Site } from './wrangler-config';
 
 export const STAMP_FILE = 'deploy.json';
 /** The deploy job's name in sites.yml, which `jobSucceeded` looks up. */
@@ -169,7 +169,7 @@ async function main(): Promise<void> {
     attempt: Number(env('GITHUB_RUN_ATTEMPT')),
     commit: env('GITHUB_SHA'),
   };
-  const live = await fetchStamp(`https://${SITE.sites[site].host}`, `${built.run_id}-${built.attempt}`);
+  const live = await fetchStamp(`https://${WORKERS[site].host}`, `${built.run_id}-${built.attempt}`);
   const gh: GitHub = { api: process.env['GITHUB_API_URL'] ?? 'https://api.github.com', repo: env('GITHUB_REPOSITORY'), token: process.env['GITHUB_TOKEN'] ?? '' };
   const { deploy, why } = await decide(built, live, process.argv.includes('--force'), {
     jobOk: (s) => jobSucceeded(gh, `runs/${s.run_id}/attempts/${s.attempt}`, site),
@@ -177,7 +177,7 @@ async function main(): Promise<void> {
   });
 
   if (deploy) writeFileSync(join(dist, STAMP_FILE), JSON.stringify(built) + '\n');
-  const line = `${SITE.sites[site].worker}: ${deploy ? 'deploy' : 'skip'}, ${why}`;
+  const line = `${WORKERS[site].worker}: ${deploy ? 'deploy' : 'skip'}, ${why}`;
   console.log(process.env['GITHUB_ACTIONS'] ? `::notice::${line}` : line);
   console.log(`content ${built.content}`);
   if (process.env['GITHUB_STEP_SUMMARY']) appendFileSync(process.env['GITHUB_STEP_SUMMARY'], `${line}\n`);

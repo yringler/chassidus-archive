@@ -53,6 +53,11 @@ export function frameworkCss(): string {
   return `${readFileSync(join(FRAMEWORK_DIR, 'styles/framework.css'), 'utf8')}\n${NOTES_OFF_CSS}\n`;
 }
 
+/** The text page's styles, for a site that has one (a `site:text` route). */
+export function followCss(): string {
+  return readFileSync(join(FRAMEWORK_DIR, 'styles/follow.css'), 'utf8');
+}
+
 /** The footer_links styles, for a site that sets site.json `footer_links` only. */
 export function footerLinksCss(): string {
   return readFileSync(join(FRAMEWORK_DIR, 'styles/footer-links.css'), 'utf8');
@@ -129,6 +134,7 @@ export function buildTheme(site: SiteJson, siteThemeCss: string): ThemeOut {
     fontDefaults,
     frameworkCss(),
     ...(site.footer_links?.length ? [footerLinksCss()] : []),
+    ...(site.routes.some((r) => r.module === 'site:text') ? [followCss()] : []),
     scale.css,
     siteThemeCss,
   ].join('\n'), { loader: 'css', minifyWhitespace: true, legalComments: 'inline', logLevel: 'error' }).code}`;

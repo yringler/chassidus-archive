@@ -1,6 +1,6 @@
 {
  "note": "Languages whose places in the text are shown (texts/docs/follow.md). Each language is its own switch: take it out to turn it off. Both are on without a listening check, with a notice on the page. With none, the sites show nothing of it.",
  "langs": ["he", "yi"],
- "served_note": "Books the Worker with the texts serves (apps/texts/README.md). Torah Or (torah_or) is ready and waits for the owner.",
- "served": ["tanya"]
+ "served_note": "Books the Worker with the texts serves (apps/texts/README.md). Torah Or since 2026-12-24, the owner's decision.",
+ "served": ["tanya", "torah_or"]
 }

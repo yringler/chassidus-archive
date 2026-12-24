@@ -1429,20 +1429,47 @@ export type FollowRead = [s: number, e: number, c0: number, c1: number];
 export interface FollowVisit { s: number; e: number; p: number; reads: FollowRead[] }
 
 /**
- * `follow/<work>.<section>.json` (2026-12-23): a chapter's printed text and the classes that read from it, with their
- * places, found by code in machine transcripts (../texts/docs/follow.md). Only sure places, only languages in
+ * `follow/<work>.<section>.json` (2026-12-23; without the text since 2026-12-24): a chapter or maamar of a printed text and
+ * the classes that read from it. The text itself and the words they read are on the texts' Worker (`SiteConfig.texts`), at
+ * `file`; pages load it from there. Built from `../texts/data/` (`src/follow.ts`) for the books and languages in
  * `config/follow.json`, only classes whose playing file is the one that was timed. No files when no language is open.
  */
 export interface FollowChapter {
-  sid: Sid;
-  source: string;
+  /** `<work>:<section>`, as in ../texts/data. */
+  sec: string;
+  /** The book: a key of `texts` in ../texts/data/manifest.json (`tanya`, `torah_or`). */
+  book: string;
+  /** Its place in the book, from 0. */
+  n: number;
+  /** The subjects this is the text of: a chapter's `sec:`, a maamar's `piece:` sids. A biur may have none. */
+  sids: Sid[];
+  /** A maamar's title, and the parsha or part it is in. Null for a chapter of Tanya, which its subject names. */
+  title_he: string | null;
+  part: { he: string; en: string } | null;
+  /** Path of its page on the mini-sites' host. Null when no site has one for it. A chapter with no class has no page either. */
+  page: string | null;
+  /** Path of its file on the texts' Worker (`TextChapter`). */
+  file: string;
   copyright: string;
   license: string;
-  /** The paragraphs, in order, with points; `\n` is a line break in print. */
-  paras: { p: number; text: string }[];
-  /** `o`: the recording. `away`: when it moves to another chapter, and which. */
-  classes: { o: number; visits: FollowVisit[]; away: [number, Sid][] }[];
+  /** How many paragraphs it has; they are numbered from 1. */
+  paras: number;
+  /** `o`: the recording. `away`: when it moves to another chapter, and which (`sec`). */
+  classes: { o: number; visits: { s: number; e: number; p: number }[]; away: [number, string][] }[];
 }
+
+/** One file of the texts' Worker (apps/texts): a chapter or maamar, and the classes' places in this very text. */
+export interface TextChapter {
+  sec: string;
+  title_he: string | null;
+  text_id: string;
+  credit: TextCredit;
+  /** `id`: the line's permanent id in the package. `breaks`: characters after which a line of print begins. */
+  lines: { id: string; p: number; text: string; breaks?: number[] }[];
+  /** `audio_url`: the file that was timed; the seconds are true of no other copy. Only sure places, only languages open in config/follow.json. */
+  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string; visits: FollowVisit[] }[];
+}
+export interface TextCredit { source: string; edition: string; copyright: string; license: string }
 
 /**
  * `calendar/tanya-yomi.json`: every Tanya Yomi portion of both cycles (unified `tanya_yomi/`, 744),
@@ -2303,6 +2330,8 @@ export interface SiteConfig {
   /** True while the hostnames are placeholders; the owner accepted stack.md's proposal on 2026-12-10 (docs/owner-decisions.md). */
   placeholder: boolean;
   sites: Record<SiteKey, SiteEntry>;
+  /** The Worker with the printed texts and the classes' places in them (apps/texts): JSON files that pages load, no pages of its own. */
+  texts: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */
@@ -2463,7 +2492,7 @@ export const AIDS_FILE = 'aids.json';
 
 /** A page on the mini-sites that helps with a subject, with the words of the link to it. */
 export interface Aid {
-  /** `text`: a chapter of Tanya to follow while a class plays; `guide`: a study guide; `side`: the teachers side by side. The last two are written by AI. */
+  /** `text`: a chapter or maamar to follow while a class plays; `guide`: a study guide; `side`: the teachers side by side. The last two are written by AI. */
   kind: 'text' | 'guide' | 'side';
   /** Path on the mini-sites' host. */
   href: string;
@@ -2480,6 +2509,8 @@ export interface Aids {
   pieces: Record<string, Aid[]>;
   /** The text at the first chapter the class reads from, with the class chosen; guides and comparisons it is one of the classes of. */
   recordings: Record<RecordingId, Aid[]>;
+  /** The books whose texts have a page that lists them (Torah Or; Tanya's chapters are in its own contents): the page, and how many texts it opens. */
+  books: { work: Sid; href: string; texts: number }[];
 }
 
 /** `dist/notes/v1/index.json`. */

@@ -148,7 +148,7 @@ def linked():
     return links
 
 
-def parsha(work, section, aid, lines, READ):
+def parsha(work, parts, section, aid, lines):
     """`lines`: the part's lines in the package."""
     flat = [(x["chapter"], x["p"], x["text"], x["marks"], x["id"]) for x in lines]
     nodes = contents(aid) if aid else []          # without: each of Sefaria's chapters stands by itself
@@ -156,8 +156,8 @@ def parsha(work, section, aid, lines, READ):
     starts = [(first[c] == i, text) for i, (c, _, text, *_) in enumerate(flat)]
     found = place([n["title_he"] for n in nodes], starts)
     for i, n in enumerate(nodes):
-        if (section, n["ord"]) in READ:
-            line = READ[section, n["ord"]]          # None: read, and it is not here
+        if (section, n["ord"]) in parts.READ:
+            line = parts.READ[section, n["ord"]]          # None: read, and it is not here
             at = next(k for k, x in enumerate(flat) if x[4] == line) if line else None
             found[i] = line and (at, likeness(n["title_he"], flat[at][2]))
     links = linked()
@@ -176,9 +176,10 @@ def parsha(work, section, aid, lines, READ):
     for k, (at, opens_at, number, title, node, like) in enumerate(order):
         end = order[k + 1][0] if k + 1 < len(order) else len(flat)
         key = f"{section}/{number}"
-        read = (section, number) in READ
+        read = (section, number) in parts.READ
         sure = node is None or like >= SURE and (starts[at][0] or len(starts[at][1]) < HEADING)
-        heads.append({"work": work, "section": key, "title_he": title, "chabadorg_aid": node, "sids": sorted(links.get(node, [])),
+        heads.append({"work": work, "section": key, "part_he": parts.name(section)[0], "part_en": parts.name(section)[1],
+                      "title_he": title, "chabadorg_aid": node, "sids": sorted(links.get(node, [])),
                       "sefaria_from": f"{flat[at][0]}:{flat[at][1]}", "sefaria_to": f"{flat[end - 1][0]}:{flat[end - 1][1]}", "paras": end - at,
                       "chars": sum(len(x[2]) for x in flat[at:end]), "opens": flat[opens_at][2][:60], "likeness": like if like is None else round(like, 2),
                       "method": "sefaria_chapter" if node is None else "read" if read else "toc_order+opening_words", "conf": "sure" if sure else "likely"})
@@ -205,7 +206,8 @@ def mitzvos(work, parts, title, lines):
             aids = pages_of.get(title[ref], [])
             page_of = aids[c if c > 1 else 0] if cut and len(aids) > 1 else aids[0] if aids else None          # האמנת אלקות: a preface and 12 sections
             name = mine[0]["text"].strip()[:60] if section in parts.TITLED else title[ref] + (f" פרק {gematria(c)}" if cut else "")
-            heads.append({"work": work, "section": key, "title_he": name, "chabadorg_aid": page_of,
+            heads.append({"work": work, "section": key, "part_he": parts.name(section)[0], "part_en": parts.name(section)[1],
+                          "title_he": name, "chabadorg_aid": page_of,
                           "sids": sorted({s for a in aids for s in links.get(a, [])} | ({of[key]} if key in of else set())),
                           "sefaria_from": f"{mine[0]['chapter']}:{mine[0]['p']}", "sefaria_to": f"{mine[-1]['chapter']}:{mine[-1]['p']}", "paras": len(mine),
                           "chars": sum(len(x["text"]) for x in mine), "opens": mine[0]["text"][:60], "likeness": None,
@@ -241,7 +243,7 @@ def cut(name):
         for ref in (refs,) if isinstance(refs, str) else refs:          # a second reference goes on numbering the chapters
             mine += [{**x, "chapter": x["chapter"] + last} for x in lines[ref]]
             last = mine[-1]["chapter"]
-        for out, new in zip((heads, every, pages), parsha(name, section, aid, mine, parts.READ)):
+        for out, new in zip((heads, every, pages), parsha(name, parts, section, aid, mine)):
             out += new
     os.makedirs(books.WORK, exist_ok=True)
     dump(books.WORK, f"{name}.jsonl", every)

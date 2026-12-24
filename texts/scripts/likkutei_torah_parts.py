@@ -58,3 +58,51 @@ READ = {
     ("shir_hashirim", 32): "nxce53ru",   # (31:1) "לבאר הדברים ע״פ ששים המה מלכות"
     ("shir_hashirim", 33): "u6umtm37",   # (32:1) the second "ששים המה מלכות"; the rule took the biur
 }
+
+# What a reader sees: (Hebrew, English), as on the likkutei-torah site.
+NAMES = {
+    "beshalach": ("בשלח", "Beshalach"),
+    "pekudei": ("פקודי", "Pekudei"),
+    "vayikra": ("ויקרא", "Vayikra"),
+    "tzav": ("צו", "Tzav"),
+    "shemini": ("שמיני", "Shemini"),
+    "tazria": ("תזריע", "Tazria"),
+    "metzora": ("מצורע", "Metzora"),
+    "acharei": ("אחרי", "Acharei Mos"),
+    "kedoshim": ("קדושים", "Kedoshim"),
+    "emor": ("אמור", "Emor"),
+    "behar": ("בהר", "Behar"),
+    "bechukosai": ("בחוקותי", "Bechukosai"),
+    "vayikra_hosafos": ("ספר ויקרא, הוספות", "Sefer Vayikra, Supplements"),
+    "bamidbar": ("במדבר", "Bamidbar"),
+    "naso": ("נשא", "Naso"),
+    "behaaloscha": ("בהעלותך", "Behaaloscha"),
+    "shlach": ("שלח", "Shlach"),
+    "korach": ("קרח", "Korach"),
+    "chukas": ("חוקת", "Chukas"),
+    "balak": ("בלק", "Balak"),
+    "pinchas": ("פינחס", "Pinchas"),
+    "matos": ("מטות", "Matos"),
+    "masei": ("מסעי", "Masei"),
+    "devarim": ("דברים", "Devarim"),
+    "vaeschanan": ("ואתחנן", "Vaeschanan"),
+    "eikev": ("עקב", "Eikev"),
+    "reeh": ("ראה", "Reeh"),
+    "ki_seitzei": ("כי תצא", "Ki Seitzei"),
+    "ki_savo": ("כי תבא", "Ki Savo"),
+    "nitzavim": ("ניצבים", "Nitzavim"),
+    "rosh_hashana": ("דרושים לראש השנה", "Rosh Hashanah"),
+    "shabbos_shuva": ("דרושים לשבת שובה", "Shabbos Shuvah"),
+    "yom_kippur": ("דרושים ליום הכיפורים", "Yom Kippur"),
+    "haazinu": ("האזינו", "Haazinu"),
+    "sukkos": ("דרושים לסוכות", "Sukkos"),
+    "shmini_atzeres": ("דרושים לשמיני עצרת", "Shemini Atzeres"),
+    "vezos_habracha": ("וזאת ברכה", "Vezos HaBracha"),
+    "devarim_hosafos": ("ספר דברים, הוספות", "Sefer Devarim, Supplements"),
+    "shir_hashirim": ("שיר השירים", "Shir HaShirim"),
+    "shir_hashirim_hosafos": ("שיר השירים, הוספות", "Shir HaShirim, Supplements"),
+}
+
+
+def name(section):
+    return NAMES[section]

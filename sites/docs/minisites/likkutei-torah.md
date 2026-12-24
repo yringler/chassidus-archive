@@ -291,3 +291,15 @@ Data gap left: Likkutei Torah `שוש_אשיש_2` (Tazria) and unified's misspel
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 2,447 → 2,708 recordings, 1,537 → 1,791 h. The [V] counts above are from before. The new rows are 157 Torah Or and 104 Likkutei Torah maamarim, each on a page of its sefer.
+
+<a id="follow-along"></a>
+## Follow along with the text of Torah Or (2026-12-24)
+
+The owner asked for it on 2026-12-24. `/torah-or/text/<parsha>/<n>/` (`site:text`, `modules/text.ts`) shows one maamar or biur, and marks the place while a class that reads from it plays. It is the page of the Tanya site ([tanya.md](tanya.md#follow-along)) with this site's look; the text and the places come from the texts' Worker, because the text may not be in this repository.
+
+- **132 of the 153 maamarim and biurim have a page:** those that a class with a sure place reads from and whose playing file is the one that was timed. `/torah-or/text/` (`site:texts`) lists all 153 by parsha in the printed order, the other 21 in grey.
+- **One page for each entry of the printed sefer**, not for each maamar page of this site: the biurim and most supplements have no piece in the archive, and some maamarim have two. A text page links to its maamar's page when there is one; a maamar's page links back through `aids.json`.
+- **Ways in:** the menu, the page of the sefer and of each parsha, a maamar's page, "Follow in the text" on every row that has it, the player on every collection and in explore, the archive's pages of the maamar and of the class, and `/study-aids/`.
+- The text has no vowel points, so the page has no button for them.
+
+**To add Likkutei Torah or another sefer:** its line in `BOOKS` (`packages/data/src/follow.ts`) and in `served` (`config/follow.json`), and two routes here with its `book`.

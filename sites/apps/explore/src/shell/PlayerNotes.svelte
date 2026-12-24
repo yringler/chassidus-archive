@@ -1,5 +1,5 @@
 <!--
-  The AI notes of the class in the player, and the way to follow it in the printed Tanya (docs/ai-notes-ux.md A, B): the
+  The AI notes of the class in the player, and the way to follow it in the printed text (docs/ai-notes-ux.md A, B): the
   shared <tlt-notes> on the bar's top edge, over the player store. Its code loads with the first class that has either;
   the line's place is kept from the start, so the bar does not grow when the code or the notes arrive.
 -->
@@ -10,7 +10,7 @@
   import { data } from '../lib/data.svelte';
   import { ai } from '../lib/ai.svelte';
   import { ui } from '../lib/i18n.svelte';
-  import { followHref, onTanya, partsIn } from '../lib/class-aids';
+  import { followHref, onText, partsIn } from '../lib/class-aids';
   import { archiveUrl, collectionsUrl, NOTES_BASE, recordingPage, SITE } from '../lib/config';
 
   /** `bottom`: the player's top edge, in px from the bottom of the window. `shown`: the line has something in it. */
@@ -25,7 +25,7 @@
   });
   $effect(() => {
     if (parts !== null) ai.needParts();
-    if (onTanya(heard?.detail ?? null)) ai.needFollow();
+    if (onText(heard?.detail ?? null)) ai.needFollow();
   });
 
   const host: NotesHost = {

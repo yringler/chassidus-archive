@@ -61,3 +61,16 @@ CHAPTERS = {"haamanas_elokus", "shoresh_mitzvas_hatefillah", "maamarim", "hosafo
 TITLED = {"maamarim", "hosafos"}          # Sefaria's chapters here are maamarim of their own, and open with a heading
 BOOK = 5878334                            # on chabad.org
 PIECES = {"piece:derech_mitzvosecha:0:אחרי_ה_אלוקיכם": "maamarim/16"}          # "אחרי ה"א תלכו", which has no page on chabad.org
+
+# What a reader sees: (Hebrew, English). A mitzvah that is one section has the name of them all.
+NAMES = {
+    "haamanas_elokus": ("האמנת אלקות", "Haamanas Elokus"),
+    "shoresh_mitzvas_hatefillah": ("שורש מצות התפלה", "Shoresh Mitzvas HaTefillah"),
+    "maamarim": ("מאמרים", "Maamarim"),
+    "hosafos": ("הוספות", "Supplements"),
+}
+MITZVOS = ("המצוות", "The mitzvos")
+
+
+def name(section):
+    return NAMES.get(section, MITZVOS)

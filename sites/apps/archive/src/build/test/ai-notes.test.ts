@@ -76,7 +76,7 @@ describe('the setting', () => {
 
 describe('study aids', () => {
   it('are rows under the player that lead to the collections, with the tag on what AI wrote only', () => {
-    const h = recordingPage({ aids: { subjects: {}, pieces: {}, recordings: { [r.id]: [text, guide] } } });
+    const h = recordingPage({ aids: { subjects: {}, pieces: {}, books: [], recordings: { [r.id]: [text, guide] } } });
     const list = /<ul class="aids">.*?<\/ul>/.exec(h)![0];
     const [a, b] = list.split('</li>');
     expect(a).toContain(`href="${host}${text.href}"`);
@@ -89,7 +89,7 @@ describe('study aids', () => {
   it("are under the title of their subject's page, and nowhere when there are none", () => {
     const page = (m: Model): string =>
       seforim.render({ path: section.path, data: { item: section.i, page: 1, pages: 1 } }, m, createCtx(m, { urls, snippet: '', htmlClass: '', icon: () => '', langSwitch: '' }));
-    const h = page({ ...base, aids: { subjects: { [section.sid]: [guide] }, pieces: {}, recordings: {} } });
+    const h = page({ ...base, aids: { subjects: { [section.sid]: [guide] }, pieces: {}, books: [], recordings: {} } });
     expect(h.indexOf('class="aids"')).toBeGreaterThan(h.indexOf('</h1>'));
     expect(h.indexOf('class="aids"')).toBeLessThan(h.indexOf('<section'));
     expect(page(base)).not.toContain('class="aids"');

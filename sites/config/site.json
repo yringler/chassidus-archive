@@ -6,6 +6,7 @@
   "explore": {"worker": "shiurim-explore", "host": "explore.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "סייר", "en": "Explore"}},
   "mini": {"worker": "shiurim-collections", "host": "collections.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "אוספים", "en": "Collections"}}
  },
+ "texts": {"worker": "shiurim-texts", "host": "texts.shiurim.torahlearningtools.com", "aliases": []},
  "audio_host": "chassidus.torahlearningtools.com",
  "report_url": null,
  "ui": {
