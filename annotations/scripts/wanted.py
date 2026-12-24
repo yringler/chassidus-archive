@@ -5,6 +5,9 @@
 Reads the list of transcripts (transcripts/data/files/) and the catalogs. A recording is wanted once for each major
 version of the instructions and each transcript text. Rows already in a batch keep it, so batches that sessions are
 working on never change; new rows make new batches. Without --write it only counts.
+
+The unread recordings of a teacher's extra series (../config/later.json) go to wanted/later/ instead, in batches named
+l00001 and on. Those already in a batch stay in its file, and job.py prepare leaves them out of it.
 """
 import argparse
 import collections
@@ -21,6 +24,7 @@ import sources            # noqa: E402
 
 BATCH_HOURS = 25
 SHORT, PACK_HOURS = 20 * 60, 1.0
+LATER = os.path.join(HERE, "..", "config", "later.json")
 
 
 def variant(t):
@@ -73,6 +77,13 @@ def skip(t, copy_of, have):
     return None
 
 
+def later(t, teachers):
+    """Is this a class on a work its teacher taught in several series, outside the ones that are read first?"""
+    return any(t["speaker_id"] == r["speaker_id"] and t["series_id"] not in r["keep"]
+               and any(w == r["work"] or w.startswith(r["work"] + "/") for w in t["work"])
+               and not set(t["genre"]) & {"genre:farbrengen", "genre:story", "genre:daily"} for r in teachers)
+
+
 def choose(files, langs):
     """The transcript to read for each recording: full, uploaded, by its own language's model; the newest of those.
     A Hebrew-model transcript of a Yiddish class is a companion for code and is never chosen."""
@@ -89,7 +100,7 @@ def choose(files, langs):
     return out, why
 
 
-def batches(rows, start):
+def batches(rows, start, letter="b"):
     """Pack rows (sorted) into jobs of about an hour, and jobs into batches of BATCH_HOURS."""
     out, batch, hours, pack = [], [], 0.0, []
 
@@ -116,11 +127,26 @@ def batches(rows, start):
     flush()
     if batch:
         out.append(batch)
-    return {f"b{start + i:05d}": b for i, b in enumerate(out)}
+    return {f"{letter}{start + i:05d}": b for i, b in enumerate(out)}
 
 
 def key(qid, content, version):
     return f"{qid}|{content}|{version}"
+
+
+def listed(repo, part):
+    """The rows of the batches in wanted/<part>/: key -> (batch, row)."""
+    return {key(r["qid"], r["content_id"], r["version"]): (os.path.basename(p)[:-5], r)
+            for p in sorted(glob.glob(os.path.join(repo, "wanted", part, "*.json"))) for job in T.read_json(p) for r in job}
+
+
+def write(repo, part, new):
+    folder = os.path.join(repo, "wanted", part)
+    os.makedirs(folder, exist_ok=True)
+    for b, jobs in new.items():
+        with open(os.path.join(folder, f"{b}.json"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("[\n" + ",\n".join(json.dumps(j, ensure_ascii=False) for j in jobs) + "\n]\n")
+    print("written:", folder)
 
 
 def main(argv=None):
@@ -134,37 +160,34 @@ def main(argv=None):
     files = list(sources.jsonl("transcripts/data/files/*/*.jsonl"))
     chosen, why = choose(files, T.spoken_langs())
     by, copy_of, crowd = sources.by_qid(), copies(), teachers()
-    folder = os.path.join(repo, "wanted", "batches")
-    old = {}
-    for p in sorted(glob.glob(os.path.join(folder, "b*.json"))):
-        for job in T.read_json(p):
-            old.update({key(r["qid"], r["content_id"], r["version"]): os.path.basename(p)[:-5] for r in job})
+    old, aside, teachers_later = listed(repo, "batches"), listed(repo, "later"), T.read_json(LATER)["teachers"]
+    # done, skipped or failed: whichever model read it, the recording is not waiting any more
+    ended = {k.rsplit("|", 1)[0] for k in results.statuses(repo)}
     rows = []
+    put_off = [r for k, (_, r) in old.items() if k not in aside and k not in ended and r["qid"] in by and later(by[r["qid"]], teachers_later)]
     for qid, f in chosen.items():
         t = by.get(qid)
         reason = "not in the catalogs" if not t else skip(t, copy_of, chosen) or (None if f["lang"] in ok else "language not passed")
         if not reason and key(qid, f["content_id"], a.instructions) in old:
             reason = "already in a batch"
+        if not reason and key(qid, f["content_id"], a.instructions) in aside:
+            reason = "on the later list"
         if reason:
             why[reason] += 1
             continue
-        rows.append({"qid": qid, "content_id": f["content_id"], "r2_key": f["r2_key"], "sha256": f["sha256"],
-                     "lang": f["lang"], "dur": round(f["audio_s"]), "variant": variant(t), "version": a.instructions,
-                     "value": value(t, f["lang"], crowd)})
+        (put_off if later(t, teachers_later) else rows).append({"qid": qid, "content_id": f["content_id"], "r2_key": f["r2_key"], "sha256": f["sha256"],
+                                                                "lang": f["lang"], "dur": round(f["audio_s"]), "variant": variant(t),
+                                                                "version": a.instructions, "value": value(t, f["lang"], crowd)})
     # same maamar or chapter together, so a subject is finished before the next one starts
     unit = lambda r: (by[r["qid"]]["piece"] or by[r["qid"]]["section"] or by[r["qid"]]["work"] or [""])[0]  # noqa: E731
-    rows.sort(key=lambda r: (r["value"], unit(r), r["variant"], int(r["qid"].split(":")[1])))
-    start = max((int(b[1:]) for b in old.values()), default=0) + 1
-    new = batches(rows, start)
     print(f"{len(files)} transcript files. Left out: {dict(why)}")
-    print(f"{len(rows)} new recordings, {sum(r['dur'] for r in rows) / 3600:.0f} h, in {len(new)} new batches; by value: "
-          f"{dict(sorted(collections.Counter(r['value'] for r in rows).items()))}")
-    if a.write:
-        os.makedirs(folder, exist_ok=True)
-        for b, jobs in new.items():
-            with open(os.path.join(folder, f"{b}.json"), "w", encoding="utf-8", newline="\n") as fh:
-                fh.write("[\n" + ",\n".join(json.dumps(j, ensure_ascii=False) for j in jobs) + "\n]\n")
-        print("written:", folder)
+    for part, letter, some, have in (("batches", "b", rows, old), ("later", "l", put_off, aside)):
+        some.sort(key=lambda r: (r["value"], unit(r), r["variant"], int(r["qid"].split(":")[1])))
+        new = batches(some, max((int(b[1:]) for b, _ in have.values()), default=0) + 1, letter)
+        print(f"{part}: {len(some)} new recordings, {sum(r['dur'] for r in some) / 3600:.0f} h, in {len(new)} new batches; by value: "
+              f"{dict(sorted(collections.Counter(r['value'] for r in some).items()))}")
+        if a.write and new:
+            write(repo, part, new)
     return 0
 
 

@@ -7,6 +7,7 @@ import io
 import gzip
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -317,6 +318,14 @@ class Checker(unittest.TestCase):
         self.assertFalse(any("last part" in e for e in C.check(d, core, items)[0]))
         self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))      # fifteen minutes of real speech
 
+    def test_two_unreadable_stretches_in_a_row_are_one_ending(self):
+        core, items = result()
+        items["citations"][0].update(s=680, quote="the soul number68 comes")
+        core["quality"]["garbled"] = [{"s": 700, "e": 900, "note": "n"}, {"s": 910, "e": 1200, "note": "n"}]
+        self.assertFalse(any("last part" in e for e in C.check(doc(), core, items)[0]))
+        core["quality"]["garbled"][0]["e"] = 800                # readable lines between them
+        self.assertTrue(any("last part" in e for e in C.check(doc(), core, items)[0]))
+
     def test_an_unreadable_last_line_counts_from_its_rounded_time(self):
         d = doc()
         d["segments"] = d["segments"][:90] + [[1181.58, 1182.44, "ya", -0.1, 0, 1]]
@@ -464,6 +473,16 @@ class Wanted(unittest.TestCase):
         jobs = [j for x in b.values() for j in x]
         self.assertEqual(sum(map(len, jobs)), 67)
         self.assertEqual([len(j) for j in jobs[:3]], [6, 1, 1])
+
+    def test_extra_series_go_to_the_later_list(self):
+        rules = T.read_json(W.LATER)["teachers"]
+        t = {"speaker_id": 58, "series_id": "sub:640:58", "work": ["work:tanya/shaar_hayichud"], "genre": []}
+        self.assertTrue(W.later(t, rules))
+        for change in ({"series_id": 1005623}, {"speaker_id": 40}, {"work": ["work:torah_or"]}, {"work": ["work:tanya_x"]},
+                       {"genre": ["genre:farbrengen"]}, {"genre": ["genre:daily"]}):
+            self.assertFalse(W.later({**t, **change}, rules), change)
+        self.assertTrue(W.later({**t, "speaker_id": 8, "series_id": 715}, rules))
+        self.assertFalse(W.later({**t, "speaker_id": 8, "series_id": 717}, rules))
 
 
 def chapter(e=300):
@@ -617,6 +636,15 @@ class WholeRun(unittest.TestCase):
         rows = os.path.join(self.tmp.name, "rows.json")
         with open(rows, "w") as f:
             json.dump([[self.row(doc())], [self.row(doc(120, qid="yt:2"))], [self.row(rough)], [self.row(doc(qid="yt:4"))]], f)
+        listed = [dict(self.row(doc(qid=q)), version="v1") for q in ("yt:9000001", "yt:9000002")]
+        for part, name, some in (("batches", "b00001", listed), ("later", "l00001", listed[1:])):
+            os.makedirs(os.path.join(self.repo, "wanted", part))
+            with open(os.path.join(self.repo, "wanted", part, name + ".json"), "w") as f:
+                json.dump([some], f)
+        for batch, want in (("b00001", ["yt-9000001"]), ("l00001", ["yt-9000002"])):       # what is on the later list waits there
+            self.run_job("prepare", "--batch", batch)
+            self.assertEqual([os.path.basename(x) for t in T.read_json(os.path.join(self.work, "tasks.json")) for x in t["folders"]], want)
+            shutil.rmtree(self.work)
         self.run_job("prepare", "--rows", rows)
         tasks = T.read_json(os.path.join(self.work, "tasks.json"))
         self.assertEqual(len(tasks), 4)                                         # yt:1234, yt:2 in two parts, yt:4

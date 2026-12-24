@@ -111,6 +111,7 @@ results/<source>/<last two digits of id>/<id>/<content id>.<instructions>.<model
                                               … .w01.core.json     one hour window of a long recording
 overrides/                                    what a person approved or corrected
 wanted/batches/<batch>.json                   the generated list, in fixed batches
+wanted/later/<batch>.json                     the unread recordings of a teacher's extra series (config/later.json), read only when the owner asks
 status/<session>.jsonl                        done, skipped (with the reason) or failed; one line for each job
 ```
 

@@ -1,0 +1,11 @@
+{
+ "about": "Teachers who taught the whole Tanya many times (owner, 2026-12-24). Of each only the primary series is read in the normal order; the unread recordings of the others go to a list of their own, wanted/later/ in the private repository, read only when the owner asks (docs/runbook.md, \"The later list\"). keep: series ids (unified/data/series ser_id). Farbrengens, stories and the daily portion never move.",
+ "teachers": [
+  {"speaker_id": 8, "teacher": "Reb Yoel Kahn", "work": "work:tanya",
+   "keep": [717, 651, 664, 690, 707, 672, 1001068, 1004745, 1004833, 1001261, 1006718, 1004847],
+   "why": "What Otzer HaChassidus chose: from Heichal Menachem Series 1 of each part, taught for the telephone (717 Likkutei Amarim, 651 Igeres HaKodesh, 664 Igeres HaTeshuva, 690 Shaar HaYichud), and the summaries (707, 672); its own copies of those (1001068, 1004745, 1004833, 1001261); and its series in Hebrew (1006718, 1004847)."},
+  {"speaker_id": 58, "teacher": "Reb Chaim Shalom Deitch", "work": "work:tanya",
+   "keep": [1003566, 1003752, 1003728, 1005623, 1003848, 1003777],
+   "why": "The one in Otzer HaChassidus, in Hebrew: every part of the Tanya, chosen by its editors. The others are about 13 yearly rounds on chasidut.net (2009 to 2022), playlists on YouTube, and Yiddish classes on Heichal Menachem (one whole, 722; one to chapter 35, 716)."}
+ ]
+}
