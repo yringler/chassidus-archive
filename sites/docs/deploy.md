@@ -90,7 +90,7 @@ Measured by building twice (2026-12-24, without the class notes):
 
 | Change between the builds | Archive files that differ, before | After |
 |---|---|---|
-| none | 0 | 0 |
+| none | not measured | 0 |
 | one recording's title | 85,502 | 23 |
 | one recording removed | not measured | 494, of which 409 data files (rows are numbered by position, so later rows move) |
 
