@@ -38,7 +38,8 @@ The owner's first question about any source. Answer it in items **and hours**, b
 
 - If the source's mp3s are good, **linking to them is acceptable for now** (owner, 2026-12-17), as the archive already does for otzer and HM. Check: share alive, bitrate, stubs, and HTTPS (an incomplete certificate chain breaks links from an HTTPS site).
 - **When copying to R2** (owner, 2026-12-17):
-  - **byte for byte, as is:** no re-encode, no retag (re-encoding 32/64 kbps speech to 96–128 kbps only makes it bigger);
+  - **byte for byte, as is:** no re-encode, no retag (re-encoding 32/64 kbps speech to 96–128 kbps only makes it bigger). This is for audio that is already compressed (mp3, m4a, aac, ogg);
+  - **uncompressed and lossless files (WAV, AIFF, FLAC) become an mp3** (owner, 2026-12-24), mono 64 kbps, with `method` `derived_from_wav` and so on: an hour of WAV is often over 300 MB, the mp3 about 29 MB;
   - **no video;**
   - if an item's mp3 is missing but its video is alive, **make an mp3 from the video's audio** and mark it as derived (`method`);
   - **YouTube sources** (owner, 2026-12-18): there is no mp3, so R2 gets an mp3 derived from the video's audio stream, **mono 64 kbps** (`method` `derived_from_youtube_audio`), under the source's own root (`ytchassidus/`); copies the audio confirms as already in R2 (chasidut.net items) are not uploaded again;

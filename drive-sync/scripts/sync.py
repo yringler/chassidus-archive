@@ -80,10 +80,9 @@ COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "
              "skip_reason", "last_error", "attempts", "quarantined", "missing_since", "source_format", "source_codec",
              "source_bit_rate", "source_channels", "source_size_bytes", "source_sha256", "output_size_bytes",
              "output_sha256", "synced_at"]
-CONTENT_TYPES = {"mp3": "audio/mpeg", "wav": "audio/wav", "mp4": "audio/mp4", "ogg": "audio/ogg", "flac": "audio/flac",
-                 "aac": "audio/aac", "amr": "audio/amr", "aiff": "audio/aiff"}
 QUOTA_STOPS = False           # set by the copied sources' runs: a quota page raises QuotaError at once
-LOSSLESS = {"wav", "aif", "aiff", "flac"}
+CONTENT_TYPES = {"mp3": "audio/mpeg", "mp4": "audio/mp4", "ogg": "audio/ogg", "aac": "audio/aac", "amr": "audio/amr"}   # copied as they are
+LOSSLESS = ("wav", "aiff", "flac")   # never copied as they are: they give an mp3, like a video
 MIN_FREE_GB = 40              # copy mode stops downloading under this
 DERIVE_KBPS = 64              # mono, as the archive's other mp3s made from video (INGESTING.md section 3)
 
@@ -325,6 +324,12 @@ def version(cfg: dict) -> str:
     return COPY_VERSION if copies(cfg) else na.VERSION
 
 
+def lossless_copy(cfg: dict, m: dict | None) -> bool:
+    """An entry whose upload is still the lossless source itself (copied before those became mp3s)."""
+    return bool(m) and copies(cfg) and m["status"] == "uploaded" and m.get("method") == "copy" \
+        and (m.get("source") or {}).get("format") in LOSSLESS
+
+
 def tags_for(row: dict, cfg: dict) -> dict:
     if copies(cfg):
         return {}                 # the bytes are the source's own: a new title in Drive changes nothing in R2
@@ -422,6 +427,8 @@ def plan(rows: list[dict], manifest: dict, cfg: dict, a, ctx: Ctx | None = None)
             add("changed", did, r, m, "; ".join(changed))
         elif m.get("normalizer_version") != version(cfg):
             add("reencode", did, r, m, f"normalizer {m.get('normalizer_version')} -> {version(cfg)}")
+        elif lossless_copy(cfg, m):
+            add("reencode", did, r, m, "a lossless file copied as it is: an mp3 takes its place")
         elif m["status"] == "held":
             add("held", did, r, m)   # confirmed by audio as a recording we have: never uploaded while unchanged
         elif m["status"] == "skipped":
@@ -826,7 +833,8 @@ class Sync:
 
         # Same bytes as before (Drive date changed on a rename, say): no re-encode needed.
         if m and m.get("normalizer_version") == self.version and (m.get("source") or {}).get("sha256") == sha \
-                and m["status"] in ("uploaded", "skipped", "held") and job.action == "changed":
+                and m["status"] in ("uploaded", "skipped", "held") and job.action == "changed" \
+                and not lossless_copy(self.cfg, m):
             src.unlink()
             if m["status"] in ("skipped", "held"):
                 self.record(did, dict(m, source=dict(m["source"], **src_info), drive_path=row["drive_path"]))
@@ -921,7 +929,8 @@ class Sync:
                                                                       if res["warnings"] else ""))
 
     def copy_as_is(self, job: Job, src: Path, src_info: dict, m: dict | None, tmp: Path, t0: float) -> tuple[str, str]:
-        """Copy mode: compare first, then upload the source's own bytes. A video or a WMA gives an mp3 of its audio.
+        """Copy mode: compare first, then upload the source's own bytes. A video, a WMA or a
+        lossless file (LOSSLESS) gives an mp3 of its audio.
         A file the comparison confirms as a recording we already have is `held`: recorded, never uploaded."""
         row, did = job.row, job.drive_id
         facts = source_facts(src)
@@ -964,6 +973,8 @@ class Sync:
             if abs(got - match["duration_s"]) > max(2, 0.01 * match["duration_s"]):
                 return self.fail(job, f"the mp3 lasts {got:.0f} s, the source {match['duration_s']:.0f} s", sha=src_info["sha256"])
         key = row["r2_audio_key"]
+        if derive and not key.endswith(".mp3"):
+            return self.fail(job, f"the catalog's key is {key}, but this file becomes an mp3: rebuild the catalog", sha=src_info["sha256"])
         if self.lock_lost.is_set() or self.abort.is_set():
             return "not_uploaded", "run stopped before the upload"
         with self.locked(key):
@@ -1300,12 +1311,6 @@ def main(argv=None) -> int:
                 wait = len(jobs)
                 jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
                 log(f"--compared-only: {len(jobs)} job(s) now, {wait - len(jobs)} not compared yet")
-        if copies(cfg):      # owner 2026-12-24: never copied as they are; they wait for the step that makes an mp3 of them
-            n = len(jobs)
-            jobs = [j for j in jobs if j.action not in HEAVY
-                    or not {(j.row.get("ext") or ""), j.row["r2_audio_key"].rpartition(".")[2]} & LOSSLESS]
-            if n > len(jobs):
-                log(f"lossless files waiting: {n - len(jobs)} (WAV, AIFF, FLAC)")
         if a.limit is not None:
             jobs = jobs[:a.limit]
         if a.dry_run:
