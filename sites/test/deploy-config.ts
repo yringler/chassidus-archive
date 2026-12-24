@@ -4,31 +4,15 @@
  * `dist/` folder, which exists and holds fewer than 100,000 files (Workers Paid) with none over
  * 25 MiB; over 95,000 files it warns. Reads the configs only; contacts nothing.
  *
- *   npm run check:deploy        (after `npm run build`: explore and home write their config then)
+ *   npm run check:deploy [-- --only <site>]   (after `npm run build`: explore and home write their config then)
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import type { SiteConfig } from '@tlt/data/types';
+import { APPS, configFile, readConfig, ROOT, SITE, siteArg, type Site } from './wrangler-config';
 
-const ROOT = resolve(import.meta.dirname, '..');
-const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
-const APPS: Record<keyof SiteConfig['sites'], string> = { archive: 'apps/archive', explore: 'apps/explore', home: 'apps/home', mini: 'minisites' };
-
-/** JSONC → JSON: drops `//` and block comments outside strings, then trailing commas. */
-function jsonc(text: string): unknown {
-  let out = '';
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]!;
-    if (c === '"') {
-      const m = /^"(?:[^"\\]|\\.)*"/.exec(text.slice(i))!;
-      out += m[0];
-      i += m[0].length - 1;
-    } else if (c === '/' && text[i + 1] === '/') i = text.indexOf('\n', i) - 1;
-    else if (c === '/' && text[i + 1] === '*') i = text.indexOf('*/', i) + 1;
-    else out += c;
-  }
-  return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
-}
+/** `--only <site>`: that site alone (the deploy jobs, which hold one site each). */
+const only = process.argv.indexOf('--only');
+const checked: Site[] = only > 0 ? [siteArg(process.argv[only + 1])] : (Object.keys(APPS) as Site[]);
 
 function count(dir: string): { files: number; big: string[] } {
   let files = 0;
@@ -47,13 +31,12 @@ function count(dir: string): { files: number; big: string[] } {
   return { files, big };
 }
 
-interface Wrangler { name: string; assets: { directory: string }; routes?: { pattern: string; custom_domain?: boolean; zone_name?: string }[]; main?: string }
 const bad: string[] = [];
-for (const [k, app] of Object.entries(APPS) as [keyof SiteConfig['sites'], string][]) {
-  const dir = join(ROOT, app);
-  const f = ['wrangler.jsonc', 'wrangler.json', 'wrangler.toml'].map((n) => join(dir, n)).find(existsSync);
+for (const k of checked) {
+  const app = APPS[k];
+  const f = configFile(k);
   if (!f) { bad.push(`${app}: no wrangler config (explore and home write theirs during the build)`); continue; }
-  const w = jsonc(readFileSync(f, 'utf8')) as Wrangler;
+  const w = readConfig(f);
   const s = SITE.sites[k];
   const hosts = [s.host, ...s.aliases];
   if (w.name !== s.worker) bad.push(`${app}: name ${w.name}, config/site.json says ${s.worker}`);
@@ -64,7 +47,7 @@ for (const [k, app] of Object.entries(APPS) as [keyof SiteConfig['sites'], strin
     if (r.custom_domain !== true) bad.push(`${app}: route ${r.pattern} is not a Custom Domain`);
   }
   const assets = resolve(dirname(f), w.assets.directory);
-  if (assets !== join(ROOT, 'dist', k === 'mini' ? 'mini' : k)) bad.push(`${app}: assets.directory ${w.assets.directory} is not dist/${k}`);
+  if (assets !== join(ROOT, 'dist', k)) bad.push(`${app}: assets.directory ${w.assets.directory} is not dist/${k}`);
   if (!existsSync(join(assets, 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
   const c = count(assets);
   if (c.files >= 100_000) bad.push(`${app}: ${c.files} files, over the Workers Paid limit`);
@@ -76,4 +59,4 @@ if (bad.length) {
   for (const b of bad) console.error(`FAIL ${b}`);
   process.exit(1);
 }
-console.log('deploy config: the four Workers match config/site.json');
+console.log(`deploy config: ${only > 0 ? `the Worker of ${checked[0]} matches` : 'the four Workers match'} config/site.json`);

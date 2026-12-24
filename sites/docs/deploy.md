@@ -54,7 +54,7 @@ Each command uploads the assets that changed (all of them the first time), creat
 
 ### Deploying from GitHub Actions
 
-`.github/workflows/sites.yml` builds and tests on every push and PR that touches `sites/` or a project's `data/`; its `deploy` job then deploys all four Workers, in the order above, **on a push to `main`** or **on a manual run** (*Actions → sites → Run workflow*, branch `main`). A manual run only appears once the workflow is on `main`. The `preview` job (a Worker version with a preview URL per PR) stays commented out.
+`.github/workflows/sites.yml` builds and tests on every push and PR that touches `sites/` or a project's `data/`; its four `deploy` jobs (`deploy archive`, `explore`, `mini`, `home`) then deploy the Workers whose built files changed ([below](#changed)), **on a push to `main`** or **on a manual run** (*Actions → sites → Run workflow*, branch `main`; tick *force* to deploy all four whatever changed). A manual run only appears once the workflow is on `main`. The `preview` job (a Worker version with a preview URL per PR) stays commented out.
 
 This is also a way to do the **first** deploy without a local machine: add the secrets, then merge to `main` (or run the workflow by hand). It cannot be done from a Claude cloud session: that session's proxy replaces the `Authorization` header on every call to `api.cloudflare.com`, including the asset upload, which must carry the short-lived upload token Wrangler gets from the upload session; Cloudflare answers 401 (tried 2026-12-10, nothing was created).
 
@@ -66,9 +66,35 @@ One-time setup:
    - `CLOUDFLARE_ACCOUNT_ID`: `e322efb12ac128e7a8205351af2aea08`.
    - `ANNOTATIONS_DEPLOY_KEY`: the private half of the deploy key that reads the class notes' repository ([../../annotations/docs/runbook.md](../../annotations/docs/runbook.md#publish)). Without it `main` fails in the job `notes`.
    The job's first step fails with a clear message if one is missing.
-3. **Optional approval gate.** The job uses the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production*.
+3. **Optional approval gate.** The deploy jobs use the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production* (one approval can cover the four jobs).
 
-A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change. A deploy that fails half-way leaves the Workers already deployed on the new version and the rest on the old; rerun the job (unchanged assets are not uploaded again) or roll back as below. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds and deploys all four, whatever its change was. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
+A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change (each publishes the data's build id in at least one file). The sites deploy at the same time and independently: one that fails leaves the others alone, and the run ends red; rerun its job (*Re-run failed jobs*, within the 3 days the built files are kept) or roll back as below. For a minute one site may link to a page another has not published yet. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds everything and deploys what differs from what is live. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
+
+<a id="changed"></a>
+### Which sites are deployed
+
+Decided from the built files, not from the paths a commit touched, because the sites share packages and data. `npm run deploy:changed -- --site <site>` ([../test/deploy-changed.ts](../test/deploy-changed.ts), tests beside it):
+
+- It makes one hash of everything a deploy publishes: every file of `dist/<site>` (`_headers` included), the Wrangler config, the bundled Worker script (collections) and Wrangler's version.
+- Each deploy publishes `/deploy.json` on its own host: that hash, the workflow run and attempt, and the commit. It is part of the same Worker version as the files, so it always speaks for what is being served, also after a rollback.
+- A site is **skipped** only when the live `/deploy.json` has the same hash **and** GitHub says the job that published it succeeded (Wrangler can still fail after the files are live, when it attaches the domain). An older run started again is also skipped when a later run's job for that site succeeded, or when the live files are from a later run.
+- **Any doubt deploys:** no `/deploy.json` (also after a deploy by hand), an answer that is not one, no answer, a failed, cancelled or unfinished earlier job, GitHub not answering. A deploy with nothing changed uploads nothing, so a wrong "deploy" costs a few minutes and no more.
+- The reason is in the run's summary. To deploy regardless, run the workflow by hand with *force*; do that too after changing a Worker in the Cloudflare dashboard, which this can't see.
+
+<a id="uploads"></a>
+### Keeping uploads small
+
+Wrangler uploads the files whose content Cloudflare does not have yet. So nothing that changes with every build may be in many pages: no build id, commit, date or time. Until 2026-12-24 every archive page's footer printed the data build id, and each deploy uploaded about 85,700 of the archive's 86,400 files. The id is now in `/data/v1/manifest.json` (`build`), and on two archive pages: `/about/data` shows it, and `/search` passes it to the script that reads explore's class notes, which are cached by it. `apps/archive/src/build/test/build-id.test.ts` fails if another page gets it.
+
+Measured by building twice (2026-12-24, without the class notes):
+
+| Change between the builds | Archive files that differ, before | After |
+|---|---|---|
+| none | not measured | 0 |
+| one recording's title | 85,502 | 23 |
+| one recording removed | not measured | 494, of which 409 data files (rows are numbered by position, so later rows move) |
+
+A change to the archive's shared code still uploads every page once: the names of its stylesheet and scripts carry a hash of their content, and every page links them.
 
 <a id="downloader-files"></a>
 ## The downloader files (`/download`)
@@ -151,6 +177,6 @@ npx wrangler rollback <version-id> --message "why"    # (changes Cloudflare) tak
 npx wrangler rollback                                   # no id: back to the previous version, after a prompt
 ```
 
-- From CI: revert the commit on `main`; the `deploy` job (once enabled) redeploys the previous state. For a quick fix, roll back by hand first, then revert.
+- From CI: revert the commit on `main`; the `deploy` jobs redeploy the previous state. For a quick fix, roll back by hand first, then revert.
 - After the **first** deploy there is no earlier version. To take a site off the air, remove its Custom Domain (*Settings → Domains & Routes*, or delete the route from the config and deploy again), which removes its DNS record and leaves the Worker in place. `npx wrangler delete` removes the Worker itself and cannot be undone; it is not needed for a rollback.
 - Audio permission withdrawn: set `hm` and/or `otzer` to `link` (or `hide`) in `config/audio-policy.json`, rebuild and deploy all four; no code changes ([checks.md](checks.md#audio-policy-modes) shows that no HM or otzer audio URL is left in any file then).

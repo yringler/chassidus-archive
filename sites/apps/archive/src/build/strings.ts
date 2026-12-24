@@ -23,7 +23,6 @@ const STRINGS = {
   credits: ['Credits', 'קרדיטים'],
   studyAids: ['Study aids (AI)', 'עזרי לימוד (AI)'],
   exploreThis: ['Explore this in the interactive site', 'לעיון באתר האינטראקטיבי'],
-  dataBuild: ['Data build', 'גרסת נתונים'],
   skip: ['Skip to content', 'דלג לתוכן'],
   speaker: ['Speaker', 'מגיד שיעור'],
   noSpeaker: ['Speaker not listed', 'מגיד השיעור לא צוין'],

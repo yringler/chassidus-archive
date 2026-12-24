@@ -27,6 +27,7 @@
     "check:mini": "tsx minisites/test/collection.ts",
     "outbound:mini": "tsx minisites/test/outbound.ts",
     "check:deploy": "tsx test/deploy-config.ts",
+    "deploy:changed": "tsx test/deploy-changed.ts",
     "check:audio": "tsx test/audio-modes.ts",
     "check:pages": "tsx test/pagination.ts",
     "check:sources": "tsx test/sources.ts",
