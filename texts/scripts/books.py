@@ -72,11 +72,17 @@ class Cut(Tanya):
     def __init__(self, data=DATA):
         super().__init__(data)
         self.of, self.parts = {}, {}
-        for m in _lines(os.path.join(data, f"{self.name}-maamarim.jsonl")):
+        for m in self.sections():
             key = f"{self.name}:{m['section']}"
             self.parts.setdefault(m["section"].split("/")[0].removesuffix("_hosafos"), set()).add(key)
             for s in m["sids"]:
                 self.of[s] = key
+
+    def sections(self):
+        """What build_maamarim.py wrote of its sections, in the order of the book. One file or several."""
+        with open(os.path.join(self.data, "manifest.json"), encoding="utf-8") as f:
+            files = json.load(f)["texts"][self.name]["maamarim"]
+        return [r for x in ([files] if isinstance(files, str) else files) for r in _lines(os.path.join(self.data, x))]
 
     def rows(self):
         path = os.path.join(WORK, f"{self.name}.jsonl")
@@ -111,7 +117,7 @@ class DerechMitzvosecha(Cut):
     def __init__(self, data=DATA):
         super().__init__(data)
         self.of = {}
-        for m in _lines(os.path.join(data, f"{self.name}-maamarim.jsonl")):
+        for m in self.sections():
             for s in m["sids"]:
                 self.of.setdefault(s, set()).add(f"{self.name}:{m['section']}")
 
@@ -124,4 +130,15 @@ class DerechMitzvosecha(Cut):
         return set(self.catalog(t))
 
 
-BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha)}
+class Rambam(Cut):
+    """Its sections are the chapters, `<book>/<halachos>/<n>`, and the texts of the introduction. A class is filed under its chapter."""
+    name, folder, work = "rambam", "follow_rambam", "work:rambam"
+    sure = TorahOr.sure
+
+    def wider(self, t):
+        """All the chapters of its halachos."""
+        halachos = {self.of[s].rsplit("/", 1)[0] for s in t["section"] if s in self.of and not self.of[s].startswith("rambam:hakdamah/")}
+        return {f"{w}:{s}" for w, s in self.chapters() if f"{w}:{s}".rsplit("/", 1)[0] in halachos}
+
+
+BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha, Rambam)}

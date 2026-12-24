@@ -59,8 +59,8 @@ def main():
     path = os.path.join(DATA, "manifest.json")
     with open(path, encoding="utf-8") as f:
         man = json.load(f)
-    man["texts"]["tanya"] = {"rows": sum(x["rows"] for x in files), "files": files, "source": "Sefaria", "version": package.EDITION,
-                             "license": package.LICENSE, "copyright": "© Kehot Publication Society", "package": package.name(), "text_id": books.text_id(text)}
+    man["texts"]["tanya"] = {"rows": sum(x["rows"] for x in files), "files": files, "source": "Sefaria", "version": package.KEHOT["title"], "version_he": package.KEHOT["he"],
+                             "license": package.KEHOT["license"], "copyright": package.KEHOT["copyright"], "package": package.name(), "text_id": books.text_id(text)}
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
         f.write("\n")

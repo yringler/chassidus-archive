@@ -30,9 +30,10 @@
    ],
    "source": "Sefaria",
    "version": "Kehot Publication Society",
+   "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.1.0",
+   "package": "seforim-offline@0.2.0",
    "text_id": "12331e0aaff4b692"
   },
   "torah_or": {
@@ -43,9 +44,10 @@
    "pages": "torah_or-pages.jsonl",
    "source": "Sefaria",
    "version": "Kehot Publication Society",
+   "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.1.0"
+   "package": "seforim-offline@0.2.0"
   },
   "likkutei_torah": {
    "committed": false,
@@ -55,9 +57,10 @@
    "pages": "likkutei_torah-pages.jsonl",
    "source": "Sefaria",
    "version": "Kehot Publication Society",
+   "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.1.0"
+   "package": "seforim-offline@0.2.0"
   },
   "derech_mitzvosecha": {
    "committed": false,
@@ -67,9 +70,25 @@
    "pages": "derech_mitzvosecha-pages.jsonl",
    "source": "Sefaria",
    "version": "Kehot Publication Society",
+   "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.1.0"
+   "package": "seforim-offline@0.2.0"
+  },
+  "rambam": {
+   "committed": false,
+   "rows": 15895,
+   "text_id": "c834e1b2ebf7c483",
+   "maamarim": [
+    "rambam-chapters-01.jsonl",
+    "rambam-chapters-02.jsonl"
+   ],
+   "source": "Sefaria",
+   "version": "Torat Emet",
+   "version_he": "תורת אמת",
+   "license": "CC-BY-NC",
+   "copyright": "Torat Emet, toratemetfreeware.com",
+   "package": "seforim-offline@0.2.0"
   }
  }
 }

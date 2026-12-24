@@ -17,10 +17,10 @@ import type { TextBook, TextIndex } from './types';
 
 interface Files { file: string }
 interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[] }
-interface TextMeta { files?: Files[]; maamarim?: string; text_id: string; package: string; source: string; version: string; copyright: string; license: string }
+interface TextMeta { files?: Files[]; maamarim?: string | string[]; text_id: string; package: string; source: string; version: string; copyright: string; license: string }
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
-interface Maamar { work: string; section: string; title_he: string }
+interface Maamar { work: string; section: string; title_he: string; edition?: { title: string; copyright: string; license: string } }
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
@@ -43,13 +43,17 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
   const id = textId(rows);
   if (id !== places.text_id) throw new Error(`${book}: the text is ${id}, but the places are in ${places.text_id}; run texts/scripts/update.py`);
 
-  const titles = new Map((meta.maamarim ? lines<Maamar>(join(texts, 'data', meta.maamarim)) : []).map((m) => [`${m.work}:${m.section}`, m.title_he]));
+  const maamarim = new Map([meta.maamarim ?? []].flat().flatMap((f) => lines<Maamar>(join(texts, 'data', f))).map((m) => [`${m.work}:${m.section}`, m]));
   const credit: TextCredit = { source: meta.source, edition: meta.version, copyright: meta.copyright, license: meta.license };
   const chapters = new Map<string, TextChapter>();
   for (const { work, section, p, id: line, text, breaks } of rows) {
     const sec = `${work}:${section}`;
     let c = chapters.get(sec);
-    if (!c) chapters.set(sec, (c = { sec, title_he: titles.get(sec) ?? null, text_id: id, credit, lines: [], classes: [] }));
+    if (!c) {
+      const m = maamarim.get(sec);
+      const of = m?.edition ? { source: meta.source, edition: m.edition.title, copyright: m.edition.copyright, license: m.edition.license } : credit;
+      chapters.set(sec, (c = { sec, title_he: m?.title_he ?? null, text_id: id, credit: of, lines: [], classes: [] }));
+    }
     c.lines.push({ id: line, p, text, ...(breaks ? { breaks } : {}) });
   }
 

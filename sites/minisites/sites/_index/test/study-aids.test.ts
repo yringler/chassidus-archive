@@ -17,10 +17,12 @@ const subjects = [
   sub('w:b', 'Part Two', 'חלק ב', { ord: 2 }), sub('w:a', 'Part One', 'חלק א', { ord: 1 }),
   sub('s:b1', 'Chapter 1', 'פרק א', { parent: 0, n: 1, ord: 1 }), sub('s:a2', 'Chapter 2', 'פרק ב', { parent: 1, n: 2, ord: 9 }), sub('s:a0', 'Opening', 'פתיחה', { parent: 1, ord: 1 }),
   sub('p:1', null, 'מאמר'),
+  // a book with a list of its own, whose chapters' pages are not under the list's address (the Rambam)
+  sub('w:c', 'Book', 'ספר'), sub('s:c', 'Halachos', 'הלכות', { parent: 6 }), sub('s:c1', 'Chapter 1', 'פרק א', { parent: 7, n: 1, ord: 1 }),
 ];
-const texts = { 's:b1': [aid('text', '/t/b/1/text/')], 's:a2': [aid('text', '/t/a/2/text/')], 's:a0': [aid('text', '/t/a/0/text/')] };
+const texts = { 's:b1': [aid('text', '/t/b/1/text/')], 's:a2': [aid('text', '/t/a/2/text/')], 's:a0': [aid('text', '/t/a/0/text/')], 's:c1': [aid('text', '/c/h/1/text/')] };
 const study = (over: Partial<StudyAids> = {}): StudyAids => ({
-  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:a', href: '/t/list/', texts: 12, unit: ['maamarim', 'מאמרים'] }] },
+  aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:c', href: '/t/list/', texts: 12, unit: ['maamarim', 'מאמרים'] }] },
   notes: 1200, stories: { told: 3, tellers: 2 }, parts: ['search', 'guides', 'side', 'text', 'stories', 'notes'], ...over,
 });
 const guides = [{ classes: [{ id: 'r1' }] }] as unknown as Guide[];

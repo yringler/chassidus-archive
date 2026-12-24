@@ -19,23 +19,26 @@ const TEXTS = '../texts/data';
 /**
  * The books. `places`: the folder of ../texts/data with the classes' places. `list`: the page that lists the book's texts, on
  * the mini-sites' host, and what a text of it is called there, one and many, in English and Hebrew; a text's page is under it, at
- * its section. Tanya has none: a text page belongs to its chapter's page.
+ * its section, or where `page` puts it. Tanya has none: a text page belongs to its chapter's page.
  */
 export interface TextList { href: string; one: readonly [string, string]; many: readonly [string, string] }
 const MAAMAR = { one: ['maamar', 'המאמר'], many: ['maamarim', 'מאמרים'] } as const;
-export const BOOKS: Readonly<Record<string, { places: string; list: TextList | null }>> = {
+export const BOOKS: Readonly<Record<string, { places: string; list: TextList | null; page?: (section: string) => string }>> = {
   tanya: { places: 'follow', list: null },
   torah_or: { places: 'follow_torah_or', list: { href: '/likkutei-torah/torah-or/text/', ...MAAMAR } },
   likkutei_torah: { places: 'follow_likkutei_torah', list: { href: '/likkutei-torah/lt/text/', ...MAAMAR } },
   derech_mitzvosecha: { places: 'follow_derech_mitzvosecha', list: { href: '/derech-mitzvosecha/text/', one: ['text', 'הטקסט'], many: ['chapters and maamarim', 'פרקים ומאמרים'] } },
+  // As in Tanya, a text page is under its chapter's page; the list is an index of them.
+  rambam: { places: 'follow_rambam', list: { href: '/rambam/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/rambam/${section}/text/` },
 };
 
 interface Files { file: string; rows: number }
-interface TextMeta { files?: Files[]; maamarim?: string; copyright: string; license: string }
+interface Edition { title: string; he: string; copyright: string; license: string }
+interface TextMeta { files?: Files[]; maamarim?: string | string[]; version: string; version_he: string; copyright: string; license: string }
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean }
 interface TextRow { work: string; section: string }
-interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number }
+interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number; edition?: Edition }
 
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
@@ -66,14 +69,16 @@ function tanyaPage(subjects: readonly Subject[], s: Subject | undefined): string
 
 /** A book's chapters in order, with no class yet. */
 function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: readonly Subject[]): FollowChapter[] {
-  const { copyright, license } = meta;
-  const common = (sec: string, n: number) => ({ sec, book, n, file: textFile(book, sec), copyright, license, classes: [] });
+  const own: Edition = { title: meta.version, he: meta.version_he, copyright: meta.copyright, license: meta.license };
+  const common = (sec: string, n: number, { title, he, copyright, license } = own) =>
+    ({ sec, book, n, file: textFile(book, sec), edition: { en: title, he }, copyright, license, classes: [] });
   if (meta.maamarim) {
     const known = new Set(subjects.map((s) => s.sid));
-    const index = BOOKS[book]?.list?.href ?? null;
-    return lines<MaamarRow>(join(texts, meta.maamarim)).map((m, n) => ({
-      ...common(`${m.work}:${m.section}`, n), sids: m.sids.filter((s) => known.has(s)), title_he: m.title_he, part: { he: m.part_he, en: m.part_en },
-      page: index && `${index}${m.section.replace(/_/g, '-')}/`, paras: m.paras,
+    const { list, page } = BOOKS[book] ?? {};
+    const at = page ?? ((section: string) => (list ? `${list.href}${section}/` : null));
+    return [meta.maamarim].flat().flatMap((f) => lines<MaamarRow>(join(texts, f))).map((m, n) => ({
+      ...common(`${m.work}:${m.section}`, n, m.edition), sids: m.sids.filter((s) => known.has(s)), title_he: m.title_he, part: { he: m.part_he, en: m.part_en },
+      page: at(m.section.replace(/_/g, '-')), paras: m.paras,
     }));
   }
   const by = new Map(subjects.map((s) => [s.sid, s]));

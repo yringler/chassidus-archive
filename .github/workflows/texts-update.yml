@@ -37,7 +37,7 @@ jobs:
           python3 texts/scripts/update.py --version "$VERSION" | tee "$RUNNER_TEMP/report.txt"
       - name: Match again what was held back
         run: |
-          for book in tanya torah_or likkutei_torah derech_mitzvosecha; do
+          for book in tanya torah_or likkutei_torah derech_mitzvosecha rambam; do
             for n in 1 2 3 4; do python3 texts/scripts/follow_build.py place --book $book --cache "$RUNNER_TEMP/cache" --held --part $n/4 & pids="$pids $!"; done
             for p in $pids; do wait "$p"; done
             pids=

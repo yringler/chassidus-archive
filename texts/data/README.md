@@ -84,6 +84,14 @@
 - `method` may also be `sefaria_chapter` or `sefaria_part`: Sefaria's own division, with nothing looked for. Then `likeness` is null.
 - `sids` are a mitzvah's `sec:` ids in Derech Mitzvosecha. All the chapters of האמנת אלקות have the same one, and so do those of שורש מצות התפלה.
 
-`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for Torah Or too.
+`rambam-chapters-*.jsonl` and `follow_rambam/`: the Rambam's Mishneh Torah, whose text is not here either ([../docs/follow-rambam.md](../docs/follow-rambam.md)). One row a chapter, with `work`, `section`, `part_he`, `part_en`, `title_he`, `sids` and `paras` as above. What differs:
+
+- `section` is `<book>/<halachos>/<chapter>` (`zemanim/shabbos/3`), or `hakdamah/<text>` for the four texts of the introduction. The names are the addresses on the rambam site.
+- `edition` is there only when the text is not from the edition that `manifest.json` gives for the book: `title`, `he`, `license`, `copyright`. The introduction is Wikisource's.
+- There is no `method`: the chapters are Sefaria's own.
+
+`version_he` in `manifest.json` is the name of the edition in Hebrew. `maamarim` there is a list when the table is in several files.
+
+`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for the other books too.
 
 Not included: the title page, the approbations and the compiler's foreword.

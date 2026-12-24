@@ -197,6 +197,26 @@
    "module": "site:chapter"
   },
   {
+   "path": "/text/",
+   "module": "site:texts",
+   "title": {
+    "he": "לעקוב בפנים",
+    "en": "Follow along in the text"
+   },
+   "nav": {
+    "he": "לעקוב בפנים",
+    "en": "Follow in the text"
+   }
+  },
+  {
+   "path": "/:book/:hal/text/",
+   "module": "site:text"
+  },
+  {
+   "path": "/:book/:hal/:n/text/",
+   "module": "site:text"
+  },
+  {
    "path": "/sefer-hamitzvos/",
    "module": "site:mitzvos",
    "params": {},

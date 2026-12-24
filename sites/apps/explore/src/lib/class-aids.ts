@@ -16,7 +16,7 @@ export interface FollowIndex {
 }
 
 /** The works whose text is there (`BOOKS`, packages/data/src/follow.ts). */
-const WITH_TEXT: readonly string[] = ['work:tanya', 'work:torah_or', 'work:likkutei_torah', 'work:derech_mitzvosecha'];
+const WITH_TEXT: readonly string[] = ['work:tanya', 'work:torah_or', 'work:likkutei_torah', 'work:derech_mitzvosecha', 'work:rambam'];
 
 /**
  * The parts in the notes of a recording: null when it has none, or when the bar already lists its chapters (never both);
