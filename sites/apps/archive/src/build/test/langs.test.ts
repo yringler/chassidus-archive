@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { listOnce } from '@tlt/data-client';
 import type { Ordinal } from '@tlt/data/types';
 import languages from '../../pages/languages';
+import speakers from '../../pages/speakers';
 import { langHref, langPlan, type LangScope, SCOPED_LANGS } from '../../pages/a2/langs';
 import { catalog, LIST_MAX } from '../../pages/a2/list';
 import { scopePlan, under } from '../../pages/a2/scope';
@@ -129,6 +130,20 @@ describe('a language scope page', () => {
         expect(h).toContain('recordings only');
         for (const m of h.matchAll(/<li class="rec"[^>]*>/g)) expect(m[0]).toContain(` data-l="${p.lang}"`);
       }
+  });
+
+  it('says on a speaker’s page that is all in one language which it is, and leads back into it', () => {
+    let seen = 0;
+    for (const sp of big.speakers) {
+      const rows = catalog(big, sp.id).rows;
+      const l = big.index.l[rows[0]!];
+      if (!l || rows.some((o) => big.index.l[o] !== l)) continue;
+      seen++;
+      const h = speakers.render({ path: sp.path, data: { kind: 'speaker', id: sp.id } } as never, big, ctx);
+      expect(h).toContain(`<p class="langs"><t-e>All in `);
+      expect(h).toContain(`href="/languages/${l}"`);
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it('keeps thin pages out of search engines', () => {

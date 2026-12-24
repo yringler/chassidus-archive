@@ -182,10 +182,11 @@ export interface ScopeBody {
   pages: number;
   /** The page a group heading on a subject opens, or null (a plain label). */
   link: (g: Subject) => string | null;
-  /** Overrides the list's default grouping (the subject's parts or its best facet; a folder's sub-folders). */
+  /**
+   * Overrides the default grouping of a list (the subject's parts or its best facet; a folder's
+   * sub-folders) and of what an outline lists inline (by the subjects of its levels).
+   */
   grouping?: Grouping;
-  /** Name the speaker on the rows an outline lists inline (a scope that is not one speaker's). */
-  speakers?: boolean;
 }
 
 export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
@@ -225,7 +226,7 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
     }
     const restSubs = [...keyOf.values()].flatMap((x) => (x && x.e.k === 's' ? [model.subjects[x.e.i]!] : []));
     const ord = readingOrder(model, restSubs);
-    const g: Grouping = {
+    const byLevel: Grouping = {
       key: (o) => {
         const x = keyOf.get(o);
         return x ? elemKey(x.e) : '';
@@ -241,22 +242,23 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
       },
       rank: (k, n) => {
         if (!k) return 1e12;
-        const row = rest.find((o) => g.key(o) === k)!;
+        const row = rest.find((o) => byLevel.key(o) === k)!;
         const x = keyOf.get(row)!;
         const kind = kinds[x.level]!;
         return x.level * 1e9 + (ORDERED_LEVEL.has(kind) && x.e.k === 's' ? ord.get(String(x.e.i))! : -n);
       },
       within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
-      row: () => ({ speaker: !!q.speakers }),
+      row: () => ({ speaker: false }),
       id: (k) => (!k ? 'g-none' : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
       sub: bySeries(ctx, model),
       // The groups under the level that names them (parts, parshiyos, years …), as the outline above is.
       outer: {
-        key: (k) => (k ? String(keyOf.get(rest.find((o) => g.key(o) === k)!)!.level) : ''),
+        key: (k) => (k ? String(keyOf.get(rest.find((o) => byLevel.key(o) === k)!)!.level) : ''),
         head: (lk) => (lk ? ctx.ui(...LEVEL_HEAD[kinds[Number(lk)]!]) : ctx.ui('No subject listed', 'ללא נושא')),
         id: (lk) => `g-lv-${lk ? kinds[Number(lk)] : 'none'}`,
       },
     };
+    const g = q.grouping ?? byLevel;
     const sorted = sortGrouped(model, rest, g);
     const rb = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
     return (

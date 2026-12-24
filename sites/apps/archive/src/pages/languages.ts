@@ -230,13 +230,17 @@ function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
     page,
     pages,
     link,
-    speakers: !sp,
     // Not one speaker's: by speaker, each group leading to the speaker's recordings in this language.
+    // An outline's leftovers too: they are all of speakers with fewer than `SLICE_MIN` here.
     ...(sp
       ? {}
       : {
           grouping: {
             ...bySpeaker(ctx, model),
+            // There is no who-teaches table here, so the groups are the way in: past 30 the smallest speakers
+            // share one group, each row naming its speaker (40, the default, ran past the height limit).
+            maxGroups: 30,
+            singlesHead: (n: number) => ctx.ui(`Other speakers (${n})`, `מגידי שיעור נוספים (${n})`),
             links: (k: string) => {
               const id = k ? Number(k) : null;
               const t = langHref(model, l, [{ k: 'sp', id }]);

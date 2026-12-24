@@ -162,6 +162,22 @@ const OUTLINE: readonly [Facet[], [string, string]][] = [
 const SHORT_FACETS: ReadonlySet<Facet> = new Set<Facet>(['rebbe', 'work', 'genre', 'topic']);
 
 /**
+ * A speaker's page or slice that is all in one language says so under its lede: a language scope links
+ * here rather than to a copy (a2/langs.ts), and the reader stays in the language through this line, to
+ * the speaker's page in it when that is a narrower one, else to the language. `''` on a mixed page.
+ */
+function oneLanguage(ctx: Ctx, model: Model, id: SpeakerId | null, rows: readonly Ordinal[]): string {
+  const l = model.index.l[rows[0]!];
+  if (!l || rows.some((o) => model.index.l[o] !== l)) return '';
+  const t = langHref(model, l, [{ k: 'sp', id }]);
+  if (!t?.href.startsWith('/languages/')) return `<p class="langs">${allInLang(ctx, l)}</p>`;
+  const [en, he] = LANG_NAMES[l]!;
+  const sp = model.speaker(id);
+  const name = sp ? ctx.label(sp) : ctx.ui(...S.noSpeaker);
+  return `<p class="langs">${ctx.ui(`All in ${en}`, `הכול ב${he}`)} · <a href="${ctx.esc(t.href)}">${name} ${ctx.ui(`in ${en}`, `ב${he}`)}</a> <span class="count">${ctx.count(t.n)}</span></p>`;
+}
+
+/**
  * The speaker's languages, each count opening their recordings in that language. A speaker recorded in one
  * language only has no narrower page: the block says so and leads to the language.
  */
@@ -339,6 +355,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
       sp.recordings > tot(sp) && ctx.ui(`${ctx.count(sp.recordings)} listings with copies`, `${ctx.count(sp.recordings)} רישומים כולל עותקים`),
       srcs.map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k]))).join(', '),
     ]) +
+    oneLanguage(ctx, model, id, cat.rows) +
     (sp.role === 'rebbe_collection'
       ? `<p class="note">${ctx.ui('Sichos of the Rebbe, in his own voice: a short selection for each day. The program’s own site is', 'שיחות של הרבי, בקולו: קטע קצר לכל יום. אתר התוכנית:')} <a href="https://thedailysicha.com/" rel="external noopener">thedailysicha.com</a>.</p>`
       : sp.is_person || isRebbe(sp)
@@ -420,6 +437,7 @@ function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
   const main =
     `<h1>${heading} <span class="h-by">${speakerLabel(ctx, model, sc.sp)}</span>${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [subjects.map((x) => facetName(ctx, x.facet)).filter((x, k, l) => l.indexOf(x) === k).join(', '), nRecordings(ctx, sc.rows.length), all]) +
+    (page === 1 ? oneLanguage(ctx, model, sc.sp, sc.rows) : '') +
     body;
   const browse = [sp ? `sp=${sp.id}` : '', ...subjects.map((x) => `${x.facet}=${encodeURIComponent(x.slug)}`)].filter(Boolean).join('&');
   return ctx.layout({

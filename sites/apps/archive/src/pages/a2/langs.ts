@@ -23,7 +23,7 @@ import { isRebbe } from '@tlt/data/types';
 import { listOnce } from '@tlt/data-client';
 import type { Model } from '../../build/contract';
 import { catalog, LIST_MAX, PAGE, SLICE_MIN, UNLISTED } from './list';
-import { type Elem, elemKey, elemPath, type LevelKind, levelKeys, pageOf, rowSubjects } from './scope';
+import { type Elem, elemKey, elemPath, type LevelKind, levelKeys, pageOf, rowSubjects, scopePath, scopePlan } from './scope';
 
 /** The languages that get scope pages. */
 export const SCOPED_LANGS: readonly LangCode[] = ['yi', 'he', 'en'];
@@ -172,7 +172,12 @@ function planOf(model: Model, lang: LangCode, bySubject: ReadonlyMap<SubjectInde
       const e = c[0]!;
       const all = e.k === 'sp' ? catalog(model, e.id).rows : e.k === 's' ? listOnce(index, bySubject.get(e.i) ?? []) : null;
       if (all && all.length === rows.length && rowsKey(all) === rk) href = lelemPath(model, e);
-    } else if (sp) href = pageOf(model, sp.id, rows) ?? byRows.get(`${sp.id}|${rk}`) ?? null;
+    } else if (sp) {
+      // The speaker's page of this very chain first: two subjects can hold the same rows, and a
+      // "Tanya" count should open a page headed Tanya.
+      const own = scopePlan(model).scopes.get(scopePath(model, sp.id, c.slice(1) as Elem[]));
+      href = (own && rowsKey(own.rows) === rk ? own.path : null) ?? pageOf(model, sp.id, rows) ?? byRows.get(`${sp.id}|${rk}`) ?? null;
+    }
     if (!href) {
       href = `/languages/${lang}${c.map((e) => lelemPath(model, e)).join('')}`;
       if (scopes.has(href)) throw new Error(`language scope ${href}: two row sets for one path`);
