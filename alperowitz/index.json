@@ -11,7 +11,28 @@
   "drive_audio_or_video": 1161,
   "drive_gb": 82.7,
   "r2": "bucket chassidus, prefix alperowitz/ (staging/<id>.<ext>)",
-  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 1160,
+   "hours": 1229.1,
+   "in_r2": 751,
+   "in_r2_hours": 811.1,
+   "held": 409,
+   "held_hours": 418.0,
+   "held_as_copy_of": {
+    "otzer": 320,
+    "alperowitz/drive": 85,
+    "chasidut": 3,
+    "ytchassidus": 1
+   },
+   "flagged": {
+    "longer": 9,
+    "partial": 6,
+    "unclear": 25,
+    "too_short": 3
+   },
+   "as_of": "2026-12-25"
+  }
  },
  "files": [
   {
@@ -21,6 +42,10 @@
   {
    "path": "data/catalog/files/",
    "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
   },
   {
    "path": "data/sync_state.json",

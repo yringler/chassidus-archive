@@ -10,7 +10,22 @@
   "drive_audio_or_video": 233,
   "drive_gb": 3.0,
   "r2": "bucket chassidus, prefix greenwald/ (staging/<id>.<ext>)",
-  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 233,
+   "hours": 268.6,
+   "in_r2": 232,
+   "in_r2_hours": 267.0,
+   "held": 1,
+   "held_hours": 1.6,
+   "held_as_copy_of": {
+    "greenwald/drive": 1
+   },
+   "flagged": {
+    "unclear": 3
+   },
+   "as_of": "2026-12-25"
+  }
  },
  "files": [
   {
@@ -20,6 +35,10 @@
   {
    "path": "data/catalog/files/",
    "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
   },
   {
    "path": "data/sync_state.json",

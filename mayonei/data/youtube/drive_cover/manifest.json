@@ -4,14 +4,16 @@
  "format":"jsonl",
  "sorted_by":"n",
  "shard_rows":200,
- "rows":795,
- "bytes":188182,
- "fields":["n","video_id","drive_item","recording","length_diff_s","title_score","method","in_sample"],
+ "rows":1101,
+ "bytes":270313,
+ "fields":["n","video_id","place","item","recording","length_diff_s","title_score","method","in_sample"],
  "built_by":"ytchassidus/scripts/drive_cover.py",
  "shards":[
-  {"file":"ids-000008-000494.jsonl","rows":200,"key_min":8,"key_max":494,"bytes":46697,"sha256":"94253c5467d2081f7dbd58d041253ee89966b1eb42b436490036e03c6db0d64e"},
-  {"file":"ids-000495-000711.jsonl","rows":200,"key_min":495,"key_max":711,"bytes":47213,"sha256":"6ed9051be81a0388d178a026ef2f01f20c25d6f0cc3b3a807ac5f12efd87d172"},
-  {"file":"ids-000712-000941.jsonl","rows":200,"key_min":712,"key_max":941,"bytes":47552,"sha256":"b8ce8542c9e9a61ee9b03160e489e8b468fabffdbd83c9a2d95c5852a6b9f06e"},
-  {"file":"ids-000942-001159.jsonl","rows":195,"key_min":942,"key_max":1159,"bytes":46720,"sha256":"e21a9df31a5ff3fbf6e32636e519a0354f8db6c043079797075dff36294e29f4"}
+  {"file":"ids-000003-000224.jsonl","rows":200,"key_min":3,"key_max":224,"bytes":48368,"sha256":"86caf0ae16d72e5c23cdfb3431142150a1a6caebd699a19d5f84d533ee56e635"},
+  {"file":"ids-000225-000432.jsonl","rows":200,"key_min":225,"key_max":432,"bytes":48500,"sha256":"53c63b68e69991175f26bf4088d623c15213c52b1e921c4e2dd1c9c81c35050a"},
+  {"file":"ids-000433-000638.jsonl","rows":200,"key_min":433,"key_max":638,"bytes":49165,"sha256":"61436d07fb8d973ccdfb669a6d0b71080122ff58973d6aaa774ef8eb7cc6fa9a"},
+  {"file":"ids-000639-000841.jsonl","rows":200,"key_min":639,"key_max":841,"bytes":48945,"sha256":"911ce6fdc71ffd3b05f7b92e13b7302c6727f72c52b09ca9a48f68914144ed96"},
+  {"file":"ids-000842-001055.jsonl","rows":200,"key_min":842,"key_max":1055,"bytes":50147,"sha256":"b629dc008401ab41538eef8c1ebc5cf6688a68b079ae765fef264252eecf4f93"},
+  {"file":"ids-001056-001159.jsonl","rows":101,"key_min":1056,"key_max":1159,"bytes":25188,"sha256":"72e2310b3ce6efd30d2f9fb07c153a47ebc57e5922ebef32062760ba85027804"}
  ]
 }

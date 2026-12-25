@@ -12,7 +12,43 @@
   "channel": "https://www.youtube.com/@mayonaiyisroel",
   "videos": 1159,
   "r2": "bucket chassidus, prefix mayonei/ (staging/<id>.<ext>)",
-  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 2496,
+   "hours": 2961.7,
+   "in_r2": 1639,
+   "in_r2_hours": 1867.8,
+   "held": 857,
+   "held_hours": 1093.9,
+   "held_as_copy_of": {
+    "ytchassidus": 363,
+    "mayonei/drive": 207,
+    "otzer": 170,
+    "hm": 97,
+    "chasidut": 20
+   },
+   "flagged": {
+    "longer": 78,
+    "partial": 41,
+    "unclear": 84,
+    "too_short": 3
+   },
+   "as_of": "2026-12-25"
+  },
+  "channel_cover": {
+   "drive": {
+    "videos": 1066,
+    "hours": 1310.6
+   },
+   "archive": {
+    "videos": 35,
+    "hours": 73.5
+   },
+   "neither": {
+    "videos": 58,
+    "hours": 141.5
+   }
+  }
  },
  "files": [
   {
@@ -22,6 +58,14 @@
   {
    "path": "data/catalog/files/",
    "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/youtube/drive_cover/",
+   "about": "channel videos that the Drive or the archive has, by title and length; drive_cover.json has the counts"
   },
   {
    "path": "data/sync_state.json",

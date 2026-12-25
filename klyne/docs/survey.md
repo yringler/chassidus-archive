@@ -6,6 +6,8 @@ A second public Drive folder, "קול יוסף" (added 2026-12-24): a collection
 
 **Teacher.** Teacher: unified speaker 66, from the folder title.
 
-**Estimated.** About 216 hours, roughly 140 not in the archive (estimate; no audio compared yet). 34 files are the size in bytes of files on the Heichal Menachem Monsey Drive.
+**Measured, 2026-12-25.** All 312 audio and video files (two more rows, `skipped`, are PDFs without an extension), 324.4 hours. In R2: 206 (187.9 h). Held as copies of recordings we have: 106 (136.5 h), of ytchassidus 89, chasidut 9, hm 6, heichalmonsey/drive 2. In R2 and flagged: longer 4, partial 4, unclear 3.
+
+**Estimated before that (2026-12-24).** About 216 hours, roughly 140 not in the archive (estimate; no audio compared yet). 34 files are the size in bytes of files on the Heichal Menachem Monsey Drive.
 
 **Method.** The Drive was listed from its public folder pages and every file's size read with a request for its first byte. An equal size in bytes is strong evidence of the same file; an equal length or title is only a reason to listen. Whether a file is a copy is decided by audio (`drive-sync/scripts/audio_match.py`), not by this survey.
