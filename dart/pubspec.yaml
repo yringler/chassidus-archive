@@ -1,0 +1,9 @@
+name: chassidus_archive_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+workspace:
+  - chassidus_archive_data
+  - chassidus_archive_snapshot

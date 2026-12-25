@@ -1,0 +1,103 @@
+/** What the phone app gets of the archive. Everything here is invented. */
+import type { FollowChapter, RecordingNotes, Subject } from '@tlt/data/types';
+import { describe, expect, it } from 'vitest';
+import { catalogOf, contentsOf, notesOf, type Inputs } from '../src/build';
+
+const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
+  ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
+
+const subjects = [
+  subject({ sid: 'work:x', facet: 'work', label_he: 'ספר' }),
+  subject({ sid: 'sec:x:1', facet: 'section', parent: 0 }),
+  subject({ sid: 'tag:t', facet: 'tag' }),
+  subject({ sid: 'piece:m', facet: 'piece', parent: 1 }),
+  subject({ sid: 'piece:folder', facet: 'piece', parent: 0 }),
+  subject({ sid: 'topic:unused', facet: 'topic' }),
+];
+
+/** Six recordings: 0 and 5 in a series, 1 a copy of 0, 2 a duplicate, 3 has no audio, 4 is a piece of 0. */
+const inputs = {
+  index: {
+    n: 6,
+    id: ['a', 'b', 'c', 'd', 'e', 'f'], t: ['A', 'B', 'C', 'D', 'E', 'F'], sp: [1, 1, 1, 1, 1, 2], d: [60, 60, 60, 60, 60, null],
+    l: ['en', 'en', 'en', 'en', 'en', null], p: [1, 1, 1, 1, 1, 2], f: [[3, 2], [], [], [], [], [4]],
+    c: [null, 0, null, null, null, null], dup: [0, 0, 1, 0, 0, 0], pc: [null, null, null, null, 0, null],
+    se: [7, 7, 7, 7, 7, 7], u: [null, null, null, null, null, null],
+  },
+  audio: { play_bases: ['https://p/'], link_bases: [], pb: [0, 0, 0, null, 0, 0], pu: ['a', 'b', 'c', null, 'e', 'f'], lb: [null, null, null, null, null, null], lu: [null, null, null, null, null, null] },
+  subjects,
+  speakers: [{ id: 1, name_en: 'One', name_he: null, role: 'teacher' }, { id: 2, name_en: 'Two', name_he: null, role: 'rebbe' }, { id: 3, name_en: 'None', name_he: null, role: 'teacher' }],
+  series: [{ id: 7, name: 'Series', r: [5, 0, 1] }],
+  units: [],
+  pieces: [{ sid: 'piece:m', kind: 'maamar' }, { sid: 'piece:folder', kind: 'folder' }],
+  manifest: { build: 'b', counts: { by_src: {} } },
+  retired: [{ id: 3, to: 7 }, { id: 4, to: 99 }],
+} as unknown as Inputs;
+
+describe('the catalog', () => {
+  const { catalog, at } = catalogOf(inputs);
+
+  it('has each recording that plays, once', () => {
+    expect(catalog.recordings.id).toEqual(['a', 'f']);
+    expect([...at]).toEqual([[0, 0], [5, 1]]);
+  });
+
+  it('says where what an old id named is now, if it is here', () => {
+    expect(catalog.moved).toEqual({ recordings: { b: 'a' }, groups: { 's-3': 's-7' } });
+  });
+
+  it('leaves out the test uploads', () => {
+    const id = ['a', 'b', 'c', 'd', 'e', '20330'];
+    expect(catalogOf({ ...inputs, index: { ...inputs.index, id } } as Inputs).catalog.recordings.id).toEqual(['a']);
+  });
+
+  it('keeps the subjects a reader can browse, with what they are under', () => {
+    expect(catalog.subjects.map((s) => [s.id, s.parent])).toEqual([['work:x', null], ['sec:x:1', 0], ['piece:m', 1]]);
+    expect(catalog.recordings.subjects).toEqual([[2], []]);
+  });
+
+  it('keeps a series in its own order, and only the speakers who are heard', () => {
+    expect(catalog.groups).toEqual([{ id: 's-7', t: 'Series', r: [1, 0] }]);
+    expect(catalog.recordings.group).toEqual([0, 0]);
+    expect(catalog.speakers.map((s) => s.role)).toEqual(['teacher', 'rebbe']);
+  });
+});
+
+describe('notes', () => {
+  const notes = (n: Partial<RecordingNotes>): RecordingNotes =>
+    ({ langs: ['en'], lang: 'en', made: '2026-12-25', map: false, rough: false, summary: null, outline: [], questions: [], moments: [], ...n }) as unknown as RecordingNotes;
+
+  it('takes only the stories of the moments', () => {
+    const moment = (kind: string, gist: [string, null] | null) => ({ s: 5, e: 9, kind, title: [kind, null], gist, extent: 'full' });
+    const n = notesOf(notes({ moments: [moment('story', ['told', null]), moment('mashal', ['m', null]), moment('story', null)] as unknown as RecordingNotes['moments'] }))!;
+    expect(n.stories).toEqual([[5, ['story', null], ['told', null]]]);
+    expect(n.notice[0]).toMatch(/AI/);
+  });
+
+  it('is null when nothing is left to read', () => {
+    expect(notesOf(notes({}))).toBeNull();
+  });
+});
+
+describe('the contents of a book', () => {
+  const edition = { edition: { en: 'E', he: 'ה' }, copyright: 'C', license: 'L' };
+  const chapter = (c: Partial<FollowChapter>): FollowChapter => ({ title_he: null, part: null, ...edition, ...c }) as FollowChapter;
+  const list = [
+    subject({ sid: 'work:r', facet: 'work' }),
+    subject({ sid: 'sec:r:h', facet: 'section', parent: 0, label_en: 'Halachos' }),
+    subject({ sid: 'sec:r:h/1', facet: 'section', parent: 1, label_en: 'Chapter 1', n: 1 } as Partial<Subject> & Pick<Subject, 'sid' | 'facet'>),
+  ];
+  const place = (): { pack: number; classes: number[]; opens: number[] } => ({ pack: 0, classes: [], opens: [] });
+
+  it('puts a chapter under its halachos, in their part, and names the edition once', () => {
+    const book = contentsOf('r', [
+      chapter({ sec: 'r:h/1', sids: ['sec:r:h/1'], part: { en: 'Sefer', he: 'ספר' } }),
+      chapter({ sec: 'r:m', sids: [], title_he: 'מאמר', part: { en: 'Sefer', he: 'ספר' } }),
+    ], list, place);
+    const [sefer] = book.nodes;
+    expect(sefer!.nodes[0]!.name[0]).toBe('Halachos');
+    expect(sefer!.nodes[0]!.chapters[0]).toMatchObject({ sec: 'r:h/1', n: 1 });
+    expect(sefer!.chapters[0]).toMatchObject({ sec: 'r:m', n: null, name: [null, 'מאמר'] });
+    expect(book.credits).toHaveLength(1);
+  });
+});

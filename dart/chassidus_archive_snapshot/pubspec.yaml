@@ -1,0 +1,30 @@
+name: chassidus_archive_snapshot
+description: >-
+  The Chassidus Shiurim Archive as Flutter assets: the catalog, the class
+  notes and the sefarim, so an app has everything but the audio offline. Pairs
+  with chassidus_archive_data.
+# Versions are 1.<YYYYMMDD>.<n>; the publish workflow sets them from the tag.
+version: 1.20261225.0
+repository: https://github.com/yringler/chassidus-archive/tree/main/dart/chassidus_archive_snapshot
+topics:
+  - judaism
+  - torah
+  - audio
+
+environment:
+  sdk: ^3.8.0
+
+resolution: workspace
+
+dev_dependencies:
+  chassidus_archive_data: ^1.0.0
+  lints: ^6.0.0
+  test: ^1.25.0
+
+# Bundled by the Flutter app that depends on this package, under
+# packages/chassidus_archive_snapshot/. That needs no Flutter dependency here.
+flutter:
+  assets:
+    - data/v1/
+    - data/v1/notes/
+    - data/v1/texts/
