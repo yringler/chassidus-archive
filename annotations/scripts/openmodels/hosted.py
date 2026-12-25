@@ -21,7 +21,7 @@ SPENT = [0.0]
 def chat(model, prompt, effort, most):
     if SPENT[0] > most:
         raise RuntimeError("spending limit")
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 32000, "reasoning": {"effort": effort}, "usage": {"include": True}}
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "reasoning": {"effort": effort}, "usage": {"include": True}}
     for n in range(4):
         t = time.time()
         try:
@@ -32,11 +32,11 @@ def chat(model, prompt, effort, most):
             SPENT[0] += u.get("cost") or 0
             g = (c["message"].get("content") or "").strip()
             k = re.search(r"^# ", g, re.M)
-            if not k and n < 3:
+            if not k and n < 1:             # it thought to the limit: one more try, no more
                 continue
             return {"guide": g[k.start():] if k else g, "finish": c["finish_reason"], "in": u["prompt_tokens"], "out": u["completion_tokens"],
                     "thinking": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"), "cost": u.get("cost"), "provider": d.get("provider"),
-                    "s": round(time.time() - t, 1)}
+                    "s": round(time.time() - t, 1), "tries": n + 1}
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:200]
             if e.code in (400, 401, 402, 403) or n == 3:

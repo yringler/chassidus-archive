@@ -13,12 +13,13 @@ import sys
 
 
 def text(folder, i):
-    if folder == "reference":
-        return None
-    for p in (f"{folder}/{i}.md", f"{folder}/{i}.checked.json"):
-        if os.path.exists(p):
-            t = open(p, encoding="utf-8").read()
-            return json.loads(t)["guide"] if p.endswith(".json") else t
+    for f in folder.split(","):                  # the first that has a whole guide; a checked one that broke off: its draft
+        for p in (f"{f}/{i}.md", f"{f}/{i}.checked.json", f"{f}/{i}.draft.json"):
+            if os.path.exists(p):
+                t = open(p, encoding="utf-8").read()
+                t = json.loads(t)["guide"] if p.endswith(".json") else t
+                if len(t.split()) >= 300:
+                    return t
     return None
 
 
@@ -30,7 +31,7 @@ def main(work, out, key, *arms):
         for n, f in arms:
             p = f"{work}/{i}/reference.md"
             t = (open(p, encoding="utf-8").read() if os.path.exists(p) else None) if f == "reference" else text(f, i)
-            if t and len(t.split()) > 100:
+            if t and len(t.split()) >= 300:
                 t = re.sub(r"^\s*# .*\n+", "", t.strip()).replace("**", "").replace("*", "")
                 have[n] = re.sub(r"[ \t]+\n", "\n", t).strip() + "\n"
             else:
