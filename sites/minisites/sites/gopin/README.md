@@ -4,7 +4,7 @@ The mini-site at `/gopin/` (spec: [../../../docs/minisites/gopin.md](../../../do
 
 Build: `npm run build:mini -- --site gopin` (in `sites/`). Shots: `SHOTS="home=/gopin/,tanya=/gopin/tanya/" node minisites/sites/gopin/test/shots.mjs` (light/dark × en/he into `test/shots/`, gitignored; `FULL=1` for full pages).
 
-Selection `{"speaker": 40}` over the default sources (hm, otzer, chasidut, and since 2026-12-22 the @chassidus channel): 1,278 recordings, 1,226 h.
+Selection `{"speaker": 40}` over the default sources (since 2026-12-22 with the @chassidus channel, since 2026-12-25 with the copied Drives, of which Mayonei Yisroel is most of his): 2,324 recordings, 2,396 h.
 
 ## Modules
 

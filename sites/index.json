@@ -322,6 +322,10 @@
       "about": "R' Yoel Kahn's chazaras (yoelchazara) as a default mini-site source (2026-12-23): rows and hours gained per site, blank tapes left out, their own category (owner decision 20) and the Chazara section of reb-yoel"
     },
     {
+      "path": "docs/minisites/drives-default.md",
+      "about": "the six copied Google Drives (mayonei, heichalmonsey, alperowitz, klyne, greenwald, kaplan) as default mini-site sources (2026-12-25): rows and hours before and after per site, what changed on reb-zushe, gopin and hemshechim"
+    },
+    {
       "path": "docs/minisites/sippurim.md",
       "about": "mini-site spec: sippurim — סיפורים, with people's memories in their own section"
     },

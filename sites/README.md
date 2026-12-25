@@ -21,6 +21,7 @@ This project holds the design and the code of four public websites built from th
 | chasidut.net as a default mini-site source: growth per site, which sites took it, which are pinned and need a replan or a field | [docs/minisites/chasidut-default.md](docs/minisites/chasidut-default.md) |
 | The @chassidus YouTube channel as a default mini-site source (2026-12-21): growth per site, which sites took it, which are pinned and why, the data gaps it exposed | [docs/minisites/ytchassidus-default.md](docs/minisites/ytchassidus-default.md) |
 | R' Yoel Kahn's chazaras as a default mini-site source (2026-12-23): what each site gained, their own category (owner decision 20) and the Chazara section of reb-yoel | [docs/minisites/yoelchazara-default.md](docs/minisites/yoelchazara-default.md) |
+| The six copied Google Drives as default mini-site sources (2026-12-25): what each site gained and what changed on reb-zushe, gopin and hemshechim | [docs/minisites/drives-default.md](docs/minisites/drives-default.md) |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |

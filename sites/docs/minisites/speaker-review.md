@@ -68,3 +68,14 @@ The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +36
 - Sites already built stay. Every speaker site's speaker is over 300 h except the owner's exceptions: Rabbi Baras (102.1 h), Reb Michoel Seligson (209.8 h) and Reb Noson Gurary (262.8 h). Reb Meilich Zwiebel is just over, at 305.5 h.
 - Over 300 h with no site of their own, verdicts unchanged: the Rebbe (2,363 h, covered by `kol-rabbeinu`), Reb Leima Wilhelm (558.3 h, `hemshechim`), Reb Elazar Nisan Rubin (501.6 h, `rambam`), Reb Shloime Schwartzberg (324.3 h, `rambam`), Reb Manis Friedman (324.2 h, covered).
 - Between 250 and 300 h, no longer considered: Charitonov 287.3, Slavaticki 255.9, Sofer 252.9.
+
+**After the copied Google Drives (pipeline d1-20, 2026-12-25).** 3,452 files of six Drives entered the data build ([drives-default.md](drives-default.md)). Counted hours; the new verdicts are pending owner review.
+
+| Speaker (id) | Hours before → after | Proposed verdict |
+|---|---|---|
+| Rabbi Naftali Erlanger (10005) | 61.2 → 318.7 | newly over 300 h. No site for now: 259 of his 311 recordings are Tanya, from Mayonei Yisroel, and the `tanya` site shows them by chapter beside the other teachers |
+| Reb Meilich Zwiebel (77) | 299.7 → 300.4 | has a site (`reb-meilich`) |
+| Rabbi Nochum Greenwald (10033) | 10.9 → 277.9 | under 300 h: not considered |
+| Reb Yakov Moshe Wallberg (44) | 254.1 → 299.5 | under 300 h, by half an hour: he crosses with the next recording |
+
+The largest gains among speakers with a site: Gopin +1,169 h, Alperovitz +804, Kaplan +183, Klyne +173 and R' Chaim Shalom Deitsch +110. Reb Leima Wilhelm (no site; `hemshechim`) gains 210 h, nearly all Hemshech Ayin-Beis.
