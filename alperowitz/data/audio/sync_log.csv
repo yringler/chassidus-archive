@@ -1,2 +1,3 @@
 ﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
 2026-12-24T22:13:26Z,2026-12-24T22:14:38Z,72,"--project alperowitz --no-build --only 1gck-i7i3nyNid2S-bzYVmzZE5AB7ygHE,1qMbrzGfoiOHjBfadbsz84TDOaLW27tG6,1Z7S1YLXZ3CNggPV7f4ZaG-WDfUCpjb3p --jobs 3 --show 0 --tmp-dir ../tmp",copy-1,1258,0,3,new=3,held=1;new=2,0,529127556,58872562,2.044,
+2026-12-25T01:42:18Z,2026-12-25T02:42:50Z,3632,--project alperowitz --no-build --max-gb 40 --jobs 5 --show 0 --tmp-dir ../tmp,copy-1,1258,3,619,held=1;new=1158;noop=2,failed=1;held=227;new=388;not_started=1,1,40006164193,23179047091,407.224,
