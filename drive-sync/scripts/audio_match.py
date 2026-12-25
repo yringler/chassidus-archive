@@ -62,6 +62,7 @@ MAX_SPEED = 0.03
 SPEECH_DB = 12
 NEAR_OK = 0.5                   # settle(): a window at the place its neighbours point to
 PLACE_S = 3
+NOISY = 3                       # doubtful()
 FLAT_DB = 1.0
 LAG_S = 180                     # archive: how far around the expected place to search, once a first window has matched
 FIRST_LAG_S = 60                # ... and for the first window (ytchassidus Q_PAD_S: one window, then the profile)
@@ -236,6 +237,16 @@ def _hole_silent(e, a: float, b: float, step: float) -> bool:
 
 
 RANK = {"same": 6, "longer": 4, "partial": 3, "unclear": 1, "different": 0}
+
+
+def doubtful(found: list) -> dict:
+    """The best judgement, unless the file is one that resembles everything: some noisy tapes (a farbrengen recorded from
+    afar) reach DIFF against many unrelated recordings, and once SAME by chance. A `same` under STRICT with NOISY or
+    more other likenesses is `unclear`: uploaded and flagged, not held."""
+    j = found[0][1]
+    if j["verdict"] in HOLD and (j["score"] or 0) < STRICT and len(found) > NOISY:
+        return {**j, "verdict": "unclear"}
+    return j
 
 
 # ---------------------------------------------------------------- the copied sources' own envelopes
@@ -505,6 +516,7 @@ class Matcher:
                 found.sort(key=lambda x: (-RANK[x[1]["verdict"]], -(x[1]["score"] or 0), x[0]))
                 if found:
                     o, j = found[0]
+                    j = doubtful(found)
                     res = {**base, "verdict": j["verdict"], "same_as": o, "score": j["score"], "head_s": j.get("head_s"),
                            "tail_s": j.get("tail_s"), "extra_s": j.get("extra_s"), "method": "audio_envelope", "via": j.get("via", "copied"),
                            "contained_in": o if j["verdict"] in HOLD and max(j.get("head_s") or 0, j.get("tail_s") or 0) > END_S else None,

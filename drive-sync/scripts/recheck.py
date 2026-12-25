@@ -54,7 +54,7 @@ def apply(pdir, cfg) -> int:
         files = s.manifest["files"]
         for i, r in got.items():
             e, m = files.get(i), r["match"]
-            if not e or e["status"] not in ("uploaded", "held") or e["match"].get("matcher") == M.VERSION \
+            if not e or e["status"] not in ("uploaded", "held") or (e["match"].get("matcher") == M.VERSION and e["match"]["verdict"] == m["verdict"]) \
                     or e["match"].get("sha256") != m["sha256"]:
                 n["left"] += 1
                 continue

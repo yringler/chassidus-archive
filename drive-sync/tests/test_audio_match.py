@@ -80,6 +80,10 @@ def main():
     mixed = np.r_[a[: 240 * 25], b[: 240 * 25]]
     check(v(mixed, a) == "partial", "half of it another class: partial")
     check(np.abs(M.unpack(M.pack(a)) - a).max() <= 0.21, "packing keeps an envelope to 0.2 dB")
+    like = [(f"x:{k}", {"verdict": "unclear", "score": 0.5}) for k in range(3)]
+    check(M.doubtful([("a:1", {"verdict": "same", "score": 0.77})] + like)["verdict"] == "unclear", "a weak copy of a tape that resembles everything is not held")
+    check(M.doubtful([("a:1", {"verdict": "same", "score": 0.77})])["verdict"] == "same" and M.doubtful(
+        [("a:1", {"verdict": "same", "score": 0.9})] + like)["verdict"] == "same", "a weak copy alone, or a strong one, is")
     with tempfile.TemporaryDirectory() as td:
         st = M.Store(Path(td))
         m = M.Matcher(st, None)
