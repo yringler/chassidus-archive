@@ -55,7 +55,7 @@ def apply(pdir, cfg) -> int:
         for i, r in got.items():
             e, m = files.get(i), r["match"]
             if not e or e["status"] not in ("uploaded", "held") or (e["match"].get("matcher") == M.VERSION and e["match"]["verdict"] == m["verdict"]) \
-                    or e["match"].get("sha256") != m["sha256"]:
+                    or e["match"].get("sha256") != m["sha256"] or e["match"]["verdict"] != r["was"]:      # checked again since: an old answer
                 n["left"] += 1
                 continue
             n[f"{e['status']}: {e['match']['verdict']} -> {m['verdict']}"] += 1

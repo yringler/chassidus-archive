@@ -84,6 +84,9 @@ def main():
     check(M.doubtful([("a:1", {"verdict": "same", "score": 0.77})] + like)["verdict"] == "unclear", "a weak copy of a tape that resembles everything is not held")
     check(M.doubtful([("a:1", {"verdict": "same", "score": 0.77})])["verdict"] == "same" and M.doubtful(
         [("a:1", {"verdict": "same", "score": 0.9})] + like)["verdict"] == "same", "a weak copy alone, or a strong one, is")
+    top, more = ("a:1", {"verdict": "same", "score": 0.976}), [(f"b:{k}", {"verdict": "partial", "score": 0.98}) for k in range(3)]
+    check(M.doubtful([top] + more)["verdict"] == "unclear", "a strong copy of one tape that also matches three others is not held")
+    check(M.doubtful([top] + more[:2])["verdict"] == "same", "a strong copy that matches two others is")
     with tempfile.TemporaryDirectory() as td:
         st = M.Store(Path(td))
         m = M.Matcher(st, None)

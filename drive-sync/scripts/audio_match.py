@@ -242,9 +242,11 @@ RANK = {"same": 6, "longer": 4, "partial": 3, "unclear": 1, "different": 0}
 def doubtful(found: list) -> dict:
     """The best judgement, unless the file is one that resembles everything: some noisy tapes (a farbrengen recorded from
     afar) reach DIFF against many unrelated recordings, and once SAME by chance. A `same` under STRICT with NOISY or
-    more other likenesses is `unclear`: uploaded and flagged, not held."""
+    more other likenesses is `unclear`: uploaded and flagged, not held. So is a `same` at any score with NOISY or more
+    other definite matches (same, longer, partial): a true copy had two at most among 2,100 held files (2026-12-25)."""
     j = found[0][1]
-    if j["verdict"] in HOLD and (j["score"] or 0) < STRICT and len(found) > NOISY:
+    definite = sum(x["verdict"] not in ("unclear", "different") for _, x in found[1:])
+    if j["verdict"] in HOLD and (definite >= NOISY or ((j["score"] or 0) < STRICT and len(found) > NOISY)):
         return {**j, "verdict": "unclear"}
     return j
 

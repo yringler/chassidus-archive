@@ -4,7 +4,7 @@ Classes given at Heichal Menachem in Monsey, from its Drive "שיעורי חסי
 
 Drive: 1437 files, last modified 2017-12-21 to 2026-12-23 (2017: 3, 2018: 32, 2019: 128, 2021: 223, 2022: 632, 2023: 111, 2024: 101, 2025: 85, 2026: 122). Channel: 1649 videos, 1891 hours, listing dates 2012-12-25 to 2026-12-24 (approximate).
 
-**Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
+**Status, 2026-12-25:** every audio and video file of the Drive (1,428) is compared by audio and copied: `data/audio/files/` says for each whether it is in R2 (`uploaded`) or a copy of a recording the archive has (`held`, `same_as`). The channel's videos are not compared yet, and the spoken language is not detected yet.
 
 | Path | What |
 |---|---|
