@@ -18,10 +18,10 @@ KEY = os.environ.get("OPENROUTER_API_KEY")
 SPENT = [0.0]
 
 
-def chat(model, prompt, effort, most, start="# "):
+def chat(model, prompt, effort, most, start="# ", cap=20000):
     if SPENT[0] > most:
         raise RuntimeError("spending limit")
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "reasoning": {"effort": effort}, "usage": {"include": True},
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": cap, "reasoning": {"enabled": False} if effort == "none" else {"effort": effort}, "usage": {"include": True},
             "provider": {"sort": "price"}}
     for n in range(4):
         t = time.time()
