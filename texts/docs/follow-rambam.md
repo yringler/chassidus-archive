@@ -12,7 +12,7 @@ The owner asked for it on 2026-12-24. It is on the rambam site: one page for eac
 
 These are all the Yiddish classes on the Rambam that have a full transcript: 1,018 of Reb Elazar Nisan Rubin's, chapter by chapter through the whole work, 96 from the @chassidus channel and one of Reb Yoel Kahn's. 16,497 stays on a halacha, 41,780 sure readings. Every one of the 1,009 sections has at least one class that reads from it. Of the 56 with nothing found, 55 are from the channel and one is a siyum (`rid:3345`).
 
-**The English classes can't be followed.** They are 2,373 of the archive's 3,440. Their transcripts write the Hebrew that the teacher reads in English letters, so there is nothing to compare with the Hebrew text.
+The English classes, 2,378 of them, were added a day later: [follow-english.md](follow-english.md). The numbers here are without them.
 
 ## The text
 

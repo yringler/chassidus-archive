@@ -4,11 +4,13 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
     python3 texts/scripts/follow_build.py place --cache DIR [--part 1/4]     # one file for each class in DIR/placed; goes on where it stopped
     python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/
     python3 texts/scripts/follow_build.py place|write --cache DIR --held     # only the classes update.py held readings of
+    python3 texts/scripts/follow_build.py place|write --cache DIR --spoken en   # only the English classes
     python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
 
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
-Classes are chosen by the catalogs and need a full transcript by the model of the language spoken. English
-transcripts spell Hebrew in English letters, so English classes have no row.
+Classes are chosen by the catalogs and need a full transcript by the model of the language spoken. A transcript in
+English spells the Hebrew that is read in English letters, so an English class needs one by the Hebrew model as well,
+and is matched by that; without it, it has no row (../docs/follow-english.md).
 """
 import argparse
 import collections
@@ -47,7 +49,10 @@ def background(lang):
 def classes(book):
     """[(catalog row, transcript row)]: every recording on the book with a transcript that can be used."""
     spoken = T.spoken_langs()
-    files, _ = wanted.choose(list(sources.jsonl("transcripts/data/files/*/*.jsonl")), spoken)
+    rows = list(sources.jsonl("transcripts/data/files/*/*.jsonl"))
+    files, _ = wanted.choose(rows, spoken)
+    hebrew, _ = wanted.choose([r for r in rows if r["lang"] == "he" and spoken.get(r["qid"]) == "en"], {})
+    files = {**files, **hebrew}
     return sorted(((t, files[t["qid"]]) for t in sources.targets()
                    if book.has(t) and t["qid"] in files
                    and files[t["qid"]]["lang"] in F.DROP and "genre:rebbe_voice" not in t["genre"]), key=lambda x: x[0]["qid"])
@@ -148,7 +153,7 @@ def place(a):
     book = books.BOOKS[a.book]()
     folder = placed(a)
     os.makedirs(folder, exist_ok=True)
-    matchers, done = {}, 0
+    matchers, done, spoken = {}, 0, T.spoken_langs()
     only = some(a, book)
     for t, f in [x for x in classes(book) if only is None or x[0]["qid"] in only][n - 1::of]:
         out = os.path.join(folder, f"{t['qid'].replace(':', '-')}.json")
@@ -163,7 +168,7 @@ def place(a):
         grade, _ = T.grade(doc)
         vs = [] if grade == "D" else matchers[lang].place(doc, book.catalog(t), book.wider(t))
         with open(out + ".part", "w", encoding="utf-8") as h:
-            json.dump({"qid": t["qid"], "content_id": content, "text_id": book.text_id, "lang": lang, "grade": grade, "audio_url": doc["audio"]["url"],
+            json.dump({"qid": t["qid"], "content_id": content, "text_id": book.text_id, "lang": lang, "spoken": spoken.get(t["qid"]) or lang, "grade": grade, "audio_url": doc["audio"]["url"],
                        "audio_sha256": doc["audio"]["sha256"], "audio_s": round(doc["audio"]["duration_s"], 1),
                        "catalog": book.catalog(t), "visits": vs}, h, ensure_ascii=False)
         os.replace(out + ".part", out)
@@ -213,7 +218,7 @@ def class_rows(d, book, texts):
     s = summary(vs)
     secs = [c["sec"] for c in s["chapters"]]
     head = {"qid": d["qid"], "status": "timed" if secs else "unusable" if d["grade"] == "D" else "none",
-            **{k: d[k] for k in ("lang", "content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
+            "lang": (spoken := d.get("spoken", d["lang"])), **({"by": d["lang"]} if spoken != d["lang"] else {}), **{k: d[k] for k in ("content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
             "catalog_agrees": any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None}
     return head, [{"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}} for v in vs] if secs else []
 
@@ -236,7 +241,7 @@ def save(folder, book, heads, rows, held=()):
 
 
 def write(a):
-    """The placed classes -> data/follow*/. With --qids or --held only those classes, and the rest stays as committed."""
+    """The placed classes -> data/follow*/. With --qids, --spoken or --held only those classes, and the rest stays as committed."""
     book = books.BOOKS[a.book]()
     out = os.path.join(DATA, book.folder)
     os.makedirs(out, exist_ok=True)
@@ -261,9 +266,12 @@ def write(a):
 
 
 def some(a, book):
-    """The classes --qids or --held name, or None for all."""
+    """The classes --qids, --spoken or --held name, or None for all."""
     if a.held:
         return sorted({h["qid"] for h in read(os.path.join(DATA, book.folder))[2]})
+    if a.spoken:
+        spoken = T.spoken_langs()
+        return [t["qid"] for t, _ in classes(book) if spoken.get(t["qid"]) == a.spoken]
     return a.qids.split(",") if a.qids else None
 
 
@@ -305,6 +313,7 @@ if __name__ == "__main__":
     ap.add_argument("--book", choices=list(books.BOOKS), default="tanya")
     ap.add_argument("--part", default="1/1")
     ap.add_argument("--qids", help="place, write: only these classes, with commas between")
+    ap.add_argument("--spoken", choices=["he", "yi", "en"], help="place, write: only the classes in this language")
     ap.add_argument("--held", action="store_true", help="place, write: only the classes with readings that update.py held back")
     ap.add_argument("--classes", type=int, default=60, help="learn: how many classes of each language")
     ap.add_argument("--langs", default="he,yi")

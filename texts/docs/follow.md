@@ -1,8 +1,8 @@
 # Where in the text a class is
 
-`data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not by listening. The site shows Hebrew and Yiddish, with a notice that mistakes are to be expected and that the spoken shiur is the authority (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
+`data/follow/` says, for each class on Tanya that has a usable transcript, which paragraph and which words of the printed text are being read, second by second. The Tanya mini-site uses it to follow along with the text. It is a machine's work, checked by reading and not by listening. The site shows Hebrew, Yiddish and English, with a notice that mistakes are to be expected and that the spoken shiur is the authority (`langs` in [sites/config/follow.json](../../sites/config/follow.json)).
 
-The same matching on Torah Or: [follow-torah-or.md](follow-torah-or.md).
+The same matching on Torah Or: [follow-torah-or.md](follow-torah-or.md). In English classes, of every sefer: [follow-english.md](follow-english.md). This page's numbers are without them.
 
 ## The result (2026-12-23)
 
@@ -121,7 +121,6 @@ In these the class reads at least 100 words of one chapter and has no sure place
 
 - **He explains or he digresses?** Between two readings the data says nothing. A page may say "last read here", never "explaining this line".
 - **Reading or quoting?** A line of Tanya quoted from memory looks the same as a line read.
-- **The English classes** have no rows: their transcripts spell Hebrew in English letters. A Hebrew transcript of the same class would do.
 - **The text is Sefaria's division** into paragraphs. The words are Kehot's.
 - **When the text changes**, the places are moved into the new one by comparing the two, without the audio: [package.md](package.md).
 
@@ -138,6 +137,6 @@ python3 texts/scripts/test_follow.py
 
 ## To show a language
 
-`langs` in `sites/config/follow.json`; each language is its own switch, and taking it out turns it off. Hebrew and Yiddish were put there on 2026-12-23. The owner decided that day that the transcript features go on with a clear notice, without waiting for someone to listen. That was said of the notes on Hebrew and English classes; applying it to this page, and to Yiddish, is a reading of it that the owner confirms by merging. A person listening to 30 random places would still tell more than any check so far.
+`langs` in `sites/config/follow.json`; each language is its own switch, and taking it out turns it off. Hebrew and Yiddish were put there on 2026-12-23, and English on 2026-12-25 ([follow-english.md](follow-english.md)). The owner decided that day that the transcript features go on with a clear notice, without waiting for someone to listen. That was said of the notes on Hebrew and English classes; applying it to this page, and to Yiddish, is a reading of it that the owner confirms by merging. A person listening to 30 random places would still tell more than any check so far.
 
 `FOLLOW_LANGS=he,yi npm run build:data` (in `sites/`) shows it on your own machine without that. What the page does: [sites/docs/minisites/tanya.md](../../sites/docs/minisites/tanya.md#follow-along).

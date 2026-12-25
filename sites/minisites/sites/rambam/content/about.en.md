@@ -9,7 +9,7 @@ In 5744 (1984) the Rebbe instituted the daily study of the Rambam: three chapter
 ## What is here
 
 - A class on every chapter in English, by Reb Shloime Schwartzberg, and in Yiddish, by Reb Elazar Nisan Rubin, with classes by Reb Berel Bell, Reb Shimon Neubort and others besides.
-- [The printed text](/rambam/text/) of every chapter. While a Yiddish class plays, AI marks the place as the teacher reads. It was found by computer, and mistakes are to be expected.
+- [The printed text](/rambam/text/) of every chapter. While a class plays, AI marks the place as the teacher reads. It was found by computer, and mistakes are to be expected.
 - Reb Berel Bell's classes on Sefer HaMitzvos, with an index by mitzvah number.
 - The hadranim: the Rebbe's talks at the completion of the Rambam, and classes on them.
 - Further sichos and classes on the Rambam that are not on one chapter.

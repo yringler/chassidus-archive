@@ -8,7 +8,8 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md) |
 | `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). The likkutei-torah site shows it: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
 | `data/likkutei_torah-*.jsonl`, `data/derech_mitzvosecha-*.jsonl`, `data/follow_likkutei_torah/`, `data/follow_derech_mitzvosecha/` | the same for Likkutei Torah and Derech Mitzvosecha, also without their text: [docs/follow-likkutei-torah.md](docs/follow-likkutei-torah.md) |
-| `data/rambam-chapters-*.jsonl`, `data/follow_rambam/` | the same for the Rambam's Mishneh Torah, chapter by chapter, for the Yiddish classes: [docs/follow-rambam.md](docs/follow-rambam.md) |
+| `data/rambam-chapters-*.jsonl`, `data/follow_rambam/` | the same for the Rambam's Mishneh Torah, chapter by chapter, for the Yiddish and English classes: [docs/follow-rambam.md](docs/follow-rambam.md) |
+| [docs/follow-english.md](docs/follow-english.md) | how English classes are matched on every sefer here: a second transcript by the Hebrew model; what it cost and how accurate it is |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
 | `source.json` | the npm package the text comes from: its version, pinned, and the hash of its file |
