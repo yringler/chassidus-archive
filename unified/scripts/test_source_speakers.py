@@ -23,7 +23,7 @@ def _json(rel):
 
 def _teachers():
     return SS.teachers(_json('baras/sync.json'), _json('ytchassidus/data/new_speakers.json'),
-                       _json('chasidut/data/new_speakers.json'))
+                       _json('chasidut/data/new_speakers.json'), _json('drive-sync/data/new_speakers.json'))
 
 
 def _base_speakers():

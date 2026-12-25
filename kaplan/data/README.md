@@ -1,6 +1,6 @@
 # data/
 
-JSONL shards with a `manifest.json` (format: `otzer/data/README.md`). Titles and paths are the source's own text, untouched. No teacher, date, part or language is derived here.
+JSONL shards with a `manifest.json` (format: `otzer/data/README.md`). Titles and paths are the source's own text, untouched. What is derived from them (teacher, subject, date, part, series) is in `archive_ids/`, with a method beside each value.
 
 ## items/: one row per Drive file and per video
 
@@ -21,3 +21,4 @@ JSONL shards with a `manifest.json` (format: `otzer/data/README.md`). Titles and
 - `source.json`: the folder's own title and how it was read.
 - `sync_state.json`: `last_capture`, `captures` (INGESTING.md section 7).
 - `audio/files/` (once the audio is processed): per Drive file the comparison and the copy. `status`: `uploaded` (in R2), `held` (confirmed by audio as a recording we have: `same_as`, `match_score`, `match_method`; never uploaded), `failed`, `skipped`. `match_verdict`: `new`; `same` (all of it is in `same_as`; when that one is longer also `contained_in`); `longer` (it also has `extra_s` seconds of audio `same_as` lacks); `partial`; `unclear`; `too_short` (`drive-sync/scripts/audio_match.py`). `head_s`, `tail_s`: seconds `same_as` has before and after it (below 0: it has more). `matcher`: the version of the rules. A row that is `uploaded` with `match_verdict` `same` was copied before the check found it: a duplicate in R2, waiting for a decision. `method`: `copy` (byte for byte) or `derived_from_...` (mp3, mono, 64 kbps).
+- `archive_ids/`: the archive's fields per file in R2 (teacher, subjects, series, part, date, place, language, audio link), `series/`, `pieces/` and `hemshech_maamarim/` where there are any, `archive_ids.json` (coverage by teacher, methods). Built by `drive-sync/scripts/source_fields.py` from the names and from `fields_map.json` (by hand). Columns, rules and coverage: [drive-sync/docs/source-fields.md](../../drive-sync/docs/source-fields.md).

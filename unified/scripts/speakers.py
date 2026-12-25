@@ -306,7 +306,7 @@ def run(ctx):
     hm_authors_of = {r['speaker_id']: r['hm_author_ids'] for r in rows}
 
     # source teachers (source_speakers.py): rows of their own, or a decision merges them into a speaker above
-    tl = source_speakers.teachers(inp.baras_sync, inp.yt_new_speakers, inp.ch_new_speakers)
+    tl = source_speakers.teachers(inp.baras_sync, inp.yt_new_speakers, inp.ch_new_speakers, inp.dr_new_speakers)
     src_rows, merged, held = source_speakers.plan(rows, tl)
     for r in rows + src_rows:
         r['source_ids'] = sorted(set(r.get('source_ids', [])) | set(merged.get(r['speaker_id'], [])))

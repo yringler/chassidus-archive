@@ -78,6 +78,7 @@ SMALL = {
     'baras_sync': ('baras/sync.json', False),
     'yt_new_speakers': ('ytchassidus/data/new_speakers.json', False),
     'ch_new_speakers': ('chasidut/data/new_speakers.json', False),
+    'dr_new_speakers': ('drive-sync/data/new_speakers.json', False),      # 2026-12-25: the teachers' Drives
 }
 NAMES = tuple(DATASETS) + tuple(SMALL)
 

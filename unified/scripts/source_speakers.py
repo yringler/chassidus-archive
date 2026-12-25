@@ -3,11 +3,12 @@
 `python3 -I scripts/test_source_speakers.py`. Doc: docs/speakers.md "Source teachers".
 
 Owner, 2026-12-21: the teachers the @chassidus channel names whom the archive did not have "add them as archive
-speakers, along with Baras". The teachers come from three tables, each with the source's own stable local id:
+speakers, along with Baras". The teachers come from four tables, each with the source's own stable local id:
 
     baras         baras/sync.json `speaker`                      Rabbi Baras (local id 1)
     ytchassidus   ytchassidus/data/new_speakers.json `new_speaker`  the channel's teachers (ytchassidus/docs/speakers.md)
     chasidut      chasidut/data/new_speakers.json `new_speaker`     names video.chasidut.net's titles give (hand-made)
+    drives        drive-sync/data/new_speakers.json `new_speaker`   names the copied Drives' files give (hand-made)
 
 Rule, for each teacher:
 1. **Screen.** Its Hebrew name and spellings against every otzer/HM speaker and every other source teacher with the
@@ -41,7 +42,7 @@ import ids
 import norm
 
 METHOD = 'source_teacher'
-SOURCES = ('baras', 'ytchassidus', 'chasidut')
+SOURCES = ('baras', 'ytchassidus', 'chasidut', 'drives')
 TITLE_HE = 'הרב '
 TITLE_EN = re.compile(r"^(rabbi|reb|rav|r')\s", re.I)
 SCREEN_CLASSES = ('exact', 'strong', 'weak')
@@ -94,6 +95,12 @@ DECISIONS = {
                        "יהודה לייב). One account of 10 Shevat 5710"),
     ('chasidut', 22): ('review', [80, 142], "יעקב אייזיק לנדא: the surname of HM's 80 ר' יעקב לנדא and 142 ר' חיים "
                        "יצחק אייזיק לנדא, each sharing a first name (weak). One siyum HaRambam talk"),
+    ('ytchassidus', 41): ('new', None, "משה אורנשטיין keeps the row he has: the hit is the Drive's משה ארונשטיין "
+                          "(drives 3), held for review below"),
+    ('drives', 3): ('review', [10041], "משה ארונשטיין (one farbrengen, Ashdod, Sukkos 5784) may be the channel's משה "
+                    "אורנשטיין (10041) with two letters switched, or another man, Aronstein"),
+    ('drives', 6): ('review', [167], "יוסף צבי סגל (one farbrengen, Beitar, 3 Tammuz) may be HM's ר' יוסף סגל (167) "
+                    "with his second name. Nothing ties the two"),
 }
 
 # Hebrew word -> English, for `transliteration`. First names as the archive's HM speakers spell them (the commonest
@@ -108,7 +115,7 @@ WORDS = {
     'לעמל': 'Lemel', 'מאיר': 'Meir', 'מיכל': 'Michel', 'מנחם': 'Menachem', 'מענדל': 'Mendel', 'מנדל': 'Mendel',
     'מרדכי': 'Mordechai', 'משה': 'Moshe', 'נחום': 'Nochum', 'נחמן': 'Nachman', 'נפתלי': 'Naftali', 'צבי': 'Tzvi',
     'קלמן': 'Kalman', 'ראובן': 'Reuven', 'שלום': 'Sholom', 'שלמה': 'Shlomo', 'שמואל': 'Shmuel', 'שניאור': 'Shneur',
-    'אייזיק': 'Isaac',
+    'אייזיק': 'Isaac', 'ירחמיאל': 'Yerachmiel', 'יהושע': 'Yehoshua', 'בצלאל': 'Betzalel', 'פינחס': 'Pinchas',
     # surnames
     'אשכנזי': 'Ashkenazi', 'מארקאוויטש': 'Markowitz', 'ערלנגר': 'Erlanger', 'וולף': 'Wolf', 'קרישבסקי': 'Krishevsky',
     'הורביץ': 'Horowitz', 'ליבערמאן': 'Lieberman', 'גרונר': 'Groner', 'אובערלנדער': 'Oberlander', 'ברייער': 'Breuer',
@@ -122,7 +129,8 @@ WORDS = {
     'מייזליש': 'Meizlish', 'מרוזוב': 'Morozov', 'דרוקמן': 'Druckman', 'זילברשטרום': 'Silberstrom', 'כהן': 'Cohen',
     'קלמנסון': 'Kalmenson', 'קירשנבוים': 'Kirschenbaum', 'העלער': 'Heller', 'גרליצקי': 'Gerlitzky',
     'גליצינשטיין': 'Glitzenstein', 'בוקיעט': 'Bukiet', 'לבקובסקי': 'Labkowsky', 'הרץ': 'Hertz', 'ביסטרצקי': 'Bistritzky',
-    'לאזאר': 'Lazar',
+    'לאזאר': 'Lazar', 'הייזלער': 'Heizler', 'ליפשיץ': 'Lipshitz', 'אלתר': 'Alter', 'קליין': 'Klein',
+    'רוזנבוים': 'Rosenbaum', 'שיף': 'Schiff', 'גלוכובסקי': 'Gluckowsky', 'קפלן': 'Kaplan',
 }
 
 
@@ -144,7 +152,7 @@ def titled_en(name):
     return n if not n or TITLE_EN.match(n) else 'Rabbi ' + n
 
 
-def teachers(baras_sync, yt_rows, ch_rows):
+def teachers(baras_sync, yt_rows, ch_rows, dr_rows=None):
     """Every source teacher, in id order: dicts source, local, name_he (no title; Baras: his own, with it), names_he
     (all Hebrew spellings), name_en (the source's English or None), names_en, note."""
     out = []
@@ -157,9 +165,10 @@ def teachers(baras_sync, yt_rows, ch_rows):
         out.append(dict(source='ytchassidus', local=r['new_speaker'], name_he=r['name_he'], names_he=names_he,
                         name_en=r.get('name_en'), names_en=list(r.get('variants_en') or []),
                         note=f"{r.get('items')} videos, {r.get('hours')} h"))
-    for r in ch_rows or []:
-        out.append(dict(source='chasidut', local=r['new_speaker'], name_he=r['name_he'], names_he=[r['name_he']],
-                        name_en=None, names_en=[], note=r.get('note') or ''))
+    for source, rows in (('chasidut', ch_rows), ('drives', dr_rows)):
+        for r in rows or []:
+            out.append(dict(source=source, local=r['new_speaker'], name_he=r['name_he'], names_he=[r['name_he']],
+                            name_en=None, names_en=[], note=r.get('note') or ''))
     return out
 
 

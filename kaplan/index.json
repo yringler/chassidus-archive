@@ -58,6 +58,14 @@
   {
    "path": "docs/resync.md",
    "about": "commands for an update"
+  },
+  {
+   "path": "data/archive_ids/",
+   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+  },
+  {
+   "path": "data/fields_map.json",
+   "about": "by hand: what each folder says about its files"
   }
  ]
 }

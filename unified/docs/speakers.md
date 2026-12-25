@@ -100,15 +100,16 @@ The owner: "Yes, there are 2 Ephraim Piekarskis, an older who lives in CH … wr
 
 Rule: `scripts/source_speakers.py` (tests `scripts/test_source_speakers.py`), called by the `speakers` stage after the otzer/HM rows and before the `name_en:` overrides. Its docstring has the details.
 
-**The teachers** come from three tables, each with the source's own stable number (append-only):
+**The teachers** come from four tables, each with the source's own stable number (append-only):
 
 | Source | Table | Teachers |
 |---|---|---|
 | `baras` | `../baras/sync.json` `speaker` | 1 (Rabbi Baras) |
 | `ytchassidus` | `../ytchassidus/data/new_speakers.json` (`new_speaker`, built by `ytchassidus/scripts/build.py` from `rules.NEW_SPEAKERS`) | 78 |
 | `chasidut` | `../chasidut/data/new_speakers.json` (hand-made, 2026-12-21: the full names in chasidut's `speaker_name` that are not one of the channel's 78) | 23 |
+| `drives` | `../drive-sync/data/new_speakers.json` (hand-made, 2026-12-25: the teachers the copied Drives name whom the archive did not have) | 14, of whom 2 are held |
 
-**Ids [V]:** a new range, `ids.speaker_id_source(source, n)`: Baras 9,000 + 1 = **9001** (the id the sites already used, so his URL `/speakers/9001-rabbi-baras` does not move), the channel 10,000 + `new_speaker` (10001–10078), chasidut 20,000 + `new_speaker` (20001–20023). Otzer-only ids (term id + 1,000) now assert they stay below 9,000.
+**Ids [V]:** a new range, `ids.speaker_id_source(source, n)`: Baras 9,000 + 1 = **9001** (the id the sites already used, so his URL `/speakers/9001-rabbi-baras` does not move), the channel 10,000 + `new_speaker` (10001–10078), chasidut 20,000 + `new_speaker` (20001–20023), the Drives 30,000 + `new_speaker` (30001–30014). Otzer-only ids (term id + 1,000) now assert they stay below 9,000.
 
 **Same person or a new one.** Each teacher's Hebrew name and every spelling of it was screened against every otzer/HM speaker and every other source teacher with this stage's own pair rule (`pair_class`: exact, strong, weak; surname-only means another first name and is not a hit), and its English names against every `name_en`. On top of the rule, each teacher was checked by hand against chasidut's matcher (`archive_rules.SpeakerNames`, which knows Yiddish spellings, וו for ב, and short first names such as פישל for אפרים), the channel's and chasidut's titles, and the speaker chasidut already gives the same audio (the audio pass's `skipped_copy` matches). The answers are `DECISIONS` in the script, each with its evidence. A teacher the screen hits that has no decision is held, never created, and the tests fail until it is decided, so a resync cannot make a second row for an existing speaker unseen.
 
