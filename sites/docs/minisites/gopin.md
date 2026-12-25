@@ -318,3 +318,11 @@ Data build `e4fa01167fe5ab9f`: 67 of his 103 channel rows now have a `course`, a
 - His other channel courses needed nothing: 45 rows are farbrengens, five are Tanya in their chapter, five are Sefer HaMaamarim under their year, and one is a sicha.
 
 1,279 recordings / 1,228 h; 161 pages, 182 files (one page more). y-4zz, part 3 of ויולך, has no language, so it stands apart from the other parts.
+
+## Mayonei Yisroel (2026-12-25)
+
+The `mayonei` project became a default source ([drives-default.md](drives-default.md)): 1,278 → 2,324 recordings, 1,227 → 2,396 h.
+
+- **Farbrengens** have a page a year (`/farbrengens/<year>/`); the index is one line a year. One page of all of them passed the page-size limit.
+- **Classes of one recording**: four or more under a heading are one list, not a group each (`lib.ts` `splitSingles`).
+- **Samach-Vav**: his Mayonei classes are one row in the gauge.

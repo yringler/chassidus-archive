@@ -1,0 +1,18 @@
+{
+ "channel":"https://www.youtube.com/@rabbidalfin2301",
+ "syncs":[
+  {"captured":"2026-12-24T21:26:33Z","kind":"full","videos_listed":2759,"new":2759,"removed":0,"playlists_new":73,"playlists_on_tab":73,"playlists_fetched":73,"playlists_removed":0}
+ ],
+ "last_capture":"2026-12-24T21:26:33Z",
+ "captures":[
+  {"captured":"2026-12-24T21:26:33Z","kind":"full","what":"Videos, Live and Playlists tabs (2759 videos), 73 playlists read","source":"fetch.py all"}
+ ],
+ "last_listing":"2026-12-24T21:26:33Z",
+ "items":2759,
+ "live":2759,
+ "removed":0,
+ "max_n":2759,
+ "playlists":73,
+ "with_watch_page":0,
+ "watch_page_dates":0
+}

@@ -233,7 +233,7 @@ export function deriveModel(r: RawInputs): PageModel {
 }
 
 /** The sources whose copies the page counts one by one; HM and otzer pairs are `bothSites`. */
-const COPY_SRCS: ReadonlySet<Src> = new Set<Src>(['chasidut', 'ytchassidus', 'yoelchazara']);
+const COPY_SRCS: ReadonlySet<Src> = new Set<Src>(['chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan']);
 
 function countCopies(index: RecordingIndex): Partial<Record<Src, number>> {
   const n: Partial<Record<Src, number>> = {};

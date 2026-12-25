@@ -2,6 +2,7 @@
 
   python3 -I ytchassidus/scripts/build.py            # full: a whole listing capture in raw/tabs + raw/playlists (C1, C2)
   python3 -I ytchassidus/scripts/build.py update     # resync: the committed data + raw/update/ (fetch.py update)
+  (`--project NAME`: another channel, NAME/data/youtube/; no speakers are derived there. yt_project.py)
   python3 -I ytchassidus/scripts/build.py meta       # no new listing: the committed data + raw/yt_meta (C4)
 
 Every mode starts from the committed data (data/items, playlists, playlist_extra, descriptions, chapters,
@@ -27,18 +28,18 @@ raw capture is missing. Rules (merge(), tests in scripts/test_build.py):
 import collections, datetime, glob, gzip, json, os, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-MONO = os.path.dirname(ROOT)
-RAW, DATA = os.path.join(ROOT, 'raw'), os.path.join(ROOT, 'data')
+sys.path.insert(0, HERE)
+import yt_project  # noqa: E402
+P = yt_project.take(sys.argv) if __name__ == '__main__' else yt_project.Project()
+ROOT, MONO, RAW, DATA = P.root, yt_project.MONO, P.raw, P.data
 UPDATE = os.path.join(RAW, 'update')
 META_DIR = os.path.join(RAW, 'yt_meta')
-sys.path.insert(0, HERE)
 import shards, rules  # noqa: E402
 import ingest_rules  # noqa: E402  (TitleSpeakers: names in a spelling rules.py does not know, and in descriptions)
 
 BUILT_BY = 'ytchassidus/scripts/build.py'
-CHANNEL = 'https://www.youtube.com/@chassidus'
-FIRST_CAPTURE = '2026-12-18'   # the first full capture: first_seen of every video it listed
+CHANNEL = P.channel
+FIRST_CAPTURE = P.first_capture   # the first full capture: first_seen of every video it listed
 MAX_MISSING = 300
 ITEM_COLS = ['n', 'video_id', 'title', 'duration_s', 'views', 'likes', 'comments', 'upload_date',
              'upload_date_method', 'upload_ts', 'tab', 'live_status', 'status', 'first_seen', 'last_seen',
@@ -76,6 +77,7 @@ def load_capture(d, kind):
         sys.exit(f'no listing capture in {d}: run fetch.py {"all" if kind == "full" else "update"} first')
     vids = load_gz(vp)
     sp = os.path.join(d, 'tabs', 'streams.json.gz')
+    hp = os.path.join(d, 'tabs', 'shorts.json.gz')
     pp = os.path.join(d, 'tabs', 'playlists.json.gz')
     pl_tab = [{'id': e['id'], 'title': e.get('title')} for e in load_gz(pp)['entries'] if e and e.get('id')] \
         if os.path.exists(pp) else None
@@ -87,6 +89,7 @@ def load_capture(d, kind):
             fetched[e['id']] = {'title': pd.get('title'),
                                 'ids': [x['id'] for x in pd.get('entries') or [] if x and x.get('id')]}
     return {'kind': kind, 'captured': vids['_captured'], 'videos': [e for e in vids['entries'] if e and e.get('id')],
+            'shorts': [e for e in (load_gz(hp)['entries'] if os.path.exists(hp) else []) if e and e.get('id')],
             'streams': [e for e in (load_gz(sp)['entries'] if os.path.exists(sp) else []) if e and e.get('id')],
             'pl_tab': pl_tab, 'fetched': fetched}
 
@@ -120,10 +123,12 @@ def merge(base, base_pls, base_extra, cap):
         on_videos = {e['id'] for e in cap['videos']}
         entries = list(cap['videos']) + [e for e in cap['streams'] if e['id'] not in on_videos]
         stream_ids = {e['id'] for e in cap['streams']}
+        short_ids = {e['id'] for e in cap.get('shorts') or []} - on_videos - stream_ids
+        entries += [e for e in cap.get('shorts') or [] if e['id'] in short_ids]
         listed = {e['id'] for e in entries}
         live_before = sum(r['status'] == 'live' for r in rows.values())
         gone = [r for r in rows.values() if r['status'] == 'live' and r['video_id'] not in listed]
-        if len(gone) > MAX_MISSING:
+        if len(gone) > (MAX_MISSING if P.own else max(20, live_before // 10)):
             sys.exit(f'the tabs list {len(listed)} videos and miss {len(gone)} of the {live_before} committed live '
                      f'ones (more than {MAX_MISSING}): a broken crawl or a site change; nothing written')
         nxt = max(rows, default=0)
@@ -147,7 +152,8 @@ def merge(base, base_pls, base_extra, cap):
             r['title'] = (e.get('title') or '').strip() or r['title']
             r['duration_s'] = e.get('duration') if e.get('duration') is not None else r['duration_s']
             r['views'] = e.get('view_count') if e.get('view_count') is not None else r['views']
-            r['tab'] = 'streams' if e['id'] in stream_ids and e['id'] not in on_videos else 'videos'
+            r['tab'] = 'streams' if e['id'] in stream_ids and e['id'] not in on_videos else \
+                'shorts' if e['id'] in short_ids else 'videos'
             if r['upload_date_method'] != 'watch_page':
                 r['live_status'] = e.get('live_status')
             r.update(status='live', last_seen=cd, removed_seen=None)
@@ -347,7 +353,8 @@ def write_all(rows, playlists, extras, verdict, desc, chap, sync, applied):
         dates = sorted(r['upload_date'] for r in rs if r['upload_date'])
         new_sp.append({**s, 'items': len(rs), 'hours': hrs(rs),
                        'first_upload': dates[0] if dates else None, 'last_upload': dates[-1] if dates else None})
-    shards.write_small_json(os.path.join(DATA, 'new_speakers.json'), new_sp)
+    if P.own:
+        shards.write_small_json(os.path.join(DATA, 'new_speakers.json'), new_sp)
 
     # membership lives on items (`playlists`: [playlist_id, position]); a playlist row holds its totals, and the
     # entries that are not channel videos go to playlist_extra/ (one row per such entry)
@@ -385,6 +392,8 @@ def write_all(rows, playlists, extras, verdict, desc, chap, sync, applied):
     state = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else None
     old_summary = json.load(open(os.path.join(DATA, 'summary.json'), encoding='utf-8')) \
         if os.path.exists(os.path.join(DATA, 'summary.json')) else {}
+    if state is None and not P.own:
+        state = {'channel': CHANNEL, 'syncs': []}
     if state is None:   # the first capture, built before sync_state existed
         state = {'channel': CHANNEL, 'syncs': [{'captured': old_summary.get('captured', FIRST_CAPTURE), 'kind': 'full',
                                                 'videos_listed': old_summary.get('items'),
@@ -441,11 +450,15 @@ def build(mode='full'):
         if os.path.exists(os.path.join(UPDATE, 'built.json')):
             sys.exit('raw/update/ is already built into data/; the next fetch.py update starts a new one')
     cap = load_capture(RAW, 'full') if mode == 'full' else load_capture(UPDATE, 'update') if mode == 'update' else None
-    speakers = read_jsonl_dir(os.path.join(MONO, 'unified', 'data', 'speakers'))
+    speakers = read_jsonl_dir(os.path.join(MONO, 'unified', 'data', 'speakers')) if P.own else []
     variants = rules.speaker_variants(speakers)
     rows, playlists, extras, sync = merge(committed('items'), committed('playlists'), committed('playlist_extra'), cap)
     pass_dates = {r['n']: r['yt_upload_date'] for r in committed('audio_pass') if r.get('yt_upload_date')}
     desc, chap, applied = apply_meta(rows, committed('descriptions'), committed('chapters'), pass_dates)
+    if not P.own:   # the title and playlist rules are @chassidus's: no speakers here
+        os.makedirs(DATA, exist_ok=True)
+        write_all(rows, playlists, extras, {}, desc, chap, sync, applied)
+        return mark_built(mode, sync)
     text = collections.defaultdict(str)
     for d in sorted(desc, key=lambda d: (d['n'], d['part'])):
         text[d['n']] += d['text'] + '\n'
@@ -456,6 +469,10 @@ def build(mode='full'):
     verdict = derive(rows, playlists, variants, text,
                      lambda credited: ingest_rules.TitleSpeakers(speakers, corpus, credited), unified_of)
     write_all(rows, playlists, extras, verdict, desc, chap, sync, applied)
+    mark_built(mode, sync)
+
+
+def mark_built(mode, sync):
     if mode == 'update':
         with open(os.path.join(UPDATE, 'built.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump({'built': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'sync': sync}, f)

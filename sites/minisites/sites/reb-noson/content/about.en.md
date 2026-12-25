@@ -20,4 +20,6 @@ The counts on each page are computed from the archive's catalog when the site is
 
 Recordings from **Heichal Menachem**, **video.chasidut.net**, the **@chassidus YouTube channel** and **Otzer HaChassidus**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
+More classes come from the Google Drive of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+
 The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

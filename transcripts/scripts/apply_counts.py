@@ -24,6 +24,7 @@ TARGET = {
     "yk": ("yoelchazara", "data/archive_ids `spoken_lang`, `spoken_lang_method`"),
     "gu": ("gurari", "data/catalog/files `language` (+ a method column)"),
     "ba": ("baras", "data/catalog/files `language` (+ a method column)"),
+    "dr": ("drive-sync", "the copied Drives' data/archive_ids `spoken_lang`, `spoken_lang_method`"),
     "mg": ("mgourarie", "data/catalog/files `language` (+ a method column)"),
     "zi": ("zichronos", "data/recordings `lang`, `lang_method`"),
 }

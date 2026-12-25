@@ -1,0 +1,2 @@
+﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
+2026-12-25T01:19:48Z,2026-12-25T01:42:14Z,1346,--project greenwald --no-build --max-gb 40 --jobs 5 --show 0 --tmp-dir ../tmp,copy-1,235,0,233,new=233,held=1;new=232,0,3026441991,3003270870,266.97,

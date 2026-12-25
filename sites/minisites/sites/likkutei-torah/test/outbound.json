@@ -9,7 +9,7 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 865
+   "pages": 868
   },
   {
    "href": "/baruch-wilhelm/",
@@ -574,7 +574,7 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 865
+   "pages": 868
   },
   {
    "href": "/wechter/",
@@ -592,12 +592,12 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 865
+   "pages": 868
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2605,
+  "distinct": 2698,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -607,7 +607,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 883,
+  "chassidus-content.com": 881,
+  "drive.google.com": 95,
   "otzerhachassidus.com": 1,
   "texts.shiurim.torahlearningtools.com": 318,
   "video.chasidut.net": 693,

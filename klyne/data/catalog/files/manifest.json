@@ -1,0 +1,17 @@
+{
+ "dataset":"files",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":353,
+ "bytes":361402,
+ "fields":["key","drive_id","drive_url","drive_root","drive_path","folder_path","filename","ext","kind","served_content_type","size_bytes","drive_modified","title","resource_key","r2_audio_key","excluded","flags"],
+ "built_by":"drive-sync/scripts/source_catalog.py",
+ "shards":[
+  {"file":"ids-2599280168-315828430429.jsonl","rows":100,"key_min":2599280168,"key_max":315828430429,"bytes":106960,"sha256":"62bea21419a8173587e79c44884c3b4a3008938fc4d178fe9d53f6fcfe32cd7a"},
+  {"file":"ids-316174278248-664380518992.jsonl","rows":100,"key_min":316174278248,"key_max":664380518992,"bytes":102219,"sha256":"b2b8a1415c83837250c76f5abb54f9ef628ea9686fc2f606ec509cded166947b"},
+  {"file":"ids-665372024511-933789296876.jsonl","rows":100,"key_min":665372024511,"key_max":933789296876,"bytes":98060,"sha256":"4b1a4e237b62a8c7bb3b6e53c9e3a83fc17f7059ff721e918d45209f7e8615ab"},
+  {"file":"ids-933919892094-1095293851465.jsonl","rows":53,"key_min":933919892094,"key_max":1095293851465,"bytes":54163,"sha256":"eafaa12b61ce42112cabe48280a06284aeb2fd735096aeca4dd14135daee15cb"}
+ ]
+}

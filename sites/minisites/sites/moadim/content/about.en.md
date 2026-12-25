@@ -9,3 +9,5 @@ Moadim gathers the recordings in the archive that are *about* a day in the year:
 **The colour changes with the month.** Each month has its own colour, so Kislev and Nissan look like two different places.
 
 Holiday names and dates come from the [Hebcal](https://www.hebcal.com/) calendar library and the archive's own calendar. The recordings come from Heichal Menachem, Otzer HaChassidus, chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn’s chazaras of the Rebbe's farbrengens, Zichronos of the Rebbe (zichronos.app) and archives that teachers' students keep. The daily study cycles (Tanya, Hayom Yom, Rambam) are not here; each date's page links to that day in [Today's Learning](/yomi/).
+
+More classes come from the Google Drives of **Mayonei Yisroel**, **Reb Nochum Greenwald**, **Reb Zushe Alperovitz**, **Reb Yosef Klyne** and **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.

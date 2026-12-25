@@ -4,7 +4,7 @@ The mini-site at `/gopin/` (spec: [../../../docs/minisites/gopin.md](../../../do
 
 Build: `npm run build:mini -- --site gopin` (in `sites/`). Shots: `SHOTS="home=/gopin/,tanya=/gopin/tanya/" node minisites/sites/gopin/test/shots.mjs` (light/dark × en/he into `test/shots/`, gitignored; `FULL=1` for full pages).
 
-Selection `{"speaker": 40}` over the default sources (hm, otzer, chasidut, and since 2026-12-22 the @chassidus channel): 1,278 recordings, 1,226 h.
+Selection `{"speaker": 40}` over the default sources (since 2026-12-22 with the @chassidus channel, since 2026-12-25 with the copied Drives, of which Mayonei Yisroel is most of his): 2,324 recordings, 2,396 h.
 
 ## Modules
 
@@ -19,7 +19,7 @@ All are site-local and read fields only; the joins they make are listed in `modu
 | `site:samachvav` | `/samach-vav/`, `/samach-vav/:maamar/` | the gauge over `hemshechim.json`, a row per course (and per chasidut.net series); a maamar in two columns, a subheading per course |
 | `site:rashab` | `/rashab/`, `/rashab/:year/` | Sefer HaMaamarim by year section, maamarim by `piece_sid` |
 | `site:work` | `/kuntres-haavoda/`, `/torah-or/` | works by section, classes in closed groups |
-| `site:farbrengens` | `/farbrengens/` | `genre:farbrengen` by year (`class_date.taught_year`), a closed group per year; in it a farbrengen (`event.key`) of parts under its heading, one of a single recording as its row, rows with no event as "Other farbrengens" of their year |
+| `site:farbrengens` | `/farbrengens/`, `/farbrengens/:year/` | `genre:farbrengen` by year (`class_date.taught_year`), a page per year; in it a farbrengen (`event.key`) of parts under its heading, one of a single recording as its row, rows with no event as "Other farbrengens" of their year |
 | `site:moadim` | `/moadim/`, `/moadim/:cal/` | days by month; a day in two columns, its farbrengens last in each, linked to `/farbrengens/` |
 | `site:inyanim` | `/inyanim/`, `/inyanim/:topic/` | rows with no work, no day and not farbrengens, by topic |
 

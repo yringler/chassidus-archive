@@ -1,0 +1,71 @@
+{
+ "project": "kaplan",
+ "subject": "Reb Shlomo Kaplan's classes on two Google Drive folders that are not public",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+   "1sbAcAK6DRQFcNTBr54pn5ksiFavVWvNn"
+  ],
+  "drive_files": 329,
+  "drive_audio_or_video": 329,
+  "drive_gb": 13.9,
+  "r2": "bucket chassidus, prefix kaplan/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 329,
+   "hours": 335.1,
+   "in_r2": 205,
+   "in_r2_hours": 204.8,
+   "held": 124,
+   "held_hours": 130.2,
+   "held_as_copy_of": {
+    "hm": 107,
+    "ytchassidus": 17
+   },
+   "flagged": {
+    "longer": 20,
+    "unclear": 1
+   },
+   "as_of": "2026-12-25"
+  }
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  },
+  {
+   "path": "data/archive_ids/",
+   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+  },
+  {
+   "path": "data/fields_map.json",
+   "about": "by hand: what each folder says about its files"
+  }
+ ]
+}

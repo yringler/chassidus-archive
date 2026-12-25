@@ -1,0 +1,18 @@
+{
+ "channel":"https://www.youtube.com/@mayonaiyisroel",
+ "syncs":[
+  {"captured":"2026-12-24T21:09:04Z","kind":"full","videos_listed":1159,"new":1159,"removed":0,"playlists_new":53,"playlists_on_tab":53,"playlists_fetched":53,"playlists_removed":0}
+ ],
+ "last_capture":"2026-12-24T21:09:04Z",
+ "captures":[
+  {"captured":"2026-12-24T21:09:04Z","kind":"full","what":"Videos, Live and Playlists tabs (1159 videos), 53 playlists read","source":"fetch.py all"}
+ ],
+ "last_listing":"2026-12-24T21:09:04Z",
+ "items":1159,
+ "live":1159,
+ "removed":0,
+ "max_n":1159,
+ "playlists":53,
+ "with_watch_page":0,
+ "watch_page_dates":0
+}

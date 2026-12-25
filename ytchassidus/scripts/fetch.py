@@ -15,23 +15,29 @@ RECENT newest committed videos (series still running: new videos join those), or
 (~45 min). The baseline is the committed data (data/items, data/playlists), so a fresh clone can run it. Resumable:
 a tab or playlist already in raw/update/ is not fetched again. It refuses to start while raw/update/ holds a
 finished update that build.py update has not built; a built one is moved to raw/update-<time>/ first.
+
+Another channel: add `--project NAME` to any command (yt_project.py): raw/ is then NAME/raw/youtube/.
 """
 import collections, gzip, json, os, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import shards  # noqa: E402
+import shards, yt_project  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, 'raw')
-CHANNEL = 'https://www.youtube.com/@chassidus'
+P = yt_project.take(sys.argv) if __name__ == '__main__' else yt_project.Project()
+ROOT, RAW, CHANNEL = P.root, P.raw, P.channel
 TABS = ['videos', 'streams', 'playlists']   # no shorts tab (2026-12-18)
+if P.shorts:
+    TABS.insert(2, 'shorts')
 SLEEP_REQUESTS = '0.5'   # yt-dlp pause between its own requests (<= 2 a second)
 PAUSE = 2.0              # between playlists
 BACKOFF = [30, 120, 300]
 YTDLP = shutil.which('yt-dlp') or 'yt-dlp'
 RECENT = 300             # update: playlists holding any of the newest RECENT committed videos are read again
-DATA = os.path.join(ROOT, 'data')
+DATA = P.data
 UPDATE = os.path.join(RAW, 'update')
+
+
+LAST_ERR = {}            # tab -> yt-dlp's last error, when it says the channel has no such tab
 
 
 def now():
@@ -46,6 +52,9 @@ def ytdlp_json(url, extra=()):
         if p.returncode == 0 and p.stdout.strip():
             return json.loads(p.stdout)
         err = (p.stderr or '').strip().splitlines()[-1:] or ['']
+        if 'does not have a' in err[0]:   # no such tab: no use retrying
+            LAST_ERR[url.rsplit('/', 1)[-1]] = err[0]
+            wait = None
         if wait is None:
             print('FAILED', url, err[0], file=sys.stderr)
             return None
@@ -77,6 +86,8 @@ def tabs(dest=RAW, skip_done=False):
             d['_captured'] = now()
             save(path, d)
             print(t, len(d.get('entries') or []), flush=True)
+        elif not P.own and t in LAST_ERR and 'does not have a' in LAST_ERR[t]:
+            save(path, {'entries': [], '_captured': now(), '_no_tab': True})   # the channel has no such tab
         else:
             ok = False
     return ok

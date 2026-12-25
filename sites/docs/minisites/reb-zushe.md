@@ -85,3 +85,7 @@ Switched to the new fields on 2026-12-14 (pipeline d1-13; `../integration-todo.m
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 308 → 354 recordings, 354 → 416 h. The [V] counts above are from before. All 46 new rows go to `/more/`.
+
+## His Google Drives (2026-12-25)
+
+The `alperowitz` project became a default source ([drives-default.md](drives-default.md)): 352 → 1,093 recordings, 418 → 1,222 h. A folder of his Drive that is a series is a course, so the thirteen courses above are now 58. `/courses/` groups them by Rebbe and sefer, closed. `site.json` `series_min` is the fewest recordings a Drive series needs to be a course (4); the rest are in `/more/`.

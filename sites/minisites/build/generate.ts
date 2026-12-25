@@ -148,7 +148,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     js: `/_shared/${o.js}`,
     preload: theme.preload,
     nav: [],
-    sources: (['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara'] as Src[]).filter((s) => srcs.has(s)),
+    sources: (['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan'] as Src[]).filter((s) => srcs.has(s)),
     base,
     langSnippet: o.langSnippet,
     progress: null,

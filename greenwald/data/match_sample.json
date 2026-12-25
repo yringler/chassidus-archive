@@ -1,0 +1,540 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 233,
+ "sampled": 20,
+ "checked": 20,
+ "verdicts": {
+  "new": 20
+ },
+ "hours": 23.1,
+ "hours_same": 0.0,
+ "decoys": {
+  "pairs": 40,
+  "max_r": 0.391,
+  "at_or_over_0.4": 0,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "0B-B0bQSiPbhCa08zWXlIMjlQUlk",
+   "path": "שיעורים בפנימיות התורה/09 שיעור ט - ענין הקו.mp3",
+   "size_bytes": 15352830,
+   "teacher_used": 10033,
+   "candidates": 6,
+   "duration_s": 3837.5,
+   "sha256": "4e25578accc6a4cc94f4722a4332fd7d666fda450e52b3f64a89895205c21529",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.205,
+    0.199
+   ],
+   "seconds": [
+    1.6,
+    2.4,
+    24.2
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHWGRZY0d6ejdybDQ",
+   "path": "שיעורים בפנימיות התורה/45 שיעור מה - סיום ענין אור מקיף ואור פנימי.mp3",
+   "size_bytes": 11040985,
+   "teacher_used": 10033,
+   "candidates": 5,
+   "duration_s": 3679.5,
+   "sha256": "a25b7e5f9abd33876c7ee54aaf5465ee68754efa95b572aa1e50a26730db8b25",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.178,
+    0.183
+   ],
+   "seconds": [
+    1.8,
+    2.0,
+    17.8
+   ]
+  },
+  {
+   "drive_id": "1m9KNoa1emoKoNCN2yk9ndqlKgYGbFOfz",
+   "path": "רשב תרסט/22 22. page 23 b.mp3",
+   "size_bytes": 11011706,
+   "teacher_used": 10033,
+   "candidates": 2,
+   "duration_s": 3669.8,
+   "sha256": "7562e5d4e26858424acfe6ee2f3f1f3de7bfc63f197dd6184f1624c35a1c5918",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.14,
+    0.178
+   ],
+   "seconds": [
+    1.6,
+    3.0,
+    11.8
+   ]
+  },
+  {
+   "drive_id": "1boZjoCfqdIWRMP3E0L0Jrse5hmJtL5ZT",
+   "path": "רשב תרסט/02 02. page 6.mp3",
+   "size_bytes": 9772558,
+   "teacher_used": 10033,
+   "candidates": 3,
+   "duration_s": 3256.8,
+   "sha256": "e7b2284e8801059ff32e9fb01771202546a3b2218d1a4f3ac996c65046b0ee37",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.256,
+    0.187
+   ],
+   "seconds": [
+    1.2,
+    1.3,
+    18.9
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHc1FTYV9ld2gteWc",
+   "path": "שיעורים בפנימיות התורה/54 שיעור נד - תכלית ירידת הנשמה נשמה לעומת מלאכים.mp3",
+   "size_bytes": 15732367,
+   "teacher_used": 10033,
+   "candidates": 0,
+   "duration_s": 5243.2,
+   "sha256": "391d99b405823bc577465023dd9884ab76be7783290461784b839582b1da0fa0",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.282,
+    0.391
+   ],
+   "seconds": [
+    2.1,
+    3.1,
+    13.8
+   ]
+  },
+  {
+   "drive_id": "192xkXEEb_WFD8cfMUYHz-pKRzABY2Zlt",
+   "path": "רשב תרסט/09 09. page 11 b.mp3",
+   "size_bytes": 12703030,
+   "teacher_used": 10033,
+   "candidates": 2,
+   "duration_s": 4233.5,
+   "sha256": "b730c95f099378cd2519f7b2495a9a84e76b8162221290c8548077ab22366eb7",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.291,
+    0.304
+   ],
+   "seconds": [
+    1.9,
+    2.8,
+    19.0
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHcklEMEhLcW5JOTg",
+   "path": "שיעורים בפנימיות התורה/41 שיעור מא - ענין הזמן.mp3",
+   "size_bytes": 14465481,
+   "teacher_used": 10033,
+   "candidates": 0,
+   "duration_s": 4821.0,
+   "sha256": "cb6021c60f2de2365402c3827237d72ff95eb117d94e5eb04d9b5aa300c5e0b3",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.291,
+    0.265
+   ],
+   "seconds": [
+    2.1,
+    3.7,
+    8.5
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHRXhjWUR5SF9tSlk",
+   "path": "שיעורים בפנימיות התורה/47 שיעור מז - עשר ספירות הגנוזות.mp3",
+   "size_bytes": 14815592,
+   "teacher_used": 10033,
+   "candidates": 0,
+   "duration_s": 4937.8,
+   "sha256": "937d1892e4b86d926563e7a784322391c4ebc29396428f5c7d84b717e007c8ce",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.214,
+    0.272
+   ],
+   "seconds": [
+    1.9,
+    3.8,
+    10.7
+   ]
+  },
+  {
+   "drive_id": "0B-B0bQSiPbhCNUJfNlFOQnN4OG8",
+   "path": "שיעורים בפנימיות התורה/23 שיעור כג - ספירת חסד.mp3",
+   "size_bytes": 16544646,
+   "teacher_used": 10033,
+   "candidates": 3,
+   "duration_s": 4135.5,
+   "sha256": "21c3749326023f60c00eb0ecdccad30ed71cd1fd0b87606b362e5e0763a369f2",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.255,
+    0.279
+   ],
+   "seconds": [
+    1.9,
+    3.5,
+    20.4
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHTEh1eVRVbGxjNkk",
+   "path": "שיעורים בספר תניא/38 perek 29 cont. and 30.mp3",
+   "size_bytes": 10351507,
+   "teacher_used": 10033,
+   "candidates": 2,
+   "duration_s": 5174.5,
+   "sha256": "8b2619d66189be9d35aaab031ee0b78af47c7f70880b3fc0fb7394c3351647a5",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.328,
+    0.331
+   ],
+   "seconds": [
+    1.8,
+    3.8,
+    27.6
+   ]
+  },
+  {
+   "drive_id": "1NMQX30QqxmIE6M1-OOp5PzdF5Ef_08OT",
+   "path": "רשב תרסט/18 18. page 21.mp3",
+   "size_bytes": 10228031,
+   "teacher_used": 10033,
+   "candidates": 7,
+   "duration_s": 3408.5,
+   "sha256": "eb2f73f4929aa5777c7981afbbb8bab233e8f50fc9000cbc77cdcc7d8dcc23ef",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.202,
+    0.204
+   ],
+   "seconds": [
+    0.5,
+    1.2,
+    35.9
+   ]
+  },
+  {
+   "drive_id": "1aJJJZnk1WWaWpFIuSq4phOhtPnQx1-eW",
+   "path": "שיעורים בספר תניא/41 perek 32.mp3",
+   "size_bytes": 9640994,
+   "teacher_used": 10033,
+   "candidates": 7,
+   "duration_s": 3212.8,
+   "sha256": "e0f281e83b8f849fde40407d9a81e4636b40b6a3a3044301186b10865ad3c4f2",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.182,
+    0.192
+   ],
+   "seconds": [
+    0.5,
+    1.1,
+    28.4
+   ]
+  },
+  {
+   "drive_id": "0B-B0bQSiPbhCd3ZOVElQYUtpeVk",
+   "path": "מועדים/05 בענין גלות וגאולה.mp3",
+   "size_bytes": 18339126,
+   "teacher_used": 10033,
+   "candidates": 1,
+   "duration_s": 4584.0,
+   "sha256": "c7970ac0691a33edd1aac6f7c1c02c3a08c93f7f4bd89c581420c236430eed23",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.235,
+    0.244
+   ],
+   "seconds": [
+    0.8,
+    1.7,
+    16.0
+   ]
+  },
+  {
+   "drive_id": "0B-B0bQSiPbhCLWlTR2dlSmY2MXM",
+   "path": "שיעורים בפנימיות התורה/03 שיעור ג - יחוד ה' לפי הרמב\"ם הרמ\"ק והאריז\"ל, כחו בגבול ככחו בבלי גבול.mp3",
+   "size_bytes": 13484047,
+   "teacher_used": 10033,
+   "candidates": 8,
+   "duration_s": 3184.2,
+   "sha256": "806edd39ca1b69a7f8e68522fa508aaec6776ef53d31145c5be616dab5015cdf",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.146,
+    0.195
+   ],
+   "seconds": [
+    0.5,
+    1.5,
+    27.6
+   ]
+  },
+  {
+   "drive_id": "13mGnxc1eDNG-tsOjlJQ93E8w6cTDWsOE",
+   "path": "שיעורים בספר תניא/68 perek 44.mp3",
+   "size_bytes": 15008687,
+   "teacher_used": 10033,
+   "candidates": 3,
+   "duration_s": 5002.0,
+   "sha256": "1906e42ca4f6a067c83006f540b482153bc4987681cabf7bd703d31b804f4c55",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.209,
+    0.271
+   ],
+   "seconds": [
+    0.5,
+    1.8,
+    24.8
+   ]
+  },
+  {
+   "drive_id": "1plezbkF1zynmqx3z05h8qznf5884zPEX",
+   "path": "דרך מצותיך/13. 10 d m tfila perek 10 part 2.mp3",
+   "size_bytes": 10414497,
+   "teacher_used": 10033,
+   "candidates": 7,
+   "duration_s": 3470.8,
+   "sha256": "a94cf6483e04d3f2d61c6de7c6f2f826f659dd41d849e5a29345bf5bea29d8c3",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.213,
+    0.182
+   ],
+   "seconds": [
+    0.5,
+    1.3,
+    29.6
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHMUp4NnhFLTVfS0k",
+   "path": "שיעורים בפנימיות התורה/53 שיעור נג - מהות הנשמה ג' הצלם.mp3",
+   "size_bytes": 14519206,
+   "teacher_used": 10033,
+   "candidates": 5,
+   "duration_s": 4838.8,
+   "sha256": "39403cbc81e839e79cda5502464531239ac0ed8f0c48296fce1d57f6bb25994f",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.25,
+    0.331
+   ],
+   "seconds": [
+    0.8,
+    1.6,
+    28.8
+   ]
+  },
+  {
+   "drive_id": "0B-B0bQSiPbhCVmh6V1U3Q2xwUEE",
+   "path": "שיעורים בפנימיות התורה/25 שיעור כה - ספירת תפארת.mp3",
+   "size_bytes": 14743454,
+   "teacher_used": 10033,
+   "candidates": 5,
+   "duration_s": 3685.2,
+   "sha256": "10ac8068a10d545f02cd31378bc78b0652db12aafe438119c86d2c97280041ad",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.197,
+    0.204
+   ],
+   "seconds": [
+    0.7,
+    1.2,
+    15.1
+   ]
+  },
+  {
+   "drive_id": "1qMO38yW_bmeafoUgN874lRLQSiXJ0nnZ",
+   "path": "דרך מצותיך/01. tfila.mp3",
+   "size_bytes": 11700018,
+   "teacher_used": 10033,
+   "candidates": 5,
+   "duration_s": 3899.2,
+   "sha256": "85e1917701120fb73ed96bb5660439121512d48a12114e5d166d1077e3acf3b8",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.166,
+    0.17
+   ],
+   "seconds": [
+    0.8,
+    1.3,
+    17.9
+   ]
+  },
+  {
+   "drive_id": "0B-sFl1bVadsHNzUwTTQxRktnRWc",
+   "path": "מועדים/21 חנוכה תשעז א' שמן חכמה סתימאה.mp3",
+   "size_bytes": 14802250,
+   "teacher_used": 10033,
+   "candidates": 1,
+   "duration_s": 4933.2,
+   "sha256": "224f0b04c3137d3d27850acba036c91e1761ee07d32d1bb9257224e0aeb24aac",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.288,
+    0.233
+   ],
+   "seconds": [
+    1.3,
+    1.6,
+    5.6
+   ]
+  }
+ ]
+}

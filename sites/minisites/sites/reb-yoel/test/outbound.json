@@ -788,6 +788,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/6bbda23811/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kqmqmkup/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/6c3227e614/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1484,6 +1492,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/f74a6db600/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbqumnf68/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/f78c62474b/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1536,7 +1552,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5295,
+  "distinct": 5303,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1547,7 +1563,7 @@
  },
  "source_links": {
   "chassidus-content.com": 3596,
-  "drive.google.com": 39,
+  "drive.google.com": 47,
   "otzar-reb-yoel.vercel.app": 11,
   "otzerhachassidus.com": 1,
   "podcasters.spotify.com": 140,

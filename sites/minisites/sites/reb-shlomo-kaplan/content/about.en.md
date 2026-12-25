@@ -18,6 +18,6 @@ Where he taught a text in more than one language, or more than once, the course 
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**, through the unified archive catalog. Where two of them are known to hold the same recording, it is listed once. Every recording links to its page on the source site; all rights stay with the source site.
+Recordings from **Heichal Menachem** (chassidus.com), **chasidut.net** (video.chasidut.net) the **@chassidus YouTube channel** and **his own Google Drive** (his classes at 770 and at Oholei Torah), through the unified archive catalog. Where two of them are known to hold the same recording, it is listed once. Every recording links to its page on the source site, except those from the Drive, which is not open to everyone; they play from the archive's own copy; all rights stay with the source site.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

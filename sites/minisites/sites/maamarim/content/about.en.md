@@ -19,3 +19,5 @@ Every recording in the archive that its catalog ties to a named maamar. Catalog 
 ## Sources
 
 **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com), **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/); other collections are on the [collections page](/).
+
+More classes come from the Google Drives of **Reb Zushe Alperovitz**, **Mayonei Yisroel**, **Heichal Menachem of Monsey**, **Reb Shlomo Kaplan** and **Reb Yosef Klyne**. They play from the archive's own copy, and each links to its file on the Drive where the Drive is open to everyone.

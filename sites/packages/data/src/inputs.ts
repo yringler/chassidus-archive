@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HemshechPlace, HmEvent, Lesson, Occasion, SiteConfig, SpeakerRole, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -1070,6 +1070,37 @@ export interface Yoelchazara {
   links: Dataset<KLink>;
 }
 
+/** `../<project>/data/archive_ids/` of a copied Drive (drive-sync/scripts/source_fields.py, 2026-12-25): ytchassidus' columns, with
+ * `same_as`, `pass` and `event` one object each (null where there is nothing). */
+export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_id' | 'speaker_name' | 'rebbe' | 'work' | 'section' | 'parsha' | 'cal' | 'year' | 'genre' | 'topics' | 'persons' | 'piece'
+  | 'subject_methods' | 'series_key' | 'series_method' | 'series_pos' | 'part_no' | 'part_no_method' | 'taught_year' | 'recorded_date' | 'recorded_cal' | 'date_precision' | 'date_method' | 'date_ceiling' | 'date_ceiling_method'
+  | 'spoken_lang' | 'spoken_lang_method' | 'quality' | 'audio_status' | 'audio_bytes' | 'course' | 'course_key' | 'course_method' | 'course_name'> {
+  drive_id: string;
+  title: string;
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file';
+  speaker_method: '' | 'file_name' | 'folder_name' | 'folder_map' | 'from_contained_copy';
+  duration_s: number;
+  place: string;
+  place_he: string;
+  audio_url: string;
+  audio_mime: string;
+  same_as: { src: string; id: number; method: string; tier: 'A' | 'B'; score?: number; main_method?: string; extra_s?: number } | null;
+  pass: { key: string; year: number; pos: number; method: string; work?: string; cycle?: string } | null;
+  event: { key: string; method: string } | null;
+}
+
+/** One copied Drive (`../<project>/data/`): its files, their fields, its series and the maamarim it names that unified has no piece for. */
+export interface DriveProject {
+  src: DriveSrc;
+  /** The Drive is open to anyone: a row links to its file (sync.json `drive_public`, default true). */
+  open: boolean;
+  items: Dataset<{ item_id: string; path: string | null; status: string; url: string }>;
+  archiveIds: Dataset<DArchiveIds>;
+  series: Dataset<Pick<YSeries, 'key' | 'series_key' | 'name' | 'name_method' | 'speaker_id' | 'sids' | 'work' | 'lang' | 'shape' | 'shape_method'>>;
+  pieces: Dataset<CPiece>;
+  hemshechMaamarim: Dataset<{ key: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -1250,6 +1281,7 @@ export interface Inputs {
   ytchassidus: Ytchassidus;
   /** R' Yoel Kahn's chazaras (2026-12-23). */
   yoelchazara: Yoelchazara;
+  drives: DriveProject[];
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -1360,6 +1392,15 @@ export function loadInputs(sitesRoot: string): Inputs {
       series: optDs('../yoelchazara/data/series'),
       links: optDs('../yoelchazara/data/links'),
     },
+    drives: DRIVE_SRCS.map((src): DriveProject => ({
+      src,
+      open: json<{ drive_public?: boolean }>(`../${src}/sync.json`).drive_public ?? true,
+      items: optDs(`../${src}/data/items`),
+      archiveIds: optDs(`../${src}/data/archive_ids`),
+      series: optDs(`../${src}/data/series`),
+      pieces: optDs(`../${src}/data/pieces`),
+      hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
+    })),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),
     otzerTermParent: json<{ parent: Record<string, number | null> }>('../unified/data/otzer_term_tree.json').parent,

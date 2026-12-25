@@ -118,7 +118,7 @@ def full_rows():
         seen.add(t["qid"])
         route = _route(t, p1)
         rows.append(qrow(t, ["full"] if route else ["lid", "full"], route=route, why=f"priority:{p['need']}"))
-    order = {"yt": 0, "cn": 1, "gu": 2, "ba": 2, "mg": 2, "zi": 2, "yk": 2, "hm": 3, "otzer": 4}
+    order = {"yt": 0, "cn": 1, "gu": 2, "ba": 2, "mg": 2, "zi": 2, "yk": 2, "dr": 2, "hm": 3, "otzer": 4}
     rest = [t for t in live_targets() if t["qid"] not in seen and "full" not in done.get(t["qid"], ())]
     rest.sort(key=lambda t: (order[t["src"]], t["qid"]))
     for t in rest:

@@ -1,0 +1,27 @@
+{
+ "name": "kaplan",
+ "drive_roots": [
+  {
+   "id": "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+   "label": "שיעורי ר' שלמה קפלן",
+   "place": "770",
+   "place_method": "drive_invitation"
+  },
+  {
+   "id": "1sbAcAK6DRQFcNTBr54pn5ksiFavVWvNn",
+   "label": "שיעורי ר' שלמה קפלן - חסידות (אהלי תורה)",
+   "place": "Oholei Torah",
+   "place_method": "drive_invitation"
+  }
+ ],
+ "drive_local": true,
+ "drive_public": false,
+ "r2_bucket": "chassidus",
+ "r2_prefix": "kaplan/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Shlomo Kaplan",
+ "album_format": [
+  "Rabbi Shlomo Kaplan"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

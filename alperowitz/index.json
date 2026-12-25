@@ -1,0 +1,75 @@
+{
+ "project": "alperowitz",
+ "subject": "Two public Drives of one teacher: classes (\"R' Zushe Shiurim\", label `classes`) and farbrengens (\"הרב זושא אלפרוביץ\", label `farbrengens`)",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1KwpHjFIjOloQ2ukIW0OOo8QyYamGcwKl",
+   "1zt9BRoxWxaTelhM6eSC42wnaNLUIbj6b"
+  ],
+  "drive_files": 1258,
+  "drive_audio_or_video": 1161,
+  "drive_gb": 82.7,
+  "r2": "bucket chassidus, prefix alperowitz/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 1160,
+   "hours": 1229.1,
+   "in_r2": 751,
+   "in_r2_hours": 811.1,
+   "held": 409,
+   "held_hours": 418.0,
+   "held_as_copy_of": {
+    "otzer": 320,
+    "alperowitz/drive": 85,
+    "chasidut": 3,
+    "ytchassidus": 1
+   },
+   "flagged": {
+    "longer": 9,
+    "partial": 6,
+    "unclear": 25,
+    "too_short": 3
+   },
+   "as_of": "2026-12-25"
+  }
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  },
+  {
+   "path": "data/archive_ids/",
+   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+  },
+  {
+   "path": "data/fields_map.json",
+   "about": "by hand: what each folder says about its files"
+  }
+ ]
+}

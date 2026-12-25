@@ -12,6 +12,7 @@ c970fac38018100b78232128823f93cbedc3939ed68e88fe7c8e3bebd63c029a    23736  chass
 9c8705c224de6ac889b4331e791e747bab7be77c6f5ac14703d5faead50ee3ec     1077  chassidus/data/catalog/topics/manifest.json
 6d470820726d269dbfa3bbd7941b8ce35ff2268c5170215c98c8f0a609b0216c    22558  chassidus/data/hosting/media_head/manifest.json
 e463f2bcc72c817edce092d36da5f420280c9e837904ce5c9cb00c317680a17c     2111  chassidus/data/site/curated.json
+6f0ea42e667d195a8305c802d2b7862664cb8fb3dc54711df2b020ba44d76600     2105  drive-sync/data/new_speakers.json
 9cedbac0a88d78bf2ddd73d11b2137ca380b18bbbe1e0322b20642deab65be1d    89836  hebrewbooks/data/hemshech_toc.json
 02e11f039f66e010262dde853604de76a9e11178f01f5449221609b3d6745dff    11847  hebrewbooks/data/vocab_crosswalk.json
 b94ed5aa0997eae44d39dbbce79426a563cd5e1e7391d2c903606006e6404e3e      600  otzer/data/catalog/hidden_media/manifest.json

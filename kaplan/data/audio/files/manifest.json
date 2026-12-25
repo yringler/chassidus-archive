@@ -1,0 +1,20 @@
+{
+ "dataset":"files",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":329,
+ "bytes":320694,
+ "fields":[
+  "key","drive_id","drive_path","status","r2_audio_key","public_url","method","content_type","match_verdict","same_as","match_score","match_method","head_s","tail_s","extra_s","contained_in","others","matcher","duration_s","warnings",
+  "skip_reason","last_error","attempts","quarantined","missing_since","source_format","source_codec","source_bit_rate","source_channels","source_size_bytes","source_sha256","output_size_bytes","output_sha256","synced_at"
+ ],
+ "built_by":"drive-sync/scripts/sync.py",
+ "shards":[
+  {"file":"ids-1834484824-332128349292.jsonl","rows":100,"key_min":1834484824,"key_max":332128349292,"bytes":95900,"sha256":"01150c191c24c6ff77fd55be9df40af08eeaa4d07872b716eaa5c310abc2b8ec"},
+  {"file":"ids-332782837565-651646834829.jsonl","rows":100,"key_min":332782837565,"key_max":651646834829,"bytes":98438,"sha256":"eedc70b450ea5f40c40f3652304156a2e91520b3ba3add788c84674a028bbc54"},
+  {"file":"ids-652799100332-999166615911.jsonl","rows":100,"key_min":652799100332,"key_max":999166615911,"bytes":97766,"sha256":"18c03fd7de3ab6c261cf4019cd8e2b717a1facf36dca7812f246e21f9028504f"},
+  {"file":"ids-1001115014302-1096928833691.jsonl","rows":29,"key_min":1001115014302,"key_max":1096928833691,"bytes":28590,"sha256":"5cc7dd21bbd7b06d9b5ab772688a8e3aaa45b02c76cec0da979e61dbab5f4fa8"}
+ ]
+}

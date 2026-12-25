@@ -1,0 +1,15 @@
+{
+ "name": "heichalmonsey",
+ "drive_root_id": "1xAJZ-isOGBlJHD99bWhO9z6_qc7CppNL",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "heichalmonsey/",
+ "audio_mode": "copy",
+ "artist": "Heichal Menachem Monsey",
+ "album_format": [
+  "Heichal Menachem Monsey"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/",
+ "youtube": {
+  "channel": "https://www.youtube.com/@heichalmenachemmonsey"
+ }
+}

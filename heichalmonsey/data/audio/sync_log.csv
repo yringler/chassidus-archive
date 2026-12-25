@@ -1,0 +1,2 @@
+﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
+2026-12-25T03:39:33Z,2026-12-25T05:05:58Z,5185,--project heichalmonsey --no-build --max-gb 40 --jobs 5 --show 0 --tmp-dir ../tmp,copy-1,1437,619,1428,held=460;new=809;noop=159,held=549;new=260,0,26874677091,10532440951,236.992,

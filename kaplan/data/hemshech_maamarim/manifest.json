@@ -1,0 +1,14 @@
+{
+ "dataset":"hemshech_maamarim",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":14,
+ "bytes":1212,
+ "fields":["key","hemshech","maamar","method"],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-150663950707-999166615911.jsonl","rows":14,"key_min":150663950707,"key_max":999166615911,"bytes":1212,"sha256":"47c499d017590adba1c3f4fc0bd8d4de53a141ec3129d361af12a7c4adbd3777"}
+ ]
+}

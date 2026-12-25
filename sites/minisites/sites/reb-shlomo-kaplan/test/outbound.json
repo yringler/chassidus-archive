@@ -9,7 +9,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 227
+   "pages": 243
   },
   {
    "href": "/maamarim/",
@@ -33,6 +33,20 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka6j3r3k9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/07a56c3263/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kyr8dfc5/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/0947bf1371/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kd22vrtzy/"
@@ -50,6 +64,13 @@
    "href": "/maamarim/m/15d8afb86f/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-krfgd5mr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kd5apaujv/"
    ],
    "pages": 1
   },
@@ -85,6 +106,13 @@
    "href": "/maamarim/m/238fb91bc9/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kaggdgztu/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/24ed0cf716/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka8s7lycz/"
    ],
    "pages": 1
   },
@@ -134,6 +162,13 @@
    "href": "/maamarim/m/2bfd13de1a/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kcx14px5l/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k18oze7d4/"
    ],
    "pages": 1
   },
@@ -236,6 +271,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/7a919255aa/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k6ki4a6t2/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/859d125eff/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k69jjrj9y/"
@@ -257,9 +299,23 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5qcbme3y/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/913b2c94c3/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kat62rf6j/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k40yvpcqj/"
    ],
    "pages": 1
   },
@@ -281,6 +337,20 @@
    "href": "/maamarim/m/9d01280c55/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k1uuvgx8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9fbc1bca69/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k6kmh4pur/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a4dd175bf1/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k3qybzuuq/"
    ],
    "pages": 1
   },
@@ -397,9 +467,23 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/d5b2bef7e1/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbstz2dwz/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/d891a75a70/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k5skj5x16/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d9c9884197/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k383zje4w/"
    ],
    "pages": 1
   },
@@ -439,6 +523,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/f74a6db600/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbqumnf68/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/reb-shlomo-kaplan/today",
    "from": [
     "/reb-shlomo-kaplan/"
@@ -452,7 +543,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 227
+   "pages": 243
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -461,12 +552,12 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 227
+   "pages": 243
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 595,
+  "distinct": 780,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/12237",
    "https://archive.shiurim.torahlearningtools.com/r/12238",
@@ -476,8 +567,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 420,
+  "chassidus-content.com": 413,
   "video.chasidut.net": 52,
-  "www.youtube.com": 123
+  "www.youtube.com": 122
  }
 }

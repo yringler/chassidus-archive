@@ -1,6 +1,6 @@
 # reb-zushe: Reb Zushe Alperovitz
 
-The mini-site at `/reb-zushe/` (spec: [../../../docs/minisites/reb-zushe.md](../../../docs/minisites/reb-zushe.md)): his thirteen line-by-line maamar courses, each a `units.json` unit played in order with its PDF, grouped by sefer and by occasion; his summaries (`class_kind`); the rest. Look: a page of a sefer under a lamp (cream, plum, David Libre).
+The mini-site at `/reb-zushe/` (spec: [../../../docs/minisites/reb-zushe.md](../../../docs/minisites/reb-zushe.md)): his line-by-line maamar courses (58: `units.json` units with their PDFs, and series of his Google Drives), each played in order, grouped by sefer and by occasion; his summaries (`class_kind`); the rest. Look: a page of a sefer under a lamp (cream, plum, David Libre).
 
 Build: `npm run build:mini -- --site reb-zushe` (in `sites/`).
 

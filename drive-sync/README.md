@@ -24,6 +24,7 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 | `--project` resolution, `sync.json` loading, the album-tag template | `scripts/project.py` |
 | Link a project's catalog to unified/'s subject vocabulary (`u_*` columns, from `<project>/data/unified_map.json`); used by both `build_catalog.py` | `scripts/unified_link.py` |
 | Derived catalog columns the sites read instead of parsing names: `class_date`/`class_time`/`class_date_method` (files), `series_name`, `series_no`, `book_dibur`, `book_year`, `series_has_book` … (series), each with its `*_method`; used by both `build_catalog.py` | `scripts/derived_fields.py` |
+| Copying a source byte for byte, with the duplicate check (`"audio_mode": "copy"`) | [docs/sync.md](docs/sync.md#copied-sources-audio_mode-copy), `scripts/audio_match.py`, `scripts/match_store.py`, `scripts/source_catalog.py` |
 | Python packages | `scripts/requirements.txt` (`boto3`; also needs `ffmpeg`/`ffprobe` on PATH) |
 
 ## What stays in each project

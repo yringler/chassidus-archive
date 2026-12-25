@@ -22,4 +22,6 @@ Many of his recordings are on more than one source site. Each is listed once her
 
 Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net), the **@chassidus YouTube channel** and **Reb Yoel Kahn’s chazaras** (from a podcast of them and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
+More classes come from the Google Drive of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

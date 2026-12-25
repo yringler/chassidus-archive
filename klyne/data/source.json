@@ -1,0 +1,22 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+   "title": "Reb Yosef Klyne - הרב יוסף קליין",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24",
+   "label": "הרב יוסף קליין"
+  },
+  {
+   "drive_root": "1-FzxXTBrOhbOz0c2fNgYHKfPvAZWK_dO",
+   "title": "קול יוסף",
+   "title_method": "drive_folder_page_title",
+   "read": "2026-12-24",
+   "label": "קול יוסף",
+   "about": "A collection of shiurim given in the yeshiva in Baltimore",
+   "teacher": "Rabbi Yosef Klyne (unified speaker 66)",
+   "evidence": "owner, 2026-12-24"
+  }
+ ]
+}

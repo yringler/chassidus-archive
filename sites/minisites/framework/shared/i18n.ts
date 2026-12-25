@@ -103,6 +103,12 @@ export const STRINGS = {
   srcChasidut: ['chasidut.net', 'חסידות.נט'],
   srcYtchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב \u200e@chassidus'],
   srcYoelchazara: ['Reb Yoel Kahn’s chazaras', 'החזרות של ר׳ יואל כהן'],
+  srcMayonei: ['Mayonei Yisroel', 'מעייני ישראל'],
+  srcHeichalmonsey: ['Heichal Menachem of Monsey', 'היכל מנחם במאנסי'],
+  srcAlperowitz: ['Reb Zushe Alperowitz’s Drive', 'הדרייב של ר׳ זושא אלפרוביץ'],
+  srcKlyne: ['Reb Yosef Klyne’s Drive', 'הדרייב של ר׳ יוסף קליין'],
+  srcGreenwald: ['Reb Nochum Greenwald’s Drive', 'הדרייב של ר׳ נחום גרינוואלד'],
+  srcKaplan: ['Reb Shlomo Kaplan’s Drive', 'הדרייב של ר׳ שלמה קפלן'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

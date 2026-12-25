@@ -16,7 +16,7 @@
   "review":855,
   "series":869,
   "series_links":142,
-  "speakers":293,
+  "speakers":305,
   "subject_sources":16018,
   "subjects":4633,
   "tanya_yomi":744,
@@ -48,7 +48,7 @@
    "B":127
   },
   "speakers":{
-   "A":286,
+   "A":298,
    "B":7
   },
   "subject_sources":{
@@ -62,7 +62,7 @@
   "hm_only":147,
   "otzer_only":15,
   "override":2,
-  "source_teacher":87,
+  "source_teacher":99,
   "strong":14
  },
  "clusters":{
@@ -603,7 +603,7 @@
   "series_span_members":690,
   "series_span_none":147,
   "series_span_scope":32,
-  "speakers":293,
+  "speakers":305,
   "speakers_hm_only":148,
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
@@ -612,11 +612,11 @@
   "speakers_name_en_null":0,
   "speakers_name_en_override":4,
   "speakers_name_en_source":21,
-  "speakers_name_en_transliteration":66,
+  "speakers_name_en_transliteration":78,
   "speakers_otzer_only":15,
-  "speakers_source_held":7,
+  "speakers_source_held":9,
   "speakers_source_merged":8,
-  "speakers_source_teacher":87,
+  "speakers_source_teacher":99,
   "spoken_lang_audio_hm_audio_new":15763,
   "spoken_lang_audio_hm_audio_override":58,
   "spoken_lang_audio_hm_audio_same":7868,

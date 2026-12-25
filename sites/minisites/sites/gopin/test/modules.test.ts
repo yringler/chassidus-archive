@@ -77,7 +77,7 @@ describe('gopin columnsHtml', () => {
     expect(yi.indexOf('data-id="g2"')).toBeLessThan(yi.indexOf('data-id="g1"'));
   });
   it('puts the farbrengens last, each linking to its place on /farbrengens/', () => {
-    expect(html).toContain(`/gopin/farbrengens/#${farbAnchor(extra[7]!)}`);
+    expect(html).toContain(`/gopin/farbrengens/5774/#${farbAnchor(extra[7]!)}`);
   });
 });
 
@@ -90,11 +90,14 @@ describe('gopin /farbrengens/', () => {
     expect(y73.farbs[0]!.rows.map((r) => r.id)).toEqual(['g7', 'g6']);
     expect(y73.farbs[1]!.rows.map((r) => r.id)).toEqual(['g9']);
   });
-  it('renders every farbrengen row once, each year a closed group, each farbrengen with its anchor', () => {
-    const html = farbrengens.render(farbrengens.pages(fRoute, ctx)[0]!, fRoute, ctx);
+  it('a page a year holds every farbrengen row once, each farbrengen with its anchor; the index links the years', () => {
+    const yRoute = { ...fRoute, path: '/farbrengens/:year/' } as unknown as RouteConfig;
+    const pages = farbrengens.pages(yRoute, ctx);
+    expect(pages.map((p) => p.path)).toEqual(['/farbrengens/5773/', '/farbrengens/5774/']);
+    const html = pages.map((p) => farbrengens.render(p, yRoute, ctx)).join('');
     for (const r of extra.filter((x) => x.genre.length)) expect(html.match(new RegExp(`data-id="${r.id}"`, 'g'))?.length).toBe(1);
     expect(html).toContain(`id="${farbAnchor(extra[5]!)}"`);
-    expect(html).toMatch(/<details class="ms-group gp-farb-year" data-sec id="y-5774">/);
+    expect(farbrengens.render(farbrengens.pages(fRoute, ctx)[0]!, fRoute, ctx)).toContain('href="/gopin/farbrengens/5774/"');
     // A farbrengen of parts has a heading; one recording is its row alone.
     expect(html.match(/<h3 class="gp-farb-h">/g)?.length).toBe(2);
   });

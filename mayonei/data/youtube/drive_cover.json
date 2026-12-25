@@ -1,0 +1,92 @@
+{
+ "built_by": "ytchassidus/scripts/drive_cover.py",
+ "videos": 1159,
+ "without_length": 0,
+ "hours": 1525.5,
+ "drive": {
+  "videos": 1066,
+  "hours": 1310.6
+ },
+ "archive": {
+  "videos": 35,
+  "hours": 73.5
+ },
+ "neither": {
+  "videos": 58,
+  "hours": 141.5
+ },
+ "sample": 150,
+ "max_chance": 0.01,
+ "sources": {
+  "drive": {
+   "mark": 12.0,
+   "matches": 1066,
+   "by_chance": 9.55
+  },
+  "chasidut": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "hm": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "otzer": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "gurari": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "mgourarie": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "zichronos": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "baras": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "ytchassidus": {
+   "mark": 17.0,
+   "matches": 299,
+   "by_chance": 2.9
+  },
+  "alperowitz/drive": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "greenwald/drive": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "heichalmonsey/drive": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "kaplan/drive": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  },
+  "klyne/drive": {
+   "mark": null,
+   "matches": 0,
+   "by_chance": null
+  }
+ }
+}

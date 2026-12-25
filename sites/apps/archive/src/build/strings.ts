@@ -78,6 +78,12 @@ export const SRC_NAMES: Record<import('@tlt/data/types').Src | 'r2', readonly [s
   chasidut: ['chasidut.net', 'חסידות.נט (chasidut.net)'],
   ytchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב \u200e@chassidus'],
   yoelchazara: ['Reb Yoel Kahn’s chazaras (a podcast of them and a Google Drive)', 'החזרות של ר׳ יואל כהן (פודקאסט של החזרות ו־Google Drive)'],
+  mayonei: ['Mayonei Yisroel', 'מעייני ישראל'],
+  heichalmonsey: ['Heichal Menachem of Monsey', 'היכל מנחם במאנסי'],
+  alperowitz: ['Reb Zushe Alperowitz’s Google Drive', 'ה־Google Drive של ר׳ זושא אלפרוביץ'],
+  klyne: ['Reb Yosef Klyne’s Google Drive', 'ה־Google Drive של ר׳ יוסף קליין'],
+  greenwald: ['Reb Nochum Greenwald’s Google Drive', 'ה־Google Drive של ר׳ נחום גרינוואלד'],
+  kaplan: ['Reb Shlomo Kaplan’s Google Drive', 'ה־Google Drive של ר׳ שלמה קפלן'],
   r2: ['this archive', 'הארכיון'],
 };
 

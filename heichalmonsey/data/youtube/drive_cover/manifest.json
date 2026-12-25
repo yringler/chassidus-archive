@@ -1,0 +1,18 @@
+{
+ "dataset":"drive_cover",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":925,
+ "bytes":215846,
+ "fields":["n","video_id","place","item","recording","length_diff_s","title_score","method","in_sample"],
+ "built_by":"ytchassidus/scripts/drive_cover.py",
+ "shards":[
+  {"file":"ids-000001-000648.jsonl","rows":200,"key_min":1,"key_max":648,"bytes":43694,"sha256":"b921cd5ba153cca93c63261bf7bfb81c3181cb6bf55402f44ff65e370199136d"},
+  {"file":"ids-000649-000929.jsonl","rows":200,"key_min":649,"key_max":929,"bytes":44458,"sha256":"84a31237577305199809365f7f2b477cd7079e0baac21071a97627b8adee02ad"},
+  {"file":"ids-000930-001188.jsonl","rows":200,"key_min":930,"key_max":1188,"bytes":46890,"sha256":"650c7ddb9ae5cf84fdd0e2869d274a477d47030b6e94480436b42208e9132636"},
+  {"file":"ids-001189-001446.jsonl","rows":200,"key_min":1189,"key_max":1446,"bytes":49455,"sha256":"eccc37c0c031572055b020e5b2fe912310ae40571d50422d4e7fce277a3ed4d9"},
+  {"file":"ids-001447-001649.jsonl","rows":125,"key_min":1447,"key_max":1649,"bytes":31349,"sha256":"18a93bdbbf4b6bc2fc06c629a2aa41ee8e7f7e220d5a57360e99b8b440735c7b"}
+ ]
+}

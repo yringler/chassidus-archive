@@ -1,0 +1,801 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 1161,
+ "sampled": 30,
+ "checked": 30,
+ "verdicts": {
+  "new": 22,
+  "same": 8
+ },
+ "hours": 30.6,
+ "hours_same": 8.0,
+ "decoys": {
+  "pairs": 60,
+  "max_r": 0.372,
+  "at_or_over_0.4": 0,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "1AwucScSAkFjKSzPXUTnOr-qGKqsoqzey",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Kumi Ori 5733 (5772)/Kumi Ori 07.mp3",
+   "size_bytes": 59764712,
+   "teacher_used": 27,
+   "candidates": 10,
+   "duration_s": 3697.8,
+   "sha256": "8c11deb2fe05465ca892e3137a0c78613ccb04d3b4aa5c2e1d68435bea1e7f0f",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.2,
+    0.235
+   ],
+   "seconds": [
+    7.2,
+    9.2,
+    92.6
+   ]
+  },
+  {
+   "drive_id": "1gABLicUKDC4stER3B9qVdNC1W8VEDT7h",
+   "path": "classes/כ\"ק אדמו\"ר מוהריי\"צ/תקעו בחודש שופר תש''ג/Shiur 03.mp3",
+   "size_bytes": 57563255,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3552.8,
+   "sha256": "f405eff1fe1cf787f41e66d0b8ecfb7842940c9cc4ff376154d2bbc44ea2b16f",
+   "matcher": "1",
+   "same_as": "otzer:1008483",
+   "score": 0.993,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.213,
+    0.224
+   ],
+   "seconds": [
+    4.6,
+    7.7,
+    39.1
+   ]
+  },
+  {
+   "drive_id": "1r4dBYxHtt7ILktijfoqP6vscoooKeYzj",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ה/ד''ה קץ שם לחושך תשכ''ד (5778)/שיעור מס' 3.mp3",
+   "size_bytes": 81205821,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 4059.5,
+   "sha256": "7db8dc1c232149ff0ee89652cb6c7392778e19f2c23983f01475083ffbbb36c8",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.244,
+    0.279
+   ],
+   "seconds": [
+    7.3,
+    5.4,
+    57.2
+   ]
+  },
+  {
+   "drive_id": "1tXu10xSyxhs4CcORpl4QTa9s_UYaUAyj",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ו/המשך פדה בשלום כ''ו - איכותי/3.mp3",
+   "size_bytes": 74141583,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3706.8,
+   "sha256": "ea5694aef4ce36b35119e9b55214fbb9acaf12495e02c76e7e02dba22c2baf52",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.221,
+    0.226
+   ],
+   "seconds": [
+    7.1,
+    5.2,
+    74.7
+   ]
+  },
+  {
+   "drive_id": "1T0c4J6l-SVXJINxq5ZEGNwpspSE6t5hz",
+   "path": "classes/כ''ק אדמו''ר הזקן/Likutei Amorim (NL)/כז 1.mp3",
+   "size_bytes": 14000706,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3498.8,
+   "sha256": "e33bdd72bcf3514a692a480fe223e0f1d4baf47d8f4eba13cf08bc6f619fc883",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.22,
+    0.245
+   ],
+   "seconds": [
+    1.1,
+    1.8,
+    33.0
+   ]
+  },
+  {
+   "drive_id": "12CtZXmQNr8qjFPcDu6Qlor1IaJs4oZfE",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ב/Ze Hayom 5741/Ze Hayom (5771)/Zeh Hayom1.mp3",
+   "size_bytes": 62117888,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3889.2,
+   "sha256": "a41d0cf9a12104eb1c54f49e4a44aa679ccb5b68a7d6c5b851193c6626282b17",
+   "matcher": "1",
+   "same_as": "otzer:1009762",
+   "score": 0.994,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.191,
+    0.216
+   ],
+   "seconds": [
+    6.4,
+    9.8,
+    99.8
+   ]
+  },
+  {
+   "drive_id": "1XA4iFsYxYDY1oarlVtN9oR12r-LR35v-",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5664 - Tiku Samech Dalet/תקעו - סד (5782)/35 יום רביעי ח אדר ראשון תשפ''ב.mp3",
+   "size_bytes": 58100539,
+   "teacher_used": 27,
+   "candidates": 9,
+   "duration_s": 3631.2,
+   "sha256": "fa8871cc9c15644be54c95327df54241045671ed9707d6e2102fb875118a1f3e",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.19,
+    0.233
+   ],
+   "seconds": [
+    5.9,
+    9.3,
+    76.4
+   ]
+  },
+  {
+   "drive_id": "1toPLrwg-VJs3gu6KwDs0mxaweNYS81Ba",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5666 - Samech Vov/01 Samech Vov - יו\"ט-נח Shiur Daled (5770)/02 ביום השמע”צ/Shiur 17.mp3",
+   "size_bytes": 69863424,
+   "teacher_used": 27,
+   "candidates": 5,
+   "duration_s": 4366.2,
+   "sha256": "f09ce53b97acb0fa08e9985c01b75edd53f6a9035b19b9f63205abf066c92562",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.26,
+    0.277
+   ],
+   "seconds": [
+    6.9,
+    10.5,
+    57.8
+   ]
+  },
+  {
+   "drive_id": "1HHCz_Whc2znBEk1mJqZW0j_mu3u4tbnh",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Hasom Nafsheinu (5771)/11.mp3",
+   "size_bytes": 61708416,
+   "teacher_used": 27,
+   "candidates": 9,
+   "duration_s": 3823.2,
+   "sha256": "0358d31c0493f52c84be9c3dd64b84a7e68fffc9bec266c8a079ad72118c356f",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.255,
+    0.284
+   ],
+   "seconds": [
+    7.4,
+    9.3,
+    88.8
+   ]
+  },
+  {
+   "drive_id": "1-Vz0ASB91GqxMcDkzoPWGZ3AF3nCI4bu",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/ביום עשתי עשר/01.mp3",
+   "size_bytes": 58662912,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3672.5,
+   "sha256": "afa9f003ee482a1fe1e8d801d7f393cc1265d93a632b1ac1f78073921d5cf405",
+   "matcher": "1",
+   "same_as": "otzer:1009743",
+   "score": 0.957,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.262,
+    0.272
+   ],
+   "seconds": [
+    6.1,
+    7.6,
+    98.0
+   ]
+  },
+  {
+   "drive_id": "1zHsnwGk7OU746l49ssKIWIs9rdMxA8oR",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5664 - Tiku Samech Dalet/Tiku Samech-Daled (5769)/Shiur 01.mp3",
+   "size_bytes": 44993233,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3689.8,
+   "sha256": "789b5a0d2566507284da42bc1442c9407555dd19878f016101406df8025e58ab",
+   "matcher": "1",
+   "same_as": "otzer:1009645",
+   "score": 0.977,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.232,
+    0.25
+   ],
+   "seconds": [
+    2.0,
+    2.9,
+    49.1
+   ]
+  },
+  {
+   "drive_id": "1-07RsBd2ijNBUKPTWomM9bwEBc1QSp0e",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5664 - Tiku Samech Dalet/תקעו - סד (5782)/38 יום שלישי כ''א אדר ראשון תשפ''ב.MP3",
+   "size_bytes": 63881064,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 4001.8,
+   "sha256": "1d5ec96711c82f869e69d80ed7b2a8561c35a710fdf6dc186665534201276bfc",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.372,
+    0.19
+   ],
+   "seconds": [
+    1.8,
+    4.2,
+    76.3
+   ]
+  },
+  {
+   "drive_id": "1KydtR_C92GdxkHpqx1kWzDhaW2mLShbx",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Bayom Ashtei Assar (5771)/15.mp3",
+   "size_bytes": 7377024,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3705.2,
+   "sha256": "73da780a275600914dd2bd79bf1d874cecb2b32416c20af0112bf07fb30fc027",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.262,
+    0.33
+   ],
+   "seconds": [
+    0.6,
+    1.1,
+    45.8
+   ]
+  },
+  {
+   "drive_id": "17t7cFKA2i_By9BES8Y7O851bFPZrGVWe",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Veiedaber Elokim - Melukat 3 (5767)/Veiedaber Elokim 13.mp3",
+   "size_bytes": 61130965,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3775.8,
+   "sha256": "20ab674aa63bfe4bbb9edbd93f5a881368324cb557ca9de416cd8dbb4b22bc77",
+   "matcher": "1",
+   "same_as": "otzer:1009701",
+   "score": 0.998,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.271,
+    0.238
+   ],
+   "seconds": [
+    4.4,
+    3.3,
+    45.1
+   ]
+  },
+  {
+   "drive_id": "1O3rZ2Gr4MZG0RPcvtvlBUBRSkjar9OOj",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5661 -Samech Alef/Tiku Samech-Alef (5766)/Tiku Samech-Alef 5766 07.mp3",
+   "size_bytes": 62029973,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3831.0,
+   "sha256": "6f25112cab9ee50a29da952462acfa4d2f19977a721d2be5b183f2b9a5c32f24",
+   "matcher": "1",
+   "same_as": "otzer:1005303",
+   "score": 0.993,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.17,
+    0.336
+   ],
+   "seconds": [
+    2.5,
+    3.4,
+    54.4
+   ]
+  },
+  {
+   "drive_id": "1WXmd1tFbXqDCsvnShd7iSh-qBsYbndIl",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Hayoisheves Baganim/Hayoisheves Baganim 03.mp3",
+   "size_bytes": 60310154,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3769.2,
+   "sha256": "0ad46446d70e93c9a2b23322b84f7e1614ca9d77a039008fc89a3918d11b014a",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.313,
+    0.312
+   ],
+   "seconds": [
+    3.6,
+    4.3,
+    65.3
+   ]
+  },
+  {
+   "drive_id": "1W7PhOwbdCPq8tPEn3mPuCrpWcDkBXa9O",
+   "path": "classes/כ''ק אדמו''ר הזקן/Tania/00 - 08.mp3",
+   "size_bytes": 63539221,
+   "teacher_used": 27,
+   "candidates": 9,
+   "duration_s": 2617.5,
+   "sha256": "c32282ba43779e05b2007f5ebbc320b148bba0f7365de2c025b093a4900432cb",
+   "matcher": "1",
+   "same_as": "otzer:1008510",
+   "score": 0.999,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.347,
+    0.308
+   ],
+   "seconds": [
+    2.5,
+    3.2,
+    58.4
+   ]
+  },
+  {
+   "drive_id": "1rz34CtTA8EHgORNU8AOwu65EDPqt_4eR",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Beyom Ashtei Assar - Melukat 3 (5768)/Beyom Ashtei Assar 07.mp3",
+   "size_bytes": 88798617,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3670.0,
+   "sha256": "07565cae0166855006292e6d8c606730c31bf0f406cb7ffd49e3e7104a913e45",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.308,
+    0.331
+   ],
+   "seconds": [
+    2.2,
+    4.2,
+    51.5
+   ]
+  },
+  {
+   "drive_id": "1Khk9seUu7AiDjiX1k-j40qYrLJhKXMPU",
+   "path": "classes/כ''ק אדמו''ר הזקן/Likutei Amorim (NL)/ד 1.mp3",
+   "size_bytes": 14217523,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3553.0,
+   "sha256": "61db5b2166fa028a9b9c38ac4a3f86a04449341067fc93fc792b5a7f02820486",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.314,
+    0.24
+   ],
+   "seconds": [
+    0.8,
+    2.0,
+    42.2
+   ]
+  },
+  {
+   "drive_id": "1xIZLzWd2yaUnrjvZlG_Tke1FRKTM9zsN",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5664 - Tiku Samech Dalet/תקעו - סד (5782)/21 יום ראשון ח' טבת תשפ''ב.MP3",
+   "size_bytes": 60740220,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3804.8,
+   "sha256": "9ca1034beef045fe100b913512f7ee42f72d02b805a7624113f6b270d037eaf7",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.355,
+    0.217
+   ],
+   "seconds": [
+    2.1,
+    3.8,
+    54.3
+   ]
+  },
+  {
+   "drive_id": "1O7GGY8RJhlk7w9bNFZSk-LBAlohqY_mC",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Hayoisheves Baganim/Hayoisheves Baganim 05.mp3",
+   "size_bytes": 60348607,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3771.5,
+   "sha256": "af153ad76678d16bd06fbc74dec4a6dab68739a8740b5d2c2c3d35439a8d0eb6",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.249,
+    0.312
+   ],
+   "seconds": [
+    2.1,
+    4.0,
+    42.7
+   ]
+  },
+  {
+   "drive_id": "1CvGMPYI4wKUoVU4djML3ztuTIdzypYMl",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5666 - Samech Vov/01 Samech Vov - יו\"ט-נח Shiur Daled (5770)/01 יו”ט של ראש השנה/05 יו”ט של ר”ה",
+   "size_bytes": 72771584,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 4548.0,
+   "sha256": "a11f1413ea9992c98674d50a844eda613296e61cae92efcce996c4ca8c304603",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.236,
+    0.235
+   ],
+   "seconds": [
+    2.3,
+    5.7,
+    41.8
+   ]
+  },
+  {
+   "drive_id": "1l3ZYjNpScXC71IsKi1L0JRW4L-kirCk0",
+   "path": "classes/כ''ק אדמו''ר הזקן/Likutei Amorim (NL)/ז 4.mp3",
+   "size_bytes": 14709147,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3676.0,
+   "sha256": "4e5a9513399193e1351a53c4593c4b5887e7e1210fefedd346ede1036c34ee93",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.157,
+    0.186
+   ],
+   "seconds": [
+    0.8,
+    1.7,
+    30.9
+   ]
+  },
+  {
+   "drive_id": "1YGhOXDKkn-TTaIj_dIidyP5e65h6fazy",
+   "path": "farbrengens/03 משנת תש''פ/04 ט''ו אלול תש''פ/התוועדות ר' זושא אלפרוביץ ט''ו אלול תש''פ - 7of7.mp4",
+   "size_bytes": 138746349,
+   "teacher_used": 27,
+   "candidates": 11,
+   "duration_s": 2116.0,
+   "sha256": "9acc7e6c1029deec9fe25dcbe79b3e1b74613909d33d5e1f3c349f9dea394021",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.222,
+    0.267
+   ],
+   "seconds": [
+    2.0,
+    1.0,
+    36.7
+   ]
+  },
+  {
+   "drive_id": "1CQ7eEuFFnTrRHpaTEBqyAhIyYC1qnPYo",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5659 - Ranat/Ranat (5772)/Yechayeinu/Yechayeinu 15.mp3",
+   "size_bytes": 56458851,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3528.5,
+   "sha256": "9ffa744b47c0579d8a895a81c2d6d3c721f39184104bc1b7f9eee64a1e0ec254",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.351,
+    0.28
+   ],
+   "seconds": [
+    2.2,
+    4.7,
+    37.3
+   ]
+  },
+  {
+   "drive_id": "1CZXBNe305gOpB0e95Lc5ELM9ngGtlCGL",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ב/Ze Hayom 5741/Ze Hayom (5768)/Ze Hayom - 5741 02.mp3",
+   "size_bytes": 28815360,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3525.2,
+   "sha256": "47e69d7891a2d77abdea26be82e121f8d5fbe42078fcaaf0ea0e73e60efe1026",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.235,
+    0.346
+   ],
+   "seconds": [
+    1.1,
+    2.8,
+    32.4
+   ]
+  },
+  {
+   "drive_id": "1nLOAKu82yn3JqZyVxCBv7Yt0qoSBpqGO",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ג/Vechozakto (5771)/Vechozakto 04.mp3",
+   "size_bytes": 60956800,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3772.5,
+   "sha256": "db019747e5f503d56c3bcec75f8d1422acc2d7aacde209a8b647d8149420df85",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.157,
+    0.172
+   ],
+   "seconds": [
+    2.1,
+    5.2,
+    26.8
+   ]
+  },
+  {
+   "drive_id": "1u5OVLyHQhMwVLGZCowcEYfsQqGTQRArJ",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5661 -Samech Alef/Tiku Samech-Alef (5766)/Tiku Samech-Alef 5766 26.mp3",
+   "size_bytes": 58958169,
+   "teacher_used": 27,
+   "candidates": 9,
+   "duration_s": 3648.5,
+   "sha256": "a52e7db20a72029a2529d0e9639177c17837c141b97e7fcb526ff3852b3c1877",
+   "matcher": "1",
+   "same_as": "otzer:1005323",
+   "score": 0.999,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.225,
+    0.228
+   ],
+   "seconds": [
+    2.4,
+    4.8,
+    34.8
+   ]
+  },
+  {
+   "drive_id": "12z4gE7MCMa2mg2xc6WnsCgOsqhT9LmQr",
+   "path": "classes/כ''ק אדמו''ר (מוהרש''ב) נ''ע/5659 - Ranat/Ranat (5772)/Yom Tov shel R.H/Yom Tov shel R.H. 06.mp3",
+   "size_bytes": 57754346,
+   "teacher_used": 27,
+   "candidates": 7,
+   "duration_s": 3572.0,
+   "sha256": "aca504ff4d413ff9df6f3043ec12d4249c647f29be15352d3daa8648985705de",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.231,
+    0.271
+   ],
+   "seconds": [
+    2.2,
+    4.2,
+    31.7
+   ]
+  },
+  {
+   "drive_id": "1Cy-ei5_T8lwZS4lsfA2lQEHdYFnbTFWw",
+   "path": "classes/כ\"ק אדמו\"ר/מאמרים מוגה/מלוקט ד/כימי צאתך תשי''ב/5.MP3",
+   "size_bytes": 14961664,
+   "teacher_used": 27,
+   "candidates": 8,
+   "duration_s": 3740.2,
+   "sha256": "5ca9ac508dbbb534ae569d8097fcc6a5d7841182b3100e42d2c94a7f9d375135",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.232,
+    0.251
+   ],
+   "seconds": [
+    1.2,
+    1.3,
+    30.8
+   ]
+  }
+ ]
+}

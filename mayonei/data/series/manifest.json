@@ -1,0 +1,14 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":119,
+ "bytes":58446,
+ "fields":["key","series_key","name","name_method","folder","speaker_id","sids","members","hours","shape","shape_method","work","lang","lang_method"],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-27570864936-1099248727990.jsonl","rows":119,"key_min":27570864936,"key_max":1099248727990,"bytes":58446,"sha256":"e2f1f4672f115aceb5951f1dccaba20b91033d93b7587ff6496f2a5e8612f7b3"}
+ ]
+}

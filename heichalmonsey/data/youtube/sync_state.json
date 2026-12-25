@@ -1,0 +1,18 @@
+{
+ "channel":"https://www.youtube.com/@heichalmenachemmonsey",
+ "syncs":[
+  {"captured":"2026-12-24T21:14:34Z","kind":"full","videos_listed":1649,"new":1649,"removed":0,"playlists_new":98,"playlists_on_tab":98,"playlists_fetched":98,"playlists_removed":0}
+ ],
+ "last_capture":"2026-12-24T21:14:34Z",
+ "captures":[
+  {"captured":"2026-12-24T21:14:34Z","kind":"full","what":"Videos, Live and Playlists tabs (1649 videos), 98 playlists read","source":"fetch.py all"}
+ ],
+ "last_listing":"2026-12-24T21:14:34Z",
+ "items":1649,
+ "live":1649,
+ "removed":0,
+ "max_n":1649,
+ "playlists":98,
+ "with_watch_page":0,
+ "watch_page_dates":0
+}

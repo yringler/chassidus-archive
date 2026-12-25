@@ -36,7 +36,7 @@ import shards  # noqa: E402  (unified's shard writer, used read-only)
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(PROJ, "data")
-SRC_CODE = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7, "yk": 8}
+SRC_CODE = {"rid": 1, "yt": 2, "cn": 3, "gu": 4, "ba": 5, "mg": 6, "zi": 7, "yk": 8, "dr": 9}
 OPENING_CHARS = 200
 LID_WHISPER = {"cpu": "small", "gpu": "large-v3-turbo"}
 

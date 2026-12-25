@@ -1,0 +1,49 @@
+{
+ "project": "dalfin",
+ "subject": "Rabbi Chaim Dalfin's YouTube channel, taken selectively (allow-list)",
+ "entry_doc": "README.md",
+ "facts": {
+  "channel": "https://www.youtube.com/@rabbidalfin2301",
+  "videos": 2759,
+  "hours_listed": 888.8,
+  "playlists": 73,
+  "stable_key": "item_id: yt:<video id>",
+  "included": 1499,
+  "waiting": 0,
+  "excluded": 1260
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per video"
+  },
+  {
+   "path": "data/youtube/playlists/",
+   "about": "playlist titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "counts, playlists"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  },
+  {
+   "path": "data/youtube_decisions/",
+   "about": "the allow-list: include or exclude per video"
+  },
+  {
+   "path": "data/youtube_waiting/",
+   "about": "videos held for a decision; absent when there are none"
+  },
+  {
+   "path": "data/owner_review.jsonl",
+   "about": "the owner's answers on the videos that waited"
+  },
+  {
+   "path": "docs/decisions.md",
+   "about": "the rules, counts, known weaknesses"
+  }
+ ]
+}

@@ -1,0 +1,1084 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 1428,
+ "sampled": 40,
+ "checked": 40,
+ "verdicts": {
+  "same": 27,
+  "new": 13
+ },
+ "hours": 34.8,
+ "hours_same": 22.7,
+ "decoys": {
+  "pairs": 80,
+  "max_r": 0.351,
+  "at_or_over_0.4": 0,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "146jT64WiwXL-SN-nWYQVF3AwV7LmRmD-",
+   "path": "הרב חיים שלום דייטש/קונטרס ומעין - הרב חיים שלום דייטש/קונטרס ומעין - הרב חיים שלום דייטש 39 (י' אדר תשע''ח).mp3",
+   "size_bytes": 28095869,
+   "teacher_used": 58,
+   "candidates": 9,
+   "duration_s": 3511.8,
+   "sha256": "b1ea1dbfedbf8c4fa5a36124f9f3d22a56822c2824a2371bf1995b28c15bd918",
+   "matcher": "1",
+   "same_as": "hm:4509",
+   "score": 0.982,
+   "head_s": 4.0,
+   "tail_s": 0.0,
+   "others": [
+    [
+     "mayonei/drive:1qFe_w-A9v0TkyQl6-BoDfwuUyY5KLC7j",
+     "unclear",
+     0.403
+    ]
+   ],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.288,
+    0.221
+   ],
+   "seconds": [
+    3.4,
+    7.5,
+    44.7
+   ]
+  },
+  {
+   "drive_id": "1VnG7LVi0ar-VKcGtiZiBnpzo2r3p-CGK",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/437 - Re'ei Onochi 5674.mp3",
+   "size_bytes": 59033208,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 2897.8,
+   "sha256": "b01189207d563953f4d720d4047ae0fc77a98347d6521d4a478cd46db6ebf891",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.208,
+    0.198
+   ],
+   "seconds": [
+    4.6,
+    7.7,
+    41.9
+   ]
+  },
+  {
+   "drive_id": "1eOUC25F5qTbdUwftQk35KPd_9N2hPxxb",
+   "path": "הרב משה אליהו גוראריה/תניא/אגרת התשובה/Igeres HaTeshuva R' Moshe Gurary 20 - 26 Adar II 5782.mp3",
+   "size_bytes": 22446773,
+   "teacher_used": 73,
+   "candidates": 9,
+   "duration_s": 2805.0,
+   "sha256": "c8041d1bdec488dcdb5cb01e364211ce0db2e289ea064818fbd3d8d5ea697db3",
+   "matcher": "1",
+   "same_as": "gurari:582451755156",
+   "score": 0.996,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.261,
+    0.221
+   ],
+   "seconds": [
+    3.5,
+    7.1,
+    23.5
+   ]
+  },
+  {
+   "drive_id": "1ppHdHC4su6nTs3TjaaCLeBDY17otjgPl",
+   "path": "הרב חיים שלום דייטש/קונטרס התפילה - הרב חיים שלום דייטש/Kuntres HaTefila - R' Chaim Sholom Deitch 04 (8 Tammuz 5784).mp3",
+   "size_bytes": 24653286,
+   "teacher_used": 58,
+   "candidates": 9,
+   "duration_s": 3264.8,
+   "sha256": "d0958789190276404c47f36a12b5b537ca3b7fd55798c7c86f651abfad663e92",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.31,
+    0.316
+   ],
+   "seconds": [
+    1.6,
+    1.9,
+    31.2
+   ]
+  },
+  {
+   "drive_id": "1g__OgTAet41TjhwTJ6mvWFb6k595NX5C",
+   "path": "הרב לימא ווילהעלם/תורה אור-לקוטי תורה - הרב לימא ווילהעלם/05 - מאמר ד''ה אחרי ה' אלקיכם תלכו [פרשת ראה] - למה הקב''ה נותן לאדם נסיונות (כב מנחם-אב תשפו).mp3",
+   "size_bytes": 89240814,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 3646.0,
+   "sha256": "fc04e9002fceb90773381ca1c3487a8eb80f0e48e88c97631c46ed4c99187378",
+   "matcher": "1",
+   "same_as": "ytchassidus:12321",
+   "score": 0.993,
+   "head_s": 0.8,
+   "tail_s": -0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.229,
+    0.201
+   ],
+   "seconds": [
+    5.2,
+    9.0,
+    29.1
+   ]
+  },
+  {
+   "drive_id": "1KFlcMIlXhV4gfxTSmBd70EjaX4I4-5rT",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/406 - Vaydabeir . . Lachmi 5674.mp3",
+   "size_bytes": 55103900,
+   "teacher_used": 13,
+   "candidates": 9,
+   "duration_s": 3451.0,
+   "sha256": "2c5128ea6a73c3bef7e10801f3300cd3d2c8f5f9ffbc54baab4d325ad05fe4ec",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.206,
+    0.284
+   ],
+   "seconds": [
+    4.5,
+    7.4,
+    50.2
+   ]
+  },
+  {
+   "drive_id": "0B0DuWhaCLKsWVFBteVlTN21IMkU",
+   "path": "הרב משה אליהו גוראריה/תניא/תניא - סיכום/סיכום תניא - פרקים יח-כה - הרב משה גוראריה.mp3",
+   "size_bytes": 30436312,
+   "teacher_used": 73,
+   "candidates": 9,
+   "duration_s": 3803.8,
+   "sha256": "e6095c004e237ff4e10d0144beb6b57767825418ebc686e02a73fa7e9d6abf32",
+   "matcher": "1",
+   "same_as": "gurari:272255808783",
+   "score": 0.984,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.215,
+    0.227
+   ],
+   "seconds": [
+    3.5,
+    7.0,
+    23.2
+   ]
+  },
+  {
+   "drive_id": "1Nug-l-AxgiVyydMqRfKnnurv040buzM_",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/254 - Eileh Masei 5673.mp3",
+   "size_bytes": 33725484,
+   "teacher_used": 13,
+   "candidates": 9,
+   "duration_s": 3426.0,
+   "sha256": "2375ac5f04a172a5c3d2915ef92f7f4fadf402592d1bb1ac3c870787deafe9b6",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.191,
+    0.226
+   ],
+   "seconds": [
+    3.5,
+    7.0,
+    43.8
+   ]
+  },
+  {
+   "drive_id": "1yRIoXCCBhMqQTCwvGRYAku9cGUueFUym",
+   "path": "הרב חיים שלום דייטש/שערי אורה - וקיבל היהודים - הרב חיים שלום דייטש/Sharei Orah - V'Kibeil HaYehudim 06 - R' Chaim Sholom Deutsch (26 Adar I 5782).mp3",
+   "size_bytes": 28347620,
+   "teacher_used": 58,
+   "candidates": 10,
+   "duration_s": 3542.8,
+   "sha256": "d34a21d68577d9d602a649f4ba28adf0327225b518d11f09a7e47d3e926936d5",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.348,
+    0.283
+   ],
+   "seconds": [
+    0.9,
+    1.7,
+    27.0
+   ]
+  },
+  {
+   "drive_id": "1ge12Zhvh9RAfojkPNuWffDmUjpFuMALe",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/120 - אני לדודי ודודי לי תרע''ג (יום שני פרשת בהר תשע''ט).mp3",
+   "size_bytes": 26092296,
+   "teacher_used": 13,
+   "candidates": 8,
+   "duration_s": 3260.8,
+   "sha256": "7803bc2465a4aa5e67c3177b5e240134cab75698875e7e6ab45b050442c3c2b8",
+   "matcher": "1",
+   "same_as": "hm:4736",
+   "score": 0.944,
+   "head_s": 4.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.26,
+    0.191
+   ],
+   "seconds": [
+    3.7,
+    7.7,
+    44.8
+   ]
+  },
+  {
+   "drive_id": "19nM_3anbbR9-c73h9Gv7Z4alDLF3Swcz",
+   "path": "הרב משה אליהו גוראריה/תניא/שער היחוד והאמונה/Shiur 19.mp3",
+   "size_bytes": 24212442,
+   "teacher_used": 73,
+   "candidates": 12,
+   "duration_s": 3025.8,
+   "sha256": "9e1ebd087a74dd918a6a64129dda1391b866b19551d947d0b661ea30862dc8ab",
+   "matcher": "1",
+   "same_as": "gurari:841593653672",
+   "score": 0.98,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.199,
+    0.2
+   ],
+   "seconds": [
+    1.7,
+    4.0,
+    13.3
+   ]
+  },
+  {
+   "drive_id": "0B0DuWhaCLKsWNU9OTkNKaHd0YXM",
+   "path": "הרב חיים שלום דייטש/קונטרס העבודה - הרב חיים שלום דייטש/קונטרס העבודה - שיעור 15.mp3",
+   "size_bytes": 12998753,
+   "teacher_used": 58,
+   "candidates": 11,
+   "duration_s": 3248.5,
+   "sha256": "12fb3c522b81bbb82e42aa4366dcc4f57c79f52c2c965f132e036ba840e6c8c6",
+   "matcher": "1",
+   "same_as": "hm:4454",
+   "score": 0.994,
+   "head_s": 3.8,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.225,
+    0.22
+   ],
+   "seconds": [
+    0.7,
+    4.3,
+    52.4
+   ]
+  },
+  {
+   "drive_id": "1lM2-7O3tUTmnpEhI5jSLnfEfQT9XT7qb",
+   "path": "הרב חיים שלום דייטש/שערי אורה - וקיבל היהודים - הרב חיים שלום דייטש/Sharei Orah - V'Kibeil HaYehudim 05 - R' Chaim Sholom Deutsch (19 Adar I 5782).mp3",
+   "size_bytes": 24488995,
+   "teacher_used": 58,
+   "candidates": 9,
+   "duration_s": 3060.5,
+   "sha256": "9740643361660dbe0d627a47fee86b75127493d7f4e2aba4158558f3ea9fff4e",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.245,
+    0.243
+   ],
+   "seconds": [
+    1.0,
+    3.0,
+    24.7
+   ]
+  },
+  {
+   "drive_id": "0B0DuWhaCLKsWLTUyelJTRTVJXzQ",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/24 - ד''ה והי' כי תבא.mp3",
+   "size_bytes": 37650274,
+   "teacher_used": 13,
+   "candidates": 4,
+   "duration_s": 4705.5,
+   "sha256": "ef9a4ac85c14eb738680ce7612e0acccc6d0c2dc4296dd2806c7436925c6201f",
+   "matcher": "1",
+   "same_as": "hm:4633",
+   "score": 0.828,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.228,
+    0.257
+   ],
+   "seconds": [
+    1.3,
+    5.6,
+    30.8
+   ]
+  },
+  {
+   "drive_id": "1DSsi3Fz0EQGYM7Bk5JcQTR3bh-dd-TEr",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/401 - VaYar Bolok 5674.mp3",
+   "size_bytes": 70139370,
+   "teacher_used": 13,
+   "candidates": 9,
+   "duration_s": 3383.2,
+   "sha256": "03f1688d5e2b9ed02df60251a9b558a4e31b6ecf6a37cad6cd6a60168dfab588",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.171,
+    0.191
+   ],
+   "seconds": [
+    3.3,
+    6.1,
+    49.6
+   ]
+  },
+  {
+   "drive_id": "11UTt_Mr5dtWZBr2JXVFMtNlO2TPTYPwd",
+   "path": "הרב מנחם מענדל הכהן פערלאוו/שיעור תניא/שיעור תניא - שיעור #84 (עש''ק פרשת בלק תשע''ט).mp3",
+   "size_bytes": 15174066,
+   "teacher_used": 72,
+   "candidates": 10,
+   "duration_s": 1896.0,
+   "sha256": "e42efc22f87298c8fe8cd5a41f2813fa07a7cef76802ca6e01947790e5a48189",
+   "matcher": "1",
+   "same_as": "hm:4936",
+   "score": 0.877,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.19,
+    0.222
+   ],
+   "seconds": [
+    1.4,
+    2.9,
+    51.5
+   ]
+  },
+  {
+   "drive_id": "1Fudycz__aaVI75jmGi1sRh1wwxElmxgh",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/227 - Ki Meirosh Tzurim 5673.mp3",
+   "size_bytes": 26490044,
+   "teacher_used": 13,
+   "candidates": 8,
+   "duration_s": 3310.2,
+   "sha256": "f941b92ab1eba57c8e53e3fc2814824f003d99f552514e9526ea263529256790",
+   "matcher": "1",
+   "same_as": "hm:4844",
+   "score": 0.997,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.224,
+    0.226
+   ],
+   "seconds": [
+    1.8,
+    4.8,
+    65.4
+   ]
+  },
+  {
+   "drive_id": "1NCuIOwF_ihusUJFPA8rKOs9bSMZaZB7x",
+   "path": "הרב נתן גוראריה/י\"ג עיקרים/01 - Hu Boreh U'Manhig L'Chol HaBeruim - Shiur #1.mp3",
+   "size_bytes": 56897071,
+   "teacher_used": 47,
+   "candidates": 9,
+   "duration_s": 3489.2,
+   "sha256": "ac5a21787e74520842f28f27f003dd0490bd79bbe95fb5ae79b993ed84257e58",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.219,
+    0.197
+   ],
+   "seconds": [
+    2.1,
+    6.5,
+    37.8
+   ]
+  },
+  {
+   "drive_id": "1MwjAWR7BDYEL14vsj6zeVJS8RGKj42vV",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/144 - צהר תעשה לתיבה תרע''ג (יום שני פרשת וישב תש''פ).mp3",
+   "size_bytes": 20415732,
+   "teacher_used": 13,
+   "candidates": 8,
+   "duration_s": 3401.8,
+   "sha256": "9acc8c8a480405da92af7e3ca6751aa5291d1d4de34b8fa1dadcf9cf41303dba",
+   "matcher": "1",
+   "same_as": "hm:4763",
+   "score": 0.989,
+   "head_s": 3.8,
+   "tail_s": 0.0,
+   "others": [
+    [
+     "mayonei/drive:1qFe_w-A9v0TkyQl6-BoDfwuUyY5KLC7j",
+     "unclear",
+     0.403
+    ]
+   ],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.244,
+    0.224
+   ],
+   "seconds": [
+    2.0,
+    4.5,
+    65.3
+   ]
+  },
+  {
+   "drive_id": "1fOH5taIXx9sviMnYfZN3IsH35HPLpMHS",
+   "path": "הרב משה אליהו גוראריה/תניא/שער היחוד והאמונה/Shiur 13.mp3",
+   "size_bytes": 24056753,
+   "teacher_used": 73,
+   "candidates": 11,
+   "duration_s": 3006.2,
+   "sha256": "211c9890dc3b2df49bbad1769707d986363aa845d49f6ddc7bd7c1f00c35d1a6",
+   "matcher": "1",
+   "same_as": "gurari:890923131195",
+   "score": 0.983,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.18,
+    0.257
+   ],
+   "seconds": [
+    1.7,
+    3.8,
+    20.7
+   ]
+  },
+  {
+   "drive_id": "1DQdDRmNScu3x7iUZPoEgtaa2YeWwWTpT",
+   "path": "הרב אפרים פיקארסקי [מאריסטאון]/Mamar D''H Eicho Yoshvo Bodod 5731 & Farbrengen Hey Menachem-Av 5771/03 - Mamar D''H Eicho Yoshvo Bodod 5731 - Os Gimmel.mp3",
+   "size_bytes": 10097747,
+   "teacher_used": 70,
+   "candidates": 11,
+   "duration_s": 583.2,
+   "sha256": "7c1e7dcee924a2b76f01d3a9b1eccaf06c20e2643992968c7981ea88501798b3",
+   "matcher": "1",
+   "same_as": "hm:4581",
+   "score": 0.991,
+   "head_s": 4.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.227,
+    0.187
+   ],
+   "seconds": [
+    0.8,
+    0.9,
+    61.0
+   ]
+  },
+  {
+   "drive_id": "1tv2AcPFu0M93-IzD1JcJauIEN-HmoFTu",
+   "path": "הרב משה אליהו גוראריה/תניא/לקוטי אמרים - תניא/לקוטי אמרים - תניא - הרב משה אליהו גוראריה 15 (כ\"א אלול תשפא).mp3",
+   "size_bytes": 27531863,
+   "teacher_used": 73,
+   "candidates": 12,
+   "duration_s": 3440.8,
+   "sha256": "22d99663f17bb40bed3f3a9ad95c3c1b72c8dfd96598423cf4f4ec3e9dc90f39",
+   "matcher": "1",
+   "same_as": "gurari:1001510110957",
+   "score": 0.996,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.209,
+    0.213
+   ],
+   "seconds": [
+    1.1,
+    3.8,
+    13.0
+   ]
+  },
+  {
+   "drive_id": "1pRM8LeHjAYc6j5Qc__wQhfEPsOLf3dkG",
+   "path": "הרב חיים שלום דייטש/ספר התניא - הרב חיים שלום דייטש/לקוטי אמרים - הרב חיים שלום דייטש/ספר התניא - שיעור 27 (יום ראשון פרשת בשלח).mp3",
+   "size_bytes": 29992287,
+   "teacher_used": 58,
+   "candidates": 9,
+   "duration_s": 3748.2,
+   "sha256": "649a721cc441b52a1b5e56ce673f1aaeebb7defabeeba7d2958633b2d87d76a1",
+   "matcher": "1",
+   "same_as": "hm:4353",
+   "score": 0.921,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [
+    [
+     "mayonei/drive:1qFe_w-A9v0TkyQl6-BoDfwuUyY5KLC7j",
+     "unclear",
+     0.506
+    ],
+    [
+     "heichalmonsey/drive:0B0DuWhaCLKsWNU9OTkNKaHd0YXM",
+     "unclear",
+     0.437
+    ]
+   ],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.325,
+    0.0
+   ],
+   "seconds": [
+    1.3,
+    4.2,
+    42.4
+   ]
+  },
+  {
+   "drive_id": "1k0mayUHf0m0k3WvDtHjGd0I0aCAiyKaj",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/353 - Vaydabeir Es Kol Hadevorim HoEileh 5674.mp3",
+   "size_bytes": 14960280,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 3488.5,
+   "sha256": "d5cca8df6a1e02b45a6d1e294b16b352ccdde2d90b338e31ae32bb23f564ee34",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.193,
+    0.246
+   ],
+   "seconds": [
+    0.9,
+    3.6,
+    38.9
+   ]
+  },
+  {
+   "drive_id": "1G24zIXnu1pc62fNXWERpA7xWlZ60Iw4l",
+   "path": "הרב לימא ווילהעלם/שיעורי חסידות כלליים - הרב לימא ווילהעלם/למה חמשה עשר באב היא יום טוב כמו יום הכיפורים ואיך זה מחזק אותנו בעבודת ה' - הרב לימא ווילהעלם (טו מנחם-אב תשפו) [היכל הלימוד - תפארת דוד].mp3",
+   "size_bytes": 82779563,
+   "teacher_used": 13,
+   "candidates": 10,
+   "duration_s": 3440.0,
+   "sha256": "3a39c5645a47b5623cec0868ba0ea5201712c965053e235bc78a0a4226632075",
+   "matcher": "1",
+   "same_as": "ytchassidus:12293",
+   "score": 0.978,
+   "head_s": -0.2,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.219,
+    0.203
+   ],
+   "seconds": [
+    3.0,
+    5.1,
+    15.2
+   ]
+  },
+  {
+   "drive_id": "16JlX8bJmoEZIR0o_Yxs8PM_wIjs28Rzq",
+   "path": "הרב מנחם מענדל הכהן פערלאוו/שיעור תניא/שיעור תניא - שיעור #95 (מוצש''ק פרשת וירא תש''פ).mp3",
+   "size_bytes": 15208130,
+   "teacher_used": 72,
+   "candidates": 10,
+   "duration_s": 1900.2,
+   "sha256": "3242df77ef2e337616179b479dca262a4d80d3121e82571b50c7f2574be7c9f8",
+   "matcher": "1",
+   "same_as": "hm:4947",
+   "score": 0.974,
+   "head_s": 4.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.181,
+    0.205
+   ],
+   "seconds": [
+    0.8,
+    2.3,
+    41.0
+   ]
+  },
+  {
+   "drive_id": "1Zxf_dNmsfS3T36BmGnj8lkV18lfs3K7O",
+   "path": "הרב חיים שלום דייטש/V'Kibeil HaYehudim 5711 01 - R' Chaim Sholom Deutsch (9 Adar I 5784).mp3",
+   "size_bytes": 23002494,
+   "teacher_used": 58,
+   "candidates": 10,
+   "duration_s": 3073.2,
+   "sha256": "8502841c8526a14083956a0e7a71bfba79170471f9a07720b046b6057c20beaf",
+   "matcher": "1",
+   "same_as": "ytchassidus:8510",
+   "score": 0.993,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.276,
+    0.227
+   ],
+   "seconds": [
+    1.1,
+    2.0,
+    13.1
+   ]
+  },
+  {
+   "drive_id": "1OWxHeNZTEtAoMk120XSG5-vagR3EwAk3",
+   "path": "הרב משה אליהו גוראריה/תניא/לקוטי אמרים - תניא/לקוטי אמרים - תניא - הרב משה אליהו גוראריה 19 (יא מרחשון תשפב).mp3",
+   "size_bytes": 26815643,
+   "teacher_used": 73,
+   "candidates": 12,
+   "duration_s": 3351.2,
+   "sha256": "fa182891ecbaf7ee08e7a4e25b9262063c81ee8a1224b7a6a0081a0f6f6bbf6f",
+   "matcher": "1",
+   "same_as": "gurari:30335699581",
+   "score": 0.976,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.231,
+    0.24
+   ],
+   "seconds": [
+    1.1,
+    3.0,
+    10.0
+   ]
+  },
+  {
+   "drive_id": "15bsgU7Prfv_nFNjhRYOBhNGUuKYRyNm_",
+   "path": "הרב חיים שלום דייטש/להבין ענין ספירת העומר תשח\"י - הרב חיים שלום דייטש/L'Hovin Inyan Sfiras HoOmer 5718 02 - R' Chaim Sholom Deutsch (2 Iyar 5783).mp3",
+   "size_bytes": 17505708,
+   "teacher_used": 58,
+   "candidates": 10,
+   "duration_s": 3183.2,
+   "sha256": "d31853aad6a8bf2fab0d42240024c986c60f2f92a5a6d6c5426cf04e37314102",
+   "matcher": "1",
+   "same_as": "ytchassidus:7002",
+   "score": 0.991,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.295,
+    0.307
+   ],
+   "seconds": [
+    1.1,
+    2.1,
+    21.0
+   ]
+  },
+  {
+   "drive_id": "1wIbVVnI87HHIF1EwFy5qnD9RgcuKk2ct",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/382 - B'Haloscho 5674.mp3",
+   "size_bytes": 58495057,
+   "teacher_used": 13,
+   "candidates": 9,
+   "duration_s": 3777.8,
+   "sha256": "16ca0bb04dd177b4a5163cb97720bffb15f5999e0887d7e1404ef43e22841c67",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.227,
+    0.208
+   ],
+   "seconds": [
+    2.2,
+    5.7,
+    45.7
+   ]
+  },
+  {
+   "drive_id": "16-Q8cpKIu0KFfJe2rM3GewWJ5M_TMC-k",
+   "path": "הרב משה אליהו גוראריה/תניא/לקוטי אמרים - תניא/לקוטי אמרים - תניא - הרב משה אליהו גוראריה 08 (ב' מנחם-אב תשפא).mp3",
+   "size_bytes": 39881461,
+   "teacher_used": 73,
+   "candidates": 12,
+   "duration_s": 3323.0,
+   "sha256": "2afb8b678557b07a55d688312c6c09efea3a6453677aefc5a61e52826dc4a602",
+   "matcher": "1",
+   "same_as": "gurari:597668949133",
+   "score": 0.985,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.199,
+    0.199
+   ],
+   "seconds": [
+    2.3,
+    3.4,
+    18.1
+   ]
+  },
+  {
+   "drive_id": "1azjkx4CK44zMhyLglpfiqNvvcsaZQ_F-",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/259 - Eileh HaDevorim 5673.mp3",
+   "size_bytes": 32098203,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 3262.5,
+   "sha256": "74d31f6cc174585431df45f3513c8c4d097e821f3b23afe0d7e2760cc50e6f15",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.198,
+    0.166
+   ],
+   "seconds": [
+    1.2,
+    4.6,
+    37.8
+   ]
+  },
+  {
+   "drive_id": "1sRZYgEQ6kfLWeQiICJrmlyuI7dKdg0ec",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/286 - Shoftim 5673.mp3",
+   "size_bytes": 19042355,
+   "teacher_used": 13,
+   "candidates": 9,
+   "duration_s": 3112.8,
+   "sha256": "95083c50dfa0efa2815c28a3a0f23f099438ce2ae9e31cbffeff79851e361065",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.295,
+    0.203
+   ],
+   "seconds": [
+    1.3,
+    4.4,
+    47.7
+   ]
+  },
+  {
+   "drive_id": "1hAjkwWmuNgURbAbdILr5M84jmVA55Ctq",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/373 - Noso 5674.mp3",
+   "size_bytes": 50105942,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 3224.8,
+   "sha256": "0fa6932b0dbbdc7dc31bf5b17321ef41ea5ab167c85a9586e569d188106d0a17",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.226,
+    0.351
+   ],
+   "seconds": [
+    2.6,
+    5.5,
+    45.1
+   ]
+  },
+  {
+   "drive_id": "1qiTCw5WNiIHmQjX77CTG7LUsufw8EER4",
+   "path": "הרב אפרים פיקארסקי [מאריסטאון]/Mamar D''H Tziyon B'Mishpot Tipodeh 5736/05 - Mamar D''H Tziyon B'Mishpot Tipodeh 5736 - Os Ches.mp3",
+   "size_bytes": 3606786,
+   "teacher_used": 70,
+   "candidates": 11,
+   "duration_s": 148.2,
+   "sha256": "db60ca34d2a4003e06cd7fcd839aa4cb35ba9f1e67fbc6bc12ccf7ceebfe3108",
+   "matcher": "1",
+   "same_as": "hm:4594",
+   "score": 0.774,
+   "head_s": 4.0,
+   "tail_s": -0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.236,
+    0.223
+   ],
+   "seconds": [
+    0.6,
+    0.4,
+    57.3
+   ]
+  },
+  {
+   "drive_id": "0B0DuWhaCLKsWZ3diY2Ficlp5VGM",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/37 - בשעה שהקדימו תער''ב.mp3",
+   "size_bytes": 38458337,
+   "teacher_used": 13,
+   "candidates": 4,
+   "duration_s": 4807.0,
+   "sha256": "c6e6cbf67215f3d5fdf316372b370b63f465fbc2a2bdfa45da3b33a4db8c53af",
+   "matcher": "1",
+   "same_as": "hm:4650",
+   "score": 0.969,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.23,
+    0.26
+   ],
+   "seconds": [
+    1.6,
+    6.1,
+    52.6
+   ]
+  },
+  {
+   "drive_id": "16KO2QTVDgIfngTtft6J0po6mw47Gu0ZP",
+   "path": "הרב מנחם מענדל הכהן פערלאוו/שיעור תניא/שיעור תניא - שיעור #97 [פרק כ-כא] (מוצש''ק פרשת וישב תש''פ).mp3",
+   "size_bytes": 10805675,
+   "teacher_used": 72,
+   "candidates": 7,
+   "duration_s": 1800.0,
+   "sha256": "152ce3b6599470c58cd114b922a78f35da1af445b4fcbc9a46cc89ed9c9f7c44",
+   "matcher": "1",
+   "same_as": "hm:4950",
+   "score": 0.977,
+   "head_s": 3.8,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.22,
+    0.238
+   ],
+   "seconds": [
+    0.7,
+    2.4,
+    56.3
+   ]
+  },
+  {
+   "drive_id": "1O7EdFGvhmqAzL4FkkLGwlFVdyznAVKyI",
+   "path": "הרב משה אליהו גוראריה/תניא/לקוטי אמרים - תניא/לקוטי אמרים - תניא - הרב משה אליהו גוראריה 42 (כ סיון תשפב).mp3",
+   "size_bytes": 25216618,
+   "teacher_used": 73,
+   "candidates": 12,
+   "duration_s": 2690.2,
+   "sha256": "cfa986bc36a69aee8f782de2d767e44d5a4c8691dbd165d9d3ec5da112eb50c7",
+   "matcher": "1",
+   "same_as": "gurari:1072678841908",
+   "score": 0.986,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.188,
+    0.201
+   ],
+   "seconds": [
+    1.1,
+    2.2,
+    15.9
+   ]
+  },
+  {
+   "drive_id": "1j2zfELLbhiPZjydobhMe2WSE60izhmyI",
+   "path": "הרב חיים שלום דייטש/קונטרס ומעין - הרב חיים שלום דייטש/קונטרס ומעין - הרב חיים שלום דייטש 33 (כ' טבת תשע''ח).mp3",
+   "size_bytes": 27610827,
+   "teacher_used": 58,
+   "candidates": 10,
+   "duration_s": 3451.2,
+   "sha256": "48566d66b8eecc6f0f0595e8b1f9ea099526f50c694a772c89c119a216ba724e",
+   "matcher": "1",
+   "same_as": "hm:4503",
+   "score": 0.994,
+   "head_s": 4.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.275,
+    0.231
+   ],
+   "seconds": [
+    1.9,
+    3.9,
+    42.9
+   ]
+  },
+  {
+   "drive_id": "0B0DuWhaCLKsWby05Q096ZGxsNGc",
+   "path": "הרב לימא ווילהעלם/המשך בשעה שהקדימו תער\"ב - הרב לימא ווילהעלם/48 - עוטה אור כשלמה תער''ב.mp3",
+   "size_bytes": 25794570,
+   "teacher_used": 13,
+   "candidates": 7,
+   "duration_s": 3224.0,
+   "sha256": "c1bae0a8d673c82ebad199fe1cf30d3efcbc75cd04df6bde48da643734441f5e",
+   "matcher": "1",
+   "same_as": "hm:4663",
+   "score": 0.973,
+   "head_s": 4.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.187,
+    0.213
+   ],
+   "seconds": [
+    1.2,
+    3.7,
+    40.8
+   ]
+  }
+ ]
+}

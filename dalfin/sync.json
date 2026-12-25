@@ -1,0 +1,16 @@
+{
+ "name": "dalfin",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "dalfin/",
+ "audio_mode": "copy",
+ "artist": "Rabbi Chaim Dalfin",
+ "album_format": [
+  "Rabbi Chaim Dalfin"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/",
+ "youtube": {
+  "channel": "https://www.youtube.com/@rabbidalfin2301",
+  "allow_list": true,
+  "shorts": true
+ }
+}

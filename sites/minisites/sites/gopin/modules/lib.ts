@@ -23,12 +23,13 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DATA_FILES, type Bilingual, type Course as DataCourse, type RecordingDetail, type Series, type Unit } from '@tlt/data/types';
+import { DATA_FILES, type Bilingual, type Course as DataCourse, type RecordingDetail, type Series, type Src, type Unit } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { orderIn } from '../../../build/derive';
 import { group, hebYear, INDEX_MIN, sectionIndex, type Sec } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
+import type { StringKey } from '../../../framework/shared/i18n';
 
 export type Params = Record<string, unknown>;
 export type Lang = 'yi' | 'he';
@@ -363,14 +364,26 @@ export function classSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { lead?: (rs
   }));
 }
 
+/** From this many classes of one recording each, they are one plain list: a heading over every single row says nothing the row does not. */
+const SINGLES_MIN = 4;
+/** Classes split into those that keep a heading of their own and the single recordings that share a list. */
+export function splitSingles<T extends { rows: RecordingDetail[] }>(cls: T[]): { groups: T[]; singles: T[] } {
+  const singles = cls.filter((c) => c.rows.length === 1);
+  return singles.length >= SINGLES_MIN ? { groups: cls.filter((c) => c.rows.length > 1), singles } : { groups: cls, singles: [] };
+}
+export const singlesLabel = (): string => bi('Classes of one recording', 'שיעורים בני הקלטה אחת');
+
 /** Class groups rendered in place (no index), each closed by the build's rule. */
-export function classList(ctx: SiteCtx, rows: RecordingDetail[], level?: 2 | 3, o: { flat?: boolean } = {}): string {
+export function classList(ctx: SiteCtx, rows: RecordingDetail[], level?: 2 | 3, o: { flat?: boolean; id?: string } = {}): string {
   const cls = byClass(ctx, courseOrder(ctx, rows));
   // `flat`: one class under a heading that already names it (a maamar, a section) is its parts alone.
   const only = cls[0];
   if (o.flat && cls.length === 1 && only) return ctx.list(only.rows, { x: (r) => partX(only.k, r), cls: 'ms-list-c' });
   // Open or closed by the build's rule (closed when the page triggers).
-  return cls.map(({ k, rows: rs }) => classGroup(ctx, k, rs, level ? { level } : {})).join('');
+  const { groups, singles } = splitSingles(cls);
+  const one = singles.flatMap((c) => c.rows);
+  const tail = one.length ? groupHtml(singlesLabel(), ctx.list(one, { cls: 'ms-list-c' }), { count: one.length, hours: hoursOf(one), ...(o.id ? { id: `one-${o.id}` } : {}), ...(level ? { level } : {}) }) : '';
+  return groups.map(({ k, rows: rs }) => classGroup(ctx, k, rs, level ? { level } : {})).join('') + tail;
 }
 
 /** Groups that start closed (an index page: the reader opens the one they want), laid out two to a line from four. */
@@ -430,12 +443,13 @@ export function yearsSpan(rows: RecordingDetail[]): string {
   return a === b ? yearHtml(a) : bi(`${a}–${b}`, `${hebYear(a)}–${hebYear(b)}`);
 }
 
+const SRC_LABEL: Partial<Record<Src, StringKey>> = { ytchassidus: 'srcYtchassidus', chasidut: 'srcChasidut', mayonei: 'srcMayonei', heichalmonsey: 'srcHeichalmonsey' };
 /** A run's heading: the course (linked), the name of the chasidut.net series or channel playlist with its source and years, or "other classes". */
 export function runLabel(ctx: SiteCtx, run: Run): string {
   if (run.course) return `<a href="${esc(courseHref(ctx, run.course))}">${courseName(ctx, run.course)}</a>`;
   if (run.series) {
     const y = yearsSpan(run.rows);
-    return `<span dir="auto">${esc(run.series.name ?? run.series.label)}</span> <span class="gp-src">${ctx.t(run.series.src === 'ytchassidus' ? 'srcYtchassidus' : 'srcChasidut')}${y ? `, ${y}` : ''}</span>`;
+    return `<span dir="auto">${esc(run.series.name ?? run.series.label)}</span> <span class="gp-src">${ctx.t(SRC_LABEL[run.series.src] ?? 'srcChasidut')}${y ? `, ${y}` : ''}</span>`;
   }
   return bi('Other classes', 'שיעורים נוספים');
 }
@@ -446,21 +460,23 @@ export function seriesOrder(rows: RecordingDetail[]): RecordingDetail[] {
 }
 
 /** A run's rows: a course's or other classes as class groups; a chasidut.net series as one list in its order (its rows have no classes). */
-export function runBody(ctx: SiteCtx, run: Run, level: 2 | 3 = 3, o: { flat?: boolean } = {}): string {
+export function runBody(ctx: SiteCtx, run: Run, level: 2 | 3 = 3, o: { flat?: boolean; id?: string } = {}): string {
   if (run.series) return ctx.list(seriesOrder(run.rows), { cls: 'ms-list-c' });
   if (o.flat && !run.course) return ctx.list(run.rows, { cls: 'ms-list-c' });
-  return classList(ctx, run.rows, level);
+  return classList(ctx, run.rows, level, { ...(o.flat ? { flat: true } : {}), ...(o.id ? { id: o.id } : {}) });
 }
 
 /** Rows by run: one run is its body alone; two or more get a subheading each (AGENTS.md: series subheadings). */
 export function runsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { flat?: boolean; idp?: string } = {}): string {
   const rs = runs(ctx, rows);
-  if (rs.length < 2) return rs[0] ? (o.idp ? `<div id="${esc(`${o.idp}${rs[0].key}`)}">${runBody(ctx, rs[0], 3, o)}</div>` : runBody(ctx, rs[0], 3, o)) : '';
+  if (rs.length < 2) return rs[0] ? (o.idp ? `<div id="${esc(`${o.idp}${rs[0].key}`)}">${runBody(ctx, rs[0], 3, { ...o, id: `${o.idp}${rs[0].key}` })}</div>` : runBody(ctx, rs[0], 3, o)) : '';
   return rs.map((run) => {
     const id = o.idp ? `${o.idp}${run.key}` : undefined;
     // A chasidut.net series is one group (closed by the build's rule on a heavy page); a course's or other classes, a heading over their class groups.
     if (run.series) return groupHtml(runLabel(ctx, run), runBody(ctx, run, 3, o), { level: 3, count: run.rows.length, hours: hoursOf(run.rows), ...(id ? { id } : {}) });
-    return `<h3 class="gp-run"${id ? ` id="${esc(id)}"` : ''}>${runLabel(ctx, run)} <span class="ms-n">${ctx.statsHtml(run.rows)}</span></h3>${runBody(ctx, run, 3, o)}`;
+    // Under an index: a group for the other classes, and for a course that is one class here (its heading and the class's would say the same).
+    if (id && (!run.course || byClass(ctx, run.rows).length === 1)) return groupHtml(runLabel(ctx, run), runBody(ctx, run, 3, run.course ? { flat: true } : o), { level: 3, count: run.rows.length, hours: hoursOf(run.rows), id });
+    return `<h3 class="gp-run"${id ? ` id="${esc(id)}"` : ''}>${runLabel(ctx, run)} <span class="ms-n">${ctx.statsHtml(run.rows)}</span></h3>${runBody(ctx, run, 3, { ...o, ...(id ? { id } : {}) })}`;
   }).join('');
 }
 
@@ -498,7 +514,16 @@ export function columnsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { gaps?: b
         if (rs.length > 1) secs.push({ id: `r-${p.l ?? 'x'}-${run.key}`, label: `${chip} ${runLabel(ctx, run)}`, count: run.rows.length });
         continue;
       }
-      for (const { k, rows: x } of byClass(ctx, courseOrder(ctx, run.rows))) secs.push({ id: `c-${k.key}`, label: `${chip} ${classTitle(ctx, k)}`, count: x.length });
+      const id = `r-${p.l ?? 'x'}-${run.key}`;
+      const cls = byClass(ctx, courseOrder(ctx, run.rows));
+      // runsHtml's own group, when the column has two runs or more: the other classes, and a course that is one class here.
+      if (rs.length > 1 && (!run.course || cls.length === 1)) {
+        secs.push({ id, label: `${chip} ${runLabel(ctx, run)}`, count: run.rows.length });
+        continue;
+      }
+      const { groups, singles } = splitSingles(cls);
+      for (const { k, rows: x } of groups) secs.push({ id: `c-${k.key}`, label: `${chip} ${classTitle(ctx, k)}`, count: x.length });
+      if (singles.length) secs.push({ id: `one-${id}`, label: `${chip} ${singlesLabel()}`, count: singles.length });
     }
   }
   const index = secs.length > INDEX_MIN ? sectionIndex(ctx, secs) : '';
@@ -520,14 +545,14 @@ export function columnsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { gaps?: b
   return `${index}<div class="gp-cols">${cols}</div>${noneBlock}`;
 }
 
-/** Farbrengens, each under a line that links to it on `/farbrengens/` (its year's group), its parts below in order. */
+/** Farbrengens, each under a line that links to it on its year's page, its parts below in order. */
 export function farbLinks(ctx: SiteCtx, rows: RecordingDetail[]): string {
   const by = new Map<string, RecordingDetail[]>();
   for (const r of rows) by.set(farbAnchor(r), [...(by.get(farbAnchor(r)) ?? []), r]);
   return [...by.entries()].map(([a, parts]) => {
     const y = parts[0]?.class_date?.taught_year;
     const sorted = [...parts].sort((x, z) => (x.part_no ?? 1e9) - (z.part_no ?? 1e9) || (x.series_pos ?? 1e9) - (z.series_pos ?? 1e9) || x.o - z.o);
-    return `<p class="gp-farb-h"><a href="${esc(`${ctx.base}/farbrengens/#${a}`)}">${ctx.b({ en: 'Farbrengen', he: 'התוועדות' })}${y ? ` ${yearHtml(y)}` : ''} →</a> <span class="ms-n">${ctx.statsHtml(parts)}</span></p>${ctx.list(sorted, { cls: 'ms-list-c' })}`;
+    return `<p class="gp-farb-h"><a href="${esc(farbHref(ctx, y, a))}">${ctx.b({ en: 'Farbrengen', he: 'התוועדות' })}${y ? ` ${yearHtml(y)}` : ''} →</a> <span class="ms-n">${ctx.statsHtml(parts)}</span></p>${ctx.list(sorted, { cls: 'ms-list-c' })}`;
   }).join('');
 }
 
@@ -538,18 +563,23 @@ export function farbTitle(ctx: SiteCtx, rows: RecordingDetail[]): string {
   return cals.length ? cals.map((c) => ctx.subjectHtml(c)).join(' · ') : `<span dir="auto">${esc(rows[0].title)}</span>`;
 }
 
-/** Farbrengens as one line each, by year, linking to their place on `/farbrengens/` (a track page: the rows themselves are there). */
+/** Farbrengens as one line each, by year, linking to their place on `/farbrengens/<year>/` (the rows themselves are there). */
 export function farbIndex(ctx: SiteCtx, rows: RecordingDetail[]): string {
   const by = new Map<string, RecordingDetail[]>();
   for (const r of rows) by.set(farbAnchor(r), [...(by.get(farbAnchor(r)) ?? []), r]);
   const year = (rs: RecordingDetail[]) => rs[0]?.class_date?.taught_year ?? null;
   return `<ul class="gp-farb-ix">${[...by].sort((a, b) => (year(b[1]) ?? 0) - (year(a[1]) ?? 0)).map(([a, rs]) => {
     const y = year(rs);
-    return `<li><a href="${esc(`${ctx.base}/farbrengens/#${a}`)}">${farbTitle(ctx, rs)}${y ? ` ${yearHtml(y)}` : ''}</a> <span class="ms-n">${ctx.statsHtml(rs)}</span></li>`;
+    return `<li><a href="${esc(farbHref(ctx, y, a))}">${farbTitle(ctx, rs)}${y ? ` ${yearHtml(y)}` : ''}</a> <span class="ms-n">${ctx.statsHtml(rs)}</span></li>`;
   }).join('')}</ul>`;
 }
 
-/** The anchor of a farbrengen on `/farbrengens/` (`farbKeyOf`, made safe for an id). */
+/** A farbrengen's place: on the page of its year. */
+export function farbHref(ctx: SiteCtx, year: number | null | undefined, anchor?: string): string {
+  return `${ctx.base}/farbrengens/${year ?? 'undated'}/${anchor ? `#${anchor}` : ''}`;
+}
+
+/** The anchor of a farbrengen on `/farbrengens/<year>/` (`farbKeyOf`, made safe for an id). */
 export function farbAnchor(r: RecordingDetail): string {
   return `f-${farbKeyOf(r).replace(/[^A-Za-z0-9_-]/g, '_')}`;
 }

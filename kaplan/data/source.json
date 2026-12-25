@@ -1,0 +1,23 @@
+{
+ "built_by": "drive-sync/scripts/source_catalog.py",
+ "drive_roots": [
+  {
+   "drive_root": "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+   "title": "שיעורי ר' שלמה קפלן",
+   "title_method": "mounted_folder_name",
+   "read": "2026-12-25",
+   "label": "שיעורי ר' שלמה קפלן",
+   "place": "770",
+   "place_method": "drive_invitation"
+  },
+  {
+   "drive_root": "1sbAcAK6DRQFcNTBr54pn5ksiFavVWvNn",
+   "title": "שיעורי ר' שלמה קפלן - חסידות (אהלי תורה)",
+   "title_method": "mounted_folder_name",
+   "read": "2026-12-25",
+   "label": "שיעורי ר' שלמה קפלן - חסידות (אהלי תורה)",
+   "place": "Oholei Torah",
+   "place_method": "drive_invitation"
+  }
+ ]
+}

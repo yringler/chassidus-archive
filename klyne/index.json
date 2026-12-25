@@ -1,0 +1,75 @@
+{
+ "project": "klyne",
+ "subject": "Two public Drive folders of Rabbi Yosef Klyne's classes: \"Reb Yosef Klyne - הרב יוסף קליין\" and \"קול יוסף\" (shiurim given in the yeshiva in Baltimore)",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE",
+   "1-FzxXTBrOhbOz0c2fNgYHKfPvAZWK_dO"
+  ],
+  "drive_files": 353,
+  "drive_audio_or_video": 314,
+  "drive_gb": 15.6,
+  "r2": "bucket chassidus, prefix klyne/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 312,
+   "hours": 324.4,
+   "in_r2": 206,
+   "in_r2_hours": 187.9,
+   "held": 106,
+   "held_hours": 136.5,
+   "held_as_copy_of": {
+    "ytchassidus": 89,
+    "chasidut": 9,
+    "hm": 6,
+    "heichalmonsey/drive": 2
+   },
+   "flagged": {
+    "longer": 4,
+    "partial": 4,
+    "unclear": 3
+   },
+   "as_of": "2026-12-25",
+   "not_audio": 2
+  }
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  },
+  {
+   "path": "data/archive_ids/",
+   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+  },
+  {
+   "path": "data/fields_map.json",
+   "about": "by hand: what each folder says about its files"
+  }
+ ]
+}

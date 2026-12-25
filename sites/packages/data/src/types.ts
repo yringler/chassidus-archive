@@ -154,13 +154,16 @@ export type ClusterId = number;
  * `archive_ids/`) on 2026-12-21; `yoelchazara` (R' Yoel Kahn's chazaras: a podcast of them, a Google Drive of tapes and the index
  * otzar-reb-yoel's own files, `../yoelchazara/data/`, ids `k-<n in base 36>`) on 2026-12-23.
  */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara';
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara' | DriveSrc;
+/** The Drives of classes copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`. */
+export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan';
+export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan'];
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
  * from pipeline d1-11 and absent in older builds and the fixture.
  */
-export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara'>, number> & { zichronos?: number; mgourarie?: number; chasidut?: number; ytchassidus?: number; yoelchazara?: number };
+export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara' | DriveSrc>, number> & Partial<Record<DriveSrc, number>> & { zichronos?: number; mgourarie?: number; chasidut?: number; ytchassidus?: number; yoelchazara?: number };
 
 /**
  * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
@@ -262,7 +265,9 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
  */
 export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk' | 'chasidut_match' | 'ytchassidus_match'
   // 2026-12-23: files of R' Yoel Kahn's chazaras the audio found to be one recording (../yoelchazara/data/audio_pairs), with HM's where it has it
-  | 'yoelchazara_match';
+  | 'yoelchazara_match'
+  // 2026-12-25: a copied Drive's longer version of a recording, confirmed by audio (<project>/data/archive_ids `same_as` tier A)
+  | 'drive_match';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -622,7 +627,9 @@ export type StatedDateMethod =
   // the longer version of a recording (Cluster.canonical_method), given the day a copy it holds states (chasidut archive_ids carry_contained, 2026-12-22)
   | 'from_contained_copy'
   // a yoelchazara row: the year of the farbrengen it reviews (a chazara was given within days of it; no source states its own day)
-  | 'farbrengen_year';
+  | 'farbrengen_year'
+  // a copied Drive's row: the class year or day its file name, or a folder above it, gives (../drive-sync/docs/source-fields.md)
+  | 'drive_file_name' | 'drive_folder_name';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -852,6 +859,8 @@ export interface RecordingDetail {
   ytchassidus?: YtchassidusFields;
   /** R' Yoel Kahn's chazaras: what each file reviews and where it comes from. Present only on yoelchazara rows. Added 2026-12-23. */
   yoelchazara?: YoelchazaraFields;
+  /** A class from a copied Drive (`DriveSrc`): its file and how its fields were found. Present only on those rows. Added 2026-12-25. */
+  drive?: DriveFields;
   /**
    * The farbrengen a chazara reviews, day by day (Hebrew day, civil day): on yoelchazara rows and on Heichal Menachem's chazaras.
    * What the recording is about, never an `event` it is part of. Not when the chazara was given (`class_date`). Added 2026-12-23.
@@ -899,6 +908,26 @@ export interface YoelchazaraFields {
   audio_status: string;
   /** The recording it is the same as, by audio: an HM rid, or another chazara's id. `own_audio_s`: seconds this copy has that the main one lacks. */
   same_as: { src: string; ids: RecordingId[]; method: string; own_audio_s: number | null } | null;
+}
+
+/** `RecordingDetail.drive` (2026-12-25): `<project>/data/archive_ids`, `../drive-sync/docs/source-fields.md`. */
+export interface DriveFields {
+  /** The file's path on the Drive (folders, then the file name), as the Drive has it. */
+  path: string;
+  /** `live`, or `removed` (gone from the Drive at a resync: the row and its R2 copy stay, the link goes). */
+  status: 'live' | 'removed';
+  /** `file_name`; `folder_and_file` / `series_and_file` where the file name alone says nothing ('05'). */
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file';
+  speaker_method: 'file_name' | 'folder_name' | 'folder_map' | 'from_contained_copy' | null;
+  /** Who the names give where that is no one speaker of the archive (two teachers, or a name not placed): show the name. */
+  speaker_name: string | null;
+  /** Where it was taught, where the folders are by place. */
+  place: Bilingual | null;
+  subject_methods: Record<Sid, string>;
+  /** `stub`: under two minutes, left out of totals and lists like a copy. */
+  quality: string[];
+  /** What the audio found this file holds of a recording here: `audio_longer` (tier A, clustered, this one is the main row); `audio_partial`, `audio_unclear`, `audio_longer_other_teacher` (tier B, recorded only). */
+  same_as: { src: string; id: number; method: string; tier: 'A' | 'B'; score: number | null } | null;
 }
 
 /** `RecordingDetail.ytchassidus` (2026-12-21): `../ytchassidus/data/README.md` "items" and "archive_ids". */
@@ -1198,6 +1227,8 @@ export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source' | 
 export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override'
   // pipeline d1-15, chasidut rows (../chasidut/data/README.md archive_ids `spoken_lang_method`)
   | 'text_language_word' | 'archive_match' | 'speaker_majority'
+  // 2026-12-25, a copied Drive's row: the language of the recording it holds the whole of
+  | 'from_contained_copy'
   // owner 2026-12-23: R' Yoel Kahn's chazaras with nothing else to say it are Yiddish; the audio wins over it
   | 'owner_default'
   // 2026-12-17: the series' language for a row with none (`series_majority`); ../chasidut/data/overrides/spoken_lang.json
@@ -1619,7 +1650,9 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   // the playlist's title less the words naming its teacher (ingest_rules.name_less_speaker, 2026-12-21)
   | 'playlist_title_less_speaker' | 'playlist_title_less_speaker_upload_year'
   // a yoelchazara series: 'חזרות מהתוועדויות הרבי, תשמ"ג', by the farbrengens' year
-  | 'built';
+  | 'built'
+  // a copied Drive's series: the folder's name less its teacher, the maamar the whole folder is, or a name given by hand
+  | 'drive_folder' | 'piece_label' | 'folder_map';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):
@@ -1769,7 +1802,7 @@ export interface Series {
    * (a subcategory override). Absent on hm, otzer and teacher series, where every `kind` `series` is a course.
    */
   shape?: SeriesShape | null;
-  shape_method?: 'category_map' | 'subcategory_map' | 'playlist_map' | 'playlist_rule' | 'source' | null;
+  shape_method?: 'category_map' | 'subcategory_map' | 'playlist_map' | 'playlist_rule' | 'source' | 'folder_subjects' | null;
   /** Matched series on the other site (`../unified/data/series_links/`). */
   links: SeriesLink[];
   /** `/series/<id>`, or `/teachers/<gurari|baras|mgourarie>/<k>`. */

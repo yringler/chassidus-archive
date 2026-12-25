@@ -1,0 +1,68 @@
+{
+ "project": "greenwald",
+ "subject": "The public Drive \"ר' נחום גרינוואלד\"",
+ "entry_doc": "README.md",
+ "facts": {
+  "drive_roots": [
+   "0B-B0bQSiPbhCN2Y1R2I5RG5RZHM"
+  ],
+  "drive_files": 235,
+  "drive_audio_or_video": 233,
+  "drive_gb": 3.0,
+  "r2": "bucket chassidus, prefix greenwald/ (staging/<id>.<ext>)",
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 233,
+   "hours": 268.6,
+   "in_r2": 232,
+   "in_r2_hours": 267.0,
+   "held": 1,
+   "held_hours": 1.6,
+   "held_as_copy_of": {
+    "greenwald/drive": 1
+   },
+   "flagged": {
+    "unclear": 3
+   },
+   "as_of": "2026-12-25"
+  }
+ },
+ "files": [
+  {
+   "path": "data/items/",
+   "about": "one row per Drive file and video (JSONL shards)"
+  },
+  {
+   "path": "data/catalog/files/",
+   "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/sync_state.json",
+   "about": "when the source was last listed"
+  },
+  {
+   "path": "data/source.json",
+   "about": "the Drive folders' own titles"
+  },
+  {
+   "path": "docs/survey.md",
+   "about": "contents, activity, estimates"
+  },
+  {
+   "path": "docs/resync.md",
+   "about": "commands for an update"
+  },
+  {
+   "path": "data/archive_ids/",
+   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+  },
+  {
+   "path": "data/fields_map.json",
+   "about": "by hand: what each folder says about its files"
+  }
+ ]
+}

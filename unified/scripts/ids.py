@@ -7,7 +7,7 @@ HM = chassidus.com (Heichal Menachem). All functions assert their ranges, so a c
     uid          class/unit  HM category id as is; otzer shiur_id + 1,000,000
     speaker_id   speaker     smallest HM author id in the merged set (< 1,000); otzer-only: term id + 1,000 (< 9,000);
                              a source teacher (source_speakers.py): its source's base + the source's own local id:
-                             baras 9,000 (Rabbi Baras is 9,001), ytchassidus 10,000, chasidut 20,000 (each < base + 10,000)
+                             baras 9,000 (Rabbi Baras is 9,001), ytchassidus 10,000, chasidut 20,000, drives 30,000 (each < base + 10,000)
     key          subject     hash_key(sid) (40-bit sha1); HashKeys asserts no collision
     ser_id       series      HM series category id; otzer group: 1,000,000 + smallest shiur_id
     cluster_id   cluster     smallest rid of the members
@@ -23,7 +23,8 @@ HM_MAX = 1_000_000        # every HM item/category/topic id must be below this
 SPEAKER_OTZER = 1_000     # otzer-only speaker offset; HM author ids must be below this
 # source teachers (2026-12-21): speaker_id = base + the source's local teacher id. Bases are 1,000 apart from
 # 9,000 for one-teacher sources and 10,000 apart after that; otzer-only ids stay below 9,000.
-SPEAKER_SOURCE = {'baras': (9_000, 1_000), 'ytchassidus': (10_000, 10_000), 'chasidut': (20_000, 10_000)}
+SPEAKER_SOURCE = {'baras': (9_000, 1_000), 'ytchassidus': (10_000, 10_000), 'chasidut': (20_000, 10_000),
+                  'drives': (30_000, 10_000)}
 TOPIC_SRC = 2_000_000     # subject_sources offset for HM topics
 
 

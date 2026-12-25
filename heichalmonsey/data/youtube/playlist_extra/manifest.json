@@ -1,0 +1,14 @@
+{
+ "dataset":"playlist_extra",
+ "key":"xn",
+ "format":"jsonl",
+ "sorted_by":"xn",
+ "shard_rows":200,
+ "rows":2,
+ "bytes":110,
+ "fields":["xn","pn","position","video_id"],
+ "built_by":"ytchassidus/scripts/build.py",
+ "shards":[
+  {"file":"ids-000001-000002.jsonl","rows":2,"key_min":1,"key_max":2,"bytes":110,"sha256":"b04fce39b6178d3a1e7a8492bca6c6ab7c04e57902e7ab0f4a48e462b80c28ae"}
+ ]
+}

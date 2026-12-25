@@ -9,7 +9,7 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 40
+   "pages": 88
   },
   {
    "href": "/hemshechim/samach-vav/m/ashreichem/",
@@ -96,9 +96,39 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/reb-zushe/courses/d-3dhaoe41/",
+    "/reb-zushe/courses/d-9klxnfd6/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/08da9e35eb/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/0b5c0508c5/",
    "from": [
-    "/reb-zushe/courses/1008455/"
+    "/reb-zushe/courses/1008455/",
+    "/reb-zushe/courses/d-2jitu8g9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/reb-zushe/courses/d-77kfw6t/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/reb-zushe/courses/d-60arje94/"
    ],
    "pages": 1
   },
@@ -110,9 +140,47 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/24ed0cf716/",
+   "from": [
+    "/reb-zushe/courses/d-8qn9n0p2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/25119e0ce5/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/298fe4b398/",
+   "from": [
+    "/reb-zushe/courses/d-7496z5mo/",
+    "/reb-zushe/courses/d-io58rm8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/reb-zushe/courses/d-4ln60s2h/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/33d78e5c49/",
    "from": [
-    "/reb-zushe/summaries/"
+    "/reb-zushe/courses/d-20oz37k5/",
+    "/reb-zushe/courses/d-2vajbqbb/",
+    "/reb-zushe/courses/d-rgsl4oo/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/35666c83d7/",
+   "from": [
+    "/reb-zushe/courses/d-aevwgy9g/"
    ],
    "pages": 1
   },
@@ -124,6 +192,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/4542c13ce0/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/45a69a4136/",
    "from": [
     "/reb-zushe/courses/1007166/"
@@ -131,37 +206,78 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/51cb07b4b9/",
+   "href": "/maamarim/m/487f357dfe/",
    "from": [
-    "/reb-zushe/courses/1009645/"
+    "/reb-zushe/courses/d-by3h1ktp/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/500a46c5f4/",
+   "from": [
+    "/reb-zushe/courses/d-7qx14dzt/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/51cb07b4b9/",
+   "from": [
+    "/reb-zushe/courses/1009645/",
+    "/reb-zushe/courses/d-38wv0q02/",
+    "/reb-zushe/courses/d-c35bajsr/"
+   ],
+   "pages": 3
   },
   {
    "href": "/maamarim/m/5a52940222/",
    "from": [
-    "/reb-zushe/courses/1009762/"
+    "/reb-zushe/courses/1009762/",
+    "/reb-zushe/courses/d-7eqazi1o/",
+    "/reb-zushe/courses/d-7zp60dyy/"
    ],
-   "pages": 1
+   "pages": 5
   },
   {
    "href": "/maamarim/m/607c1cf7eb/",
    "from": [
-    "/reb-zushe/courses/1009706/"
+    "/reb-zushe/courses/1009706/",
+    "/reb-zushe/more/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/m/66f36b7c08/",
    "from": [
-    "/reb-zushe/courses/1005533/"
+    "/reb-zushe/courses/1005533/",
+    "/reb-zushe/courses/d-jetbvw9/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/m/68217030f2/",
    "from": [
     "/reb-zushe/courses/1008481/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/74a0c6f2f3/",
+   "from": [
+    "/reb-zushe/courses/d-1mowwy4x/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/7777abd5e3/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/88d6624c7c/",
+   "from": [
+    "/reb-zushe/more/"
    ],
    "pages": 1
   },
@@ -173,9 +289,31 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/reb-zushe/courses/d-70l5ijuv/",
+    "/reb-zushe/courses/d-8spv9w0y/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/93548540a1/",
    "from": [
     "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a84bd8beb2/",
+   "from": [
+    "/reb-zushe/courses/d-trpkqhr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/reb-zushe/courses/d-7vzvjpvj/"
    ],
    "pages": 1
   },
@@ -187,25 +325,53 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/dc0041b1cb/",
+   "href": "/maamarim/m/d3371841af/",
    "from": [
-    "/reb-zushe/courses/1005277/"
+    "/reb-zushe/courses/d-8r4zf2lw/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d891a75a70/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/reb-zushe/courses/1005277/",
+    "/reb-zushe/courses/d-3dtimmja/",
+    "/reb-zushe/courses/d-97s9fuo1/"
+   ],
+   "pages": 3
   },
   {
    "href": "/maamarim/m/def36c3e2c/",
    "from": [
-    "/reb-zushe/courses/1005268/"
+    "/reb-zushe/courses/1005268/",
+    "/reb-zushe/courses/d-270arpll/",
+    "/reb-zushe/courses/d-apsq04jm/"
    ],
-   "pages": 1
+   "pages": 5
+  },
+  {
+   "href": "/maamarim/m/e19748d471/",
+   "from": [
+    "/reb-zushe/courses/d-1ij7v8v2/",
+    "/reb-zushe/courses/d-6nxewt12/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/e7182210e6/",
    "from": [
-    "/reb-zushe/courses/1009743/"
+    "/reb-zushe/courses/1009743/",
+    "/reb-zushe/courses/d-7bbw0tim/",
+    "/reb-zushe/courses/d-b5sant3z/"
    ],
-   "pages": 1
+   "pages": 4
   },
   {
    "href": "/moadim/01-01/",
@@ -246,9 +412,23 @@
    "pages": 1
   },
   {
+   "href": "/moadim/03-01/",
+   "from": [
+    "/reb-zushe/occasions/03-01/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/03-19/",
    "from": [
     "/reb-zushe/occasions/03-19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/04-24/",
+   "from": [
+    "/reb-zushe/occasions/04-24/"
    ],
    "pages": 1
   },
@@ -355,7 +535,7 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 40
+   "pages": 88
   },
   {
    "href": "/tanya/likkutei-amarim/1/",
@@ -399,12 +579,12 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 40
+   "pages": 88
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 352,
+  "distinct": 1093,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005268",
    "https://archive.shiurim.torahlearningtools.com/r/1005277",
@@ -415,9 +595,10 @@
  },
  "source_links": {
   "chassidus-content.com": 4,
+  "drive.google.com": 741,
   "otzerhachassidus.com": 14,
   "video.chasidut.net": 33,
-  "www.chabad.org": 5,
+  "www.chabad.org": 15,
   "www.youtube.com": 44
  }
 }

@@ -54,6 +54,16 @@ video, so a killed run resumes; at start the newer of the two wins per video, an
 video neither records as uploaded (a fresh clone). Credentials: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
 R2_ENDPOINT from the environment or from --r2-env (default ~/r2.env, never inside the repository); never printed.
 Needs Python 3.10+, numpy, boto3, yt-dlp, ffmpeg + ffprobe; Node optional.
+
+Another channel: `run --project NAME` (yt_project.py; NAME/sync.json has "youtube") does the same batches for that
+channel, with these differences (configure()): rows from NAME/data/youtube/items/, the record in
+NAME/data/youtube/audio_pass/, keys <r2_prefix>staging/<video_id>.mp3, the manifest <r2_prefix>catalog/youtube.json;
+and step 2 is drive-sync/scripts/audio_match.py, which compares with the channel's own Drive files, the other copied
+sources and the archive. Its verdict `same` is held (state skipped_copy) whatever the source; everything else goes up.
+Every video is compared, whatever its upload date.
+"youtube": {"allow_list": true} in sync.json (off by default) makes the channel selective: a video is downloaded only
+when NAME/data/youtube_decisions/ has a row for it with decision `include`. `exclude` is left alone; a video with no
+row, as every new one after a resync, is held, listed in NAME/data/youtube/to_review.json, and never downloaded.
 """
 import concurrent.futures as cf
 import gzip, hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
@@ -65,6 +75,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import shards  # noqa: E402
 import audio_check as AC  # noqa: E402
+import yt_project  # noqa: E402
 
 PROJ, ROOT = AC.PROJ, AC.ROOT
 BUCKET = 'chassidus'
@@ -138,6 +149,91 @@ COLS = ['n', 'video_id', 'duration_s', 'state', 'batch', 'yt_format', 'yt_bytes'
         'out_duration_s', 'duration_note', 'uploaded_at', 'error', 'updated']
 say = AC.say
 now = AC.now
+NAME = 'ytchassidus'
+TARGET = None        # yt_project.Project of another channel, set by configure()
+
+
+def configure(P):
+    """Point this module at another channel's project. ytchassidus itself is the module as it stands."""
+    global NAME, TARGET, R2_ROOT, STAGING, MANIFEST_KEY, CHANNEL, PASS_DIR, LOCAL, LOCAL_STATE, RUN_LOG, META_DIR, COLS
+    if P.own:
+        return
+    with open(Path(P.root) / 'sync.json', encoding='utf-8') as f:
+        cfg = json.load(f)
+    if cfg.get('audio_mode') != 'copy' or cfg['r2_prefix'] != P.name + '/' or cfg['r2_bucket'] != BUCKET:
+        sys.exit(f'{P.name}/sync.json: needs audio_mode copy, r2_prefix {P.name}/ and r2_bucket {BUCKET}')
+    NAME, TARGET, CHANNEL = P.name, P, P.channel
+    R2_ROOT = cfg['r2_prefix']
+    STAGING, MANIFEST_KEY = R2_ROOT + 'staging/', R2_ROOT + 'catalog/youtube.json'
+    PASS_DIR = Path(P.data) / 'audio_pass'
+    LOCAL = Path(P.raw) / 'audio_pass'
+    LOCAL_STATE, RUN_LOG = LOCAL / 'state.json', LOCAL / 'runs.json'
+    META_DIR = Path(P.raw) / 'yt_meta'
+    COLS = COLS + ['match']      # audio_match.py's whole answer: score, method, where it starts, other files like it
+
+
+def channel_rows():
+    """{n: row with n, video_id, duration_s} of the videos to pass over."""
+    if TARGET is None:
+        return {r['n']: r for r in AC.rd('ytchassidus/data/overlap_items')}
+    rows = shards.read_shards(str(Path(TARGET.data) / 'items'))
+    return {r['n']: r for r in rows if r['status'] == 'live' and r['duration_s']}
+
+
+DECISIONS = ('include', 'exclude')
+
+
+def allowed(rows):
+    """With the allow-list setting: only the rows whose committed decision is `include`; the undecided ones go to
+    to_review.json. Without it: every row."""
+    if TARGET is None:
+        return rows
+    with open(Path(TARGET.root) / 'sync.json', encoding='utf-8') as f:
+        setting = (json.load(f).get('youtube') or {}).get('allow_list', False)
+    if setting is False:
+        return rows
+    if setting is not True:
+        sys.exit(f'{NAME}/sync.json: youtube.allow_list must be true or false')
+    folder = Path(TARGET.root) / 'data' / 'youtube_decisions'
+    dec = {}
+    for d in shards.read_shards(str(folder)) if (folder / 'manifest.json').exists() else []:
+        if d['decision'] not in DECISIONS or d['video_id'] in dec:
+            sys.exit(f'{folder}: {d["video_id"]}: decision must be one of {DECISIONS}, one row a video')
+        dec[d['video_id']] = d['decision']
+    wait = [r for r in rows.values() if r['video_id'] not in dec]
+    AC.save_json(Path(TARGET.data) / 'to_review.json', {
+        'built_by': 'ytchassidus/scripts/audio_pass.py', 'videos': len(wait),
+        'video_ids': [r['video_id'] for r in sorted(wait, key=lambda r: r['n'])]}, indent=1)
+    say(f'{NAME}: allow-list: {sum(v == "include" for v in dec.values())} include, '
+        f'{sum(v == "exclude" for v in dec.values())} exclude, {len(wait)} without a decision (held, to_review.json)')
+    known = {r['video_id'] for r in rows.values()}
+    lost = [v for v, d in dec.items() if d == 'include' and v not in known]
+    if lost:
+        say(f'{NAME}: {len(lost)} included videos have no listed length or are gone, so they are not downloaded: {lost[:5]}')
+    return {n: r for n, r in rows.items() if dec.get(r['video_id']) == 'include'}
+
+
+def uncovered(rows):
+    """Without the videos drive_cover.py found on the Drive or in the archive (its audio sample stays in)."""
+    if TARGET is None:
+        return rows
+    folder = Path(TARGET.data) / 'drive_cover'
+    with open(Path(TARGET.root) / 'sync.json', encoding='utf-8') as f:
+        on = (json.load(f).get('youtube') or {}).get('cover', True)
+    if not on or not (folder / 'manifest.json').exists():
+        return rows
+    skip = {r['video_id'] for r in shards.read_shards(str(folder)) if not r['in_sample']}
+    say(f'{NAME}: {len(skip)} videos are on the Drive or in the archive by title and length: not downloaded (drive_cover.py)')
+    return {n: r for n, r in rows.items() if r['video_id'] not in skip}
+
+
+def held_copy(r):
+    """Is this compared video one that is not uploaded?"""
+    if TARGET is not None:
+        return r['verdict'] == 'same'
+    ents = [AC.cand_dict(e) for e in r['cands'] or []]
+    return any(e['src'] == 'chasidut' and e['role'] == 'candidate' and AC.cand_score(e) is not None
+               and AC.cand_score(e) >= AC.SAME for e in ents)
 
 
 class BotCheck(Exception):
@@ -250,7 +346,7 @@ def manifest(state):
     files = {str(n): {c: r[c] for c in COLS if c != 'n'}
              for n, r in sorted(state.items()) if r['state'] in ('uploaded', 'skipped_copy')}
     ok = [f for f in files.values() if f['state'] == 'uploaded']
-    return {'schema': 1, 'project': 'ytchassidus', 'source': CHANNEL, 'r2_prefix': R2_ROOT,
+    return {'schema': 1, 'project': NAME, 'source': CHANNEL, 'r2_prefix': R2_ROOT,
             'public_base_url': PUBLIC_BASE, 'built_by': 'ytchassidus/scripts/audio_pass.py', 'updated_at': now(),
             'counts': {'uploaded': len(ok), 'skipped_copy': len(files) - len(ok), 'bytes': sum(f['bytes'] or 0 for f in ok)},
             'files': files}
@@ -505,6 +601,7 @@ def plan_cands(C, sample_by_vn, o):
 # ---------------------------------------------------------------- run
 
 def add_args(p):
+    p.add_argument('--project', help='another channel: a project folder whose sync.json has "youtube"')
     p.add_argument('--audio', help='scratch folder for the batch downloads, outside the repository')
     p.add_argument('--budget-gb', type=float, default=BUDGET_GB, help='disk budget of one batch (default 50)')
     p.add_argument('--batches', type=int, default=1, help='batches to run (default 1)')
@@ -557,16 +654,18 @@ def select(state, order, budget, no_upload, out_kbps, skip=()):
     return got, tot
 
 
-def run(a, client=None, downloader=None):
-    ov = {r['n']: r for r in AC.rd('ytchassidus/data/overlap_items')}
-    items = {r['n']: r for r in AC.rd('ytchassidus/data/items')}
-    cutoff = sources_captured()
+def run(a, client=None, downloader=None, matcher=None):
+    if getattr(a, 'project', None):
+        configure(yt_project.Project(a.project))
+    ov = channel_rows()
+    items = {r['n']: r for r in AC.rd('ytchassidus/data/items')} if TARGET is None else ov
+    cutoff = sources_captured() if TARGET is None else None     # another channel: every video is compared
     state = load_state(ov)
-    sample = AC.load_sample()
+    sample = AC.load_sample() if TARGET is None else []
     sample_by_vn = {}
     for r in sample:
         sample_by_vn.setdefault(r['vn'], []).append(r)
-    order = sorted(ov)
+    order = sorted(uncovered(allowed(ov)))
     if a.sample:
         order = [n for n in order if n in sample_by_vn]
     if a.only:
@@ -619,8 +718,17 @@ def run(a, client=None, downloader=None):
     for bno, d, fs in leftovers:
         say(f'{d.name}: {len(fs)} downloaded videos kept (size and SHA-256 match) to finish')
     say('loading candidates (committed data of every source)...')
-    C = AC.Cands()
-    arch = AC.Archive(ffmpeg)
+    if TARGET is None:
+        C, arch = AC.Cands(), AC.Archive(ffmpeg)
+    elif matcher is None:
+        sys.path.insert(0, str(ROOT / 'drive-sync' / 'scripts'))
+        import match_store
+        if r2 is None:
+            load_r2_env(a.r2_env)
+        with open(Path(TARGET.root) / 'sync.json', encoding='utf-8') as f:
+            matcher = match_store.matcher(json.load(f), r2 or r2_client(client), say)
+    if TARGET is not None:
+        C, arch = None, matcher.archive.http if matcher.archive else None
     lock = threading.Lock()
     run_log = {'started': now(), 'batches': [], 'stopped': None}
     download = downloader or (lambda vid, d: yt_download(vid, d, ffmpeg, cookies_from=a.cookies_from_browser))
@@ -761,6 +869,27 @@ def run(a, client=None, downloader=None):
                 say(f'  n {n} {r["video_id"]}: after_sources (uploaded {floor} or later, sources to {cutoff})')
                 save_local(state, lock)
                 return
+            if TARGET is not None:
+                item = f'{NAME}/yt:{r["video_id"]}'
+                try:
+                    m = matcher.check(item, files[n], items[n]['title'], None, r['yt_sha256'], ffmpeg)
+                    if m['duration_s'] < 1:
+                        raise RuntimeError('nothing decoded')
+                    if r2 is not None:
+                        r2.put_bytes(f'{R2_ROOT}catalog/envelopes/yt/{r["video_id"]}.npy',
+                                     matcher.store.path(item).read_bytes(), 'application/octet-stream', 'no-cache')
+                except Exception as e:
+                    with lock:
+                        r.update(error=f'compare: {str(e)[:180]}', updated=now())
+                    say(f'  n {n}: compare failed ({str(e)[:120]}); retried next run')
+                    return
+                with lock:
+                    r.update(verdict=m['verdict'], same_as=m['same_as'], match=m, state='compared', error=None,
+                             updated=now())
+                    log['compared'] += 1
+                say(f'  n {n} {r["video_id"]}: {m["verdict"]} {m["same_as"] or ""} {m["score"] or ""}')
+                save_local(state, lock)
+                return
             cands = plan_cands(C, sample_by_vn, ov[n])
             try:
                 v, same_as, entries = compare_video(arch, r, files[n], cands, ffmpeg)
@@ -783,10 +912,7 @@ def run(a, client=None, downloader=None):
             r = state[n]
             if not r['verdict']:
                 return
-            ents = [AC.cand_dict(e) for e in r['cands'] or []]
-            chas = any(e['src'] == 'chasidut' and e['role'] == 'candidate' and AC.cand_score(e) is not None
-                       and AC.cand_score(e) >= AC.SAME for e in ents)
-            if chas:
+            if held_copy(r):
                 with lock:
                     r.update(state='skipped_copy', updated=now())
                     log['skipped_copy'] += 1
@@ -875,12 +1001,14 @@ def run(a, client=None, downloader=None):
         slots.release()          # a producer waiting for a slot sees `stop` and ends
         prod.join(timeout=10)    # one still inside yt-dlp is left: its batch folder is kept for the next run
         finish(state, r2, lock)
-        run_log.update(ended=now(), archive_requests=dict(arch.requests), archive_bytes=arch.bytes)
+        run_log.update(ended=now(), archive_requests=dict(arch.requests) if arch else {},
+                       archive_bytes=arch.bytes if arch else 0)
         logs = AC.load_json(RUN_LOG, [])
         logs.append(run_log)
         AC.save_json(RUN_LOG, logs, indent=1)
         say(json.dumps({k: run_log[k] for k in ('started', 'ended', 'stopped')}))
-    AC.build()
+    if TARGET is None:
+        AC.build()
 
 
 def finish(state, r2, lock):

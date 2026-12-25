@@ -59,7 +59,13 @@ interface GaugeRun { label: string; l: Lang | null; rows: RecordingDetail[] }
 /** The gauge's rows: each course and chasidut.net series (lib.ts `runs`), then each track's classes in neither; Yiddish first. */
 export function gaugeRuns(ctx: SiteCtx, rows: RecordingDetail[]): GaugeRun[] {
   const out: GaugeRun[] = [];
+  // Mayonei Yisroel's series are a folder a maamar: together they are one row, not a row of one cell each.
+  const drive = new Map<string | null, RecordingDetail[]>();
   for (const run of runs(ctx, rows)) {
+    if (run.series?.src === 'mayonei') {
+      for (const r of run.rows) drive.set(langOf(r), [...(drive.get(langOf(r)) ?? []), r]);
+      continue;
+    }
     if (run.course || run.series) {
       const l = run.course ? run.course.lang : run.series?.lang === 'yi' || run.series?.lang === 'he' ? run.series.lang : null;
       out.push({ label: runLabel(ctx, run), l, rows: run.rows });
@@ -70,6 +76,7 @@ export function gaugeRuns(ctx: SiteCtx, rows: RecordingDetail[]): GaugeRun[] {
       if (rs.length) out.push({ label: bi('Other classes', 'שיעורים נוספים'), l, rows: rs });
     }
   }
+  for (const [l, rs] of drive) out.push({ label: ctx.t('srcMayonei'), l: l as Lang | null, rows: rs });
   const lr = (g: GaugeRun) => (g.l === null ? 2 : LANGS.indexOf(g.l));
   return out.map((g, i) => ({ g, i })).sort((a, b) => lr(a.g) - lr(b.g) || a.i - b.i).map((x) => x.g);
 }

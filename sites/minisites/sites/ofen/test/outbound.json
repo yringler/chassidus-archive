@@ -1005,6 +1005,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/5d8775a280/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/5dc2539a62/",
    "from": [
     "/ofen/m/1004740/",
@@ -1058,6 +1065,15 @@
     "/ofen/maamarim/admur-hazaken/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/688b29f194/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010908/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
   },
   {
    "href": "/maamarim/m/69ef0b166d/",
@@ -1120,6 +1136,15 @@
     "/ofen/hemshechim/ayin-beis/",
     "/ofen/m/1010827/",
     "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/7a919255aa/",
+   "from": [
+    "/ofen/m/1004613/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/sefer-hamaamarim/"
    ],
    "pages": 3
   },
@@ -1523,6 +1548,15 @@
    "pages": 3
   },
   {
+   "href": "/maamarim/m/e15e8bd643/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010895/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
    "href": "/maamarim/m/e593aac71b/",
    "from": [
     "/ofen/maamarim/rebbe/"
@@ -1676,8 +1710,9 @@
  },
  "source_links": {
   "chassidus-content.com": 137,
+  "drive.google.com": 2,
   "otzerhachassidus.com": 86,
   "video.chasidut.net": 45,
-  "www.youtube.com": 21
+  "www.youtube.com": 19
  }
 }

@@ -1,0 +1,1068 @@
+{
+ "built_by": "drive-sync/scripts/match_sample.py",
+ "seed": 20261224,
+ "population": 2496,
+ "sampled": 40,
+ "checked": 40,
+ "verdicts": {
+  "new": 31,
+  "same": 8,
+  "unclear": 1
+ },
+ "hours": 42.1,
+ "hours_same": 10.7,
+ "decoys": {
+  "pairs": 80,
+  "max_r": 0.444,
+  "at_or_over_0.4": 1,
+  "at_or_over_0.7": 0
+ },
+ "files": [
+  {
+   "drive_id": "1BOVRo8VSXf5vnP5IsZjmCPwZfJIHbX2q",
+   "path": "בני ברק/שיעורים/אגרת התשובה - עברית - הרב נפתלי ערלנגר עברית מעייני ישראל בני ברק/אגרת התשובה פרק י\"ב חלק א' הרב נפתלי ערלנגר מעייני ישראל בני ברק תשפ\"ד.MP3",
+   "size_bytes": 70558498,
+   "teacher_used": 10005,
+   "candidates": 4,
+   "duration_s": 4409.8,
+   "sha256": "75fcdbae45a3e3a3c55c36915f848f9a08457c8dba2662cd4e9394c27d765cc8",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.24,
+    0.225
+   ],
+   "seconds": [
+    4.6,
+    7.3,
+    23.5
+   ]
+  },
+  {
+   "drive_id": "1dzUD7FstOh75gVw1VMyu-AKeQ0JNXq2V",
+   "path": "בני ברק/שיעורים/יו\"ט/פורים באור החסידות - הרב נפתלי ערלנגר | בני ברק.MP3",
+   "size_bytes": 107585580,
+   "teacher_used": 10005,
+   "candidates": 2,
+   "duration_s": 4482.5,
+   "sha256": "121bd88e07167e6681239ea247357848958f7240484f5667a9cb4525ccbf3eca",
+   "matcher": "1",
+   "same_as": "ytchassidus:10602",
+   "score": 0.994,
+   "head_s": 0.0,
+   "tail_s": 0.3,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.199,
+    0.201
+   ],
+   "seconds": [
+    4.1,
+    6.6,
+    12.0
+   ]
+  },
+  {
+   "drive_id": "1ntCU70TfUmiToLuYHqzHF_JkSvsFNpbt",
+   "path": "אשדוד/התוועדויות/תשפ\"ג/ג' תמוז הרב פנחס וישצקי מעייני ישראל אשדוד.MP3",
+   "size_bytes": 247632738,
+   "teacher_used": null,
+   "candidates": 1,
+   "duration_s": 15476.8,
+   "sha256": "40003ee748b2f82ddc1d5f63473bbdc0205b420cbdfde766f81d726ff1dca6f0",
+   "matcher": "1",
+   "same_as": "ytchassidus:7345",
+   "score": 0.981,
+   "head_s": 0.0,
+   "tail_s": 1.4,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.0,
+    0.0
+   ],
+   "seconds": [
+    6.3,
+    20.3,
+    10.1
+   ]
+  },
+  {
+   "drive_id": "1z4JYEXDQnsP8KiZywDyV02meO919B1Hg",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/תרס''ו/המשך החודש ס''ו לא מסודר/מאמר ד''ה החודש, עמוד רטו 08.MP3",
+   "size_bytes": 54729633,
+   "teacher_used": 40,
+   "candidates": 10,
+   "duration_s": 3420.2,
+   "sha256": "3bb7b63c88eb8105797c7778401b480f510051bad73bd98fe520885f89a09120",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.287,
+    0.263
+   ],
+   "seconds": [
+    3.4,
+    5.7,
+    32.7
+   ]
+  },
+  {
+   "drive_id": "1qFe_w-A9v0TkyQl6-BoDfwuUyY5KLC7j",
+   "path": "הרב זלמן גופין ישן/התוועדויות/באידיש/גופין טבת תשס''ח בית שמש/gopin tevet 02.mp3",
+   "size_bytes": 76340736,
+   "teacher_used": 40,
+   "candidates": 7,
+   "duration_s": 4771.2,
+   "sha256": "7f0494cd0dda2884969bf7e88c5c8c91c6f8f61a3e660c5d1e2dc75ab3105859",
+   "matcher": "1",
+   "same_as": "klyne/drive:1y4SkN9Re8sOGVJ9WyFzJ9Udpf0Wm6irv",
+   "score": 0.742,
+   "head_s": null,
+   "tail_s": null,
+   "others": [
+    [
+     "klyne/drive:1h0BEp1VeKcBLnNf9fSXNuL91cdIXFIbv",
+     "unclear",
+     0.619
+    ]
+   ],
+   "method": "audio_envelope",
+   "verdict": "unclear",
+   "decoys": [
+    0.444,
+    0.0
+   ],
+   "seconds": [
+    4.3,
+    5.3,
+    33.7
+   ]
+  },
+  {
+   "drive_id": "1SfRkgZwIlv406zmw_jKbw2WtHwKTM3eg",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/קונטרסים/קונטרס העבודה/קונטרס העבודה, 01.mp3",
+   "size_bytes": 19330707,
+   "teacher_used": 40,
+   "candidates": 11,
+   "duration_s": 805.2,
+   "sha256": "d151b8096862e31ab428e78294b242910dd97dd202cb733dc01083ce081d0c08",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.27,
+    0.246
+   ],
+   "seconds": [
+    1.7,
+    1.0,
+    39.7
+   ]
+  },
+  {
+   "drive_id": "12B07E31JjbeLTht5vq1Jjwnz9qKgBBEJ",
+   "path": "ירושלים/שיעורים/הלכה הרב קרישבסקי/יו\"ט/תשרי/Timeline 1.mp3",
+   "size_bytes": 98553455,
+   "teacher_used": 10008,
+   "candidates": 4,
+   "duration_s": 4106.2,
+   "sha256": "dca7f3c5097ac52a6c739928d7847dcef9c7f2c4d4a7cc44ce3de657bc75d4e6",
+   "matcher": "1",
+   "same_as": "ytchassidus:12476",
+   "score": 0.987,
+   "head_s": 0.0,
+   "tail_s": 0.2,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.246,
+    0.24
+   ],
+   "seconds": [
+    4.9,
+    5.1,
+    10.1
+   ]
+  },
+  {
+   "drive_id": "1WLY1IagHHE6mgLfbDpB8O2vxRerEG_Iv",
+   "path": "ירושלים/שיעורים/תרס\"ו הרב זלמן גופין/ד\"ה אם בחוקותי תלכו/ד''ה אם בחוקותי תלכו תרס\"ז חלק ט' - הרב זלמן גופין | ירושלים.mp3",
+   "size_bytes": 77094998,
+   "teacher_used": 40,
+   "candidates": 10,
+   "duration_s": 3212.0,
+   "sha256": "07b7a7652dcf52eac1f6b3c28dc0e9c22f054bd27905217381f10d8bd7788186",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.242,
+    0.246
+   ],
+   "seconds": [
+    3.4,
+    4.5,
+    33.3
+   ]
+  },
+  {
+   "drive_id": "1qNGvnOfnIHhG3gLSOQqoHlkAOY7sGTpE",
+   "path": "הרב זלמן גופין ישן/שיעורים/שונות/אדמור הזקן/לקו''ת להבין מש''כ באוצ''ח/לקו''ת להבין מש''כ באוצ''ח בית שמש תשע''ט, שיעור 8.MP3",
+   "size_bytes": 56446224,
+   "teacher_used": 40,
+   "candidates": 10,
+   "duration_s": 3527.8,
+   "sha256": "1174ec6cb35688a12437a3f2d55c3298112d1a3b8d924e01512270209787f477",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.264,
+    0.251
+   ],
+   "seconds": [
+    2.3,
+    4.6,
+    35.2
+   ]
+  },
+  {
+   "drive_id": "1HCTXcI9vf-gic8cnQlM_-DjIf9KK0W4d",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/קונטרסים/קונטרס העבודה/קונטרס העבודה, 42.mp3",
+   "size_bytes": 10988660,
+   "teacher_used": 40,
+   "candidates": 11,
+   "duration_s": 457.5,
+   "sha256": "0453f29206db1b8f89b1e90f6ee8776b0214a40f1e9db5de0b344ced412ea949",
+   "matcher": "1",
+   "same_as": "otzer:1010355",
+   "score": 0.986,
+   "head_s": 0.0,
+   "tail_s": -4.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.22,
+    0.227
+   ],
+   "seconds": [
+    1.1,
+    0.8,
+    35.7
+   ]
+  },
+  {
+   "drive_id": "1-PbkZB5s4Jdxa5WDxg6jCqOqj10zjuaA",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/קונטרסים/Kuntres Hatefillah/שיעורים בקונטרס התפילה/שיעורים בקונטרס התפילה, VN850081.WMA",
+   "size_bytes": 2372560,
+   "teacher_used": 40,
+   "candidates": 11,
+   "duration_s": 580.0,
+   "sha256": "ee5d31ea26461462ac4e91f6610640e7ca073e05de5adb53b4e21091a189308b",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.239,
+    0.297
+   ],
+   "seconds": [
+    0.6,
+    0.2,
+    44.9
+   ]
+  },
+  {
+   "drive_id": "1v9zFbVS9AqNypunzPEF4Wxv0aC5pm2DW",
+   "path": "חיפה/שיעורים/תניא הרב דובורסקין/לקוטי אמרים תניא פרק י''א - הרב מנחם דוברוסקין | חיפה.mp3",
+   "size_bytes": 12465012,
+   "teacher_used": 1547,
+   "candidates": 9,
+   "duration_s": 3116.0,
+   "sha256": "4d6a8ca0822721c9b54cfdba29758644877f708ad0d852a81b89425d05a5261c",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.204,
+    0.298
+   ],
+   "seconds": [
+    0.8,
+    2.1,
+    34.1
+   ]
+  },
+  {
+   "drive_id": "1--OOgKRpvxrvHQfHIf4o5Rnd26kJDgqn",
+   "path": "הרב זלמן גופין ישן/התוועדויות/1/1/2התוועדות 1.mp3",
+   "size_bytes": 46124799,
+   "teacher_used": 40,
+   "candidates": 8,
+   "duration_s": 2882.5,
+   "sha256": "21557f2236df5ec49a6aa260cc69cb5399872f6913eabd300890390b08f68637",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.268,
+    0.253
+   ],
+   "seconds": [
+    3.3,
+    4.1,
+    41.0
+   ]
+  },
+  {
+   "drive_id": "1L3Nep9jxWgn0-DgL-t5z9e9hYTUDTOTm",
+   "path": "הרב זלמן גופין ישן/שיעורים/שונות/אדמור הזקן/לקו''ת להבין מש''כ באוצ''ח/לקו''ת להבין מש''כ באוצ''ח בית שמש תשע''ט, שיעור 13 פרק ג דף נג עמוד ג.MP3",
+   "size_bytes": 52410410,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 3275.5,
+   "sha256": "b718e3fddbf670a19bfe4d0ccddf916121f065e297f02fbe527cc8533adb2805",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.235,
+    0.244
+   ],
+   "seconds": [
+    2.6,
+    4.2,
+    33.8
+   ]
+  },
+  {
+   "drive_id": "17_Ki39lzeDiIGRMR48RKBoly7GNbf32u",
+   "path": "הרב זלמן גופין ישן/התוועדויות/באידיש/זלמן גופין י''ז סיון תשסה/15.mp3",
+   "size_bytes": 2413075,
+   "teacher_used": 40,
+   "candidates": 10,
+   "duration_s": 603.0,
+   "sha256": "47062c7c0454d81bf70b5844ac0c889ef17d3591f5314a2e0d4e8d5798b240c5",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.237,
+    0.264
+   ],
+   "seconds": [
+    0.4,
+    0.3,
+    30.8
+   ]
+  },
+  {
+   "drive_id": "1NlpkgpJOdI4svPODrcJ0qNcZONX3N3gg",
+   "path": "ירושלים/שיעורים/תרס\"ו הרב זלמן גופין/ד\"ה וילך איש מבית לוי/ד''ה וילך איש מבית לוי תרס\"ו חלק ד' - הרב זלמן גופין | ירושלים.mp3",
+   "size_bytes": 77224751,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 3217.5,
+   "sha256": "a621a052797b94d99f6da273f256459bfdf8ade3c5e2ce5a070053b652747d13",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.362,
+    0.365
+   ],
+   "seconds": [
+    2.7,
+    4.4,
+    37.5
+   ]
+  },
+  {
+   "drive_id": "1VbsUdErj9g97Kho_J4h0qayEP6pPj4r2",
+   "path": "ירושלים/שיעורים/תרס\"ו הרב זלמן גופין/ד\"ה וילך איש מבית לוי/ד''ה וילך איש מבית לוי תרס\"ו חלק ו' - הרב זלמן גופין | ירושלים.WMA",
+   "size_bytes": 30832588,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 3814.5,
+   "sha256": "b0bde6552f5a35bc44961ad778e2168bd24768c3d9550382c9468a86f933a753",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.228,
+    0.298
+   ],
+   "seconds": [
+    1.5,
+    2.3,
+    33.6
+   ]
+  },
+  {
+   "drive_id": "1VGfPYCmwoFBbDic3VffQdah-0vR2a9ob",
+   "path": "ירושלים/התוועדויות/תשפ\"ג/זאת חנוכה ר' אהרן ברייער",
+   "size_bytes": 329867306,
+   "teacher_used": 10016,
+   "candidates": 0,
+   "duration_s": 13744.2,
+   "sha256": "1120d1034ce2b7996a3ebcb2fa696d52ce1ef4c98f86d76babb30413bc5b0f91",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.255,
+    0.248
+   ],
+   "seconds": [
+    6.3,
+    16.3,
+    4.3
+   ]
+  },
+  {
+   "drive_id": "1ofaDXDizlx-fgqL0wPAHyHurHXLQ604F",
+   "path": "בית שמש/שיעורים/ספר המאמרים עת\"ר הרב זלמן גופין/ד\"ה חסידים ואנשי מעשה/שיעור 8 ד''ה חסדים ואנשי מעשה כו' עת''ר.mp3",
+   "size_bytes": 79893024,
+   "teacher_used": 40,
+   "candidates": 12,
+   "duration_s": 3328.5,
+   "sha256": "e249d4fd01c294473c2ad38d15120b4a710bb3e0c695d04178bd9b3ab2b7c1cf",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.213,
+    0.252
+   ],
+   "seconds": [
+    2.9,
+    4.9,
+    45.5
+   ]
+  },
+  {
+   "drive_id": "1Ku68NQvIuI6yP6MrGhrqVTdxeGGosROg",
+   "path": "הרב זלמן גופין ישן/שיעורים/מועדים/ראש השנה/שיעור הכנה ראש השנה תשפ''ג.MP3",
+   "size_bytes": 45114368,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 2819.5,
+   "sha256": "c55d5b5eafe19de356d267ed1b0ae80f7485fd43f680154d4c71402d2bbae930",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.249,
+    0.264
+   ],
+   "seconds": [
+    1.9,
+    3.7,
+    29.2
+   ]
+  },
+  {
+   "drive_id": "1yyE3nZlymOaN_eJjnHV0Y1Gpzm0syDkl",
+   "path": "הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/שער היחוד ואמונה/שער היוחד ואמונה מחזור ב'/שער היחוד ואמונה הרב ז. גופין תשע''ט-פ בית שמש/פרק ג/שיעור 3 (המשך הקדמה לפרקים ג-ד).MP3",
+   "size_bytes": 54030420,
+   "teacher_used": 40,
+   "candidates": 8,
+   "duration_s": 3376.8,
+   "sha256": "8954691a4c65f324d27c56dae939d944c36ff27ea609aeb664f6269601087fdb",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.269,
+    0.263
+   ],
+   "seconds": [
+    2.2,
+    4.1,
+    32.6
+   ]
+  },
+  {
+   "drive_id": "1tegA-C8fAHQc5F_Tla9rAV_L4QFXWzov",
+   "path": "הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/תניא אידיש בית שמש/ליקוטי אמרים/פרק לד/פרק לד 01.mp3",
+   "size_bytes": 85795830,
+   "teacher_used": 40,
+   "candidates": 8,
+   "duration_s": 3574.8,
+   "sha256": "51d46f0eef6d74aeb685e311c99de5d9a1f28f59366b3c4a5e062294e387cb46",
+   "matcher": "1",
+   "same_as": "otzer:1007763",
+   "score": 0.997,
+   "head_s": 0.0,
+   "tail_s": 0.0,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.273,
+    0.254
+   ],
+   "seconds": [
+    2.9,
+    5.7,
+    21.1
+   ]
+  },
+  {
+   "drive_id": "1NszfKQwulI29I4lczcNXw6zFhjlLYkrq",
+   "path": "בית שמש/שיעורים/תש\"ח הרב זלמן גופין/ד\"ה שיר המעלות ממעמקים/שיעור 2 - פרק יא תש''ח הרב גופין",
+   "size_bytes": 48954880,
+   "teacher_used": 40,
+   "candidates": 7,
+   "duration_s": 3059.5,
+   "sha256": "ca368049b212725e09b0ab679112b8aa49340f08cd6c871e6ba0dd4c2b0a8ea0",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.187,
+    0.218
+   ],
+   "seconds": [
+    3.7,
+    4.2,
+    14.6
+   ]
+  },
+  {
+   "drive_id": "1DLnymCknF_HoETj67YCXVcF8yvJUnmmT",
+   "path": "בני ברק/שיעורים/תניא - אידיש - הרב נפתלי ערלנגר מעייני ישראל בני ברק/לקוטי אמרים תניא פרק א' חלק ג' אידיש הרב נפתלי ערלנגר מעייני ישראל בני ברק.MP3",
+   "size_bytes": 63305154,
+   "teacher_used": 10005,
+   "candidates": 4,
+   "duration_s": 3956.5,
+   "sha256": "906ae24e7335f0587f618272a62810a4c116220e45aabbf19eb9246f4da41d59",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.314,
+    0.174
+   ],
+   "seconds": [
+    2.9,
+    5.9,
+    24.4
+   ]
+  },
+  {
+   "drive_id": "1iEvIUUdJzIh_PAyY-RFnQaX4JWdhr8jN",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/תרס''ו/יום טוב של ראש השנה תרס''ו (המשך ראשון)/38עמוד כב.mp3",
+   "size_bytes": 57076165,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 3566.8,
+   "sha256": "03a17c88aa37850586818bfb93313063a9dc68fd410ad510d3109e63e712a521",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.304,
+    0.336
+   ],
+   "seconds": [
+    2.7,
+    4.9,
+    33.5
+   ]
+  },
+  {
+   "drive_id": "1XQcpPCx60pvY19uKCTR6lnQzsEMEQ5rI",
+   "path": "ירושלים/שיעורים/יו\"ט/ראש השנה/הרב מענדל פויגעל/עבודת האדם ביו''ט של ראש השנה שחל להיות בשבת.MP3",
+   "size_bytes": 82324919,
+   "teacher_used": 116,
+   "candidates": 8,
+   "duration_s": 3430.0,
+   "sha256": "9e206f716ec177ab7ee98d9d64fb80c27804d62b5e8564ba2398a3f63edc074d",
+   "matcher": "1",
+   "same_as": "ytchassidus:7636",
+   "score": 0.985,
+   "head_s": 0.0,
+   "tail_s": 0.1,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.275,
+    0.212
+   ],
+   "seconds": [
+    2.9,
+    5.2,
+    17.9
+   ]
+  },
+  {
+   "drive_id": "1CW2mPZBY4h9F5DF2hwIIhO-IImIe70Xu",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/קונטרסים/Kuntres Hatefillah/שיעורים בקונטרס התפילה/שיעורים בקונטרס התפילה, VN850066.WMA",
+   "size_bytes": 2906192,
+   "teacher_used": 40,
+   "candidates": 11,
+   "duration_s": 710.8,
+   "sha256": "54b99f9321081acbac2849e2ed2963f172c7d15564986e0b9d9ac77a8c603421",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.234,
+    0.224
+   ],
+   "seconds": [
+    0.6,
+    0.3,
+    27.7
+   ]
+  },
+  {
+   "drive_id": "1CuH-lK9MXd-igxB6a2p3NvFLARI0bZwg",
+   "path": "בני ברק/שיעורים/תניא - אידיש - הרב נפתלי ערלנגר מעייני ישראל בני ברק/תניא פרק ט' חלק ג' - הרב נפתלי ערלנגר | בני ברק.mp3",
+   "size_bytes": 37004210,
+   "teacher_used": 10005,
+   "candidates": 7,
+   "duration_s": 3183.0,
+   "sha256": "e6270bdd59318a9ae16e5f59a50a1a242d53751733164bb71d317bcf7b385ed6",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.212,
+    0.326
+   ],
+   "seconds": [
+    2.9,
+    4.0,
+    27.3
+   ]
+  },
+  {
+   "drive_id": "1keL5EGokGDA7ROfH--jBS4YsQt49YqWK",
+   "path": "בני ברק/שיעורים/תניא - עברית - הרב נפתלי ערלנגר/תניא פרק מ\"ב חלק ב' - הרב נפתלי ערלנגר | בני ברק.MP3",
+   "size_bytes": 28146156,
+   "teacher_used": 10005,
+   "candidates": 7,
+   "duration_s": 3518.2,
+   "sha256": "c05e0b853838f457c87e6773b1b348633d61ff09c35d213ba506d78d6e772eee",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.23,
+    0.269
+   ],
+   "seconds": [
+    2.1,
+    3.7,
+    36.1
+   ]
+  },
+  {
+   "drive_id": "1qYxxX7QSDixZfNLXktoJeqVCAA74ueBi",
+   "path": "אשדוד/שיעורים/ספר המאמרים עת\"ר הרב זלמן גופין/ד\"ה חסידים ואנשי מעשה/ד\"ה חסידים ואנשי מעשה עת\"ר חלק ג' - הרב זלמן גופין | אשדוד.MP3",
+   "size_bytes": 49391772,
+   "teacher_used": 40,
+   "candidates": 11,
+   "duration_s": 3086.8,
+   "sha256": "cb7e4f4aa50413988251e41d06e573db677ffec2de73b75d63db26c68587a7f7",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.254,
+    0.223
+   ],
+   "seconds": [
+    4.2,
+    5.8,
+    57.7
+   ]
+  },
+  {
+   "drive_id": "1zlVD47f4QFuopSRRq3rrIcYj9r_W-HdF",
+   "path": "בית שמש/שיעורים/ספר המאמרים עת\"ר הרב זלמן גופין/ד\"ה ביום השמיני עצרת/ד\"ה ביום השמיני עצרת עת\"ר חלק א' - הרב זלמן גופין | בית שמש.mp3",
+   "size_bytes": 77305021,
+   "teacher_used": 40,
+   "candidates": 12,
+   "duration_s": 3220.8,
+   "sha256": "f60e24943f97fafd44a2564296f9547ab2b638c7c5dc04be1f615040297a06b7",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.248,
+    0.194
+   ],
+   "seconds": [
+    7.0,
+    8.8,
+    43.9
+   ]
+  },
+  {
+   "drive_id": "134O_V2TAR0KKELqP64LhMrrglpJ3Jaqe",
+   "path": "הרב זלמן גופין ישן/שיעורים/רבי רש\"ב/קונטרסים/קונטרס המעיין/קונטרס ומעיין/6.mp3",
+   "size_bytes": 77356046,
+   "teacher_used": 40,
+   "candidates": 7,
+   "duration_s": 4834.2,
+   "sha256": "20d5f950f0a8b8872802ebfca301049d0b84898ff96d8bf87fc4d7c24a3e38c5",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.252,
+    0.234
+   ],
+   "seconds": [
+    7.4,
+    8.8,
+    37.5
+   ]
+  },
+  {
+   "drive_id": "1DP6pxZXOK_Iu0_5w5tXddJ-vj0HxuqWy",
+   "path": "רמה ד'/סיכום מאמר ד\"ה ויולך הוי' את הים תרס\"ו - הרב זלמן גופין | מעייני ישראל רמה ד' בי\"ש.mp3",
+   "size_bytes": 140424623,
+   "teacher_used": 40,
+   "candidates": 5,
+   "duration_s": 5851.0,
+   "sha256": "0e2139091d1a73b33181a487be3253c7213bce8db1f4c511c616bc13d5e01107",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.247,
+    0.0
+   ],
+   "seconds": [
+    8.2,
+    12.4,
+    26.6
+   ]
+  },
+  {
+   "drive_id": "1X0GAM3prpLKlLCPIgwZ8UDTuV6sgi6H6",
+   "path": "הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/שער היחוד ואמונה/שער היוחד ואמונה מחזור ב'/פרק א, שיעור 2.MP3",
+   "size_bytes": 60357068,
+   "teacher_used": 40,
+   "candidates": 10,
+   "duration_s": 3772.2,
+   "sha256": "868ea3f24a97031f0ee94274943c540344daa91e9dc969ea6c97edd40f639765",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.212,
+    0.208
+   ],
+   "seconds": [
+    3.8,
+    6.0,
+    20.1
+   ]
+  },
+  {
+   "drive_id": "1sMHc4hjNDSnZCigLHmSZITFBZQlHyK_r",
+   "path": "אלעד/שיעורים/לקוטי אמרים תניא הרב זושה הורביץ/תניא פרק נ' - הרב זושא הורביץ | אלעד.mp3",
+   "size_bytes": 68248943,
+   "teacher_used": 10011,
+   "candidates": 9,
+   "duration_s": 2843.5,
+   "sha256": "35d7720290c819803ec023dad8758e5240cb4bdd29a2f1dbcfff279a47befc62",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.251,
+    0.205
+   ],
+   "seconds": [
+    6.2,
+    8.3,
+    29.8
+   ]
+  },
+  {
+   "drive_id": "148p5v358yDj4IrbFOFxL0JNsdRJN7RuL",
+   "path": "הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/שער היחוד ואמונה/שער היחוד והאמונה מחזור א/008.mp3",
+   "size_bytes": 56838272,
+   "teacher_used": 40,
+   "candidates": 9,
+   "duration_s": 3552.0,
+   "sha256": "40f40edb5f916c100fec0cc0f7a04d8daf825a630c3beab133f224d05c428971",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.259,
+    0.244
+   ],
+   "seconds": [
+    5.7,
+    5.3,
+    27.8
+   ]
+  },
+  {
+   "drive_id": "1PMyG_QAmNGKWRq-VodgC_cs7AIMCt36w",
+   "path": "ירושלים/שיעורים/תרס\"ו הרב זלמן גופין/ד\"ה החודש הזה לכם/חלק יב'",
+   "size_bytes": 57369600,
+   "teacher_used": 40,
+   "candidates": 12,
+   "duration_s": 3585.5,
+   "sha256": "6e503d659e9933494e26291a43b7d5dd78c6afc5d2a36723fe565241840482c9",
+   "matcher": "1",
+   "same_as": "ytchassidus:6155",
+   "score": 0.951,
+   "head_s": 0.0,
+   "tail_s": -0.5,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.181,
+    0.17
+   ],
+   "seconds": [
+    2.6,
+    3.7,
+    13.2
+   ]
+  },
+  {
+   "drive_id": "1GAvyvDJfYvgnqOqATn_z-jjM4gx-QSZH",
+   "path": "אלעד/שיעורים/לקוטי אמרים תניא הרב זושה הורביץ/לקוטי אמרים תניא פרק ד' חלק ב' הרב זושא הורביץ מעייני ישראל אלעד תשפ\"ד",
+   "size_bytes": 85480559,
+   "teacher_used": 10011,
+   "candidates": 9,
+   "duration_s": 3561.5,
+   "sha256": "36a4388bbe1a1280683587462c3cffa5aa84f495f7316f1d59fa1c0e269e12d2",
+   "matcher": "1",
+   "same_as": "ytchassidus:8591",
+   "score": 0.996,
+   "head_s": 0.0,
+   "tail_s": 0.3,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "same",
+   "decoys": [
+    0.171,
+    0.223
+   ],
+   "seconds": [
+    2.3,
+    5.2,
+    11.2
+   ]
+  },
+  {
+   "drive_id": "1ybs7b-Moa1k7couqpOikW6PlnLXTi-Nz",
+   "path": "הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/תניא ביתר/תניא הרב גופין ביתר תשפ''א/תניא פרק ל''ז 5.mp3",
+   "size_bytes": 77386365,
+   "teacher_used": 40,
+   "candidates": 8,
+   "duration_s": 3869.0,
+   "sha256": "05032ea9d1638635f6dbb6af250048de25dbd5c9425dbe2f539246b340986d24",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.199,
+    0.228
+   ],
+   "seconds": [
+    3.6,
+    3.0,
+    22.0
+   ]
+  },
+  {
+   "drive_id": "1XPbgs46KvYpFBe0l70J8Wx4FAR0qPG4a",
+   "path": "ירושלים/שיעורים/חסידישע פרשה - רב אהרן ברייער/ד''ה כי ההרים ימושו - לקוטי תורה - חלק א' - הרב אהרן ברייער.WAV",
+   "size_bytes": 184631808,
+   "teacher_used": 10016,
+   "candidates": 5,
+   "duration_s": 2884.8,
+   "sha256": "75e42b48bcbf0486308b92612f54f531345e4c1969b1ae382b4027aa2fa56105",
+   "matcher": "1",
+   "same_as": null,
+   "score": null,
+   "head_s": null,
+   "tail_s": null,
+   "others": [],
+   "method": "audio_envelope",
+   "verdict": "new",
+   "decoys": [
+    0.23,
+    0.254
+   ],
+   "seconds": [
+    2.9,
+    1.0,
+    13.3
+   ]
+  }
+ ]
+}

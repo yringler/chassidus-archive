@@ -25,6 +25,7 @@ import csv
 import hashlib
 import json
 import os
+import platform
 import shutil
 import signal
 import subprocess
@@ -34,6 +35,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import wave
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import ExitStack
@@ -61,7 +63,7 @@ TMP_SEGMENT = ".sync-tmp"     # <prefix>audio/.sync-tmp/<drive_id>.mp3: parking 
 HEAVY = ("new", "retry", "changed", "reencode")
 MOVES = ("move", "move_retag")
 NO_JOB = ("noop", "kept_deleted", "skipped_unchanged", "excluded", "quarantined", "probe_failed",
-          "kept_not_audio")
+          "kept_not_audio", "held")
 
 SYNC_LOG_COLS = ["started_at", "finished_at", "elapsed_s", "args", "normalizer_version", "catalog_files",
                  "manifest_before", "manifest_after", "planned", "done", "failed", "bytes_downloaded",
@@ -72,6 +74,18 @@ FILES_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", 
               "source_drive_last_modified", "source_loudness_I", "source_true_peak", "output_duration_s",
               "output_size_bytes", "output_sha256", "output_loudness_I", "output_true_peak", "channel_strategy",
               "loudness_mode", "correction_pass", "normalizer_version", "synced_at"]
+# sync.json "audio_mode": "copy": what a row of data/audio/files/ holds instead (no loudness, no encode settings)
+COPY_VERSION = "copy-1"       # bump to copy every file again
+COPY_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "method", "content_type", "match_verdict",
+             "same_as", "match_score", "match_method", "head_s", "tail_s", "extra_s", "contained_in", "others", "matcher", "duration_s", "warnings",
+             "skip_reason", "last_error", "attempts", "quarantined", "missing_since", "source_format", "source_codec",
+             "source_bit_rate", "source_channels", "source_size_bytes", "source_sha256", "output_size_bytes",
+             "output_sha256", "synced_at"]
+QUOTA_STOPS = False           # set by the copied sources' runs: a quota page raises QuotaError at once
+CONTENT_TYPES = {"mp3": "audio/mpeg", "mp4": "audio/mp4", "ogg": "audio/ogg", "aac": "audio/aac", "amr": "audio/amr"}   # copied as they are
+LOSSLESS = ("wav", "aiff", "flac")   # never copied as they are: they give an mp3, like a video
+MIN_FREE_GB = 40              # copy mode stops downloading under this
+DERIVE_KBPS = 64              # mono, as the archive's other mp3s made from video (INGESTING.md section 3)
 
 
 def now() -> str:
@@ -95,6 +109,10 @@ def sha_json(obj) -> str:
 
 class Fallback(Exception):
     """A copy/retag could not use the object in R2; re-encode from the Drive source instead."""
+
+
+class QuotaError(Exception):
+    """Drive says a file's download quota is used up (copy mode only): the run stops; try again a day later."""
 
 
 class DownloadError(Exception):
@@ -193,7 +211,7 @@ class R2:
                                CacheControl=cache_control, **extra)
         return r.get("ETag", "")
 
-    def put_file(self, key: str, path: Path, metadata: dict) -> None:
+    def put_file(self, key: str, path: Path, metadata: dict, content_type: str = "audio/mpeg") -> None:
         """Single PUT (outputs are far below 5 GB) with Content-MD5, then HEAD to verify size and ETag."""
         size = path.stat().st_size
         md5 = hashlib.md5()
@@ -203,7 +221,7 @@ class R2:
         assert all(str(v).isascii() for v in metadata.values()), "object metadata must be ASCII"
         with open(path, "rb") as fh:
             self.s3.put_object(Bucket=self.bucket, Key=self.check(key), Body=fh, ContentLength=size,
-                               ContentType="audio/mpeg", CacheControl=AUDIO_CACHE_CONTROL, Metadata=metadata,
+                               ContentType=content_type, CacheControl=AUDIO_CACHE_CONTROL, Metadata=metadata,
                                ContentMD5=base64.b64encode(md5.digest()).decode())
         h = self.head(key)
         if not h or h["ContentLength"] != size or h.get("ETag", "").strip('"') != md5.hexdigest():
@@ -229,12 +247,13 @@ def looks_html(head: bytes) -> bool:
     return h.startswith(b"<!doctype html") or h.startswith(b"<html") or b"<head" in h[:100]
 
 
-def download(fid: str, dest: Path, want_size: int) -> tuple[str, int]:
+def download(fid: str, dest: Path, want_size: int, rkey: str | None = None) -> tuple[str, int]:
     """Download to dest; verify the byte count and that it is not an HTML page. Returns (sha256, bytes)."""
     last: Exception | None = None
     for i in range(DOWNLOAD_TRIES):
         try:
-            req = urllib.request.Request(DOWNLOAD_URL.format(fid), headers={"User-Agent": "drive-sync"})
+            req = urllib.request.Request(DOWNLOAD_URL.format(fid), headers={"User-Agent": "drive-sync", **(
+                {"X-Goog-Drive-Resource-Keys": f"{fid}/{rkey}"} if rkey else {})})
             h, n, head = hashlib.sha256(), 0, b""
             with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
                 ctype = r.headers.get("Content-Type", "")
@@ -244,6 +263,8 @@ def download(fid: str, dest: Path, want_size: int) -> tuple[str, int]:
                     f.write(chunk)
                     h.update(chunk)
                     n += len(chunk)
+            if QUOTA_STOPS and n < 100_000 and b"Quota exceeded" in Path(dest).read_bytes():
+                raise QuotaError("Drive: download quota exceeded")
             if ctype.startswith("text/html") or looks_html(head):
                 raise DownloadError(f"got an HTML page ({ctype}), not the file")
             if n != want_size:
@@ -254,6 +275,31 @@ def download(fid: str, dest: Path, want_size: int) -> tuple[str, int]:
             if i < DOWNLOAD_TRIES - 1:
                 time.sleep(5 * 2 ** i)
     raise DownloadError(f"download failed after {DOWNLOAD_TRIES} tries: {last}")
+
+
+def add_wav_header(src: Path, rate: int, channels: int) -> None:
+    """Put the header back on a WAV that lost it: 16-bit samples alone (`raw_pcm` in sync.json, docs/sync.md)."""
+    out = src.with_suffix(".wavtmp")
+    with src.open("rb") as f, out.open("wb") as g:
+        w = wave.open(g, "wb")
+        w.setnchannels(channels), w.setsampwidth(2), w.setframerate(rate)
+        while b := f.read(1 << 22):
+            w.writeframesraw(b)
+        w.close()
+    os.replace(out, src)
+
+
+def get_source(cfg: dict, row: dict, dest: Path) -> tuple[str, int]:
+    """One catalog file's bytes: from the public Drive, or off the mounted drive (local_drive.py). (sha256, bytes)"""
+    if cfg.get("drive_local"):
+        import local_drive
+        try:
+            return local_drive.fetch(cfg, row["drive_id"], dest, row["size_bytes"])
+        except local_drive.LocalDriveError as e:
+            raise DownloadError(f"reading the mounted drive failed: {e}")
+        except OSError as e:       # the drive itself refuses (it gives no reason: a quota, signed out, offline): stop the run
+            raise QuotaError(f"the mounted drive refuses to read ({e.strerror})")
+    return download(row["drive_id"], dest, row["size_bytes"], *([row["resource_key"]] if row.get("resource_key") else []))
 
 
 # ---------------------------------------------------------------- plan
@@ -268,7 +314,40 @@ class Job:
         return (self.row or {}).get("drive_path") or (self.prev or {}).get("drive_path") or self.drive_id
 
 
+def source_facts(src: Path) -> dict:
+    """{"format", "video", "codec", "channels", "bit_rate"} of a downloaded file, from its bytes; codec None: no audio."""
+    with src.open("rb") as fh:
+        fmt = na._sniff(fh.read(1 << 20))[0]
+    out = {"format": fmt, "video": False, "codec": None, "channels": None, "bit_rate": None}
+    info = na._ffprobe(src, na.AUDIO_DEMUXERS[fmt]) if fmt in na.AUDIO_DEMUXERS else None
+    streams = (info or {}).get("streams", [])
+    audio = [x for x in streams if x.get("codec_type") == "audio"]
+    if audio:
+        a = audio[0]
+        out.update(codec=a.get("codec_name"), channels=a.get("channels"),
+                   bit_rate=int(a.get("bit_rate") or info["format"].get("bit_rate") or 0) or None,
+                   video=any(x.get("codec_type") == "video" and not x.get("disposition", {}).get("attached_pic") for x in streams))
+    return out
+
+
+def copies(cfg: dict) -> bool:
+    return cfg.get("audio_mode") == "copy"
+
+
+def version(cfg: dict) -> str:
+    """What a manifest entry was made by: a mismatch does the file again."""
+    return COPY_VERSION if copies(cfg) else na.VERSION
+
+
+def lossless_copy(cfg: dict, m: dict | None) -> bool:
+    """An entry whose upload is still the lossless source itself (copied before those became mp3s)."""
+    return bool(m) and copies(cfg) and m["status"] == "uploaded" and m.get("method") == "copy" \
+        and (m.get("source") or {}).get("format") in LOSSLESS
+
+
 def tags_for(row: dict, cfg: dict) -> dict:
+    if copies(cfg):
+        return {}                 # the bytes are the source's own: a new title in Drive changes nothing in R2
     t = {"title": row.get("title"), "artist": cfg["artist"], "album": project.album(row, cfg["album_format"]),
          "track": None if row.get("part_number") is None else str(row["part_number"]),
          "date": row.get("recorded_date"), "language": row.get("language"), "comment": row.get("drive_url")}
@@ -361,8 +440,12 @@ def plan(rows: list[dict], manifest: dict, cfg: dict, a, ctx: Ctx | None = None)
             src["drive_last_modified"] = lm   # backfill entries made before the probe recorded it
         if changed:
             add("changed", did, r, m, "; ".join(changed))
-        elif m.get("normalizer_version") != na.VERSION:
-            add("reencode", did, r, m, f"normalizer {m.get('normalizer_version')} -> {na.VERSION}")
+        elif m.get("normalizer_version") != version(cfg):
+            add("reencode", did, r, m, f"normalizer {m.get('normalizer_version')} -> {version(cfg)}")
+        elif lossless_copy(cfg, m):
+            add("reencode", did, r, m, "a lossless file copied as it is: an mp3 takes its place")
+        elif m["status"] == "held":
+            add("held", did, r, m)   # confirmed by audio as a recording we have: never uploaded while unchanged
         elif m["status"] == "skipped":
             add("skipped_unchanged", did, r, m)
         else:
@@ -452,11 +535,14 @@ class Sync:
         self.lock_held = False
         self.lock_etag = ""
         self.lock_released = threading.Event()
+        self.matcher = None                   # copy mode: audio_match.Matcher, set by main()
+        self.compared = {}                    # copy mode: compare_pass.py answers not yet in the manifest
+        self.version = version(cfg)
         self.stats = Counter()
         self.failures: list[tuple[str, str, str]] = []
         self.unsaved = 0
         self.last_save = time.time()
-        self.lock_token = f"{os.uname().nodename}:{os.getpid()}:{time.time()}"
+        self.lock_token = f"{platform.node()}:{os.getpid()}:{time.time()}"
 
     # ---- manifest
     def load_manifest(self) -> dict:
@@ -485,7 +571,7 @@ class Sync:
                 if not force and self.unsaved < SAVE_EVERY_FILES and time.time() - self.last_save < SAVE_EVERY_S:
                     return
                 self.manifest["updated_at"] = now()
-                self.manifest["normalizer_version"] = na.VERSION
+                self.manifest["normalizer_version"] = self.version
                 data = json.dumps(self.manifest, ensure_ascii=False, indent=1, sort_keys=True).encode()
                 self.unsaved = 0
                 self.last_save = time.time()
@@ -652,7 +738,7 @@ class Sync:
                      output=out_info, warnings=warnings, missing_since=None, synced_at=now()), old_key)
 
     def metadata(self, did: str, src_sha: str) -> dict:
-        return {"drive-id": did, "source-sha256": src_sha, "normalizer-version": na.VERSION}
+        return {"drive-id": did, "source-sha256": src_sha, "normalizer-version": self.version}
 
     # ---- the per-file work
     def run_job(self, job: Job) -> tuple[str, str]:
@@ -662,6 +748,11 @@ class Sync:
         tmp = Path(tempfile.mkdtemp(prefix="drive-sync-", dir=self.a.tmp_dir))
         try:
             return self._run_job(job, tmp)
+        except QuotaError as e:             # not this file's fault: nothing is recorded against it
+            if not self.stop.is_set():
+                log(f"QUOTA: {e}; stopping. Run again in a day")
+            self.stop.set()
+            return "not_started", str(e)
         except na.TransientError as e:
             return self.fail(job, f"TransientError: {e}", transient=True)
         except Exception as e:  # noqa: BLE001  (one bad file must not stop the run)
@@ -731,20 +822,38 @@ class Sync:
         m = self.current(did) or job.prev
         if not row.get("size_bytes"):
             return self.fail(job, "catalog has no size for this file (size probe failed); not downloading")
-        src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
+        early = self.compared.get(did) if copies(self.cfg) else None
+        if early and early["match"]["verdict"] == "same" and job.action in ("new", "retry"):
+            x = early["match"]
+            self.put_envelope(f"drive:{did}")
+            self.record(did, {"drive_id": did, "drive_path": row["drive_path"], "ok": True, "warnings": [], "status": "held",
+                              "r2_audio_key": None, "normalizer_version": self.version, "tags": {}, "tags_sha256": sha_json({}),
+                              "synced_at": now(), "match": x, "source": {
+                                  "size_bytes": row["size_bytes"], "drive_modified": row.get("drive_modified"), "sha256": x["sha256"],
+                                  "drive_last_modified": self.ctx.last_modified.get(did), "duration_s": x["duration_s"],
+                                  **{k: early.get(k) for k in ("format", "codec", "channels", "bit_rate")}}})
+            return "held", f"same as {x['same_as']} (compared earlier)"
+        if copies(self.cfg) and shutil.disk_usage(tmp).free < MIN_FREE_GB * 1e9:
+            self.stop.set()
+            raise na.TransientError(f"under {MIN_FREE_GB} GB free on the disk: stopping")
+        if self.a.max_gb and self.stats["bytes_downloaded"] >= self.a.max_gb * 1e9:
+            self.stop.set()
+            return "not_started", "--max-gb reached"
+        src = tmp / "source.src"   # fixed name: nothing from Drive decides a local path. Not .bin: ffmpeg may take that for a text screen
         t0 = time.time()
-        sha, n = download(did, src, row["size_bytes"])
+        sha, n = get_source(self.cfg, row, src)
         self.stats["bytes_downloaded"] += n
         src_info = {"size_bytes": n, "drive_modified": row.get("drive_modified"), "sha256": sha,
                     "drive_last_modified": self.ctx.last_modified.get(did)}
 
         # Same bytes as before (Drive date changed on a rename, say): no re-encode needed.
-        if m and m.get("normalizer_version") == na.VERSION and (m.get("source") or {}).get("sha256") == sha \
-                and m["status"] in ("uploaded", "skipped") and job.action == "changed":
+        if m and m.get("normalizer_version") == self.version and (m.get("source") or {}).get("sha256") == sha \
+                and m["status"] in ("uploaded", "skipped", "held") and job.action == "changed" \
+                and not lossless_copy(self.cfg, m):
             src.unlink()
-            if m["status"] == "skipped":
+            if m["status"] in ("skipped", "held"):
                 self.record(did, dict(m, source=dict(m["source"], **src_info), drive_path=row["drive_path"]))
-                return "unchanged_source", "same bytes; still not audio"
+                return "unchanged_source", "same bytes; still " + ("a copy" if m["status"] == "held" else "not audio")
             moved = m["r2_audio_key"] != row["r2_audio_key"]
             retag = m.get("tags_sha256") != sha_json(tags_for(row, self.cfg))
             try:
@@ -764,8 +873,10 @@ class Sync:
                 return "unchanged_source", "same bytes" + (", moved" if moved else "") + (", retagged" if retag else "")
             except Fallback as e:
                 log(f"  {job.path}: {e}; re-encoding")
-                download(did, src, row["size_bytes"])
+                get_source(self.cfg, row, src)
 
+        if copies(self.cfg):
+            return self.copy_as_is(job, src, src_info, m, tmp, t0)
         tags = tags_for(row, self.cfg)
         out = tmp / "out.mp3"
         res, err = None, None
@@ -831,6 +942,79 @@ class Sync:
                             f"{(sp.get('duration_decoded') or 0) / 60:.1f} min audio, {time.time() - t0:.0f} s"
                             + ("" if res["ok"] else ", ok=false") + (f", {len(res['warnings'])} warning(s)"
                                                                       if res["warnings"] else ""))
+
+    def copy_as_is(self, job: Job, src: Path, src_info: dict, m: dict | None, tmp: Path, t0: float) -> tuple[str, str]:
+        """Copy mode: compare first, then upload the source's own bytes. A video, a WMA or a
+        lossless file (LOSSLESS) gives an mp3 of its audio.
+        A file the comparison confirms as a recording we already have is `held`: recorded, never uploaded."""
+        row, did = job.row, job.drive_id
+        raw = (self.cfg.get("raw_pcm") or {}).get(did)
+        if raw:
+            add_wav_header(src, raw["sample_rate"], raw["channels"])
+        facts = source_facts(src)
+        fmt, video = facts["format"], facts.pop("video")
+        base = {"drive_id": did, "drive_path": row["drive_path"], "ok": True, "warnings": [], "r2_audio_key": None,
+                "source": dict(src_info, **facts), "normalizer_version": self.version, "tags": {},
+                "tags_sha256": sha_json({}), "synced_at": now()}
+        if fmt in na.NOT_AUDIO_KINDS:
+            self.record(did, dict(base, status="skipped", ok=False, skip_reason=f"not_audio:{fmt}"))
+            return "skipped", f"not audio: {fmt}"
+        if not facts["codec"]:
+            return self.fail(job, f"no audio stream found (bytes look like {fmt})", sha=src_info["sha256"])
+        early = (self.compared.get(did) or {}).get("match")
+        if self.matcher.archive is None and self.a.compared_only and not (early and early["sha256"] == src_info["sha256"]):
+            return "not_started", "its bytes changed since it was compared: left for a full run"
+        match = early if early and early["sha256"] == src_info["sha256"] else self.matcher.check(
+            f"{self.cfg['name']}/drive:{did}", src, row["drive_path"], src_info["size_bytes"], src_info["sha256"], na.FFMPEG)
+        base["match"] = match
+        base["source"]["duration_s"] = match["duration_s"]
+        if match["duration_s"] < 1:
+            return self.fail(job, "nothing decoded", sha=src_info["sha256"])
+        self.put_envelope(f"drive:{did}")
+        if match["verdict"] == "same":
+            # an earlier upload of this file (its old bytes) is left where it is: this run deletes nothing
+            if m and m.get("r2_audio_key"):
+                base["warnings"].append(f"an earlier version is in R2 at {m['r2_audio_key']}")
+            self.record(did, dict(base, status="held", seconds=round(time.time() - t0, 1)))
+            return "held", f"same as {match['same_as']} (r {match['score']}, {match['method']})"
+        derive = video or fmt not in CONTENT_TYPES
+        out, ctype, method = src, CONTENT_TYPES.get(fmt), "copy"
+        if derive:
+            out, ctype, method = tmp / "out.mp3", "audio/mpeg", "derived_from_video" if video else f"derived_from_{fmt}"
+            r = na._run([na.FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error"]
+                        + na._input_args(src, na.AUDIO_DEMUXERS[fmt])
+                        + ["-map", "0:a:0", "-vn", "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a",
+                           f"{DERIVE_KBPS}k", "-map_metadata", "-1", "-y", str(out)])
+            if r.returncode or not out.exists():
+                return self.fail(job, f"ffmpeg: {r.stderr.decode('utf-8', 'replace').strip()[-200:]}", sha=src_info["sha256"])
+            got = float((na._ffprobe(out, "mp3") or {}).get("format", {}).get("duration") or 0)
+            if abs(got - match["duration_s"]) > max(2, 0.01 * match["duration_s"]):
+                return self.fail(job, f"the mp3 lasts {got:.0f} s, the source {match['duration_s']:.0f} s", sha=src_info["sha256"])
+        key = row["r2_audio_key"]
+        if derive and not key.endswith(".mp3"):
+            return self.fail(job, f"the catalog's key is {key}, but this file becomes an mp3: rebuild the catalog", sha=src_info["sha256"])
+        if self.lock_lost.is_set() or self.abort.is_set():
+            return "not_uploaded", "run stopped before the upload"
+        with self.locked(key):
+            self.r2.put_file(key, out, dict(self.metadata(did, src_info["sha256"]), method=method), ctype)
+        size = out.stat().st_size
+        self.stats["bytes_uploaded"] += size
+        self.stats["audio_seconds_encoded"] += match["duration_s"]
+        entry = dict(base, status="uploaded", r2_audio_key=key, method=method, content_type=ctype,
+                     output={"sha256": hashlib.sha256(out.read_bytes()).hexdigest() if derive else src_info["sha256"],
+                             "size_bytes": size, "duration_s": match["duration_s"]},
+                     seconds=round(time.time() - t0, 1))
+        self.record(did, entry, superseding_key=key)
+        if m and m["status"] == "uploaded" and m.get("r2_audio_key") and m["r2_audio_key"] != key:
+            self.delete_owned(m["r2_audio_key"], did)
+        return job.action, (f"{match['verdict']}" + (f" ({match['same_as']}, r {match['score']})" if match["same_as"] else "")
+                            + f"; {size / 1e6:.1f} MB, {match['duration_s'] / 60:.0f} min, {time.time() - t0:.0f} s")
+
+    def put_envelope(self, item: str) -> None:
+        """The file's envelope in R2, so a later resync from a fresh clone compares without downloading again."""
+        p = self.matcher.store.path(f"{self.cfg['name']}/{item}")
+        self.r2.put_bytes(f"{self.prefix}catalog/envelopes/{item.replace(':', '/')}.npy", p.read_bytes(),
+                          "application/octet-stream", "no-cache")
 
     # ---- driver
     def batches(self, jobs: list[Job]) -> list[list[Job]]:
@@ -900,10 +1084,17 @@ class Sync:
                 "loudness_mode": p.get("loudness_mode"), "correction_pass": p.get("correction_pass"),
                 "normalizer_version": e.get("normalizer_version"), "synced_at": e.get("synced_at"),
             })
+            if copies(self.cfg):
+                x = e.get("match") or {}
+                rows[-1].update(method=e.get("method"), content_type=e.get("content_type"), match_verdict=x.get("verdict"),
+                                same_as=x.get("same_as"), match_score=x.get("score"), match_method=x.get("method"),
+                                head_s=x.get("head_s"), tail_s=x.get("tail_s"), extra_s=x.get("extra_s"),
+                                contained_in=x.get("contained_in"), others=x.get("others") or [],
+                                matcher=x.get("matcher"), duration_s=s.get("duration_s"))
             if e.get("last_error") and e["status"] == "uploaded":
                 rows[-1]["warnings"] = rows[-1]["warnings"] + [f"update failed: {e['last_error']}"]
         # data/audio/files/: sharded JSONL keyed by hash_key(drive_id); full CSV in data/export/ (gitignored)
-        tables.save(self.pdir, "audio_files", [{c: r[c] for c in FILES_COLS} for r in rows],
+        tables.save(self.pdir, "audio_files", [{c: r[c] for c in (COPY_COLS if copies(self.cfg) else FILES_COLS)} for r in rows],
                     "drive-sync/scripts/sync.py")
         d = self.pdir / "data" / "audio"
         for old in ("files.json", "files.csv"):   # pre-shard layout
@@ -941,7 +1132,7 @@ class Sync:
 
     # ---- reconcile: what is in R2 that the manifest does not explain
     def reconcile(self, rows: list[dict], delete: bool) -> dict:
-        keys = [k for k in self.r2.list_keys("audio/")]
+        keys = [k for k in self.r2.list_keys(project.audio_dir(self.cfg))]
         files = self.manifest["files"]
         by_key = {e["r2_audio_key"]: did for did, e in files.items() if e.get("r2_audio_key")}
         cat_key = {r["drive_id"]: r.get("r2_audio_key") for r in rows}
@@ -1021,6 +1212,11 @@ def main(argv=None) -> int:
     ap.add_argument("--retry-quarantined", action="store_true", help="retry files that failed 3 times")
     ap.add_argument("--reconcile", action="store_true",
                     help="list <prefix>audio/ and report objects the manifest does not explain; no other work")
+    ap.add_argument("--mounted", action="store_true", help="this run reads the files through Google Drive for "
+                    "desktop (local_drive.py) instead of the public download; the listing stays public")
+    ap.add_argument("--max-gb", type=float, help="stop starting new jobs after G GB of downloads (Drive has a daily quota)")
+    ap.add_argument("--compared-only", action="store_true",
+                    help="copy mode: only files compare_pass.py has finished; the rest wait")
     ap.add_argument("--no-crawl", action="store_true", help="reuse raw/ (skip crawl + size probe); still rebuild")
     ap.add_argument("--no-build", action="store_true", help="use data/catalog/ as it is (skip step 1 entirely)")
     ap.add_argument("--verify", action="store_true", help="HEAD every uploaded object; re-encode missing/wrong ones")
@@ -1033,6 +1229,8 @@ def main(argv=None) -> int:
     deadline = t_start + a.max_hours * 3600 if a.max_hours else None
     pdir = project.project_dir(a.project)
     cfg = project.load_config(pdir)
+    if a.mounted:
+        cfg["drive_local"] = True       # the files only; the listing stays the public one, whose names are complete
     s = Sync(pdir, cfg, a)
 
     signals = {"n": 0}
@@ -1064,9 +1262,9 @@ def main(argv=None) -> int:
     if rows is None:
         raise SystemExit(f"{pdir}/data/catalog/files/: no catalog (run without --no-build to build it)")
     bad = [r["r2_audio_key"] for r in rows if r.get("r2_audio_key")
-           and not r["r2_audio_key"].startswith(cfg["r2_prefix"] + "audio/")]
+           and not r["r2_audio_key"].startswith(cfg["r2_prefix"] + project.audio_dir(cfg))]
     if bad:
-        raise SystemExit(f"catalog keys outside {cfg['r2_prefix']}audio/: {bad[:3]}")
+        raise SystemExit(f"catalog keys outside {cfg['r2_prefix']}{project.audio_dir(cfg)}: {bad[:3]}")
     s.catalog_ids = {r["drive_id"] for r in rows}
     s.ctx = crawl_ctx(pdir)
     only_ids = set(filter(None, (a.only or "").split(",")))
@@ -1126,11 +1324,28 @@ def main(argv=None) -> int:
         heavy_bytes = sum((j.row or {}).get("size_bytes") or 0 for j in jobs if j.action in HEAVY)
         log(f"to download and encode: {sum(1 for j in jobs if j.action in HEAVY)} files, {heavy_bytes / 1e9:.2f} GB")
         jobs.sort(key=lambda j: j.action in HEAVY)
+        if copies(cfg):
+            global QUOTA_STOPS
+            QUOTA_STOPS = True
+            import compare_pass
+            early = compare_pass.load(cfg["name"])
+            s.compared = {r["drive_id"]: early[r["drive_id"]] for r in rows if compare_pass.fits(early.get(r["drive_id"]), r)}
+            if a.compared_only:
+                wait = len(jobs)
+                jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
+                log(f"--compared-only: {len(jobs)} job(s) now, {wait - len(jobs)} not compared yet")
         if a.limit is not None:
             jobs = jobs[:a.limit]
         if a.dry_run:
             log("dry run: nothing written to R2")
             return 1 if probe_failed else 0
+
+        if copies(cfg) and any(j.action in HEAVY for j in jobs):
+            import match_store
+            s.matcher = match_store.matcher(cfg, s.r2, log, archive=not a.compared_only)
+            s.compared = {i: x for i, x in s.compared.items() if f"{cfg['name']}/drive:{i}" in s.matcher.store.index.env}
+            if a.compared_only:
+                jobs = [j for j in jobs if j.action not in HEAVY or j.drive_id in s.compared]
 
         # 4-5. work, saving the manifest as it goes
         done = s.execute(jobs, deadline)
@@ -1169,7 +1384,7 @@ def main(argv=None) -> int:
         counts["probe_failed"] = len(probe_failed)
     summary = {
         "started_at": started, "finished_at": now(), "elapsed_s": round(time.time() - t_start),
-        "args": " ".join(sys.argv[1:] if argv is None else argv), "normalizer_version": na.VERSION,
+        "args": " ".join(sys.argv[1:] if argv is None else argv), "normalizer_version": s.version,
         "catalog_files": len(rows), "manifest_before": before, "manifest_after": len(s.manifest["files"]),
         "planned": ";".join(f"{k}={v}" for k, v in sorted(counts.items())),
         "done": ";".join(f"{k}={v}" for k, v in sorted(done.items())),

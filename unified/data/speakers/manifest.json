@@ -4,12 +4,12 @@
  "format":"jsonl",
  "sorted_by":"speaker_id",
  "shard_rows":200,
- "rows":293,
- "bytes":123196,
+ "rows":305,
+ "bytes":129672,
  "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person","source_ids","name_he_method","role"],
  "built_by":"scripts/speakers.py via scripts/build.py",
  "shards":[
   {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":76351,"sha256":"3f5d8de8168b340bcb00bc0d9ed011c2c191475996f25a488c072abf94e47216"},
-  {"file":"ids-001686-020023.jsonl","rows":93,"key_min":1686,"key_max":20023,"bytes":46845,"sha256":"d1d3d02552317e99fca4146c9597ddacea90d55d00faa1c4e9a04e83ef2835d2"}
+  {"file":"ids-001686-030014.jsonl","rows":105,"key_min":1686,"key_max":30014,"bytes":53321,"sha256":"9b381cb1ec8afda2c70bdaa8e2bfb9c1fe88ce00870a119e2e9b602c7a114050"}
  ]
 }

@@ -29,6 +29,8 @@ On chasidut.net and the @chassidus channel the archive's data says which recordi
 - **The @chassidus YouTube channel**, through the unified archive catalog.
 - **The archive Rabbi Baras's students keep**, through its own catalog.
 
+More farbrengens come from the Google Drives of **Mayonei Yisroel**, **Reb Zushe Alperovitz**, **Reb Yosef Klyne** and **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+
 Every recording links to its page at the source. All rights stay with the sources.
 
 ## Find more

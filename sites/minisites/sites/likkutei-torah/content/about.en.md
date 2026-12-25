@@ -16,3 +16,5 @@ The archive's catalog does not record the order of the sefer. The order of the p
 ## Sources
 
 Classes from Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com), video.chasidut.net and the @chassidus YouTube channel through the archive's catalog. From chasidut.net come Reb Mendel Wechter's weekly maamar on the parsha (5776–5778, through both sefarim) and many of Reb Chaim Shalom Deitch's seasonal classes (Chanukah, Purim, Elul). Where a chasidut.net class has no language in the catalog yet, it shows none. Where Reb Moshe Eliyohu Gourarie's own recording is the same file as a Heichal Menachem item, it is listed once and plays from our copy. Every recording links to its source page; all rights stay with the teachers and the source sites. The week's parsha with the Rebbe's sichos and maamarim is on the sister site [Parsha](/parsha/); the full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/).
+
+More classes come from the Google Drives of **Heichal Menachem of Monsey**, **Mayonei Yisroel** and **Reb Yosef Klyne**. They play from the archive's own copy, and each links to its file on the Drive.

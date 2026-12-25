@@ -54,6 +54,7 @@
     {"path": "/torah-or/", "module": "site:work", "title": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "params": {"works": ["work:torah_or", "work:likkutei_torah", "work:derech_mitzvosecha"], "intro": {"he": "מאמרי אדמו\"ר הזקן לפי פרשה ומגילה, ושיעורים בדרך מצותיך.", "en": "The Alter Rebbe's maamarim by parsha and megilla, and classes on Derech Mitzvosecha."}}},
 
     {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}},
+    {"path": "/farbrengens/:year/", "module": "site:farbrengens"},
 
     {"path": "/moadim/", "module": "site:moadim", "title": {"he": "מועדי השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "The year"}},
     {"path": "/moadim/:cal/", "module": "site:moadim"},

@@ -47,6 +47,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 | `../mgourarie/data/{catalog/files,catalog/series,catalog/gurari_place,audio/files}/`, `../mgourarie/sync.json` | R' Gourarie's Telegram channel (pipeline d1-14), keyed by `source_id`: the recordings gurari does not have ([mgourarie](#mgourarie)) |
 | `../chasidut/data/{items,archive_ids,series,pieces}/` | video.chasidut.net (pipeline d1-15), keyed by `key`: every item with its archive ids, the site's series, and the maamarim and sichos its items name that unified has no piece for ([chasidut](#chasidut)) |
 | `../yoelchazara/data/{items,archive_ids,series,links}/` | R' Yoel Kahn's chazaras (pipeline d1-17), keyed by the file's number: every file with its archive ids, a series a year, and what the archive's other copies of them review ([yoelchazara](#yoelchazara)) |
+| `../{mayonei,heichalmonsey,alperowitz,klyne,greenwald,kaplan}/data/{archive_ids,series,pieces}/`, `…/sync.json` | six copied Google Drives (pipeline d1-20), keyed by the hash of the Drive id: every file with its archive ids, a series a folder, and the maamarim unified has no piece for ([drives](#drives)) |
 | `../gurari/sync.json`, `../baras/sync.json` | `unified_speaker_id` (gurari is speaker 73), the artist name |
 | `../zichronos/data/{recordings,installments,subjects,subject_refs,archive_ids}/` | zichronos.app (pipeline d1-11): the recordings, their installments, Rabbi Seligson's subject index, and the archive's ids for each recording (unified speaker, `cal:`/`year:`/`genre:` sids; [zichronos](#zichronos)) |
 
@@ -251,6 +252,19 @@ Carried from unified `classes/`, `series/`, the new `placements/` (per recording
 - **Uncounted rows.** `yoelchazara_stub` (15 files: 14 blank tapes, also `yoelchazara_blank`, and one with a minute of speech) has index `dup` 1.
 - **Audio and link.** `play` is the R2 copy, byte for byte; one is `audio/mp4`. `link` is the file's page at its origin.
 - **`RecordingDetail.yoelchazara`** (`YoelchazaraFields`): `origin`, the title at the source, the tape, `quality`, `speech_s`, `same_as` with `own_audio_s`.
+
+<a id="drives"></a>
+
+### The copied Google Drives (pipeline d1-20)
+
+Six projects of one shape: [mayonei](../../mayonei/README.md), [heichalmonsey](../../heichalmonsey/README.md), [alperowitz](../../alperowitz/README.md), [klyne](../../klyne/README.md), [greenwald](../../greenwald/README.md), [kaplan](../../kaplan/README.md). Every archive field is computed in `../<project>/data/archive_ids/` with its method ([rules](../../drive-sync/docs/source-fields.md)) and carried through here.
+
+- **Rows.** `src` the project, id `d-<key in base 36>` (one id space: the key is a hash of the Drive id). 3,452 rows, 3,393 canonical. Only files in R2 are rows; plain copies were never uploaded.
+- **Series.** One a folder and teacher, id `d-<key b36>`; courses and passes come from the project's fields.
+- **Clusters.** `same_as` tier A (the file holds the whole of another recording) joins that recording's cluster, or makes one of kind `drive_match`. The Drive's file is canonical only with `main_method`, which the pipeline sets when it has a minute more sound. Tier B (part of it, or unclear) joins nothing: it is in `RecordingDetail.drive.same_as` to look at.
+- **Flags.** `drive_stub`: under two minutes (11).
+- **Audio and link.** `play` is the R2 copy. `link` is the file on the Drive, except where `sync.json` has `drive_public: false` (kaplan): then there is none.
+- **Mini-sites.** All six are default sources: [minisites/drives-default.md](minisites/drives-default.md).
 
 <a id="speaker-records"></a>
 ### Speaker names and spoken language (data-gaps team 1)

@@ -1,0 +1,16 @@
+# Mayonei Yisroel
+
+Classes of many teachers, from the Drive "מעייני ישראל" and the YouTube channel @mayonaiyisroel. Teachers: named in most folder and file names. The Drive is the main source; the channel is for what the Drive lacks.
+
+Drive: 2509 files, last modified 2022-09-14 to 2026-12-23 (2022: 17, 2023: 350, 2024: 1487, 2025: 341, 2026: 311). Channel: 1159 videos, 1526 hours, listing dates 2022-12-25 to 2026-12-17 (approximate).
+
+**Status, 2026-12-25:** every audio and video file of the Drive (2,496) is compared by audio and copied: `data/audio/files/` says for each whether it is in R2 (`uploaded`) or a copy of a recording the archive has (`held`, `same_as`). One WAV had lost its header; `raw_pcm` in `sync.json` gives its format. Of the channel's 1,159 videos 58 (141.5 h) are neither on the Drive nor in the archive (`data/youtube/drive_cover/`, by title and length); none is downloaded yet. The spoken language is not detected yet.
+
+| Path | What |
+|---|---|
+| [data/](data/README.md) | `items/` (one row per file and video), the Drive catalog, `sync_state.json`, `source.json` |
+| [docs/survey.md](docs/survey.md) | What the source holds, how active it is, what is measured and what is estimated |
+| [docs/resync.md](docs/resync.md) | How to bring it up to date |
+| [raw/README.md](raw/README.md) | How to recapture the listings |
+| `sync.json` | Settings read by [drive-sync](../drive-sync/README.md) and ytchassidus/scripts |
+| `scripts/build_catalog.py` | raw captures → `data/` (the rules are in `drive-sync/scripts/source_catalog.py`) |
