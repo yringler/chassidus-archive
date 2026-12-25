@@ -5,11 +5,11 @@
   "recordings":205,
   "hours":204.8,
   "speaker":[205,204.8],
-  "spoken_lang":[0,0.0],
+  "spoken_lang":[20,22.5],
   "taught_year":[17,18.7],
   "class_day":[0,0.0],
-  "work":[122,125.3],
-  "section":[16,17.7],
+  "work":[192,192.6],
+  "section":[175,176.3],
   "piece":[203,202.3],
   "subject_any":[205,204.8],
   "series":[200,200.7],
@@ -23,9 +23,9 @@
   "59":{
    "recordings":205,
    "hours":204.8,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[20,22.5],
    "taught_year":[17,18.7],
-   "work":[122,125.3],
+   "work":[192,192.6],
    "piece":[203,202.3],
    "series":[200,200.7]
   }
@@ -45,7 +45,8 @@
    "none":188
   },
   "spoken_lang_method":{
-   "none":205
+   "from_contained_copy":20,
+   "none":185
   },
   "part_no_method":{
    "title_part_word":205
@@ -76,8 +77,9 @@
   "rebbe:work_rebbe":14,
   "sec:from_contained_copy":6,
   "sec:hemshech_maamar":14,
+  "sec:piece_section":159,
   "work:folder_map":122,
-  "work:work_parent":2,
+  "work:work_parent":72,
   "year:folder_map":189,
   "year:from_contained_copy":4
  },

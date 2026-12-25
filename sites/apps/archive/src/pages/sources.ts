@@ -2,7 +2,7 @@
  * `/sources`, `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` (concept-static.md#sources). A2.
  *
  * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
- * counts of chasidut.net and the @chassidus YouTube channel, whose catalogues have no tree here.
+ * counts of chasidut.net, the @chassidus YouTube channel and the copied Google Drives, whose catalogues have no tree here.
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
  *   recording; then every item filed directly in the node (over `LIST_MAX`: `classOutline`).
@@ -10,7 +10,7 @@
  *   grouped by class, 200 a page; over `LIST_MAX` (two pages) one page with `classOutline`
  *   instead. Speaker and language terms get no page (`otzerTermHasPage`).
  */
-import type { HmCategory, Ordinal, OtzerTerm, Src } from '@tlt/data/types';
+import { DRIVE_SRCS, type HmCategory, type Ordinal, type OtzerTerm, type Src } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
 import { type Sec, sectionIndex, secs } from './a2/secs';
@@ -170,6 +170,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const chasidut = listed('chasidut');
   const youtube = listed('ytchassidus');
   const chazaras = listed('yoelchazara');
+  const drives = DRIVE_SRCS.map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
@@ -221,13 +222,23 @@ function index(model: Model, ctx: Ctx, path: string): string {
           )}</p>` +
             `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=yoelchazara'))}">${ctx.ui('Every chazara from these, in Explore', 'כל החזרות מהמקורות האלה, בסייר')}</a> <span class="count">${ctx.count(chazaras)}</span></li></ul>`,
         )
+      : '') +
+    (drives.length
+      ? section(
+          ctx.ui('Google Drives of classes', 'תיקיות Google Drive של שיעורים'),
+          `<p>${ctx.ui(
+            'Classes copied from the Google Drives of two places of learning, Mayonei Yisroel and Heichal Menachem of Monsey, and of single teachers. Each is filed here under its speaker, sefer and series, as its folder and file name give them, and links to its file on the Drive where the Drive is open to everyone. A class that another source also has is listed once.',
+            'שיעורים שהועתקו מתיקיות Google Drive של שני מקומות לימוד, מעייני ישראל והיכל מנחם במאנסי, ושל מגידי שיעור יחידים. כל שיעור מתויק כאן לפי מגיד השיעור, הספר והסדרה, כפי שהם רשומים בשם התיקייה והקובץ, ומקשר לקובץ בדרייב כשהדרייב פתוח לכולם. שיעור שנמצא גם במקור אחר רשום פעם אחת.',
+          )}</p>` +
+            `<ul>${drives.map(([s, n]) => `<li><a href="${ctx.esc(ctx.explore(`/browse?src=${s}`))}">${ctx.ui(...SRC_NAMES[s])}</a> <span class="count">${ctx.count(n)}</span></li>`).join('')}</ul>`,
+        )
       : '');
   return ctx.layout({
     title: 'Sources',
     path,
     main,
     crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
-    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net, the @chassidus YouTube channel and Reb Yoel Kahn’s chazaras.',
+    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn’s chazaras and the Google Drives of classes.',
     explore: '/browse',
     bodyClass: 'page-sources',
   });

@@ -19,7 +19,7 @@ All are site-local and read fields only; the joins they make are listed in `modu
 | `site:samachvav` | `/samach-vav/`, `/samach-vav/:maamar/` | the gauge over `hemshechim.json`, a row per course (and per chasidut.net series); a maamar in two columns, a subheading per course |
 | `site:rashab` | `/rashab/`, `/rashab/:year/` | Sefer HaMaamarim by year section, maamarim by `piece_sid` |
 | `site:work` | `/kuntres-haavoda/`, `/torah-or/` | works by section, classes in closed groups |
-| `site:farbrengens` | `/farbrengens/` | `genre:farbrengen` by year (`class_date.taught_year`), a closed group per year; in it a farbrengen (`event.key`) of parts under its heading, one of a single recording as its row, rows with no event as "Other farbrengens" of their year |
+| `site:farbrengens` | `/farbrengens/`, `/farbrengens/:year/` | `genre:farbrengen` by year (`class_date.taught_year`), a page per year; in it a farbrengen (`event.key`) of parts under its heading, one of a single recording as its row, rows with no event as "Other farbrengens" of their year |
 | `site:moadim` | `/moadim/`, `/moadim/:cal/` | days by month; a day in two columns, its farbrengens last in each, linked to `/farbrengens/` |
 | `site:inyanim` | `/inyanim/`, `/inyanim/:topic/` | rows with no work, no day and not farbrengens, by topic |
 

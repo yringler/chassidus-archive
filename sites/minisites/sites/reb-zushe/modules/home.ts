@@ -47,11 +47,11 @@ function startHtml(ctx: SiteCtx, s: Start | undefined): string {
   const items = s.items.map((it, i) => {
     const n = `<span class="rz-step" aria-hidden="true">${i + 1}</span>`;
     if (it.unit !== undefined) {
-      const c = cs.get(it.unit);
+      const c = cs.get(String(it.unit));
       if (!c) throw new Error(`reb-zushe home: start unit ${it.unit} is not a course`);
       const then = (it.then ?? []).map((u) => {
-        const t = cs.get(u);
-        const h = courseHref(ctx, u);
+        const t = cs.get(String(u));
+        const h = courseHref(ctx, String(u));
         if (!t || !h) throw new Error(`reb-zushe home: start "then" unit ${u} is not a course`);
         return `<a href="${esc(h)}">${pieceName(ctx, t.piece, t.unit?.title ?? String(u))}</a> <span class="ms-n">${num(t.rows.length)}</span>`;
       });

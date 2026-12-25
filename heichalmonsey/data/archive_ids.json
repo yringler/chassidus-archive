@@ -5,11 +5,11 @@
   "recordings":419,
   "hours":357.4,
   "speaker":[416,355.9],
-  "spoken_lang":[0,0.0],
+  "spoken_lang":[6,7.4],
   "taught_year":[171,141.2],
   "class_day":[132,113.5],
-  "work":[362,318.2],
-  "section":[72,58.6],
+  "work":[369,325.3],
+  "section":[82,68.7],
   "piece":[255,228.0],
   "subject_any":[403,346.6],
   "series":[367,311.0],
@@ -23,7 +23,7 @@
   "13":{
    "recordings":228,
    "hours":212.0,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[2,2.1],
    "taught_year":[11,11.6],
    "work":[226,210.1],
    "piece":[198,183.5],
@@ -32,9 +32,9 @@
   "58":{
    "recordings":118,
    "hours":98.6,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,0.9],
    "taught_year":[118,98.6],
-   "work":[101,83.6],
+   "work":[106,88.5],
    "piece":[32,27.2],
    "series":[91,73.7]
   },
@@ -68,9 +68,9 @@
   "9":{
    "recordings":8,
    "hours":6.1,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[2,2.0],
    "taught_year":[0,0.0],
-   "work":[7,5.1],
+   "work":[8,6.1],
    "piece":[7,5.1],
    "series":[6,4.1]
   },
@@ -106,7 +106,7 @@
    "hours":2.3,
    "spoken_lang":[0,0.0],
    "taught_year":[2,2.3],
-   "work":[0,0.0],
+   "work":[1,1.1],
    "piece":[1,1.1],
    "series":[0,0.0]
   },
@@ -167,7 +167,7 @@
   "52":{
    "recordings":1,
    "hours":2.4,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,2.4],
    "taught_year":[1,2.4],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -207,7 +207,8 @@
    "none":248
   },
   "spoken_lang_method":{
-   "none":413,
+   "from_contained_copy":6,
+   "none":407,
    "none_niggun":6
   },
   "part_no_method":{
@@ -247,13 +248,12 @@
   "sec:folder_map":25,
   "sec:from_contained_copy":2,
   "sec:hemshech_maamar":17,
-  "sec:piece_section":28,
-  "sec:section_parent":5,
+  "sec:piece_section":38,
   "topic:folder_map":4,
   "topic:from_contained_copy":2,
   "work:folder_map":341,
   "work:title_classifier":23,
-  "work:work_parent":24,
+  "work:work_parent":31,
   "year:folder_map":16,
   "year:from_contained_copy":1,
   "year:title_classifier":6

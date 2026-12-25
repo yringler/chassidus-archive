@@ -15,6 +15,7 @@
   }
  ],
  "drive_local": true,
+ "drive_public": false,
  "r2_bucket": "chassidus",
  "r2_prefix": "kaplan/",
  "audio_mode": "copy",

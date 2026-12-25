@@ -9,12 +9,26 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 165
+   "pages": 213
   },
   {
    "href": "/hemshechim/samach-vav/",
    "from": [
     "/gopin/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/adam-ki-yakriv/",
+   "from": [
+    "/gopin/samach-vav/adam-ki-yakriv/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/adam-ki-yihyeh/",
+   "from": [
+    "/gopin/samach-vav/adam-ki-yihyeh/"
    ],
    "pages": 1
   },
@@ -36,6 +50,13 @@
    "href": "/hemshechim/samach-vav/m/hachodesh/",
    "from": [
     "/gopin/samach-vav/hachodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/im-bechukosai/",
+   "from": [
+    "/gopin/samach-vav/im-bechukosai/"
    ],
    "pages": 1
   },
@@ -155,10 +176,10 @@
    "href": "/moadim/",
    "from": [
     "/gopin/moadim/01-01/",
-    "/gopin/moadim/01-10/",
-    "/gopin/moadim/01-15/"
+    "/gopin/moadim/01-07/",
+    "/gopin/moadim/01-10/"
    ],
-   "pages": 44
+   "pages": 61
   },
   {
    "href": "/study-aids/",
@@ -167,7 +188,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 165
+   "pages": 213
   },
   {
    "href": "/tanya/",
@@ -257,6 +278,20 @@
    "href": "/tanya/likkutei-amarim/25/",
    "from": [
     "/gopin/tanya/likkutei-amarim/25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/26/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/26/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/27/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/27/"
    ],
    "pages": 1
   },
@@ -554,12 +589,12 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 165
+   "pages": 213
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1278,
+  "distinct": 2266,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1001791",
    "https://archive.shiurim.torahlearningtools.com/r/1001792",
@@ -569,10 +604,11 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 321,
+  "chassidus-content.com": 307,
+  "drive.google.com": 1015,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 261,
-  "www.chabad.org": 3,
-  "www.youtube.com": 103
+  "www.chabad.org": 4,
+  "www.youtube.com": 93
  }
 }

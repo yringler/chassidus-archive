@@ -104,6 +104,12 @@ function credits(ctx: Ctx, model: Model): string {
     sourcesIn(model.manifest.counts.by_src, 'public')
       .map((s) => `<li><a href="${ctx.esc(s.url ?? '')}" rel="noopener external">${ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he))}</a>${s.site ? ` (${s.site})` : ''}</li>`)
       .join('') +
+    sourcesIn(model.manifest.counts.by_src, 'drives')
+      .map((s) => {
+        const name = ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he));
+        return `<li>${s.url ? `<a href="${ctx.esc(s.url)}" rel="noopener external">${name}</a>` : name}</li>`;
+      })
+      .join('') +
     (g ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(g)}</li>` : '') +
     (b ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(b)}</li>` : '') +
     (model.manifest.counts.by_src.mgourarie ? `<li><a href="${ctx.esc(SOURCES.mgourarie.url ?? '')}" rel="noopener external">${ctx.ui(...SRC_NAMES.mgourarie)}</a></li>` : '') +

@@ -9,7 +9,7 @@
     "/derech-mitzvosecha/404.html",
     "/derech-mitzvosecha/about/"
    ],
-   "pages": 133
+   "pages": 136
   },
   {
    "href": "/study-aids/",
@@ -18,7 +18,7 @@
     "/derech-mitzvosecha/404.html",
     "/derech-mitzvosecha/about/"
    ],
-   "pages": 133
+   "pages": 136
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -27,12 +27,12 @@
     "/derech-mitzvosecha/404.html",
     "/derech-mitzvosecha/about/"
    ],
-   "pages": 133
+   "pages": 136
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 870,
+  "distinct": 905,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000222",
    "https://archive.shiurim.torahlearningtools.com/r/1000223",
@@ -43,6 +43,7 @@
  },
  "source_links": {
   "chassidus-content.com": 488,
+  "drive.google.com": 35,
   "otzerhachassidus.com": 1,
   "texts.shiurim.torahlearningtools.com": 63,
   "video.chasidut.net": 113,

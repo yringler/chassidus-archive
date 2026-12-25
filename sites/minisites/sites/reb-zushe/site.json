@@ -2,8 +2,8 @@
   "slug": "reb-zushe",
   "name": {"he": "ר' זושא אלפרוביץ", "en": "Reb Zushe Alperovitz"},
   "tagline": {
-    "he": "מאמר אחד, שורה אחר שורה: שלושה עשר קורסים שלמים, ומאמרים בשיעור אחד",
-    "en": "One maamar, line by line: thirteen whole courses, and maamarim in a single class"
+    "he": "מאמר אחד, שורה אחר שורה: קורסים שלמים במאמרים ובתניא, ומאמרים בשיעור אחד",
+    "en": "One maamar, line by line: whole courses on maamarim and Tanya, and single classes"
   },
   "group": "voices",
   "ui_langs": ["en", "he"],
@@ -16,8 +16,8 @@
   "routes": [
     {"path": "/", "module": "site:home", "params": {
       "what": {
-        "en": "Each course is one maamar, learned line by line in classes of about an hour, with the maamar’s text as a PDF beside it. Your progress is kept on this device.",
-        "he": "כל קורס הוא מאמר אחד, נלמד שורה אחר שורה בשיעורים של כשעה, וטקסט המאמר ב־PDF לצדו. ההתקדמות נשמרת במכשיר זה."
+        "en": "Each course is one maamar, learned line by line in classes of about an hour, and where there is one, the maamar’s text as a PDF beside it. Your progress is kept on this device.",
+        "he": "כל קורס הוא מאמר אחד, נלמד שורה אחר שורה בשיעורים של כשעה, ולצדו, כשיש, טקסט המאמר ב־PDF. ההתקדמות נשמרת במכשיר זה."
       },
       "doors": [
         {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "לפי ספר: מהרש\"ב, מהריי\"ץ, ספר המאמרים מלוקט", "en": "By sefer: the Rebbe Rashab, the Rebbe Rayatz, Sefer HaMaamarim Melukat"}, "courses": "only"},
@@ -29,7 +29,7 @@
         "title": {"en": "Start here", "he": "להתחיל כאן"},
         "items": [
           {"row": "1009642", "note": {"en": "One maamar in one class, about an hour: hear how he teaches.", "he": "מאמר שלם בשיעור אחד, כשעה: לשמוע איך הוא מלמד."}},
-          {"unit": 1005277, "note": {"en": "The shortest course: eight classes.", "he": "הקורס הקצר ביותר: שמונה שיעורים."}},
+          {"unit": 1005277, "note": {"en": "A short course: eight classes.", "he": "קורס קצר: שמונה שיעורים."}},
           {"unit": 1009762, "note": {"en": "For Elul and Rosh Hashana; then the Rebbe Rashab’s Tiku of 5661 and 5664.", "he": "לאלול ולראש השנה; ואחריו תקעו של הרש\"ב, תרס\"א ותרס\"ד."}, "then": [1005268, 1009645]}
         ]
       },
@@ -37,8 +37,8 @@
     }},
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
-      "params": {"intro": {"he": "כל קורס הוא מאמר אחד לפי הסדר, עם ה־PDF של המאמר. לפי הרבי והספר, ובתוכם לפי שנת המאמר.", "en": "Each course is one maamar in order, with the maamar’s PDF. By Rebbe and sefer, and within each by the year of the maamar."}}},
-    {"path": "/courses/:unit/", "module": "site:course", "params": {"by": "unit", "min": 8, "progress": "hours", "next_up": true, "marks": true,
+      "params": {"intro": {"he": "כל קורס הוא מאמר אחד או ספר אחד לפי הסדר, חלקם עם ה־PDF של המאמר. לפי הרבי והספר, ובתוכם לפי שנת המאמר. מאמר שלימד בכמה שנים מופיע פעם לכל שנה.", "en": "Each course is one maamar or one sefer in order, some with the maamar’s PDF. By Rebbe and sefer, and within each by the year of the maamar. A maamar he taught in several years is there once for each."}}},
+    {"path": "/courses/:unit/", "module": "site:course", "params": {"by": "unit", "min": 8, "series_min": 4, "progress": "hours", "next_up": true, "marks": true,
       "maamarim": "/maamarim/m/:piece/", "moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
 
     {"path": "/occasions/", "module": "site:occasions", "title": {"he": "לפי זמן", "en": "By occasion"}, "nav": {"he": "זמנים", "en": "Occasions"},
@@ -64,7 +64,8 @@
           {"title": {"he": "שיעורים בעניינים", "en": "Classes on concepts"}, "where": {"has": ["genre", "genre:ideas"]}},
           {"title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "where": {"all": [{"has": ["work", "work:likkutei_sichos"]}, {"not": {"has": ["work", "work:tanya"]}}]}},
           {"title": {"he": "התוועדויות", "en": "Farbrengens"}, "where": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"not": {"has": ["work", "work:tanya"]}}, {"not": {"has": ["work", "work:likkutei_sichos"]}}]}},
-          {"title": {"he": "שיעורים נוספים", "en": "Other classes"}, "sub": {"he": "בלי ספר ובלי סוג בנתונים.", "en": "The data gives them no sefer and no genre."}, "where": {"not": {"any": [{"has": ["work", "work:tanya"]}, {"has": ["work", "work:likkutei_sichos"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["genre", "genre:farbrengen"]}]}}}
+          {"title": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "מאמרים שיש מהם שיעורים אחדים בלבד.", "en": "Maamarim with only a few classes."}, "where": {"all": [{"has": ["genre", "genre:maamar"]}, {"not": {"any": [{"has": ["work", "work:tanya"]}, {"has": ["work", "work:likkutei_sichos"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["genre", "genre:farbrengen"]}]}}]}, "split": "piece_or_sefer", "link": "/maamarim/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}},
+          {"title": {"he": "שיעורים נוספים", "en": "Other classes"}, "sub": {"he": "בלי ספר ובלי סוג בנתונים.", "en": "The data gives them no sefer and no genre."}, "where": {"not": {"any": [{"has": ["work", "work:tanya"]}, {"has": ["work", "work:likkutei_sichos"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:maamar"]}]}}}
         ]}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

@@ -2,7 +2,7 @@
 
 ## Reb Yosef Klyne
 
-Rabbi Yosef (Yossi) Klyne is a mashpia who teaches Chassidus in Yiddish, with some classes in English. Most of the recordings here come from the @chassidus YouTube channel, which publishes his farbrengens and classes; a few come from Heichal Menachem and chasidut.net.
+Rabbi Yosef (Yossi) Klyne is a mashpia who teaches Chassidus in Yiddish, with some classes in English. Nearly all of the recordings here come from two places: the @chassidus YouTube channel, which publishes his farbrengens and classes, and his own Google Drives, among them Kol Yosef, a collection of classes he gave in the yeshiva in Baltimore. A few come from Heichal Menachem and chasidut.net.
 
 ## What is here
 
@@ -13,4 +13,4 @@ Rabbi Yosef (Yossi) Klyne is a mashpia who teaches Chassidus in Yiddish, with so
 
 ## About the dates and the audio
 
-The year beside a class is the year he gave it, where the recording's title states one. "Newest uploads" goes by the day a video went up on YouTube, which for many videos is known only to the month. The audio plays from a copy on our own server; each row also links to the video on YouTube or its page at the source.
+The year beside a class is the year he gave it, where the recording's title states one. "Newest uploads" goes by the day a video went up on YouTube, which for many videos is known only to the month. The audio plays from a copy on our own server; each row also links to the video on YouTube, the file on the Drive or its page at the source.

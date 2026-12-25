@@ -11,8 +11,9 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, SPEAKERS_RETIRED_FILE, detailChunkPath, workSlicePath, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
+import { DATA_FILES, DRIVE_SRCS, SPEAKERS_RETIRED_FILE, detailChunkPath, workSlicePath, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Piece, type RecordingDetail, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
 
+const DRIVE = new Set<string | null>(DRIVE_SRCS);
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
 const haveData = existsSync(join(sitesRoot, '../unified/data/recordings/manifest.json'));
@@ -120,7 +121,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
     // chasidut stubs and deleted items (d1-15) are left out like duplicates
     // and so are ytchassidus stubs (d1-16)
-    const weak = (d: { flags: string[] }): boolean => d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted') || d.flags.includes('ytchassidus_stub') || d.flags.includes('yoelchazara_stub');
+    const weak = (d: { flags: string[] }): boolean => d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted') || d.flags.includes('ytchassidus_stub') || d.flags.includes('yoelchazara_stub') || d.flags.includes('drive_stub');
     expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of && !weak(d)).length);
     // `canonical` counts the rows that carry work:tanya itself, duplicates included; the total drops the duplicates
     // and adds rows that carry only a Tanya part or chapter. Since unified adds a section's parent work to the row
@@ -176,7 +177,7 @@ describe.skipIf(!haveData)('the real build', () => {
 
   it('d1-9: series span and rank carried from unified', () => {
     const series = JSON.parse(readFileSync(join(a, DATA_FILES.series), 'utf8')) as Series[];
-    const unified = series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara');
+    const unified = series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara' && !DRIVE.has(s.src));
     // series_ord: 1..N over the unified series once each; null on teacher folders
     expect(unified.map((s) => s.series_ord).sort((x, y) => (x ?? 0) - (y ?? 0))).toEqual(unified.map((_, i) => i + 1));
     expect(series.filter((s) => s.kind === 'teacher_folder').every((s) => s.series_ord === null && s.span_method === null)).toBe(true);
@@ -219,7 +220,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const z = idx.src.flatMap((s, o) => (s === 'zichronos' ? [o] : []));
     expect(z.length).toBe(916);
     // the zichronos rows come last but for the chasidut rows (d1-15) and the ytchassidus rows (d1-16), z-<site id>
-    const nC = idx.src.filter((s) => s === 'chasidut' || s === 'ytchassidus' || s === 'yoelchazara').length;
+    const nC = idx.src.filter((s) => s === 'chasidut' || s === 'ytchassidus' || s === 'yoelchazara' || DRIVE.has(s)).length;
     expect(z[0]).toBe(idx.n - 916 - nC);
     expect(idx.id[z[0] as number]).toMatch(/^z-[a-z0-9-]+$/);
     // 405 pieces point at their full recording; 19 copies are dup rows
@@ -306,6 +307,33 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(run.r.every((o) => idx.src[o] === 'ytchassidus')).toBe(true);
     // a daily Hayom Yom class is in no course
     expect(at('y-9if').course).toBeUndefined();
+  }, 60_000);
+
+  it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) ? [o] : []));
+    const chunks = new Map<string, Map<number, RecordingDetail>>();
+    const rowOf = (o: number): RecordingDetail => {
+      const p = detailChunkPath(o);
+      let c = chunks.get(p);
+      if (!c) chunks.set(p, (c = new Map(j<DetailChunk>(p).rows.map((r) => [r.o, r]))));
+      return c.get(o) as RecordingDetail;
+    };
+    const rows = os.map(rowOf);
+    expect(rows.length).toBeGreaterThanOrEqual(3452);
+    expect(rows.every((r) => /^d-[0-9a-z]+$/.test(r.id) && r.drive !== undefined && r.play?.src === 'r2')).toBe(true);
+    expect(rows.filter((r) => r.src === 'kaplan').every((r) => r.link === null)).toBe(true);
+    expect(rows.filter((r) => r.src !== 'kaplan' && r.drive?.status === 'live').every((r) => r.link?.url.startsWith('https://drive.google.com/file/d/'))).toBe(true);
+    // confirmed by audio: in one cluster with the recording it holds, and counted once
+    const cl = new Map(j<Cluster[]>(DATA_FILES.clusters).map((c) => [c.id, c]));
+    const same = rows.filter((r) => r.drive?.same_as?.tier === 'A');
+    expect(same.length).toBeGreaterThan(50);
+    for (const r of same) {
+      const c = cl.get(r.cluster?.id as number) as Cluster;
+      expect(c.members).toContain(r.id);
+      expect(c.members.filter((m) => idx.c[idx.id.indexOf(m)] === null)).toEqual([c.canonical]);
+    }
   }, 60_000);
 
   it('2026-12-22: the longer version of a recording is the canonical row, and the copy stays linked', () => {

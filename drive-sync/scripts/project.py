@@ -25,6 +25,7 @@ gurari and baras always have:
                   "about", "teacher" and "evidence" (who said so) are optional and only copied to data/source.json.
   "drive_local": true       the folder is shared with one account, not public: read it through Google Drive for desktop
                   (local_drive.py; where it is mounted is a setting of the computer, never committed)
+  "drive_public": false     the sites do not link a row to its file on the Drive (default true)
   "youtube": {"channel": "https://www.youtube.com/@..."}   the channel of the same source (ytchassidus/scripts/yt_project.py)
                            "allow_list": true: download only videos with a committed `include` decision (audio_pass.py)
 

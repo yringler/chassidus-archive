@@ -5,11 +5,11 @@
   "recordings":1639,
   "hours":1867.8,
   "speaker":[1612,1820.7],
-  "spoken_lang":[242,355.1],
+  "spoken_lang":[316,461.3],
   "taught_year":[490,805.9],
   "class_day":[181,374.0],
-  "work":[1251,1098.5],
-  "section":[1107,994.9],
+  "work":[1255,1100.2],
+  "section":[1115,999.9],
   "piece":[481,436.4],
   "subject_any":[1625,1853.7],
   "series":[1438,1250.2],
@@ -23,9 +23,9 @@
   "40":{
    "recordings":1113,
    "hours":1231.7,
-   "spoken_lang":[205,317.9],
+   "spoken_lang":[267,385.0],
    "taught_year":[377,563.8],
-   "work":[858,747.0],
+   "work":[862,748.7],
    "piece":[469,424.0],
    "series":[1020,871.9]
   },
@@ -41,7 +41,7 @@
   "44":{
    "recordings":46,
    "hours":51.7,
-   "spoken_lang":[1,1.0],
+   "spoken_lang":[3,6.1],
    "taught_year":[5,14.3],
    "work":[42,38.5],
    "piece":[0,0.0],
@@ -59,7 +59,7 @@
   "10011":{
    "recordings":28,
    "hours":24.8,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,0.8],
    "taught_year":[3,2.9],
    "work":[28,24.8],
    "piece":[0,0.0],
@@ -86,7 +86,7 @@
   "116":{
    "recordings":9,
    "hours":15.5,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,4.7],
    "taught_year":[4,9.3],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -104,7 +104,7 @@
   "10016":{
    "recordings":8,
    "hours":20.7,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,4.0],
    "taught_year":[5,17.1],
    "work":[4,4.1],
    "piece":[3,3.6],
@@ -122,7 +122,7 @@
   "58":{
    "recordings":6,
    "hours":25.6,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[3,14.3],
    "taught_year":[6,25.6],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -149,7 +149,7 @@
   "10031":{
    "recordings":4,
    "hours":9.1,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,3.3],
    "taught_year":[1,3.3],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -158,7 +158,7 @@
   "36":{
    "recordings":2,
    "hours":2.5,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[2,2.5],
    "taught_year":[2,2.5],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -167,7 +167,7 @@
   "45":{
    "recordings":2,
    "hours":4.9,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1,4.2],
    "taught_year":[1,4.2],
    "work":[0,0.0],
    "piece":[0,0.0],
@@ -428,9 +428,10 @@
   },
   "spoken_lang_method":{
    "folder_name":177,
-   "none":1396,
+   "from_contained_copy":74,
+   "none":1322,
    "none_niggun":1,
-   "title_word":65
+   "text_language_word":65
   },
   "part_no_method":{
    "none":401,
@@ -439,10 +440,10 @@
    "title_part_word":157
   },
   "same_as_method":{
-   "audio_longer":78,
+   "audio_longer":77,
    "audio_partial":41,
    "audio_unclear":84,
-   "none":1436
+   "none":1437
   },
   "course_method":{
    "event":216,
@@ -475,14 +476,13 @@
   "sec:folder_map":293,
   "sec:from_contained_copy":16,
   "sec:hemshech_maamar":262,
-  "sec:piece_section":9,
-  "sec:section_parent":276,
+  "sec:piece_section":17,
   "sec:title_chapter":534,
   "topic:folder_map":41,
   "topic:from_contained_copy":17,
   "work:folder_map":1252,
   "work:title_classifier":1,
-  "work:work_parent":555,
+  "work:work_parent":559,
   "year:folder_map":290,
   "year:from_contained_copy":23
  },

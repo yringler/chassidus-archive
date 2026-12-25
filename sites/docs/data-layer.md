@@ -508,7 +508,7 @@ The mini-site collection is designed in [concept-minisites.md](concept-minisites
 - every `sp`, subject index, series, unit and canonical reference resolves;
 - every slug is unique within its page type and matches `^[a-z0-9/_-]+$`;
 - every `play.url` is `https:` and on a host listed in the audio policy;
-- no file exceeds 5 MiB (25 MiB is the Workers limit), `manifest.json` stays under 40 KB, `recordings/index.json` under 5 MB and 700 KB gzip, and the folder has fewer than 1,000 files (these size budgets are reported as "OVER BUDGET" and fail with `npm run verify -- --strict`);
+- no file exceeds 5 MiB (25 MiB is the Workers limit), `manifest.json` stays under 40 KB, `recordings/index.json` under 5 MB and 700 KB gzip, and the folder has fewer than 1,500 files (these size budgets are reported as "OVER BUDGET" and fail with `npm run verify -- --strict`);
 - every exported type has a runtime check on a sample of each file (the checks are hand-written, no schema library);
 - (d1-11) zichronos: a row has `zichronos` fields exactly when its `src` is `zichronos` and its id is `z-<site_id>`; `same_as` agrees with the `zichronos_copy` flag and `dup`, `piece_of` with `zichronos_piece`, `listing` `in_full` and `pc`; every installment's pieces name it as their `piece_of`; `cal` is its year place and its subjects' sids; every index subject's sids are subjects and its references resolve;
 - (d1-3, when present) every luach event sid and `roles` row resolves, `duplicate_of` names a kept teacher file and agrees with the `teacher_duplicate` flag, `piece_not_maamar` agrees with the piece's `kind`, and a `section`-ordered series on one book has ascending numbered sections.

@@ -73,6 +73,12 @@ export const SRCS: Record<Src, [string, string]> & Record<string, [string, strin
   chasidut: ['chasidut.net', 'חסידות.נט'],
   ytchassidus: ['YouTube @chassidus', 'יוטיוב \u200e@chassidus'],
   yoelchazara: ['Reb Yoel Kahn’s chazaras', 'החזרות של ר׳ יואל כהן'],
+  mayonei: ['Mayonei Yisroel', 'מעייני ישראל'],
+  heichalmonsey: ['Heichal Menachem of Monsey', 'היכל מנחם במאנסי'],
+  alperowitz: ['Reb Zushe Alperowitz’s Drive', 'הדרייב של ר׳ זושא אלפרוביץ'],
+  klyne: ['Reb Yosef Klyne’s Drive', 'הדרייב של ר׳ יוסף קליין'],
+  greenwald: ['Reb Nochum Greenwald’s Drive', 'הדרייב של ר׳ נחום גרינוואלד'],
+  kaplan: ['Reb Shlomo Kaplan’s Drive', 'הדרייב של ר׳ שלמה קפלן'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

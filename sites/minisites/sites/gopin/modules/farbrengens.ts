@@ -1,7 +1,7 @@
 /**
  * His farbrengens, `/farbrengens/` (replan 2026-12, decision 4): the rows with `genre:farbrengen`, by
- * the year he held them (`class_date.taught_year`), each year a closed group with a year index on top
- * (2026-12-22: with the @chassidus channel a group per farbrengen made a page of one-row groups). In a year,
+ * the year he held them (`class_date.taught_year`): an index of years, and a page a year, `/farbrengens/:year/`
+ * (2026-12-25: with Mayonei Yisroel's Drive one page of every year passed the page size). On a year's page,
  * a farbrengen (`event.key`, compared whole) of several recordings is a heading with its occasion (the rows'
  * `cal` subjects) and language over its parts in order (`part_no`, then `series_pos`); one of a single
  * recording is its row, labelled with the occasion, before those with a heading. Rows with no `event` (the HM farbrengens) are "Other
@@ -10,9 +10,8 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { secAllButton } from '../../../framework/modules/util';
-import { num } from '../../../framework/shared/format';
-import { farbAnchor, farbTitle, groupHtml, hoursOf, isFarbrengen, langOf, langsLine, noLangChip, SEP, seriesOrder, yearHtml } from './lib';
+import { hebYear } from '../../../framework/modules/util';
+import { farbAnchor, farbHref, farbTitle, isFarbrengen, langOf, langsLine, noLangChip, SEP, seriesOrder, yearHtml } from './lib';
 
 interface Farb { anchor: string; event: boolean; rows: RecordingDetail[] }
 interface Year { year: number | null; farbs: Farb[]; rows: RecordingDetail[] }
@@ -45,10 +44,6 @@ export function farbYears(ctx: SiteCtx): Year[] {
   });
 }
 
-function yearId(y: Year): string {
-  return `y-${y.year ?? 'none'}`;
-}
-
 function chips(ctx: SiteCtx, rows: RecordingDetail[]): string {
   const none = rows.some((r) => langOf(r) === null) ? ` ${noLangChip()}` : '';
   return `<span class="gp-langs">${langsLine(ctx, rows)}${none}</span>`;
@@ -71,25 +66,37 @@ function farbHtml(ctx: SiteCtx, f: Farb): string {
   return `<div id="${esc(f.anchor)}">${head}${list}</div>`;
 }
 
+function yearLabel(y: Year): string {
+  return y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה');
+}
+
 const mod: ModuleDef = {
   name: 'site:farbrengens',
-  pages(route) {
-    return [{ path: route.path, vars: {}, title: route.title ?? { he: 'התוועדויות', en: 'Farbrengens' } }];
+  pages(route, ctx) {
+    const title = route.title ?? { he: 'התוועדויות', en: 'Farbrengens' };
+    if (!route.path.includes(':year')) return [{ path: route.path, vars: {}, title }];
+    return farbYears(ctx).map((y) => {
+      const k = String(y.year ?? 'undated');
+      const t = y.year ? { he: hebYear(y.year), en: String(y.year) } : { he: 'בלי שנה', en: 'Year not given' };
+      return { path: route.path.replace(':year', k), vars: { year: k }, title: { he: `${title.he} ${t.he}`, en: `${title.en} ${t.en}` } };
+    });
   },
   render(page, _route, ctx) {
     const ys = farbYears(ctx);
+    const at = page.vars['year'];
+    if (at !== undefined) {
+      const i = ys.findIndex((y) => String(y.year ?? 'undated') === at);
+      const y = ys[i] as Year;
+      const go = (n: Year | undefined, dir: 'prev' | 'next'): string => (n ? `<a rel="${dir}" href="${esc(farbHref(ctx, n.year))}">${dir === 'prev' ? '← ' : ''}${yearLabel(n)}${dir === 'next' ? ' →' : ''}</a>` : '<span></span>');
+      return `${pageHead(ctx, `${bi('Farbrengens', 'התוועדויות')} ${yearLabel(y)}`, `${chips(ctx, y.rows)}${SEP}${ctx.statsHtml(y.rows)}`)}<div class="gp-farb-year" data-ms-queue>${[...y.farbs.filter(isOne), ...y.farbs.filter((f) => !isOne(f))].map((f) => farbHtml(ctx, f)).join('')}</div><nav class="gp-farb-nav">${go(ys[i - 1], 'prev')}${go(ys[i + 1], 'next')}</nav>`;
+    }
     const all = ys.flatMap((y) => y.rows);
-    const index = `<nav class="gp-yearnav" data-sec-index aria-label="${esc('Years')}"><ol>${ys.map((y) => `<li><a href="#${yearId(y)}">${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')}</a> <span class="ms-n">${num(y.rows.length)}</span></li>`).join('')}</ol></nav>`;
-    const blocks = ys.map((y) => groupHtml(
-      `${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')} ${chips(ctx, y.rows)}`,
-      `<div data-ms-queue>${[...y.farbs.filter(isOne), ...y.farbs.filter((f) => !isOne(f))].map((f) => farbHtml(ctx, f)).join('')}</div>`,
-      { id: yearId(y), count: y.rows.length, hours: hoursOf(y.rows), level: 2, open: false, cls: 'gp-farb-year' },
-    )).join('');
+    const items = ys.map((y) => `<li><a class="gp-farb-y" href="${esc(farbHref(ctx, y.year))}">${yearLabel(y)}</a> <span class="ms-n">${ctx.statsHtml(y.rows)}</span> ${chips(ctx, y.rows)}</li>`).join('');
     const intro = `<p class="gp-intro">${bi(
-      `His farbrengens by the year he held them, each under its occasion, one in several parts with its parts in order. The Heichal Menachem recordings are under "Other farbrengens" in their year.`,
-      `התוועדויותיו לפי השנה, כל אחת לפי המועד שלה, והתוועדות בכמה חלקים עם חלקיה לפי הסדר. ההקלטות של היכל מנחם נמצאות תחת "התוועדויות נוספות" בשנתן.`,
+      `His farbrengens by the year he held them. A year's page has each one under its occasion, one in several parts with its parts in order. Recordings that no source ties to a farbrengen are under "Other farbrengens" in their year.`,
+      `התוועדויותיו לפי השנה. בעמוד של כל שנה כל התוועדות לפי המועד שלה, והתוועדות בכמה חלקים עם חלקיה לפי הסדר. הקלטות שאין להן מקור לאיזו התוועדות הן שייכות נמצאות תחת "התוועדויות נוספות" בשנתן.`,
     )} <a href="${esc(`${ctx.base}/moadim/`)}">${bi('By the day of the year', 'לפי ימי השנה')} →</a></p>`;
-    return `${pageHead(ctx, ctx.b(page.title), `${chips(ctx, all)}${SEP}${ctx.statsHtml(all)}`)}${intro}${index}<p class="ms-secs-bar">${secAllButton(ctx)}</p><div class="ms-secs-grid">${blocks}</div>`;
+    return `${pageHead(ctx, ctx.b(page.title), `${chips(ctx, all)}${SEP}${ctx.statsHtml(all)}`)}${intro}<ol class="gp-farb-years">${items}</ol>`;
   },
 };
 export default mod;

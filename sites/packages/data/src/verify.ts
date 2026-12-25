@@ -14,11 +14,13 @@ import {
   type Aids, type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type FollowChapter, type Guide, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type RetiredSpeaker, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
+  DRIVE_SRCS, type Src,
 } from './types';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const WORKERS_MAX_FILE_BYTES = 25 * 1024 * 1024;
-export const MAX_FILES = 1000;
+/** Our own bound (a site's Worker takes 100,000 files). Two thirds of the files are follow/ texts; the rest grow with the recordings (one detail chunk per 500). */
+export const MAX_FILES = 1500;
 const SLUG = /^[a-z0-9/_-]+$/;
 
 function walk(dir: string): string[] {
@@ -186,6 +188,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   const yRows = readDataset<{ series_key: string }>(sitesRoot, '../ytchassidus/data/archive_ids').rows;
   // 2026-12-23: every file of R' Yoel Kahn's chazaras, and its series
   const kRows = existsSync(join(sitesRoot, '../yoelchazara/data/archive_ids/manifest.json')) ? readDataset<{ series_key: string }>(sitesRoot, '../yoelchazara/data/archive_ids').rows : [];
+  // 2026-12-25: the copied Drives, every file in R2, and their series
+  const dRows = DRIVE_SRCS.map((p) => ({ p, rows: readDataset<{ series_key: string }>(sitesRoot, `../${p}/data/archive_ids`).rows }));
   const unifiedSids = readDataset<USubject>(sitesRoot, '../unified/data/subjects').rows.map((s) => s.sid);
   const n = index.n;
   const k = manifest.counts;
@@ -219,13 +223,17 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('chasidut items (audio not lost)', k.by_src.chasidut ?? 0, want.chasidut);
   eq('ytchassidus videos', k.by_src.ytchassidus ?? 0, want.ytchassidus);
   eq('yoelchazara files', k.by_src.yoelchazara ?? 0, want.yoelchazara);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus + want.yoelchazara);
+  for (const { p, rows: r } of dRows) {
+    eq(`${p} files`, k.by_src[p] ?? 0, r.length);
+    eq(`${p} series`, series.filter((s) => s.kind === 'series' && s.src === p).length, new Set(r.map((a) => a.series_key).filter((x) => x)).size);
+  }
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus + want.yoelchazara + dRows.reduce((a, d) => a + d.rows.length, 0));
   // Rabbi Baras and the other source teachers are unified rows since 2026-12-21 (unified/scripts/source_speakers.py)
   eq('unified speakers', speakers.length, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
   eq('unified subjects', unifiedPresent, want.subjects);
-  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara').length, want.series);
+  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut' && s.src !== 'ytchassidus' && s.src !== 'yoelchazara' && !(DRIVE_SRCS as readonly Src[]).includes(s.src)).length, want.series);
   eq('yoelchazara series', series.filter((s) => s.kind === 'series' && s.src === 'yoelchazara').length, want.yoelchazaraSeries);
   eq('ytchassidus series', series.filter((s) => s.kind === 'series' && s.src === 'ytchassidus').length, want.ytchassidusSeries);
   eq('chasidut series', series.filter((s) => s.kind === 'series' && s.src === 'chasidut').length, want.chasidutSeries);
@@ -361,7 +369,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (d.src === 'yoelchazara' && !d.genre.includes('genre:chazara')) bad(`${d.id}: a yoelchazara row without genre:chazara`);
     const kWeak = (d.yoelchazara?.quality ?? []).includes('stub');
     if (kWeak !== d.flags.includes('yoelchazara_stub')) bad(`${d.id}: yoelchazara quality and flags disagree`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak || kWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality / yoelchazara.quality`);
+    const dWeak = (d.drive?.quality ?? []).includes('stub');
+    if (dWeak !== d.flags.includes('drive_stub')) bad(`${d.id}: drive quality and flags disagree`);
+    if ((DRIVE_SRCS as readonly Src[]).includes(d.src) !== (d.drive !== undefined)) bad(`${d.id}: drive fields on a ${d.src} row`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak || yWeak || kWeak || dWeak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality / ytchassidus.quality / yoelchazara.quality`);
   }
   // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
   // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.

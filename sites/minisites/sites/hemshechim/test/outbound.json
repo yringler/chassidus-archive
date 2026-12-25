@@ -9,7 +9,7 @@
     "/hemshechim/404.html",
     "/hemshechim/about/"
    ],
-   "pages": 130
+   "pages": 163
   },
   {
    "href": "/seligson/",
@@ -69,7 +69,7 @@
     "/hemshechim/404.html",
     "/hemshechim/about/"
    ],
-   "pages": 130
+   "pages": 163
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -78,12 +78,12 @@
     "/hemshechim/404.html",
     "/hemshechim/about/"
    ],
-   "pages": 130
+   "pages": 163
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1442,
+  "distinct": 1960,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1001",
@@ -93,11 +93,11 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 809,
-  "drive.google.com": 75,
+  "chassidus-content.com": 790,
+  "drive.google.com": 609,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 92,
-  "www.youtube.com": 54,
+  "www.youtube.com": 51,
   "zichronos.app": 7
  }
 }

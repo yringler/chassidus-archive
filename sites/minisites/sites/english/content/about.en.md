@@ -6,6 +6,8 @@
 
 The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , [Otzer HaChassidus](https://www.otzerhachassidus.com), chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page. This site only arranges them; it does not change them.
 
+More classes come from the Google Drives of **Reb Yosef Klyne** and **Reb Shlomo Kaplan**. They play from the archive's own copy, and each links to its file on the Drive where the Drive is open to everyone.
+
 ## How the site is arranged
 
 - **Start here**: three short paths, each a list of classes chosen to be a good first step.

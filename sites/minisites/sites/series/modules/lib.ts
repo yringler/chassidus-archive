@@ -259,7 +259,7 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
  * The rows courses are built from: canonical rows of the site's `select.sources` (hm, otzer and chasidut; pinned
  * 2026-12-21, docs/minisites/ytchassidus-default.md), no stub or deleted page.
  */
-const OUT_FLAGS = ['chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub'];
+const OUT_FLAGS = ['chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub', 'drive_stub'];
 function siteRows(ctx: SiteCtx): RecordingDetail[] {
   return ctx.cache('sr:rows', () => {
     const sources = new Set<string>((ctx.site.select as { sources?: string[] }).sources ?? DEFAULT_SOURCES);

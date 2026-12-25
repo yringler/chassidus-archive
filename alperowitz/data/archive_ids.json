@@ -9,7 +9,7 @@
   "taught_year":[540,592.9],
   "class_day":[47,77.0],
   "work":[732,758.2],
-  "section":[405,412.3],
+  "section":[650,670.9],
   "piece":[524,542.9],
   "subject_any":[750,809.8],
   "series":[737,778.1],
@@ -54,11 +54,11 @@
    "title_part_word":211
   },
   "same_as_method":{
-   "audio_longer":8,
+   "audio_longer":7,
    "audio_longer_other_teacher":1,
    "audio_partial":6,
    "audio_unclear":25,
-   "none":711
+   "none":712
   },
   "course_method":{
    "event":16,
@@ -84,7 +84,7 @@
   "rebbe:work_rebbe":171,
   "sec:folder_map":292,
   "sec:hemshech_maamar":36,
-  "sec:section_parent":292,
+  "sec:piece_section":245,
   "sec:title_chapter":93,
   "work:folder_map":732,
   "work:work_parent":132,

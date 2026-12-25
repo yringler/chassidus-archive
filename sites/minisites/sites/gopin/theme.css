@@ -197,3 +197,7 @@ html[data-month="12"] .gp-season[data-m="12"] { display: block !important; }
 .gp-farb-ix { columns: 2 18rem; column-gap: var(--wa-space-l); padding: 0; margin: 0; list-style: none; }
 .gp-farb-ix li { margin: 0; padding-block: var(--wa-space-3xs); break-inside: avoid; }
 .gp-farb-year .gp-farb-h { font-size: var(--wa-font-size-m); }
+.gp-farb-years { columns: 2 20rem; column-gap: var(--wa-space-l); padding: 0; margin: 0; list-style: none; }
+.gp-farb-years li { margin: 0; padding-block: var(--wa-space-2xs); break-inside: avoid; border-block-end: 1px solid var(--wa-color-surface-border); }
+.gp-farb-y { font-weight: 700; }
+.gp-farb-nav { display: flex; justify-content: space-between; margin-block-start: var(--wa-space-l); }

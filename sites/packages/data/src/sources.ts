@@ -13,8 +13,8 @@ export interface Bi {
 
 export interface SourceInfo {
   name: Bi;
-  /** `public`: a site or channel anyone can open; `students`: an archive a teacher's students keep, named together. */
-  kind: 'public' | 'students';
+  /** `public`: a site or channel anyone can open; `drives`: one teacher's classes on a Google Drive, named together; `students`: an archive a teacher's students keep, named together. */
+  kind: 'public' | 'drives' | 'students';
   url: string | null;
   /** The address as text, beside the name; null where the name already says it. */
   site: string | null;
@@ -32,11 +32,20 @@ export const SOURCES: Readonly<Record<Src, SourceInfo>> = {
   // a podcast of them (not his own: it began years after his passing), and a public Drive of the tapes; the address is the index that lists them both
   yoelchazara: { name: { en: 'Reb Yoel Kahn’s chazaras', he: 'החזרות של ר׳ יואל כהן' }, kind: 'public', url: 'https://otzar-reb-yoel.vercel.app/', site: 'otzar-reb-yoel.vercel.app', collection: true },
   zichronos: { name: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' }, kind: 'public', url: 'https://zichronos.app/', site: 'zichronos.app' },
+  // copied from each one's Google Drive (2026-12-25); the address is the YouTube channel of the same classes
+  mayonei: { name: { en: 'Mayonei Yisroel', he: 'מעייני ישראל' }, kind: 'public', url: 'https://www.youtube.com/@mayonaiyisroel', site: null },
+  heichalmonsey: { name: { en: 'Heichal Menachem of Monsey', he: 'היכל מנחם במאנסי' }, kind: 'public', url: 'https://www.youtube.com/@heichalmenachemmonsey', site: null },
+  alperowitz: { name: { en: 'Reb Zushe Alperowitz’s Drive', he: 'הדרייב של ר׳ זושא אלפרוביץ' }, kind: 'drives', url: 'https://drive.google.com/drive/folders/1KwpHjFIjOloQ2ukIW0OOo8QyYamGcwKl', site: null },
+  klyne: { name: { en: 'Reb Yosef Klyne’s Drive', he: 'הדרייב של ר׳ יוסף קליין' }, kind: 'drives', url: 'https://drive.google.com/drive/folders/1Pgl-de0NKnB41gwXLYppuqQU4iH4ucUE', site: null },
+  greenwald: { name: { en: 'Reb Nochum Greenwald’s Drive', he: 'הדרייב של ר׳ נחום גרינוואלד' }, kind: 'drives', url: 'https://drive.google.com/drive/folders/0B-B0bQSiPbhCN2Y1R2I5RG5RZHM', site: null },
+  // his folders are open to the people they were shared with only: no address
+  kaplan: { name: { en: 'Reb Shlomo Kaplan’s Drive', he: 'הדרייב של ר׳ שלמה קפלן' }, kind: 'drives', url: null, site: null },
   gurari: { name: { en: 'Rabbi Gurary’s students’ archive', he: 'ארכיון תלמידי הרב גורארי' }, kind: 'students', url: null, site: null },
   baras: { name: { en: 'Rabbi Baras’s students’ archive', he: 'ארכיון תלמידי הרב בארס' }, kind: 'students', url: null, site: null },
   mgourarie: { name: { en: 'Bais Levi Yitzchok of Pomona’s Telegram channel', he: 'ערוץ הטלגרם של בית לוי יצחק בפומונה' }, kind: 'students', url: 'https://t.me/mgourarie', site: null },
 };
 
+const DRIVES: Bi = { en: 'Google Drives of teachers’ classes', he: 'תיקיות גוגל דרייב של שיעורי מגידי שיעור' };
 const STUDENTS: Bi = { en: 'archives kept by teachers’ students', he: 'ארכיונים של תלמידי מגידי השיעור' };
 
 /** The sources with rows in this build, in `SOURCES` order. */
@@ -52,10 +61,11 @@ export function joinNames(names: readonly Bi[], hePrefix = ''): Bi {
   return { en: join(names.map((n) => n.en), ' and '), he: join(names.map((n) => hePrefix + n.he), ' ו').replace(/ ו(?=\d)/g, ' ו־') };
 }
 
-/** Every source with rows as one phrase: the public ones by name, the students' archives together. */
+/** Every source with rows as one phrase: the public ones by name, the teachers' Drives together, the students' archives together. */
 export function sourceList(bySrc: Partial<SrcCounts>, o: { hePrefix?: string; name?: (s: SourceInfo) => Bi } = {}): Bi {
   const name = o.name ?? ((s: SourceInfo) => s.name);
   const names = sourcesIn(bySrc, 'public').map(name);
+  if (sourcesIn(bySrc, 'drives').length) names.push(DRIVES);
   if (sourcesIn(bySrc, 'students').length) names.push(STUDENTS);
   return joinNames(names, o.hePrefix);
 }

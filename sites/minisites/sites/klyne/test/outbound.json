@@ -9,7 +9,14 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 25
+   "pages": 48
+  },
+  {
+   "href": "/likkutei-torah/lt/text/tzav/8/",
+   "from": [
+    "/klyne/maamarim/m-53cf502527/"
+   ],
+   "pages": 1
   },
   {
    "href": "/likkutei-torah/torah-or/text/vaera/4/",
@@ -29,6 +36,13 @@
    "href": "/maamarim/m/274a65f1c6/",
    "from": [
     "/klyne/maamarim/m-274a65f1c6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/27920d07a0/",
+   "from": [
+    "/klyne/maamarim/m-27920d07a0/"
    ],
    "pages": 1
   },
@@ -61,9 +75,30 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/53cf502527/",
+   "from": [
+    "/klyne/maamarim/m-53cf502527/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ac6519d205/",
+   "from": [
+    "/klyne/maamarim/m-ac6519d205/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/b67f48b5dd/",
    "from": [
     "/klyne/maamarim/m-b67f48b5dd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b80e06a480/",
+   "from": [
+    "/klyne/maamarim/m-b80e06a480/"
    ],
    "pages": 1
   },
@@ -109,7 +144,7 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 25
+   "pages": 48
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -118,12 +153,12 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 25
+   "pages": 48
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 199,
+  "distinct": 402,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11717",
    "https://archive.shiurim.torahlearningtools.com/r/11945",
@@ -134,7 +169,8 @@
  },
  "source_links": {
   "chassidus-content.com": 21,
-  "video.chasidut.net": 19,
-  "www.youtube.com": 159
+  "drive.google.com": 207,
+  "video.chasidut.net": 18,
+  "www.youtube.com": 156
  }
 }

@@ -6,7 +6,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { chunkGroups, group, need, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, group, hebYear, need, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secId, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { courseTitle, hasPage, OTHER_KEY, placed, whenHtml, type Course } from './order';
 
 interface Data { i: number; rows: RecordingDetail[]; chunks: Chunk<string>[]; paging: Paging }
@@ -49,12 +49,22 @@ const maamar: ModuleDef = {
     const sub = `${no}${m ? `${whenHtml(m)} · ` : ''}${ctx.statsHtml(rows, true)}`;
     const crumbs = `<p class="hm-crumb"><a href="${esc(`${ctx.base}/${key}/`)}">${ctx.b(pl.h.name)}</a></p>`;
     const q = m?.uncertain ? `<p class="hm-note"><span class="ui-en">Place in the order still to be checked.</span><span class="ui-he" lang="he" dir="rtl">מקומו בסדר עדיין לבדיקה.</span></p>` : '';
+    // The classes on maamarim the draft order does not hold yet: a closed group per maamar (the rows' piece) in each course.
+    const byPiece = (rs: RecordingDetail[]): Sec[] => {
+      const by = new Map<string, RecordingDetail[]>();
+      for (const r of rs) by.set(r.piece_sid ?? '', [...(by.get(r.piece_sid ?? '') ?? []), r]);
+      return [...by].map(([sid, xs]) => {
+        const pc = ctx.model.pieces.get(sid);
+        const year = pc?.year && pc.label_year === false ? ` <span lang="he" dir="rtl">${hebYear(pc.year)}</span>` : '';
+        return { id: secId('p-', `${xs[0]?.id ?? ''}`), label: pc ? `<span lang="he" dir="rtl">${esc(pc.label_he ?? '')}</span>${year}` : ctx.b({ en: 'Maamar not named', he: 'לא צוין איזה מאמר' }), count: xs.length, level: 3 as const, body: ctx.list(xs, { toolbar: false }) };
+      });
+    };
     const body = chunks.map((c) => {
       const course = byId.get(c.group);
       const all = course ? course.rows.filter((r) => rows.includes(r)).length : c.rows.length;
       const link = course && hasPage(course) ? ` <a class="hm-course-link" href="${esc(`${ctx.base}/${key}/course/${encodeURIComponent(course.id)}/`)}"><span class="ui-en">whole course</span><span class="ui-he" lang="he" dir="rtl">כל הקורס</span> →</a>` : '';
       const t = `${course ? courseTitle(ctx, course) : ''}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
-      return group(t, ctx.list(c.rows, { toolbar: false }) + (c.cont ? '' : link), { count: all });
+      return group(t, (i < 0 && c.rows.length > 24 ? sections(ctx, byPiece(c.rows), { closed: true }) : ctx.list(c.rows, { toolbar: false })) + (c.cont ? '' : link), { count: all });
     }).join('');
     const nav = (j: number) => {
       const x = pl.h.maamarim[j];
@@ -66,7 +76,7 @@ const maamar: ModuleDef = {
     };
     const pn = i >= 0 ? prevNext(ctx, find(i - 1, -1), find(i + 1, 1)) : '';
     const playAll = rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${crumbs}${pageHead(ctx, title, sub)}${q}<div class="hm-maamar" data-ms-queue>${playAll}${body}</div>${pagerHtml(ctx, paging)}${pn}`;
+    return `${crumbs}${pageHead(ctx, title, sub)}${q}<div class="hm-maamar" data-ms-queue>${playAll}${body}</div>${paging.pages > 1 ? `<p class="ms-note" data-paged-why>${ctx.b({ en: `${rows.length} classes, ${PAGE_SIZE} a page.`, he: `${rows.length} שיעורים, ${PAGE_SIZE} בעמוד.` })}</p>` : ''}${pagerHtml(ctx, paging)}${pn}`;
   },
 };
 export default maamar;

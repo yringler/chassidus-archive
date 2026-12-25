@@ -697,6 +697,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/35666c83d7/",
+   "from": [
+    "/parsha/noach/page/2/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/3574f1007e/",
    "from": [
     "/parsha/balak/",
@@ -1088,7 +1095,7 @@
   {
    "href": "/maamarim/m/500a46c5f4/",
    "from": [
-    "/parsha/noach/page/2/"
+    "/parsha/noach/"
    ],
    "pages": 1
   },
@@ -3261,7 +3268,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7358,
+  "distinct": 7361,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3271,8 +3278,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3129,
-  "drive.google.com": 23,
+  "chassidus-content.com": 3125,
+  "drive.google.com": 28,
   "otzar-reb-yoel.vercel.app": 4,
   "otzerhachassidus.com": 1,
   "podcasters.spotify.com": 118,

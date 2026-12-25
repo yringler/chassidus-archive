@@ -3,6 +3,7 @@
  * next-up, marks), titled with the maamar (`pieces.json`), and a line of links under the title:
  * the maamar's text PDF (`Unit.pdf`), the text online (`Piece.ext_url`), its occasion and sefer
  * here, and the same maamar on the maamarim site and the occasion on moadim.
+ * A series of his Drive is a course too (lib.ts), at the same address with its series id. It has no PDF.
  * params: those of `course` (`by` must be "unit"), and
  *   maamarim?: "/maamarim/m/:piece/"   the maamarim site's maamar page (key: sha10 of the piece sid)
  *   moadim?: "/moadim/:occ/", moadim_month?: "/moadim/month/:month/"
@@ -12,7 +13,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import course from '../../../framework/modules/course/index';
 import { others, pageTitle } from '../../../framework/modules/util';
 import { seferId } from './courses';
-import { afterHead, courses, fill, moadimHref, occHref, params, pieceName, seferHtml, sha10 } from './lib';
+import { afterHead, courseName, courses, fill, moadimHref, occHref, params, seferHtml, seriesMin, sha10 } from './lib';
 
 interface CourseData { title: string }
 
@@ -21,14 +22,17 @@ const rzCourse: ModuleDef = {
   pages(route, ctx) {
     const p = params(route);
     if (p['by'] !== 'unit') throw new Error('site:course: params.by must be "unit"');
-    const keep = new Map(courses(ctx).map((c) => [String(c.uid), c]));
+    const keep = new Map(courses(ctx).map((c) => [c.uid, c]));
+    // his Drive's series, by the same framework module, at the same address
+    const drive = course.pages({ ...route, path: route.path.replace(':unit', ':series'), params: { ...p, by: 'series', min: seriesMin(ctx), where: { src: 'alperowitz' } } }, ctx)
+      .map((pg) => ({ ...pg, vars: { unit: pg.vars['series'] ?? '' } }));
     const out: PageSpec[] = [];
-    for (const pg of course.pages(route, ctx)) {
+    for (const pg of [...course.pages(route, ctx), ...drive]) {
       const c = keep.get(pg.vars['unit'] ?? '');
       if (!c) continue;
       const d = pg.data as { course: CourseData; paging: { page: number } };
-      d.course.title = pieceName(ctx, c.piece, c.unit?.title ?? String(c.uid));
-      const plain = c.piece?.label_he ?? c.unit?.title ?? String(c.uid);
+      d.course.title = courseName(ctx, c);
+      const plain = c.series?.name ?? c.piece?.label_he ?? c.unit?.title ?? c.uid;
       out.push({ ...pg, title: pageTitle({ he: plain, en: plain }, d.paging.page), crumb: d.course.title });
     }
     return out;
@@ -36,7 +40,7 @@ const rzCourse: ModuleDef = {
   render(page, route, ctx) {
     const p = params(route);
     const html = course.render(page, route, ctx);
-    const c = courses(ctx).find((x) => String(x.uid) === page.vars['unit']);
+    const c = courses(ctx).find((x) => x.uid === page.vars['unit']);
     if (!c) return html;
     const links: string[] = [];
     const a = (href: string, label: string, cls = '') => `<a class="rz-chip${cls}" href="${esc(href)}">${label}</a>`;

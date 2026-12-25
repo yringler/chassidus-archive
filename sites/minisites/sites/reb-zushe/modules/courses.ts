@@ -5,7 +5,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { secId } from '../../../framework/modules/util';
+import { secId, sections } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { cardList, courses, params, seferHtml, seferKey, SEP, type Course } from './lib';
 
@@ -25,14 +25,14 @@ const rzCourses: ModuleDef = {
     for (const c of cs) groups.set(seferKey(c), [...(groups.get(seferKey(c)) ?? []), c]);
     const rows = cs.flatMap((c) => c.rows);
     const intro = p['intro'] ? `<p class="rz-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    const idx = [...groups.values()].map((g) => `<li><a href="#${esc(seferId(g[0] as Course))}">${seferHtml(ctx, g[0] as Course)}</a> <span class="ms-n">${num(g.length)}</span></li>`).join('');
-    const body = [...groups.values()].map((g) => {
+    // A closed group per Rebbe and sefer, the counts are its classes.
+    const body = sections(ctx, [...groups.values()].map((g) => {
       const c0 = g[0] as Course;
-      const st = ctx.statsHtml(g.flatMap((c) => c.rows));
-      return `<section class="rz-sefer" id="${esc(seferId(c0))}"><h2>${seferHtml(ctx, c0)} <span class="ms-n">${st}</span></h2>${cardList(ctx, g, { sefer: false })}</section>`;
-    }).join('');
+      const rs = g.flatMap((c) => c.rows);
+      return { id: seferId(c0), label: `${seferHtml(ctx, c0)} <span class="ms-n">${num(g.length)} ${ctx.b({ en: g.length === 1 ? 'course' : 'courses', he: g.length === 1 ? 'קורס' : 'קורסים' })}</span>`, count: rs.length, hours: ctx.stats(rs).h, body: cardList(ctx, g, { sefer: false }) };
+    }), { closed: true, index: 'none' });
     const n = `${num(cs.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })}${SEP}${ctx.statsHtml(rows)}`;
-    return `${pageHead(ctx, ctx.b(page.title), n)}${intro}<nav class="rz-idx" aria-label="Sefarim"><ol>${idx}</ol></nav>${body}`;
+    return `${pageHead(ctx, ctx.b(page.title), n)}${intro}${body}`;
   },
 };
 export default rzCourses;

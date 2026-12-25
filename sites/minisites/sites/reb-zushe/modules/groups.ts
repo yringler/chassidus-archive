@@ -8,7 +8,7 @@
  *   intro?: {he,en}
  *   groups: [{
  *     title: {he,en}, sub?: {he,en}, where?: expr,
- *     split?: "hemshech" | "piece" | "section"   a sub-heading per maamar of the hemshech
+ *     split?: "hemshech" | "piece" | "piece_or_sefer" | "section"   a sub-heading per maamar of the hemshech
  *              (`hemshech.maamar`, in hemshechim.json order, "N of M"), per piece (`piece_sid`, by year),
  *              or per section (`section`, by number)
  *     link?: "/hemshechim/samach-vav/m/:key/"     the sub-heading's page elsewhere: key is the
@@ -21,7 +21,7 @@ import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/cont
 import { secId, sections, sortInClass, type Sec } from '../../../framework/modules/util';
 import { courseIds, fill, hemshechPlace, params, pieceName, sha10 } from './lib';
 
-interface G { title: Bilingual; sub?: Bilingual; where?: unknown; split?: 'hemshech' | 'piece' | 'section'; link?: string; link_label?: Bilingual }
+interface G { title: Bilingual; sub?: Bilingual; where?: unknown; split?: 'hemshech' | 'piece' | 'piece_or_sefer' | 'section'; link?: string; link_label?: Bilingual }
 interface Sub { key: string; rank: number; label: string; note: string; href: string | null; rows: RecordingDetail[] }
 
 function scope(ctx: SiteCtx, p: Record<string, unknown>): RecordingDetail[] {
@@ -63,14 +63,17 @@ function subs(ctx: SiteCtx, g: G, rows: RecordingDetail[]): Sub[] {
         note: `<span class="rz-of"><span class="ui-en">${pl.i + 1} of ${pl.h.maamarim.length}</span><span class="ui-he" lang="he" dir="rtl">${pl.i + 1} מתוך ${pl.h.maamarim.length}</span></span>`,
         href: fill(g.link, mm?.key ?? ''),
       }), r);
-    } else if (g.split === 'piece') {
+    } else if (g.split === 'piece_or_sefer' && !r.piece_sid) {
+      const sid = r.section[0] ?? r.work[0] ?? '';
+      add(sid || 'none', () => ({ rank: 1e6, label: sid ? ctx.subjectHtml(sid) : ctx.b({ en: 'Maamar not named', he: 'לא צוין איזה מאמר' }), note: '', href: null }), r);
+    } else if (g.split === 'piece' || g.split === 'piece_or_sefer') {
       const sid = r.piece_sid;
       if (!sid) throw new Error(`reb-zushe: row ${r.id} has no piece`);
       const pc = ctx.model.pieces.get(sid);
       add(sid, () => ({ rank: pc?.year ?? 0, label: pieceName(ctx, pc, sid), note: pc?.owner ? ctx.subjectHtml(pc.owner) : '', href: fill(g.link, sha10(sid)) }), r);
     } else if (g.split === 'section') {
-      const sid = r.section[0];
-      if (!sid) throw new Error(`reb-zushe: row ${r.id} has no section`);
+      const sid = r.section[0] ?? r.work[0];
+      if (!sid) throw new Error(`reb-zushe: row ${r.id} has no section and no sefer`);
       const s = ctx.subject(sid);
       add(sid, () => ({ rank: s?.n ?? s?.ord ?? 0, label: ctx.subjectHtml(sid), note: '', href: s?.n != null ? fill(g.link, String(s.n)) : null }), r);
     }

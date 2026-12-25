@@ -103,4 +103,10 @@ export const SRC: Record<Src, { en: string; he: string }> = {
   chasidut: { en: 'chasidut.net', he: 'חסידות.נט' },
   ytchassidus: { en: 'YouTube @chassidus', he: 'יוטיוב \u200e@chassidus' },
   yoelchazara: { en: 'Reb Yoel Kahn’s chazaras', he: 'החזרות של ר׳ יואל כהן' },
+  mayonei: { en: 'Mayonei Yisroel', he: 'מעייני ישראל' },
+  heichalmonsey: { en: 'Heichal Menachem of Monsey', he: 'היכל מנחם במאנסי' },
+  alperowitz: { en: 'Reb Zushe Alperowitz’s Drive', he: 'הדרייב של ר׳ זושא אלפרוביץ' },
+  klyne: { en: 'Reb Yosef Klyne’s Drive', he: 'הדרייב של ר׳ יוסף קליין' },
+  greenwald: { en: 'Reb Nochum Greenwald’s Drive', he: 'הדרייב של ר׳ נחום גרינוואלד' },
+  kaplan: { en: 'Reb Shlomo Kaplan’s Drive', he: 'הדרייב של ר׳ שלמה קפלן' },
 };

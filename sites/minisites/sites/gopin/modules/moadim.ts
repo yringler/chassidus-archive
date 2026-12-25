@@ -65,7 +65,7 @@ const mod: ModuleDef = {
         const list = all.filter((d) => d !== own);
         const ownLink = own ? ` <a class="gp-month-own" href="${esc(dayHref(ctx, own))}">${bi('for the month', 'לחודש')} <span class="ms-n">${num(own.rows.length)}</span></a>` : '';
         const items = list.map((d) => `<li><a href="${esc(dayHref(ctx, d))}">${dayLabel(ctx, d)}</a> <span class="ms-n">${num(d.rows.length)}</span> <span class="gp-langs">${langsLine(ctx, d.rows)}</span></li>`).join('');
-        return `<section class="gp-month" data-m="${esc(mm)}"><h2>${mm ? monthHtml(ctx, mm) : bi('Other days of the year', 'ימים נוספים בשנה')}${ownLink}</h2>${items ? `<ul class="gp-days">${items}</ul>` : ''}</section>`;
+        return `<section class="gp-month" data-m="${esc(mm)}"><h2>${mm ? monthHtml(ctx, mm) : bi('Other days of the year', 'ימים נוספים בשנה')}${ownLink}</h2>${items ? `<ul class="gp-days gp-chips">${items}</ul>` : ''}</section>`;
       }).join('');
       const all = ctx.rows.filter((r) => r.cal.length);
       return `${pageHead(ctx, ctx.b(page.title), `${ctx.statsHtml(all)}`)}<p class="gp-intro">${bi('His classes for the days of the year: the holiday classes, and the maamarim and course classes that carry a day. A class for two days is under both.', 'שיעוריו לימי השנה: שיעורים למועדים, ומאמרים ושיעורים מהקורסים השייכים ליום מסוים. שיעור השייך לשני ימים מופיע בשניהם.')}</p><div class="gp-months">${blocks}</div>`;

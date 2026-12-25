@@ -597,7 +597,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4381,
+  "distinct": 4391,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10050",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -607,13 +607,13 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 2155,
-  "drive.google.com": 531,
+  "chassidus-content.com": 2148,
+  "drive.google.com": 541,
   "otzerhachassidus.com": 1,
   "t.me": 10,
   "video.chasidut.net": 144,
   "www.chassidus.com": 1,
   "www.otzerhachassidus.com": 1,
-  "www.youtube.com": 1519
+  "www.youtube.com": 1518
  }
 }

@@ -20,15 +20,15 @@ A Drive gives a file name, the folders above it, a size and a stored date. Nothi
 |---|---|---|---|---|---|---|
 | Recordings (hours) | 1,639 (1,868) | 419 (357) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
 | Teacher | 1,612 (1,821) | 416 (356) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
-| Sefer | 1,251 (1,098) | 362 (318) | 732 (758) | 70 (64) | 134 (146) | 122 (125) |
-| Section or chapter | 1,107 (995) | 72 (59) | 405 (412) | 59 (53) | 72 (82) | 16 (18) |
+| Sefer | 1,255 (1,100) | 369 (325) | 732 (758) | 70 (64) | 134 (146) | 192 (193) |
+| Section or chapter | 1,115 (1,000) | 82 (69) | 650 (671) | 60 (54) | 72 (82) | 175 (176) |
 | Maamar | 481 (436) | 255 (228) | 524 (543) | 22 (21) | 0 (0) | 203 (202) |
 | Any subject | 1,625 (1,854) | 403 (347) | 750 (810) | 126 (140) | 229 (263) | 205 (205) |
 | Series | 1,438 (1,250) | 367 (311) | 737 (778) | 194 (176) | 232 (267) | 200 (201) |
 | Part number | 1,238 (1,081) | 367 (306) | 716 (745) | 154 (106) | 194 (228) | 205 (205) |
 | Year taught | 490 (806) | 171 (141) | 540 (593) | 59 (91) | 2 (3) | 17 (19) |
 | Day taught | 181 (374) | 132 (114) | 47 (77) | 22 (42) | 0 (0) | 0 (0) |
-| Language | 242 (355) | 0 (0) | 0 (0) | 63 (94) | 0 (0) | 0 (0) |
+| Language | 316 (461) | 6 (7) | 0 (0) | 63 (94) | 0 (0) | 20 (22) |
 | Place | 984 (1,082) | 0 (0) | 0 (0) | 195 (181) | 0 (0) | 205 (205) |
 | Audio in R2 | 1,639 (1,868) | 419 (357) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
 
@@ -45,10 +45,10 @@ Key: `key`, the file's key in `audio/files/`. Subjects, series and course column
 | `part_no` | `title_chelek`, `title_part_word`, `title_number` | חלק ד', then שיעור 5 / Part 2 / 3of7, then a number at the end or start. A chapter or a page number is not a part. |
 | `taught_year`, `recorded_date`, `recorded_cal` | `drive_file_name`, `drive_folder_name` | Only a year after 5752 is a class year. On a class about a text, only a full date or a full year counts, since ס"ו there is the maamar's year. A day with no full date beside it is taken only for a farbrengen, never from a festival's name or from a preparation (הכנה ל...), and never when the file was stored earlier. |
 | `date_ceiling` | `source_file_date` | The day Drive says the file was last changed: the class was not later. It is often the day of an upload years after. |
-| `spoken_lang` | `folder_name`, `title_word`, `audio_*` | Only where a folder or a name says it (אידיש, לה"ק, English). It is not guessed from the teacher: most of them teach in two languages. The audio pass of `transcripts/` (source code `dr`) wins over it where it has read the file; the folder's word stays in `spoken_lang_catalog`. |
+| `spoken_lang` | `folder_name`, `text_language_word`, `audio_*` | Only where a folder or a name says it (אידיש, לה"ק, English). It is not guessed from the teacher: most of them teach in two languages. The audio pass of `transcripts/` (source code `dr`) wins over it where it has read the file; the folder's word stays in `spoken_lang_catalog`. |
 | `place`, `place_he` | `folder_map` | The city or yeshiva, where the folders are by place. |
 | `series_key`, `series_pos` | `folder_speaker` | One folder's files by one teacher, two or more. Order: chapter, part, day, file name. A folder that is only a teacher's name is a miscellany, not a series. |
-| `same_as` | `audio_longer`, `audio_partial`, `audio_unclear` | What the check by sound found (`audio/files.match_verdict`). `longer`: all of the archive's recording is in this one, with more; tier A, and this one becomes the main copy (`main_method`); what it does not say itself (teacher, subjects, date) comes from the recording inside it (`from_contained_copy`). If the two name different teachers (`audio_longer_other_teacher`), tier B. The other two are tier B: to look at, never joined. |
+| `same_as` | `audio_longer`, `audio_partial`, `audio_unclear` | What the check by sound found (`audio/files.match_verdict`). `longer`: all of the archive's recording is in this one, with more; tier A, and from a minute more of sound this one becomes the main copy (`main_method`; with less, the archive's copy stays the main one); what it does not say itself (teacher, subjects, date, language) comes from the recording inside it (`from_contained_copy`). If the two name different teachers (`audio_longer_other_teacher`), tier B. The other two are tier B: to look at, never joined. |
 | `quality` | | `stub`: under two minutes. |
 
 ## What it gets right and wrong

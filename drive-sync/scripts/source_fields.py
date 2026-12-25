@@ -195,10 +195,17 @@ def natural(s):
     return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", s)]
 
 
-def same_as(row):
+MAIN_S = 60         # a longer version is the main recording from a minute more of sound (owner, 2026-12-22: 'make the longer version the main one',
+#                    said of 13 minutes). Under that it is the same class with a few seconds before or after: still one recording (tier A), and the
+#                    archive's copy, which has its place in a course, a PDF and a language, stays the main one
+
+
+def same_as(row, held):
     """(src, id, tier, method, longer): the archive's recording the audio check found in this one. `longer`: all of it is here and more
     (tier A, and this one is the main recording: owner, 2026-12-22). partial and unclear say only 'look' (tier B)."""
     v = row["match_verdict"]
+    if v == "longer" and row["same_as"].partition(":")[2] in held and "/drive:" in row["same_as"]:
+        row = dict(row, same_as=held[row["same_as"].partition(":")[2]])       # a file we did not copy: what that one is a copy of
     if v not in ("longer", "partial", "unclear") or not row["same_as"]:
         return "", None, "", "", False
     src, _, i = row["same_as"].rpartition(":") if "/drive:" not in row["same_as"] else ("drive", "", "")
@@ -206,7 +213,7 @@ def same_as(row):
         proj, _, did = row["same_as"].partition("/drive:")
         src, i = proj, shards_key(did)
     src = SRC_OF.get(src, src)
-    if not str(i).isdigit():
+    if not str(i).isdigit() or int(i) == row.get("key"):        # its own key: the file we did not copy is a copy of this one
         return "", None, "", "", False
     return src, int(i), "A" if v == "longer" else "B", f"audio_{v}", v == "longer"
 
@@ -270,6 +277,27 @@ def grouped(r):
     return out
 
 
+def sections_of_piece(W, r, parent):
+    """A maamar the archive files in a volume (`Melukat` vol. 3) puts its class there too (`piece_section`), with its sefer (the
+    deepest section only, as every source's rows: the levels above are in the tree). Not when the class already has a section of that sefer, or is filed under another sefer (Toras Menachem has its own place)."""
+    for p in r["piece"]:
+        s = parent.get(p) or ""
+        if not s.startswith("sec:") or s not in W.known:
+            continue
+        chain = []
+        while s and s in W.known:
+            chain.append(s)
+            s = W.parent.get(s)
+        works = [x for x in chain if x.startswith("work:")]
+        if any(x in r["section"] for x in chain) or (r["work"] and not set(works) & set(r["work"])):
+            continue
+        for x in chain:
+            f = "work" if x.startswith("work:") else "section" if x == chain[0] else None
+            if f and x not in r[f]:
+                r[f].append(x)
+                r["subject_methods"][x] = "piece_section" if x == chain[0] else "work_parent"
+
+
 def fill_from_contained(W, r, known, stats):
     """A longer version becomes the main copy, so it must not know less than the recording inside it: each facet it has nothing for, the
     teacher and the date come from there (method `from_contained_copy`). When both name a teacher and they differ, the pair is only
@@ -293,6 +321,8 @@ def fill_from_contained(W, r, known, stats):
     if not r["taught_year"] and o.get("taught_year"):
         r.update({k: o.get(k) for k in DATE_COLS})
         r["date_method"] = "from_contained_copy"
+    if not r["spoken_lang"] and o.get("spoken_lang"):
+        r["spoken_lang"], r["spoken_lang_method"] = o["spoken_lang"], "from_contained_copy"
 
 
 def load_map(path, W):
@@ -419,11 +449,6 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
             w = (x.get("parent") or "").replace("work:", "")
             if w:
                 add("work:" + w, "work_parent")
-    for s in pick("sec:"):
-        p = W.parent.get(s)
-        while p and p.startswith("sec:"):
-            add(p, "section_parent")
-            p = W.parent.get(p)
     return sm, hem
 
 
@@ -452,6 +477,7 @@ def build(name, W):
     proj = MONO / name
     rules = load_map(proj / "data/fields_map.json", W)
     files = [r for r in shards.read_shards(str(proj / "data/audio/files")) if r["status"] == "uploaded"]
+    held = {r["drive_id"]: r["same_as"] for r in shards.read_shards(str(proj / "data/audio/files")) if r["status"] == "held"}
     items = {r["item_id"]: r for r in shards.read_shards(str(proj / "data/items"))}
     placer, stats, rows, hems = W.new_placer(), collections.Counter(), [], []
     placer.said = {}
@@ -480,9 +506,9 @@ def build(name, W):
         if g and ceiling and g.isoformat() > ceiling:        # stored before the day it is named for: a class for that day, given earlier
             stats["day_after_file"] += 1
             mo = d = g = None
-        lang, lhow = next(((c, "title_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_name" if m.get("lang") else ""))
+        lang, lhow = next(((c, "text_language_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_name" if m.get("lang") else ""))
         part, phow = parts_of(MEDIA.sub("", segs[0]))
-        src, sid, tier, how, longer = same_as(f)
+        src, sid, tier, how, longer = same_as(f, held)
         q = ["stub"] if (f["duration_s"] or 0) < STUB_S else []
         row = {"key": f["key"], "drive_id": f["drive_id"], "path": f["drive_path"], "title": title, "title_method": thow,
                "unified_speaker_id": spk, "speaker_method": spk_how, "speaker_name": spk_name}
@@ -496,9 +522,9 @@ def build(name, W):
             "recorded_cal": None, "date_precision": "day" if g else "hebrew_year" if y else None,
             "date_method": f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": "source_file_date" if ceiling else "",
             "spoken_lang": lang, "spoken_lang_method": lhow, "duration_s": round(f["duration_s"]), "quality": q, "audio_status": "ok",
-            "audio_url": f["public_url"], "audio_url_method": "r2_upload", "audio_bytes": f["output_size_bytes"], "audio_mime": f["content_type"],
+            "audio_url": f["public_url"], "audio_bytes": f["output_size_bytes"], "audio_mime": f["content_type"],
             "same_as_src": src, "same_as_id": sid, "same_as_method": how, "same_as_tier": tier,
-            "same_as_score": f["match_score"] if src else None, "main_method": "audio_longer" if longer else "", "extra_s": f["extra_s"] if longer else None,
+            "same_as_score": f["match_score"] if src else None, "main_method": "audio_longer" if longer and (f["extra_s"] or 0) >= MAIN_S else "", "extra_s": f["extra_s"] if longer else None,
             "pass_key": "", "pass_year": None, "pass_pos": None, "pass_method": "", "pass_work": "", "pass_cycle": "",
             "course": None, "course_key": "", "course_method": "", "course_join": "", "course_name": "", "event_key": "", "event_method": "",
         })
@@ -516,6 +542,9 @@ def build(name, W):
         r["piece"] = [ren.get(s, s) for s in r["piece"]]
         r["subject_methods"] = {ren.get(s, s): v for s, v in r["subject_methods"].items()}
     minted = placer.minted_rows()
+    parent = {**W.parent, **{p["sid"]: p["parent_sid"] for p in minted}}
+    for r in rows:
+        sections_of_piece(W, r, parent)
     for p in minted:                # 'בכ"ה בכסלו', not the matching form 'בכה בכסלו'
         said = [w for w in placer.said.get(p["sid"], "").split()][:len(p["label_he"].split())]
         if [re.sub("['\"]", "", w) for w in said] == p["label_he"].split():
