@@ -102,7 +102,8 @@ jobs:
       - name: Take the version from the tag
         if: github.ref_type == 'tag'
         working-directory: dart/chassidus_archive_snapshot
-        run: sed -i "s/^version:.*/version: ${GITHUB_REF_NAME#chassidus_archive_snapshot-v}/" pubspec.yaml
+        run: |
+          sed -i "s/^version:.*/version: ${GITHUB_REF_NAME#chassidus_archive_snapshot-v}/" pubspec.yaml
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
         working-directory: dart
