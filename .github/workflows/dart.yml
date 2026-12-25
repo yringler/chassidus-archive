@@ -23,6 +23,8 @@ jobs:
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed .
+      # The snapshot's files are built, not committed, and the analyzer wants the folders its pubspec names.
+      - run: mkdir -p chassidus_archive_snapshot/data/v1/{notes,texts}
       - run: dart analyze
       - run: dart test
         working-directory: dart/chassidus_archive_data
