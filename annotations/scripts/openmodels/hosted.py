@@ -1,6 +1,6 @@
 """The same guides from a hosted model (openrouter.ai): draft, then checked draft, saved like gen.py's.
 
-    python3 hosted.py WORK OUT NAME MODEL EFFORT [MOST_DOLLARS]
+    python3 hosted.py WORK OUT NAME MODEL EFFORT [MOST_DOLLARS [PASSES]]
 
 The key is a network secret of the cloud environment (the proxy adds it), else OPENROUTER_API_KEY. What is there is not asked again.
 """
@@ -21,7 +21,8 @@ SPENT = [0.0]
 def chat(model, prompt, effort, most):
     if SPENT[0] > most:
         raise RuntimeError("spending limit")
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "reasoning": {"effort": effort}, "usage": {"include": True}}
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "reasoning": {"effort": effort}, "usage": {"include": True},
+            "provider": {"sort": "price"}}
     for n in range(4):
         t = time.time()
         try:
@@ -47,7 +48,7 @@ def chat(model, prompt, effort, most):
         time.sleep(8 * (n + 1))
 
 
-def main(work, out, name, model, effort, most="1"):
+def main(work, out, name, model, effort, most="1", passes="2"):
     os.makedirs(f"{out}/{name}", exist_ok=True)
     rev = open(HERE + "/revise.md", encoding="utf-8").read()
 
@@ -63,6 +64,8 @@ def main(work, out, name, model, effort, most="1"):
         try:
             pr = open(f"{work}/{i}/prompt.txt", encoding="utf-8").read()
             a = step(i, "draft", pr)
+            if passes == "1":
+                return print(name, i, a["in"], a["out"], a["finish"], a["provider"], len(a["guide"].split()), "words", flush=True)
             n = re.search(r"about (\d+) words in all", pr)[1]
             b = step(i, "checked", pr + rev.replace("{WORDS}", n).replace("{DRAFT}", a["guide"]))
             print(name, i, a["in"], a["out"], a["finish"], a["provider"], "|", b["out"], b["finish"], len(b["guide"].split()), "of", n, flush=True)
