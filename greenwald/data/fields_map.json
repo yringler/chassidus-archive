@@ -1,0 +1,14 @@
+{
+ "about": "Hand-made: what each folder of the Drive says about the files in it. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches the path (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up.",
+ "rules": [
+  {"re": ".", "speaker": 10033},
+  {"re": "^רשב תרסט/", "sids": ["work:sefer_hamaamarim", "year:5669", "rebbe:rashab", "genre:maamar"]},
+  {"re": "^שיעורים בספר תניא/", "sids": ["work:tanya/likkutei_amarim"], "perek": "tanya/likkutei_amarim"},
+  {"re": "^דרך מצותיך/", "sids": ["work:derech_mitzvosecha"]},
+  {"re": "derech m tfila|d m perek", "sids": ["sec:derech_mitzvosecha:שורש_מצות_התפלה"]},
+  {"re": "^שיעורים בפנימיות התורה/", "sids": ["topic:pnimiyus_hatorah"]},
+  {"re": "^תפילה/", "sids": ["topic:tefila"]},
+  {"re": "צמצום", "sids": ["topic:tzimtzum"]},
+  {"re": "אמונה", "sids": ["topic:emuna"]}
+ ]
+}

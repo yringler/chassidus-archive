@@ -1,0 +1,5 @@
+{
+ "about": "Hand-made: English spellings, in Drive file names, of the openings of the maamarim of the hemshechim -> the Hebrew opening unified/data/vocab/hemshechim.json reads. `re` runs on the lower-case name with everything but letters as a space. First match wins. Read by ../scripts/source_fields.py.",
+ "names": [
+ ]
+}
