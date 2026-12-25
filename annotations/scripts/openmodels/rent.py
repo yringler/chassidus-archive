@@ -24,7 +24,7 @@ import plan  # noqa: E402
 
 if os.environ.get("TRANSCRIPTS_RUN"):
     api.KEY = json.loads(base64.b64decode(os.environ["TRANSCRIPTS_RUN"]))["vast"] or api.BY_PROXY
-KEEP, IMAGE = 1.0, "vllm/vllm-openai:v0.35.0"
+KEEP, IMAGE = 1.0, "vastai/base-image:stock-ubuntu24.04-py312-2026-12-18"    # small, and the one the transcription runs use
 
 
 def hourly(o, disk):
@@ -44,7 +44,9 @@ def offers(gb, disk=230, net=170):
 
 def start(offer, hours, disk, commit, models):
     b = api.balance()
-    o = [x for x in api.offers(limit=1500, disk_gb=int(disk)) if x["id"] == int(offer)][0]
+    o = next((x for x in api.offers(limit=1500, disk_gb=int(disk)) if x["id"] == int(offer)), None)
+    if not o:
+        raise SystemExit("that offer is gone")
     worst = o["dph_total"] * float(hours) + 170 * (o.get("inet_down_cost") or 0)
     print(f"balance {b:.2f}, at worst {worst:.2f}, {o['gpu_name']} x{o['num_gpus']}")
     if int(disk) > 100 and b - worst < KEEP:
@@ -55,6 +57,7 @@ exec > /proc/1/fd/1 2>&1
 echo "## start $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tr '\\n' ';')"
 export HF_HUB_DISABLE_PROGRESS_BARS=1 HF_XET_HIGH_PERFORMANCE=1
 mkdir -p /w && cd /w
+python3 -m venv v && . v/bin/activate && pip install -q uv && uv pip install -q "vllm==0.35.0" "huggingface_hub[cli]" hf_xet && echo "## installed $(date +%s)" || echo "## FAILED install"
 for f in build.py gen.py prompt.md revise.md items.json; do
   python3 -c "import urllib.request,sys; open('$f','wb').write(urllib.request.urlopen('https://raw.githubusercontent.com/yringler/chassidus-archive/{commit}/annotations/scripts/openmodels/$f').read())"
 done
@@ -67,7 +70,7 @@ nohup python3 gen.py work {m} &
 
 
 def log(iid):
-    r = api.call("PUT", f"/v0/instances/request_logs/{int(iid)}/", {"tail": "30000"})
+    r = api.call("PUT", f"/v0/instances/request_logs/{int(iid)}/", {"tail": "20000"})
     for _ in range(12):
         time.sleep(3)
         try:
