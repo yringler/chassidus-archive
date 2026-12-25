@@ -3,7 +3,7 @@
     python3 build.py OUT                 # OUT/<id>/prompt.txt, transcript.txt (+ reference.md where a guide exists)
 
 Reads only public files: the emunas and shaar-hayichud-sections repositories at the commits in items.json, and the archive's
-transcripts in R2. So the rented computer and the session that judges build the same prompts, byte for byte (SHA-256 printed).
+transcripts in R2. The same commits give the same prompts, byte for byte (SHA-256 printed).
 """
 import concurrent.futures
 import gzip

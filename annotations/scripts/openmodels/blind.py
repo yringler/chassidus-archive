@@ -1,6 +1,6 @@
 """Blind packs for the judges: the same class by every writer, under letters, in a random order.
 
-    python3 blind.py WORK OUT KEY name=folder ...     # folder/<id>.md, or folder/<id>.checked.json of gen.py
+    python3 blind.py WORK OUT KEY name=folder ...     # folder/<id>.md, or folder/<id>.checked.json of hosted.py
 
 Each pack holds transcript.txt and A.md, B.md ... without titles. Which letter is whom goes to KEY, outside the packs.
 """

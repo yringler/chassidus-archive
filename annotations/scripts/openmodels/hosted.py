@@ -1,4 +1,4 @@
-"""The same guides from a hosted model (openrouter.ai): draft, then checked draft, saved like gen.py's.
+"""The same guides from a hosted model (openrouter.ai): draft, then checked draft.
 
     python3 hosted.py WORK OUT NAME MODEL EFFORT [MOST_DOLLARS [PASSES]]
 
@@ -18,7 +18,7 @@ KEY = os.environ.get("OPENROUTER_API_KEY")
 SPENT = [0.0]
 
 
-def chat(model, prompt, effort, most):
+def chat(model, prompt, effort, most, start="# "):
     if SPENT[0] > most:
         raise RuntimeError("spending limit")
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "reasoning": {"effort": effort}, "usage": {"include": True},
@@ -32,7 +32,7 @@ def chat(model, prompt, effort, most):
             c, u = d["choices"][0], d["usage"]
             SPENT[0] += u.get("cost") or 0
             g = (c["message"].get("content") or "").strip()
-            k = re.search(r"^# ", g, re.M)
+            k = re.search("^" + re.escape(start) if start == "# " else re.escape(start), g, re.M)
             if not k and n < 1:             # it thought to the limit: one more try, no more
                 continue
             return {"guide": g[k.start():] if k else g, "finish": c["finish_reason"], "in": u["prompt_tokens"], "out": u["completion_tokens"],
