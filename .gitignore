@@ -39,3 +39,7 @@ downloader/dist/
 annotations/data/public/
 # Where the sites workflow checks the private repository out, for the filter only
 /private-annotations/
+
+# Dart (dart/); the snapshot's data is ignored in its own folder
+dart/**/.dart_tool/
+dart/pubspec.lock

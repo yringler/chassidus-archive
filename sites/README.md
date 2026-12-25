@@ -23,6 +23,7 @@ This project holds the design and the code of four public websites built from th
 | R' Yoel Kahn's chazaras as a default mini-site source (2026-12-23): what each site gained, their own category (owner decision 20) and the Chazara section of reb-yoel | [docs/minisites/yoelchazara-default.md](docs/minisites/yoelchazara-default.md) |
 | The six copied Google Drives as default mini-site sources (2026-12-25): what each site gained and what changed on reb-zushe, gopin and hemshechim | [docs/minisites/drives-default.md](docs/minisites/drives-default.md) |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
+| The data that the phone app bundles, made from the same build | [../dart/README.md](../dart/README.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |
 | Every "draft, for owner review" item across the sites, and what to settle before going public | [docs/owner-review.md](docs/owner-review.md) |

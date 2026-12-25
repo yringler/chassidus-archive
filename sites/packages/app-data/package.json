@@ -1,0 +1,14 @@
+{
+  "name": "@tlt/app-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The data the phone app bundles, written into the Dart package chassidus_archive_snapshot (../../../dart)",
+  "scripts": {
+    "build": "tsx src/build.ts"
+  },
+  "dependencies": {
+    "@tlt/data": "0.0.0",
+    "@tlt/ui": "0.0.0"
+  }
+}
