@@ -25,6 +25,11 @@ export interface AppCatalog {
   subjects: { id: Sid; facet: Facet; name: TextPair; short?: TextPair; parent: number | null; ord: number }[];
   speakers: { id: SpeakerId; name: TextPair; role: Speaker['role'] }[];
   groups: AppGroup[];
+  /**
+   * Ids that no recording or group here has any more, each with the one that has what it named: a recording found to be a
+   * copy of another, a series merged into another. For what a device saved under the old id. Either may be empty.
+   */
+  moved: { recordings: Record<string, string>; groups: Record<string, string> };
   play_bases: string[];
   link_bases: string[];
   sources: { name: TextPair; url: string | null }[];
@@ -65,7 +70,12 @@ export interface AppBook {
 }
 export interface AppTextNode { id: string; name: TextPair; nodes: AppTextNode[]; chapters: AppTextChapter[] }
 /** Where a chapter's text is, `texts/<pack>.json.gzip`, and the recordings that read from it. */
-export interface AppPlace { pack: number; classes: number[] }
+export interface AppPlace {
+  pack: number;
+  classes: number[];
+  /** Of `classes`, those that read this chapter before any other: what they say before it is their introduction. */
+  opens: number[];
+}
 /** `n`: its number, when it has no name of its own. */
 export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; n: number | null }
 

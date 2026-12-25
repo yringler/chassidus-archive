@@ -9,6 +9,8 @@ final class ArchiveCatalog {
     required this.groups,
     required this.recordings,
     required this.sources,
+    this.movedRecordings = const {},
+    this.movedGroups = const {},
   });
 
   /// Which build of the archive's data this is.
@@ -25,6 +27,13 @@ final class ArchiveCatalog {
 
   /// Where the recordings come from. An app that plays them names these.
   final List<Source> sources;
+
+  /// Ids that nothing here has any more, each with the [Recording.id] or
+  /// [RecordingGroup.id] that has what it named: a recording found to be a
+  /// copy of another, a series merged into another. Look a saved id up here
+  /// when it isn't found.
+  final Map<String, String> movedRecordings;
+  final Map<String, String> movedGroups;
 }
 
 /// A sefer, a chapter, a maamar, a day, a topic: what a class is about.

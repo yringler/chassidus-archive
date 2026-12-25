@@ -121,6 +121,10 @@ ArchiveCatalog parseCatalog(Uint8List file) {
     ];
   }
 
+  final moved = data['moved']! as _Json;
+  Map<String, String> ids(String key) =>
+      (moved[key]! as _Json).cast<String, String>();
+
   return ArchiveCatalog(
     build: data['build']! as String,
     subjects: subjects,
@@ -134,6 +138,8 @@ ArchiveCatalog parseCatalog(Uint8List file) {
           url: s['url'] as String?,
         ),
     ],
+    movedRecordings: ids('recordings'),
+    movedGroups: ids('groups'),
   );
 }
 
@@ -155,6 +161,7 @@ List<ArchiveBook> parseLibrary(Uint8List file) {
           number: c['n'] as int?,
           pack: c['pack']! as int,
           recordings: (c['classes']! as List<Object?>).cast<int>(),
+          opens: (c['opens']! as List<Object?>).cast<int>(),
         ),
     ],
   );

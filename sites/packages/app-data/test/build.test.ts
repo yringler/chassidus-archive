@@ -31,6 +31,7 @@ const inputs = {
   units: [],
   pieces: [{ sid: 'piece:m', kind: 'maamar' }, { sid: 'piece:folder', kind: 'folder' }],
   manifest: { build: 'b', counts: { by_src: {} } },
+  retired: [{ id: 3, to: 7 }, { id: 4, to: 99 }],
 } as unknown as Inputs;
 
 describe('the catalog', () => {
@@ -39,6 +40,15 @@ describe('the catalog', () => {
   it('has each recording that plays, once', () => {
     expect(catalog.recordings.id).toEqual(['a', 'f']);
     expect([...at]).toEqual([[0, 0], [5, 1]]);
+  });
+
+  it('says where what an old id named is now, if it is here', () => {
+    expect(catalog.moved).toEqual({ recordings: { b: 'a' }, groups: { 's-3': 's-7' } });
+  });
+
+  it('leaves out the test uploads', () => {
+    const id = ['a', 'b', 'c', 'd', 'e', '20330'];
+    expect(catalogOf({ ...inputs, index: { ...inputs.index, id } } as Inputs).catalog.recordings.id).toEqual(['a']);
   });
 
   it('keeps the subjects a reader can browse, with what they are under', () => {
@@ -77,7 +87,7 @@ describe('the contents of a book', () => {
     subject({ sid: 'sec:r:h', facet: 'section', parent: 0, label_en: 'Halachos' }),
     subject({ sid: 'sec:r:h/1', facet: 'section', parent: 1, label_en: 'Chapter 1', n: 1 } as Partial<Subject> & Pick<Subject, 'sid' | 'facet'>),
   ];
-  const place = (): { pack: number; classes: number[] } => ({ pack: 0, classes: [] });
+  const place = (): { pack: number; classes: number[]; opens: number[] } => ({ pack: 0, classes: [], opens: [] });
 
   it('puts a chapter under its halachos, in their part, and names the edition once', () => {
     const book = contentsOf('r', [

@@ -43,6 +43,10 @@ Map<String, Object?> catalog({int schema = 1}) => {
       'r': [1, 0],
     },
   ],
+  'moved': {
+    'recordings': {'4': '5'},
+    'groups': {'s-0': 's-1'},
+  },
   'play_bases': ['https://a/'],
   'link_bases': ['https://s/'],
   'sources': [
@@ -85,6 +89,8 @@ void main() {
     expect(first.subjects.single.parent!.name.isHebrew, isTrue);
     expect(first.subjects.single.parent!.short.text, 'X');
     expect(c.groups.single.recordings, [second, first]);
+    expect(c.movedRecordings, {'4': '5'});
+    expect(c.movedGroups, {'s-0': 's-1'});
     expect([
       second.speaker,
       second.duration,
@@ -133,6 +139,7 @@ void main() {
       'n': 1,
       'pack': 0,
       'classes': [1],
+      'opens': [1],
     };
     final book = parseLibrary(
       pack({
@@ -160,6 +167,7 @@ void main() {
       }),
     ).single;
     expect(book.nodes.single.chapters.single.number, 1);
+    expect(book.nodes.single.chapters.single.opens, [1]);
 
     final text = parseChapters(
       pack({

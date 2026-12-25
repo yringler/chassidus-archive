@@ -31,6 +31,16 @@ void main() {
     }
   });
 
+  test('an old id leads to one that is here, and is not here itself', () {
+    final ids = {for (final r in catalog.recordings) r.id};
+    final groups = {for (final g in catalog.groups) g.id};
+    expect(catalog.movedRecordings, isNotEmpty);
+    expect(catalog.movedRecordings.keys.where(ids.contains), isEmpty);
+    expect(ids.containsAll(catalog.movedRecordings.values), isTrue);
+    expect(catalog.movedGroups.keys.where(groups.contains), isEmpty);
+    expect(groups.containsAll(catalog.movedGroups.values), isTrue);
+  });
+
   test('every class that says it has notes has them', () {
     final byPack = <int, List<String>>{};
     for (final r in catalog.recordings) {
@@ -47,6 +57,8 @@ void main() {
   test('every chapter has its text, and its classes read lines of it', () {
     final ids = <String>{};
     final lines = <String>{};
+    final reads = <int>{};
+    final opens = <int>{};
     final packs = <int, Map<String, ChapterText>>{};
     void visit(BookNode node) {
       node.nodes.forEach(visit);
@@ -60,6 +72,9 @@ void main() {
           expect(lines.add(l.id), isTrue, reason: '${c.id} ${l.id}');
         }
         expect(text.readings.keys.toSet(), c.recordings.toSet());
+        reads.addAll(c.recordings);
+        opens.addAll(c.opens);
+        expect(c.recordings.toSet().containsAll(c.opens), isTrue);
         for (final r in text.readings.values.expand((r) => r)) {
           expect(r.line, inInclusiveRange(0, text.lines.length - 1));
         }
@@ -71,5 +86,6 @@ void main() {
       expect(b.credits, isNotEmpty);
     }
     expect(ids.length, greaterThan(1500));
+    expect(opens, reads, reason: 'each class opens at a chapter');
   });
 }

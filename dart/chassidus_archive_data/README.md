@@ -28,5 +28,6 @@ The catalog holds more than 50,000 classes. Parse it once, off the UI isolate if
 
 - The notes are written by AI from computer transcripts, and nobody checked them. Show `RecordingNotes.notice` above them.
 - The texts have licenses that ask for the edition to be named: `ArchiveBook.credits`. Most don't allow commercial use.
+- When a saved id isn't in the catalog, look it up in `ArchiveCatalog.movedRecordings` or `movedGroups`: a class found to be a copy of another leaves the catalog, and these say which one stayed.
 - Name where the recordings come from (`ArchiveCatalog.sources`), and link a class to its page there (`Recording.sourceUrl`).
 - The Rebbe is not one of the teachers. Don't count or rank him with them (`Speaker.isRebbe`).

@@ -55,6 +55,7 @@ final class BookChapter {
     required this.number,
     required this.pack,
     required this.recordings,
+    required this.opens,
   });
 
   /// Permanent, and unique among all the books' chapters.
@@ -69,6 +70,10 @@ final class BookChapter {
 
   /// The places in the catalog of the classes that read from it.
   final List<int> recordings;
+
+  /// Of [recordings], those that read it before any other chapter: what they
+  /// say before its first line is the class's introduction.
+  final List<int> opens;
 }
 
 /// A chapter's words, and when each class reads them.

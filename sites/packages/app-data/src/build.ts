@@ -9,9 +9,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { DATA_FILES } from '@tlt/data/types';
 import { SOURCES, sourcesIn } from '@tlt/data/sources';
 import type {
-  AudioIndex, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, Series, Speaker, Subject, TextChapter, Unit,
+  AudioIndex, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
 } from '@tlt/data/types';
 import { notice } from '@tlt/ui/notes';
 import {
@@ -25,6 +26,12 @@ const NOTES_PACK = 32;
 /** Bytes of text and places in one file, before compression. A chapter is never cut. */
 const TEXT_PACK = 600_000;
 
+/**
+ * Uploads that are no class: Heichal Menachem's site has three sample sound files (`sample-15s.mp3`, `sample-9s.mp3`,
+ * `sample-12s.mp3`), titled test_item, testing and testing_2, in the series "A Nigun is Forever".
+ */
+const NOT_CLASSES: ReadonlySet<string> = new Set(['20329', '20330', '20331']);
+
 /** Subjects a reader can browse: not the free tags, nor pieces that are only a folder or a misread title. */
 function browsable(s: Subject, kinds: ReadonlyMap<string, Piece['kind']>): boolean {
   if (s.facet === 'tag') return false;
@@ -33,7 +40,7 @@ function browsable(s: Subject, kinds: ReadonlyMap<string, Piece['kind']>): boole
 }
 
 export interface Inputs {
-  index: RecordingIndex; audio: AudioIndex; subjects: Subject[]; speakers: Speaker[]; series: Series[]; units: Unit[]; pieces: Piece[]; manifest: Manifest;
+  index: RecordingIndex; audio: AudioIndex; subjects: Subject[]; speakers: Speaker[]; series: Series[]; units: Unit[]; pieces: Piece[]; manifest: Manifest; retired: RetiredSeries[];
 }
 
 /** The catalog, and the number in it of each of the archive's recordings (by ordinal). */
@@ -42,7 +49,7 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
   // What the archive counts, once each, and only what plays. A piece of a recording is inside that recording.
   const rows: number[] = [];
   for (let o = 0; o < index.n; o++) {
-    if (index.c[o] == null && !index.dup?.[o] && index.pc?.[o] == null && audio.pu[o] != null) rows.push(o);
+    if (index.c[o] == null && !index.dup?.[o] && index.pc?.[o] == null && audio.pu[o] != null && !NOT_CLASSES.has(String(index.id[o]))) rows.push(o);
   }
   const at = new Map(rows.map((o, i) => [o, i]));
 
@@ -71,6 +78,15 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
   for (const s of d.series) add(`s-${s.id}`, s.name, s.r, (o) => index.se[o] === s.id);
   for (const u of d.units) add(`c-${u.uid}`, u.title, u.r, (o) => index.u[o] === u.uid);
 
+  const moved: AppCatalog['moved'] = { recordings: {}, groups: {} };
+  for (let o = 0; o < index.n; o++) {
+    let to = index.c[o];
+    while (to != null && index.c[to] != null) to = index.c[to];
+    if (to != null && at.has(to)) moved.recordings[String(index.id[o])] = String(index.id[to]);
+  }
+  const groupIds = new Set(groups.map((g) => g.id));
+  for (const s of d.retired) if (groupIds.has(`s-${s.to}`)) moved.groups[`s-${s.id}`] = `s-${s.to}`;
+
   const used = new Set(rows.map((o) => index.sp[o]));
   const pick = <T>(column: readonly T[]): T[] => rows.map((o) => column[o]!);
   return {
@@ -85,6 +101,7 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
       }),
       speakers: d.speakers.filter((s) => used.has(s.id)).map((s) => ({ id: s.id, name: [s.name_en, s.name_he] as const, role: s.role })),
       groups,
+      moved,
       play_bases: audio.play_bases,
       link_bases: audio.link_bases,
       sources: sourcesIn(d.manifest.counts.by_src).map((s) => ({ name: [SOURCES[s.src].name.en, SOURCES[s.src].name.he] as const, url: s.url })),
@@ -152,6 +169,7 @@ export function build(data: string, notes: string, texts: string, out: string): 
   const d: Inputs = {
     index: v1('recordings/index.json'), audio: v1('recordings/audio.json'), subjects: v1('subjects.json'), speakers: v1('speakers.json'),
     series: v1('series.json'), units: v1('units.json'), pieces: v1('pieces.json'), manifest: v1('manifest.json'),
+    retired: existsSync(join(data, DATA_FILES.seriesRetired)) ? v1(DATA_FILES.seriesRetired) : [],
   };
   const { catalog, at } = catalogOf(d);
 
@@ -190,6 +208,10 @@ export function build(data: string, notes: string, texts: string, out: string): 
     const c = v1<FollowChapter>(`follow/${f}`);
     byBook.set(c.book, [...(byBook.get(c.book) ?? []), c]);
   }
+  // When each class first reads anything, in any book.
+  const start = new Map<number, number>();
+  const firstOf = (k: FollowChapter['classes'][number]): number => Math.min(...k.visits.map((v) => v.s));
+  for (const c of [...byBook.values()].flat()) for (const k of c.classes) start.set(k.o, Math.min(start.get(k.o) ?? Infinity, firstOf(k)));
   const contents: AppContents = { books: [] };
   let textPacks = 0;
   let open: Record<string, AppChapterText> = {};
@@ -215,7 +237,10 @@ export function build(data: string, notes: string, texts: string, out: string): 
       if (size > 0 && size + bytes > TEXT_PACK) closeText();
       open[c.sec] = value;
       size += bytes;
-      places.set(c.sec, { pack: textPacks, classes: classes.map(([i]) => i) });
+      places.set(c.sec, {
+        pack: textPacks, classes: classes.map(([i]) => i),
+        opens: c.classes.flatMap((k) => (at.has(k.o) && firstOf(k) === start.get(k.o) ? [at.get(k.o)!] : [])),
+      });
     }
     contents.books.push(contentsOf(book, chapters, d.subjects, (sec) => places.get(sec)!));
   }
