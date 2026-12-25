@@ -10,8 +10,8 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 
 | File | ok | Issues |
 |---|---|---|
-| [הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/תניא ביתר/תניא הרב גופין ביתר תשפ''א/תניא פרק כ''ז5.WAV](https://drive.google.com/file/d/1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw/view) | **no** | **failed**: nothing decoded |
+| [הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/תניא ביתר/תניא הרב גופין ביתר תשפ''א/תניא פרק כ''ז5.WAV](https://drive.google.com/file/d/1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw/view) | **quarantined** | **quarantined** after repeated failures: nothing decoded |
 
-**Audio summary** (2470 synced files, 1 listed above, 1618 with no warning at all): no warnings.
+**Audio summary** (2496 synced files, 1 listed above, 1638 with no warning at all): no warnings.
 
 <!-- END GENERATED REVIEW QUEUE -->
