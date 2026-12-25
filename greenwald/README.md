@@ -4,7 +4,7 @@ The public Drive "ר' נחום גרינוואלד". Teacher: the owner of the ar
 
 Drive: 235 files, last modified 2018-02-07 to 2020-01-18 (2018: 94, 2019: 136, 2020: 3).
 
-**Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
+**Status, 2026-12-24:** compared by audio and copied: 233 recordings (268.6 hours), 232 of them in R2; one is a second copy of another file of the Drive. Almost nothing of it was in the archive. The spoken language is not detected yet.
 
 | Path | What |
 |---|---|

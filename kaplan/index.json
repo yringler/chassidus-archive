@@ -1,14 +1,15 @@
 {
  "project": "kaplan",
- "subject": "Reb Shlomo Kaplan's classes on a Google Drive folder that is not public",
+ "subject": "Reb Shlomo Kaplan's classes on two Google Drive folders that are not public",
  "entry_doc": "README.md",
  "facts": {
   "drive_roots": [
-   "15yLgNDHownnkqGj9yj3RefsF-2rD00ES"
+   "15yLgNDHownnkqGj9yj3RefsF-2rD00ES",
+   "1sbAcAK6DRQFcNTBr54pn5ksiFavVWvNn"
   ],
-  "drive_files": 223,
-  "drive_audio_or_video": 223,
-  "drive_gb": 9.8,
+  "drive_files": 329,
+  "drive_audio_or_video": 329,
+  "drive_gb": 13.9,
   "r2": "bucket chassidus, prefix kaplan/ (staging/<id>.<ext>)",
   "stable_key": "item_id: drive:<drive id> or yt:<video id>"
  },
