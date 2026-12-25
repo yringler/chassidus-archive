@@ -826,7 +826,7 @@ class Sync:
         if self.a.max_gb and self.stats["bytes_downloaded"] >= self.a.max_gb * 1e9:
             self.stop.set()
             return "not_started", "--max-gb reached"
-        src = tmp / "source.bin"   # fixed name: nothing from Drive decides a local path
+        src = tmp / "source.src"   # fixed name: nothing from Drive decides a local path. Not .bin: ffmpeg may take that for a text screen
         t0 = time.time()
         sha, n = get_source(self.cfg, row, src)
         self.stats["bytes_downloaded"] += n

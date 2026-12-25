@@ -6,7 +6,7 @@ The Google Drive folder "שיעורי ר' שלמה קפלן". Teacher: unified s
 
 **Not public.** The folder is shared with single accounts, so it is read through Google Drive for desktop on a computer signed in to one of them (`"drive_local": true` in `sync.json`; `drive-sync/scripts/local_drive.py`). Nothing on it is ever changed. The drive gives every file's own Drive id and MD5, so rows and R2 keys are keyed on the Drive id as for the public Drives, and every copy is checked against Drive's MD5. Where the folder is mounted is a setting of the computer and is not committed.
 
-**Status, 2026-12-24:** catalog only. A sample is compared by audio in `data/match_sample.json`; the full check and the copy have not been run.
+**Status, 2026-12-24:** compared by audio and copied: 130 files in R2, 93 held as copies of recordings the archive has. 8 of the 130 were found to be copies only after they were uploaded (`match_verdict` `same` in `data/audio/files/`). The spoken language is not detected yet.
 
 | Path | What |
 |---|---|

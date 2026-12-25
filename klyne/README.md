@@ -8,7 +8,7 @@ The first Drive: 209 files, last modified 2023-05-02 to 2026-12-23 (2023: 75, 20
 
 A second public Drive folder, "קול יוסף" (added 2026-12-24): a collection of shiurim given in the yeshiva in Baltimore. The teacher is Rabbi Yosef Klyne too (source: the owner, 2026-12-24; nothing in the folder says so). 144 files, 1.56 GB, last modified February to June 2018. Their language is not stated anywhere, so it is left empty until it is detected from the audio.
 
-**Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
+**Status, 2026-12-24:** both folders are compared by audio and copied. `data/audio/files/` says for each file whether it is in R2 (`uploaded`) or a copy of a recording the archive has (`held`, `same_as`). The spoken language is not detected yet.
 
 | Path | What |
 |---|---|
