@@ -33,7 +33,7 @@ AS_IS = {"mp3", "m4a", "aac", "ogg", "oga", "opus", "amr", "m4b", "mpga"}
 VIDEO = {"mp4", "mov", "avi", "mkv", "webm", "3gp", "3gpp", "m4v", "mpg", "mpeg", "wmv", "mts"}
 TO_MP3 = {"wma",                      # browsers do not play it
           "wav", "flac", "aif", "aiff"}  # uncompressed or lossless: many times the size speech needs
-DOCS = {"pdf", "doc", "docx", "docm", "dotm", "dotx", "txt", "rtf", "jpg", "jpeg", "png", "gif", "zip", "rar", "xls", "xlsx",
+DOCS = {"pdf", "sfk", "doc", "docx", "docm", "dotm", "dotx", "txt", "rtf", "jpg", "jpeg", "png", "gif", "zip", "rar", "xls", "xlsx",
         "ppt", "pptx", "ini", "db", "lnk", "url", "tmp", "heic", "webp", "bmp", "tif", "tiff"}
 CTYPE_EXT = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav",
              "audio/vnd.wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/m4a": "m4a", "audio/aac": "aac",
