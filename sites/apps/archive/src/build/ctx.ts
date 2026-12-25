@@ -282,7 +282,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
       crumbHtml +
       `<main id="main">${p.main}</main>` +
       `<footer class="site-foot"><ul>` +
-      `<li><a href="/about">${u('about')}</a></li><li><a href="/about/data">${u('data')}</a></li><li><a href="/about/credits">${u('credits')}</a></li>` +
+      `<li><a href="/about">${u('about')}</a></li><li><a href="/about/data">${u('data')}</a></li><li><a href="/about/credits">${u('credits')}</a></li><li><a href="/about/privacy">${u('privacy')}</a></li>` +
       `<li><a href="https://${esc(site.sites.mini.host)}/study-aids/">${u('studyAids')}</a></li>` +
       `<li><a id="explore-link" data-swap href="${esc(explore(p.explore))}">${u('exploreThis')}</a></li>` +
       `<li><a href="https://${esc(home.host)}/">${ui(esc(home.name.en), esc(home.name.he))}</a></li>` +
