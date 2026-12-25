@@ -258,6 +258,18 @@ class World:
 DATE_COLS = ("taught_year", "recorded_date", "recorded_cal", "date_precision", "date_method")
 
 
+GROUPS = {"same_as": ("same_as_src", "same_as_id", "same_as_method", "same_as_tier", "same_as_score", "main_method", "extra_s"),
+          "pass": ("pass_key", "pass_year", "pass_pos", "pass_method", "pass_work", "pass_cycle"), "event": ("event_key", "event_method")}
+
+
+def grouped(r):
+    """The columns most rows have nothing for, as one object each (null where empty): a line has 2,000 characters."""
+    out = {k: v for k, v in r.items() if not any(k in ks for ks in GROUPS.values())}
+    for g, ks in GROUPS.items():
+        out[g] = {k if k == "main_method" else k.removeprefix(g + "_"): r[k] for k in ks if r[k] not in ("", None)} if r[ks[0]] else None
+    return out
+
+
 def fill_from_contained(W, r, known, stats):
     """A longer version becomes the main copy, so it must not know less than the recording inside it: each facet it has nothing for, the
     teacher and the date come from there (method `from_contained_copy`). When both name a teacher and they differ, the pair is only
@@ -679,7 +691,7 @@ def write(name, rows, series, minted, hems, stats):
     for p in minted:
         p["key"] = CA.IDS.hash_key(p["sid"])
         p["items"] = len(p["items"]) if isinstance(p["items"], (list, set)) else p["items"]
-    for sub, rs, key in (("archive_ids", rows, "key"), ("series", series, "key"), ("pieces", [{"key": p.pop("key"), **p} for p in sorted(minted, key=lambda p: p["key"])], "key"),
+    for sub, rs, key in (("archive_ids", [grouped(r) for r in rows], "key"), ("series", series, "key"), ("pieces", [{"key": p.pop("key"), **p} for p in sorted(minted, key=lambda p: p["key"])], "key"),
                          ("hemshech_maamarim", hems, "key")):
         if rs or (d / sub).exists():
             shards.write_shards(str(d / sub), rs, key, shard_rows=200, built_by=BY)

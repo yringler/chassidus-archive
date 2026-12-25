@@ -51,11 +51,15 @@ def _ext(url):
 
 def held_by_main(src, r):
     """The qids inside a channel or chasidut row that is the main row of its cluster ([] for any other row)."""
+    if src == "dr":                 # the copied Drives keep these columns in one object
+        r = r.get("same_as") or {}
+        if not r.get("main_method"):
+            return []
+        s = r["src"]
+        return [f"{'cn' if s == 'chasidut' else 'yt' if s == 'yt' else 'dr' if s in DRIVES else 'rid'}:{r['id']}"]
     if not r.get("main_method"):
         return []
     code = {"chasidut": "cn", "yt": "yt"}
-    if src == "dr":
-        return [f"{code.get(r['same_as_src'], 'dr' if r['same_as_src'] in DRIVES else 'rid')}:{r['same_as_id']}"]
     if src == "yk":
         also = [(r["same_as_src"], i) for i in r["same_as_ids"]] + [tuple(x) for x in r.get("same_as_also") or []]
         return [f"{code.get(s, 'rid')}:{i}" for s, i in also]

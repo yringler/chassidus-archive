@@ -5,16 +5,15 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":232,
- "bytes":368153,
+ "bytes":318658,
  "fields":[
   "key","drive_id","title","title_method","unified_speaker_id","speaker_method","speaker_name","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","place","place_he",
   "place_method","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","spoken_lang_catalog","spoken_lang_catalog_method","spoken_lang_held","duration_s","quality",
-  "audio_status","audio_url","audio_url_method","audio_bytes","audio_mime","same_as_src","same_as_id","same_as_method","same_as_tier","same_as_score","main_method","extra_s","pass_key","pass_year","pass_pos","pass_method","pass_work","pass_cycle","course","course_key",
-  "course_method","course_join","course_name","event_key","event_method"
+  "audio_status","audio_url","audio_url_method","audio_bytes","audio_mime","course","course_key","course_method","course_join","course_name","same_as","pass","event"
  ],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-5685928982-761975634288.jsonl","rows":165,"key_min":5685928982,"key_max":761975634288,"bytes":261457,"sha256":"b0a6fb93cf0d2154bab7af811d8d92a56cd62ead15f1d2adae1cd0be4340e5a7"},
-  {"file":"ids-762036962157-1088056383653.jsonl","rows":67,"key_min":762036962157,"key_max":1088056383653,"bytes":106696,"sha256":"d0c01875e541ba9501bc4fe891ff69ef73e237bc96503c7b220739cebbf9877f"}
+  {"file":"ids-5685928982-914163107973.jsonl","rows":191,"key_min":5685928982,"key_max":914163107973,"bytes":261378,"sha256":"c9e64edc39f575d24807532ef620256e2512ff5059a2e239f89c794250301fd7"},
+  {"file":"ids-914388953680-1088056383653.jsonl","rows":41,"key_min":914388953680,"key_max":1088056383653,"bytes":57280,"sha256":"a77b17dd5fd5b33028f92455318b1a728d82a98638a3bd5e2f0bfdfb1e427969"}
  ]
 }

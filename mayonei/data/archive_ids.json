@@ -4,18 +4,18 @@
  "coverage":{
   "recordings":1639,
   "hours":1867.8,
-  "speaker":[1611,1819.6],
+  "speaker":[1612,1820.7],
   "spoken_lang":[242,355.1],
-  "taught_year":[481,794.5],
-  "class_day":[180,372.9],
+  "taught_year":[490,805.9],
+  "class_day":[181,374.0],
   "work":[1251,1098.5],
-  "section":[1091,991.9],
+  "section":[1107,994.9],
   "piece":[481,436.4],
-  "subject_any":[1624,1852.3],
-  "series":[1437,1249.2],
+  "subject_any":[1625,1853.7],
+  "series":[1438,1250.2],
   "part":[1238,1080.6],
-  "genre":[887,1219.2],
-  "event_of_farbrengens":[219,488.9],
+  "genre":[907,1226.4],
+  "event_of_farbrengens":[220,492.2],
   "place":[984,1082.2],
   "audio":[1639,1867.8]
  },
@@ -24,25 +24,25 @@
    "recordings":1113,
    "hours":1231.7,
    "spoken_lang":[205,317.9],
-   "taught_year":[371,557.6],
+   "taught_year":[377,563.8],
    "work":[858,747.0],
    "piece":[469,424.0],
    "series":[1020,871.9]
   },
   "10005":{
-   "recordings":275,
-   "hours":257.5,
-   "spoken_lang":[28,26.8],
-   "taught_year":[26,36.0],
+   "recordings":276,
+   "hours":258.6,
+   "spoken_lang":[29,27.9],
+   "taught_year":[27,37.0],
    "work":[264,237.0],
    "piece":[0,0.0],
-   "series":[268,241.5]
+   "series":[269,242.6]
   },
   "44":{
    "recordings":46,
    "hours":51.7,
    "spoken_lang":[1,1.0],
-   "taught_year":[4,13.2],
+   "taught_year":[5,14.3],
    "work":[42,38.5],
    "piece":[0,0.0],
    "series":[42,38.5]
@@ -56,23 +56,23 @@
    "piece":[0,0.0],
    "series":[35,27.1]
   },
-  "None":{
-   "recordings":28,
-   "hours":48.2,
-   "spoken_lang":[6,7.8],
-   "taught_year":[13,20.2],
-   "work":[3,3.1],
-   "piece":[3,3.1],
-   "series":[0,0.0]
-  },
   "10011":{
    "recordings":28,
    "hours":24.8,
    "spoken_lang":[0,0.0],
-   "taught_year":[2,2.1],
+   "taught_year":[3,2.9],
    "work":[28,24.8],
    "piece":[0,0.0],
    "series":[28,24.8]
+  },
+  "None":{
+   "recordings":27,
+   "hours":47.1,
+   "spoken_lang":[5,6.7],
+   "taught_year":[12,19.1],
+   "work":[3,3.1],
+   "piece":[3,3.1],
+   "series":[0,0.0]
   },
   "10008":{
    "recordings":25,
@@ -150,7 +150,7 @@
    "recordings":4,
    "hours":9.1,
    "spoken_lang":[0,0.0],
-   "taught_year":[0,0.0],
+   "taught_year":[1,3.3],
    "work":[0,0.0],
    "piece":[0,0.0],
    "series":[4,9.1]
@@ -417,12 +417,14 @@
   "speaker_method":{
    "file_name":824,
    "folder_name":787,
-   "none":28
+   "from_contained_copy":1,
+   "none":27
   },
   "date_method":{
    "drive_file_name":280,
    "drive_folder_name":201,
-   "none":1158
+   "from_contained_copy":9,
+   "none":1149
   },
   "spoken_lang_method":{
    "folder_name":177,
@@ -443,39 +445,46 @@
    "none":1436
   },
   "course_method":{
-   "event":215,
-   "none":100,
+   "event":216,
+   "none":99,
    "piece":478,
    "section":15,
    "series":820,
    "work_year":11
   },
   "event_method":{
-   "none":1420,
-   "occasion_year":209,
+   "none":1419,
+   "occasion_year":210,
    "occasion_year_part_split":6,
    "occasion_year_upload_day":4
   }
  },
  "subject_methods":{
+  "cal:from_contained_copy":24,
   "cal:title_classifier":308,
   "genre:folder_map":887,
+  "genre:from_contained_copy":20,
+  "parsha:from_contained_copy":6,
   "parsha:title_classifier":2,
   "piece:dibur_title":213,
   "piece:dibur_title_new":76,
   "piece:hemshech":192,
   "rebbe:folder_map":316,
+  "rebbe:from_contained_copy":1,
   "rebbe:work_rebbe":947,
   "sec:folder_map":293,
+  "sec:from_contained_copy":16,
   "sec:hemshech_maamar":262,
   "sec:piece_section":9,
   "sec:section_parent":276,
   "sec:title_chapter":534,
   "topic:folder_map":41,
+  "topic:from_contained_copy":17,
   "work:folder_map":1252,
   "work:title_classifier":1,
   "work:work_parent":555,
-  "year:folder_map":290
+  "year:folder_map":290,
+  "year:from_contained_copy":23
  },
  "names_without_a_speaker":{
   "הרב יוסף צבי סגל":1,
@@ -490,7 +499,7 @@
   "ר' שלמה זרחי / ר' יקותיאל פלדמן":1
  },
  "stats":{
-  "course_event_new":215,
+  "course_event_new":216,
   "course_piece_existing":259,
   "course_piece_new":219,
   "course_section_new":15,
@@ -498,6 +507,16 @@
   "course_work_year_new":11,
   "day_after_file":3,
   "event_split":2,
+  "filled_cal":24,
+  "filled_genre":20,
+  "filled_parsha":6,
+  "filled_persons":0,
+  "filled_piece":0,
+  "filled_rebbe":1,
+  "filled_section":16,
+  "filled_topics":17,
+  "filled_work":0,
+  "filled_year":23,
   "langaudio_niggun":1,
   "langaudio_open":1638,
   "maamar_not_placed":31,

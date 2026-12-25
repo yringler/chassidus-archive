@@ -84,13 +84,22 @@
   "topic:folder_map":36,
   "work:folder_map":70,
   "work:work_parent":47,
-  "year:folder_map":10
+  "year:folder_map":10,
+  "year:from_contained_copy":4
  },
  "names_without_a_speaker":{},
  "stats":{
   "course_event_new":9,
   "course_piece_new":22,
   "course_series_new":170,
+  "filled_parsha":0,
+  "filled_persons":0,
+  "filled_piece":0,
+  "filled_rebbe":0,
+  "filled_section":0,
+  "filled_topics":0,
+  "filled_work":0,
+  "filled_year":4,
   "langaudio_open":206,
   "maamar_not_placed":3,
   "pass_work_not_held":1,

@@ -6,11 +6,11 @@
   "hours":204.8,
   "speaker":[205,204.8],
   "spoken_lang":[0,0.0],
-  "taught_year":[10,10.7],
+  "taught_year":[17,18.7],
   "class_day":[0,0.0],
   "work":[122,125.3],
-  "section":[14,15.2],
-  "piece":[199,198.0],
+  "section":[16,17.7],
+  "piece":[203,202.3],
   "subject_any":[205,204.8],
   "series":[200,200.7],
   "part":[205,204.8],
@@ -24,24 +24,25 @@
    "recordings":205,
    "hours":204.8,
    "spoken_lang":[0,0.0],
-   "taught_year":[10,10.7],
+   "taught_year":[17,18.7],
    "work":[122,125.3],
-   "piece":[199,198.0],
+   "piece":[203,202.3],
    "series":[200,200.7]
   }
  },
  "methods":{
   "title_method":{
    "file_name":8,
-   "folder_and_file":10,
-   "series_and_file":187
+   "folder_and_file":7,
+   "series_and_file":190
   },
   "speaker_method":{
    "folder_map":205
   },
   "date_method":{
    "drive_folder_name":10,
-   "none":195
+   "from_contained_copy":7,
+   "none":188
   },
   "spoken_lang_method":{
    "none":205
@@ -55,9 +56,8 @@
    "none":184
   },
   "course_method":{
-   "none":1,
-   "piece":199,
-   "series":5
+   "piece":203,
+   "series":2
   },
   "event_method":{
    "none":205
@@ -66,22 +66,33 @@
  "subject_methods":{
   "genre:folder_map":203,
   "genre:work_genre":2,
+  "parsha:from_contained_copy":4,
   "piece:dibur_title":147,
   "piece:dibur_title_new":17,
   "piece:dibur_title_variant":25,
+  "piece:from_contained_copy":4,
   "piece:hemshech":10,
   "rebbe:folder_map":191,
   "rebbe:work_rebbe":14,
+  "sec:from_contained_copy":6,
   "sec:hemshech_maamar":14,
   "work:folder_map":122,
   "work:work_parent":2,
-  "year:folder_map":189
+  "year:folder_map":189,
+  "year:from_contained_copy":4
  },
  "names_without_a_speaker":{},
  "stats":{
-  "course_piece_existing":54,
+  "course_piece_existing":58,
   "course_piece_new":145,
-  "course_series_new":5,
+  "course_series_new":2,
+  "filled_cal":0,
+  "filled_parsha":4,
+  "filled_persons":0,
+  "filled_piece":4,
+  "filled_section":2,
+  "filled_topics":0,
+  "filled_year":4,
   "langaudio_open":205,
   "piece_dibur_title":147,
   "piece_dibur_title_new":17,
