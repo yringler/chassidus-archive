@@ -4,6 +4,7 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
     python3 texts/scripts/follow_build.py place --cache DIR [--part 1/4]     # one file for each class in DIR/placed; goes on where it stopped
     python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/
     python3 texts/scripts/follow_build.py place|write --cache DIR --held     # only the classes update.py held readings of
+    python3 texts/scripts/follow_build.py place|write --cache DIR --spoken en   # only the English classes
     python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
 
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
@@ -240,7 +241,7 @@ def save(folder, book, heads, rows, held=()):
 
 
 def write(a):
-    """The placed classes -> data/follow*/. With --qids or --held only those classes, and the rest stays as committed."""
+    """The placed classes -> data/follow*/. With --qids, --spoken or --held only those classes, and the rest stays as committed."""
     book = books.BOOKS[a.book]()
     out = os.path.join(DATA, book.folder)
     os.makedirs(out, exist_ok=True)
@@ -265,9 +266,12 @@ def write(a):
 
 
 def some(a, book):
-    """The classes --qids or --held name, or None for all."""
+    """The classes --qids, --spoken or --held name, or None for all."""
     if a.held:
         return sorted({h["qid"] for h in read(os.path.join(DATA, book.folder))[2]})
+    if a.spoken:
+        spoken = T.spoken_langs()
+        return [t["qid"] for t, _ in classes(book) if spoken.get(t["qid"]) == a.spoken]
     return a.qids.split(",") if a.qids else None
 
 
@@ -309,6 +313,7 @@ if __name__ == "__main__":
     ap.add_argument("--book", choices=list(books.BOOKS), default="tanya")
     ap.add_argument("--part", default="1/1")
     ap.add_argument("--qids", help="place, write: only these classes, with commas between")
+    ap.add_argument("--spoken", choices=["he", "yi", "en"], help="place, write: only the classes in this language")
     ap.add_argument("--held", action="store_true", help="place, write: only the classes with readings that update.py held back")
     ap.add_argument("--classes", type=int, default=60, help="learn: how many classes of each language")
     ap.add_argument("--langs", default="he,yi")

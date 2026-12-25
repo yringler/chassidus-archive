@@ -7,6 +7,7 @@
   "yi": 30
  },
  "counts": {
+  "en_timed": 1018,
   "yi_none": 56,
   "yi_timed": 1059
  },
@@ -18,11 +19,19 @@
    },
    {
     "file": "classes-002.jsonl",
-    "rows": 551
+    "rows": 534
    },
    {
     "file": "classes-003.jsonl",
-    "rows": 30
+    "rows": 500
+   },
+   {
+    "file": "classes-004.jsonl",
+    "rows": 507
+   },
+   {
+    "file": "classes-005.jsonl",
+    "rows": 58
    }
   ],
   "visits": [
@@ -72,7 +81,43 @@
    },
    {
     "file": "visits-012.jsonl",
-    "rows": 1306
+    "rows": 1409
+   },
+   {
+    "file": "visits-013.jsonl",
+    "rows": 1540
+   },
+   {
+    "file": "visits-014.jsonl",
+    "rows": 1523
+   },
+   {
+    "file": "visits-015.jsonl",
+    "rows": 1531
+   },
+   {
+    "file": "visits-016.jsonl",
+    "rows": 1506
+   },
+   {
+    "file": "visits-017.jsonl",
+    "rows": 1566
+   },
+   {
+    "file": "visits-018.jsonl",
+    "rows": 1553
+   },
+   {
+    "file": "visits-019.jsonl",
+    "rows": 1486
+   },
+   {
+    "file": "visits-020.jsonl",
+    "rows": 1581
+   },
+   {
+    "file": "visits-021.jsonl",
+    "rows": 1251
    }
   ],
   "held": []

@@ -35,8 +35,8 @@ const texts: ModuleDef = {
     });
     const n = openTexts(ctx, BOOK).length;
     const grey = [...parts.values()].flat().some((c) => !c.classes.length) ? ` ${bi('No class has been matched to a chapter in grey.', 'לפרק באפור לא הותאם שיעור.')}` : '';
-    const legend = `<p class="ms-note">${bi('Open a chapter and play a class: AI marks the place in the printed text as the teacher reads. The classes are in Yiddish.',
-      'פותחים פרק ומפעילים שיעור: הבינה המלאכותית מסמנת את המקום בפנים בזמן הקריאה. השיעורים באידיש.')}${grey}</p>`;
+    const legend = `<p class="ms-note">${bi('Open a chapter and play a class: AI marks the place in the printed text as the teacher reads. The classes are in English and Yiddish.',
+      'פותחים פרק ומפעילים שיעור: הבינה המלאכותית מסמנת את המקום בפנים בזמן הקריאה. השיעורים באנגלית ובאידיש.')}${grey}</p>`;
     return `${pageHead(ctx, ctx.b(page.title), `${num(n)} ${bi('chapters and introductions', 'פרקים והקדמות')}`)}${legend}${sections(ctx, secs, { index: 'none', closed: true })}`;
   },
 };
