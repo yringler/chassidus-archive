@@ -1,0 +1,75 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
+import 'package:test/test.dart';
+
+/// Every file of a built snapshot, read with the parser an app uses. Runs
+/// after the data is built (../../README.md), so that a version whose parts
+/// don't fit is never published.
+void main() {
+  Uint8List load(String asset) => File(
+    asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
+  ).readAsBytesSync();
+
+  final catalog = parseCatalog(load(catalogAsset));
+  final books = parseLibrary(load(contentsAsset));
+
+  test('the catalog has its classes, each with an id and audio of its own', () {
+    expect(catalog.recordings.length, greaterThan(50000));
+    expect(
+      {for (final r in catalog.recordings) r.id}.length,
+      catalog.recordings.length,
+    );
+    for (final r in catalog.recordings) {
+      expect(Uri.parse(r.audioUrl).isAbsolute, isTrue, reason: r.id);
+    }
+    for (final g in catalog.groups) {
+      expect(g.recordings.length, greaterThan(1), reason: g.id);
+      expect(g.recordings.every((r) => r.group == g), isTrue, reason: g.id);
+    }
+  });
+
+  test('every class that says it has notes has them', () {
+    final byPack = <int, List<String>>{};
+    for (final r in catalog.recordings) {
+      if (r.notesPack case final pack?) (byPack[pack] ??= []).add(r.id);
+    }
+    expect(byPack, isNotEmpty);
+    byPack.forEach((pack, ids) {
+      final notes = parseNotes(load(notesAsset(pack)));
+      expect(notes.keys.toSet(), ids.toSet());
+      expect(notes.values.every((n) => n.notice.text.isNotEmpty), isTrue);
+    });
+  });
+
+  test('every chapter has its text, and its classes read lines of it', () {
+    final ids = <String>{};
+    final lines = <String>{};
+    final packs = <int, Map<String, ChapterText>>{};
+    void visit(BookNode node) {
+      node.nodes.forEach(visit);
+      for (final c in node.chapters) {
+        expect(ids.add(c.id), isTrue, reason: c.id);
+        final text = (packs[c.pack] ??= parseChapters(
+          load(textsAsset(c.pack)),
+        ))[c.id]!;
+        expect(text.lines, isNotEmpty, reason: c.id);
+        for (final l in text.lines) {
+          expect(lines.add(l.id), isTrue, reason: '${c.id} ${l.id}');
+        }
+        expect(text.readings.keys.toSet(), c.recordings.toSet());
+        for (final r in text.readings.values.expand((r) => r)) {
+          expect(r.line, inInclusiveRange(0, text.lines.length - 1));
+        }
+      }
+    }
+
+    for (final b in books) {
+      b.nodes.forEach(visit);
+      expect(b.credits, isNotEmpty);
+    }
+    expect(ids.length, greaterThan(1500));
+  });
+}

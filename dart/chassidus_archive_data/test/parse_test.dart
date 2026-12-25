@@ -1,0 +1,185 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:test/test.dart';
+
+Uint8List pack(Object? value) => Uint8List.fromList(
+  const GZipEncoder().encodeBytes(utf8.encode(jsonEncode(value))),
+);
+
+Map<String, Object?> catalog({int schema = 1}) => {
+  'schema': schema,
+  'build': 'b1',
+  'subjects': [
+    {
+      'id': 'sec:x:1',
+      'facet': 'section',
+      'name': ['Chapter 1', 'פרק א'],
+      'parent': 1,
+      'ord': 1,
+    },
+    {
+      'id': 'work:x',
+      'facet': 'work',
+      'name': [null, 'ספר'],
+      'short': ['X', null],
+      'parent': null,
+      'ord': 2,
+    },
+  ],
+  'speakers': [
+    {
+      'id': 87,
+      'name': ['The Rebbe', 'הרבי'],
+      'role': 'rebbe',
+    },
+  ],
+  'groups': [
+    {
+      'id': 's-1',
+      't': 'סדרה',
+      'r': [1, 0],
+    },
+  ],
+  'play_bases': ['https://a/'],
+  'link_bases': ['https://s/'],
+  'sources': [
+    {
+      'name': ['A', 'א'],
+      'url': null,
+    },
+  ],
+  'recordings': {
+    'id': ['5', 'g-1'],
+    'title': ['א', 'ב'],
+    'speaker': [87, null],
+    'seconds': [61, null],
+    'lang': ['yi', null],
+    'part': [2, 1],
+    'subjects': [
+      [0],
+      <int>[],
+    ],
+    'group': [0, 0],
+    'play_base': [0, 0],
+    'play': ['5.mp3', 'g.mp3'],
+    'link_base': [0, null],
+    'link': ['5', null],
+    'notes': [3, null],
+  },
+};
+
+void main() {
+  test('the catalog, joined up', () {
+    final c = parseCatalog(pack(catalog()));
+    final [first, second] = c.recordings;
+    expect(first.audioUrl, 'https://a/5.mp3');
+    expect(first.sourceUrl, 'https://s/5');
+    expect(first.duration, const Duration(seconds: 61));
+    expect(first.language, SpokenLanguage.yiddish);
+    expect(first.speaker!.isRebbe, isTrue);
+    expect(first.notesPack, 3);
+    expect(first.subjects.single.parent!.id, 'work:x');
+    expect(first.subjects.single.parent!.name.isHebrew, isTrue);
+    expect(first.subjects.single.parent!.short.text, 'X');
+    expect(c.groups.single.recordings, [second, first]);
+    expect([
+      second.speaker,
+      second.duration,
+      second.language,
+      second.sourceUrl,
+    ], everyElement(isNull));
+  });
+
+  test('a format it does not know is refused', () {
+    expect(() => parseCatalog(pack(catalog(schema: 2))), throwsFormatException);
+  });
+
+  test('notes', () {
+    final n = parseNotes(
+      pack({
+        '5': {
+          'notice': ['AI', 'בינה'],
+          'langs': ['en'],
+          'summary': null,
+          'outline': [
+            [
+              1.5,
+              ['Start', null],
+              null,
+            ],
+          ],
+          'questions': [
+            [
+              2,
+              ['Why?', null],
+            ],
+          ],
+          'stories': <Object?>[],
+        },
+      }),
+    )['5']!;
+    expect(n.summary, isNull);
+    expect(n.outline.single.start, const Duration(milliseconds: 1500));
+    expect(n.questions.single.title.text, 'Why?');
+  });
+
+  test('a book and a chapter of it', () {
+    final chapter = {
+      'sec': 'x:1',
+      'name': ['Chapter 1', null],
+      'n': 1,
+      'pack': 0,
+      'classes': [1],
+    };
+    final book = parseLibrary(
+      pack({
+        'books': [
+          {
+            'id': 'x',
+            'name': ['X', null],
+            'credits': [
+              {
+                'edition': ['E', null],
+                'copyright': 'C',
+                'license': 'L',
+              },
+            ],
+            'nodes': [
+              {
+                'id': 'x/a',
+                'name': ['A', null],
+                'nodes': <Object?>[],
+                'chapters': [chapter],
+              },
+            ],
+          },
+        ],
+      }),
+    ).single;
+    expect(book.nodes.single.chapters.single.number, 1);
+
+    final text = parseChapters(
+      pack({
+        'x:1': {
+          'lines': [
+            ['aaaa', 'א'],
+            ['bbbb', 'ב', 1],
+          ],
+          'classes': [
+            [
+              1,
+              [
+                [0.5, 3, 1],
+              ],
+            ],
+          ],
+        },
+      }),
+    )['x:1']!;
+    expect([for (final l in text.lines) l.isNote], [false, true]);
+    expect(text.readings[1]!.single.line, 1);
+  });
+}

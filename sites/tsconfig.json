@@ -4,6 +4,7 @@
     { "path": "packages/data" },
     { "path": "packages/data-client" },
     { "path": "packages/ui" },
+    { "path": "packages/app-data" },
     { "path": "apps/archive" },
     { "path": "apps/explore" },
     { "path": "apps/home" },

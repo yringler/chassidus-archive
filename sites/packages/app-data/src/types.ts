@@ -1,0 +1,78 @@
+/**
+ * The files of the Dart package `chassidus_archive_snapshot`, read by `chassidus_archive_data` (../../../../dart): change
+ * the two together. Every file but `manifest.json` is gzipped JSON; the ending is `.gzip` because Android unpacks
+ * `.gz` assets and drops the ending. A breaking change raises `APP_SCHEMA`, which is the packages' major version. A
+ * recording is named by its number in the catalog, which holds only within one build; what a device saves are the ids.
+ */
+import type { Facet, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
+
+export const APP_SCHEMA = 1;
+
+/** `manifest.json`: every other file, by path. */
+export interface AppManifest {
+  schema: typeof APP_SCHEMA;
+  /** `build` of the data's manifest. */
+  build: string;
+  counts: { recordings: number; notes: number; chapters: number };
+  files: { path: string; bytes: number; sha256: string }[];
+}
+
+/** `catalog.json.gzip`. Recordings are columns, every one as long as `id`. */
+export interface AppCatalog {
+  schema: typeof APP_SCHEMA;
+  build: string;
+  /** `parent` is a number in this list. `ord`: its place among its siblings. `short`: a label where the context says the rest. */
+  subjects: { id: Sid; facet: Facet; name: TextPair; short?: TextPair; parent: number | null; ord: number }[];
+  speakers: { id: SpeakerId; name: TextPair; role: Speaker['role'] }[];
+  groups: AppGroup[];
+  play_bases: string[];
+  link_bases: string[];
+  sources: { name: TextPair; url: string | null }[];
+  recordings: {
+    id: string[]; title: string[]; speaker: (SpeakerId | null)[]; seconds: (number | null)[]; lang: (LangCode | null)[]; part: (number | null)[];
+    /** Numbers in `subjects`; what is above them is not repeated. */
+    subjects: number[][];
+    /** A number in `groups`. */
+    group: (number | null)[];
+    /** The audio is `play_bases[play_base] + play`; its page at the source, `link_bases[link_base] + link`. */
+    play_base: number[]; play: string[]; link_base: (number | null)[]; link: (string | null)[];
+    /** Its notes are in `notes/<n>.json.gzip`; null when it has none. */
+    notes: (number | null)[];
+  };
+}
+
+/** A series (`s-<series id>`) or a class in parts (`c-<unit id>`): two recordings or more, in order. */
+export interface AppGroup { id: string; t: string; r: number[] }
+
+/** `notes/<n>.json.gzip`: by recording id. Written by AI; `notice` says so and goes above them. */
+export interface AppNotes {
+  notice: TextPair;
+  langs: UiLang[];
+  summary: TextPair | null;
+  outline: (readonly [s: number, title: TextPair, gist: TextPair | null])[];
+  questions: (readonly [s: number, question: TextPair])[];
+  stories: (readonly [s: number, title: TextPair, gist: TextPair])[];
+}
+
+/** `contents.json.gzip`: the books' tables of contents. */
+export interface AppContents { books: AppBook[] }
+export interface AppBook {
+  id: string;
+  name: TextPair;
+  nodes: AppTextNode[];
+  /** Each edition its text is from; a page that shows the text names it. */
+  credits: { edition: TextPair; copyright: string; license: string }[];
+}
+export interface AppTextNode { id: string; name: TextPair; nodes: AppTextNode[]; chapters: AppTextChapter[] }
+/** Where a chapter's text is, `texts/<pack>.json.gzip`, and the recordings that read from it. */
+export interface AppPlace { pack: number; classes: number[] }
+/** `n`: its number, when it has no name of its own. */
+export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; n: number | null }
+
+/** `texts/<pack>.json.gzip`: by `sec`. */
+export interface AppChapterText {
+  /** `[permanent id, text]`, and a 1 after them on a note (הגהה) in the text. */
+  lines: (readonly [id: string, text: string, note?: 1])[];
+  /** A recording, and its stays: from which second to which, on which line (from 0). */
+  classes: (readonly [recording: number, visits: (readonly [s: number, e: number, line: number])[]])[];
+}

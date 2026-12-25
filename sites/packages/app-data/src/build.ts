@@ -1,0 +1,241 @@
+/**
+ * Writes the data of the Dart package `chassidus_archive_snapshot` (../../../../dart/README.md): everything the phone
+ * app shows but the audio. It only carries fields through: what is missing here is missing from the data.
+ *
+ *   npm run build:app-data     after build:data, fetch:texts and build:texts
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { SOURCES, sourcesIn } from '@tlt/data/sources';
+import type {
+  AudioIndex, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, Series, Speaker, Subject, TextChapter, Unit,
+} from '@tlt/data/types';
+import { notice } from '@tlt/ui/notes';
+import {
+  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppTextNode,
+} from './types';
+
+const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
+
+/** Classes in one file of notes: small enough to open in a moment, large enough to compress well. */
+const NOTES_PACK = 32;
+/** Bytes of text and places in one file, before compression. A chapter is never cut. */
+const TEXT_PACK = 600_000;
+
+/** Subjects a reader can browse: not the free tags, nor pieces that are only a folder or a misread title. */
+function browsable(s: Subject, kinds: ReadonlyMap<string, Piece['kind']>): boolean {
+  if (s.facet === 'tag') return false;
+  const kind = kinds.get(s.sid);
+  return s.facet !== 'piece' || kind === 'maamar' || kind === 'sicha';
+}
+
+export interface Inputs {
+  index: RecordingIndex; audio: AudioIndex; subjects: Subject[]; speakers: Speaker[]; series: Series[]; units: Unit[]; pieces: Piece[]; manifest: Manifest;
+}
+
+/** The catalog, and the number in it of each of the archive's recordings (by ordinal). */
+export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, number> } {
+  const { index, audio } = d;
+  // What the archive counts, once each, and only what plays. A piece of a recording is inside that recording.
+  const rows: number[] = [];
+  for (let o = 0; o < index.n; o++) {
+    if (index.c[o] == null && !index.dup?.[o] && index.pc?.[o] == null && audio.pu[o] != null) rows.push(o);
+  }
+  const at = new Map(rows.map((o, i) => [o, i]));
+
+  const kinds = new Map(d.pieces.map((p) => [p.sid, p.kind]));
+  const keep = new Set<number>();
+  for (const o of rows) {
+    for (const f of index.f[o] ?? []) {
+      for (let i: number | null = f; i !== null && !keep.has(i); i = d.subjects[i]?.parent ?? null) {
+        const s = d.subjects[i];
+        if (s && browsable(s, kinds)) keep.add(i);
+      }
+    }
+  }
+  const subjects = [...keep].sort((a, b) => a - b);
+  const subjectAt = new Map(subjects.map((i, n) => [i, n]));
+
+  // A recording is in one group: its series, or the class it is a part of.
+  const groups: AppGroup[] = [];
+  const groupOf = new Map<number, number>();
+  const add = (id: string, title: string | null | undefined, members: readonly number[], own: (o: number) => boolean): void => {
+    const r = members.filter((o) => at.has(o) && !groupOf.has(o) && own(o));
+    if (r.length < 2 || !title) return;
+    for (const o of r) groupOf.set(o, groups.length);
+    groups.push({ id, t: title, r: r.map((o) => at.get(o)!) });
+  };
+  for (const s of d.series) add(`s-${s.id}`, s.name, s.r, (o) => index.se[o] === s.id);
+  for (const u of d.units) add(`c-${u.uid}`, u.title, u.r, (o) => index.u[o] === u.uid);
+
+  const used = new Set(rows.map((o) => index.sp[o]));
+  const pick = <T>(column: readonly T[]): T[] => rows.map((o) => column[o]!);
+  return {
+    at,
+    catalog: {
+      schema: APP_SCHEMA,
+      build: d.manifest.build,
+      subjects: subjects.map((i) => {
+        const s = d.subjects[i]!;
+        const short = s.short && (s.short.en || s.short.he) ? { short: [s.short.en, s.short.he] as const } : {};
+        return { id: s.sid, facet: s.facet, name: [s.label_en, s.label_he] as const, ...short, parent: s.parent === null ? null : (subjectAt.get(s.parent) ?? null), ord: s.ord };
+      }),
+      speakers: d.speakers.filter((s) => used.has(s.id)).map((s) => ({ id: s.id, name: [s.name_en, s.name_he] as const, role: s.role })),
+      groups,
+      play_bases: audio.play_bases,
+      link_bases: audio.link_bases,
+      sources: sourcesIn(d.manifest.counts.by_src).map((s) => ({ name: [SOURCES[s.src].name.en, SOURCES[s.src].name.he] as const, url: s.url })),
+      recordings: {
+        id: pick(index.id), title: pick(index.t), speaker: pick(index.sp), seconds: pick(index.d), lang: pick(index.l), part: pick(index.p),
+        subjects: rows.map((o) => (index.f[o] ?? []).flatMap((f) => subjectAt.get(f) ?? [])),
+        group: rows.map((o) => groupOf.get(o) ?? null),
+        play_base: pick(audio.pb).map((b) => b!), play: pick(audio.pu).map((u) => u!), link_base: pick(audio.lb), link: pick(audio.lu),
+        notes: rows.map(() => null),
+      },
+    },
+  };
+}
+
+const section = (o: NoteSection): AppNotes['outline'][number] => [o.s, o.title, o.gist];
+
+/** Of a class's notes, what the app shows: no table of moments but the stories. Null when nothing is left to read. */
+export function notesOf(n: RecordingNotes): AppNotes | null {
+  const words = notice(n);
+  const out: AppNotes = {
+    notice: [`${words.lead[0]} ${words.full[0]}`, `${words.lead[1]} ${words.full[1]}`],
+    langs: n.langs,
+    summary: n.summary,
+    outline: n.outline.map(section),
+    questions: n.questions.map((q) => [q.s, q.q]),
+    stories: n.moments.filter((m) => m.kind === 'story' && m.gist && m.extent !== 'alluded').map((m) => [m.s, m.title, m.gist!]),
+  };
+  return out.summary || out.outline.length || out.questions.length || out.stories.length ? out : null;
+}
+
+/** The contents of a book: its chapters under the parts, and in the Rambam the halachos, that the data files them under. */
+export function contentsOf(book: string, chapters: readonly FollowChapter[], subjects: readonly Subject[], place: (sec: string) => AppPlace): AppBook {
+  const bySid = new Map(subjects.map((s) => [s.sid, s]));
+  const top = bySid.get(`work:${book}`);
+  const first = chapters[0];
+  if (!top || !first) throw new Error(`${book}: not a work with chapters`);
+  const nodes: AppTextNode[] = [];
+  const child = (list: AppTextNode[], id: string, name: readonly [string | null, string | null]): AppTextNode => {
+    let n = list.find((x) => x.id === id);
+    if (!n) list.push((n = { id, name, nodes: [], chapters: [] }));
+    return n;
+  };
+  for (const c of chapters) {
+    const subject = c.sids.map((s) => bySid.get(s)).find((s) => s?.facet === 'section');
+    const parent = subject?.parent == null ? undefined : subjects[subject.parent];
+    // Tanya's parts are works of their own; elsewhere the part is the chapter's own field.
+    const part = c.part ? child(nodes, `${book}/${c.part.en}`, [c.part.en, c.part.he]) : child(nodes, parent!.sid, [parent!.label_en, parent!.label_he]);
+    const numbered = subject?.n != null;
+    const under = c.part && numbered && parent?.facet === 'section' ? child(part.nodes, parent.sid, [parent.label_en, parent.label_he]) : part;
+    under.chapters.push({
+      sec: c.sec,
+      name: numbered || !c.title_he ? [subject?.label_en ?? null, subject?.label_he ?? c.title_he] : [null, c.title_he],
+      n: numbered ? subject.n! : null,
+      ...place(c.sec),
+    });
+  }
+  return {
+    id: book, name: [top.label_en, top.label_he], nodes,
+    credits: [...new Map(chapters.map((c) => [c.edition.en, { edition: [c.edition.en, c.edition.he] as const, copyright: c.copyright, license: c.license }])).values()],
+  };
+}
+
+export function build(data: string, notes: string, texts: string, out: string): AppManifest {
+  const v1 = <T>(file: string): T => json<T>(join(data, file));
+  const d: Inputs = {
+    index: v1('recordings/index.json'), audio: v1('recordings/audio.json'), subjects: v1('subjects.json'), speakers: v1('speakers.json'),
+    series: v1('series.json'), units: v1('units.json'), pieces: v1('pieces.json'), manifest: v1('manifest.json'),
+  };
+  const { catalog, at } = catalogOf(d);
+
+  rmSync(out, { recursive: true, force: true });
+  const files: AppManifest['files'] = [];
+  const write = (path: string, value: unknown): void => {
+    const body = gzipSync(JSON.stringify(value), { level: 9 });
+    mkdirSync(dirname(join(out, path)), { recursive: true });
+    writeFileSync(join(out, path), body);
+    files.push({ path, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') });
+  };
+
+  // The notes, in the catalog's order: a series' classes are often neighbours there.
+  let pack: Record<string, AppNotes> = {};
+  let packs = 0;
+  let noted = 0;
+  const closeNotes = (): void => {
+    if (Object.keys(pack).length === 0) return;
+    write(`notes/${packs++}.json.gzip`, pack);
+    pack = {};
+  };
+  catalog.recordings.id.forEach((id, i) => {
+    const file = join(notes, `${id}.json`);
+    const n = existsSync(file) ? notesOf(json<RecordingNotes>(file)) : null;
+    if (!n) return;
+    catalog.recordings.notes[i] = packs;
+    pack[id] = n;
+    noted++;
+    if (Object.keys(pack).length === NOTES_PACK) closeNotes();
+  });
+  closeNotes();
+
+  // The texts, with the classes' places in them.
+  const byBook = new Map<string, FollowChapter[]>();
+  for (const f of readdirSync(join(data, 'follow')).sort()) {
+    const c = v1<FollowChapter>(`follow/${f}`);
+    byBook.set(c.book, [...(byBook.get(c.book) ?? []), c]);
+  }
+  const contents: AppContents = { books: [] };
+  let textPacks = 0;
+  let open: Record<string, AppChapterText> = {};
+  let size = 0;
+  const closeText = (): void => {
+    if (size === 0) return;
+    write(`texts/${textPacks++}.json.gzip`, open);
+    open = {};
+    size = 0;
+  };
+  for (const { book } of json<{ books: { book: string }[] }>(join(texts, 'index.json')).books) {
+    const chapters = (byBook.get(book) ?? []).sort((a, b) => a.n - b.n);
+    const places = new Map<string, AppPlace>();
+    for (const c of chapters) {
+      const text = json<TextChapter>(join(texts, c.file));
+      const lines = new Map(text.lines.map((l, i) => [l.p, i]));
+      const classes = c.classes.flatMap((k): AppChapterText['classes'] => {
+        const i = at.get(k.o);
+        return i === undefined ? [] : [[i, k.visits.map((v) => [v.s, v.e, lines.get(v.p)!] as const)]];
+      });
+      const value: AppChapterText = { lines: text.lines.map((l) => (l.breaks ? [l.id, l.text, 1] : [l.id, l.text])), classes };
+      const bytes = Buffer.byteLength(JSON.stringify(value));
+      if (size > 0 && size + bytes > TEXT_PACK) closeText();
+      open[c.sec] = value;
+      size += bytes;
+      places.set(c.sec, { pack: textPacks, classes: classes.map(([i]) => i) });
+    }
+    contents.books.push(contentsOf(book, chapters, d.subjects, (sec) => places.get(sec)!));
+  }
+  closeText();
+
+  write('contents.json.gzip', contents);
+  write('catalog.json.gzip', catalog);
+  files.sort((a, b) => (a.path < b.path ? -1 : 1));
+  const manifest: AppManifest = {
+    schema: APP_SCHEMA, build: catalog.build, files,
+    counts: { recordings: catalog.recordings.id.length, notes: noted, chapters: contents.books.reduce((n, b) => n + (byBook.get(b.id)?.length ?? 0), 0) },
+  };
+  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest));
+  return manifest;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dist = resolve(import.meta.dirname, '../../../dist');
+  const out = resolve(dist, '../../dart/chassidus_archive_snapshot/data/v1');
+  const m = build(join(dist, 'data/v1'), join(dist, 'notes/v1'), join(dist, 'texts'), out);
+  const mb = m.files.reduce((n, f) => n + f.bytes, 0) / 1e6;
+  console.log(`${m.counts.recordings} recordings, ${m.counts.notes} with notes, ${m.counts.chapters} chapters: ${m.files.length} files, ${mb.toFixed(1)} MB`);
+}

@@ -1,0 +1,23 @@
+name: chassidus_archive_data
+description: >-
+  Dart models and parser for the Chassidus Shiurim Archive: its catalog of
+  classes, the AI-generated notes on them, and the sefarim they teach with the
+  times each class reads them.
+version: 1.0.0
+repository: https://github.com/yringler/chassidus-archive/tree/main/dart/chassidus_archive_data
+topics:
+  - judaism
+  - torah
+  - audio
+
+environment:
+  sdk: ^3.8.0
+
+resolution: workspace
+
+dependencies:
+  archive: ^4.0.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
