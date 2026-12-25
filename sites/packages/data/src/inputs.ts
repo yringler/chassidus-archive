@@ -792,11 +792,15 @@ export interface CPiece {
   items: number;
 }
 
-/** `../chasidut/data/refiled.json`: an item whose transcript reads another maamar than the site names, with what the site said. */
+/** `../chasidut/data/refiled.json`, `../ytchassidus/data/refiled.json`: an item whose transcript reads another maamar or
+ * section than its source names, with what the source said ('' where it said nothing). At least one of the two is there. */
 export interface CRefiled {
-  piece: string;
-  piece_method: 'transcript';
-  piece_catalog: string;
+  piece?: string;
+  piece_method?: 'transcript';
+  piece_catalog?: string;
+  section?: string;
+  section_method?: 'transcript';
+  section_catalog?: string;
   title: string;
   title_method: 'transcript' | 'source';
   source_title: string;
@@ -956,6 +960,7 @@ export interface Ytchassidus {
   series: Dataset<YSeries>;
   /** The hemshech maamar a video studies (2026-12-22), by unified's placing rule; `n` is the video's key. */
   hemshechMaamarim: Dataset<{ n: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
+  refiled: Record<string, CRefiled>;
   r2: Dataset<YR2>;
 }
 
@@ -1379,6 +1384,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       series: optDs('../ytchassidus/data/series'),
       hemshechMaamarim: optDs('../ytchassidus/data/hemshech_maamarim'),
       r2: optDs('../ytchassidus/data/r2'),
+      refiled: existsSync(join(sitesRoot, '../ytchassidus/data/refiled.json')) ? json<{ items: Record<string, CRefiled> }>('../ytchassidus/data/refiled.json').items : {},
     },
     yoelchazara: {
       items: optDs('../yoelchazara/data/items'),

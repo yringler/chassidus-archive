@@ -7,6 +7,7 @@
   "yi": 30
  },
  "counts": {
+  "en_timed": 39,
   "he_none": 9,
   "he_timed": 537,
   "yi_none": 4,
@@ -20,11 +21,11 @@
    },
    {
     "file": "classes-002.jsonl",
-    "rows": 503
+    "rows": 505
    },
    {
     "file": "classes-003.jsonl",
-    "rows": 211
+    "rows": 248
    }
   ],
   "visits": [
@@ -34,7 +35,7 @@
    },
    {
     "file": "visits-002.jsonl",
-    "rows": 1201
+    "rows": 1200
    },
    {
     "file": "visits-003.jsonl",
@@ -50,19 +51,19 @@
    },
    {
     "file": "visits-006.jsonl",
-    "rows": 1170
+    "rows": 1150
    },
    {
     "file": "visits-007.jsonl",
-    "rows": 1135
+    "rows": 1143
    },
    {
     "file": "visits-008.jsonl",
-    "rows": 1177
+    "rows": 1048
    },
    {
     "file": "visits-009.jsonl",
-    "rows": 46
+    "rows": 611
    }
   ],
   "held": []

@@ -93,3 +93,13 @@ Concept items 1–3. Specific: Rambam sections in canonical order (books 1–14,
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 3,520 → 3,585 recordings, 1,455 → 1,479 h. The [V] counts above are from before. 56 of the 65 new rows are R' Bluming's, in `/more/`.
+
+<a id="follow-along"></a>
+## Follow along in the text (2026-12-24)
+
+The owner asked for it on 2026-12-24. `/<book>/<halachos>/<n>/text/` (`site:text`, `modules/text.ts`) shows a chapter as printed and marks the place while a class that reads from it plays. It is the page of the Tanya site ([tanya.md](tanya.md#follow-along)) with this site's look. The text and the places come from the texts' Worker. How the classes were matched, and how accurately: [texts/docs/follow-rambam.md](../../../texts/docs/follow-rambam.md).
+
+- **Classes in English and Yiddish**: Reb Shloime Schwartzberg's and Reb Elazar Nisan Rubin's whole cycles, the other English teachers, and some from the @chassidus channel. English was added on 2026-12-25, asked for by the owner; its places come from a second transcript, by the Hebrew model.
+- `/text/` (`site:texts`) lists the 1,009 chapters and texts of the introduction in 15 closed groups, by halachos, as strips of numbers. All of them have a class now; a chapter without one would be grey.
+- The four texts of the introduction have pages under `/hakdamah/<text>/text/`. They are Wikisource's, under CC-BY-SA, and each page credits its own edition.
+- **Ways in:** the menu, a chapter's page, "Follow in the text" on every row that has it, the player on every collection and in explore, the archive's pages of the chapter and of the class, and `/study-aids/`.

@@ -128,7 +128,7 @@ export const YtchassidusFieldsC = obj({
     // 2026-12-21, ../ytchassidus/docs/archive-ingest.md "Data gaps the mini-sites found"
     'title_work_alias', 'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'title_topic_class_on', 'ls_title', 'title_mitzva',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
-    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'title_year_over_playlist', 'dibur_words_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy')),
+    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'title_year_over_playlist', 'dibur_words_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy', 'transcript')),
   quality: arr(lit('stub', 'removed', 'no_audio')), audio_status: lit('ok', 'copy', 'none'), audio_url_method: nul(lit('r2_upload')),
   same_as: nul(obj({ src: str, id: int, rid: nul(int), method: str, tier: lit('A', 'B'), score: nul(num) })),
 }, ['speaker_name']);
@@ -175,7 +175,7 @@ export const RecordingDetailC = obj({
   audio_status: obj({ status: lit('dead', 'dead_has_copy'), method: lit('hm_media_head') }),
   fills: rec(lit('section_parent', 'piece_work', 'piece_rows', 'cluster', 'title_work', 'work_genre', 'oz_subject_ideas', 'title_parsha', 'yoelchazara_match', 'hm_file_name')),
   title_method: lit('strip_bidi', 'strip_bidi_rlo_part', 'transcript'),
-  refiled: obj({ method: lit('transcript'), source_piece_sid: nul(str), source_title: nul(str) }),
+  refiled: obj({ method: lit('transcript'), source_piece_sid: nul(str), source_section: nul(str), source_title: nul(str) }, ['source_section']),
   rebbe_method: lit('piece_owner'),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match', 'ytchassidus_match', 'yoelchazara_match', 'drive_match'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int, primary: bool }, ['pos', 'primary'])),
@@ -354,7 +354,7 @@ const aids = rec(arr(obj({ kind: lit('text', 'guide', 'side'), href: str, name: 
 export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids, books: arr(obj({ work: str, href: str, texts: int, unit: arr(str) })) });
 
 export const FollowChapterC = obj({
-  sec: str, book: str, n: int, sids: arr(str), title_he: nul(str), part: nul(obj({ he: str, en: str })), page: nul(str), file: str, copyright: str, license: str, paras: int,
+  sec: str, book: str, n: int, sids: arr(str), title_he: nul(str), part: nul(obj({ he: str, en: str })), page: nul(str), file: str, copyright: str, license: str, edition: obj({ en: str, he: str }), paras: int,
   classes: arr(obj({
     o: int, visits: arr(obj({ s: num, e: num, p: int })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sec]', v))),
   })),

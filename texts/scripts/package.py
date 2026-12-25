@@ -4,7 +4,10 @@ import os
 import re
 
 RAW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "raw", "package"))
-EDITION, LICENSE = "Kehot Publication Society", "CC-BY-NC"
+KEHOT = {"title": "Kehot Publication Society", "he": "קה״ת", "license": "CC-BY-NC", "copyright": "© Kehot Publication Society"}
+TORAT_EMET = {"title": "Torat Emet", "he": "תורת אמת", "license": "CC-BY-NC", "copyright": "Torat Emet, toratemetfreeware.com"}
+WIKISOURCE = {"title": "Wikisource", "he": "ויקיטקסט", "license": "CC-BY-SA", "copyright": "Wikisource contributors"}
+EDITIONS = {"rambam": {"Torat Emet 363": TORAT_EMET, "Torat Emet 370": TORAT_EMET, "Wikisource Mishneh Torah": WIKISOURCE}}
 NOTE = "הגהה"
 
 
@@ -29,14 +32,28 @@ def titles(name):
         return {p["ref"]: p["title"]["he"] for p in json.load(f)["parts"]}
 
 
+def edition(name, index, part):
+    """The edition a part is from, as readers are told of it. Stops at any that is not expected, or has another license."""
+    e = index["editions"][part["edition"]]
+    known = EDITIONS.get(name, {KEHOT["title"]: KEHOT}).get(e["title"])
+    assert known and known["license"] == e["license"], (part["ref"], e)
+    return known
+
+
+def editions(name):
+    """{Sefaria's reference: its edition}"""
+    with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:
+        index = json.load(f)
+    return {p["ref"]: edition(name, index, p) for p in index["parts"]}
+
+
 def book(name):
     """{Sefaria's reference: [{id, chapter, p, text, marks}]} in the order of the book. `chapter` is 1 in a part without chapters."""
     with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:
         index = json.load(f)
     out = {}
     for part in index["parts"]:
-        e = index["editions"][part["edition"]]
-        assert (e["title"], e["license"]) == (EDITION, LICENSE), (part["ref"], e)
+        edition(name, index, part)
         with open(os.path.join(RAW, name, part["id"] + ".json"), encoding="utf-8") as f:
             sections = json.load(f)["sections"]
         lines = []

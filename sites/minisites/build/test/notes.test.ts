@@ -12,7 +12,7 @@ import { followIndex, textPages } from '../texts';
 
 const base = loadModel(FIXTURE_DATA);
 const chapter = (n: number, o: number, visits: number[], away: [number, string][] = []): FollowChapter => ({
-  sec: `tanya/likkutei_amarim:${n}`, book: 'tanya', n, sids: [`sec:tanya/likkutei_amarim:${n}`], title_he: null, part: null, page: `/tanya/likkutei-amarim/${n}/text/`, file: '', copyright: 'C', license: 'L', paras: 1,
+  sec: `tanya/likkutei_amarim:${n}`, book: 'tanya', n, sids: [`sec:tanya/likkutei_amarim:${n}`], title_he: null, part: null, page: `/tanya/likkutei-amarim/${n}/text/`, file: '', edition: { en: 'E', he: 'א' }, copyright: 'C', license: 'L', paras: 1,
   classes: [{ o, visits: visits.map((s) => ({ s, e: s + 4, p: 1 })), away }],
 });
 const ctxOf = (m: Partial<Model>): SiteCtx => new SiteCtx({ slug: 'x' } as never, { ...base, ...m }, base.rows, { cycle: new Map() }, [], [], { contentDir: '.' });

@@ -47,4 +47,4 @@ Canonical rows of the build's own `select`, before and after.
 
 - **A longer copy is the main row only with a minute more sound** (`MAIN_S` in `drive-sync/scripts/source_fields.py`). A few seconds more would have moved classes out of courses whose other parts are the archive's.
 - **Hemshech Ayin-Beis, 5674.** Heichal Menachem of Monsey has Reb Leima Wilhelm's classes on through 5674 (205 classes). The archive's list of the hemshech's maamarim stops before that year, so they have the hemshech and no maamar.
-- **File limit.** `dist/mini` is at 15,896 files of 20,000.
+- **File limit.** `dist/mini` is at 17,966 files of 20,000, about 1,000 of them from these sources.

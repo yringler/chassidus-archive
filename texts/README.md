@@ -8,16 +8,18 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md) |
 | `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). The likkutei-torah site shows it: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
 | `data/likkutei_torah-*.jsonl`, `data/derech_mitzvosecha-*.jsonl`, `data/follow_likkutei_torah/`, `data/follow_derech_mitzvosecha/` | the same for Likkutei Torah and Derech Mitzvosecha, also without their text: [docs/follow-likkutei-torah.md](docs/follow-likkutei-torah.md) |
+| `data/rambam-chapters-*.jsonl`, `data/follow_rambam/` | the same for the Rambam's Mishneh Torah, chapter by chapter, for the Yiddish and English classes: [docs/follow-rambam.md](docs/follow-rambam.md) |
+| [docs/follow-english.md](docs/follow-english.md) | how English classes are matched on every sefer here: a second transcript by the Hebrew model; what it cost and how accurate it is |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
 | `source.json` | the npm package the text comes from: its version, pinned, and the hash of its file |
 | `scripts/update.py`, `scripts/carry.py`, `scripts/carry_check.py`, `scripts/test_carry.py` | a new version of the package: take it and move every place into it, with a score: [docs/package.md](docs/package.md) |
 | `scripts/fetch.py`, `scripts/package.py`, `scripts/build.py`, `scripts/link_*.py`, `scripts/toc.py` | the download, reading the package, the text, the links, the tables of contents |
-| `scripts/build_maamarim.py`, `scripts/torah_or_parts.py`, `scripts/test_maamarim.py` | Torah Or cut into maamarim by chabad.org's contents, its tests |
+| `scripts/build_maamarim.py`, `scripts/torah_or_parts.py`, `scripts/test_maamarim.py` | Torah Or cut into maamarim by chabad.org's contents, its tests. `rambam_parts.py`: the Rambam's halachos and their ids |
 | `scripts/books.py` | what the matching knows of a book: its chapters, its classes, the version of its text |
 | `scripts/follow.py`, `scripts/follow_build.py`, `scripts/test_follow.py` | the matching, its build, its tests |
 
-**Source and license.** Sefaria's copy of the Kehot edition, through the npm package [seforim-offline](https://www.npmjs.com/package/seforim-offline), © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit Kehot and Sefaria.
+**Source and license.** Sefaria's copy of the Kehot edition, through the npm package [seforim-offline](https://www.npmjs.com/package/seforim-offline), © Kehot Publication Society, under CC-BY-NC: it may be used with credit, not commercially. The Rambam is Torat Emet's edition, also CC-BY-NC, and its introduction Wikisource's, CC-BY-SA. The owner decided on 2026-12-22 that such texts may be kept here while the sites stay non-commercial ([annotations/docs/plan.md](../annotations/docs/plan.md), decision 5). Any page that shows it must credit the edition (`copyright` in `data/manifest.json`, or `edition` of a section) and Sefaria.
 
 **The text of every other sefer: chabad.org first, chabadlibrary.org second.** (Torah Or, Likkutei Torah and Derech Mitzvosecha are also on Sefaria; Torah Or is taken from there for now, owner 2026-12-24.) Both are under copyright and only ids and links are kept here. If permission comes, the text can be fetched by those ids and put beside our own section and piece ids, with nothing to match again. Where the ids are:
 
@@ -35,4 +37,4 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 
 In all, 869 of the 1,266 maamarim and sichos have a link, 812 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,247 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
 
-**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript; and by the Tanya, likkutei-torah and derech-mitzvosecha mini-sites, to follow along with the text ([docs/follow.md](docs/follow.md)).
+**Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript; and by the Tanya, likkutei-torah, derech-mitzvosecha and rambam mini-sites, to follow along with the text ([docs/follow.md](docs/follow.md)).

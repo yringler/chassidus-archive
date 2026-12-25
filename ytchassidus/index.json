@@ -60,6 +60,8 @@
   "data/series/": "series from playlists per speaker, key key",
   "data/archive_review/": "review queue of the ingest, key key",
   "data/archive_map.json": "hand map: playlist -> subjects, shape, language",
+  "data/overrides/pieces.json": "6 videos whose transcript reads another maamar or section than the title gives: which, the title, why",
+  "data/refiled.json": "those videos as built, with what the title gave",
   "data/archive_ids.json": "counts of the ingest build, coverage by speaker",
   "scripts/archive_ids.py": "items + audio_pass + archive_map -> archive_ids/, series/, archive_review/, archive_ids.json",
   "scripts/ingest_rules.py": "playlist subject, language and shape rules; course keys, title and description speakers, sefer, parsha (2026-12-22)",

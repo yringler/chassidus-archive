@@ -6,6 +6,7 @@
  * Mishneh Torah, so "next" from the last chapter of a halachos opens the first of the next.
  */
 import type { ModuleDef } from '../../../build/context';
+import { withAids } from '../../../framework/modules/aids';
 import { langChips, siblings } from '../../../framework/modules/util';
 import { bookHref, bookName, chapHref, chapLabel, chapterOrder, chapTitle, chapWord, crumbs, halHref, halName, layout, numeral, pn, rambam, type Chap } from './lib';
 
@@ -41,7 +42,7 @@ const chapter: ModuleDef = {
     const play = rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const body = `${langChips(ctx, rows)}<div class="ms-groups rb-chlist" data-ms-queue data-ms-filterable>${play}${ctx.list(rows, { toolbar: false })}</div>`;
     const nav = pn(ctx, prev ? { href: chapHref(ctx, prev), label: lab(prev) } : null, next ? { href: chapHref(ctx, next), label: lab(next) } : null, 'Chapters');
-    return layout(ctx, R, b, head + body + nav);
+    return layout(ctx, R, b, withAids(ctx, c.sid, head) + body + nav);
   },
 };
 export default chapter;

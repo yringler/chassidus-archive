@@ -47,13 +47,14 @@
 
 `follow/`: where in Tanya each class is. How it is made and how far to trust it: [../docs/follow.md](../docs/follow.md). `manifest.json` has the counts, the scores that make a stay sure, and the files.
 
-`follow/classes-*.jsonl`, one row for each class with a Hebrew or Yiddish transcript:
+`follow/classes-*.jsonl`, one row for each class with a transcript that can be matched:
 
 | Field | Meaning |
 |---|---|
 | `qid` | the recording, as in `transcripts/data/` (`cn:…`, `rid:…`, `yt:…`) |
 | `status` | `timed`: it has sure places. `none`: it has none. `unusable`: the transcript is too poor to try |
 | `lang` | the language spoken |
+| `by` | the model whose transcript was matched, when it is not that of the language spoken: `he` for an English class ([../docs/follow-english.md](../docs/follow-english.md)). Absent in the others |
 | `content_id` | the transcript the times come from |
 | `audio_url`, `audio_sha256`, `audio_s` | the file that was timed. Another copy of the class may start earlier or later, so use the times with this file only |
 | `first` | the second of the first sure reading, or null |
@@ -84,6 +85,14 @@
 - `method` may also be `sefaria_chapter` or `sefaria_part`: Sefaria's own division, with nothing looked for. Then `likeness` is null.
 - `sids` are a mitzvah's `sec:` ids in Derech Mitzvosecha. All the chapters of האמנת אלקות have the same one, and so do those of שורש מצות התפלה.
 
-`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for Torah Or too.
+`rambam-chapters-*.jsonl` and `follow_rambam/`: the Rambam's Mishneh Torah, whose text is not here either ([../docs/follow-rambam.md](../docs/follow-rambam.md)). One row a chapter, with `work`, `section`, `part_he`, `part_en`, `title_he`, `sids` and `paras` as above. What differs:
+
+- `section` is `<book>/<halachos>/<chapter>` (`zemanim/shabbos/3`), or `hakdamah/<text>` for the four texts of the introduction. The names are the addresses on the rambam site.
+- `edition` is there only when the text is not from the edition that `manifest.json` gives for the book: `title`, `he`, `license`, `copyright`. The introduction is Wikisource's.
+- There is no `method`: the chapters are Sefaria's own.
+
+`version_he` in `manifest.json` is the name of the edition in Hebrew. `maamarim` there is a list when the table is in several files.
+
+`follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for the other books too.
 
 Not included: the title page, the approbations and the compiler's foreword.
