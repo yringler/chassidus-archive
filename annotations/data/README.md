@@ -10,6 +10,16 @@
 | `variant` | which instructions it gets |
 | `dur_s`, `speaker_id`, `taught_year`, `url` | from the catalogs; `taught_year` is a Hebrew year, null when not known |
 
+`open_models.jsonl`: the blind judges' scores of [../docs/open-models.md](../docs/open-models.md), a line for each guide in each round.
+
+| Column | What |
+|---|---|
+| `round`, `id` | 1-4; the class, as in `../scripts/openmodels/items.json` |
+| `writer` | `ref` (the existing guide), `opus`, `haiku`, `deepseek`, `glm`, `glm53`, `gemma`, `qwen4`, `kimi`; `-notes`: with notes by Opus; `-key-…`: with a key by that model, `-key-short` Kimi's short one; `-nothink`: thinking off |
+| `rank` | 1 is best of the class in that round; ties share a rank |
+| `checked` | claims the judge checked against the transcript |
+| `serious`, `minor`, `missed`, `learn`, `usable` | as `../scripts/openmodels/judge.md` defines them |
+
 ## public/
 
 The public tables, written by `../scripts/public.py` from the private results, for the languages in `../config/release.json`. They are not in git: the sites' workflow makes them for each build ([how](../docs/runbook.md#publish)). They are `<table>-<source>.jsonl.gz`, one JSON object a line.

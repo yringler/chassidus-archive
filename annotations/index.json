@@ -9,10 +9,12 @@
   "docs/format.md": "result fields, writing rules, public filter, checks, paths, rerun rules (draft)",
   "docs/runbook.md": "how to run a batch and the test",
   "docs/notes.md": "notes on Yiddish classes in English and Hebrew: format, how they are made, the pilot",
-  "docs/guides.md": "study guides: what one is, its fields, how it is written and checked"
+  "docs/guides.md": "study guides: what one is, its fields, how it is written and checked",
+  "docs/open-models.md": "test of study guides by cheap open models: quality by blind judges, cost"
  },
  "files": {
   "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; VERSION",
+  "data/open_models.jsonl": "the judges' scores of that test: round, id, writer, rank, counts of faults, usable",
   "data/test_set.json": "the 60 test recordings: qid, lang, kind, variant, dur_s, speaker_id, taught_year, url",
   "scripts/pick_test.py": "chooses them",
   "scripts/transcript.py": "reads, grades and pages a transcript; finds copied words",

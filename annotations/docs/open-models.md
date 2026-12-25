@@ -4,11 +4,12 @@
 
 ## In short
 
-- **Alone, no cheap model is good enough.** They read well and build false points on misheard words: 1 to 4 serious mistakes a class.
-- **With the notes Opus has already made of a class put beside the transcript, DeepSeek V4.1 Flash comes close to our own guides.** Blind judges put it ahead of the existing guide in 3 of 7 classes and behind in 4. Serious mistakes in 7 classes: 4, against 18 for the same model without notes and 3 for our existing guides.
-- **Cost, measured: $0.0062 an hour of audio.** All English about $27; all English and Hebrew about $110; $50 does about 8,000 hours.
-- **Do not rent GPUs for this.** The good open models need 330-510 GB of GPU memory, $8-12 an hour at Vast; hosting companies sell the same models for less than that costs, because they keep the machines full.
-- **Not tested: Hebrew classes with notes.** That is the next step before any bulk run.
+- **The whole archive does not fit in $30-50 at a quality worth publishing.** Part of it does.
+- **A class with no notes: Kimi K3.1 Pro with its thinking switched off, writing the guide itself.** $0.040 an hour of audio, so $50 does about 1,240 hours. Of 10 guides the blind judges called 2 usable as they are, 7 usable under a notice and 1 not usable; 1.6 serious mistakes a class. With thinking on it is a little better (4 / 6 / 0 and 1.3) and costs twice as much.
+- **A class that already has notes by Opus: DeepSeek V4.1 Flash with the notes beside the transcript.** $0.0062 an hour. In two rounds it had 4 and 2 serious mistakes in 7 classes, where the existing guides had 3 and 0. The owner estimates (2026-12-25) that 15-20% of the archive has even short notes; short ones were not tried.
+- **A strong model that guides a cheap one (the owner's idea) works, but saves nothing.** What costs money is what the strong model writes and thinks, and a key to a class is nearly as much of that as the guide. See the third and fourth rounds.
+- **Opus was first in every one of its 24 rankings (one tie), with no serious mistake.** Nothing here comes near it.
+- **Do not rent GPUs for this.** The good open models need 330-510 GB of GPU memory, $8-12 an hour at Vast; hosting companies sell the same models for less, because they keep the machines full.
 
 ## How it was tested
 
@@ -45,36 +46,68 @@ The seven emunas classes, one pass, with the English of their `extraction.json` 
 
 GLM writes twice the length asked and errs in the extra text. Its notes run was one pass, its first-round guides two.
 
+### Third round: a key by a stronger model
+
+For classes without notes: a stronger model reads the transcript and writes a key of 600-1,000 words ([key.md](../scripts/openmodels/key.md): the argument, misheard words, names and sources, places easy to turn around), and DeepSeek writes the guide with it (`keys.py`). Beside it, the stronger model writing the guide itself. Ten classes, 6.7 hours: the 7 of emunas and the 3 Hebrew ones.
+
+| Writer | Classes | Serious a class | yes / notice / no | $ an hour of audio |
+|---|---|---|---|---|
+| Our existing guides | 7 | 0.0 | 7 / 0 / 0 | |
+| DeepSeek with notes by Opus | 7 | 0.3 | 4 / 3 / 0 | 0.006 |
+| **Kimi K3.1 Pro itself** | 10 | 0.9 | 5 / 5 / 0 | 0.081 |
+| DeepSeek with a key by Kimi | 10 | 0.9 | 3 / 7 / 0 | 0.093 |
+| DeepSeek alone, draft and check | 10 | 1.7 | 0 / 7 / 3 | 0.031 |
+| DeepSeek with a key by GLM-5.3 | 10 | 3.8 | 0 / 6 / 4 | 0.029 |
+| GLM-5.3 itself | 10 | 4.2 | 0 / 4 / 6 | 0.025 |
+
+The key is only as good as the model that writes it: GLM-5.3's made DeepSeek worse than it is alone. DeepSeek Flash as its own key-writer broke off in 4 of 10; DeepSeek V4 Pro wrote mostly 3,000-9,000 words in place of 1,000. Neither was judged.
+
+### Fourth round: a short key, and thinking off
+
+Two thirds of what Kimi writes is thinking, and "minimal" effort does not stop it; switching it off does. Key of at most 300 words, only the misheard words, names and reversals ([key_short.md](../scripts/openmodels/key_short.md)).
+
+| Writer | Classes | Serious a class | Missed points | yes / notice / no | $ an hour of audio |
+|---|---|---|---|---|---|
+| Opus 5.6, one pass | 10 | 0.0 | 1.0 | 10 / 0 / 0 | |
+| Our existing guides | 7 | 0.1 | 4.0 | 5 / 2 / 0 | |
+| Kimi | 10 | 1.3 | 2.6 | 4 / 6 / 0 | 0.081 |
+| **Kimi, thinking off** | 10 | 1.6 | 2.1 | 2 / 7 / 1 | **0.040** |
+| DeepSeek alone, draft and check | 10 | 2.1 | 4.1 | 0 / 6 / 4 | 0.031 |
+| DeepSeek with Kimi's short key, thinking off | 9 | 2.9 | 2.4 | 0 / 6 / 3 | 0.034 |
+
+Without thinking the key guesses: it made the Raavad into Rabbenu Tam, and DeepSeek follows a wrong key faithfully. On one class it ran on once and came back empty once; that class's guide was never finished, so it is missing here.
+
+On the three Hebrew classes of the archive, Kimi with thinking off had 0.7 serious mistakes a class (1 yes, 2 notice).
+
 ## Cost
 
 Hours: transcripts of 10 minutes or more in `transcripts/data/files/`, once per recording and language: English 4,351, Hebrew 13,401, Yiddish 15,325. Some Yiddish classes also have a Hebrew transcript, so the Hebrew hours are an upper bound.
 
-| Way | $ an hour of audio | English | English + Hebrew |
-|---|---|---|---|
-| DeepSeek with notes, one pass | 0.0062 | $27 | $110 |
-| DeepSeek without, draft and check | 0.031 | $137 | $558 |
-| GLM, draft and check | 0.013 | $58 | $237 |
+| Way | $ an hour of audio | English | English + Hebrew | $50 does |
+|---|---|---|---|---|
+| Kimi, thinking off | 0.040 | $175 | $716 | 1,240 h |
+| Kimi | 0.081 | $351 | $1,431 | 620 h |
+| DeepSeek with notes (only classes that have them) | 0.0062 | $27 | $110 | 8,000 h |
 
-- These are what openrouter.ai charged, broken-off answers included. Prices of open models move by the day, and a batch price (about half, on the price list) was not tried.
-- **The notes save money as well.** Without them DeepSeek thinks past its limit and writes nothing in about a third of its attempts at "low" effort. With them all seven came out the first time.
+- These are what openrouter.ai charged. Prices of open models move by the day. Hosts of the same model differ up to tenfold; the scripts ask for the cheapest first, and that is not always what they got. Batch prices were not tried.
+- **Notes save money as well.** Without them DeepSeek often thinks past its limit and writes nothing; with them all seven came out the first time.
 - Qwen3.8-27B was dropped: $0.81 for 13 classes, over $1,000 for the archive.
-- DeepSeek V4 Pro, GLM-5.4 and Kimi K3.1 Pro cost 10 to 50 times as much a token and were not tried.
-- The test cost $3.64 at openrouter.ai and $0.03 at Vast.
+- The test cost $7.39 at openrouter.ai and $0.03 at Vast.
 
 ## What to keep in mind
 
 - **The judges are Opus**, as are the notes, the existing guides and the one-pass Opus guides. That may favor all of these. The count of serious faults, each with its place, is firmer than the ranks. Nobody has listened to the audio.
-- Seven classes, one judge each: enough to choose a direction, not to promise a rate. The judges of the two rounds gave the same existing guides 1 and 3 serious faults.
+- Seven to ten classes, one judge each: enough to choose a direction, not to promise a rate. The same guide gets different counts from different judges: DeepSeek with notes 4 and 2 serious faults in all, Kimi 0.9 and 1.3 a class.
 - The existing emunas guides were written from the same notes, so they share their mistakes with the DeepSeek ones.
-- A class needs its notes first. The archive's reading notes (outline and moments, [format.md](format.md)) hold the same things, but were not themselves tried.
+- Hebrew is three classes, all without notes.
 - These are guides of one class in plain paragraphs, not the audited guides of a series in [guides.md](guides.md), and they are in English only.
-- No filter for flagged remarks was tried. A guide must leave out what the reading put on `hold` or `trim`.
+- No filter for flagged remarks was tried. A guide must leave out what the reading put on `hold` or `trim`; a class with no reading has no such flags, so this needs a step of its own before anything is published.
 
 ## If it goes ahead
 
-1. Three to five Hebrew classes and a few English ones with the archive's own notes; the same blind test. Under $1.
-2. One or two guides of each read by the owner.
-3. English first, by value, with a spending cap. Each guide carries `made` (model, prompt version), so that a stronger one replaces it.
+1. The owner reads one or two guides.
+2. The most wanted 700-1,200 hours without notes by Kimi with thinking off, with a spending cap; the classes with notes by DeepSeek, after a test on a few with the archive's own notes.
+3. Each guide carries `made` (model, prompt version), so that a stronger one replaces it.
 4. The notice, in the owner's words (2026-12-25): "Made with AI with a weaker model, אי״ה these will be redone with a stronger model over the next few months."
 
 ## Running it
@@ -84,6 +117,8 @@ cd annotations/scripts/openmodels
 python3 build.py WORK                                      # prompts, transcripts, existing guides
 python3 with_notes.py WORK WORK2                           # the same with notes (emunas classes)
 python3 hosted.py WORK2 OUT deepseek-notes deepseek/deepseek-v4.1-flash-1214 low 0.4 1
+python3 hosted.py WORK OUT kimi-nothink moonshotai/kimi-k3.1-pro none 0.8 1      # thinking off, one pass
+python3 keys.py WORK KEYS moonshotai/kimi-k3.1-pro low 1.2                       # then hosted.py KEYS OUT ...
 python3 blind.py WORK PACKS KEY.json ref=reference deepseek-notes=OUT/deepseek-notes
 # one judge for each folder of PACKS, with judge.md; then
 python3 tally.py VERDICTS.json KEY.json

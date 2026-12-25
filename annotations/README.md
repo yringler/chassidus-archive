@@ -11,6 +11,7 @@ What we make from the transcripts of the archive's classes: summaries, timed out
 | [docs/runbook.md](docs/runbook.md) | How to run a batch, and the test |
 | [docs/guides.md](docs/guides.md) | Study guides: one teacher's classes on one text, as pages to read and print. The ones on the sites are named in `config/release.json` |
 | [instructions/](instructions/common.md) | What the reading agents are told |
+| [docs/open-models.md](docs/open-models.md) | Test (2026-12-25): study guides by cheap open models, judged blind; what they cost |
 | [data/test_set.json](data/test_set.json) | The 60 recordings of the test ([data/README.md](data/README.md)) |
 | `scripts/` | Grading, the checker, the wanted list, the job runner, tests |
 | `scripts/public.py` | The public build: what may leave the private results. `config/release.json` (the languages the owner has switched on) and `config/rights.json` (off switches) decide |
