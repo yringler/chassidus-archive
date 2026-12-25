@@ -12,6 +12,6 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 |---|---|---|
 | [הרב זלמן גופין ישן/שיעורים/לקוטי אמרים תניא/תניא ביתר/תניא הרב גופין ביתר תשפ''א/תניא פרק כ''ז5.WAV](https://drive.google.com/file/d/1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw/view) | **no** | **failed**: nothing decoded |
 
-**Audio summary** (1295 synced files, 1 listed above, 943 with no warning at all): no warnings.
+**Audio summary** (2470 synced files, 1 listed above, 1618 with no warning at all): no warnings.
 
 <!-- END GENERATED REVIEW QUEUE -->
