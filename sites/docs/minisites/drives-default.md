@@ -31,7 +31,7 @@ Canonical rows of the build's own `select`, before and after.
 | reb-chaim-shalom | 8,620 / 4,785 h | 8,740 / 4,894 h |
 | derech-mitzvosecha | 870 / 626 h | 905 / 660 h |
 | likkutei-torah | 2,605 / 1,715 h | 2,698 / 1,795 h |
-| english | 7,823 / 4,267 h | 7,843 / 4,289 h |
+| english | 7,823 / 4,267 h | 8,140 / 4,557 h |
 
 `series` stays pinned to hm, otzer and chasidut. In seven places a course's class is now shown as a copy that links to the longer version on the archive, as with the @chassidus channel.
 
@@ -41,7 +41,7 @@ Canonical rows of the build's own `select`, before and after.
 - **gopin**: farbrengens have a page a year (`/farbrengens/<year>/`); four or more classes of one recording under a heading are one list; Mayonei Yisroel is one row in the Samach-Vav gauge.
 - **hemshechim**: the page of a hemshech's other classes is grouped by maamar.
 - **Files under two minutes** (`drive_stub`, 11) are in no mini-site. They stay in the archive and Explore, flagged.
-- **Language**: most Drive rows have none, because no source says it. They are under "Language not yet known" until the audio pass has read them.
+- **Language**: the Drives seldom say it. The audio pass read 3,445 files on 2026-12-25 (run `lid-g05`; the other 7 are nigunim) and heard a clear language in 3,176: 1,448 Yiddish, 1,400 Hebrew, 328 English. With what folders and names say, 198 of the 3,452 rows still have none. On gopin, 1,033 of his 1,113 Drive classes are now in one of the two language tracks, so a track's classes outside his courses are now a page an area (`/yi/<area>/`, `/he/<area>/`).
 
 ## For the owner
 

@@ -13,7 +13,7 @@ All are site-local and read fields only; the joins they make are listed in `modu
 | module | routes | does |
 |---|---|---|
 | `site:home` | `/` | framework `home` (hero, continue, doors) plus the two track doors, start here (`params.start`) and this season (one card per month, `hidden`; `theme.css` shows the visitor's month from `html[data-month]`) |
-| `site:courses` | `/yi/`, `/he/`, `/courses/` | courses of one track (`params.lang`) or both, in `series_ord` order, with span, classes, parts, hours and progress; a track page also lists its rows in no course, by sefer, farbrengens (a line each, linking to `/farbrengens/`), year and topic, a subheading per chasidut.net series or channel playlist; the Samach-Vav rows there as an outline by maamar (`params.outline`) |
+| `site:courses` | `/yi/`, `/he/`, `/yi/:area/`, `/he/:area/`, `/courses/` | courses of one track (`params.lang`) or both, in `series_ord` order, with span, classes, parts, hours and progress; a track page also links to its rows in no course, an area a page (`:area`: a sefer, farbrengens as a line each linking to `/farbrengens/`, the year, topics), with a group per series or channel playlist; the Samach-Vav rows there as an outline by maamar (`params.outline`) |
 | `site:course` | `/courses/:series/` | one course's classes in order, each a closed group of its parts |
 | `site:tanya` | `/tanya/`, `/tanya/:book/:n/` | the coverage grid; a chapter in two columns |
 | `site:samachvav` | `/samach-vav/`, `/samach-vav/:maamar/` | the gauge over `hemshechim.json`, a row per course (and per chasidut.net series); a maamar in two columns, a subheading per course |

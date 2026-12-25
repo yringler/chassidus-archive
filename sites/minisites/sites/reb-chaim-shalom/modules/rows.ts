@@ -11,6 +11,8 @@
  *   sub?: "series" | "year"                  subheadings inside a group
  *   courses?: true         rows in an Otzer HaChassidus or Heichal Menachem course (lib.ts `allCourses`) all of whose
  *                          rows are kept are listed as links to the course page instead of inline
+ *   program_pages?: true   with group "door": each program's rows are a page of their own (the route's `:program` twin), and
+ *                          this page links to them with their counts (the Yiddish classes, over two pages of rows since 2026-12-25)
  *   intro?, links?: [{href, label}]
  */
 import type { Bilingual } from '@tlt/data/types';
@@ -85,9 +87,8 @@ function split(ctx: SiteCtx, route: RouteConfig): { courses: Course[]; rest: R[]
   });
 }
 
-function groups(ctx: SiteCtx, route: RouteConfig, rows: R[]): Group[] {
+function groups(ctx: SiteCtx, route: RouteConfig, rows: R[], how: unknown = params(route)['group']): Group[] {
   const p = params(route);
-  const how = p['group'];
   const m = new Map<string, { label: string; rows: R[]; rank: number }>();
   for (const r of rows) {
     let k: string;
@@ -114,16 +115,48 @@ function groups(ctx: SiteCtx, route: RouteConfig, rows: R[]): Group[] {
     .map(([k, e]) => ({ id: secId('g-', k), label: `${e.label} ${yearSpan(ctx, e.rows)}`, subs: subs(ctx, e.rows, p['sub']) }));
 }
 
+/** The rows of a `program_pages` route by program, in the programs' order. */
+function byProgram(ctx: SiteCtx, route: RouteConfig): { key: string; label: Bilingual; rows: R[] }[] {
+  const m = new Map<string, R[]>();
+  for (const r of split(ctx, route).rest) {
+    const k = doorOf(ctx, r) ?? 'none';
+    m.set(k, [...(m.get(k) ?? []), r]);
+  }
+  const at = (k: string) => programs(ctx).findIndex((x) => x.key === k);
+  return [...m].sort((a, b) => at(a[0]) - at(b[0])).map(([key, rs]) => ({ key, label: program(ctx, key)?.label ?? { en: 'Other classes', he: 'שיעורים נוספים' }, rows: rs }));
+}
+
+function programList(ctx: SiteCtx, route: RouteConfig): string {
+  return `<ul class="rcs-toc">${byProgram(ctx, route).map((g) => `<li><a href="${esc(`${ctx.base}${route.path}${g.key}/`)}">${ctx.b(g.label)}</a> ${nOf(ctx, g.rows)}</li>`).join('')}</ul>`;
+}
+
+/** One program's page: its series as groups, and the series of one or two classes together under "Other classes". */
+function seriesGroups(ctx: SiteCtx, route: RouteConfig, rs: R[]): Group[] {
+  const n = new Map<string | null, number>();
+  for (const r of rs) n.set(r.series_id, (n.get(r.series_id) ?? 0) + 1);
+  const big = rs.filter((r) => r.series_id && (n.get(r.series_id) as number) > 2);
+  const small = rs.filter((r) => !r.series_id || (n.get(r.series_id) as number) <= 2);
+  if (!big.length) return groups(ctx, route, rs, 'door').map((g) => ({ ...g, label: '', subs: [{ label: null, rows: chron(rs) }] }));
+  return [...groups(ctx, route, big, 'series'), ...(small.length ? [{ id: 'g-other', label: ctx.b({ en: 'Other classes', he: 'שיעורים נוספים' }), subs: [{ label: null, rows: chron(small) }] }] : [])];
+}
+
 const rows: ModuleDef = {
   name: 'site:rows',
   pages(route, ctx) {
     const { rest } = split(ctx, route);
+    const p = params(route);
+    if (route.path.includes(':program')) {
+      const lang = route.title;
+      return byProgram(ctx, route).flatMap((g) => gpages(ctx, route.path.replace(':program', g.key), { program: g.key }, { en: `${g.label.en}${lang ? ` (${lang.en})` : ''}`, he: `${g.label.he}${lang ? ` (${lang.he})` : ''}` }, seriesGroups(ctx, route, g.rows), { program: g.key }));
+    }
+    if (p['program_pages'] === true) return gpages(ctx, route.path, {}, route.title ?? ctx.site.name, []);
     return gpages(ctx, route.path, {}, route.title ?? ctx.site.name, groups(ctx, route, rest));
   },
   render(page, route, ctx) {
     const p = params(route);
     const d = page.data as GPage;
     const all = rowsOf(ctx, route);
+    if (route.path.includes(':program')) return `${pageHead(ctx, ctx.b(page.title), `${ctx.statsHtml(d.all)} ${yearSpan(ctx, d.all)}`)}${gbody(ctx, d)}`;
     const { courses, rest } = split(ctx, route);
     let cs = '';
     if (courses.length && d.paging.page === 1) {
@@ -135,7 +168,7 @@ const rows: ModuleDef = {
       cs = `<section class="rcs-sec"><h2>${ctx.b({ en: 'Whole courses', he: 'קורסים שלמים' })} <span class="ms-n">${ctx.statsHtml(courses.flatMap((c) => c.rows))}</span></h2><ul class="rcs-toc">${items}</ul></section>${rest.length ? `<h2 class="rcs-h2">${ctx.b({ en: 'The other classes', he: 'שאר השיעורים' })} <span class="ms-n">${ctx.statsHtml(rest)}</span></h2>` : ''}`;
     }
     const links = linkLine(ctx, ((p['links'] ?? []) as { href: string; label: Bilingual }[]).map((l) => ({ href: ctx.base + l.href, label: ctx.b(l.label) })));
-    return `${pageHead(ctx, ctx.b(page.title), `${ctx.statsHtml(all)} ${yearSpan(ctx, all)}`)}${links}${intro(ctx, p)}${cs}${gbody(ctx, d)}`;
+    return `${pageHead(ctx, ctx.b(page.title), `${ctx.statsHtml(all)} ${yearSpan(ctx, all)}`)}${links}${intro(ctx, p)}${cs}${p['program_pages'] === true ? programList(ctx, route) : gbody(ctx, d)}`;
   },
 };
 export default rows;
