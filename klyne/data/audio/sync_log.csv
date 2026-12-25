@@ -1,0 +1,2 @@
+﻿started_at,finished_at,elapsed_s,args,normalizer_version,catalog_files,manifest_before,manifest_after,planned,done,failed,bytes_downloaded,bytes_uploaded,audio_hours_encoded,stopped_early
+2026-12-25T00:42:35Z,2026-12-25T01:19:44Z,2229,--project klyne --no-build --max-gb 40 --jobs 5 --show 0 --tmp-dir ../tmp,copy-1,353,0,314,new=314,failed=2;held=106;new=204;skipped=2,2,15493716528,9548921071,185.721,
