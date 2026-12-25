@@ -59,10 +59,6 @@ function shard(ctx: SiteCtx, c: FollowChapter, name: NameOf): FollowShard {
     const r = ctx.model.rows[k.o] as RecordingDetail;
     return { r: ctx.rowData(r), x: label(ctx, r), a: k.away.map(([s, sec]) => [s, index(sec)]) };
   });
-  for (const o of c.unmarked ?? []) {
-    const r = ctx.model.rows[o] as RecordingDetail;
-    classes.push({ r: ctx.rowData(r), x: label(ctx, r), a: [], u: true });
-  }
   return { classes, chapters };
 }
 
@@ -76,7 +72,7 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
   const places = each((p) => `<div class="tn-p" id="p${p}"><span class="tn-pn"><span>${p}</span></span></div>`);
   return `<div class="tn-follow" data-ms-follow="${esc(url)}" data-ms-text="${esc(text)}">
 <link rel="preload" as="fetch" crossorigin href="${esc(text)}">
-<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length + (c.unmarked?.length ?? 0)}</span></button></div>
+<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length}</span></button></div>
 <p class="tn-notice" role="note"><strong>${word('noticeLead')}</strong> ${word('notice')}</p>
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
 <nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria('goTo')}>${nums}</nav>

@@ -1459,8 +1459,6 @@ export interface FollowChapter {
   paras: number;
   /** `o`: the recording. `away`: when it moves to another chapter, and which (`sec`). */
   classes: { o: number; visits: { s: number; e: number; p: number }[]; away: [number, string][] }[];
-  /** Recordings filed under it with no place in it, of the teachers `config/follow.json` `unmarked` names: they play beside the text, and nothing is marked. Absent when there are none. */
-  unmarked?: number[];
 }
 
 /** One file of the texts' Worker (apps/texts): a chapter or maamar, and the classes' places in this very text. */

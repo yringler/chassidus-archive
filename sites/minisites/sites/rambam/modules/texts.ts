@@ -35,9 +35,8 @@ const texts: ModuleDef = {
     });
     const n = openTexts(ctx, BOOK).length;
     const grey = [...parts.values()].flat().some((c) => !c.classes.length) ? ` ${bi('No class has been matched to a chapter in grey.', 'לפרק באפור לא הותאם שיעור.')}` : '';
-    const beside = [...parts.values()].flat().some((c) => c.unmarked?.length) ? ` ${bi('Reb Shloime Schwartzberg’s classes, in English, play beside the text with no mark.', 'שיעוריו של ר׳ שלמה שוורצברג, באנגלית, מתנגנים לצד הטקסט ללא סימון.')}` : '';
-    const legend = `<p class="ms-note">${bi('Open a chapter and play a class: AI marks the place in the printed text as the teacher reads. The marked classes are in Yiddish.',
-      'פותחים פרק ומפעילים שיעור: הבינה המלאכותית מסמנת את המקום בפנים בזמן הקריאה. השיעורים המסומנים באידיש.')}${beside}${grey}</p>`;
+    const legend = `<p class="ms-note">${bi('Open a chapter and play a class: AI marks the place in the printed text as the teacher reads. The classes are in Yiddish.',
+      'פותחים פרק ומפעילים שיעור: הבינה המלאכותית מסמנת את המקום בפנים בזמן הקריאה. השיעורים באידיש.')}${grey}</p>`;
     return `${pageHead(ctx, ctx.b(page.title), `${num(n)} ${bi('chapters and introductions', 'פרקים והקדמות')}`)}${legend}${sections(ctx, secs, { index: 'none', closed: true })}`;
   },
 };

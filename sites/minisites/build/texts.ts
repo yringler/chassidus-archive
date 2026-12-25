@@ -12,7 +12,7 @@ export const FOLLOW_INDEX = '/_shared/follow.json';
 
 const made = new WeakMap<Model, ReadonlyMap<number, string>>();
 
-/** By ordinal: the page of the first chapter a class reads from; of a class with no place, the chapter it is filed under. */
+/** By ordinal: the page of the first chapter a class reads from. */
 export function textPages(model: Model): ReadonlyMap<number, string> {
   const old = made.get(model);
   if (old) return old;
@@ -24,7 +24,6 @@ export function textPages(model: Model): ReadonlyMap<number, string> {
       if (at !== undefined && at < (first.get(k.o)?.at ?? Infinity)) first.set(k.o, { at, page: c.page });
     }
   }
-  for (const c of model.follow?.values() ?? []) if (c.page && c.classes.length) for (const o of c.unmarked ?? []) if (!first.has(o)) first.set(o, { at: 0, page: c.page });
   const out = new Map([...first].map(([o, x]) => [o, x.page]));
   made.set(model, out);
   return out;
@@ -47,11 +46,6 @@ export function followIndex(model: Model): FollowIndex {
         left = away;
       });
     }
-  }
-  // A class with no place anywhere: its chapter, from the start.
-  for (const c of model.follow?.values() ?? []) {
-    const n = c.page ? pages.indexOf(c.page) : -1;
-    if (n >= 0) for (const o of c.unmarked ?? []) at[(model.rows[o] as RecordingDetail).id] ??= [[0, n]];
   }
   for (const l of Object.values(at)) l.sort((a, b) => a[0] - b[0]);
   return { pages, at };

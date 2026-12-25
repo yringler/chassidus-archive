@@ -81,8 +81,7 @@ export function buildAids(x: Input): Aids {
       const all = texts.get(sid) as FollowChapter[];
       if (all[0] !== c) continue;
       const n = classes(all.length > 1 ? [...new Set(all.flatMap((t) => t.classes.flatMap((k) => x.details[k.o] ?? [])))] : rows);
-      const bare = new Set(all.flatMap((t) => t.unmarked ?? [])).size;
-      const aid: Aid = { kind: 'text', href: all.length > 1 && list ? `${list.href}#${textGroup(c)}` : href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}${bare ? ` ${bare} more beside the text with no mark.` : ''}`, `${lead[1]} ${n[1]}${bare ? ` ועוד ${bare === 1 ? 'אחד' : bare} לצד הטקסט ללא סימון.` : ''}`] };
+      const aid: Aid = { kind: 'text', href: all.length > 1 && list ? `${list.href}#${textGroup(c)}` : href, name: AID_NAME.text, line: [`${lead[0]} ${n[0]}`, `${lead[1]} ${n[1]}`] };
       if (subject.get(sid)?.facet === 'piece') onPiece(sid, aid);
       else add(out.subjects, sid, aid);
     }
@@ -91,14 +90,6 @@ export function buildAids(x: Input): Aids {
       const at = k.visits[0]?.s;
       if (!r || at === undefined || (first.get(r.id)?.at ?? Infinity) <= at) continue;
       first.set(r.id, { at, aid: { kind: 'text', href: `${href}?with=${encodeURIComponent(r.id)}`, name: AID_NAME.text, line: lead } });
-    }
-  }
-  // A class with no place in any text still has its chapter's, to read beside it.
-  for (const c of x.follow) {
-    for (const o of c.unmarked ?? []) {
-      const r = x.details[o];
-      if (!r || !c.page || !c.classes.length || first.has(r.id)) continue;
-      first.set(r.id, { at: 0, aid: { kind: 'text', href: `${c.page}?with=${encodeURIComponent(r.id)}`, name: ['The printed text', 'הטקסט בפנים'], line: ['The printed text beside the class. The place is not marked in this class.', 'הטקסט כפי שנדפס, לצד השיעור. בשיעור זה המקום אינו מסומן.'] } });
     }
   }
   for (const [book, { list }] of Object.entries(BOOKS)) {

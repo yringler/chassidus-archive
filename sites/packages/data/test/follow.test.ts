@@ -75,14 +75,6 @@ describe('follow along with the text', () => {
     expect(a).toMatchObject({ n: 0, page: '/rambam/hakdamah/mitzvos-asei/text/', edition: { en: 'W', he: 'ויקי' }, copyright: 'WC', license: 'WL' });
     expect(b).toMatchObject({ n: 1, page: '/rambam/ahava/krias-shema/2/text/', file: '/rambam/ahava.krias_shema.2.json', edition: { en: 'V', he: 'ו' }, copyright: 'C', license: 'L' });
   });
-  it('puts the classes of the teachers in `unmarked` on the chapters they are filed under, but not where they have a place', () => {
-    put('sites/config/follow.json', { langs: ['he'], served: ['tanya'], unmarked: { tanya: [7] } });
-    const filed = recs.map((r, i) => ({ ...r, speaker_id: i === 1 ? 8 : 7, section: ['sec:tanya/x:1'] }) as unknown as RecordingDetail);
-    const [one, two] = buildFollow(sites, filed, subjects, ['he']);
-    // 0 has a place there; 1 is another teacher's; 3 is a copy
-    expect([one?.classes.map((c) => c.o), one?.unmarked]).toEqual([[0], [2]]);
-    expect(two).not.toHaveProperty('unmarked');
-  });
   it('names the files by the ids', () => {
     expect(followPath('tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json');
     expect(textFile('tanya', 'tanya/likkutei_amarim:3')).toBe('/tanya/likkutei_amarim.3.json');

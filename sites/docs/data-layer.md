@@ -446,7 +446,6 @@ What the sites need to build their pages is in `follow/<work>.<section>.json`, o
 - **Only languages in its `langs`.** With none, no file is written, and no site shows a page or a link. Each is its own switch; Hebrew and Yiddish are on. `FOLLOW_LANGS=he,yi npm run build:data` overrides it for a local preview.
 - **Only canonical recordings whose `play.url` is the `audio_url` that was timed.** Another upload of the same class may start at another second.
 - **Only `sure` stays.**
-- **Its `unmarked` teachers also with no place** (2026-12-24). A class of theirs that is filed under a chapter and has no place there is in the chapter's `unmarked`: it plays beside the text, the page says that nothing is marked, and it has the link from its row and from explore. By now one: Reb Shloime Schwartzberg on the Rambam, 1,000 classes on 1,000 chapters. A chapter that has only such classes gets no page by them.
 
 `verify` checks that every class plays, that times are in order and that every paragraph exists. Consumers: the `site:text` pages of tanya ([minisites/tanya.md](minisites/tanya.md#follow-along)), likkutei-torah ([minisites/likkutei-torah.md](minisites/likkutei-torah.md#follow-along)) and rambam ([minisites/rambam.md](minisites/rambam.md#follow-along)), which share `framework/modules/follow-text.ts`; and `/_shared/follow.json` on the collections, from which every player there and explore's knows the page a class is on now (`minisites/build/texts.ts`).
 

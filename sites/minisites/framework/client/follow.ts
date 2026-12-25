@@ -9,7 +9,6 @@
  *   reading now             the paragraph's bar, and a tint on the words
  *   within 3 minutes after  the bar, and a line under the words last read
  *   longer                  the bar alone, and how long ago
- *   a class with no place here (`FollowRow.u`): nothing in the text; the status line says it
  *   before the first place, or in another chapter: nothing in the text; the status line says it
  * It never says that he is "explaining": all that is known is that he is not reading.
  *
@@ -143,9 +142,6 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
         line = L('nowIn', ch ? pick(ch.l, false) : '');
         link = ch?.h ?? null;
         key = `away${place.chapter}`;
-      } else if (place.k === 'unmarked') {
-        line = L('unmarked');
-        key = 'unmarked';
       } else {
         line = L('notYet', `\u2066${clock(place.first)}\u2069`);
         key = 'before';
@@ -231,7 +227,6 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }
 
   const range = (c: FollowClass): string => {
-    if (!c.v.length) return L('unmarked');
     const ps = c.v.map((v) => v[2]);
     const [a, b] = [Math.min(...ps), Math.max(...ps)];
     return a === b ? `${L('paragraph')} ${a}` : `${L('paragraphs')} \u2066${a}–${b}\u2069`;
@@ -252,17 +247,16 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       const title = el('bdi', '', c.r.t);
       line.append(name, ' · ', title, ' · ', el('span', '', range(c)), ' ');
       if (held) line.append(button(L('playFrom', `\u2066${clock(player.core.time)}\u2069`), () => play(c)));
-      else if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0] ?? 0)}\u2069`)}`, () => play(c, c.v[0]?.[0])));
+      else if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0])}\u2069`)}`, () => play(c, c.v[0]?.[0])));
     }
     const read = new Map<number, number>();
-    const known = !!sel?.v.length;
     for (const v of sel?.v ?? []) read.set(v[2], (read.get(v[2]) ?? 0) + 1);
     for (const [p, x] of paras) {
       const n = read.get(p) ?? 0;
       x.e.classList.toggle('is-read', n > 0);
       box.querySelector(`.tn-nums a[href="#p${p}"]`)?.classList.toggle('is-read', n > 0);
-      x.e.classList.toggle('is-unread', known && !n);
-      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${L('paragraph')} ${p}${known ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
+      x.e.classList.toggle('is-unread', !!sel && !n);
+      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${L('paragraph')} ${p}${sel ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
     }
   }
 
@@ -286,7 +280,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       const c = sel;
       const mine = c.v.filter((v) => v[2] === p);
       if (mine.length) for (const v of mine) panel.append(button(L('playFrom', `\u2066${clock(v[0])}\u2069`), () => play(c, v[0])));
-      else panel.append(el('span', '', L(c.v.length ? 'notRead' : 'unmarked')));
+      else panel.append(el('span', '', L('notRead')));
     }
     const n = data.classes.filter((c) => c.v.some((v) => v[2] === p)).length;
     if (n) panel.append(button(`${L('others')} (${n})`, () => openSheet(p)));

@@ -349,8 +349,7 @@ export const FollowChapterC = obj({
   classes: arr(obj({
     o: int, visits: arr(obj({ s: num, e: num, p: int })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sec]', v))),
   })),
-  unmarked: arr(int),
-}, ['unmarked']);
+});
 
 export const CalendarCountsC = obj({
   cal: rec(obj({ occasion: int, delivered: int, both: int })), parsha: rec(int),

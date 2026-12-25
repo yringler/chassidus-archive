@@ -34,12 +34,6 @@ describe('aids', () => {
     expect(a.recordings['r1']?.map((x) => x.href)).toEqual(['/tanya/likkutei-amarim/kabc/text/?with=r1']);
   });
 
-  it('counts apart the classes that play beside the text with no mark, and links them to their chapter', () => {
-    const a = buildAids({ ...base, follow: [chapter('sec:tanya/likkutei_amarim:3', THREE, [cls(0, 5)], { unmarked: [3] })] });
-    expect(a.subjects['sec:tanya/likkutei_amarim:3']?.[0]?.line[0]).toBe('The printed chapter. AI marks the place as the teacher reads. 1 class, Hebrew. 1 more beside the text with no mark.');
-    expect(a.recordings['r3']?.[0]).toMatchObject({ href: `${THREE}?with=r3`, line: [expect.stringContaining('not marked in this class'), expect.anything()] });
-  });
-
   it('has no text link for a chapter with no text page, or with no class', () =>
     expect(buildAids({ ...base, follow: [chapter('sec:other:1', null, [cls(0, 5)]), chapter('sec:tanya/likkutei_amarim:3', THREE, [])] }).subjects).toEqual({}));
 
