@@ -11,7 +11,24 @@
   "drive_audio_or_video": 329,
   "drive_gb": 13.9,
   "r2": "bucket chassidus, prefix kaplan/ (staging/<id>.<ext>)",
-  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 329,
+   "hours": 335.1,
+   "in_r2": 205,
+   "in_r2_hours": 204.8,
+   "held": 124,
+   "held_hours": 130.2,
+   "held_as_copy_of": {
+    "hm": 107,
+    "ytchassidus": 17
+   },
+   "flagged": {
+    "longer": 20,
+    "unclear": 1
+   },
+   "as_of": "2026-12-25"
+  }
  },
  "files": [
   {
@@ -21,6 +38,10 @@
   {
    "path": "data/catalog/files/",
    "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
   },
   {
    "path": "data/sync_state.json",

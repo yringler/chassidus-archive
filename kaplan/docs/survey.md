@@ -4,7 +4,9 @@
 
 **Measured** from file details. 223 mp3 files, 9.8 GB, last modified 2019-07-16 to 2026-07-22 (2019: 25, 2020: 81, 2021: 41, 2022: 7, 2023: 16, 2024: 39, 2025: 7, 2026: 7), in 36 folders: one per maamar.
 
-**Estimated.** Roughly 170 to 340 hours, depending on the bit rate (128 to 64 kbps).
+**Measured, 2026-12-25.** All 329 audio and video files, 335.1 hours. In R2: 205 (204.8 h). Held as copies of recordings we have: 124 (130.2 h), of hm 107, ytchassidus 17. In R2 and flagged: longer 20, unclear 1.
+
+**Estimated before that (2026-12-24).** Roughly 170 to 340 hours, depending on the bit rate (128 to 64 kbps).
 
 **Names.** Windows cannot show some characters in a file name, such as the double quote, so the drive puts another in their place: the folder המשך החודש תרס"ו is listed as "המשך החודש תרס ו". Names here are as the drive shows them.
 

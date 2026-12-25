@@ -12,7 +12,44 @@
   "channel": "https://www.youtube.com/@heichalmenachemmonsey",
   "videos": 1649,
   "r2": "bucket chassidus, prefix heichalmonsey/ (staging/<id>.<ext>)",
-  "stable_key": "item_id: drive:<drive id> or yt:<video id>"
+  "stable_key": "item_id: drive:<drive id> or yt:<video id>",
+  "audio": {
+   "compared": 1428,
+   "hours": 1221.4,
+   "in_r2": 419,
+   "in_r2_hours": 357.4,
+   "held": 1009,
+   "held_hours": 864.0,
+   "held_as_copy_of": {
+    "hm": 671,
+    "ytchassidus": 202,
+    "gurari": 98,
+    "chasidut": 28,
+    "otzer": 9,
+    "heichalmonsey/drive": 1
+   },
+   "flagged": {
+    "longer": 6,
+    "partial": 2,
+    "unclear": 4,
+    "too_short": 2
+   },
+   "as_of": "2026-12-25"
+  },
+  "channel_cover": {
+   "drive": {
+    "videos": 777,
+    "hours": 675.8
+   },
+   "archive": {
+    "videos": 148,
+    "hours": 244.9
+   },
+   "neither": {
+    "videos": 724,
+    "hours": 970.4
+   }
+  }
  },
  "files": [
   {
@@ -22,6 +59,14 @@
   {
    "path": "data/catalog/files/",
    "about": "Drive files as drive-sync reads them"
+  },
+  {
+   "path": "data/audio/files/",
+   "about": "per Drive file: the duplicate check, the R2 key and URL, measured length (the id -> key map)"
+  },
+  {
+   "path": "data/youtube/drive_cover/",
+   "about": "channel videos that the Drive or the archive has, by title and length; drive_cover.json has the counts"
   },
   {
    "path": "data/sync_state.json",

@@ -13,6 +13,7 @@ Then the channel:
 python ytchassidus/scripts/fetch.py update --project mayonei
 python ytchassidus/scripts/build.py update --project mayonei
 python mayonei/scripts/build_catalog.py
+python ytchassidus/scripts/drive_cover.py --project mayonei    # which videos we have already: not downloaded
 python ytchassidus/scripts/audio_check.py run --project mayonei --audio DIR    # a scratch folder outside the repository
 ```
 

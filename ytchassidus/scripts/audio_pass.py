@@ -214,7 +214,7 @@ def allowed(rows):
 
 
 def uncovered(rows):
-    """Without the videos drive_cover.py found on the same source's Drive (its audio sample stays in)."""
+    """Without the videos drive_cover.py found on the Drive or in the archive (its audio sample stays in)."""
     if TARGET is None:
         return rows
     folder = Path(TARGET.data) / 'drive_cover'
@@ -223,7 +223,7 @@ def uncovered(rows):
     if not on or not (folder / 'manifest.json').exists():
         return rows
     skip = {r['video_id'] for r in shards.read_shards(str(folder)) if not r['in_sample']}
-    say(f'{NAME}: {len(skip)} videos are on the Drive by title and length: not downloaded (drive_cover.py)')
+    say(f'{NAME}: {len(skip)} videos are on the Drive or in the archive by title and length: not downloaded (drive_cover.py)')
     return {n: r for n, r in rows.items() if r['video_id'] not in skip}
 
 
