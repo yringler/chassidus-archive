@@ -55,13 +55,16 @@ def stream(path: Path, name: str) -> str | None:
         return None
 
 
-def folder(cfg: dict) -> Path:
-    """The mounted folder, checked to be the Drive folder sync.json names."""
+def folder(cfg: dict, root: str) -> Path:
+    """Where Drive folder `root` is mounted, checked to be that folder. The setting is a path or, for a project with
+    several drive_roots, {"<folder id>": path} (local.json only)."""
     name = cfg["name"]
     var = "DRIVE_LOCAL_" + re.sub(r"\W", "_", name).upper()
     p = os.environ.get(var)
     if not p and SETTINGS.exists():
         p = json.loads(SETTINGS.read_text(encoding="utf-8")).get(name)
+    if isinstance(p, dict):
+        p = p.get(root)
     if not p:
         raise LocalDriveError(f"{name}: say where its folder is mounted, in {var} or drive-sync/work/local.json")
     if os.name == "nt" and not str(p).startswith("\\\\"):
@@ -69,14 +72,14 @@ def folder(cfg: dict) -> Path:
     p = Path(p)
     if not p.is_dir():
         raise LocalDriveError(f"{name}: its folder is not there: is Google Drive running and signed in?")
-    if stream(p, "id") != cfg["drive_root_id"]:
-        raise LocalDriveError(f"{name}: the folder there is not Drive folder {cfg['drive_root_id']}")
+    if stream(p, "id") != root:
+        raise LocalDriveError(f"{name}: the folder there is not Drive folder {root}")
     return p
 
 
-def walk(top: Path, root_id: str) -> list[dict]:
+def walk(top: Path, root_id: str, label: str = "") -> list[dict]:
     """Every folder and file below top, in crawl_drive.py's columns, plus `local` (the path) and `size`, `mtime`."""
-    out = [{"id": root_id, "name": "", "kind": "folder", "parent": None, "path": "", "depth": 0, "local": top}]
+    out = [{"id": root_id, "name": label, "kind": "folder", "parent": None, "path": label, "depth": 0, "local": top}]
     k = 0
     while k < len(out):
         d = out[k]
@@ -103,11 +106,15 @@ def walk(top: Path, root_id: str) -> list[dict]:
 
 def crawl(pdir: Path, cfg: dict, allow_missing: bool = False) -> tuple[int, int]:
     """Write raw/drive_tree.json and raw/drive_sizes.json from the mounted folder. (folders, files)"""
-    top = folder(cfg)
-    items = walk(top, cfg["drive_root_id"])
+    roots = project.roots(cfg, pdir)
+    tops = [(r["id"], r["label"], folder(cfg, r["id"])) for r in roots]
+    items = []
+    for i, label, top in tops:
+        part = walk(top, i, label)
+        if not any(x["kind"] == "file" for x in part):
+            raise LocalDriveError(f"{cfg['name']}: the mounted folder {i} shows no file; nothing written")
+        items += part
     files = [i for i in items if i["kind"] == "file"]
-    if not files:
-        raise LocalDriveError(f"{cfg['name']}: the mounted folder shows no file; nothing written")
     known = {r["item_id"][6:] for r in tables.read_table(pdir / "data" / "items") or []
              if r["item_id"].startswith("drive:") and r["status"] == "live"}
     gone = known - {i["id"] for i in files}
@@ -120,7 +127,8 @@ def crawl(pdir: Path, cfg: dict, allow_missing: bool = False) -> tuple[int, int]
              {"size": i["size"], "content_type": guess.guess_type("x" + Path(i["name"]).suffix.lower())[0],
               "last_modified": formatdate(int(i["mtime"]), usegmt=True), "status": "local", "ok": True} for i in files}
     drop = ("local", "size", "mtime")
-    tree = {"root": cfg["drive_root_id"], "root_titles": [{"id": cfg["drive_root_id"], "title": top.name, "method": "mounted_folder_name"}],
+    tree = {"root": roots[0]["id"], **({"roots": [r["id"] for r in roots]} if len(roots) > 1 else {}),
+            "root_titles": [{"id": i, "title": top.name, "method": "mounted_folder_name"} for i, _, top in tops],
             "complete": True, "crawled_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "items": [{k: v for k, v in i.items() if k not in drop} for i in items]}
     (pdir / "raw").mkdir(parents=True, exist_ok=True)
@@ -132,9 +140,10 @@ def crawl(pdir: Path, cfg: dict, allow_missing: bool = False) -> tuple[int, int]
 def fetch(cfg: dict, fid: str, dest: Path, want_size: int) -> tuple[str, int]:
     """Copy one file off the mounted drive to dest. Checks its size and Drive's MD5. Returns (sha256, bytes)."""
     with _lock:
-        key = cfg["drive_root_id"]
+        key = cfg["name"]
         if key not in _index:
-            _index[key] = {i["id"]: i["local"] for i in walk(folder(cfg), key) if i["kind"] == "file"}
+            _index[key] = {i["id"]: i["local"] for r in project.roots(cfg, cfg["name"])
+                           for i in walk(folder(cfg, r["id"]), r["id"]) if i["kind"] == "file"}
     src = _index[key].get(fid)
     if src is None:
         raise LocalDriveError(f"file {fid} is not in the mounted folder")

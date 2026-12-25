@@ -58,6 +58,30 @@ class LocalDrive(unittest.TestCase):
         everything = b"".join(p.read_bytes() for p in self.P.rglob("*") if p.is_file())
         self.assertNotIn(b"zzcomputer", everything)                            # the computer's path is in no file
 
+    def test_a_second_folder(self):
+        old = self.build()
+        two = self.M.parent / "more"
+        two.mkdir()
+        p = two / "0.mp3"
+        p.write_bytes(b"yy")
+        self.ids.update({two: "ROOT0000002", p: "SECOND00000"})
+        cfg = {k: v for k, v in self.cfg.items() if k != "drive_root_id"}
+        cfg["drive_roots"] = [{"id": "ROOT0000000", "label": "one"}, {"id": "ROOT0000002", "label": "two", "place": "there", "place_method": "x"}]
+        (self.P / "sync.json").write_text(json.dumps(cfg), encoding="utf-8")
+        L.SETTINGS.write_text(json.dumps({"src": {"ROOT0000000": str(self.M), "ROOT0000002": str(two)}}), encoding="utf-8")
+        rows = self.build()
+        self.assertEqual(len(rows), 21)
+        self.assertEqual({i: r["r2_audio_key"] for i, r in rows.items() if i in old}, {i: r["r2_audio_key"] for i, r in old.items()})
+        self.assertEqual((rows["FILE0000003"]["drive_path"], rows["SECOND00000"]["drive_path"]), ("one/a/3.mp3", "two/0.mp3"))
+        self.assertEqual(json.loads((self.P / "data" / "source.json").read_text(encoding="utf-8"))["drive_roots"][1]["place"], "there")
+        L.fetch(cfg, "SECOND00000", self.P / "got", 2)
+        self.assertEqual((self.P / "got").read_bytes(), b"yy")
+        before = self.raw()
+        self.ids[two] = "OTHER000000"                                     # one folder off: nothing is written
+        with self.assertRaises(SystemExit):
+            crawl_drive.main(["--project", str(self.P)])
+        self.assertEqual(before, self.raw())
+
     def test_rename_keeps_the_key(self):
         a = self.build()["FILE0000003"]
         p = self.M / "a" / "3.mp3"
