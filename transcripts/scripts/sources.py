@@ -6,8 +6,9 @@ Read-only: nothing here writes outside transcripts/. One target per recording th
             "yt:<key>" (ytchassidus archive_ids), "cn:<key>" (chasidut archive_ids),
             "yk:<key>" (yoelchazara archive_ids: R' Yoel Kahn's chazaras),
             "gu:<key>" / "ba:<key>" / "mg:<key>" (gurari, baras, mgourarie audio/files, uploaded),
+            "dr:<key>" (archive_ids of the copied Drives, DRIVES below: one code, their keys never meet),
             "zi:<key>" (zichronos recordings that have their own audio: not installments, not same_as)
-  src       hm | otzer | yt | cn | yk | gu | ba | mg | zi
+  src       hm | otzer | yt | cn | yk | dr | gu | ba | mg | zi
   url       audio URL: HM chassidus/data/catalog/items audio_url; otzer otzer/data/catalog/media url;
             yoelchazara archive_ids audio_url; channel and chasidut <project>/data/r2 public_url; gurari, baras,
             mgourarie audio/files public_url (R2); zichronos recordings audio_url
@@ -31,6 +32,7 @@ from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lang_apply import is_niggun  # noqa: E402
 
+DRIVES = ("mayonei", "heichalmonsey", "alperowitz", "klyne", "greenwald", "kaplan")     # drive-sync/scripts/source_fields.py
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -52,6 +54,8 @@ def held_by_main(src, r):
     if not r.get("main_method"):
         return []
     code = {"chasidut": "cn", "yt": "yt"}
+    if src == "dr":
+        return [f"{code.get(r['same_as_src'], 'dr' if r['same_as_src'] in DRIVES else 'rid')}:{r['same_as_id']}"]
     if src == "yk":
         also = [(r["same_as_src"], i) for i in r["same_as_ids"]] + [tuple(x) for x in r.get("same_as_also") or []]
         return [f"{code.get(s, 'rid')}:{i}" for s, i in also]
@@ -120,6 +124,11 @@ def targets():
         if not t["lang"]:  # this source's catalog column is empty where the language was set after it (owner_default: yi)
             t["lang"], t["lang_method"] = r.get("spoken_lang"), r.get("spoken_lang_method")
         out.append(t)
+    for proj in DRIVES:
+        for r in jsonl(f"{proj}/data/archive_ids/*.jsonl"):     # a tier-B same_as (partial, unclear) is a class of its own
+            held = held_by_main("dr", r)
+            copy_of.update({q: f"dr:{r['key']}" for q in held})
+            out.append(_side("dr", r, r["audio_url"], r["audio_bytes"]))
     for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
         cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
         # mgourarie keeps the pre-audio language in catalog/language/ (its files/ rows are at the line cap)

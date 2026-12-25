@@ -425,8 +425,9 @@
    "none":1158
   },
   "spoken_lang_method":{
-   "folder_map":177,
-   "none":1397,
+   "folder_name":177,
+   "none":1396,
+   "none_niggun":1,
    "title_word":65
   },
   "part_no_method":{
@@ -497,6 +498,8 @@
   "course_work_year_new":11,
   "day_after_file":3,
   "event_split":2,
+  "langaudio_niggun":1,
+  "langaudio_open":1638,
   "maamar_not_placed":31,
   "piece_dibur_title":213,
   "piece_dibur_title_new":76,

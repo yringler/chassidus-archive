@@ -44,7 +44,7 @@
    "none":147
   },
   "spoken_lang_method":{
-   "folder_map":63,
+   "folder_name":63,
    "none":143
   },
   "part_no_method":{
@@ -91,6 +91,7 @@
   "course_event_new":9,
   "course_piece_new":22,
   "course_series_new":170,
+  "langaudio_open":206,
   "maamar_not_placed":3,
   "pass_work_not_held":1,
   "piece_dibur_title":17,

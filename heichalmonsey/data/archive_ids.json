@@ -207,7 +207,8 @@
    "none":248
   },
   "spoken_lang_method":{
-   "none":419
+   "none":413,
+   "none_niggun":6
   },
   "part_no_method":{
    "none":52,
@@ -260,6 +261,8 @@
   "course_piece_new":225,
   "course_section_existing":6,
   "course_series_new":121,
+  "langaudio_niggun":6,
+  "langaudio_open":413,
   "maamar_not_placed":29,
   "pass_work_not_held":2,
   "piece_dibur_title":44,

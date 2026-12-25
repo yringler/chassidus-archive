@@ -432,7 +432,7 @@ def build(name, W):
         if g and ceiling and g.isoformat() > ceiling:        # stored before the day it is named for: a class for that day, given earlier
             stats["day_after_file"] += 1
             mo = d = g = None
-        lang, lhow = next(((c, "title_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_map" if m.get("lang") else ""))
+        lang, lhow = next(((c, "title_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_name" if m.get("lang") else ""))
         part, phow = parts_of(MEDIA.sub("", segs[0]))
         src, sid, tier, how, longer = same_as(f)
         q = ["stub"] if (f["duration_s"] or 0) < STUB_S else []
@@ -476,6 +476,7 @@ def build(name, W):
         s = next((s for s in series if s["series_key"] == r["series_key"]), None)
         if r["title_method"] == "folder_and_file" and s and s["name_method"] != "drive_folder":
             r["title"], r["title_method"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}', "series_and_file"
+    language_from_audio(rows, stats)
     propagate_language(rows, series, stats)
     prox = [dict(r, speaker_title="", date_ceiling=r["date_ceiling"] if r["date_precision"] == "day" else None) for r in rows]
     CA.passes_and_events(prox, W.subject_rows, stats)
@@ -613,6 +614,14 @@ def propagate_language(rows, series, stats):
         n = sum(bool(r["spoken_lang"]) for r in by[s["series_key"]])
         if len(got) == 1:
             s["lang"], s["lang_method"] = got.pop(), "rows_all" if n == len(by[s["series_key"]]) else "rows_some"
+
+
+def language_from_audio(rows, stats):
+    """transcripts/data/lang (source code dr) over what a folder says; the folder's word stays in spoken_lang_catalog."""
+    sys.path.append(str(MONO / "transcripts" / "scripts"))
+    import lang_apply
+    for k, v in lang_apply.apply_rows(rows, "dr", id_field="key", empty="", genres_of=lambda r: r["genre"]).items():
+        stats["langaudio_" + k] += v
 
 
 def coverage(rows):
