@@ -5,15 +5,15 @@
  "sorted_by":"key",
  "shard_rows":100,
  "rows":223,
- "bytes":211212,
+ "bytes":210036,
  "fields":[
   "key","drive_id","drive_path","status","r2_audio_key","public_url","method","content_type","match_verdict","same_as","match_score","match_method","head_s","tail_s","extra_s","contained_in","others","matcher","duration_s","warnings",
   "skip_reason","last_error","attempts","quarantined","missing_since","source_format","source_codec","source_bit_rate","source_channels","source_size_bytes","source_sha256","output_size_bytes","output_sha256","synced_at"
  ],
  "built_by":"drive-sync/scripts/sync.py",
  "shards":[
-  {"file":"ids-1834484824-457758195478.jsonl","rows":100,"key_min":1834484824,"key_max":457758195478,"bytes":93926,"sha256":"abb638cbf9f8b907482def1af4ad6e730550941878b0c7ce036112a6fc53889d"},
-  {"file":"ids-462354305483-969349051947.jsonl","rows":100,"key_min":462354305483,"key_max":969349051947,"bytes":95150,"sha256":"76efce7e0133d4d6e6437d5bda72a160e447c675bf024a4478d90b18651217ca"},
-  {"file":"ids-972712561908-1096928833691.jsonl","rows":23,"key_min":972712561908,"key_max":1096928833691,"bytes":22136,"sha256":"8f5af44f115616be110c51054d42cd5b6c85285b967b173236401d4a3f0b2b54"}
+  {"file":"ids-1834484824-457758195478.jsonl","rows":100,"key_min":1834484824,"key_max":457758195478,"bytes":93632,"sha256":"63fcea0dcf2a7d7864ca28f5572488e9f9d1cdfb9c604e0f0f59cd1a9fa3db49"},
+  {"file":"ids-462354305483-969349051947.jsonl","rows":100,"key_min":462354305483,"key_max":969349051947,"bytes":94415,"sha256":"4850ba6bbeb28d11bfd93acc4663eeb45e4c3216f974ad6761a2f02201ac7b3e"},
+  {"file":"ids-972712561908-1096928833691.jsonl","rows":23,"key_min":972712561908,"key_max":1096928833691,"bytes":21989,"sha256":"81152fe9cb4eedb976d0ca2194764a248d8627fd7b621710f674265586ec83a1"}
  ]
 }
