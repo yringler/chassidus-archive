@@ -52,8 +52,11 @@ EN_DATE = re.compile(r"(?<!\d)(\d{1,2}) (" + "|".join(sorted(EN_MONTHS, key=len,
 LATIN_YEAR = re.compile(r"(?<!\d)(57[5-9]\d)(?!\d)")
 SHORT_YEAR = re.compile(r"(?<![א-ת])(?:פ\"?[א-ח]|ע\"[א-ט]|ס\"[א-ט])(?![א-ת\"])")
 # a file name that says nothing without its folder: a number, 'שיעור מס' 12', 'חלק ג'', 'Shiur 3 (160-1)', a recorder's name
+LATIN_MAAMAR_YEAR = re.compile(r"(56[67]\d)")
+MULTI_DAY = {"cal:01-01", "cal:01-10", "cal:01-15", "cal:01-22", "cal:01-23", "cal:03-25", "cal:07-15", "cal:09-06"}     # a festival: more than a day, or not a day of recording
+PREP = re.compile(r"הכנה|לכבוד|לקראת|(?i:hachana|preparation)")
 BARE = re.compile(r"^[\s\d().,_\-–]*(?:(?:שיעור|שיוער|מס'|חלק|פרק|עמוד|מאמר|אות|התוועדות|שמע|shiur|part|perek|page|tanya|audio|vorc|vn|zusha?e?|os|cont|end|"
-                  r"intro|middle|in sefer|m|b|nissan|nisan|of|test review|al ken r|d m|a|c)|[א-ת]{1,3}['\"]?[א-ת]?'?(?![א-ת])|[\s\d().,'\"~_\-–&/])*$", re.I)
+                  r"intro|middle|in sefer|m|b|nissan|nisan|of|test review|al ken r|d m|a|c)|(?:[א-ת]{1,3}|[א-ת]{1,3}['\"][א-ת])'?(?![א-ת])|[\s\d().,'\"~_\-–&/])*$", re.I)
 
 
 def tidy(path):
@@ -88,34 +91,45 @@ class Teachers:
         return out
 
 
-def class_date(texts):
+def cal_text_sids(t):
+    """The title rules on a Drive name: without the number a folder starts with ('02 ג' תמוז' is not 2 Tammuz), and with
+    שמחת בית השואבה as Sukkos (the rules read שמחת as Simchas Torah)."""
+    return CR.title_sids(re.sub(r"^\d+[\s.\-]+(?=\D)", "", t).replace("שמחת בית השואבה", "סוכות"))
+
+
+def class_date(texts, loose=True):
     """(year, month, day, where) a class was given: the first text (file name first, then folders from the inside) that states a day
     with a year after 5752, else the first with such a year; a day with no year takes the year of an outer folder.
+    loose=False (a class on a text): only a whole date or a full year counts. ס"ו on such a folder is the maamar's year, and י"ט כסלו
+    may be its subject. A day is taken without a date beside it only for a farbrengen, and never from a festival's name.
     `where`: 'file' or 'folder'. Months are unified dates.py's."""
     D = CR.unified().D
     day = year = None
     for i, t in enumerate(texts):
         where = "file" if i == 0 else "folder"
         t = EN_DATE.sub(lambda m: f'{D_heb(int(m[1]))} {EN_MONTHS[m[2].lower()]} {year_he(int(m[3]))}', t)
-        late = D.late_dates(t)
-        full = next(((y, m, d) for y, m, d in late if m and d), None)
+        t = re.sub(r"(?<=[a-zA-Z])(?=[א-ת])", " ", t).replace('אד"ש', "אדר ב").replace('אד"ר ', "אדר א ")
+        bare = t if loose else " ".join(re.findall(r"\([^)]*\)", t)) or (t if not PREP.search(t) else "")
+        full = next(((y, m, d) for y, m, d in D.late_dates(bare) if m and d), None)
         if full:
             return (*full, where)
+        late = D.late_dates(t)
         if year is None:
             y = late[0][0] if late else None
             m = LATIN_YEAR.search(t)
             y = y or (int(m[1]) if m else None)
-            if y is None:
+            if y is None and loose:
                 s = SHORT_YEAR.search(t)
                 y = CR.bare_year(("תש" if not s[0].startswith("ש") else "ת") + s[0].replace('"', "")) if s else None
-            if y is None:
-                b = [v for _k, v in CR.bare_years(re.sub(r"[()\[\],\-_|.]", " ", t)) if v > CR.LATE_YEAR]
+            if y is None:                  # תשפו with no quote mark: on a text, only inside brackets
+                b = t if loose else " ".join(re.findall(r"\([^)]*\)", t))
+                b = [v for _k, v in CR.bare_years(re.sub(r"[()\[\],\-_|.]", " ", b)) if v > CR.LATE_YEAR]
                 y = b[-1] if b else None
             if y:
                 year = (y, where)
-        if day is None:
-            days = [s for s in CR.title_sids(t) if re.fullmatch(r"cal:\d\d-\d\d", s)]
-            if len(days) == 1:
+        if day is None and loose and not PREP.search(t):
+            days = [s for s in cal_text_sids(t) if re.fullmatch(r"cal:\d\d-\d\d", s)]
+            if len(days) == 1 and days[0] not in MULTI_DAY:
                 day = days[0]
     if not year:
         return None, None, None, None
@@ -148,22 +162,30 @@ def parts_of(stem):
     p = CR.chelek_part(re.sub(r"\[[^\]]*חלק[^\]]*\]", " ", t))
     if p:
         return p, "title_chelek"
+    whole, t = t, re.sub(r"\[[^\]]*\]|\{[^}]*\}", " ", t)
+    m = re.search(r"(\d{1,2})\s?of\s?\d", t) or re.search(r"#0*(\d{1,3})", t)
+    if m:
+        return int(m[1]), "title_part_word"
     m = re.search(r"(?:שיעור|שיוער|ש'עור)\s*(?:מס'\s*)?(\d{1,3}|[א-ת]{1,2}(?:\"[א-ת])?)'?(?![א-ת\d])|(?:shiur|part)\s*#?(\d{1,3})(?!\d)", t, re.I)
     if m:
         n = UL.heb_or_int(m[1] or m[2])
         if n and n < 200:
             return n, "title_part_word"
-    bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", t).strip()
+    bare = re.sub(r"\([^)]*\)", " ", t).strip()
+    bare = re.sub(r"(?:perek|page|עמוד|פרק)\s*#?\d+(?:-\d+)?\s*[a-z]?$", " ", bare, flags=re.I).strip()      # a chapter or a page is no part
     m = re.search(r"(?<![\d\-/])0*(\d{1,3})\s*(?:$|- (?=(?:R'|הרב)))", bare) or re.match(r"0*(\d{1,3})(?![\d\-/]|\s*(?:page|\d))", bare) or re.search(r"\((\d{1,3})\)", t)
     if m and 0 < int(m[1]) < 500:
         return int(m[1]), "title_number"
-    return None, ""
+    m = re.search(r"\[[^\]]*(?:part|חלק)\s*0*(\d{1,2}|[א-ת]{1,2})(?![א-ת\d])", whole, re.I)
+    n = UL.heb_or_int(m[1]) if m else None
+    return (n, "title_part_word") if n else (None, "")
 
 
 def clean(seg):
     """A folder or file name as a title: no extension, no channel tail, '' and _ as quote marks where they stand for them."""
     s = tidy(MEDIA.sub("", seg.strip()))
     s = re.sub(r"(?<=[א-ת])_(?=[א-ת])", '"', s)
+    s = re.sub(r"\s*לא מסודר", "", s)
     s = re.sub(r"\s*[|•]\s*", " - ", s)
     s = re.sub(r"\s*-?\s*מעייני ישראל(?=\s|$|')", " ", s) if len(s) > 25 else s
     return re.sub(r"\s+", " ", s).strip(" -–")
@@ -212,6 +234,7 @@ class World:
         vocab = json.loads((UDATA / "vocab" / "hemshechim.json").read_text(encoding="utf-8"))
         self.new_placer = lambda: AP.Placer(self.U, self.subject_rows, pieces, set(self.known), dict(self.parent), vocab, sp)
         works = json.loads((UDATA / "vocab" / "works.json").read_text(encoding="utf-8"))["works"]
+        self.maamar_year = {(h["key"], x["key"]): x.get("year") for h in vocab["hemshechim"] for x in h["maamarim"]}
         self.works = {w["id"]: w for w in works}
         self.speakers = {r["speaker_id"]: r for r in shards.read_shards(str(UDATA / "speakers"))}
         self.new = {}
@@ -276,10 +299,15 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
         for n in nums:
             add(f"sec:{m['perek']}:{n}", "title_chapter")
     farb = "genre:farbrengen" in sm
-    for i, text in enumerate(segs[:2]):
-        for s in CR.title_sids(tidy(MEDIA.sub("", text))):
+    for text in segs[:4] if any(x in ("מועדים", 'יו"ט') for x in map(clean, segs)) else segs[:2]:
+        text = tidy(MEDIA.sub("", text))
+        if not farb:                               # '(ו תשרי תשפז)': the day of the class
+            text = re.sub(r"\([^)]*(?:תש|57\d\d)[^)]*\)", " ", text)
+        for s in cal_text_sids(re.sub(r"(הכנה|לכבוד|לקראת)\s+ל?", r"\1 ", text)):
             f = FACET[s.split(":", 1)[0]]
             if f in have or f in ("year", "work", "section") and (works or have & {"year"}):
+                continue
+            if f == "year" and (farb or "genre:niggun" in sm):
                 continue
             if f == "cal" and (works or "genre:maamar" in sm or EN_DATE.search(text)):
                 continue                       # the day a class was given, or a word of the maamar: not what it is about
@@ -295,8 +323,12 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
     hem = None
     dh = next((x for x in (AP_dibur(t) for t in segs[:2]) if x), "")
     if any(placer.H.of_work([w])for w in pick("work:")):
-        for text in filter(None, (m.get("hemshech"), dh, *(HEM_EN(t) for t in segs[:1]))):
+        said = hemshech_words(leaf)
+        yr = LATIN_MAAMAR_YEAR.search(leaf) if said else None
+        for text in filter(None, (m.get("hemshech"), dh, said)):
             got = placer.hemshech(text, pick("work:"))
+            if got and got[1] and text == said and yr and W.maamar_year.get((got[0], got[1])) != int(yr[1]):
+                got = (got[0], None, *got[2:])           # the same opening, of another year's maamar
             if got and (hem is None or got[1]):
                 hem = got
             if hem and hem[1]:
@@ -305,12 +337,20 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
             for s0, m0 in placer.hemshech_sids(hem[0], hem[1]):
                 if not (s0.startswith("piece:") and pick("piece:")):
                     add(s0, m0)
+        elif hem and said and yr and f"year:{yr[1]}" in placer.known:       # not in the hemshech's list yet: a piece of its Rebbe and year
+            for s0, m0 in placer.dibur(key, f'ד"ה {said}', "", [], [], pick("rebbe:") or [f"rebbe:{W.works[pick('work:')[0][5:]]['rebbe']}"], [f"year:{yr[1]}"], speaker=spk)[0]:
+                add(s0, m0)
+                if m0.endswith("_new"):
+                    placer.said.setdefault(s0, said)
         hem = {"hemshech": hem[0], "maamar": hem[1], "method": hem[2]} if hem else None
     elif "genre:maamar" in sm:
         for text, how in ((m.get("maamar"), "folder_map"), (dh, "dibur_title")):
             if not text:
                 continue
             got, drop = placer.dibur(key, f'ד"ה {text}', "", pick("work:"), pick("sec:"), pick("rebbe:"), pick("year:"), speaker=spk)
+            for s0, m0 in got:
+                if m0.endswith("_new"):
+                    placer.said.setdefault(s0, text)       # the words as written, for the new piece's label
             for s0 in drop:
                 sm.pop(s0, None)
             for s0, m0 in got:
@@ -339,16 +379,11 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
     return sm, hem
 
 
-HEM_NAMES = {"toldos": 'ואלה תולדות יצחק'}
-
-
-def HEM_EN(text):
+def hemshech_words(text):
     """The Hebrew opening of a hemshech maamar an English file name gives ('163 - V'Eileh Toldos 5673'), by data/hemshech_names.json."""
     t = re.sub(r"[^a-z]+", " ", MEDIA.sub("", text).lower()).strip()
-    for rx, he in _HEM:
-        if rx.search(t):
-            return he
-    return ""
+    got = [(m.start(), he) for rx, he in _HEM for m in [rx.search(t)] if m]
+    return min(got)[1] if got else ""
 
 
 _HEM = [(re.compile(r["re"]), r["he"]) for r in json.loads((MONO / "drive-sync/data/hemshech_names.json").read_text(encoding="utf-8"))["names"]]
@@ -369,8 +404,9 @@ def build(name, W):
     proj = MONO / name
     rules = load_map(proj / "data/fields_map.json", W)
     files = [r for r in shards.read_shards(str(proj / "data/audio/files")) if r["status"] == "uploaded"]
-    items = {r["key"]: r for r in shards.read_shards(str(proj / "data/items"))}
+    items = {r["item_id"]: r for r in shards.read_shards(str(proj / "data/items"))}
     placer, stats, rows, hems = W.new_placer(), collections.Counter(), [], []
+    placer.said = {}
     for f in sorted(files, key=lambda r: r["key"]):
         path = tidy(f["drive_path"])
         raw = path.split("/")
@@ -387,12 +423,15 @@ def build(name, W):
         stem = clean(segs[0])
         label = folder_label(segs)
         title, thow = (f"{label}: {stem}", "folder_and_file") if BARE.match(stem) and label else (stem, "file_name")
-        y, mo, d, where = class_date([MEDIA.sub("", s) for s in segs])
-        ceiling = (items.get(f["key"], {}).get("modified") or "")[:10] or None
+        y, mo, d, where = class_date([MEDIA.sub("", s) for s in segs], loose="genre:farbrengen" in sm or not any(s.startswith(("work:", "genre:maamar")) for s in sm))
+        ceiling = (items.get("drive:" + f["drive_id"], {}).get("modified") or "")[:10] or None
         g = W.U.D.to_gregorian(y, mo, d) if mo else None
         if y and ceiling and W.U.D.new_year(y) > datetime.date.fromisoformat(ceiling).toordinal() + 30:
             stats["date_after_file"] += 1       # the file was stored before that year began: the year is of something else
             y = mo = d = g = None
+        if g and ceiling and g.isoformat() > ceiling:        # stored before the day it is named for: a class for that day, given earlier
+            stats["day_after_file"] += 1
+            mo = d = g = None
         lang, lhow = next(((c, "title_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_map" if m.get("lang") else ""))
         part, phow = parts_of(MEDIA.sub("", segs[0]))
         src, sid, tier, how, longer = same_as(f)
@@ -426,7 +465,17 @@ def build(name, W):
     for r in rows:
         r["piece"] = [ren.get(s, s) for s in r["piece"]]
         r["subject_methods"] = {ren.get(s, s): v for s, v in r["subject_methods"].items()}
-    series = series_of(name, rows, W, stats)
+    minted = placer.minted_rows()
+    for p in minted:                # 'בכ"ה בכסלו', not the matching form 'בכה בכסלו'
+        said = [w for w in placer.said.get(p["sid"], "").split()][:len(p["label_he"].split())]
+        if [re.sub("['\"]", "", w) for w in said] == p["label_he"].split():
+            p["label_he"] = " ".join(said)
+    labels = {**{k: p["label_he"] for k, p in W.piece.items()}, **{p["sid"]: p["label_he"] for p in minted}}
+    series = series_of(name, rows, W, stats, labels, json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("series_names", {}))
+    for r in rows:                      # 'VENCHO: 2', 'מלוקט ד: 05' -> the maamar's name
+        s = next((s for s in series if s["series_key"] == r["series_key"]), None)
+        if r["title_method"] == "folder_and_file" and s and s["name_method"] != "drive_folder":
+            r["title"], r["title_method"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}', "series_and_file"
     propagate_language(rows, series, stats)
     prox = [dict(r, speaker_title="", date_ceiling=r["date_ceiling"] if r["date_precision"] == "day" else None) for r in rows]
     CA.passes_and_events(prox, W.subject_rows, stats)
@@ -439,7 +488,6 @@ def build(name, W):
             r["pass_key"] = f"{name}:{r['pass_key']}"
         if r["event_key"]:
             r["event_key"] = f"{name}:{r['event_key']}"
-    minted = placer.minted_rows()
     by_sk = {s["series_key"]: s for s in series}
     CA.courses_of(rows, W.subject_rows, W.courses, stats, {p["sid"]: p["label_he"] for p in minted},
                   key_of=lambda r, parent: course_key(r, parent, by_sk), name_of=lambda r, ck, how: by_sk[r["series_key"]]["name"])
@@ -472,7 +520,22 @@ def folder_label(segs):
     return ""
 
 
-def series_of(name, rows, W, stats):
+def year_word(y):
+    return "ת" + year_he(y)[1:] if y else ""
+
+
+def without_teacher(W, label):
+    """A folder's name without its teacher: 'הרב' or 'ר\'' and what follows to the end or a dash, and the teacher's bare name."""
+    s = label
+    for rx, _n in W.teachers.rx:
+        s = re.sub(r"(?:(?<![א-ת])(?:הרב|רב|ר'?)\s+(?:[א-ת]\.\s*)?|\bR(?:abbi|')?\s+)?" + f"(?:{rx.pattern})", " ", s)
+    s = re.sub(r"\(\s*\)|(?:^|\s)(?:הרב|ר'|Rabbi|R')\s*(?=$|[-\[])", " ", s)
+    s = re.sub(r"\[[^\]]*\]\s*$", "", s)
+    s = re.sub(r"\s+", " ", re.sub(r"(\s-)+\s*(?=-|$)", "", s)).strip(" -–")
+    return "" if re.match(r"(?:הרב|ר')\s\S+$", s) else s
+
+
+def series_of(name, rows, W, stats, labels, series_names):
     """A series is a folder's files by one teacher (`folder_speaker`), in order: chapter, part, class day, file name. A folder with one
     file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event."""
     groups = collections.defaultdict(list)
@@ -486,28 +549,54 @@ def series_of(name, rows, W, stats):
         if len(mem) < 2 or last in ("התוועדויות", "1", "באידיש", "בעברית") or re.fullmatch(r"תשפ\"?.", last):
             continue
         skey = f"{CA.IDS.hash_key(name + '|' + folder + '|' + str(spk)):x}"
-        mem.sort(key=lambda r: (min([ord_.get(s, 0) for s in r["section"]] or [0]) if any(m == "title_chapter" for m in r["subject_methods"].values()) else 0,
-                                r["part_no"] or 0, r["recorded_date"] or "", natural(r["path"])) if True else 0)
+        nums = [r["part_no"] for r in mem]
+        by_no = None not in nums and (len(set(nums)) == len(nums) or any("title_chapter" in r["subject_methods"].values() for r in mem))
+        dated = all(r["recorded_date"] for r in mem)
+        mem.sort(key=lambda r: (min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0,
+                                r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", natural(r["path"])))
         for i, r in enumerate(mem, 1):
             r["series_key"], r["series_method"], r["series_pos"] = skey, "folder_speaker", i
         sids = sorted(set.intersection(*[set(r["subject_methods"]) for r in mem]))
         segs = folder.split("/")[::-1]
         label = folder_label(["", *segs]) or clean(segs[0])
-        less = re.sub(r"\s*-?\s*(הרב|ר'|Rabbi|R')\s+[^/]*$", "", label).strip(" -")
+        less = without_teacher(W, label)
         shape = "occasion" if "genre:farbrengen" in sids else "section" if any(s.startswith("piece:") for s in sids) else "course" if any(s.startswith("work:") for s in sids) else "collection"
-        out.append({"key": CA.IDS.hash_key(f"{name}-series|{skey}"), "series_key": skey, "name": less or label, "name_method": "drive_folder",
+        pcs = [s for s in sids if s.startswith("piece:")]
+        given = next((v for k, v in series_names.items() if re.search(k, tidy(folder))), None)
+        if not pcs and (given == "" or (given is None and not less)):       # the folder is only the teacher's name: his miscellany, no series
+            for r in mem:
+                r["series_key"], r["series_method"], r["series_pos"] = "", "", None
+            continue
+        if len(pcs) == 1:                     # the whole folder is one maamar: its name in the archive says more than 'מלוקט ד'
+            y = next((int(s[5:]) for s in sids if s.startswith("year:")), None)
+            sname, show = f'ד"ה {labels[pcs[0]].split(" - ")[0]}' + (f" {year_word(y)}" if y else ""), "piece_label"
+        elif given:
+            sname, show = given, "folder_map"
+        else:
+            sname, show = less or label, "drive_folder"
+            if "genre:farbrengen" in sids and "התוועד" not in sname and not re.search("[a-z]", sname):
+                sname = "התוועדות " + sname
+        out.append({"key": CA.IDS.hash_key(f"{name}-series|{skey}"), "series_key": skey, "name": sname, "name_method": show,
                     "folder": folder, "speaker_id": spk, "sids": sids, "members": len(mem), "hours": round(sum(r["duration_s"] for r in mem) / 3600, 1),
                     "shape": shape, "shape_method": "folder_subjects", "work": CA.deepest_work(sids), "lang": None, "lang_method": ""})
-    # one folder name twice ('ד"ה אחת שאלתי' in three cities): the place, else the outer folder, tells them apart
-    seen = collections.defaultdict(list)
+    # one name twice (the same maamar taught in three years, or in two cities): the year it was taught, the place, else the outer folder
+    seen, mem_of = collections.defaultdict(list), collections.defaultdict(list)
+    for r in rows:
+        mem_of[r["series_key"]].append(r)
     for s in out:
         seen[(s["name"], s["speaker_id"])].append(s)
-    place = {r["series_key"]: r["place_he"] for r in rows if r["series_key"]}
-    for ss in seen.values():
-        if len(ss) > 1:
-            for s in ss:
-                outer = clean(s["folder"].split("/")[-2]) if "/" in s["folder"] else ""
-                s["name"] += f" ({place.get(s['series_key']) or outer})"
+    for ss in [x for x in seen.values() if len(x) > 1]:
+        def only(s, k):
+            v = {r[k] for r in mem_of[s["series_key"]]}
+            return next(iter(v)) if len(v) == 1 else None
+        tell = {"taught": lambda s: year_word(only(s, "taught_year")), "place": lambda s: only(s, "place_he"),
+                "folder": lambda s: next((c for c in (clean(x) for x in s["folder"].split("/")[::-1]) if c not in s["name"]), "")}
+        for how, f in tell.items():
+            got = [f(s) or "" for s in ss]
+            if len(set(got)) == len(ss) or (how == "folder" and any(got)):
+                break
+        for s, g in zip(ss, got):
+            s["name"] += f" ({g})" if g else ""
     out.sort(key=lambda s: s["key"])
     stats["series"] = len(out)
     return out
@@ -539,6 +628,7 @@ def write(name, rows, series, minted, hems, stats):
     d = MONO / name / "data"
     for r in rows:
         r.pop("path", None)
+        r.pop("folder", None)          # items.drive_path and series.folder have it
     for p in minted:
         p["key"] = CA.IDS.hash_key(p["sid"])
         p["items"] = len(p["items"]) if isinstance(p["items"], (list, set)) else p["items"]

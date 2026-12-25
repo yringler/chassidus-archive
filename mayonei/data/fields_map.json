@@ -1,5 +1,14 @@
 {
  "about": "Hand-made: what each folder of the Drive says about the files in it. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches the path (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up.",
+ "series_names": {
+  "שונות/אדמור הזקן/לקו\"ת להבין מש\"כ": "לקוטי תורה: להבין מה שכתוב באוצרות חיים",
+  "תרס\"ו/המשך החודש ס\"ו": "המשך תרס\"ו: החודש",
+  "שיעורים/תרס\"א - ": "ספר המאמרים תרס\"א",
+  "/תש\"ח\\s*$": "ספר המאמרים תש\"ח",
+  "/יו\"ט$": "מועדים",
+  "/רמה ד'$|^רמה ד'/שיעורים$": "",
+  "/תרס\"ו$": "המשך תרס\"ו"
+ },
  "rules": [
   {"re": "^אלעד", "place": "Elad", "place_he": "אלעד"},
   {"re": "^אשדוד", "place": "Ashdod", "place_he": "אשדוד"},
@@ -31,7 +40,7 @@
   {"re": "/תרס\"א - [^/]*/ד\"ה תקעו", "maamar": "תקעו בחדש שופר"},
   {"re": "רבי רש\"ב/תרס\"ה/", "sids": ["work:sefer_hamaamarim", "sec:sefer_hamaamarim:rashab:5665", "year:5665", "rebbe:rashab", "genre:maamar"], "maamar": "יום טוב של ראש השנה"},
   {"re": "/יום טוב של ראש השנה תרס\"ו", "hemshech": "יום טוב של ראש השנה"},
-  {"re": "/תרפ\"ח/", "sids": ["work:sefer_hamaamarim", "sec:sefer_hamaamarim:rayatz:5688", "year:5688", "rebbe:rayatz", "genre:maamar"]},
+  {"re": "/תרפ\"ח/", "sids": ["work:sefer_hamaamarim", "rebbe:rayatz", "genre:maamar"]},
   {"re": "Kuntres Hatefillah", "sids": ["work:kuntres_hatefila"]},
   {"re": "ביאורים בקונטרס העבודה|קונטרס העבודה/", "sids": ["work:kuntres_haavoda"], "drop": ["work:kuntres_hatefila"]},
   {"re": "קונטרס המעיין", "sids": ["work:kuntres_umaayan"]},
@@ -49,6 +58,10 @@
   {"re": "/ציצית/", "sids": ["topic:tzitzis"]},
   {"re": "/תפילין/", "sids": ["topic:tefillin"]},
   {"re": "צמצום הראשון", "sids": ["topic:tzimtzum"]},
-  {"re": "/ניגון התוועדות", "sids": ["genre:niggun"], "drop": ["genre:farbrengen"]}
+  {"re": "/ניגון התוועדות", "sids": ["genre:niggun"], "drop": ["genre:farbrengen"]},
+  {"re": "תקעו בחדש שופר", "maamar": "תקעו בחודש"},
+  {"re": "ולקחתם לכם/", "maamar": "ולקחתם לכם"},
+  {"re": "תודיעני אורח חיים/", "maamar": "תודיעני אורח חיים"},
+  {"re": "חלק הוי' עמו/", "maamar": "חלק הוי' עמו"}
  ]
 }

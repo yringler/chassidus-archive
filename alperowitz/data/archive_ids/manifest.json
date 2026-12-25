@@ -1,0 +1,23 @@
+{
+ "dataset":"archive_ids",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":751,
+ "bytes":1296011,
+ "fields":[
+  "key","drive_id","title","title_method","unified_speaker_id","speaker_method","speaker_name","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","place","place_he",
+  "place_method","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","duration_s","quality","audio_status","audio_url","audio_url_method",
+  "audio_bytes","audio_mime","same_as_src","same_as_id","same_as_method","same_as_tier","same_as_score","main_method","extra_s","pass_key","pass_year","pass_pos","pass_method","pass_work","pass_cycle","course","course_key","course_method","course_join","course_name",
+  "event_key","event_method"
+ ],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-37262001-197953211647.jsonl","rows":153,"key_min":37262001,"key_max":197953211647,"bytes":261752,"sha256":"3b24bc51d797d4bb20cfe2480ed944e0c8f205f168badadea2e35bc0cccfe0ad"},
+  {"file":"ids-198028525823-414283045257.jsonl","rows":152,"key_min":198028525823,"key_max":414283045257,"bytes":261737,"sha256":"70b1f23ad1df0bb666a7ee0427c25667c02a810dfada8c3fc43d1798410547b8"},
+  {"file":"ids-416955684276-635847874131.jsonl","rows":151,"key_min":416955684276,"key_max":635847874131,"bytes":261645,"sha256":"8dc15da46356ec27d2ddc1f49ced362e28fdb45e8e2d3ed358763ecd0c43a172"},
+  {"file":"ids-636640934584-870294678294.jsonl","rows":151,"key_min":636640934584,"key_max":870294678294,"bytes":261740,"sha256":"f6eb249d4fa2186bd54a3f363dff1ec7bb0a8207589e6d6a3a1c041cff8d0304"},
+  {"file":"ids-870460266616-1097281138808.jsonl","rows":144,"key_min":870460266616,"key_max":1097281138808,"bytes":249137,"sha256":"9d20515e2d7d27cba3017c75f0ccf05a7be61301bddc0c4d7b4a2e596a38a238"}
+ ]
+}

@@ -1,5 +1,13 @@
 {
  "about": "Hand-made: what each folder of the Drive says about the files in it. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches the path (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up.",
+ "series_names": {
+  "מוהריי\"צ": "ספר המאמרים תש\"ח",
+  "Ranat": "ספר המאמרים תרנ\"ט",
+  "Sikumim": "המשך תרס\"ו: סיכומים",
+  "Umikne Rav": "המשך תרס\"ו: ומקנה רב",
+  "Likutei Amorim": "לקוטי אמרים תניא",
+  "Shar Hayichud": "שער היחוד והאמונה"
+ },
  "rules": [
   {"re": ".", "speaker": 27},
   {"re": "^farbrengens/", "sids": ["genre:farbrengen"]},

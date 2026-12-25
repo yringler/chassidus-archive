@@ -1,13 +1,15 @@
 {
  "about": "Hand-made: what each folder of the Drive says about the files in it. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches the path (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up.",
+ "series_names": {
+  "סדרה ב": "דרך מצותיך: מצות האמנת אלקות (סדרה ב, תשפ\"ה)"
+ },
  "rules": [
-  {"re": "^הרב חיים שלום דייטש|^הרב לימא", "place": "", "place_he": ""},
   {"re": "Farbrengen|התוועדות", "sids": ["genre:farbrengen"]},
   {"re": "Niggun", "sids": ["genre:niggun"], "drop": ["genre:farbrengen"]},
   {"re": "בשעה שהקדימו תער\"ב", "sids": ["work:hemshech_ayin_beis", "genre:maamar"]},
   {"re": "Eicho Yoshvo Bodod 5731/.*Mamar|/0\\d - Mamar.*Eicho|Mamar.*Eicho.*Os", "maamar": "איכה ישבה", "sids": ["year:5731", "rebbe:rebbe", "genre:maamar"]},
   {"re": "Ashtei Osor 5731", "maamar": "ביום עשתי עשר יום", "sids": ["year:5731", "rebbe:rebbe", "genre:maamar", "work:sefer_hamaamarim_melukat"]},
-  {"re": "Matza Zu 5650", "maamar": "מצה זו", "sids": ["year:5650", "rebbe:rashab", "genre:maamar"], "lang": null},
+  {"re": "Matza Zu 5650", "maamar": "מצה זו", "sids": ["rebbe:rashab", "genre:maamar"], "lang": null},
   {"re": "Chayav Inish|חייב איניש", "sids": ["work:torah_or", "genre:maamar"], "maamar": "חייב אינש"},
   {"re": "Haazinu HaShomayim", "sids": ["work:likkutei_torah", "sec:likkutei_torah:haazinu", "genre:maamar"], "maamar": "האזינו השמים"},
   {"re": "Osri LaGefen|אסרי לגפן", "sids": ["work:torah_or", "sec:torah_or:vayechi", "genre:maamar"], "maamar": "אוסרי לגפן"},
@@ -20,9 +22,9 @@
   {"re": "לקו\"ת ד\"ה ואהי", "sids": ["work:likkutei_torah", "genre:maamar"], "maamar": "ואהיה אצלו אמון"},
   {"re": "קול דודי", "sids": ["work:likkutei_torah", "genre:maamar"], "maamar": "קול דודי"},
   {"re": "צו את בני ישראל", "sids": ["work:likkutei_torah", "sec:likkutei_torah:pinchas", "genre:maamar"], "maamar": "צו את בני ישראל"},
-  {"re": "ויגש אליו יהודה \\[אות", "maamar": "ויגש אליו יהודה", "sids": ["year:5704", "rebbe:rayatz", "genre:maamar"]},
+  {"re": "ויגש אליו יהודה \\[אות", "maamar": "ויגש אליו יהודה", "sids": ["rebbe:rayatz", "genre:maamar"]},
   {"re": "וידבר אלקים תשי\"ג", "maamar": "וידבר אלקים", "sids": ["year:5713", "rebbe:rebbe", "genre:maamar"]},
-  {"re": "ת\"ר נר חנוכה תש\"ד", "maamar": "תנו רבנן נר חנוכה", "sids": ["year:5704", "rebbe:rayatz", "genre:maamar"]},
+  {"re": "ת\"ר נר חנוכה תש\"ד", "maamar": "תנו רבנן נר חנוכה", "sids": ["rebbe:rayatz", "genre:maamar"]},
   {"re": "סידור עם דא\"ח", "sids": ["work:siddur_im_dach", "sec:siddur_im_dach:הלג_בעומר", "genre:maamar"]},
   {"re": "ספר התניא -", "sids": ["work:tanya"]},
   {"re": "אגרת הקודש|Igeres HaKodesh", "sids": ["work:tanya/igeres_hakodesh"], "drop": ["work:tanya"], "perek": "tanya/igeres_hakodesh"},

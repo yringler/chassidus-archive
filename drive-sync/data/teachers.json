@@ -1,7 +1,7 @@
 {
  "about": "Hand-made: the names Drive paths give a teacher -> the archive's speaker. Read by ../scripts/source_fields.py. `re` is a regular expression run on a name with its quote marks and geresh removed. `id` is a unified speaker; `new` a teacher the archive does not have (new_speakers.json). A surname with no first name is listed only where the note says why it can be no one else.",
  "names": [
-  {"re": "(זלמן |ז |רזג|הרב |ר )ג[וא]פין|^גופין|רזג ", "id": 40, "note": "R' Zalman Gopin: the Drive has a folder of his own and names no other Gopin"},
+  {"re": "(זלמן |ז\\.? |רזג|הרב |ר )ג[וא]פין|^גופין|רזג ", "id": 40, "note": "R' Zalman Gopin: the Drive has a folder of his own and names no other Gopin"},
   {"re": "(נפתלי|נפתולי) (ערלנגר|ארלנגר)", "id": 10005},
   {"re": "זוש[אה] הורביץ", "id": 10011},
   {"re": "מנחם דובר?וסקין|מנחם דוברוסקין|דובורסקין", "id": 1547},
