@@ -228,7 +228,8 @@ class World:
         pieces = shards.read_shards(str(UDATA / "pieces"))
         self.piece = {p["sid"]: p for p in pieces}
         sp = collections.defaultdict(collections.Counter)
-        for r in shards.read_shards(str(UDATA / "recordings")):
+        recs = shards.read_shards(str(UDATA / "recordings"))
+        for r in recs:
             if r.get("piece_sid") and r.get("speaker_id") is not None:
                 sp[r["speaker_id"]][r["piece_sid"]] += 1
         vocab = json.loads((UDATA / "vocab" / "hemshechim.json").read_text(encoding="utf-8"))
@@ -244,7 +245,42 @@ class World:
                     self.new[int(x[7:])] = r["speaker_id"]
         self.new_names = {n["new_speaker"]: "הרב " + n["name_he"] for n in json.loads((MONO / "drive-sync/data/new_speakers.json").read_text(encoding="utf-8"))}
         self.teachers = Teachers(json.loads((MONO / "drive-sync/data/teachers.json").read_text(encoding="utf-8")))
+        self.recordings = {}
+        self.dates = {r["rid"]: r for r in shards.read_shards(str(UDATA / "recording_dates"))}
+        for r in recs:
+            self.recordings[("rid", r["rid"])] = dict(r, unified_speaker_id=r["speaker_id"], piece=[r["piece_sid"]] if r["piece_sid"] else [], **{k: v for k, v in (self.dates.get(r["rid"]) or {}).items() if k in DATE_COLS})
+        for src, proj in (("chasidut", "chasidut"), ("yt", "ytchassidus")):
+            for r in shards.read_shards(str(MONO / proj / "data/archive_ids")):
+                self.recordings[(src, r["key"])] = r
         self.courses = shards.read_shards(str(UDATA / "courses"))
+
+
+DATE_COLS = ("taught_year", "recorded_date", "recorded_cal", "date_precision", "date_method")
+
+
+def fill_from_contained(W, r, known, stats):
+    """A longer version becomes the main copy, so it must not know less than the recording inside it: each facet it has nothing for, the
+    teacher and the date come from there (method `from_contained_copy`). When both name a teacher and they differ, the pair is only
+    marked for a look (tier B): one of the two is misfiled, and joining them would hide one."""
+    o = W.recordings.get(("rid" if r["same_as_src"] in ("hm", "otzer") else r["same_as_src"], r["same_as_id"]))
+    if not o:
+        return
+    a, b = r["unified_speaker_id"], o["unified_speaker_id"]
+    if a is not None and b is not None and a != b:
+        r["same_as_tier"], r["same_as_method"], r["main_method"] = "B", "audio_longer_other_teacher", ""
+        stats["longer_other_teacher"] += 1
+        return
+    if a is None and b is not None:
+        r["unified_speaker_id"], r["speaker_method"], r["speaker_name"] = b, "from_contained_copy", ""
+    sm = r["subject_methods"]
+    for f in FACETS:
+        if not r[f]:
+            r[f] = [s for s in o.get(f) or [] if s in known]
+            sm.update({s: "from_contained_copy" for s in r[f]})
+            stats["filled_" + f] += bool(r[f])
+    if not r["taught_year"] and o.get("taught_year"):
+        r.update({k: o.get(k) for k in DATE_COLS})
+        r["date_method"] = "from_contained_copy"
 
 
 def load_map(path, W):
@@ -460,6 +496,8 @@ def build(name, W):
             if row["recorded_cal"] and row["genre"] == ["genre:farbrengen"] and not any(re.fullmatch(r"cal:\d\d-\d\d", c) for c in row["cal"]):
                 row["cal"].append(row["recorded_cal"])
                 sm[row["recorded_cal"]] = "class_day"
+        if longer:
+            fill_from_contained(W, row, W.known, stats)
         rows.append(row)
     ren = placer.canonical_sids()
     for r in rows:

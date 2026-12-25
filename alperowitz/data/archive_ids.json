@@ -54,7 +54,8 @@
    "title_part_word":211
   },
   "same_as_method":{
-   "audio_longer":9,
+   "audio_longer":8,
+   "audio_longer_other_teacher":1,
    "audio_partial":6,
    "audio_unclear":25,
    "none":711
@@ -99,6 +100,7 @@
   "course_work_year_new":38,
   "event_split":1,
   "langaudio_open":751,
+  "longer_other_teacher":1,
   "maamar_not_placed":73,
   "pass_work_not_held":1,
   "piece_dibur_title":466,

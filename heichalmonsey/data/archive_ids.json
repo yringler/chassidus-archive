@@ -9,13 +9,13 @@
   "taught_year":[171,141.2],
   "class_day":[132,113.5],
   "work":[362,318.2],
-  "section":[70,56.5],
+  "section":[72,58.6],
   "piece":[255,228.0],
   "subject_any":[403,346.6],
   "series":[367,311.0],
   "part":[367,306.4],
   "genre":[340,295.8],
-  "event_of_farbrengens":[0,0.0],
+  "event_of_farbrengens":[1,2.4],
   "place":[0,0.0],
   "audio":[419,357.4]
  },
@@ -222,16 +222,19 @@
    "none":407
   },
   "course_method":{
-   "none":37,
+   "event":1,
+   "none":36,
    "piece":255,
    "section":6,
    "series":121
   },
   "event_method":{
-   "none":419
+   "none":418,
+   "occasion_year":1
   }
  },
  "subject_methods":{
+  "cal:from_contained_copy":3,
   "cal:title_classifier":5,
   "genre:folder_map":320,
   "genre:work_genre":20,
@@ -242,14 +245,17 @@
   "rebbe:folder_map":23,
   "rebbe:work_rebbe":354,
   "sec:folder_map":25,
+  "sec:from_contained_copy":2,
   "sec:hemshech_maamar":17,
   "sec:piece_section":28,
   "sec:section_parent":5,
   "topic:folder_map":4,
+  "topic:from_contained_copy":2,
   "work:folder_map":341,
   "work:title_classifier":23,
   "work:work_parent":24,
   "year:folder_map":16,
+  "year:from_contained_copy":1,
   "year:title_classifier":6
  },
  "names_without_a_speaker":{
@@ -257,10 +263,21 @@
   "Rabbi Yankel Goldberg":1
  },
  "stats":{
+  "course_event_new":1,
   "course_piece_existing":30,
   "course_piece_new":225,
   "course_section_existing":6,
   "course_series_new":121,
+  "filled_cal":3,
+  "filled_genre":0,
+  "filled_parsha":0,
+  "filled_persons":0,
+  "filled_piece":0,
+  "filled_rebbe":0,
+  "filled_section":2,
+  "filled_topics":2,
+  "filled_work":0,
+  "filled_year":1,
   "langaudio_niggun":6,
   "langaudio_open":413,
   "maamar_not_placed":29,
