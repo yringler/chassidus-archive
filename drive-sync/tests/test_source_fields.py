@@ -86,7 +86,7 @@ def test_committed():
             assert set(sids) == set(r["subject_methods"]) and set(sids) <= here, (p, r["key"], set(sids) - here)
             for v, m in (("unified_speaker_id", "speaker_method"), ("taught_year", "date_method"), ("part_no", "part_no_method"),
                          ("spoken_lang", "spoken_lang_method"), ("series_key", "series_method"), ("place", "place_method")):
-                assert bool(r[v]) == bool(r[m]), (p, r["key"], v)
+                assert bool(r[v]) == bool(r[m]) or r[m] == "none_niggun", (p, r["key"], v)          # a niggun has no language
             assert not r["series_key"] or r["series_key"] in series
             assert not (r["recorded_date"] and r["date_ceiling"]) or r["recorded_date"] <= r["date_ceiling"]
     assert max(keys.values()) == 1, "a key in two projects"
