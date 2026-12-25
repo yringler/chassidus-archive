@@ -36,7 +36,9 @@
     }},
 
     {"path": "/yi/", "module": "site:courses", "title": {"he": "באידיש", "en": "In Yiddish"}, "params": {"lang": "yi", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}, "intro": {"he": "הקורסים באידיש לפי סדר הלימוד: תניא מפרק י\"ח, אגרת הקודש, תורה אור, לקוטי תורה, המשך תרס\"ו וספר המאמרים.", "en": "The Yiddish courses in reading order: Tanya from chapter 18, Igeres HaKodesh, Torah Or, Likkutei Torah, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/yi/:area/", "module": "site:courses", "params": {"lang": "yi", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}}},
     {"path": "/he/", "module": "site:courses", "title": {"he": "בלשון הקודש", "en": "In Hebrew"}, "params": {"lang": "he", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}, "intro": {"he": "הקורסים בלשון הקודש לפי סדר הלימוד: תניא מפרק א, שער היחוד, תורה אור, לקוטי תורה, קונטרס העבודה, המשך תרס\"ו וספר המאמרים.", "en": "The Hebrew courses in reading order: Tanya from chapter 1, Shaar HaYichud, Torah Or, Likkutei Torah, Kuntres HaAvoda, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/he/:area/", "module": "site:courses", "params": {"lang": "he", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}}},
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"intro": {"he": "רוב מה שלימד הוא קורסים מסודרים, רובם פעם באידיש ופעם בלשון הקודש. כל קורס פותח את שיעוריו לפי הסדר.", "en": "Most of what he taught is ordered courses, most of them once in Yiddish and once in Hebrew. Each course opens its classes in order."}}},
     {"path": "/courses/:series/", "module": "site:course"},

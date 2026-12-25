@@ -5,7 +5,7 @@
   "recordings":751,
   "hours":811.1,
   "speaker":[751,811.1],
-  "spoken_lang":[0,0.0],
+  "spoken_lang":[738,790.3],
   "taught_year":[540,592.9],
   "class_day":[47,77.0],
   "work":[732,758.2],
@@ -23,7 +23,7 @@
   "27":{
    "recordings":751,
    "hours":811.1,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[738,790.3],
    "taught_year":[540,592.9],
    "work":[732,758.2],
    "piece":[524,542.9],
@@ -46,7 +46,10 @@
    "none":211
   },
   "spoken_lang_method":{
-   "none":751
+   "audio_lid":679,
+   "audio_lid_v3":4,
+   "audio_tiebreak":55,
+   "none":13
   },
   "part_no_method":{
    "none":35,
@@ -99,7 +102,8 @@
   "course_work_year_existing":17,
   "course_work_year_new":38,
   "event_split":1,
-  "langaudio_open":751,
+  "langaudio_audio_new":738,
+  "langaudio_open":13,
   "longer_other_teacher":1,
   "maamar_not_placed":73,
   "pass_work_not_held":1,

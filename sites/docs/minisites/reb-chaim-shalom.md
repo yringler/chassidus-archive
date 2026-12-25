@@ -402,7 +402,7 @@ Every row belongs to exactly one program, the first that matches, in `site.json`
 | `/years/`, `/years/:year/`, `/years/:year/:door/` | `site:years` | `pass.year`, else `class_date.taught_year` | the program × year table (5768–5782); a year as program cards; one program in one year, grouped by sefer, area or month |
 | `/luach/`, `/luach/:month/` | `site:luach` | `recorded_cal` month, `cal` occasions | the month × program table; one Hebrew month across the years: its farbrengens as occasion links, the other programs grouped by occasion |
 | `/talks/` | `site:rows` | chasidut `category`, `series_id` | the 198 talks, by category and year |
-| `/yiddish/` | `site:rows` | `l = yi` | 423 rows by program and series, with links to the Yiddish courses |
+| `/yiddish/`, `/yiddish/:program/` | `site:rows` | `l = yi` | the Yiddish courses, then each program with its count, a page a program with its series as groups (2026-12-25: 405 rows outside the courses, over two pages) |
 | `/about/` | `prose` | | rewritten for the new site and sources. No biography (not in the data) |
 
 Redirect stubs (`parents`): `/courses/` → `/sefarim/`, `/sichos/` → `/talks/`, `/lashon-hakodesh/` → `/`, `/sefarim/tanya/` → `/tanya/`.

@@ -5,7 +5,7 @@
   "recordings":232,
   "hours":267.0,
   "speaker":[232,267.0],
-  "spoken_lang":[0,0.0],
+  "spoken_lang":[230,264.8],
   "taught_year":[2,2.7],
   "class_day":[0,0.0],
   "work":[134,145.5],
@@ -23,7 +23,7 @@
   "10033":{
    "recordings":232,
    "hours":267.0,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[230,264.8],
    "taught_year":[2,2.7],
    "work":[134,145.5],
    "piece":[0,0.0],
@@ -43,7 +43,10 @@
    "none":230
   },
   "spoken_lang_method":{
-   "none":232
+   "audio_lid":190,
+   "audio_lid_v3":3,
+   "audio_tiebreak":37,
+   "none":2
   },
   "part_no_method":{
    "none":38,
@@ -79,7 +82,8 @@
  "stats":{
   "course_section_new":3,
   "course_series_new":229,
-  "langaudio_open":232,
+  "langaudio_audio_new":230,
+  "langaudio_open":2,
   "maamar_not_placed":41,
   "series":6
  }

@@ -5,7 +5,7 @@
   "recordings":205,
   "hours":204.8,
   "speaker":[205,204.8],
-  "spoken_lang":[20,22.5],
+  "spoken_lang":[203,202.6],
   "taught_year":[17,18.7],
   "class_day":[0,0.0],
   "work":[192,192.6],
@@ -23,7 +23,7 @@
   "59":{
    "recordings":205,
    "hours":204.8,
-   "spoken_lang":[20,22.5],
+   "spoken_lang":[203,202.6],
    "taught_year":[17,18.7],
    "work":[192,192.6],
    "piece":[203,202.3],
@@ -45,8 +45,9 @@
    "none":188
   },
   "spoken_lang_method":{
-   "from_contained_copy":20,
-   "none":185
+   "audio_lid":198,
+   "audio_tiebreak":5,
+   "none":2
   },
   "part_no_method":{
    "title_part_word":205
@@ -95,7 +96,9 @@
   "filled_section":2,
   "filled_topics":0,
   "filled_year":4,
-  "langaudio_open":205,
+  "langaudio_audio_new":183,
+  "langaudio_audio_same":20,
+  "langaudio_open":2,
   "piece_dibur_title":147,
   "piece_dibur_title_new":17,
   "piece_dibur_title_variant":25,

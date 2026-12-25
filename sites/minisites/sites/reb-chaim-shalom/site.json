@@ -160,8 +160,10 @@
         "intro": {"he": "מה שאינו באחת התוכניות: המיוחדים, שיחות על מועדי השנה, נושאים שונים, והשיחות באוצר החסידות, בהיכל מנחם ובערוץ היוטיוב ‎@chassidus. לפי הקטגוריה בחסידות.נט.", "en": "What is in none of the programs: specials, talks on the festivals, other subjects, and the talks on Otzer HaChassidus, Heichal Menachem and the @chassidus YouTube channel. By chasidut.net's category."}}},
 
     {"path": "/yiddish/", "module": "site:rows", "title": {"he": "באידיש", "en": "In Yiddish"},
-      "params": {"lang": "yi", "group": "door", "sub": "series", "courses": true,
+      "params": {"lang": "yi", "group": "door", "sub": "series", "courses": true, "program_pages": true,
         "intro": {"he": "שיעוריו באידיש: הקורסים בהיכל מנחם, ושאר השיעורים לפי תוכנית.", "en": "His classes in Yiddish: the Heichal Menachem courses, then the other classes by program."}}},
+    {"path": "/yiddish/:program/", "module": "site:rows", "title": {"he": "באידיש", "en": "In Yiddish"},
+      "params": {"lang": "yi", "group": "door", "courses": true}},
 
     {"path": "/guides/", "module": "guide", "title": {"he": "מדריכי לימוד", "en": "Study guides"}, "nav": {"he": "מדריכי לימוד", "en": "Study guides"}},
     {"path": "/guides/:guide/", "module": "guide"},
