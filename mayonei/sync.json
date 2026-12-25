@@ -9,6 +9,12 @@
   "Mayonei Yisroel"
  ],
  "public_base_url": "https://chassidus.torahlearningtools.com/",
+ "raw_pcm": {
+  "1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw": {
+   "sample_rate": 16000,
+   "channels": 2
+  }
+ },
  "youtube": {
   "channel": "https://www.youtube.com/@mayonaiyisroel"
  }

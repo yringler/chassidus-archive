@@ -3,6 +3,7 @@ resource keys, videos and documents, and that the encoded projects' settings are
 
 Run: python drive-sync/tests/test_copy.py    (needs ffmpeg; no network, no R2: the FakeS3 of test_sync.py)
 """
+import wave
 import hashlib, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -46,6 +47,13 @@ def main():
                         "-map", "0:v", "-map", "1:a", "-af", "areverse", "-c:v", "mpeg4", "-c:a", "aac", "-f", "mp4", str(src / "F5")], check=True)
         shutil.copy(src / "F3", src / "F7")                                            # byte for byte
         (src / "F6").write_bytes(b"%PDF-1.4 hello")
+        whole = (src / "F3").read_bytes()
+        (td / "raw.src").write_bytes(whole[whole.index(b"data") + 8:])                 # a WAV that lost its header
+        lost = sync.source_facts(td / "raw.src")["codec"]
+        sync.add_wav_header(td / "raw.src", 8000, 1)
+        with wave.open(str(td / "raw.src")) as w:
+            check(sync.source_facts(td / "raw.src")["codec"] == "pcm_s16le" and w.getnframes() == 200 * 8000 and w.getframerate() == 8000
+                  and whole.endswith(w.readframes(10 ** 7)), f"a lost WAV header is put back and the sound is unchanged (before: {lost})")
         P = td / "newsrc"
         (P / "raw").mkdir(parents=True)
         cfg = {"name": "newsrc", "r2_bucket": "b", "r2_prefix": "newsrc/", "audio_mode": "copy", "artist": "A", "album_format": ["A"],

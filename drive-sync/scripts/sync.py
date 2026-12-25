@@ -35,6 +35,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import wave
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import ExitStack
@@ -274,6 +275,18 @@ def download(fid: str, dest: Path, want_size: int, rkey: str | None = None) -> t
             if i < DOWNLOAD_TRIES - 1:
                 time.sleep(5 * 2 ** i)
     raise DownloadError(f"download failed after {DOWNLOAD_TRIES} tries: {last}")
+
+
+def add_wav_header(src: Path, rate: int, channels: int) -> None:
+    """Put the header back on a WAV that lost it: 16-bit samples alone (`raw_pcm` in sync.json, docs/sync.md)."""
+    out = src.with_suffix(".wavtmp")
+    with src.open("rb") as f, out.open("wb") as g:
+        w = wave.open(g, "wb")
+        w.setnchannels(channels), w.setsampwidth(2), w.setframerate(rate)
+        while b := f.read(1 << 22):
+            w.writeframesraw(b)
+        w.close()
+    os.replace(out, src)
 
 
 def get_source(cfg: dict, row: dict, dest: Path) -> tuple[str, int]:
@@ -935,6 +948,9 @@ class Sync:
         lossless file (LOSSLESS) gives an mp3 of its audio.
         A file the comparison confirms as a recording we already have is `held`: recorded, never uploaded."""
         row, did = job.row, job.drive_id
+        raw = (self.cfg.get("raw_pcm") or {}).get(did)
+        if raw:
+            add_wav_header(src, raw["sample_rate"], raw["channels"])
         facts = source_facts(src)
         fmt, video = facts["format"], facts.pop("video")
         base = {"drive_id": did, "drive_path": row["drive_path"], "ok": True, "warnings": [], "r2_audio_key": None,

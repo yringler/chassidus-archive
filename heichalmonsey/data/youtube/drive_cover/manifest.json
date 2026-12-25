@@ -1,0 +1,14 @@
+{
+ "dataset":"drive_cover",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":33,
+ "bytes":7161,
+ "fields":["n","video_id","drive_item","recording","length_diff_s","title_score","method","in_sample"],
+ "built_by":"ytchassidus/scripts/drive_cover.py",
+ "shards":[
+  {"file":"ids-000040-001430.jsonl","rows":33,"key_min":40,"key_max":1430,"bytes":7161,"sha256":"2b5899ba8a8ebed83573b2a765938dc8658e7a2d158a7865b0a2f5c7100f1a79"}
+ ]
+}

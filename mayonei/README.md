@@ -4,7 +4,7 @@ Classes of many teachers, from the Drive "מעייני ישראל" and the YouTu
 
 Drive: 2509 files, last modified 2022-09-14 to 2026-12-23 (2022: 17, 2023: 350, 2024: 1487, 2025: 341, 2026: 311). Channel: 1159 videos, 1526 hours, listing dates 2022-12-25 to 2026-12-17 (approximate).
 
-**Status, 2026-12-24:** catalog only. The audio has not been compared or copied yet, so nothing here says yet which files the archive already has.
+**Status, 2026-12-25:** every audio and video file of the Drive (2,496) is compared by audio and copied: `data/audio/files/` says for each whether it is in R2 (`uploaded`) or a copy of a recording the archive has (`held`, `same_as`). One WAV had lost its header; `raw_pcm` in `sync.json` gives its format. The channel's videos are not compared yet: `data/youtube/drive_cover/` lists those that the Drive already has by title and length. The spoken language is not detected yet.
 
 | Path | What |
 |---|---|
