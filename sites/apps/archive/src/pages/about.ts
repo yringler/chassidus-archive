@@ -1,5 +1,5 @@
 /**
- * `/about`, `/about/data`, `/about/credits`. A1 (concept-static.md#about).
+ * `/about`, `/about/data`, `/about/credits`, `/about/privacy`. A1 (concept-static.md#about).
  */
 import { definePage, type Ctx, type Model } from '../build/contract';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
@@ -8,7 +8,7 @@ import { NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { MODE_WORDS, notesSettingHtml } from '@tlt/ui/notes-setting';
 import { S, SRC_NAMES } from '../build/strings';
 
-type Which = 'about' | 'data' | 'credits';
+type Which = 'about' | 'data' | 'credits' | 'privacy';
 
 const GURARI_SPEAKER_ID = 73;
 
@@ -53,7 +53,7 @@ function about(ctx: Ctx, model: Model): string {
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
     `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
     aiSetting(ctx) +
-    `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li></ul>`
+    `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li><li><a href="/about/privacy">${ctx.ui(...S.privacy)}</a></li></ul>`
   );
 }
 
@@ -120,10 +120,45 @@ function credits(ctx: Ctx, model: Model): string {
   );
 }
 
+/** Where to write about the sites and the app. */
+const CONTACT = 'admin@torahlearningtools.com';
+
+/**
+ * The privacy policy of the "Chassidus Archive" phone app (lessons2, `apps/chassidus_archive`) and of this site. Its Google Play listing and its
+ * About link here, so the address stays, and the app's part changes with what the app does and with its answers in Play Console
+ * (`store/play-answers.md` there).
+ */
+function privacy(ctx: Ctx): string {
+  const p = (en: string, he: string): string => `<p>${ctx.ui(en, he)}</p>`;
+  const h = (id: string, en: string, he: string): string => `<h2 id="${id}">${ctx.ui(en, he)}</h2>`;
+  return (
+    `<h1>${ctx.ui(...S.privacy)}</h1>` +
+    h('app', 'The Chassidus Archive app', 'האפליקציה Chassidus Archive') +
+    p('The app doesn’t collect any personal information. It has no accounts, no ads, no analytics and no tracking.', 'האפליקציה אינה אוספת שום מידע אישי. אין בה חשבונות, פרסומות, מדידת שימוש או מעקב.') +
+    p(
+      'What you do in it stays on your device: favorites, what you heard and up to where, your settings, and the classes you downloaded. We never receive it. If your phone backs up its apps, that may be part of your own backup. Deleting the app deletes it from the device.',
+      'מה שאתם עושים בה נשאר במכשיר: מועדפים, מה ששמעתם ועד היכן, ההגדרות והשיעורים שהורדתם. המידע אינו מגיע אלינו. אם הטלפון מגבה את האפליקציות שלו, ייתכן שהמידע ייכלל בגיבוי שלכם. מחיקת האפליקציה מוחקת אותו מהמכשיר.',
+    ) +
+    p(
+      'The catalog, the notes and the seforim are inside the app. It connects to the internet only to play or download a class, and the recording comes from wherever its source keeps it: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, or our own storage. As with any download, that server sees your device’s internet address and which recording was asked for. A link to a class’s page opens in your browser.',
+      'הקטלוג, הסיכומים והספרים נמצאים בתוך האפליקציה. היא מתחברת לאינטרנט רק כדי להשמיע או להוריד שיעור, וההקלטה מגיעה מהמקום שבו המקור שומר אותה: היכל מנחם, אוצר החסידות, זכרונות פון רבי׳ן, או האחסון שלנו. כמו בכל הורדה, השרת רואה את כתובת האינטרנט של המכשיר ואיזו הקלטה התבקשה. קישור לעמוד של שיעור נפתח בדפדפן.',
+    ) +
+    h('site', 'This website', 'האתר הזה') +
+    p(
+      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. Recordings come from the same places as in the app.',
+      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+    ) +
+    h('contact', 'Questions', 'שאלות') +
+    `<p>${ctx.ui('Write to', 'כתבו אל')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>` +
+    p('Last changed December 25, 2026.', 'עודכן לאחרונה ב־25 בדצמבר 2026.')
+  );
+}
+
 const PAGES: Record<Which, { path: string; title: string; body: (ctx: Ctx, m: Model) => string; crumb: keyof typeof S }> = {
   about: { path: '/about', title: 'About', body: about, crumb: 'about' },
   data: { path: '/about/data', title: 'The data', body: data, crumb: 'data' },
   credits: { path: '/about/credits', title: 'Credits', body: credits, crumb: 'credits' },
+  privacy: { path: '/about/privacy', title: 'Privacy', body: privacy, crumb: 'privacy' },
 };
 
 export default definePage<Which>({

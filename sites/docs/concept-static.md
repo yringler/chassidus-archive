@@ -73,7 +73,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; the otzer work and topic terms (`../otzer/data/taxonomy/terms.json`; speaker and language terms get no page) |
 | zichronos.app hub | `/sources/zichronos`, `/sources/zichronos/year`, `/sources/zichronos/year/<month key>`, `/sources/zichronos/{full,short,hebrew}`, `/sources/zichronos/subjects`, `/sources/zichronos/subjects/<key>` | **[V]** 255: 1 + 1 + 12 + 3 + 1 + 237 ([zichronos](#zichronos)) |
 | Search | `/search` | 1 |
-| About, data, credits, 404 | `/about`, `/about/data`, `/about/credits`, `/404` | 4 |
+| About, data, credits, privacy, 404 | `/about`, `/about/data`, `/about/credits`, `/about/privacy`, `/404` | 5 |
 | Further pages of lists | `…/page/2` | **[V]** 96 at 200 rows a page (80 speaker slices and scopes, 7 series, 9 otzer terms); no list has a third page ([pagination](#pagination-and-outlines)) |
 
 **Slug rule.** A subject's slug is the part of its `sid` after the facet prefix when that is ASCII (`work:tanya/likkutei_amarim`, `cal:09-19`, `topic:teshuva`), with `:` turned into `/`. **[V]** 4,016 sids contain Hebrew (2,350 pieces, 1,148 sections, 515 tags, 3 works); their slug is `k` + the subject's integer `key` in base 36 (8 characters). The Hebrew label is on the page and in the `<title>`, so nothing is lost but the pretty URL. Speaker slugs come from `name_en`; the 16 speakers with no `name_en` **[V]** get the id alone. The slug after the id is decoration: the build emits only the canonical form.
@@ -89,7 +89,7 @@ Field names are those of `dist/data/v1` ([data-layer.md](data-layer.md)); the so
 - `<html lang="en" dir="ltr">` by default, switchable (see [Hebrew and RTL](#hebrew-and-rtl)).
 - Header: site name, the six sections, a search box (a plain `<form action="/search">`), the language switch.
 - Breadcrumbs under the header, as `<nav aria-label="Breadcrumb">` plus `BreadcrumbList` JSON-LD.
-- Footer: about, data, credits, a link to the interactive site's matching view, and the build's data date.
+- Footer: about, data, credits, privacy, a link to the interactive site's matching view, and the build's data date.
 - One stylesheet, inlined critical part under 6 KB. No web font blocks rendering.
 
 ### Home `/`
@@ -230,7 +230,7 @@ zichronos.app (*Zichronos of the Rebbe*, Reb Michoel Seligson, pipeline d1-11/12
 
 ### About
 
-`/about/data` states the counts, what "the same recording" means, that `year` is the year of the text, and what is unknown; `/about/credits` names both source sites and the teachers. The review queue, overrides and transcript priority are maintainers' data and get no pages (owner decision, [stack.md](stack.md#owner-decisions)).
+`/about/data` states the counts, what "the same recording" means, that `year` is the year of the text, and what is unknown; `/about/credits` names both source sites and the teachers. The review queue, overrides and transcript priority are maintainers' data and get no pages (owner decision, [stack.md](stack.md#owner-decisions)). `/about/privacy` is the privacy policy of this site and of the phone app, whose Google Play listing links to it: keep the address.
 
 ## Navigation and cross-links
 
