@@ -1,0 +1,116 @@
+{
+ "commits": {
+  "shaar": "335b18a7d7b1592beafa27b9eb844fe3f62836ac",
+  "emunas": "3a40321644e372543356bd4a2676e0d0f7aed7e1"
+ },
+ "items": [
+  {
+   "id": "shaar-1",
+   "from": "shaar",
+   "lang": "en",
+   "series": "markel-advanced",
+   "chapter": "chapter_03",
+   "about": "Rabbi Yossi Markel teaches chapter 3 of Shaar HaYichud by the Mitteler Rebbe, in English."
+  },
+  {
+   "id": "shaar-2",
+   "from": "shaar",
+   "lang": "en",
+   "series": "markel-advanced",
+   "chapter": "chapter_27",
+   "about": "Rabbi Yossi Markel teaches chapter 27 of Shaar HaYichud by the Mitteler Rebbe, in English."
+  },
+  {
+   "id": "shaar-3",
+   "from": "shaar",
+   "lang": "en",
+   "series": "walters-5784",
+   "chapter": "chapter_42",
+   "about": "Rabbi Benyamin Walters teaches chapter 42 of Shaar HaYichud by the Mitteler Rebbe, in English."
+  },
+  {
+   "id": "shaar-4",
+   "from": "shaar",
+   "lang": "en",
+   "series": "walters-5784",
+   "chapter": "chapter_50",
+   "about": "Rabbi Benyamin Walters teaches chapter 50 of Shaar HaYichud by the Mitteler Rebbe, in English."
+  },
+  {
+   "id": "emunas-en-1",
+   "from": "emunas",
+   "lang": "en",
+   "shiur": "en-emunah-en-08",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on emunah, in English. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-en-2",
+   "from": "emunas",
+   "lang": "en",
+   "shiur": "en-zmanim-en-yvk-05",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Yom Kippur, in English. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-en-3",
+   "from": "emunas",
+   "lang": "en",
+   "shiur": "en-tanya-en-13",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Tanya, in English. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-en-4",
+   "from": "emunas",
+   "lang": "en",
+   "shiur": "en-parsha-en-vytz-03",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Parshas Vayeitzei, in English. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-yi-1",
+   "from": "emunas",
+   "lang": "yi",
+   "shiur": "yi-tanya-1-23",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Tanya, in Yiddish. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-yi-2",
+   "from": "emunas",
+   "lang": "yi",
+   "shiur": "yi-parshas-hashavua-chks-02",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Parshas Chukas, in Yiddish. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "emunas-yi-3",
+   "from": "emunas",
+   "lang": "yi",
+   "shiur": "yi-zmanim-shbvvs-07",
+   "about": "Harav Moshe Wolfson, the Mashgiach of Mesivta Torah Vodaath, speaks on Shavuos, in Yiddish. Refer to him as \"the Mashgiach\" where a name is needed."
+  },
+  {
+   "id": "archive-he-1",
+   "from": "archive",
+   "lang": "he",
+   "qid": "rid:1010900",
+   "r2_key": "transcripts/rid/1010900/he-72ad623-fp16-beam5-b16-vad2-words-repair.json.gz",
+   "words": 960,
+   "about": "A class in Hebrew on the Rebbe Rashab's hemshech Ayin Beis (Vehaya Eikev Tishme'un)."
+  },
+  {
+   "id": "archive-he-2",
+   "from": "archive",
+   "lang": "he",
+   "qid": "rid:1006012",
+   "r2_key": "transcripts/rid/1006012/he-72ad623-fp16-beam5-b16-vad2-words-repair.json.gz",
+   "words": 1340,
+   "about": "Rabbi Zalman Gopin teaches the maamar Yom Tov Shel Rosh Hashanah 5666 of the Rebbe Rashab, in Hebrew."
+  },
+  {
+   "id": "archive-he-3",
+   "from": "archive",
+   "lang": "he",
+   "qid": "yt:11560",
+   "r2_key": "transcripts/yt/11560/he-72ad623-fp16-beam5-b16-vad2-words-repair.json.gz",
+   "words": 930,
+   "about": "Rabbi Yechezkel Sofer on Parshas Vayigash, in Hebrew."
+  }
+ ]
+}
