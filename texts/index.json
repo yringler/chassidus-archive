@@ -12,7 +12,7 @@
   "data/likkutei_torah-*.jsonl, data/derech_mitzvosecha-*.jsonl": "as torah_or-*.jsonl, for these two sefarim",
   "data/follow_likkutei_torah/*.jsonl, data/follow_derech_mitzvosecha/*.jsonl": "as data/follow/, for the classes on them, shown on the likkutei-torah and derech-mitzvosecha sites",
   "data/rambam-chapters-*.jsonl": "the chapters of the Rambam's Mishneh Torah and the archive's ids for them; no text",
-  "data/follow_rambam/*.jsonl": "as data/follow/, for the Yiddish classes on the Rambam, shown on the rambam site",
+  "data/follow_rambam/*.jsonl": "as data/follow/, for the Yiddish and English classes on the Rambam, shown on the rambam site",
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",
