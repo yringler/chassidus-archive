@@ -10,7 +10,7 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
 Classes are chosen by the catalogs and need a full transcript by the model of the language spoken. A transcript in
 English spells the Hebrew that is read in English letters, so an English class needs one by the Hebrew model as well,
-and is matched by that; without it, it has no row (../docs/follow-rambam.md, "The English classes").
+and is matched by that; without it, it has no row (../docs/follow-english.md).
 """
 import argparse
 import collections

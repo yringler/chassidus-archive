@@ -54,7 +54,7 @@
 | `qid` | the recording, as in `transcripts/data/` (`cn:…`, `rid:…`, `yt:…`) |
 | `status` | `timed`: it has sure places. `none`: it has none. `unusable`: the transcript is too poor to try |
 | `lang` | the language spoken |
-| `by` | the model whose transcript was matched, when it is not that of the language spoken: `he` for an English class ([../docs/follow-rambam.md](../docs/follow-rambam.md#the-english-classes)). Absent in the others |
+| `by` | the model whose transcript was matched, when it is not that of the language spoken: `he` for an English class ([../docs/follow-english.md](../docs/follow-english.md)). Absent in the others |
 | `content_id` | the transcript the times come from |
 | `audio_url`, `audio_sha256`, `audio_s` | the file that was timed. Another copy of the class may start earlier or later, so use the times with this file only |
 | `first` | the second of the first sure reading, or null |

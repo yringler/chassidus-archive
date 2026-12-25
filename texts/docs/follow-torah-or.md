@@ -13,7 +13,7 @@ Where in the printed text of Torah Or a class is, second by second: the whole se
 | Hebrew | 808 | 797 | 11 | 0 | 362 | 84 |
 | Yiddish | 529 | 513 | 15 | 1 | 430 | 56 |
 
-11,844 stays on a paragraph, 10,916 of them sure. These are all the Hebrew and Yiddish classes on Torah Or that have a full transcript. Another 44 are in English and 147 had no transcript.
+11,844 stays on a paragraph, 10,916 of them sure. These are all the Hebrew and Yiddish classes on Torah Or that have a full transcript. 147 had no transcript. The 44 in English are in [follow-english.md](follow-english.md).
 
 ## Cutting the text into maamarim
 
