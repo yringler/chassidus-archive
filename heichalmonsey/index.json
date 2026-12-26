@@ -11,7 +11,7 @@
   "drive_gb": 45.5,
   "channel": "https://www.youtube.com/@heichalmenachemmonsey",
   "videos": 1649,
-  "r2": "bucket chassidus, prefix heichalmonsey/ (staging/<id>.<ext>)",
+  "r2": "bucket chassidus, prefix heichalmonsey/ (audio/<speaker>/<work>/...; map data/r2_layout/)",
   "stable_key": "item_id: drive:<drive id> or yt:<video id>",
   "audio": {
    "compared": 1428,
@@ -86,11 +86,31 @@
   },
   {
    "path": "data/archive_ids/",
-   "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
+   "about": "the archive's fields per copied file and video: teacher, subjects, series, part, date, place (drive-sync/docs/source-fields.md)"
   },
   {
    "path": "data/fields_map.json",
    "about": "by hand: what each folder says about its files"
+  },
+  {
+   "path": "TODO.md",
+   "about": "open work, with the uploads the audio check flagged, to settle from the transcripts"
+  },
+  {
+   "path": "data/youtube/audio_pass/",
+   "about": "the audio pass: one row per video, its verdict, R2 key and hashes"
+  },
+  {
+   "path": "data/youtube/r2/",
+   "about": "where each uploaded mp3 is in R2"
+  },
+  {
+   "path": "data/r2/",
+   "about": "where each copied file and video is in R2: r2_key, public_url, bytes"
+  },
+  {
+   "path": "data/r2_layout/",
+   "about": "the committed id -> readable R2 key map (drive-sync/docs/r2-layout.md); r2_layout.json has the counts"
   }
  ]
 }

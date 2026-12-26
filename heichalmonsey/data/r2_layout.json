@@ -1,0 +1,103 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"heichalmonsey/audio/",
+ "files":802,
+ "by_kind":{
+  "drive":419,
+  "youtube":383
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":694,
+  "speaker_name_translit":65,
+  "unknown":43
+ },
+ "work_method":{
+  "calendar":78,
+  "genre":183,
+  "none":39,
+  "series_only":13,
+  "topic":17,
+  "work_label":472
+ },
+ "section_method":{
+  "cal_label":35,
+  "none":417,
+  "section_hand":6,
+  "section_label":55,
+  "small_folder":273,
+  "topics_label":16
+ },
+ "series_method":{
+  "few":33,
+  "none":285,
+  "repeats":410,
+  "translit":74
+ },
+ "file_prefix_method":{
+  "class_day":342,
+  "series_pos":178,
+  "source_date":282
+ },
+ "title_method":{
+  "latin":309,
+  "latin_cut":26,
+  "translit_dict":188,
+  "translit_dict_cut":6,
+  "translit_dict_less_speaker":43,
+  "translit_dict_less_speaker_cut":25,
+  "translit_letters":91,
+  "translit_letters_cut":56,
+  "translit_letters_less_speaker":38,
+  "translit_letters_less_speaker_cut":20
+ },
+ "folders":{
+  "speakers":78,
+  "works":145,
+  "leaf":188
+ },
+ "leaf_files":{
+  "max":46,
+  "median":2,
+  "one_file":78,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Reb Leima Wilhelm/Hemshech Ayin Beis/2025",46],["Reb Leima Wilhelm/Hemshech Ayin Beis/2026",44],["Reb Leima Wilhelm/Hemshech Ayin Beis/2024",44],["Reb Leima Wilhelm/Hemshech Ayin Beis/2022",38],["Reb Leima Wilhelm/Hemshech Ayin Beis/2023",34],["Unknown Speaker/Yomim Tovim/19 Kislev",30],["Reb Noson Gurary/Topics in Chassidus/13 Principles of Faith",16],["Reb Chaim Shalom Deitch/Shaarei Orah",15],["Rabbi Aharon Asatar/Tanya",13],["Reb Leima Wilhelm/Farbrengens",12],["Reb Chaim Shalom Deitch/Igeres HaTeshuvah",11],["Reb Chaim Shalom Deitch/Kuntres Etz HaChaim",11],["Reb Naftali Greenfeld/Derech Mitzvosecha",11],["Reb Yosef Yitzchok Gurary/Farbrengens",10],["Reb Zalman Gopin/Farbrengens",9]],
+ "largest_speakers":[["Reb Leima Wilhelm",250],["Reb Chaim Shalom Deitch",151],["Unknown Speaker",43],["Reb Noson Gurary",39],["Reb Moshe Eliyohu Gourarie",36],["Reb Ephraim Piekarski (Morristown)",31],["Reb Naftali Greenfeld",25],["Reb Yoel Kahn",19],["Rabbi Aharon Asatar",14],["Reb Mendel Perlow",10],["Reb Yosef Yitzchok Gurary",10],["Reb Zalman Gopin",9],["Reb Leibel Altein",8],["Rabbi Shmuel Avraham HaLevi Alavoyam",7],["Reb Shlomo Zarchi",7]],
+ "without_speaker":43,
+ "without_subject":52,
+ "by_category":{
+  "Hemshech Ayin Beis":228,
+  "Farbrengens":174,
+  "Yomim Tovim":78,
+  "Likkutei Torah":55,
+  "Uncategorized":39,
+  "Torah Or":29,
+  "Likkutei Amarim":25,
+  "Derech Mitzvosecha":18,
+  "Topics in Chassidus":17,
+  "Tanya":17,
+  "Shaarei Orah":15,
+  "Various Topics":13,
+  "Sefer HaMaamarim":12,
+  "Igeres HaTeshuvah":11,
+  "Kuntres Etz HaChaim":11,
+  "Kuntres HaTefillah":9,
+  "Igeres HaKodesh":8,
+  "Kuntres uMaayon":8,
+  "Maamarei Chassidus":7,
+  "Kuntres HaAvodah":6,
+  "Sefer HaMaamarim Melukat":6,
+  "Torah Or - Likkutei Torah":5,
+  "Hemshech Samach Vov":3,
+  "Siddur im Dach":2,
+  "Likkutei Sichos":1,
+  "The Rebbe's Maamarim":1,
+  "Toras Chaim":1,
+  "Shaar HaYichud VehaEmunah":1,
+  "Stories and Memories":1,
+  "Reshimos":1
+ },
+ "max_key_chars":223
+}

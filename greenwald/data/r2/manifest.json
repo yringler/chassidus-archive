@@ -1,0 +1,15 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":232,
+ "bytes":65861,
+ "fields":["key","kind","id","r2_key","public_url","bytes","mime"],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-5685928982-942197552278.jsonl","rows":200,"key_min":5685928982,"key_max":942197552278,"bytes":56694,"sha256":"7d8ae28e466b91abbc9d31155021dddc588837ac3a1f1c20b225f71d04c43fad"},
+  {"file":"ids-942567328594-1088056383653.jsonl","rows":32,"key_min":942567328594,"key_max":1088056383653,"bytes":9167,"sha256":"27f9b01de51efd3deaa8caa7784694d14f8873ffaa8f9e438a0ffe71c5f7329d"}
+ ]
+}

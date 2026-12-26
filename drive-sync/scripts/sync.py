@@ -812,7 +812,7 @@ class Sync:
                 return self.encode(Job("reencode", did, row, m, str(e)), tmp)
             # record first, then delete: a crash in between leaves a duplicate, never a dangling entry
             self.record(did, entry, superseding_key=entry["r2_audio_key"])
-            if old_key and old_key != entry["r2_audio_key"]:
+            if old_key and old_key != entry["r2_audio_key"] and not (act == "move" and getattr(self.a, "keep_old", False)):
                 self.delete_owned(old_key, did)
             return act, job.reason
         return self.encode(job, tmp)
@@ -1132,7 +1132,8 @@ class Sync:
 
     # ---- reconcile: what is in R2 that the manifest does not explain
     def reconcile(self, rows: list[dict], delete: bool) -> dict:
-        keys = [k for k in self.r2.list_keys(project.audio_dir(self.cfg))]
+        # a copied source has objects in staging/ and, once r2_layout.py has given them readable keys, in audio/
+        keys = [k for d in sorted({project.audio_dir(self.cfg), "audio/"}) for k in self.r2.list_keys(d)]
         files = self.manifest["files"]
         by_key = {e["r2_audio_key"]: did for did, e in files.items() if e.get("r2_audio_key")}
         cat_key = {r["drive_id"]: r.get("r2_audio_key") for r in rows}
@@ -1209,9 +1210,12 @@ def main(argv=None) -> int:
     ap.add_argument("--prune", action="store_true",
                     help="delete R2 objects of files gone from Drive (on two crawls 24 h apart, parent folder "
                          "still listed) or no longer audio by name/type; with --reconcile, delete orphans")
+    ap.add_argument("--keep-old", action="store_true",
+                    help="a move copies but leaves the old key in place (so the deployed sites keep working until they "
+                         "read the new keys); delete the old keys later with --reconcile --prune")
     ap.add_argument("--retry-quarantined", action="store_true", help="retry files that failed 3 times")
     ap.add_argument("--reconcile", action="store_true",
-                    help="list <prefix>audio/ and report objects the manifest does not explain; no other work")
+                    help="list <prefix>audio/ (and staging/) and report objects the manifest does not explain; no other work")
     ap.add_argument("--mounted", action="store_true", help="this run reads the files through Google Drive for "
                     "desktop (local_drive.py) instead of the public download; the listing stays public")
     ap.add_argument("--max-gb", type=float, help="stop starting new jobs after G GB of downloads (Drive has a daily quota)")
@@ -1261,10 +1265,11 @@ def main(argv=None) -> int:
     rows = tables.load(pdir, "files")
     if rows is None:
         raise SystemExit(f"{pdir}/data/catalog/files/: no catalog (run without --no-build to build it)")
-    bad = [r["r2_audio_key"] for r in rows if r.get("r2_audio_key")
-           and not r["r2_audio_key"].startswith(cfg["r2_prefix"] + project.audio_dir(cfg))]
+    # a copied source's file is in staging/ until r2_layout.py gives it its readable key under audio/ (source_catalog.py)
+    dirs = tuple(cfg["r2_prefix"] + d for d in {project.audio_dir(cfg), "audio/"})
+    bad = [r["r2_audio_key"] for r in rows if r.get("r2_audio_key") and not r["r2_audio_key"].startswith(dirs)]
     if bad:
-        raise SystemExit(f"catalog keys outside {cfg['r2_prefix']}{project.audio_dir(cfg)}: {bad[:3]}")
+        raise SystemExit(f"catalog keys outside {' or '.join(dirs)}: {bad[:3]}")
     s.catalog_ids = {r["drive_id"] for r in rows}
     s.ctx = crawl_ctx(pdir)
     only_ids = set(filter(None, (a.only or "").split(",")))

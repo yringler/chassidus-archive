@@ -1,6 +1,8 @@
-"""<project>/data/audio/files + fields_map.json -> <project>/data/archive_ids/, series/, pieces/, archive_ids.json: the
-archive's fields for every recording copied from a teacher's Drive (sync.json `audio_mode` copy), so the sites read
-fields and never a path.
+"""<project>/data/audio/files + data/youtube/ + fields_map.json -> <project>/data/archive_ids/, series/, pieces/, r2/, archive_ids.json:
+the archive's fields for every recording copied from a teacher's Drive or channel (sync.json `audio_mode` copy), so the sites read
+fields and never a path. A video counts as a file: its smallest playlist is its folder, its title its file name (the methods say
+`playlist_*` and `video_title`). r2/: where each recording's audio is now (key, kind drive|youtube, id, r2_key, public_url,
+bytes, mime), from data/audio/files/ and data/youtube/r2/; archive_ids/ has no address, so a move in R2 changes only r2/.
 
     python3 -I drive-sync/scripts/source_fields.py mayonei [klyne ...]     (no name: every copied Drive with a map)
 
@@ -33,6 +35,7 @@ sys.path.insert(1, str(MONO / "chasidut" / "scripts"))
 import shards  # noqa: E402
 import archive_rules as CR  # noqa: E402
 import archive_ids as CA  # noqa: E402
+import project as PROJ  # noqa: E402
 import archive_place as AP  # noqa: E402
 import unified_link as UL  # noqa: E402
 
@@ -134,7 +137,7 @@ def class_date(texts, loose=True):
     if not year:
         return None, None, None, None
     if day:     # a day in the file name, its year on the folder: the same as if one text said both
-        name = {v: k for k, v in EN_ORDER.items()}
+        name = {**{v: k for k, v in EN_ORDER.items()}, "13": "אדר ב"}     # cal:13-xx is Adar II
         d = D.late_dates(f'{D_heb(int(day[7:9]))} {name[day[4:6]]} {year_he(year[0])}')
         if d and d[0][1] and d[0][2]:
             return (*d[0], year[1])
@@ -204,14 +207,16 @@ def same_as(row, held):
     """(src, id, tier, method, longer): the archive's recording the audio check found in this one. `longer`: all of it is here and more
     (tier A, and this one is the main recording: owner, 2026-12-22). partial and unclear say only 'look' (tier B)."""
     v = row["match_verdict"]
-    if v == "longer" and row["same_as"].partition(":")[2] in held and "/drive:" in row["same_as"]:
-        row = dict(row, same_as=held[row["same_as"].partition(":")[2]])       # a file we did not copy: what that one is a copy of
+    for _ in range(3):      # a file or video a copied source did not copy (no row): what that one is a copy of, which may be held too
+        if v in ("longer", "partial", "unclear") and row["same_as"].partition(":")[2] in held and ("/drive:" in row["same_as"] or "/yt:" in row["same_as"]):
+            row = dict(row, same_as=held[row["same_as"].partition(":")[2]])
     if v not in ("longer", "partial", "unclear") or not row["same_as"]:
         return "", None, "", "", False
-    src, _, i = row["same_as"].rpartition(":") if "/drive:" not in row["same_as"] else ("drive", "", "")
+    src, _, i = row["same_as"].rpartition(":") if "/drive:" not in row["same_as"] and "/yt:" not in row["same_as"] else ("drive", "", "")
     if src == "drive":
-        proj, _, did = row["same_as"].partition("/drive:")
-        src, i = proj, shards_key(did)
+        kind = "/drive:" if "/drive:" in row["same_as"] else "/yt:"
+        proj, _, did = row["same_as"].partition(kind)
+        src, i = proj, shards_key(did if kind == "/drive:" else "yt:" + did)
     src = SRC_OF.get(src, src)
     if not str(i).isdigit() or int(i) == row.get("key"):        # its own key: the file we did not copy is a copy of this one
         return "", None, "", "", False
@@ -262,6 +267,9 @@ class World:
         self.courses = shards.read_shards(str(UDATA / "courses"))
 
 
+# a video's title is its file name, its playlist its folder: the same rules, said of a video
+VIDEO_METHOD = {"file_name": "video_title", "folder_name": "playlist_name", "folder_and_file": "playlist_and_title",
+                "drive_file_name": "video_title", "drive_folder_name": "playlist_name"}
 DATE_COLS = ("taught_year", "recorded_date", "recorded_cal", "date_precision", "date_method")
 
 
@@ -473,13 +481,62 @@ def AP_dibur(text):
     return " ".join(toks)
 
 
+def table(path):
+    return shards.read_shards(str(path)) if (path / "manifest.json").exists() else []
+
+
+def videos(proj, items):
+    """The channel's videos in R2 (ytchassidus/scripts/audio_pass.py --project), as rows shaped like data/audio/files/ ones. A video's
+    folder is its smallest playlist (the most particular: 'Hechaltzu', not 'Maamarim'), with its place there (`pl_pos`)."""
+    pls = {p["playlist_id"]: p for p in table(proj / "data/youtube/playlists")}
+    r2 = {r["video_id"]: r for r in table(proj / "data/youtube/r2")}
+    out, held = [], {}
+    for r in table(proj / "data/youtube/audio_pass"):
+        m = r.get("match") or {}
+        if r["state"] == "skipped_copy":
+            held[r["video_id"]] = r["same_as"]
+        if r["state"] != "uploaded":
+            continue
+        it = items.get("yt:" + r["video_id"])
+        if it is None:
+            raise SystemExit(f"{proj.name}: video {r['video_id']} is in R2 (youtube/audio_pass/) but not in data/items/: rebuild the catalog first")
+        inside = [(pls[p], pos) for p, pos in it.get("playlists") or [] if p in pls]
+        pl, pos = min(inside, key=lambda x: (x[0]["videos"], x[0]["pn"])) if inside else (None, None)
+        title = re.sub(r"[/\\]", "-", it["title"])
+        out.append({"key": it["key"], "drive_id": "", "video_id": r["video_id"], "drive_path": f"{pl['title'].replace('/', '-')}/{title}" if pl else title,
+                    "pl_pos": pos, "duration_s": r["out_duration_s"] or r["duration_s"], "public_url": (r2.get(r["video_id"]) or {}).get("public_url") or PROJ.public_url(PROJ.load_config(proj), r["r2_key"]), "r2_audio_key": r["r2_key"],
+                    "output_size_bytes": r["bytes"], "content_type": "audio/mpeg", "match_verdict": m.get("verdict") or "",
+                    "same_as": m.get("same_as") or "", "match_score": m.get("score"), "extra_s": m.get("extra_s"),
+                    "uploaded": r["yt_upload_date"]})
+    return out, held
+
+
+def held_of(proj):
+    """Drive id or video id -> what it is a copy of, for the files and videos a copied source holds and did not upload."""
+    out = {r["drive_id"]: r["same_as"] for r in table(proj / "data/audio/files") if r["status"] == "held"}
+    out.update({r["video_id"]: r["same_as"] for r in table(proj / "data/youtube/audio_pass") if r["state"] == "skipped_copy"})
+    return out
+
+
+def all_held(own):
+    """held_of every copied source (sync.json "audio_mode": "copy"), the project being built last: a same_as may name another source's file."""
+    out = {}
+    for sj in sorted(MONO.glob("*/sync.json")):
+        if sj.parent != own and json.loads(sj.read_text(encoding="utf-8")).get("audio_mode") == "copy":
+            out.update(held_of(sj.parent))
+    return {**out, **held_of(own)}
+
+
 def build(name, W):
     proj = MONO / name
     rules = load_map(proj / "data/fields_map.json", W)
-    files = [r for r in shards.read_shards(str(proj / "data/audio/files")) if r["status"] == "uploaded"]
-    held = {r["drive_id"]: r["same_as"] for r in shards.read_shards(str(proj / "data/audio/files")) if r["status"] == "held"}
+    drive = table(proj / "data/audio/files")
+    files = [r for r in drive if r["status"] == "uploaded"]
     items = {r["item_id"]: r for r in shards.read_shards(str(proj / "data/items"))}
-    placer, stats, rows, hems = W.new_placer(), collections.Counter(), [], []
+    vids, _ = videos(proj, items)
+    files += vids
+    held = all_held(proj)
+    placer, stats, rows, hems, located = W.new_placer(), collections.Counter(), [], [], []
     placer.said = {}
     for f in sorted(files, key=lambda r: r["key"]):
         path = tidy(f["drive_path"])
@@ -490,7 +547,7 @@ def build(name, W):
             if rx.search(path):
                 m["sids"] = [s for s in m["sids"] if s not in r.get("drop", [])] + [s for s in r.get("sids", []) if s not in m["sids"]]
                 m.update({k: v for k, v in r.items() if k not in ("re", "sids", "drop")})
-        spk, spk_how, spk_name = speaker_of(W, segs, m.get("speaker"))
+        spk, spk_how, spk_name = (m["speaker"], "folder_map", "") if m.get("speaker_fixed") else speaker_of(W, segs, m.get("speaker"))
         sm, hem = subjects_of(W, placer, f["key"], segs, m, spk, stats)
         if hem:
             hems.append({"key": f["key"], **hem})
@@ -498,7 +555,8 @@ def build(name, W):
         label = folder_label(segs)
         title, thow = (f"{label}: {stem}", "folder_and_file") if BARE.match(stem) and label else (stem, "file_name")
         y, mo, d, where = class_date([MEDIA.sub("", s) for s in segs], loose="genre:farbrengen" in sm or not any(s.startswith(("work:", "genre:maamar")) for s in sm))
-        ceiling = (items.get("drive:" + f["drive_id"], {}).get("modified") or "")[:10] or None
+        video = bool(f.get("video_id"))
+        ceiling = f["uploaded"] if video else (items.get("drive:" + f["drive_id"], {}).get("modified") or "")[:10] or None
         g = W.U.D.to_gregorian(y, mo, d) if mo else None
         if y and ceiling and W.U.D.new_year(y) > datetime.date.fromisoformat(ceiling).toordinal() + 30:
             stats["date_after_file"] += 1       # the file was stored before that year began: the year is of something else
@@ -510,7 +568,7 @@ def build(name, W):
         part, phow = parts_of(MEDIA.sub("", segs[0]))
         src, sid, tier, how, longer = same_as(f, held)
         q = ["stub"] if (f["duration_s"] or 0) < STUB_S else []
-        row = {"key": f["key"], "drive_id": f["drive_id"], "path": f["drive_path"], "title": title, "title_method": thow,
+        row = {"key": f["key"], "drive_id": f["drive_id"], "video_id": f.get("video_id", ""), "pl_pos": f.get("pl_pos"), "path": f["drive_path"], "title": title, "title_method": thow,
                "unified_speaker_id": spk, "speaker_method": spk_how, "speaker_name": spk_name}
         for fc in FACETS:
             row[fc] = [s for s in sm if FACET[s.split(":", 1)[0]] == fc]
@@ -520,9 +578,9 @@ def build(name, W):
             "folder": "/".join(raw[:-1]), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
             "taught_year": y, "recorded_date": g.isoformat() if g else None,
             "recorded_cal": None, "date_precision": "day" if g else "hebrew_year" if y else None,
-            "date_method": f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": "source_file_date" if ceiling else "",
+            "date_method": f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": ("youtube_upload_date" if video else "source_file_date") if ceiling else "",
             "spoken_lang": lang, "spoken_lang_method": lhow, "duration_s": round(f["duration_s"]), "quality": q, "audio_status": "ok",
-            "audio_url": f["public_url"], "audio_bytes": f["output_size_bytes"], "audio_mime": f["content_type"],
+            "audio_bytes": f["output_size_bytes"], "audio_mime": f["content_type"],
             "same_as_src": src, "same_as_id": sid, "same_as_method": how, "same_as_tier": tier,
             "same_as_score": f["match_score"] if src else None, "main_method": "audio_longer" if longer and (f["extra_s"] or 0) >= MAIN_S else "", "extra_s": f["extra_s"] if longer else None,
             "pass_key": "", "pass_year": None, "pass_pos": None, "pass_method": "", "pass_work": "", "pass_cycle": "",
@@ -536,6 +594,11 @@ def build(name, W):
                 sm[row["recorded_cal"]] = "class_day"
         if longer:
             fill_from_contained(W, row, W.known, stats)
+        located.append({"key": f["key"], "kind": "youtube" if video else "drive", "id": f.get("video_id") or f["drive_id"], "r2_key": f["r2_audio_key"],
+                      "public_url": f["public_url"], "bytes": f["output_size_bytes"], "mime": f["content_type"]})
+        if video:
+            for k in ("title_method", "speaker_method", "date_method", "spoken_lang_method"):
+                row[k] = VIDEO_METHOD.get(row[k], row[k])
         rows.append(row)
     ren = placer.canonical_sids()
     for r in rows:
@@ -553,8 +616,9 @@ def build(name, W):
     series = series_of(name, rows, W, stats, labels, json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("series_names", {}))
     for r in rows:                      # 'VENCHO: 2', 'מלוקט ד: 05' -> the maamar's name
         s = next((s for s in series if s["series_key"] == r["series_key"]), None)
-        if r["title_method"] == "folder_and_file" and s and s["name_method"] != "drive_folder":
-            r["title"], r["title_method"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}', "series_and_file"
+        if r["title_method"] in ("folder_and_file", "playlist_and_title") and s and s["name_method"] not in ("drive_folder", "playlist"):
+            r["title"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}'
+            r["title_method"] = "series_and_title" if r["video_id"] else "series_and_file"
     language_from_audio(rows, stats)
     propagate_language(rows, series, stats)
     prox = [dict(r, speaker_title="", date_ceiling=r["date_ceiling"] if r["date_precision"] == "day" else None) for r in rows]
@@ -571,7 +635,7 @@ def build(name, W):
     by_sk = {s["series_key"]: s for s in series}
     CA.courses_of(rows, W.subject_rows, W.courses, stats, {p["sid"]: p["label_he"] for p in minted},
                   key_of=lambda r, parent: course_key(r, parent, by_sk), name_of=lambda r, ck, how: by_sk[r["series_key"]]["name"])
-    write(name, rows, series, minted, hems, stats)
+    write(name, rows, series, minted, hems, stats, located)
     return rows, series
 
 
@@ -633,9 +697,10 @@ def series_of(name, rows, W, stats, labels, series_names):
         by_no = None not in nums and (len(set(nums)) == len(nums) or any("title_chapter" in r["subject_methods"].values() for r in mem))
         dated = all(r["recorded_date"] for r in mem)
         mem.sort(key=lambda r: (min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0,
-                                r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", natural(r["path"])))
+                                r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", r["pl_pos"] or 0, natural(r["path"])))
+        video = all(r["video_id"] for r in mem)
         for i, r in enumerate(mem, 1):
-            r["series_key"], r["series_method"], r["series_pos"] = skey, "folder_speaker", i
+            r["series_key"], r["series_method"], r["series_pos"] = skey, "playlist_speaker" if video else "folder_speaker", i
         sids = sorted(set.intersection(*[set(r["subject_methods"]) for r in mem]))
         segs = folder.split("/")[::-1]
         label = folder_label(["", *segs]) or clean(segs[0])
@@ -653,7 +718,7 @@ def series_of(name, rows, W, stats, labels, series_names):
         elif given:
             sname, show = given, "folder_map"
         else:
-            sname, show = less or label, "drive_folder"
+            sname, show = less or label, "playlist" if video else "drive_folder"
             if "genre:farbrengen" in sids and "התוועד" not in sname and not re.search("[a-z]", sname):
                 sname = "התוועדות " + sname
         out.append({"key": CA.IDS.hash_key(f"{name}-series|{skey}"), "series_key": skey, "name": sname, "name_method": show,
@@ -708,20 +773,21 @@ def coverage(rows):
     tests = {"speaker": lambda r: r["unified_speaker_id"], "spoken_lang": lambda r: r["spoken_lang"], "taught_year": lambda r: r["taught_year"],
              "class_day": lambda r: r["recorded_date"], "work": lambda r: r["work"], "section": lambda r: r["section"], "piece": lambda r: r["piece"],
              "subject_any": lambda r: r["subject_methods"], "series": lambda r: r["series_key"], "part": lambda r: r["part_no"], "genre": lambda r: r["genre"],
-             "event_of_farbrengens": lambda r: r["event_key"], "place": lambda r: r["place"], "audio": lambda r: r["audio_url"]}
+             "event_of_farbrengens": lambda r: r["event_key"], "place": lambda r: r["place"], "audio": lambda r: r["audio_status"] == "ok"}
     return {"recordings": len(rows), "hours": h(rows), **{k: [len(g), h(g)] for k, t in tests.items() for g in [[r for r in rows if t(r)]]}}
 
 
-def write(name, rows, series, minted, hems, stats):
+def write(name, rows, series, minted, hems, stats, located):
     d = MONO / name / "data"
     for r in rows:
         r.pop("path", None)
         r.pop("folder", None)          # items.drive_path and series.folder have it
+        r.pop("pl_pos", None)          # the video's place in the playlist: series_pos has the order
     for p in minted:
         p["key"] = CA.IDS.hash_key(p["sid"])
         p["items"] = len(p["items"]) if isinstance(p["items"], (list, set)) else p["items"]
     for sub, rs, key in (("archive_ids", [grouped(r) for r in rows], "key"), ("series", series, "key"), ("pieces", [{"key": p.pop("key"), **p} for p in sorted(minted, key=lambda p: p["key"])], "key"),
-                         ("hemshech_maamarim", hems, "key")):
+                         ("hemshech_maamarim", hems, "key"), ("r2", sorted(located, key=lambda r: r["key"]), "key")):
         if rs or (d / sub).exists():
             shards.write_shards(str(d / sub), rs, key, shard_rows=200, built_by=BY)
     by_spk = collections.defaultdict(list)

@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE.parent / "scripts"))
 import shards  # noqa: E402
 import source_fields as F  # noqa: E402
 
-PROJECTS = ("mayonei", "heichalmonsey", "alperowitz", "klyne", "greenwald", "kaplan")
+PROJECTS = ("mayonei", "heichalmonsey", "alperowitz", "klyne", "greenwald", "kaplan", "dalfin")
 
 
 def test_quotes():
@@ -67,7 +67,7 @@ def test_teachers():
 
 
 def test_committed():
-    """Every copied file has one row, with a known speaker or a name, known subjects, and a method beside each derived value."""
+    """Every copied file and video has one row and its place in r2/, with a known speaker or a name, known subjects, and a method beside each derived value."""
     root = HERE.parent.parent
     speakers = {r["speaker_id"] for r in shards.read_shards(str(root / "unified/data/speakers"))}
     known = {r["sid"] for r in shards.read_shards(str(root / "unified/data/subjects"))} | {r["sid"] for r in shards.read_shards(str(root / "unified/data/pieces"))}
@@ -75,8 +75,12 @@ def test_committed():
     for p in PROJECTS:
         d = root / p / "data"
         rows = shards.read_shards(str(d / "archive_ids"))
-        files = {r["key"] for r in shards.read_shards(str(d / "audio/files")) if r["status"] == "uploaded"}
+        files = {r["key"] for r in F.table(d / "audio/files") if r["status"] == "uploaded"}
+        items = {r["item_id"]: r["key"] for r in shards.read_shards(str(d / "items"))}
+        files |= {items["yt:" + r["video_id"]] for r in F.table(d / "youtube/audio_pass") if r["state"] == "uploaded"}      # the channel's videos in R2
         assert {r["key"] for r in rows} == files and len(rows) == len(files), p
+        at = {r["key"]: r for r in shards.read_shards(str(d / "r2"))}
+        assert set(at) == files and all(x["public_url"].startswith("https://") and x["r2_key"].startswith(p + "/") for x in at.values()), p
         keys.update(r["key"] for r in rows)
         here = known | ({r["sid"] for r in shards.read_shards(str(d / "pieces"))} if (d / "pieces").exists() else set())
         series = {r["series_key"] for r in shards.read_shards(str(d / "series"))}

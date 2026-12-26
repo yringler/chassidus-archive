@@ -1,11 +1,18 @@
 # The archive's fields for a copied Drive
 
-`scripts/source_fields.py` (tests: `tests/test_source_fields.py`) writes, for the six Drives that are copied as they are, the fields the sites read: `<project>/data/archive_ids/` (one row per file in R2), `series/`, `pieces/` (maamarim the archive had no piece for), `hemshech_maamarim/` and `archive_ids.json` (counts).
+`scripts/source_fields.py` (tests: `tests/test_source_fields.py`) writes, for the sources copied as they are (six Drives, and the channels of heichalmonsey, mayonei and dalfin), the fields the sites read: `<project>/data/archive_ids/` (one row per file and video in R2), `series/`, `pieces/` (maamarim the archive had no piece for), `hemshech_maamarim/`, `r2/` (where each one's audio is now: `key`, `kind` drive|youtube, `id`, `r2_key`, `public_url`, `bytes`, `mime`) and `archive_ids.json` (counts). `archive_ids/` holds no address, so a move in R2 ([r2-layout.md](r2-layout.md)) changes only `r2/`.
 
     python3 -I drive-sync/scripts/source_fields.py [project ...]
     python3 -I drive-sync/tests/test_source_fields.py
 
 Run it after a resync has copied new files, and after `unified/` is rebuilt. A folder nobody has read yet gives rows with a teacher and a date where the names say them, and no subject: add its rule to `fields_map.json`.
+
+## Videos (2026-12-26)
+
+A channel's videos in R2 (`<project>/data/youtube/audio_pass/`, state `uploaded`) are rows like the Drive's files: the video's title is its file name and its **smallest playlist** its folder (the most particular one: 'Hechaltzu', not 'Maamarim'), with the video's place in that playlist as the series order. The same rules then apply, and the methods say so: `title_method` `video_title` / `playlist_and_title` / `series_and_title`, `speaker_method` `video_title` / `playlist_name`, `date_method` `video_title` / `playlist_name`, `date_ceiling_method` `youtube_upload_date` (the exact upload day the audio pass read), series `series_method` `playlist_speaker` and `name_method` `playlist`. The row has `video_id` (and `drive_id` ''); a Drive file has `video_id` ''. The match the audio pass found (`match`) gives `same_as` as for a Drive file.
+
+- **heichalmonsey:** the titles name the teacher ("- הרב נפתלי גרינפעלד"). `data/teachers.json` now has the channel's names in their Yiddish spellings, each matched to an archive speaker only where first name and surname agree (26 names); 20 more with no archive speaker are names only (`speaker_name`). Two were left out on purpose: R' Ephraim Piekarski (the archive has two, Morristown and Crown Heights, which only the Drive's folders tell apart) and R' Gedaliah Oberlander (named beside R' Klyne in two of Klyne's files, where a second name would leave them with nobody). 37 videos of events (Melave Malka niggunim, a choir, a chanukas habayis) have no teacher; the niggun parts are `genre:niggun` (`fields_map.json`).
+- **dalfin:** no Drive; every video is his (`fields_map.json` `speaker_fixed`: his titles name the people he speaks about, not who speaks). His playlists give the sefer (Tanya and its parts, Derech Mitzvosecha) and the maamar (Hechaltzu 5659, Basi Legani 5711, V'Ata Tetzaveh 5741, Lo Tihye Meshakela 5712, B'Yom Ashtei Asar 5731, Mayim Rabim). Playlists that gather many subjects ('Maamarim', 'History', 'Farbrengens', 'Tributes', 'Interviews') are no series (`series_names` ""). His history talks have no subject in the vocabulary. The spoken language is not set: it is not guessed from the teacher, and the audio has not been read yet.
 
 ## Why from text
 
@@ -14,23 +21,23 @@ A Drive gives a file name, the folders above it, a size and a stored date. Nothi
 - **By hand** (`folder_map`): `<project>/data/fields_map.json`, rules written after reading every folder ("this folder is the maamar גדול יהי' כבוד of 5722, taught in 770"). `data/teachers.json` lists how the teachers' names are written, `data/new_speakers.json` the teachers the archive did not have, `data/hemshech_names.json` the English spellings of the openings of the maamarim of Hemshech Ayin-Beis.
 - **By rule**: the parsers every other source goes through (`unified/scripts` by way of `chasidut/scripts/archive_rules.py` and `archive_place.py`): title subjects, chapters, dates, the maamar's place in the archive.
 
-## Coverage (rows, hours in brackets; 2026-12-25)
+## Coverage (rows, hours in brackets; 2026-12-26; heichalmonsey, mayonei and dalfin with their videos)
 
-| | mayonei | heichalmonsey | alperowitz | klyne | greenwald | kaplan |
-|---|---|---|---|---|---|---|
-| Recordings (hours) | 1,639 (1,868) | 419 (357) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
-| Teacher | 1,612 (1,821) | 416 (356) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
-| Sefer | 1,255 (1,100) | 369 (325) | 732 (758) | 70 (64) | 134 (146) | 192 (193) |
-| Section or chapter | 1,115 (1,000) | 82 (69) | 650 (671) | 60 (54) | 72 (82) | 175 (176) |
-| Maamar | 481 (436) | 255 (228) | 524 (543) | 22 (21) | 0 (0) | 203 (202) |
-| Any subject | 1,625 (1,854) | 403 (347) | 750 (810) | 126 (140) | 229 (263) | 205 (205) |
-| Series | 1,438 (1,250) | 367 (311) | 737 (778) | 194 (176) | 232 (267) | 200 (201) |
-| Part number | 1,238 (1,081) | 367 (306) | 716 (745) | 154 (106) | 194 (228) | 205 (205) |
-| Year taught | 490 (806) | 171 (141) | 540 (593) | 59 (91) | 2 (3) | 17 (19) |
-| Day taught | 181 (374) | 132 (114) | 47 (77) | 22 (42) | 0 (0) | 0 (0) |
-| Language | 1,493 (1,664) | 395 (342) | 738 (790) | 195 (177) | 230 (265) | 203 (203) |
-| Place | 984 (1,082) | 0 (0) | 0 (0) | 195 (181) | 0 (0) | 205 (205) |
-| Audio in R2 | 1,639 (1,868) | 419 (357) | 751 (811) | 206 (188) | 232 (267) | 205 (205) |
+| | mayonei | heichalmonsey | alperowitz | klyne | greenwald | kaplan | dalfin |
+|---|---|---|---|---|---|---|---|
+| Recordings (hours) | 1,657 (1,887) | 802 (866) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
+| Teacher | 1,621 (1,836) | 694 (778) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
+| Sefer | 1,262 (1,106) | 472 (421) | 732 (758) | 70 (64) | 134 (146) | 192 (193) | 554 (290) |
+| Section or chapter | 1,121 (1,005) | 135 (115) | 650 (671) | 60 (54) | 72 (82) | 175 (176) | 104 (54) |
+| Maamar | 482 (437) | 270 (243) | 524 (543) | 22 (21) | 0 (0) | 203 (202) | 104 (54) |
+| Any subject | 1,637 (1,872) | 765 (839) | 750 (810) | 126 (140) | 229 (263) | 205 (205) | 991 (543) |
+| Series | 1,442 (1,254) | 517 (509) | 737 (778) | 194 (176) | 232 (267) | 200 (201) | 621 (293) |
+| Part number | 1,244 (1,086) | 600 (566) | 716 (745) | 154 (106) | 194 (228) | 205 (205) | 738 (368) |
+| Year taught | 500 (822) | 554 (649) | 540 (593) | 59 (91) | 2 (3) | 17 (19) | 10 (4) |
+| Day taught | 184 (386) | 462 (547) | 47 (77) | 22 (42) | 0 (0) | 0 (0) | 2 (0) |
+| Language | 1,494 (1,669) | 458 (428) | 738 (790) | 195 (177) | 230 (265) | 203 (203) | 0 (0) |
+| Place | 984 (1,082) | 0 (0) | 0 (0) | 195 (181) | 0 (0) | 205 (205) | 0 (0) |
+| Audio in R2 | 1,657 (1,887) | 802 (866) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
 
 By teacher: `coverage_by_speaker` in each `archive_ids.json`.
 
@@ -49,7 +56,7 @@ Key: `key`, the file's key in `audio/files/`. Subjects, series and course column
 | `place`, `place_he` | `folder_map` | The city or yeshiva, where the folders are by place. |
 | `series_key`, `series_pos` | `folder_speaker` | One folder's files by one teacher, two or more. Order: chapter, part, day, file name. A folder that is only a teacher's name is a miscellany, not a series. |
 | `section`, `work` of a maamar | `piece_section`, `work_parent` | A class on a maamar the archive files in a volume or year is filed there too, unless it is under another sefer (448 classes when the rule was added). |
-| `same_as` | `audio_longer`, `audio_partial`, `audio_unclear` | What the check by sound found (`audio/files.match_verdict`). `longer`: all of the archive's recording is in this one, with more; tier A, and from a minute more of sound this one becomes the main copy (`main_method`; with less, the archive's copy stays the main one); what it does not say itself (teacher, subjects, date, language) comes from the recording inside it (`from_contained_copy`). If the two name different teachers (`audio_longer_other_teacher`), tier B. The other two are tier B: to look at, never joined. |
+| `same_as` | `audio_longer`, `audio_partial`, `audio_unclear` | What the check by sound found (`audio/files.match_verdict`). `longer`: all of the archive's recording is in this one, with more; tier A, and from a minute more of sound this one becomes the main copy (`main_method`; with less, the archive's copy stays the main one); what it does not say itself (teacher, subjects, date, language) comes from the recording inside it (`from_contained_copy`). If the two name different teachers (`audio_longer_other_teacher`), tier B. The other two are tier B: to look at, never joined. When the check found a file or video that a copied source holds and did not upload (no row of its own), `same_as` names what that one is a copy of instead, following up to three such steps across every copied source (`source_fields.all_held`), so `same_as` always names a row that exists. |
 | `quality` | | `stub`: under two minutes. |
 
 ## What it gets right and wrong

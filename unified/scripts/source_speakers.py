@@ -122,7 +122,7 @@ WORDS = {
     'שוויכה': 'Shvicha', 'וויינפעלד': 'Weinfeld', 'זלמנוב': 'Zalmanov', 'גורדון': 'Gordon', 'בוטמן': 'Butman',
     'גאנזבורג': 'Ganzburg', 'וישצקי': 'Vishetsky', 'פלדמן': 'Feldman', 'לעווינגער': 'Levinger', 'גרינוואלד': 'Greenwald',
     'לי': 'Lee', 'העכט': 'Hecht', 'פרסמן': 'Pressman', 'וילהלם': 'Wilhelm', 'אורנשטיין': 'Ornstein', 'רסקין': 'Raskin',
-    'גלפרין': 'Galperin', 'גרינפלד': 'Greenfeld', 'סלבטיצקי': 'Slavaticki', 'איצינגער': 'Itzinger', 'דלפין': 'Delfin',
+    'גלפרין': 'Galperin', 'גרינפלד': 'Greenfeld', 'סלבטיצקי': 'Slavaticki', 'איצינגער': 'Itzinger', 'דלפין': 'Dalfin',
     'שלאמע': 'Shloma', 'בעק': 'Beck', 'הוס': 'Hus', 'ברוד': 'Brod', 'מרילוס': 'Marilus', 'פלטיאל': 'Paltiel',
     'דיסקין': 'Diskin', 'שפירא': 'Schapiro', 'גורליק': 'Gorelik', 'כהנא': 'Kahana', 'לאופר': 'Laufer',
     'גולדשמיד': 'Goldschmid', 'קוטרלסקי': 'Kotlarsky', 'שמוטקין': 'Shmotkin', 'מנשה': 'Menashe', 'פעווזנער': 'Pevzner',

@@ -5,10 +5,10 @@
  "sorted_by":"key",
  "shard_rows":500,
  "rows":18,
- "bytes":3677,
+ "bytes":8725,
  "fields":["key","video_id","r2_key","public_url","bytes","duration_s"],
  "built_by":"ytchassidus/scripts/audio_pass.py",
  "shards":[
-  {"file":"ids-000022-001089.jsonl","rows":18,"key_min":22,"key_max":1089,"bytes":3677,"sha256":"58adafab1ffd9b305c3fa359d2d65d69f756190502541594703727f17db25765"}
+  {"file":"ids-000022-001089.jsonl","rows":18,"key_min":22,"key_max":1089,"bytes":8725,"sha256":"8a6405603ddb20047847009dbe94568e75f1ae3b7ed08cbedb8566a2f06b71f9"}
  ]
 }

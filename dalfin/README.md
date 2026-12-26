@@ -6,11 +6,12 @@ The YouTube channel @rabbidalfin2301. There is no Drive.
 
 **Selective.** The archive takes the classes that teach Chassidus, the farbrengens, and history of chassidim or close to it (owner, 2026-12-24): 1,499 videos in, 1,260 out ([docs/decisions.md](docs/decisions.md)). `sync.json` therefore sets `"allow_list": true`: a video is downloaded only when `data/youtube_decisions/` has a row for it with decision `include`. A video without a decision, as every new one after a resync, is held and listed in `data/youtube/to_review.json`.
 
-**Status, 2026-12-26:** catalog and decisions, and the audio pass: every included video was downloaded and compared by audio. 1,478 (672.6 h) are in R2, 21 (6.8 h) are copies of recordings the archive has and are held (`data/youtube/audio_pass/`, `data/youtube/r2/`; 11 uploads that only partly match a recording wait for the transcripts, [TODO.md](TODO.md)). Not in the archive's data yet (no `data/archive_ids/`).
+**Status, 2026-12-26:** catalog and decisions, and the audio pass: every included video was downloaded and compared by audio. 1,478 (672.6 h) are in R2, 21 (6.8 h) are copies of recordings the archive has and are held (`data/youtube/audio_pass/`, `data/youtube/r2/`; 11 uploads that only partly match a recording wait for the transcripts, [TODO.md](TODO.md)). In the archive's data since 2026-12-26: `data/archive_ids/` (all 1,478 under Rabbi Chaim Dalfin, subjects from the titles and playlists by `data/fields_map.json`), in R2 under `dalfin/audio/Rabbi Chaim Dalfin/<work>/…` (`data/r2_layout/`, [drive-sync/docs/r2-layout.md](../drive-sync/docs/r2-layout.md)). Spoken language is not detected yet; 487 videos have no subject (`Uncategorized`).
 
 | Path | What |
 |---|---|
 | [data/](data/README.md) | `items/` (one row per video), `youtube/` (the channel's tables), `sync_state.json` |
+| `data/archive_ids/`, `data/r2/`, `data/r2_layout/` | The archive's fields per video, where each is in R2, the readable key map ([data/README.md](data/README.md)) |
 | [docs/survey.md](docs/survey.md) | The playlists with their counts |
 | [docs/decisions.md](docs/decisions.md) | Which videos come in, by what rule |
 | [docs/resync.md](docs/resync.md) | How to bring it up to date |
