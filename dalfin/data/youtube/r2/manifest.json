@@ -1,0 +1,16 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":500,
+ "rows":1478,
+ "bytes":300158,
+ "fields":["key","video_id","r2_key","public_url","bytes","duration_s"],
+ "built_by":"ytchassidus/scripts/audio_pass.py",
+ "shards":[
+  {"file":"ids-000378-001133.jsonl","rows":500,"key_min":378,"key_max":1133,"bytes":101226,"sha256":"bb2eda6940736a3269ef28be7eba919a09748d90b66556b6ef5cae49e090707c"},
+  {"file":"ids-001134-001985.jsonl","rows":500,"key_min":1134,"key_max":1985,"bytes":101702,"sha256":"12b46d9786891d28a10c2f850e11a60035f08af8cd7efb47b3381a2d5d63c4da"},
+  {"file":"ids-001986-002759.jsonl","rows":478,"key_min":1986,"key_max":2759,"bytes":97230,"sha256":"a8be51f9f34cc16917473f3f57405a01cce5ea443ecefb3c761fa9e3df8884cc"}
+ ]
+}

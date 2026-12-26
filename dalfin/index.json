@@ -44,6 +44,18 @@
   {
    "path": "docs/decisions.md",
    "about": "the rules, counts, known weaknesses"
+  },
+  {
+   "path": "TODO.md",
+   "about": "open work: the uploads the audio check flagged, to settle from the transcripts"
+  },
+  {
+   "path": "data/youtube/audio_pass/",
+   "about": "the audio pass: one row per video, its verdict, R2 key and hashes"
+  },
+  {
+   "path": "data/youtube/r2/",
+   "about": "where each uploaded mp3 is in R2"
   }
  ]
 }

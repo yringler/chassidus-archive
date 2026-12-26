@@ -1,0 +1,21 @@
+{
+ "dataset":"audio_pass",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":1649,
+ "bytes":1121856,
+ "fields":[
+  "n","video_id","duration_s","state","batch","yt_format","yt_bytes","yt_sha256","yt_upload_date","verdict","same_as","cands","r2_key","bytes","sha256","md5","method","audio_format","out_duration_s","duration_note",
+  "uploaded_at","error","updated","match"
+ ],
+ "built_by":"ytchassidus/scripts/audio_pass.py",
+ "shards":[
+  {"file":"ids-000001-000276.jsonl","rows":276,"key_min":1,"key_max":276,"bytes":262017,"sha256":"86e3bc60d204fe7cfb4d15ab390feab1dee127eccb676b83ecbdef586229b49c"},
+  {"file":"ids-000277-000636.jsonl","rows":360,"key_min":277,"key_max":636,"bytes":262100,"sha256":"eaeb0baf78af076f8b65ddb4f45e824390d83df940c1411ffa2afca56cd4689a"},
+  {"file":"ids-000637-001089.jsonl","rows":453,"key_min":637,"key_max":1089,"bytes":261477,"sha256":"928b09403475ec38982cc8c69a4d7f724f7a003061b0d5c95da7efb398416a35"},
+  {"file":"ids-001090-001541.jsonl","rows":452,"key_min":1090,"key_max":1541,"bytes":261430,"sha256":"db7661c5f2719175fa0266ffbf86fe4225012b5a36f92c77064a54da3ac44528"},
+  {"file":"ids-001542-001649.jsonl","rows":108,"key_min":1542,"key_max":1649,"bytes":74832,"sha256":"35ba6e512715450862a326b54b200399457cf5fbeae0bdd59bd6f7172811c207"}
+ ]
+}

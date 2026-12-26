@@ -1,0 +1,14 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":500,
+ "rows":18,
+ "bytes":3677,
+ "fields":["key","video_id","r2_key","public_url","bytes","duration_s"],
+ "built_by":"ytchassidus/scripts/audio_pass.py",
+ "shards":[
+  {"file":"ids-000022-001089.jsonl","rows":18,"key_min":22,"key_max":1089,"bytes":3677,"sha256":"58adafab1ffd9b305c3fa359d2d65d69f756190502541594703727f17db25765"}
+ ]
+}

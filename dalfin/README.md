@@ -6,7 +6,7 @@ The YouTube channel @rabbidalfin2301. There is no Drive.
 
 **Selective.** The archive takes the classes that teach Chassidus, the farbrengens, and history of chassidim or close to it (owner, 2026-12-24): 1,499 videos in, 1,260 out ([docs/decisions.md](docs/decisions.md)). `sync.json` therefore sets `"allow_list": true`: a video is downloaded only when `data/youtube_decisions/` has a row for it with decision `include`. A video without a decision, as every new one after a resync, is held and listed in `data/youtube/to_review.json`.
 
-**Status, 2026-12-24:** catalog and decisions. Nothing downloaded. The archive already holds 25 of his recordings from @chassidus, so every included video still goes through the audio check.
+**Status, 2026-12-26:** catalog and decisions, and the audio pass: every included video was downloaded and compared by audio. 1,478 (672.6 h) are in R2, 21 (6.8 h) are copies of recordings the archive has and are held (`data/youtube/audio_pass/`, `data/youtube/r2/`; 11 uploads that only partly match a recording wait for the transcripts, [TODO.md](TODO.md)). Not in the archive's data yet (no `data/archive_ids/`).
 
 | Path | What |
 |---|---|
@@ -15,3 +15,4 @@ The YouTube channel @rabbidalfin2301. There is no Drive.
 | [docs/decisions.md](docs/decisions.md) | Which videos come in, by what rule |
 | [docs/resync.md](docs/resync.md) | How to bring it up to date |
 | [raw/README.md](raw/README.md) | How to recapture the listings |
+| [TODO.md](TODO.md) | Open work: the flagged uploads |
