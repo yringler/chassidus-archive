@@ -12,12 +12,12 @@ import { gzipSync } from 'node:zlib';
 import { DATA_FILES } from '@tlt/data/types';
 import { SOURCES, sourcesIn } from '@tlt/data/sources';
 import type {
-  AudioIndex, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
+  AudioIndex, ClassRound, DetailChunk, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
 } from '@tlt/data/types';
 import { hebNum } from '@tlt/ui/lang';
 import { notice } from '@tlt/ui/notes';
 import {
-  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppTextNode,
+  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppRound, type AppTextNode,
 } from './types';
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
@@ -42,6 +42,8 @@ function browsable(s: Subject, kinds: ReadonlyMap<string, Piece['kind']>): boole
 
 export interface Inputs {
   index: RecordingIndex; audio: AudioIndex; subjects: Subject[]; speakers: Speaker[]; series: Series[]; units: Unit[]; pieces: Piece[]; manifest: Manifest; retired: RetiredSeries[];
+  /** By ordinal. */
+  rounds: ReadonlyMap<number, ClassRound>;
 }
 
 /** The catalog, and the number in it of each of the archive's recordings (by ordinal). */
@@ -66,6 +68,7 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
   }
   const subjects = [...keep].sort((a, b) => a - b);
   const subjectAt = new Map(subjects.map((i, n) => [i, n]));
+  const sidAt = new Map(subjects.map((i, n) => [d.subjects[i]!.sid, n]));
 
   // A recording is in one group: its series, or the class it is a part of.
   const groups: AppGroup[] = [];
@@ -78,6 +81,20 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
   };
   for (const s of d.series) add(`s-${s.id}`, s.name, s.r, (o) => index.se[o] === s.id);
   for (const u of d.units) add(`c-${u.uid}`, u.title, u.r, (o) => index.u[o] === u.uid);
+
+  const rounds: AppRound[] = [];
+  const roundAt = new Map<string, number>();
+  const roundOf = rows.map((o) => {
+    const r = d.rounds.get(o);
+    const s = r && index.sp[o] != null ? sidAt.get(r.about) : undefined;
+    if (!r || s === undefined) return null;
+    const key = `${r.about}|${r.key}|${r.he}|${r.ord}`;
+    if (!roundAt.has(key)) {
+      roundAt.set(key, rounds.length);
+      rounds.push({ id: r.key, name: [r.en, r.he], about: s, ord: r.ord });
+    }
+    return roundAt.get(key)!;
+  });
 
   const moved: AppCatalog['moved'] = { recordings: {}, groups: {} };
   for (let o = 0; o < index.n; o++) {
@@ -102,6 +119,7 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
       }),
       speakers: d.speakers.filter((s) => used.has(s.id)).map((s) => ({ id: s.id, name: [s.name_en, s.name_he] as const, role: s.role })),
       groups,
+      rounds,
       moved,
       play_bases: audio.play_bases,
       link_bases: audio.link_bases,
@@ -110,6 +128,7 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
         id: pick(index.id), title: pick(index.t), speaker: pick(index.sp), seconds: pick(index.d), lang: pick(index.l), part: pick(index.p),
         subjects: rows.map((o) => (index.f[o] ?? []).flatMap((f) => subjectAt.get(f) ?? [])),
         group: rows.map((o) => groupOf.get(o) ?? null),
+        round: roundOf,
         play_base: pick(audio.pb).map((b) => b!), play: pick(audio.pu).map((u) => u!), link_base: pick(audio.lb), link: pick(audio.lu),
         notes: rows.map(() => null),
       },
@@ -172,11 +191,16 @@ export function contentsOf(book: string, chapters: readonly FollowChapter[], sub
 
 export function build(data: string, notes: string, texts: string, out: string): AppManifest {
   const v1 = <T>(file: string): T => json<T>(join(data, file));
+  const rounds = new Map<number, ClassRound>();
   const d: Inputs = {
+    rounds,
     index: v1('recordings/index.json'), audio: v1('recordings/audio.json'), subjects: v1('subjects.json'), speakers: v1('speakers.json'),
     series: v1('series.json'), units: v1('units.json'), pieces: v1('pieces.json'), manifest: v1('manifest.json'),
     retired: existsSync(join(data, DATA_FILES.seriesRetired)) ? v1(DATA_FILES.seriesRetired) : [],
   };
+  for (const f of readdirSync(join(data, 'recordings/detail'))) {
+    for (const r of v1<DetailChunk>(`recordings/detail/${f}`).rows) if (r.round) rounds.set(r.o, r.round);
+  }
   const { catalog, at } = catalogOf(d);
 
   rmSync(out, { recursive: true, force: true });

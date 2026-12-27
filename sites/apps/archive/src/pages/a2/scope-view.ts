@@ -8,6 +8,7 @@ import type { Ctx, Model } from '../../build/contract';
 import { S } from '../../build/strings';
 import type { LElem, LLevelKind } from './langs';
 import {
+  byRound,
   bySeries,
   classOrder,
   deepest,
@@ -18,6 +19,7 @@ import {
   subjectOuter,
   letterOuter,
   rangeOuter,
+  roundSpeakers,
   pagedWhy,
   pageNote,
   pager,
@@ -59,6 +61,11 @@ export function readingOrder(model: Model, list: readonly Subject[]): Map<string
  * when it gives a page (the speaker's slice of it).
  */
 export function splitRows(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: Subject | undefined, link: (g: Subject) => string | null): Grouping {
+  // One teacher's classes on a chapter or maamar he taught again and again: by the time he taught it.
+  if (s && new Set(rows.map((o) => model.index.sp[o])).size === 1 && roundSpeakers(model, rows, s).size) {
+    const g = byRound(ctx, model, rows, s);
+    return { key: g.key, head: g.head, rank: g.rank, id: (k) => `g-${k || 'none'}`, row: () => ({ speaker: false }), ordered: true };
+  }
   const candidates: { key: (o: Ordinal) => Subject | undefined; ordered: boolean }[] = [];
   if (s) candidates.push({ key: (o) => partOf(model, o, s), ordered: true });
   for (const f of SPLIT) if (f !== s?.facet) candidates.push({ key: (o) => deepest(model, o, f), ordered: ORDERED.has(f) });

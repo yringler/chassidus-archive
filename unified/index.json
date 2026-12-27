@@ -234,6 +234,13 @@
    "key": "key"
   },
   {
+   "path": "data/class_rounds/",
+   "about": "which of the times its teacher taught a chapter or maamar a class is from, on every source: id, label in both languages, number, order, year (scripts/class_names.py)",
+   "manifest": "data/class_rounds/manifest.json",
+   "rows": 18567,
+   "key": "key"
+  },
+  {
    "path": "data/series/",
    "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py); series_method (how gathered, incl. hm_class, hm_shelf, otzer_subject) and series_pos_method (d1-12)",
    "manifest": "data/series/manifest.json",

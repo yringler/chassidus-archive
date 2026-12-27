@@ -685,6 +685,28 @@ export interface ClassName {
   source_part_no?: number | null;
 }
 
+/**
+ * Which of the times its teacher taught this chapter or maamar a class is from (unified `class_rounds/`). On every class of a
+ * thing he taught more than once, whether or not it was renamed (`class_name`). Two classes of one teacher with the same
+ * `about` and `key` are of one round: a list with many classes shows a line per round.
+ */
+export interface ClassRound {
+  /** Its place by year among his series of the sefer or maamar (or the source's number, where it numbers most of them); null
+   * for one with no year, or of a class or two. `he` and `en` say it. It moves when an earlier one is found: `key` is the id. */
+  no: number | null;
+  /** Fit for an address: `5773-5774`, `series-2`, `chasidut-net`. */
+  key: string;
+  /** The maamar or chapter he taught more than once; the sefer, where the class is on no one chapter. */
+  about: Sid;
+  he: string;
+  en: string;
+  /** Its place in a list of his series of the sefer or maamar: by year, those with no year last. */
+  ord: number;
+  /** Its (first) year; null where only a number or the site is known. */
+  year: number | null;
+  method: ClassName['label_method'];
+}
+
 export interface RecordingDetail {
   id: RecordingId;
   o: Ordinal;
@@ -771,6 +793,8 @@ export interface RecordingDetail {
   /** The teacher taught this more than once, so `title` names the class and its series the same way in every series
    * (`title_method` `class_name`; ../unified/data/class_names, ../unified/docs/class-names.md): what the source said. */
   class_name?: ClassName;
+  /** Absent where the teacher taught it once. */
+  round?: ClassRound;
   /** The transcript reads another maamar or section than the source names, or one where it names none: what the source
    * said. `source_section` only where the section was refiled, the title only where `title` was changed (`title_method`
    * `transcript`). ../unified/data/overrides/pieces.json; refiled.json in ../chasidut/data and ../ytchassidus/data. */

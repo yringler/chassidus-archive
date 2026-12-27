@@ -28,10 +28,17 @@ def cls(n, title, chapter, part, year, run, src='cn', **more):
                  **{'genre': [], **more})
 
 
-def names(rows, hand=None, subs=SUBS):
+def tables(rows, hand=None, subs=SUBS):
     rows = {r['qid']: r for r in rows}
-    out = C.build(rows, subs, TEACHER, VOCAB, hand or {'rebuild': [], 'classes': {}})
-    return {r['qid']: r for r in out}
+    return [{r['qid']: r for r in t} for t in C.build(rows, subs, TEACHER, VOCAB, hand or {'rebuild': [], 'classes': {}})]
+
+
+def names(rows, hand=None, subs=SUBS):
+    return tables(rows, hand, subs)[0]
+
+
+def rounds(rows, hand=None, subs=SUBS):
+    return tables(rows, hand, subs)[1]
 
 
 def two_series(*more):
@@ -55,6 +62,37 @@ class Names(unittest.TestCase):
             r.update(series='s', place=place)
         n = names(rows)
         self.assertEqual([n[f'cn:{i}']['series_pos'] for i in (1, 2, 3, 4)], [None, None, 3, 4])
+
+    def test_a_round_is_the_series_in_both_languages_and_its_year(self):
+        r = rounds(two_series())
+        self.assertEqual({k: r['cn:13'][k] for k in ('round', 'he', 'en', 'no', 'ord', 'year', 'method', 'run')},
+                         {'round': '5773', 'he': 'סדרה 2 · תשע"ג', 'en': 'Series 2 · 5773', 'no': 2, 'ord': 2, 'year': 5773, 'method': 'taught_year', 'run': 'b'})
+        self.assertEqual(r['cn:13']['about'], f'{BOOK}2')
+        self.assertEqual(len(r), 9)
+
+    def test_a_class_that_keeps_its_title_has_a_round_too(self):
+        rows = two_series(cls(20, 'סיכום דרך חיים פרק ב תש"ע', 2, None, 5770, 'a'))
+        self.assertNotIn('cn:20', names(rows))
+        self.assertEqual(rounds(two_series(cls(20, 'סיכום דרך חיים פרק ב תש"ע', 2, None, 5770, 'a')))['cn:20']['he'], 'סדרה 1 · תש"ע')
+
+    def test_only_a_dated_series_has_a_number(self):
+        r = rounds(two_series(cls(21, 'דרך חיים פרק א', 1, None, 5771, 'one'), cls(22, 'דרך חיים פרק ב', 2, None, None, 'none')))
+        self.assertEqual([(r[q]['no'], r[q]['he']) for q in ('cn:1', 'cn:21', 'cn:13', 'cn:22')],
+                         [(1, 'סדרה 1 · תש"ע'), (None, 'תשע"א'), (2, 'סדרה 2 · תשע"ג'), (None, 'חסידות.נט')])
+        self.assertEqual([r[q]['ord'] for q in ('cn:1', 'cn:21', 'cn:13', 'cn:22')], [1, 2, 3, 4])
+
+    def test_a_few_numbers_of_the_source_are_not_the_teacher_s_count(self):
+        hm = [C.row(f'rid:{i}', 'rid:hm', f'פרק {C.heb_num(i)} - #1', 1, [WORK], [f'{BOOK}{i}'], None, 1, None, 'hm:9', '', no=1, genre=[]) for i in (1, 2, 3)]
+        n, r = tables(two_series(*hm))
+        self.assertTrue(n['rid:1']['title'].endswith('(היכל מנחם, סדרה 1)'))
+        self.assertEqual((r['rid:1']['no'], r['rid:1']['he'], r['cn:1']['no']), (None, 'היכל מנחם, סדרה 1', 1))
+        n, r = tables(two_series(*hm)[:4] + hm + [{**x, 'qid': f'rid:{40 + i}', 'run': 'hm:10', 'no': 2} for i, x in enumerate(hm)])
+        self.assertTrue(n['rid:1']['title'].endswith('(סדרה 1)'))
+        self.assertEqual((r['rid:41']['no'], r['rid:41']['he'], r['cn:1']['no']), (2, 'סדרה 2', None))
+        self.assertEqual([r[q]['ord'] for q in ('rid:1', 'rid:41', 'cn:1')], [1, 2, 3])
+
+    def test_one_series_is_in_no_round(self):
+        self.assertEqual(rounds([r for r in two_series() if r['run'] == 'a']), {})
 
     def test_one_series_is_left_alone(self):
         self.assertEqual(names([r for r in two_series() if r['run'] == 'a']), {})

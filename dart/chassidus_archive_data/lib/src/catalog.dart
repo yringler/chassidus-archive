@@ -90,6 +90,31 @@ final class RecordingGroup {
   late final List<Recording> recordings;
 }
 
+/// One of the times a teacher taught a chapter or maamar that he taught more
+/// than once. The classes of one teacher that have the same [Round.id] and
+/// [Round.about] are of one round.
+final class Round {
+  const Round({
+    required this.id,
+    required this.name,
+    required this.about,
+    required this.order,
+  });
+
+  /// Fit for an address: `5773-5774`.
+  final String id;
+
+  /// Its number among the teacher's series, where it has one, and its years:
+  /// `Series 5 · 5773–5774`. The number can change from version to version.
+  final Bilingual name;
+
+  /// The chapter or maamar; the sefer, for a class on no one chapter.
+  final Subject about;
+
+  /// Its place among the teacher's rounds: by year, those with none last.
+  final int order;
+}
+
 /// The language a class is spoken in.
 enum SpokenLanguage {
   english('en'),
@@ -112,6 +137,7 @@ final class Recording {
     required this.part,
     required this.subjects,
     required this.group,
+    this.round,
     required this.audioUrl,
     required this.sourceUrl,
     required this.notesPack,
@@ -140,6 +166,10 @@ final class Recording {
   final List<Subject> subjects;
 
   final RecordingGroup? group;
+
+  /// Null when its teacher taught this once.
+  final Round? round;
+
   final String audioUrl;
 
   /// Its page on the site it comes from.

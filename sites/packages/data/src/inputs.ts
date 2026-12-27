@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
+import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type ClassRound, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -238,6 +238,15 @@ export interface UClassName {
   about: string;
   /** The place in the source's series, only where the parts of a chapter stood in another order. */
   series_pos: number | null;
+}
+
+/** unified `class_rounds/`: which of the times its teacher taught a thing a class is from. */
+export interface UClassRound extends Omit<ClassRound, 'key'> {
+  key: number;
+  qid: string;
+  /** `ClassRound.key`. */
+  round: string;
+  run: string;
 }
 
 export interface UClass {
@@ -1277,6 +1286,7 @@ export interface Inputs {
   series: Dataset<USeries>;
   classes: Dataset<UClass>;
   classNames: Dataset<UClassName>;
+  classRounds: Dataset<UClassRound>;
   /** Added by team 4 (d1-12); empty when the unified build predates it. */
   placements: Dataset<UPlacement>;
   courses: Dataset<UCourse>;
@@ -1370,6 +1380,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     series: ds('../unified/data/series'),
     classes: ds('../unified/data/classes'),
     classNames: ds('../unified/data/class_names'),
+    classRounds: ds('../unified/data/class_rounds'),
     placements: optDs('../unified/data/placements'),
     courses: optDs('../unified/data/courses'),
     seriesLinks: ds('../unified/data/series_links'),

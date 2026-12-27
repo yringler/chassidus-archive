@@ -72,7 +72,16 @@ Map<String, Object?> catalog({int schema = 1}) => {
     'link_base': [0, null],
     'link': ['5', null],
     'notes': [3, null],
+    'round': [0, null],
   },
+  'rounds': [
+    {
+      'id': '5780-5781',
+      'name': ['Series 1 · 5780–5781', null],
+      'about': 0,
+      'ord': 1,
+    },
+  ],
 };
 
 void main() {
@@ -97,6 +106,18 @@ void main() {
       second.language,
       second.sourceUrl,
     ], everyElement(isNull));
+  });
+
+  test('the round a class is from, in files that have rounds', () {
+    final [first, second] = parseCatalog(pack(catalog())).recordings;
+    expect(first.round!.id, '5780-5781');
+    expect(first.round!.about, first.subjects.single);
+    expect(first.round!.order, 1);
+    expect(second.round, isNull);
+
+    final before = catalog()..remove('rounds');
+    (before['recordings']! as Map<String, Object?>).remove('round');
+    expect(parseCatalog(pack(before)).recordings.first.round, isNull);
   });
 
   test('a format it does not know is refused', () {

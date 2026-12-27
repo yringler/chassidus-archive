@@ -200,5 +200,13 @@
     "en": "Buy the printed sefer from Kehot"
    }
   }
- ]
+ ],
+ "parents": {
+  "/years/5770/": "/years/5770-5771/",
+  "/years/5775/": "/years/5774-5775/",
+  "/years/5778/": "/years/5777-5778/",
+  "/years/5782/": "/years/5782-5783/",
+  "/years/5783/": "/years/5782-5783/",
+  "/years/otzer/": "/years/otzer-hachassidus/"
+ }
 }

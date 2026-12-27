@@ -31,6 +31,15 @@ void main() {
     }
   });
 
+  test('a class of a round is on what the round is of', () {
+    final rounds = catalog.recordings.where((r) => r.round != null);
+    expect(rounds.length, greaterThan(5000));
+    for (final r in rounds) {
+      expect(r.speaker, isNotNull, reason: r.id);
+      expect(r.round!.name.text, isNotEmpty, reason: r.id);
+    }
+  });
+
   test('an old id leads to one that is here, and is not here itself', () {
     final ids = {for (final r in catalog.recordings) r.id};
     final groups = {for (final g in catalog.groups) g.id};

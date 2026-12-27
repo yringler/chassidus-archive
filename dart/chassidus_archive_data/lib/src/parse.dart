@@ -69,6 +69,17 @@ ArchiveCatalog parseCatalog(Uint8List file) {
     for (final g in rawGroups)
       RecordingGroup(id: g['id']! as String, title: g['t']! as String),
   ];
+  // Files of format 1 made before there were rounds don't have them.
+  final rounds = [
+    for (final r
+        in (data['rounds'] as List<Object?>? ?? const []).cast<_Json>())
+      Round(
+        id: r['id']! as String,
+        name: Bilingual.fromJson(r['name']! as List<Object?>),
+        about: subjects[r['about']! as int],
+        order: r['ord']! as int,
+      ),
+  ];
   final languages = {for (final l in SpokenLanguage.values) l.code: l};
   final playBases = list('play_bases').cast<String>();
   final linkBases = list('link_bases').cast<String>();
@@ -83,6 +94,7 @@ ArchiveCatalog parseCatalog(Uint8List file) {
   final part = column('part');
   final about = column('subjects');
   final group = column('group');
+  final round = r['round'] as List<Object?>?;
   final playBase = column('play_base');
   final play = column('play');
   final linkBase = column('link_base');
@@ -104,6 +116,10 @@ ArchiveCatalog parseCatalog(Uint8List file) {
         ],
         group: switch (group[i]) {
           final int g => groups[g],
+          _ => null,
+        },
+        round: switch (round?[i]) {
+          final int n => rounds[n],
           _ => null,
         },
         audioUrl: '${playBases[playBase[i]! as int]}${play[i]}',

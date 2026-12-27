@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The name of a class whose teacher taught the same thing more than once -> data/class_names/.
+"""The name of a class whose teacher taught the same thing more than once -> data/class_names/, and which of the times
+he taught it the class is from -> data/class_rounds/.
 
 Not a stage of build.py: it reads the finished tables of unified and of the sources that build after it (chasidut,
 ytchassidus, the copied Drives, gurari, mgourarie), so run it last, before the sites' data build:
 
-    python3 -I unified/scripts/class_names.py            # writes data/class_names/
-    python3 -I unified/scripts/class_names.py --check    # exit 1 when the committed table is not what the data gives
+    python3 -I unified/scripts/class_names.py            # writes data/class_names/ and data/class_rounds/
+    python3 -I unified/scripts/class_names.py --check    # exit 1 when a committed table is not what the data gives
 
 Why: a source names a class for its own list. Where one teacher taught a sefer in several years, the lists meet on the
 sites and in the app, and their names do not fit together: 'חלק יא' counts classes from the start of the sefer, 'חלק ב'
@@ -34,6 +35,11 @@ after it, so that 'סיכום', 'לעיונא' or a page is never lost, and no r
 be added. `built_day` / `labelled_day`: with the class's day, where one series still had two classes of one name.
 `series_pos`: the class's place in its source's series, only where the source had the parts of a chapter in another order
 (`in_place`). `source_title` always keeps what the source had. Findings: ../docs/class-names.md.
+
+The round (`class_rounds`): the series as the names say it, in both languages, with its first year, its number
+(`numbers_of`) and its place in a list (`order_of`). Every class `select` takes has one, also those that keep their title (it says its year already, or only the
+site could be added), so that a list can put a teacher's rounds of one chapter under a line each. Series the names can't tell
+apart are one round.
 """
 import argparse
 import collections
@@ -50,6 +56,7 @@ from subjects import heb_num  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'unified', 'data', 'class_names')
+ROUNDS = os.path.join(ROOT, 'unified', 'data', 'class_rounds')
 HAND = os.path.join(ROOT, 'unified', 'data', 'class_names_hand.json')
 BY = 'unified/scripts/class_names.py'
 DRIVES = ('mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin')
@@ -68,6 +75,7 @@ LANGS = {'אידיש': ('אידיש', 'Yiddish'), 'לשון הקודש': ('עב�
 OWN = ('הסדרה שלו', 'his own set')      # a teacher's own Drive or his students' archive
 DASH = ' – '
 COLS = ['key', 'qid', 'title', 'title_method', 'source_title', 'part', 'part_method', 'label', 'label_method', 'run', 'about', 'series_pos']
+ROUND_COLS = ['key', 'qid', 'round', 'he', 'en', 'no', 'ord', 'year', 'method', 'run', 'about']
 CODE = {'rid': 1, 'cn': 2, 'yt': 3, 'dr': 4, 'gu': 5, 'mg': 6}
 
 # words a title may carry besides the fields, which say nothing about the class: the kinds of book and of lesson
@@ -373,6 +381,7 @@ def labels_of(mem, spans):
     by = collections.defaultdict(list)
     for r in mem:
         by[r['run']].append(r)
+    own_count = by_source_number(mem)
     out = {}
     for run, rs in by.items():
         r = rs[0]
@@ -383,7 +392,8 @@ def labels_of(mem, spans):
             a, b = spans[run]
             he, year = (year_he(a), a) if a == b else (f'{year_he(a)}–{year_he(b)}', f'{a}–{b}')
         if r['no']:
-            out[run] = (f'סדרה {r["no"]}' + (f', {he}' if he else ''), f'Series {r["no"]}' + (f', {year}' if year else ''), 'series_no')
+            site = ('', '') if own_count else tuple(f'{x}, ' for x in SOURCE['rid:hm'])
+            out[run] = (f'{site[0]}סדרה {r["no"]}' + (f', {he}' if he else ''), f'{site[1]}Series {r["no"]}' + (f', {year}' if year else ''), 'series_no')
         elif r['pass']:
             again = r['pass'][1]
             out[run] = (he + (f', סדרה {again}' if again else ''), f'{year}' + (f', Series {again}' if again else ''), 'pass')
@@ -398,6 +408,68 @@ def labels_of(mem, spans):
             for k, (he, en) in zip(runs, langs):
                 out[k] = (f'{lab[0]}, {he}', f'{lab[1]}, {en}', 'source')
     return out
+
+
+def by_source_number(rs):
+    """Whether HM numbers the series of most of a teacher's classes on one thing, of those with a number or a year. Then its numbers are the series' numbers; else they would
+    stand beside `numbers_of`'s as another count, and are given with the site's name."""
+    known = {r.get('main', r['qid']): bool(r['no']) for r in rs if r['no'] or r['year']}
+    return sum(known.values()) * 2 > len(known)
+
+
+def numbers_of(rs, label, year):
+    """{run: its number among the teacher's series of one sefer or maamar}: the source's where it numbers most of them, else the
+    place by year among the series of SERIES_MIN classes or more. A series with no year has no place, and so no number; a
+    class or two of some year are not a series."""
+    if by_source_number(rs):
+        return {r['run']: r['no'] for r in rs if r['no']}
+    size = collections.defaultdict(set)
+    for r in rs:
+        size[label[r['run']][:2]].add(r.get('main', r['qid']))
+    again = {r['run']: int((r['pass'] or (0, ''))[1] or 1) for r in rs}
+    dated = sorted((k for k in label if year[k] and len(size[label[k][:2]]) >= SERIES_MIN), key=lambda k: (year[k], again[k], label[k][1]))
+    place = {}
+    for k in dated:
+        place.setdefault(label[k][:2], len(place) + 1)
+    return {k: place[label[k][:2]] for k in dated}
+
+
+def order_of(rs, label, year, no):
+    """{run: its place in a list of the teacher's series of one thing, from 1}: by number where they are the source's, then by
+    year, then those with neither, HM's by its own number."""
+    first = by_source_number(rs)
+    own = {r['run']: r['no'] or 0 for r in rs}
+    again = {r['run']: int((r['pass'] or (0, ''))[1] or 1) for r in rs}
+    last = 10 ** 6
+    place = {}
+    for k in sorted(label, key=lambda k: (first and no.get(k) or last, year[k] or last, again[k], label[k][2] != 'series_no', own[k], label[k][1])):
+        place.setdefault(label[k][:2], len(place) + 1)
+    return {k: place[label[k][:2]] for k in label}
+
+
+def round_label(lab, no):
+    """The words for a round: 'סדרה 5 · תשע"ג–תשע"ד'. A label with a number in it (HM's, or a second pass of one year) gives it up."""
+    out = []
+    for text, word in zip(lab[:2], ('סדרה', 'Series')):
+        rest = ', '.join(p for p in text.split(', ') if not re.fullmatch(word + r' \d+', p)) if no else text
+        out.append(' · '.join(filter(None, (f'{word} {no}' if no else '', rest))))
+    return out
+
+
+def first_year(rs, run, spans):
+    """The year a series is sorted by: the first of a pass, else the one class year all of it has, else None."""
+    years = {r['year'] for r in rs if r['run'] == run}
+    return spans[run][0] if run in spans else years.pop() if len(years) == 1 else None
+
+
+def slug(en):
+    """A round's id among one teacher's of one thing, fit for an address: '5773–5774' -> 5773-5774."""
+    return re.sub('[^a-z0-9]+', '-', en.lower()).strip('-')
+
+
+def key_of(qid):
+    code, k = qid.split(':')
+    return CODE[code] * 10 ** 14 + int(k)
 
 
 def chapter_label(sid, subs, lang):
@@ -443,6 +515,7 @@ def number_parts(rs, plain, verse):
 
 
 def build(rows, subs, speakers, vocab, hand):
+    """(the names, the rounds)"""
     alias = {a: r['sid'] for r in read('unified/data/pieces') for a in r.get('alias_sids') or []}
     for q, fix in hand['classes'].items():
         rows[q].update({'hand_' + k: v for k, v in fix.items() if k != 'why'})
@@ -458,9 +531,14 @@ def build(rows, subs, speakers, vocab, hand):
     mem = collections.defaultdict(list)
     for r in named:
         mem[(r['spk'], r['about'][1] or r['about'][0])].append(r)
-    out = []
+    out, rounds = [], []
     for (spk, thing), rs in sorted(mem.items()):
         label = labels_of(rs, spans)
+        year = {run: first_year(rs, run, spans) for run in label}
+        no = numbers_of(rs, label, year)
+        place = order_of(rs, label, year, no)
+        rounds += [dict(zip(ROUND_COLS, (key_of(r['qid']), r['qid'], slug(label[r['run']][1]), *round_label(label[r['run']], no.get(r['run'])), no.get(r['run']), place[r['run']], year[r['run']], label[r['run']][2], r['run'], r['about'][0] or thing)))
+                   for r in rs if not r.get('lost')]
         rebuild = thing in hand['rebuild']
         chapters = collections.defaultdict(list)
         for r in rs:
@@ -520,13 +598,12 @@ def build(rows, subs, speakers, vocab, hand):
                     if dated or how == 'source' and ', ' not in lab or not about and rebuild:
                         continue                       # it says its year already, or there is only the site to add
                     title, tm, part, pm = f'{r["title"]} ({shown})', 'labelled', r['part'], 'source' if r['part'] else 'none'
-                code, k = r['qid'].split(':')
-                out.append(dict(zip(COLS, (CODE[code] * 10 ** 14 + int(k), r['qid'], title, tm, r['title'], part, pm, lab, how, run, about or thing, None))))
+                out.append(dict(zip(COLS, (key_of(r['qid']), r['qid'], title, tm, r['title'], part, pm, lab, how, run, about or thing, None))))
     by_day(out, rows, subs)
     in_place(out, rows)
     # a class whose file is lost still held its place in the count, but no site has it
     out = sorted((r for r in out if not rows[r['qid']].get('lost')), key=lambda r: r['key'])
-    return out
+    return out, sorted(rounds, key=lambda r: r['key'])
 
 
 def in_place(out, rows):
@@ -575,13 +652,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
-    rows = everything()
+    rows, rounds = everything()
     if a.check:
-        same = os.path.isdir(OUT) and list(shards.read_shards(OUT)) == json.loads(json.dumps(rows))
+        same = all(os.path.isdir(d) and list(shards.read_shards(d)) == json.loads(json.dumps(t)) for d, t in ((OUT, rows), (ROUNDS, rounds)))
         print('class_names: ' + ('up to date' if same else 'out of date: run python3 -I unified/scripts/class_names.py'))
         return 0 if same else 1
     shards.write_shards(OUT, rows, 'key', shard_rows=500, built_by=BY)
+    shards.write_shards(ROUNDS, rounds, 'key', shard_rows=1000, built_by=BY)
     c = collections.Counter
+    print(len(rounds), 'classes in rounds', dict(c(r['method'] for r in rounds)), sum(r['year'] is None for r in rounds), 'with no year')
     print(len(rows), 'names', dict(c(r['title_method'] for r in rows)), dict(c(r['part_method'] for r in rows)), dict(c(r['label_method'] for r in rows)))
     return 0
 
