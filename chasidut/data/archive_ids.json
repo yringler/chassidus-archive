@@ -15,7 +15,7 @@
  "map":{
   "categories":29,
   "subcategories_hand":216,
-  "items_hand":39,
+  "items_hand":40,
   "subcategories_by_method":{
    "none":9,
    "subcategory_map":216,
@@ -25,18 +25,18 @@
  "subject_method":{
   "category_genre":13,
   "category_map":1059,
-  "item_map":39,
+  "item_map":40,
   "none":482,
   "subcategory_map":4212,
-  "subcategory_rule":6103,
+  "subcategory_rule":6045,
   "title_classifier":138,
   "title_genre_word":5,
   "title_topic_class_on":2,
-  "transcript":51
+  "transcript":108
  },
  "sids_by_method":{
   "category_genre":1500,
-  "category_map":10632,
+  "category_map":10630,
   "dibur_subcategory":98,
   "dibur_title":630,
   "dibur_title_new":262,
@@ -46,31 +46,31 @@
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":44,
+  "item_map":46,
   "ls_title":383,
   "piece_section":82,
   "subcategory_map":5213,
-  "subcategory_rule":6399,
-  "subject_parent":9344,
+  "subcategory_rule":6341,
+  "subject_parent":9346,
   "title_classifier":1588,
   "title_day":791,
   "title_genre_word":6,
   "title_section":88,
   "title_topic_class_on":4,
-  "transcript":52,
+  "transcript":109,
   "work_genre":1597,
   "work_parent":65,
   "work_rebbe":889
  },
  "facet_rows":{
-  "rebbe":7221,
+  "rebbe":7222,
   "work":7671,
   "section":6496,
   "parsha":1066,
   "cal":3072,
   "year":1616,
   "genre":4286,
-  "topics":2653,
+  "topics":2652,
   "persons":40,
   "piece":1934
  },
@@ -384,8 +384,8 @@
   "rule":"a speaker's rows of one work in class-date order (recorded_date, else the upload day); a new pass starts when the section falls by more than 30% of the work's sections (archive_rules.passes); rows on an upload day that mixes far-apart sections are left out",
   "method":{
    "date_in_pass":27,
-   "none":9169,
-   "section_restart":2177,
+   "none":9168,
+   "section_restart":2178,
    "section_restart_upload":731
   },
   "passes":67,
@@ -425,7 +425,7 @@
   "speaker_title_none":27,
   "speaker_title_over_list":17,
   "speaker_title_several":21,
-  "title_work_differs":27
+  "title_work_differs":26
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",

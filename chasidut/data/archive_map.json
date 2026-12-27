@@ -304,6 +304,7 @@
   "13490": {"sids": ["person:rayatz"], "note": "the Previous Rebbe's room for yechidus"},
   "13575": {"sids": ["person:rayatz"], "note": "the Previous Rebbe's glasses"},
   "15342": {"sids": ["person:rayatz"], "note": "9 Adar, the Previous Rebbe's rescue"},
+  "7126": {"drop": ["sec:tehillim:80", "work:tehillim", "topic:tehillim"], "sids": ["work:tanya", "sec:tanya/igeres_hateshuva:1"], "note": "אגרת התשובה פרק א, filed under Tehillim; its transcript reads והנה מצות התשובה מן התורה, chapter 1 of Igeres Hateshuva (2026-12-27)"},
   "7405": {"sids": ["person:rebbetzin_chana"], "note": "6 Tishrei 5725, Rebbetzin Chana"}
  },
  "gaps": [
