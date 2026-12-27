@@ -22,7 +22,7 @@ From the monorepo root. Request counts are for a catalog the size of 2026-12 wit
 | 7 | `python3 -I chasidut/scripts/audio_check.py --hm-pass stage1`, then `stage2 --audio DIR` again | round 2 only (speakers with 3+ copies) | | |
 | 8 | `python3 -I chasidut/scripts/overlap.py` | none | ~3 s | folds the HM pass in |
 | 9 | `python3 -I chasidut/scripts/upload.py run`, then `upload.py build` | 1 GET per new mp3 (8–30 MB each) | ~10 s per item | R2, `data/r2/`, `r2.json` ([`r2.md`](r2.md)) |
-| 10 | The archive ingest: `python3 -I chasidut/scripts/archive_ids.py`, then the sites' data build (`npm run build:data` in `sites/`) | none | | the docstring of `scripts/archive_ids.py` and `sites/README.md` |
+| 10 | The archive ingest: `python3 -I chasidut/scripts/archive_ids.py`, then `python3 -I unified/scripts/class_names.py` (the names of repeated series), then the sites' data build (`npm run build:data` in `sites/`) | none | | the docstring of `scripts/archive_ids.py` and `sites/README.md` |
 | 11 | `python3 -I chasidut/scripts/test_build.py` | none | seconds | |
 | 12 | `python3 -I chasidut/scripts/sums.py` | none | seconds | `raw/SHA256SUMS` (adds `update/` lines) |
 

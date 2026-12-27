@@ -23,6 +23,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Per-recording facts the speaker mini-sites asked for (data gaps 3, 9, 13, 15, 16, 17): part order, filled work/parsha/genre, summaries, farbrengen occasions, lesson sides, dead audio; counts per site | [docs/recording-facts.md](docs/recording-facts.md) |
 | Classes (otzer `חלק` runs joined, each recording's primary class, runs of a maamar, class titles), series gathered from classes, shelves and subjects, the order inside a series, a mirrored course's series, and courses: rules, counts, examples right and wrong, the check against Kaplan's and Reb Leibel's sites (pipeline d1-12) | [docs/classes-courses.md](docs/classes-courses.md) |
 | When each class was given (`taught_year`, `recorded_date`) and its upper bound (`date_ceiling`, an upload or file time): sources, rules, coverage per speaker site, a 20-row spot check (gap 1) | [docs/class-dates.md](docs/class-dates.md) |
+| One kind of name for the classes of a teacher who taught the same sefer or maamar more than once (Derech Chaim, Tanya and every other): the rule, counts, what it gets wrong | [docs/class-names.md](docs/class-names.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
 | chabad.org Torah Texts: its open, robots-allowed JSON API (book tables of contents with article ids, full text); Sefer HaMaamarim Melukat matched against our recordings (81%); no Rashab hemshechim | [docs/chabad-org-texts.md](docs/chabad-org-texts.md) |
@@ -38,6 +39,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Per-recording facts with their methods (how `part_no` was read and the class order, filled facets, class kind, occasion, lesson side, dead audio) | `data/recording_facts/` |
 | The class date of a recording (taught year, recorded day, how it was read) and the date it existed by; split off `recordings/` in pipeline d1-13 | `data/recording_dates/` |
 | Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
+| The names of classes in repeated series, with the source's title | `data/class_names/`, `data/class_names_hand.json` |
 | Series (with their span in the work and their rank), and which otzer series is which HM series | `data/series/`, `data/series_links/`, `data/series_retired.json` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
 | Duplicate clusters, within and across the sites | `data/clusters/` |

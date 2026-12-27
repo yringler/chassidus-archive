@@ -121,7 +121,7 @@ Assume the owner will resync in about 6 months, from a fresh clone (`raw/` captu
 - an incremental update that uses the **committed data** as its baseline (new ids, removed or moved items, edited rows, replaced media);
 - a committed `data/sync_state.json` with the scrape point every source shares (below), plus first and last seen dates per item;
 - audio checks and uploads that handle only what's new;
-- a runbook (`docs/resync.md`) with commands, cost and how to verify. Worked example: [`chasidut/docs/resync.md`](chasidut/docs/resync.md).
+- a runbook (`docs/resync.md`) with commands, cost and how to verify. Its last data step, for every source, is `python3 -I unified/scripts/class_names.py`, which names the classes of repeated series ([unified/docs/class-names.md](unified/docs/class-names.md)). Worked example: [`chasidut/docs/resync.md`](chasidut/docs/resync.md).
 
 ### Scrape points by source
 

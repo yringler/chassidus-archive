@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
+import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -223,6 +223,23 @@ export interface USeriesRetired {
 }
 
 /** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
+/** unified `class_names/`: the name of a class whose teacher taught the same thing more than once. */
+export interface UClassName {
+  key: number;
+  qid: string;
+  title: string;
+  title_method: ClassName['method'];
+  source_title: string;
+  part: number | null;
+  part_method: ClassName['part_method'];
+  label: string;
+  label_method: ClassName['label_method'];
+  run: string;
+  about: string;
+  /** The place in the source's series, only where the parts of a chapter stood in another order. */
+  series_pos: number | null;
+}
+
 export interface UClass {
   uid: number;
   src: 'hm' | 'otzer';
@@ -1259,6 +1276,7 @@ export interface Inputs {
   subjectSources: Dataset<USubjectSource>;
   series: Dataset<USeries>;
   classes: Dataset<UClass>;
+  classNames: Dataset<UClassName>;
   /** Added by team 4 (d1-12); empty when the unified build predates it. */
   placements: Dataset<UPlacement>;
   courses: Dataset<UCourse>;
@@ -1351,6 +1369,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
     classes: ds('../unified/data/classes'),
+    classNames: ds('../unified/data/class_names'),
     placements: optDs('../unified/data/placements'),
     courses: optDs('../unified/data/courses'),
     seriesLinks: ds('../unified/data/series_links'),

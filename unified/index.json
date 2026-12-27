@@ -144,6 +144,10 @@
    "about": "gap 1: when each class was given. recordings taught_year / recorded_date / recorded_cal / date_precision / date_method (stated dates: HM file names by position, Hebrew years after 5752 in titles and file names, otzer ID3, tier-A duplicates) and date_ceiling / date_ceiling_method (upload or file time, an upper bound only); coverage 10,947 of 35,149, 12 speaker sites 1,940 of 9,205; 20-row spot check 20/20"
   },
   {
+   "path": "docs/class-names.md",
+   "about": "one kind of name for the classes of a teacher who taught the same sefer or maamar more than once: the rule, examples before and after, counts, what it gets wrong, when to rerun it"
+  },
+  {
    "path": "docs/tanya-yomi.md",
    "about": "Tanya Yomi (pipeline d1-10): which Tanya chapters each daily-Tanya recording's portion covers and how much of each (part whole/start/middle/end), from hebcal's schedule keyed by (cycle, cal day); counts; title cross-check 148/149; why not in section"
   },
@@ -221,6 +225,13 @@
    "manifest": "data/classes/manifest.json",
    "rows": 6046,
    "key": "uid"
+  },
+  {
+   "path": "data/class_names/",
+   "about": "names of the classes of repeated series on every source, with the source title, part, series label and methods (scripts/class_names.py, run after build.py and the sources)",
+   "manifest": "data/class_names/manifest.json",
+   "rows": 13643,
+   "key": "key"
   },
   {
    "path": "data/series/",

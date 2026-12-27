@@ -1,0 +1,15 @@
+{
+ "about": "Hand decisions for scripts/class_names.py. `rebuild`: sefarim whose classes are named from the fields even where the source's title has more words (it is kept in `source_title`). `classes`: by id, `part` (its number in its chapter), `chapter` (a chapter unified has no subject for), `why`.",
+ "rebuild": ["work:derech_chaim"],
+ "classes": {
+  "cn:3432": {"chapter": "פרק כ", "part": 1, "why": "Title: פרק כ חלק א. The sefer's text, and so its subjects, end at chapter 16"},
+  "cn:3435": {"chapter": "פרק כ", "part": 2, "why": "Title: פרק כ חלק ב"},
+  "cn:3442": {"chapter": "פרק כא", "part": 1, "why": "Title: פרק כא חלק א"},
+  "cn:3469": {"chapter": "פרק כא", "part": 2, "why": "Title: פרק כא חלק ב"},
+  "cn:3472": {"chapter": "פרק כא", "part": 3, "why": "Title: פרק כא חלק ג"},
+  "cn:6241": {"chapter": "שער התפילה פרק כח", "part": 1, "why": "Title: שער התפילה פרק כח; the next evening's is חלק ב"},
+  "cn:6245": {"chapter": "שער התפילה פרק כח", "part": 2, "why": "Title: שער התפילה פרק כח חלק ב"},
+  "cn:14865": {"part": 1, "why": "Title: ב 1. Uploaded the same day as ב 2, and after it"},
+  "cn:14864": {"part": 2, "why": "Title: ב 2 והתחלת ג"}
+ }
+}
