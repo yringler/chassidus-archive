@@ -16,7 +16,7 @@ The counts on each page are computed when the site is built, from the archive's 
 
 Classes from Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com), video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. Every recording links to its page on the source site. All rights stay with the teachers and the source sites.
 
-More classes come from the Google Drives of **Mayonei Yisroel**, **Reb Nochum Greenwald** and **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+More classes come from the Google Drives of **Mayonei Yisroel**, **Reb Nochum Greenwald** and **Heichal Menachem of Monsey**, and from the YouTube channel of Heichal Menachem of Monsey; Rabbi Chaim Dalfin's classes on the sefer, mitzvah by mitzvah, come from **Rabbi Chaim Dalfin’s YouTube channel**. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 
 ## Find more
 

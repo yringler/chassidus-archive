@@ -4,12 +4,12 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":218,
- "bytes":16613,
+ "rows":227,
+ "bytes":17316,
  "fields":["key","hemshech","maamar","method"],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-5409204469-1004682167351.jsonl","rows":200,"key_min":5409204469,"key_max":1004682167351,"bytes":15242,"sha256":"87ba263f86c76982cb90bab22d0969f7f9894d48535c46ee9c3b1c3d90597a75"},
-  {"file":"ids-1005376456100-1083340055461.jsonl","rows":18,"key_min":1005376456100,"key_max":1083340055461,"bytes":1371,"sha256":"79f988d6360bb98898b45e0e04ab3178895796be732c47c00f96983484b834f5"}
+  {"file":"ids-5409204469-976027335952.jsonl","rows":200,"key_min":5409204469,"key_max":976027335952,"bytes":15250,"sha256":"f7fca841792d403a737ce4fba07bfc2960a6676dd7323d036f8c37d7dc632a98"},
+  {"file":"ids-977737043187-1083340055461.jsonl","rows":27,"key_min":977737043187,"key_max":1083340055461,"bytes":2066,"sha256":"b952c70e184caf711994feb6cabbcf03db60acaa03a74bbe28b5dee32b48ae09"}
  ]
 }

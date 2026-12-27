@@ -68,8 +68,10 @@ def kind_of(name: str, ctype: str, icon: str) -> tuple[str, str, str]:
     return "audio", ext, "mp3" if out in TO_MP3 else out
 
 
-def drive_rows(cfg: dict, tree: dict, sizes: dict) -> tuple[list[dict], list[dict]]:
-    """(catalog rows for sync.py, folder rows) of one crawl."""
+def drive_rows(cfg: dict, tree: dict, sizes: dict, placed: dict | None = None) -> tuple[list[dict], list[dict]]:
+    """(catalog rows for sync.py, folder rows) of one crawl. `placed`: {drive id: its readable key} from data/r2_layout/
+    (r2_layout.py): a file with one is kept there, so sync.py moves it there from staging (action `move`); a file with none
+    goes to staging/<drive id>.<ext> until the layout gives it its key."""
     by_id = {i["id"]: i for i in tree["items"]}
 
     def segs(it):
@@ -111,7 +113,7 @@ def drive_rows(cfg: dict, tree: dict, sizes: dict) -> tuple[list[dict], list[dic
             "filename": it["name"], "ext": ext, "kind": kind, "served_content_type": ctype, "size_bytes": size,
             "drive_modified": parsedate_to_datetime(lm).strftime("%Y-%m-%dT%H:%M:%SZ") if lm else None,
             "title": stem, "resource_key": it.get("resource_key"),
-            "r2_audio_key": f"{cfg['r2_prefix']}{project.audio_dir(cfg)}{it['id']}.{out_ext}"
+            "r2_audio_key": ((placed or {}).get(it["id"]) or f"{cfg['r2_prefix']}{project.audio_dir(cfg)}{it['id']}.{out_ext}")
                             if out_ext and size != 0 else "",
             "excluded": False, "flags": ";".join(flags)})
     ids = Counter(r["drive_id"] for r in files)
@@ -166,7 +168,9 @@ def build(pdir: Path) -> dict:
         tree = json.loads(tree_p.read_text(encoding="utf-8"))
         if not tree.get("complete"):
             raise SystemExit(f"{tree_p}: the crawl is not complete")
-        files, folders = drive_rows(cfg, tree, json.loads(sizes_p.read_text(encoding="utf-8")))
+        lay = pdir / "data" / "r2_layout"
+        placed = {r["id"]: r["r2_key"] for r in shards.read_shards(str(lay)) if r["kind"] == "drive"} if (lay / "manifest.json").exists() else {}
+        files, folders = drive_rows(cfg, tree, json.loads(sizes_p.read_text(encoding="utf-8")), placed)
         seen = tree["crawled_at"][:10]
         tables.save(pdir, "files", files, BUILT_BY)
         tables.write_csv(pdir / "data" / "catalog" / "folders.csv", folders, list(folders[0]))

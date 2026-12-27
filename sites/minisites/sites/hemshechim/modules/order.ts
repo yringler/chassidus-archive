@@ -11,8 +11,9 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DATA_FILES, type Hemshech, type HemshechMaamar, type RecordingDetail } from '@tlt/data/types';
+import { DATA_FILES, type Hemshech, type HemshechMaamar, type RecordingDetail, type Src } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
+import { SRC_KEY } from '../../../build/layout';
 import { orderIn } from '../../../build/derive';
 
 export type Maamar = HemshechMaamar;
@@ -82,7 +83,8 @@ function courseId(ctx: SiteCtx, r: RecordingDetail): string {
     const c = s.teacher?.course;
     return c ? `${s.src}:${c.path}` : s.id;
   }
-  return `${r.src === 'otzer' ? 'oz' : 'hm'}-${r.speaker_id ?? 'x'}`;
+  // 2026-12-26: a row of another source in no series is its source's, not Heichal Menachem's (a channel's video, a Drive's file)
+  return r.src === 'otzer' || r.src === 'hm' ? `${r.src === 'otzer' ? 'oz' : 'hm'}-${r.speaker_id ?? 'x'}` : `${r.src}-${r.speaker_id ?? 'x'}`;
 }
 
 /** The rows' series when they are all in one (an `hm_class` course of one class: its language label). */
@@ -169,13 +171,15 @@ const SRC_LABEL: Record<string, { en: string; he: string }> = {
  */
 function courseLabel(ctx: SiteCtx, id: string, rows: RecordingDetail[]): string {
   const r = rows[0] as RecordingDetail;
-  const loose = /^(hm|oz)-/.test(id);
+  const other = /^([a-z]{3,})-(\d+|x)$/.exec(id)?.[1] as Src | undefined;
+  const loose = /^(hm|oz)-/.test(id) || (other !== undefined && other in SRC_KEY);
   const s = loose ? oneSeries(ctx, rows) : r.series_id ? ctx.model.series.get(r.series_id) : undefined;
   if (s?.teacher) return `<span dir="auto">${esc(s.teacher.course?.name ?? s.label)}</span>`;
   if (s) {
     const parts = [s.lang ? ctx.t(s.lang) : '', s.series_no !== null && s.series_no !== undefined ? `#${s.series_no}` : ''].filter(Boolean);
     return parts.length ? parts.join(' ') : `<span dir="auto">${esc(s.label)}</span>`;
   }
+  if (other && SRC_KEY[other]) return ctx.t(SRC_KEY[other]);
   const k = id.slice(0, 2);
   return ctx.b(SRC_LABEL[k] ?? (SRC_LABEL['hm'] as { en: string; he: string }));
 }

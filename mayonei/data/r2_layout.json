@@ -1,0 +1,92 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"mayonei/audio/",
+ "files":1657,
+ "by_kind":{
+  "drive":1639,
+  "youtube":18
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":1621,
+  "speaker_name_translit":10,
+  "unknown":26
+ },
+ "work_method":{
+  "calendar":53,
+  "genre":291,
+  "none":18,
+  "parsha":3,
+  "series_only":3,
+  "topic":27,
+  "work_label":1262
+ },
+ "section_method":{
+  "cal_label":209,
+  "none":227,
+  "section_label":1016,
+  "small_folder":205
+ },
+ "series_method":{
+  "few":17,
+  "none":215,
+  "repeats":952,
+  "translit":473
+ },
+ "file_prefix_method":{
+  "class_day":126,
+  "series_pos":931,
+  "source_date":600
+ },
+ "title_method":{
+  "latin":40,
+  "translit_dict":913,
+  "translit_dict_cut":80,
+  "translit_dict_less_speaker":34,
+  "translit_dict_less_speaker_cut":11,
+  "translit_letters":319,
+  "translit_letters_cut":40,
+  "translit_letters_less_speaker":174,
+  "translit_letters_less_speaker_cut":46
+ },
+ "folders":{
+  "speakers":53,
+  "works":86,
+  "leaf":292
+ },
+ "leaf_files":{
+  "max":55,
+  "median":3,
+  "one_file":87,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Reb Zalman Gopin/Hemshech Samach Vov/Yom Tov shel Rosh Hashanah/DH Yom Tov Shel Rosh Hashanah",55],["Reb Zalman Gopin/Hemshech Samach Vov/Adam Ki Yakriv",38],["Reb Zalman Gopin/Kuntres HaTefillah",36],["Rabbi Menachem Dobruskin/Likkutei Amarim",36],["Reb Zalman Gopin/Farbrengens/3 Tamuz",35],["Reb Zalman Gopin/Farbrengens/17 Sivan",33],["Rabbi Zushe Horowitz/Likkutei Amarim",28],["Reb Zalman Gopin/Shaar HaYichud VehaEmunah",26],["Rabbi Naftali Erlanger/Likkutei Amarim/Chapter 41",26],["Reb Zalman Gopin/Farbrengens",23],["Rabbi Naftali Erlanger/Likkutei Amarim/Chapter 42",23],["Reb Zalman Gopin/Sefer HaMaamarim/Sefer HaMaamarim 5670/DH BaYom HaShmini 5670 (Bnei Brak)",23],["Reb Zalman Gopin/Kuntres uMaayon",23],["Reb Zalman Gopin/Hemshech Samach Vov",21],["Reb Zalman Gopin/Hemshech Samach Vov/Ki Imcha Mekor Chayim/DH Ki Amach Makor Chaim",19]],
+ "largest_speakers":[["Reb Zalman Gopin",1119],["Rabbi Naftali Erlanger",277],["Reb Yakov Moshe Wallberg",46],["Rabbi Menachem Dobruskin",40],["Rabbi Zushe Horowitz",28],["Unknown Speaker",26],["Rabbi Yechezkel Krishevsky",25],["Reb Mendel Fogel",9],["Rabbi Aharon Breuer",9],["Rabbi Zalman Heizler",8],["Rabbi Yeshaya Yosef Beck",6],["Reb Chaim Shalom Deitch",6],["Rabbi Shmuel Pressman",6],["Rabbi Yosef Yitzchok Ganzburg",5],["Rabbi Meir Levinger",4]],
+ "without_speaker":26,
+ "without_subject":21,
+ "by_category":{
+  "Likkutei Amarim":440,
+  "Hemshech Samach Vov":285,
+  "Farbrengens":284,
+  "Sefer HaMaamarim":284,
+  "Shaar HaYichud VehaEmunah":97,
+  "Yomim Tovim":53,
+  "Kuntres HaTefillah":36,
+  "Kuntres HaAvodah":26,
+  "Likkutei Torah":25,
+  "Halacha":25,
+  "Kuntres uMaayon":23,
+  "Igeres HaTeshuvah":22,
+  "Uncategorized":18,
+  "Derech Mitzvosecha":15,
+  "The Rebbe's Maamarim":7,
+  "Sefer HaMaamarim Melukat":4,
+  "Weekly Parsha":3,
+  "Torah Or":3,
+  "Various Topics":3,
+  "Tanya":2,
+  "Topics in Chassidus":2
+ },
+ "max_key_chars":230
+}

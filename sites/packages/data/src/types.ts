@@ -155,9 +155,13 @@ export type ClusterId = number;
  * otzar-reb-yoel's own files, `../yoelchazara/data/`, ids `k-<n in base 36>`) on 2026-12-23.
  */
 export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus' | 'yoelchazara' | DriveSrc;
-/** The Drives of classes copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`. */
-export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan';
-export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan'];
+/**
+ * The sources copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`.
+ * Six Google Drives, with the YouTube channels of mayonei and heichalmonsey (2026-12-26: a video is a row like a Drive file), and
+ * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive).
+ */
+export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin';
+export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin'];
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
@@ -512,7 +516,7 @@ export interface SourceIds {
   hm_category_ids: number[];
   /** otzer presenter, language, litwork and topic term ids of the class (`../otzer/data/catalog/shiurim/`); the nodes of `sources/otzer-terms.json` it sits under. */
   otzer_term_ids: number[];
-  /** Google Drive file id of a teacher file; null for a `mgourarie` row (its key is `teacher.source_id`). */
+  /** Google Drive file id of a teacher file or a copied Drive's file; null for a `mgourarie` row (its key is `teacher.source_id`) and for a copied source's video (`drive.video_id`). */
   drive_id: string | null;
   /** Shard `key` of a teacher file (`../gurari/data/catalog/files/`; for `mgourarie`, `../mgourarie/data/catalog/files/`). */
   teacher_key: number | null;
@@ -607,8 +611,10 @@ export interface ClassDate {
   ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | 'site_added'
     // a ytchassidus row: YouTube's upload day (watch page), else the first capture that listed the video
     | 'youtube_upload_day' | 'listing_capture_day'
-    // a yoelchazara row: the day the host stored the file, or its date in the Drive
-    | 'source_file_date' | null;
+    // a yoelchazara row: the day the host stored the file, or its date in the Drive; a copied Drive's file: its date in the Drive
+    | 'source_file_date'
+    // a copied source's video (2026-12-26): the day YouTube says it was uploaded
+    | 'youtube_upload_date' | null;
 }
 
 /** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
@@ -629,7 +635,9 @@ export type StatedDateMethod =
   // a yoelchazara row: the year of the farbrengen it reviews (a chazara was given within days of it; no source states its own day)
   | 'farbrengen_year'
   // a copied Drive's row: the class year or day its file name, or a folder above it, gives (../drive-sync/docs/source-fields.md)
-  | 'drive_file_name' | 'drive_folder_name';
+  | 'drive_file_name' | 'drive_folder_name'
+  // a copied source's video (2026-12-26): the same rules, read from the video's title, or the title of its smallest playlist
+  | 'video_title' | 'playlist_name';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -859,7 +867,7 @@ export interface RecordingDetail {
   ytchassidus?: YtchassidusFields;
   /** R' Yoel Kahn's chazaras: what each file reviews and where it comes from. Present only on yoelchazara rows. Added 2026-12-23. */
   yoelchazara?: YoelchazaraFields;
-  /** A class from a copied Drive (`DriveSrc`): its file and how its fields were found. Present only on those rows. Added 2026-12-25. */
+  /** A class from a copied source (`DriveSrc`): its Drive file or YouTube video and how its fields were found. Present only on those rows. Added 2026-12-25; videos 2026-12-26. */
   drive?: DriveFields;
   /**
    * The farbrengen a chazara reviews, day by day (Hebrew day, civil day): on yoelchazara rows and on Heichal Menachem's chazaras.
@@ -910,15 +918,26 @@ export interface YoelchazaraFields {
   same_as: { src: string; ids: RecordingId[]; method: string; own_audio_s: number | null } | null;
 }
 
-/** `RecordingDetail.drive` (2026-12-25): `<project>/data/archive_ids`, `../drive-sync/docs/source-fields.md`. */
+/**
+ * `RecordingDetail.drive` (2026-12-25): `<project>/data/archive_ids`, `../drive-sync/docs/source-fields.md`. A row is a file on the
+ * Drive (`video_id` null; `drive_id` its Drive id) or, from 2026-12-26, a video of the source's YouTube channel (`video_id`; `drive_id`
+ * null), whose title counts as its file name and whose smallest playlist as its folder: the methods say `video_title` and `playlist_*`.
+ * Its `link` is the file on the Drive (where the Drive is open to anyone) or the video on YouTube; it plays from R2 (`<project>/data/r2`).
+ */
 export interface DriveFields {
-  /** The file's path on the Drive (folders, then the file name), as the Drive has it. */
+  /** The file's path on the Drive (folders, then the file name), as the Drive has it; `''` for a video. */
   path: string;
-  /** `live`, or `removed` (gone from the Drive at a resync: the row and its R2 copy stay, the link goes). */
+  /** The YouTube video id of a video row (its link `https://www.youtube.com/watch?v=<id>`); null for a file on the Drive. */
+  video_id: string | null;
+  /** `live`, or `removed` (gone from the Drive or the channel at a resync: the row and its R2 copy stay, the link goes). */
   status: 'live' | 'removed';
-  /** `file_name`; `folder_and_file` / `series_and_file` where the file name alone says nothing ('05'). */
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file';
-  speaker_method: 'file_name' | 'folder_name' | 'folder_map' | 'from_contained_copy' | null;
+  /**
+   * `file_name`; `folder_and_file` / `series_and_file` where the file name alone says nothing ('05'). A video: `video_title`, and
+   * `playlist_and_title` / `series_and_title` the same way.
+   */
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
+  /** Where the teacher's name was read: the file name or a folder (a video: its title, `video_title`, or its playlist's, `playlist_name`), a folder given by hand (`folder_map`: every one of dalfin's videos), or the recording it holds. */
+  speaker_method: 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | null;
   /** Who the names give where that is no one speaker of the archive (two teachers, or a name not placed): show the name. */
   speaker_name: string | null;
   /** Where it was taught, where the folders are by place. */
@@ -1246,7 +1265,9 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   // ../zichronos/data/recordings `lang_method`)
   | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en'
   // 2026-12-23, yoelchazara rows: the index's own language tag, of the file or of one it shares its audio with
-  | 'source_language' | 'source_language_copy';
+  | 'source_language' | 'source_language_copy'
+  // 2026-12-26, a copied source's video: the language word of its smallest playlist's title (a Drive file's folder: `folder_name`)
+  | 'playlist_name';
 
 /**
  * Who a speaker row is (unified `speakers.role`, 2026-12-24): `rebbe` the Rebbe; `rebbe_collection` his own sichos filed
@@ -1652,7 +1673,9 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   // a yoelchazara series: 'חזרות מהתוועדויות הרבי, תשמ"ג', by the farbrengens' year
   | 'built'
   // a copied Drive's series: the folder's name less its teacher, the maamar the whole folder is, or a name given by hand
-  | 'drive_folder' | 'piece_label' | 'folder_map';
+  | 'drive_folder' | 'piece_label' | 'folder_map'
+  // a copied source's series of videos (2026-12-26): its playlist's title less its teacher
+  | 'playlist';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):

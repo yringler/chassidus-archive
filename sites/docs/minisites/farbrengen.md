@@ -355,3 +355,11 @@ Data build `ecb833bca9a7d81a` (commit ca069ac6). The event pairs settled by audi
 ## Chazaras left the site (2026-12-23)
 
 R' Yoel Kahn's reviews of the Rebbe's farbrengens are `genre:chazara` now ([owner decision 20](../owner-decisions.md)), so this site's selection no longer takes them: 4,530 recordings and 6,150 hours became 4,144 and 5,805. That includes Heichal Menachem's chazaras, which stood here under his name before the new source came. The about page points to the [Chazara section of reb-yoel](yoelchazara-default.md#the-chazara-section-of-reb-yoel).
+
+## The copied channels (2026-12-26)
+
+Rabbi Chaim Dalfin's YouTube channel became a default source, and the videos of the Heichal Menachem of Monsey and Mayonei Yisroel channels joined their Drives' rows: the site went to 4,754 recordings, among them 163 of Rabbi Dalfin's and 172 videos of the two channels. Three things changed with them:
+
+- **Undated rows are no longer one evening.** The old rule (speaker × dates × year) made all 162 of Rabbi Dalfin's farbrengens with no date, occasion or year one event, and 34 of R' Gopin's on Mayonei Yisroel's Drive another. `deriveEvents` (`minisites/build/derive.ts`) now groups a row with no `event.key`, no `cal` and no year by its series too, and a row in no series is an evening of its own. The data has no event for these rows (`dalfin/data/archive_ids.json` `event_method` all `none`), and their titles often name the occasion ("Yud Kislev 2022", "Gimmel Tammuz Farbrengen") while `cal` is empty: a gap for the copied sources' pipeline (`drive-sync/scripts/source_fields.py`), not something the site can read.
+- **`/year/none/` is split by month** past 200 recordings (`NONE_SPLIT`): an outline of the months, each `/year/none/<MM>/`, and `/year/none/other/` for those with no month either (a named day, then no occasion, by speaker). `/days/other/` links that last group instead of listing it. 429 of the copied farbrengens have a `taught_year` but no `year` sid; chasidut.net's pipeline fills `year:<taught_year>` for a farbrengen (`farbrengen_class_year`), the copied sources' does not yet, so they sit under "no year".
+- **The 2h30 "Sit down" band is split at 2h45**, which took it past 450 KB.

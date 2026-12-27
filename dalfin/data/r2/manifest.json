@@ -1,0 +1,21 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1478,
+ "bytes":782951,
+ "fields":["key","kind","id","r2_key","public_url","bytes","mime"],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-75623735-143614936984.jsonl","rows":200,"key_min":75623735,"key_max":143614936984,"bytes":105427,"sha256":"30641e78182749abcb3dbbb1f94ff2df0caae06ca365974c7a038d783c3c6294"},
+  {"file":"ids-144107658663-280055061438.jsonl","rows":200,"key_min":144107658663,"key_max":280055061438,"bytes":106124,"sha256":"e0541aad171c0309d7350ec9ecf27da05d3977e685fdff263884c862fc58d505"},
+  {"file":"ids-280163769340-439583185373.jsonl","rows":200,"key_min":280163769340,"key_max":439583185373,"bytes":106191,"sha256":"9a2ce2fb911db09b14614fd397c84fa3d68ddab5d1987cf659667df7f603cd64"},
+  {"file":"ids-439741078366-595615919428.jsonl","rows":200,"key_min":439741078366,"key_max":595615919428,"bytes":105552,"sha256":"6cf08df5999d46dadbb6937cd07e67e9b50180dd822f2537b6efa6b5199e91e3"},
+  {"file":"ids-596006030393-737121936392.jsonl","rows":200,"key_min":596006030393,"key_max":737121936392,"bytes":105623,"sha256":"1f6f7a44e62b90149883edcc93ba052d08fc0f724069c96b12febca7c9d4ee3a"},
+  {"file":"ids-737428177402-880104265243.jsonl","rows":200,"key_min":737428177402,"key_max":880104265243,"bytes":106121,"sha256":"d1b94dd4d52b7ca5ba5b8f7fee65a5428692f75bbcafcf37d3487c4718f5b1bb"},
+  {"file":"ids-880746747639-1027442866927.jsonl","rows":200,"key_min":880746747639,"key_max":1027442866927,"bytes":106821,"sha256":"6c0ee2b5748ca68476d32da14b0cf8ee3b5cd7cd01fb2d08b54ac68a8dac7e11"},
+  {"file":"ids-1027959626881-1098315254812.jsonl","rows":78,"key_min":1027959626881,"key_max":1098315254812,"bytes":41092,"sha256":"8f4b83b189d423811e7dac6764bfd4ab6ccf50c69841568bc027c52c9217593c"}
+ ]
+}

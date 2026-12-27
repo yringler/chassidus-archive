@@ -121,7 +121,10 @@ function orderKeyed(rows: RecordingDetail[]): RecordingDetail[] {
  *  1. a row with `event.key` (`RecordingDetail.event`, the chasidut pipeline's farbrengen key) is
  *     in the event of that key, read as is (`eventKey`);
  *  2. every other row follows the old rule: rows group by (speaker, or for a speaker-less row the
- *     set of its HM leaf categories) × (its whole `cal` set: days, months, named days) × year.
+ *     set of its HM leaf categories) × (its whole `cal` set: days, months, named days) × year;
+ *  3. a row with no `event.key`, no `cal` and no year (2026-12-26) groups by its series as well, and a row in no series
+ *     is an event of its own: nothing in the data says two such rows are one evening, and the rule above made all of
+ *     one speaker's undated farbrengens one event (Rabbi Dalfin's channel: 162 videos; R' Gopin's on Mayonei Yisroel's Drive: 34).
  * Every row is in an event: rows dated by month only, by a named day only, or not at all are kept
  * (their `cal` is the month, the named day, or ''). A keyed event's `cal` set and year are the union
  * of its rows' (in practice one each). Order: year (no year last), date in month order, speaker.
@@ -134,7 +137,8 @@ export function deriveEvents(rows: RecordingDetail[], m: Model): FEvent[] {
     const cals = [...r.cal].sort((a, b) => calSortKey(a) - calSortKey(b) || a.localeCompare(b));
     const year = r.year[0] ?? null;
     const ek = eventKey(r);
-    const g = ek ? `k:${ek}` : `${who}|${cals.join(',')}|${year ?? ''}`;
+    const undated = !ek && cals.length === 0 && year === null;
+    const g = ek ? `k:${ek}` : `${who}|${cals.join(',')}|${year ?? ''}${undated ? `|${r.series_id !== null ? `s:${r.series_id}` : `r:${r.id}`}` : ''}`;
     let e = by.get(g);
     if (e && ek) {
       // A keyed event: its dates, year and speaker are its rows' together.

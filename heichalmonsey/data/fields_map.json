@@ -6,6 +6,7 @@
  "rules": [
   {"re": "Farbrengen|התוועדות", "sids": ["genre:farbrengen"]},
   {"re": "Niggun", "sids": ["genre:niggun"], "drop": ["genre:farbrengen"]},
+  {"re": "\\(ניגונים\\)|\\(ניגוני |מקהלת האחים|האחים רייבין|\\(ברכת המזון\\)", "sids": ["genre:niggun"], "drop": ["genre:farbrengen"]},
   {"re": "בשעה שהקדימו תער\"ב", "sids": ["work:hemshech_ayin_beis", "genre:maamar"]},
   {"re": "Eicho Yoshvo Bodod 5731/.*Mamar|/0\\d - Mamar.*Eicho|Mamar.*Eicho.*Os", "maamar": "איכה ישבה", "sids": ["year:5731", "rebbe:rebbe", "genre:maamar"]},
   {"re": "Ashtei Osor 5731", "maamar": "ביום עשתי עשר יום", "sids": ["year:5731", "rebbe:rebbe", "genre:maamar", "work:sefer_hamaamarim_melukat"]},

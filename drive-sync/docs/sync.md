@@ -25,7 +25,8 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2  # one chunk o
 | `--only ID,ID` | Plan and act on these drive_ids only. Useful for pilots and for redoing one file |
 | `--prune` | Also delete R2 objects whose file is gone from Drive, or that the catalog no longer counts as audio. Off by default (see the prune rules below). With `--reconcile`, delete the orphans it finds |
 | `--retry-quarantined` | Retry files that failed 3 runs in a row on the same source (see Quarantine) |
-| `--reconcile` | List `<r2_prefix>audio/` and report every object the manifest does not explain, plus manifest entries whose object is missing. Does no other work and skips the catalog rebuild. Read-only unless `--prune` is also given |
+| `--keep-old` | A `move` copies the object to its new key but leaves the old one, so the deployed sites keep working until they read the new keys. Delete the old keys afterwards with `--reconcile --prune` ([r2-layout.md](r2-layout.md#the-move)) |
+| `--reconcile` | List `<r2_prefix>audio/` (`staging/` for a copied source) and report every object the manifest does not explain, plus manifest entries whose object is missing. Does no other work and skips the catalog rebuild. Read-only unless `--prune` is also given |
 | `--verify` | HEAD every uploaded object first; any that is missing or is not what the manifest says gets re-encoded |
 | `--no-crawl` | Reuse the captures in `raw/` (skip the crawl and size probe), but still rebuild the catalog. Use it after editing `overrides.json`. Captures are not committed, so a fresh clone has none: run without it once (or recapture by hand, see the project's `raw/README.md`) |
 | `--no-build` | Use `data/catalog/` exactly as it is (the committed shards). For tests |

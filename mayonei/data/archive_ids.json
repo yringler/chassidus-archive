@@ -2,39 +2,39 @@
  "project":"mayonei",
  "built_by":"drive-sync/scripts/source_fields.py",
  "coverage":{
-  "recordings":1639,
-  "hours":1867.8,
-  "speaker":[1612,1820.7],
-  "spoken_lang":[1493,1664.0],
-  "taught_year":[490,805.9],
-  "class_day":[181,374.0],
-  "work":[1255,1100.2],
-  "section":[1115,999.9],
-  "piece":[481,436.4],
-  "subject_any":[1625,1853.7],
-  "series":[1438,1250.2],
-  "part":[1238,1080.6],
-  "genre":[907,1226.4],
-  "event_of_farbrengens":[220,492.2],
+  "recordings":1657,
+  "hours":1887.4,
+  "speaker":[1621,1836.2],
+  "spoken_lang":[1494,1669.2],
+  "taught_year":[500,822.4],
+  "class_day":[184,386.0],
+  "work":[1262,1106.2],
+  "section":[1121,1005.4],
+  "piece":[482,437.4],
+  "subject_any":[1637,1871.8],
+  "series":[1442,1253.9],
+  "part":[1244,1086.1],
+  "genre":[912,1240.7],
+  "event_of_farbrengens":[223,504.2],
   "place":[984,1082.2],
-  "audio":[1639,1867.8]
+  "audio":[1657,1887.4]
  },
  "coverage_by_speaker":{
   "40":{
-   "recordings":1113,
-   "hours":1231.7,
-   "spoken_lang":[1033,1119.2],
-   "taught_year":[377,563.8],
-   "work":[862,748.7],
-   "piece":[469,424.0],
-   "series":[1020,871.9]
+   "recordings":1119,
+   "hours":1244.9,
+   "spoken_lang":[1034,1124.5],
+   "taught_year":[382,575.8],
+   "work":[866,752.4],
+   "piece":[470,425.1],
+   "series":[1024,875.5]
   },
   "10005":{
-   "recordings":276,
-   "hours":258.6,
+   "recordings":277,
+   "hours":259.8,
    "spoken_lang":[237,217.9],
-   "taught_year":[27,37.0],
-   "work":[264,237.0],
+   "taught_year":[28,38.2],
+   "work":[265,238.2],
    "piece":[0,0.0],
    "series":[269,242.6]
   },
@@ -48,13 +48,22 @@
    "series":[42,38.5]
   },
   "1547":{
-   "recordings":39,
-   "hours":35.9,
+   "recordings":40,
+   "hours":36.6,
    "spoken_lang":[37,29.4],
-   "taught_year":[14,16.2],
-   "work":[35,27.1],
+   "taught_year":[15,16.9],
+   "work":[36,27.8],
    "piece":[0,0.0],
    "series":[35,27.1]
+  },
+  "None":{
+   "recordings":36,
+   "hours":51.2,
+   "spoken_lang":[21,36.6],
+   "taught_year":[15,21.7],
+   "work":[3,3.1],
+   "piece":[3,3.1],
+   "series":[0,0.0]
   },
   "10011":{
    "recordings":28,
@@ -64,15 +73,6 @@
    "work":[28,24.8],
    "piece":[0,0.0],
    "series":[28,24.8]
-  },
-  "None":{
-   "recordings":27,
-   "hours":47.1,
-   "spoken_lang":[21,36.6],
-   "taught_year":[12,19.1],
-   "work":[3,3.1],
-   "piece":[3,3.1],
-   "series":[0,0.0]
   },
   "10008":{
    "recordings":25,
@@ -92,6 +92,15 @@
    "piece":[0,0.0],
    "series":[0,0.0]
   },
+  "10016":{
+   "recordings":9,
+   "hours":21.1,
+   "spoken_lang":[6,15.9],
+   "taught_year":[5,17.1],
+   "work":[5,4.6],
+   "piece":[3,3.6],
+   "series":[3,3.6]
+  },
   "30001":{
    "recordings":8,
    "hours":8.3,
@@ -100,15 +109,6 @@
    "work":[8,8.3],
    "piece":[0,0.0],
    "series":[8,8.3]
-  },
-  "10016":{
-   "recordings":8,
-   "hours":20.7,
-   "spoken_lang":[6,15.9],
-   "taught_year":[5,17.1],
-   "work":[4,4.1],
-   "piece":[3,3.6],
-   "series":[3,3.6]
   },
   "10056":{
    "recordings":6,
@@ -412,82 +412,85 @@
   "title_method":{
    "file_name":1289,
    "folder_and_file":258,
-   "series_and_file":92
+   "series_and_file":92,
+   "video_title":18
   },
   "speaker_method":{
    "file_name":824,
    "folder_name":787,
    "from_contained_copy":1,
-   "none":27
+   "none":36,
+   "video_title":9
   },
   "date_method":{
    "drive_file_name":280,
    "drive_folder_name":201,
    "from_contained_copy":9,
-   "none":1149
+   "none":1157,
+   "video_title":10
   },
   "spoken_lang_method":{
    "audio_lid":1092,
    "audio_lid_v3":74,
    "audio_tiebreak":247,
    "folder_name":69,
-   "from_contained_copy":4,
-   "none":145,
+   "from_contained_copy":5,
+   "none":162,
    "none_niggun":1,
    "text_language_word":7
   },
   "part_no_method":{
-   "none":401,
-   "title_chelek":678,
+   "none":413,
+   "title_chelek":684,
    "title_number":403,
    "title_part_word":157
   },
   "same_as_method":{
-   "audio_longer":77,
-   "audio_partial":41,
-   "audio_unclear":84,
-   "none":1437
+   "audio_longer":79,
+   "audio_partial":45,
+   "audio_unclear":86,
+   "none":1447
   },
   "course_method":{
-   "event":216,
-   "none":99,
-   "piece":478,
+   "event":218,
+   "none":111,
+   "piece":479,
    "section":15,
-   "series":820,
+   "series":823,
    "work_year":11
   },
   "event_method":{
-   "none":1419,
-   "occasion_year":210,
+   "none":1434,
+   "occasion_year":212,
    "occasion_year_part_split":6,
-   "occasion_year_upload_day":4
+   "occasion_year_upload_day":5
   }
  },
  "subject_methods":{
   "cal:from_contained_copy":24,
-  "cal:title_classifier":308,
-  "genre:folder_map":887,
+  "cal:title_classifier":315,
+  "genre:folder_map":892,
   "genre:from_contained_copy":20,
   "parsha:from_contained_copy":6,
-  "parsha:title_classifier":2,
+  "parsha:title_classifier":3,
   "piece:dibur_title":213,
   "piece:dibur_title_new":76,
-  "piece:hemshech":192,
+  "piece:hemshech":193,
   "rebbe:folder_map":316,
   "rebbe:from_contained_copy":1,
-  "rebbe:work_rebbe":947,
+  "rebbe:work_rebbe":954,
   "sec:folder_map":293,
   "sec:from_contained_copy":16,
-  "sec:hemshech_maamar":262,
+  "sec:hemshech_maamar":264,
   "sec:piece_section":17,
-  "sec:title_chapter":534,
+  "sec:title_chapter":538,
   "topic:folder_map":41,
   "topic:from_contained_copy":17,
-  "work:folder_map":1252,
-  "work:title_classifier":1,
-  "work:work_parent":559,
+  "work:folder_map":1258,
+  "work:title_classifier":2,
+  "work:work_parent":563,
   "year:folder_map":290,
-  "year:from_contained_copy":23
+  "year:from_contained_copy":24
  },
  "names_without_a_speaker":{
   "הרב יוסף צבי סגל":1,
@@ -502,11 +505,11 @@
   "ר' שלמה זרחי / ר' יקותיאל פלדמן":1
  },
  "stats":{
-  "course_event_new":216,
-  "course_piece_existing":259,
+  "course_event_new":218,
+  "course_piece_existing":260,
   "course_piece_new":219,
   "course_section_new":15,
-  "course_series_new":820,
+  "course_series_new":823,
   "course_work_year_new":11,
   "day_after_file":3,
   "event_split":2,
@@ -519,16 +522,16 @@
   "filled_section":16,
   "filled_topics":17,
   "filled_work":0,
-  "filled_year":23,
+  "filled_year":24,
   "langaudio_audio_new":1177,
   "langaudio_audio_override":3,
   "langaudio_audio_same":233,
   "langaudio_held":3,
   "langaudio_niggun":1,
-  "langaudio_open":222,
+  "langaudio_open":240,
   "maamar_not_placed":31,
   "piece_dibur_title":213,
   "piece_dibur_title_new":76,
-  "series":119
+  "series":121
  }
 }

@@ -1,6 +1,6 @@
 # The copied Google Drives as default mini-site sources (2026-12-25)
 
-Six sources joined the data build in pipeline d1-20: [mayonei](../../../mayonei/README.md), [heichalmonsey](../../../heichalmonsey/README.md), [alperowitz](../../../alperowitz/README.md), [klyne](../../../klyne/README.md), [greenwald](../../../greenwald/README.md) and [kaplan](../../../kaplan/README.md). `select.ts` `DEFAULT_SOURCES` has all six. That was the ingest's choice, for the reason given for the chazaras: a Drive's file that holds more sound than the archive's recording is the main one, and a site without the source would show only the shorter copy or nothing.
+Six sources joined the data build in pipeline d1-20: [mayonei](../../../mayonei/README.md), [heichalmonsey](../../../heichalmonsey/README.md), [alperowitz](../../../alperowitz/README.md), [klyne](../../../klyne/README.md), [greenwald](../../../greenwald/README.md) and [kaplan](../../../kaplan/README.md). `select.ts` `DEFAULT_SOURCES` has all six, and since 2026-12-26 `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 1,478 videos, copied the same way; the videos of the mayonei and heichalmonsey channels came in with their projects). That was the ingest's choice, for the reason given for the chazaras: a Drive's file that holds more sound than the archive's recording is the main one, and a site without the source would show only the shorter copy or nothing.
 
 | source | files | listed (not a copy of another row) | hours | of them longer versions that replace the archive's copy |
 |---|---:|---:|---:|---:|

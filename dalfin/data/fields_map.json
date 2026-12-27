@@ -1,0 +1,21 @@
+{
+ "about": "Hand-made: what each playlist of the channel (the video's smallest playlist, as its folder) and each title says about the videos. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches '<playlist>/<title>' (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up. Every video is Rabbi Chaim Dalfin's (`speaker_fixed`): his titles name the people he speaks about, not who speaks. `series_names` \"\": a playlist that gathers many series and subjects ('Maamarim', 'History') is no series.",
+ "series_names": {"^(Maamarim|History|Farbrengens|Tributes|Interviews|Meaningful Interviews|Podcasts|Chasidus and Farbrengens)$": ""},
+ "rules": [
+  {"re": ".", "speaker": 10052, "speaker_fixed": true},
+  {"re": "^Farbrengens/|(?i:farbrengen)", "sids": ["genre:farbrengen"]},
+  {"re": "^Tanya/|^Tanya - Shaar|^Tanya: Igeres|^Tanya- Igeres|^Tanya - Kuntres|^Igeres Hateshuva/", "sids": ["work:tanya"]},
+  {"re": "^Tanya - Shaar Hayichud", "sids": ["work:tanya/shaar_hayichud"]},
+  {"re": "^Igeres Hateshuva/", "sids": ["work:tanya/igeres_hateshuva"]},
+  {"re": "^Tanya: Igeres HaKodesh/|^Tanya- Igeres HaKodesh/|Igeres HaKodesh \\d", "sids": ["work:tanya", "work:tanya/igeres_hakodesh"]},
+  {"re": "^Tanya - Kuntres Acharon/", "sids": ["work:tanya/kuntres_acharon"]},
+  {"re": "^Derech Mitzv", "sids": ["work:derech_mitzvosecha"]},
+  {"re": "^Maamarim/|^Maamar|(?i:maamar)", "sids": ["genre:maamar"]},
+  {"re": "^Hechaltzu/|^Hechaltzu ", "maamar": "החלצו", "sids": ["genre:maamar", "rebbe:rashab", "year:5659"]},
+  {"re": "(?i:basi le?gani 1951)", "maamar": "באתי לגני", "sids": ["genre:maamar", "rebbe:rebbe", "year:5711"]},
+  {"re": "^Maamar V'Ata Tizave, 1981/|(?i:v'?ata titzave 1981)", "maamar": "ואתה תצוה", "sids": ["genre:maamar", "rebbe:rebbe", "year:5741"]},
+  {"re": "^Mammar Lo Tiye Mishakela 1952/", "maamar": "לא תהיה משכלה", "sids": ["genre:maamar", "rebbe:rebbe", "year:5712"]},
+  {"re": "^Maamar Byom Ashtei Asar, 1971/", "maamar": "ביום עשתי עשר", "sids": ["genre:maamar", "rebbe:rebbe", "year:5731"]},
+  {"re": "^Maamar, Mayim Rabim, 1977/", "maamar": "מים רבים", "sids": ["genre:maamar", "rebbe:rebbe"]}
+ ]
+}

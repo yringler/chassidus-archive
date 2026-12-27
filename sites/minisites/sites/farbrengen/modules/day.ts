@@ -22,7 +22,7 @@ import type { Bilingual, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { group, MONTH_ORDER, numParam, secAllButton, type Params } from '../../../framework/modules/util';
-import { byDecade, byYearDesc, calHtml, calOrder, calText, datesNote, dayDecadeHref, dayHref, dayKey, dayYearHref, decadeDoors, decades, decadeHtml, decadeText, durHtml, eventHref, eventList, events, eventsByDay, evening, groupIndex, heYear, monthHref, niggunimStrip, NO_YEAR, otherHref, overMax, pair, partsHtml, recStats, rowsOf, single, whoHtml, yearDoors, yearGroups, yearHtml, type Ev } from './_lib';
+import { byDecade, byYearDesc, calHtml, calOrder, calText, datesNote, dayDecadeHref, dayHref, dayKey, dayYearHref, decadeDoors, decades, decadeHtml, decadeText, durHtml, eventHref, eventList, events, eventsByDay, evening, groupIndex, heYear, monthHref, niggunimStrip, NO_YEAR, NONE_OTHER, otherHref, overMax, pair, partsHtml, recStats, rowsOf, single, splitNone, whoHtml, yearDoors, yearGroups, yearHtml, type Ev } from './_lib';
 
 const MONTH_RE = /^cal:\d\d$/;
 const DAY_RE = /^cal:\d\d-\d\d$/;
@@ -259,8 +259,15 @@ function other(ctx: SiteCtx, title: Bilingual): string {
     const body = eventList(ctx, list, { who: true, year: true });
     return closed ? group(calHtml(ctx, s), body, { id: nId(s), count: rowsOf(list).length, level: 2, open: false }) : `<section class="fb-month"><h2>${calHtml(ctx, s)}</h2>${body}</section>`;
   }).join('');
+  // With `/year/none/` split (2026-12-26), those with no year either are its `other` page's `#n-none` section: one line here.
+  const noYear = splitNone(ctx) ? none.filter((e) => e.year === null) : [];
+  const noYearHref = noYear.length ? ctx.href('site:year', () => true, { year: NO_YEAR, month: NONE_OTHER }) : null;
+  const listed = noYearHref ? none.filter((e) => e.year !== null) : none;
+  const noYearLine = noYearHref
+    ? `<ul class="fb-days fb-decs"><li><a href="${esc(`${noYearHref}#n-none`)}"><span class="fb-d-t">${pair('Year unknown', 'שנה לא ידועה')}</span><span class="fb-d-n">${num(noYear.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(rowsOf(noYear).length)} ${pair('rec.', 'הקל׳')}</span></span></a></li></ul>`
+    : '';
   const noneHtml = none.length
-    ? `<section class="fb-month" id="n-none"><h2>${pair('No occasion given', 'ללא מועד')} <span class="ms-n">${num(rowsOf(none).length)}</span></h2>${none.length > 12 ? decades(ctx, byYearDesc(none), (yrs, lv) => yrs.map(([y, l]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, l, { who: true })}</section>`).join('')) : eventList(ctx, none, { who: true, year: true })}</section>`
+    ? `<section class="fb-month" id="n-none"><h2>${pair('No occasion given', 'ללא מועד')} <span class="ms-n">${num(rowsOf(none).length)}</span></h2>${listed.length > 12 ? decades(ctx, byYearDesc(listed), (yrs, lv) => yrs.map(([y, l]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, l, { who: true })}</section>`).join('')) : eventList(ctx, listed, { who: true, year: true })}${noYearLine}</section>`
     : '';
   const bar = closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
   return `${pageHead(ctx, ctx.b(title), statsLine(ctx, evs))}<p class="fb-intro">${pair('Farbrengens the source gives no calendar date for: held for a named day (a Shabbos, a parsha), or with no occasion at all.', 'התוועדויות שהמקור אינו נותן להן תאריך: לכבוד יום מיוחד (שבת, פרשה), או בלי מועד כלל.')}</p>${index}${bar}${namedHtml}${noneHtml}${datesNote()}`;

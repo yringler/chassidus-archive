@@ -10,3 +10,4 @@
 2026-12-25T06:50:22Z,2026-12-25T06:54:41Z,258,--project mayonei --no-build --mounted --max-gb 100 --jobs 6 --show 0 --tmp-dir ../tmp,copy-1,2509,2470,2496,held=851;new=26;noop=1618;retry=1,failed=1;held=6;new=20,1,5048270755,2312610221,39.121,
 2026-12-25T06:57:20Z,2026-12-25T06:57:24Z,4,--project mayonei --no-build --mounted --only=1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw --jobs 1 --show 0 --tmp-dir ../tmp,copy-1,2509,2496,2496,quarantined=1,,0,0,0,0.0,
 2026-12-25T06:57:34Z,2026-12-25T06:58:24Z,50,--project mayonei --no-build --mounted --retry-quarantined --only=1cNusTklUX-5R0XpEPeCZHPJ-JD4aT_Rw --jobs 1 --show 0 --tmp-dir ../tmp,copy-1,2509,2496,2496,retry=1,retry=1,0,203520000,25440591,0.883,
+2026-12-26T23:36:44Z,2026-12-26T23:45:48Z,544,--project mayonei --no-crawl --keep-old --jobs 8,copy-1,2509,2496,2496,held=857;move=1639,move=1639,0,0,0,0.0,

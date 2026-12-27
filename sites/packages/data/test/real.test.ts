@@ -309,7 +309,7 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(at('y-9if').course).toBeUndefined();
   }, 60_000);
 
-  it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open', () => {
+  it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open; 2026-12-26: every video a row that links to YouTube', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
     const os = idx.src.flatMap((s, o) => (DRIVE.has(s) ? [o] : []));
@@ -324,7 +324,16 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(rows.length).toBeGreaterThanOrEqual(3452);
     expect(rows.every((r) => /^d-[0-9a-z]+$/.test(r.id) && r.drive !== undefined && r.play?.src === 'r2')).toBe(true);
     expect(rows.filter((r) => r.src === 'kaplan').every((r) => r.link === null)).toBe(true);
-    expect(rows.filter((r) => r.src !== 'kaplan' && r.drive?.status === 'live').every((r) => r.link?.url.startsWith('https://drive.google.com/file/d/'))).toBe(true);
+    const files = rows.filter((r) => r.drive?.video_id === null);
+    const videos = rows.filter((r) => r.drive?.video_id !== null);
+    expect(files.filter((r) => r.src !== 'kaplan' && r.drive?.status === 'live').every((r) => r.link?.url.startsWith('https://drive.google.com/file/d/'))).toBe(true);
+    expect(files.every((r) => r.ids.drive_id !== null)).toBe(true);
+    // the channels of mayonei, heichalmonsey and dalfin: a video's link is its watch page, it has no Drive id or path
+    expect(videos.length).toBeGreaterThanOrEqual(1800);
+    expect(new Set(videos.map((r) => r.src))).toEqual(new Set(['mayonei', 'heichalmonsey', 'dalfin']));
+    expect(videos.every((r) => r.ids.drive_id === null && r.drive?.path === '')).toBe(true);
+    expect(videos.filter((r) => r.drive?.status === 'live').every((r) => r.link?.url === `https://www.youtube.com/watch?v=${r.drive?.video_id}`)).toBe(true);
+    expect(rows.filter((r) => r.src === 'dalfin').every((r) => r.speaker_id === 10052 && r.drive?.video_id !== null)).toBe(true);
     // confirmed by audio: in one cluster with the recording it holds, and counted once
     const cl = new Map(j<Cluster[]>(DATA_FILES.clusters).map((c) => [c.id, c]));
     const same = rows.filter((r) => r.drive?.same_as?.tier === 'A');

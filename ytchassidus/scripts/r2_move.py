@@ -4,6 +4,8 @@
     python -X utf8 ytchassidus/scripts/r2_move.py copy      # CopyObject staging -> mapped key, each checked by HEAD
     python -X utf8 ytchassidus/scripts/r2_move.py record    # data/audio_pass/ r2_key + the R2 manifest say the new keys
     python -X utf8 ytchassidus/scripts/r2_move.py delete    # deletes a staging object once its new object is verified
+    ... --project NAME                                      # another channel's videos (audio_pass.py --project): its
+                                                            # map is NAME/data/r2_layout/ (drive-sync/scripts/r2_layout.py)
 
 Run them in this order, and commit data/r2_layout/ before `delete`. Every step can be stopped and run again: the state
 is what R2 holds. Nothing is downloaded. All writes go through drive-sync's R2 guard, bound to `ytchassidus/`.
@@ -32,7 +34,25 @@ import audio_pass as AP  # noqa: E402
 import shards  # noqa: E402
 
 LAYOUT_DIR = HERE.parent / 'data' / 'r2_layout'
+PROJECT = None      # another channel's project folder (configure)
 say = AP.say
+
+
+def configure(name):
+    """Point at another channel: audio_pass's paths and keys for it, its map from drive-sync/scripts/r2_layout.py (by
+    video id, kind `youtube`; the same map holds its Drive files, which drive-sync's sync.py moves)."""
+    global LAYOUT_DIR, PROJECT
+    import yt_project
+    P = yt_project.Project(name)
+    AP.configure(P)
+    PROJECT, LAYOUT_DIR = P, Path(P.root) / 'data' / 'r2_layout'
+
+
+def video_of(key):
+    """The video id an object key ends in ('... (<id>).mp3', 'staging/<id>.mp3'), or None."""
+    import re
+    m = re.search(r'(?:\(|/)([A-Za-z0-9_-]{11})\)?\.mp3$', key)
+    return m[1] if m else None
 
 
 def disposition(key):
@@ -47,8 +67,13 @@ def good(h, r):
 
 def jobs(rows, layout):
     """[(row, staging key, new key)] of the uploaded videos; a video with no key in the map is an error."""
-    lay = {r['n']: r['r2_key'] for r in layout}
-    up = [r for r in rows if r['state'] == 'uploaded']
+    if PROJECT is None:
+        lay = {r['n']: r['r2_key'] for r in layout}
+        up = [r for r in rows if r['state'] == 'uploaded']
+    else:
+        by_vid = {r['id']: r['r2_key'] for r in layout if r['kind'] == 'youtube'}
+        up = [r for r in rows if r['state'] == 'uploaded']
+        lay = {r['n']: by_vid[r['video_id']] for r in up if r['video_id'] in by_vid}
     missing = [r['video_id'] for r in up if r['n'] not in lay]
     if missing:
         sys.exit(f'{len(missing)} uploaded videos have no row in data/r2_layout/ (run archive_ids.py, then r2_layout.py): '
@@ -92,6 +117,8 @@ def plan(r2, todo):
     have = listing(r2)
     dst = {d for _, _, d in todo}
     src = {s for _, s, _ in todo}
+    if PROJECT is not None:          # the project's Drive files share its prefix: only the videos' objects count here
+        have = {k: v for k, v in have.items() if video_of(k)}
     st = [k for k in have if k.startswith(AP.STAGING)]
     out = {'videos': len(todo), 'gb': round(sum(r['bytes'] for r, _, _ in todo) / 1e9, 2),
            'copy': sum(d not in have and have.get(s) == r['bytes'] for r, s, d in todo),
@@ -177,7 +204,7 @@ def delete(r2, todo, workers=16):
         r2.s3.delete_object(Bucket=r2.bucket, Key=r2.check(s))
         return 'deleted'
     done, bad = pool(one, left, workers)
-    stay = [k for k in listing(r2) if k.startswith(AP.STAGING)]
+    stay = [k for k in listing(r2) if k.startswith(AP.STAGING) and (PROJECT is None or video_of(k))]
     say(f'delete: {done}; staging objects left: {len(stay)} {stay[:20]}')
     return done, bad, stay
 
@@ -187,7 +214,10 @@ def main(argv=None):
     ap.add_argument('step', choices=['plan', 'copy', 'verify', 'record', 'delete'])
     ap.add_argument('--r2-env', default='~/r2.env')
     ap.add_argument('--workers', type=int, default=16)
+    ap.add_argument('--project', help="another channel's project (its videos only)")
     a = ap.parse_args(argv)
+    if a.project:
+        configure(a.project)
     AP.load_r2_env(a.r2_env)
     r2 = AP.r2_client()
     rows = shards.read_shards(str(AP.PASS_DIR))
