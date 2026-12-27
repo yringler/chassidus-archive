@@ -1,0 +1,14 @@
+{
+ "dataset":"r2_layout",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":300,
+ "rows":205,
+ "bytes":168052,
+ "fields":["key","kind","id","r2_key","layout_version","speaker_folder","speaker_method","work_folder","work_method","section_folder","section_method","series_folder","series_method","year_folder","file_name","file_prefix_method","title_method","assigned"],
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "shards":[
+  {"file":"ids-11816099820-1074248970125.jsonl","rows":205,"key_min":11816099820,"key_max":1074248970125,"bytes":168052,"sha256":"10fc170a3f1e6d6a03c95bf0a7f46dec894c79d4ed8ac364b69a3182eb18e181"}
+ ]
+}

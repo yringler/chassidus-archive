@@ -156,9 +156,10 @@ def check_speakers():
                 errs.append(f'source teacher {x} in speakers {seen_src[x]} and {r["speaker_id"]}')
             seen_src[x] = r['speaker_id']
         if r['method'] == 'source_teacher':
-            src, _, local = (r['source_ids'] or [''])[0].partition(':')
-            if r['otzer_term_ids'] or r['hm_author_ids'] or not local.isdigit() \
-                    or r['speaker_id'] != ids.speaker_id_source(src, int(local)) or not r['is_person']:
+            # the row was made for one of its teachers; another source's teacher may be merged into it
+            own = [x for x in r['source_ids'] for src, _, local in [x.partition(':')]
+                   if local.isdigit() and ids.speaker_id_source(src, int(local)) == r['speaker_id']]
+            if r['otzer_term_ids'] or r['hm_author_ids'] or len(own) != 1 or not r['is_person']:
                 errs.append(f'speaker {r["speaker_id"]}: source teacher {r["source_ids"]} breaks the id rule')
             continue
         for t in r['otzer_term_ids']:

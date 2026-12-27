@@ -637,7 +637,9 @@ export type StatedDateMethod =
   // a copied Drive's row: the class year or day its file name, or a folder above it, gives (../drive-sync/docs/source-fields.md)
   | 'drive_file_name' | 'drive_folder_name'
   // a copied source's video (2026-12-26): the same rules, read from the video's title, or the title of its smallest playlist
-  | 'video_title' | 'playlist_name';
+  | 'video_title' | 'playlist_name'
+  // a farbrengen's video: the day its title names, in the year of that day's last occurrence, when the video went up within two weeks of it (2026-12-27)
+  | 'title_day_and_upload';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -1674,6 +1676,8 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   | 'built'
   // a copied Drive's series: the folder's name less its teacher, the maamar the whole folder is, or a name given by hand
   | 'drive_folder' | 'piece_label' | 'folder_map'
+  // a run of videos whose titles state their place in it ("Maamar Zochor 1934 #5"): its name in fields_map.json `course` (2026-12-27)
+  | 'title_map'
   // a copied source's series of videos (2026-12-26): its playlist's title less its teacher
   | 'playlist';
 

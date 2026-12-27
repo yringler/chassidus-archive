@@ -6,16 +6,16 @@
   "hours":672.4,
   "speaker":[1478,672.4],
   "spoken_lang":[0,0.0],
-  "taught_year":[10,3.6],
-  "class_day":[2,0.4],
-  "work":[554,290.0],
-  "section":[104,53.7],
-  "piece":[104,53.7],
-  "subject_any":[991,543.1],
-  "series":[621,293.1],
+  "taught_year":[81,48.8],
+  "class_day":[69,44.0],
+  "work":[628,334.9],
+  "section":[313,166.7],
+  "piece":[203,114.0],
+  "subject_any":[1475,671.7],
+  "series":[948,492.3],
   "part":[738,367.5],
-  "genre":[556,320.4],
-  "event_of_farbrengens":[0,0.0],
+  "genre":[558,321.2],
+  "event_of_farbrengens":[74,47.7],
   "place":[0,0.0],
   "audio":[1478,672.4]
  },
@@ -24,10 +24,10 @@
    "recordings":1478,
    "hours":672.4,
    "spoken_lang":[0,0.0],
-   "taught_year":[10,3.6],
-   "work":[554,290.0],
-   "piece":[104,53.7],
-   "series":[621,293.1]
+   "taught_year":[81,48.8],
+   "work":[628,334.9],
+   "piece":[203,114.0],
+   "series":[948,492.3]
   }
  },
  "methods":{
@@ -38,7 +38,8 @@
    "folder_map":1478
   },
   "date_method":{
-   "none":1468,
+   "none":1397,
+   "title_day_and_upload":71,
    "video_title":10
   },
   "spoken_lang_method":{
@@ -55,36 +56,48 @@
    "none":1467
   },
   "course_method":{
-   "none":848,
-   "piece":104,
-   "series":526
+   "event":74,
+   "none":456,
+   "piece":203,
+   "series":745
   },
   "event_method":{
-   "none":1478
+   "none":1404,
+   "occasion_year":74
   }
  },
  "subject_methods":{
+  "cal:folder_map":14,
   "cal:title_classifier":12,
-  "genre:folder_map":559,
-  "genre:work_genre":1,
-  "piece:dibur_title":104,
-  "rebbe:folder_map":111,
-  "rebbe:work_rebbe":444,
-  "sec:piece_section":104,
-  "work:folder_map":560,
-  "work:title_classifier":40,
-  "work:work_parent":104,
-  "year:folder_map":104,
+  "cal:title_english_day":186,
+  "genre:folder_map":523,
+  "genre:work_genre":36,
+  "piece:dibur_title":153,
+  "piece:dibur_title_new":50,
+  "rebbe:folder_map":371,
+  "rebbe:work_rebbe":478,
+  "sec:folder_map":15,
+  "sec:piece_section":145,
+  "sec:title_chapter":153,
+  "topic:folder_map":478,
+  "work:folder_map":616,
+  "work:title_classifier":23,
+  "work:work_parent":180,
+  "year:farbrengen_class_year":74,
+  "year:folder_map":173,
   "year:title_classifier":1
  },
  "names_without_a_speaker":{},
  "stats":{
-  "course_piece_new":104,
-  "course_series_new":526,
+  "course_event_new":74,
+  "course_piece_new":203,
+  "course_series_new":745,
+  "day_by_upload":71,
   "langaudio_open":1478,
   "longer_other_teacher":1,
-  "maamar_not_placed":292,
-  "piece_dibur_title":104,
-  "series":28
+  "maamar_not_placed":174,
+  "piece_dibur_title":153,
+  "piece_dibur_title_new":50,
+  "series":62
  }
 }

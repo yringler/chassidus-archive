@@ -15,7 +15,7 @@
   "series":[194,175.9],
   "part":[154,105.6],
   "genre":[38,71.6],
-  "event_of_farbrengens":[9,43.4],
+  "event_of_farbrengens":[10,43.6],
   "place":[195,181.3],
   "audio":[206,187.9]
  },
@@ -60,19 +60,20 @@
    "none":195
   },
   "course_method":{
-   "event":9,
+   "event":10,
    "none":5,
    "piece":22,
-   "series":170
+   "series":169
   },
   "event_method":{
-   "none":197,
-   "occasion_year":9
+   "none":196,
+   "occasion_year":10
   }
  },
  "subject_methods":{
   "cal:class_day":1,
   "cal:title_classifier":13,
+  "cal:title_english_day":1,
   "genre:folder_map":38,
   "piece:dibur_title":17,
   "piece:hemshech":5,
@@ -85,14 +86,15 @@
   "topic:folder_map":36,
   "work:folder_map":70,
   "work:work_parent":47,
+  "year:farbrengen_class_year":6,
   "year:folder_map":10,
   "year:from_contained_copy":4
  },
  "names_without_a_speaker":{},
  "stats":{
-  "course_event_new":9,
+  "course_event_new":10,
   "course_piece_new":22,
-  "course_series_new":170,
+  "course_series_new":169,
   "filled_parsha":0,
   "filled_persons":0,
   "filled_piece":0,

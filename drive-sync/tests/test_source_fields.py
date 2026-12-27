@@ -66,6 +66,34 @@ def test_teachers():
     assert T.find("הכנה לפסח בביהמ''ד מעייני ישראל") == []
 
 
+def test_teachers_by_project():
+    T = F.Teachers(json.loads((HERE.parent / "data/teachers.json").read_text(encoding="utf-8")))
+    # one name, two men: the channel of Monsey alone says which
+    names = [n for n in json.loads((HERE.parent / "data/teachers.json").read_text(encoding="utf-8"))["names"] if n.get("projects")]
+    assert names, "no name is held to a project"
+    # what came before another man's speech is not his
+    assert T.find("מלוה מלכה 06 (לפני נאום הרב גרינוואלד)") == []
+
+
+def test_english_days():
+    d = F.ED.english_days
+    assert d("Yud Tes Kislev Farbrengen 2021") == ["cal:03-19"]
+    assert d("24 Teves, 2025 Farbrengen, Montreal") == ["cal:04-24"]
+    assert d("Lag Bomer Farbrengen 5780-2020") == ["cal:08-18"]
+    assert d("Rosh Chodesh Adar 2023 Farbrengen") == ["cal:06-01"]
+    assert d("Pre- Tishe b'Av Farbrengen") == ["cal:11-09"]
+    assert d("Teshuva: How do you do it?") == [] and d("Tanya Kuntres Acharon 4b") == []
+
+
+def test_near_upload():
+    D = F.CR.unified().D
+    near = lambda s, up: F.ED.near_upload(s, up, D.to_gregorian, D.hebrew_year_of)  # noqa: E731
+    y, g = near("cal:03-19", "2021-11-24")            # 19 Kislev 5782 was 23 November 2021
+    assert (y, g.isoformat()) == (5782, "2021-11-23")
+    assert near("cal:03-19", "2022-03-01") is None    # put up months later: the video says no year
+    assert near("cal:03-19", "2021-11-20") is None    # before the day
+
+
 def test_committed():
     """Every copied file and video has one row and its place in r2/, with a known speaker or a name, known subjects, and a method beside each derived value."""
     root = HERE.parent.parent
@@ -94,6 +122,25 @@ def test_committed():
             assert not r["series_key"] or r["series_key"] in series
             assert not (r["recorded_date"] and r["date_ceiling"]) or r["recorded_date"] <= r["date_ceiling"]
     assert max(keys.values()) == 1, "a key in two projects"
+
+
+def test_dalfin_runs():
+    """Rabbi Dalfin's daily class: each run of one maamar is one series in the order given, and a Tanya title's chapter is a section."""
+    d = HERE.parent.parent / "dalfin/data"
+    rows = shards.read_shards(str(d / "archive_ids"))
+    name = {s["series_key"]: s["name"] for s in shards.read_shards(str(d / "series"))}
+    runs = collections.defaultdict(list)
+    for r in rows:
+        if r["series_method"] == "title_course":
+            runs[name[r["series_key"]]].append(r)
+    assert len(runs) >= 30 and sum(map(len, runs.values())) >= 300
+    assert {n for n in runs if "מצה זו" in n} == {'ד"ה מצה זו תש"ד (2020)', 'ד"ה מצה זו תש"ד (2021)'}
+    for n, rs in runs.items():
+        rs.sort(key=lambda r: r["series_pos"])
+        assert [r["date_ceiling"] for r in rs] == sorted(r["date_ceiling"] for r in rs), n
+    by = {r["title"]: r for r in rows}
+    r = next(r for t, r in by.items() if "Igeres HaKodesh 26c" in t)
+    assert r["section"] == ["sec:tanya/igeres_hakodesh:26"] and r["subject_methods"]["sec:tanya/igeres_hakodesh:26"] == "title_chapter"
 
 
 if __name__ == "__main__":

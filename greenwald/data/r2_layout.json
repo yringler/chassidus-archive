@@ -1,0 +1,66 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"greenwald/audio/",
+ "files":232,
+ "by_kind":{
+  "drive":232
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":232
+ },
+ "work_method":{
+  "calendar":21,
+  "series_only":3,
+  "topic":74,
+  "work_label":134
+ },
+ "section_method":{
+  "cal_label":21,
+  "none":65,
+  "section_hand":3,
+  "section_label":69,
+  "topics_label":74
+ },
+ "series_method":{
+  "few":10,
+  "repeats":206,
+  "translit":16
+ },
+ "file_prefix_method":{
+  "series_pos":232
+ },
+ "title_method":{
+  "latin":14,
+  "translit_dict":202,
+  "translit_dict_cut":1,
+  "translit_letters":14,
+  "translit_letters_cut":1
+ },
+ "folders":{
+  "speakers":1,
+  "works":7,
+  "leaf":60
+ },
+ "leaf_files":{
+  "max":56,
+  "median":2,
+  "one_file":28,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Rabbi Nochum Greenwald/Topics in Chassidus/The inner Torah",56],["Rabbi Nochum Greenwald/Sefer HaMaamarim",41],["Rabbi Nochum Greenwald/Topics in Chassidus/Prayer",17],["Rabbi Nochum Greenwald/Derech Mitzvosecha",11],["Rabbi Nochum Greenwald/Likkutei Amarim",9],["Rabbi Nochum Greenwald/Yomim Tovim/Rosh Hashana/Moadim",6],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 41",4],["Rabbi Nochum Greenwald/Yomim Tovim/Pesach/Moadim",4],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 29",3],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 39",3],["Rabbi Nochum Greenwald/Various Topics/Moadim",3],["Rabbi Nochum Greenwald/Yomim Tovim/Chanuka/Moadim",3],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 44",3],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 42",3],["Rabbi Nochum Greenwald/Likkutei Amarim/Chapter 37",3]],
+ "largest_speakers":[["Rabbi Nochum Greenwald",232]],
+ "without_speaker":0,
+ "without_subject":3,
+ "by_category":{
+  "Likkutei Amarim":78,
+  "Topics in Chassidus":74,
+  "Sefer HaMaamarim":41,
+  "Yomim Tovim":21,
+  "Derech Mitzvosecha":14,
+  "Various Topics":3,
+  "Rambam":1
+ },
+ "max_key_chars":193
+}
