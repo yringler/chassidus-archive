@@ -1,6 +1,6 @@
 # The readable R2 layout of a copied source
 
-A source copied as it is (`sync.json` `"audio_mode": "copy"`) uploads each Drive file and each video to a flat key, `<prefix>staging/<id>.<ext>`. The layout then gives every one a readable key under `<prefix>audio/`, and the file is moved there server side (owner, 2026-12-26: "organize under their new top level folders, name of speaker, event etc, we have a common way of organizing and naming"). Done for **heichalmonsey, mayonei and dalfin** (2026-12-26); alperowitz, klyne, greenwald and kaplan are still in `staging/` and get the same treatment by the same commands.
+A source copied as it is (`sync.json` `"audio_mode": "copy"`) uploads each Drive file and each video to a flat key, `<prefix>staging/<id>.<ext>`. The layout then gives every one a readable key under `<prefix>audio/`, and the file is moved there server side (owner, 2026-12-26: "organize under their new top level folders, name of speaker, event etc, we have a common way of organizing and naming"). Done for **heichalmonsey, mayonei and dalfin** (2026-12-26); alperowitz (751), klyne (206), greenwald (232) and kaplan (205) have their keys since 2026-12-27 (`data/r2_layout/`), and their files are still in `staging/` until the move below is run.
 
 ```
 <prefix>audio/<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<Drive or video id>).<ext>

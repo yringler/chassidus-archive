@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 509
+   "pages": 518
   },
   {
    "href": "/farbrengen/",
@@ -18,7 +18,7 @@
     "/moadim/01-06/",
     "/moadim/01-10/farbrengen/"
    ],
-   "pages": 57
+   "pages": 58
   },
   {
    "href": "/kol-rabbeinu/",
@@ -681,7 +681,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 509
+   "pages": 518
   },
   {
    "href": "/yomi/",
@@ -978,6 +978,13 @@
    "pages": 1
   },
   {
+   "href": "/yomi/d/11-05/",
+   "from": [
+    "/moadim/11-05/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/yomi/d/11-09/",
    "from": [
     "/moadim/11-09/"
@@ -1033,12 +1040,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 509
+   "pages": 518
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 14253,
+  "distinct": 14452,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -1049,14 +1056,14 @@
  },
  "source_links": {
   "chassidus-content.com": 5511,
-  "drive.google.com": 413,
+  "drive.google.com": 419,
   "otzar-reb-yoel.vercel.app": 4,
   "otzerhachassidus.com": 1,
   "podcasters.spotify.com": 139,
   "t.me": 2,
   "video.chasidut.net": 2326,
   "www.hebcal.com": 1,
-  "www.youtube.com": 3043,
+  "www.youtube.com": 3236,
   "zichronos.app": 278
  }
 }
