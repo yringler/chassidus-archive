@@ -84,6 +84,6 @@ The largest gains among speakers with a site: Gopin +1,169 h, Alperovitz +804, K
 
 | Speaker (id) | Hours | Verdict |
 |---|---|---|
-| Rabbi Chaim Dalfin (10052) | 678.6 (about 6 before his channel) | newly over 300 h. Own site, approved by the owner (2026-12-27), data first: [`dalfin`](dalfin.md). Built 2026-12-27, to be shown to the owner before it goes live. Why: 70% of his channel's hours are one daily class through whole texts, which no page showed, and 769 of his 1,503 recordings were on no mini-site |
+| Rabbi Chaim Dalfin (10052) | 678.6 (about 6 before his channel) | newly over 300 h. Own site, approved by the owner (2026-12-27), data first: [`dalfin`](dalfin.md). Built 2026-12-27; the owner approved publishing it that day. Why: 70% of his channel's hours are one daily class through whole texts, which no page showed, and 769 of his 1,503 recordings were on no mini-site |
 | Rabbi Naftali Erlanger (10005) | 319.9 | as above: no site proposed, pending owner review |
 | Reb Yakov Moshe Wallberg (44) | 299.8 | under 300 h: not considered |

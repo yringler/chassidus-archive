@@ -1,6 +1,6 @@
 # dalfin — הרב חיים דלפין
 
-Mini-site at `/dalfin/` ([../../minisites/sites/dalfin/README.md](../../minisites/sites/dalfin/README.md)). **Built 2026-12-27, waiting for the owner to look at it before it goes live** (approved that day: the data first, then the site). Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
+Mini-site at `/dalfin/` ([../../minisites/sites/dalfin/README.md](../../minisites/sites/dalfin/README.md)). **Built and approved for publishing by the owner on 2026-12-27.** Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
 
 Measured on 2026-12-27 on data build `f0d77e65cc6c71a6` (main at a6955ed2). **[V]** is counted from fields. **[T]** is counted for this plan by reading titles and playlists, because no field says it yet: those counts will move a little when the fields exist, and no site code may repeat that reading.
 
