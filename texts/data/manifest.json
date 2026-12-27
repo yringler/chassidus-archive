@@ -33,7 +33,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.2.0",
+   "package": "seforim-offline@0.4.0",
    "text_id": "12331e0aaff4b692"
   },
   "torah_or": {
@@ -47,7 +47,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.3.0"
+   "package": "seforim-offline@0.4.0"
   },
   "likkutei_torah": {
    "committed": false,
@@ -60,7 +60,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.3.0"
+   "package": "seforim-offline@0.4.0"
   },
   "derech_mitzvosecha": {
    "committed": false,
@@ -73,7 +73,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.3.0"
+   "package": "seforim-offline@0.4.0"
   },
   "rambam": {
    "committed": false,
@@ -88,7 +88,7 @@
    "version_he": "תורת אמת",
    "license": "CC-BY-NC",
    "copyright": "Torat Emet, toratemetfreeware.com",
-   "package": "seforim-offline@0.3.0"
+   "package": "seforim-offline@0.4.0"
   },
   "tehillim": {
    "committed": false,
@@ -100,7 +100,20 @@
    "version_he": "Tanach.us; רש״י: ספריא",
    "license": "Public Domain; CC0",
    "copyright": "tanach.us; sefaria.org",
-   "package": "seforim-offline@0.3.0"
+   "package": "seforim-offline@0.4.0"
+  },
+  "derech_chaim": {
+   "committed": false,
+   "rows": 314,
+   "text_id": "08c0136d5e8dab4d",
+   "maamarim": "derech_chaim-chapters.jsonl",
+   "pages": "derech_chaim-pages.jsonl",
+   "source": "scan",
+   "version": "Kehot Publication Society, 2012",
+   "version_he": "קה״ת, תשע״ב",
+   "license": "All rights reserved",
+   "copyright": "© Kehot Publication Society",
+   "package": "seforim-offline@0.4.0"
   }
  }
 }

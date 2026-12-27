@@ -1511,6 +1511,8 @@ export interface FollowChapter {
   edition: { en: string; he: string };
   copyright: string;
   license: string;
+  /** Only on a text that was read from a scan of the edition and not taken from Sefaria: misreadings may be left, and a page says so. */
+  scan?: true;
   /** How many paragraphs it has; they are numbered from 1. */
   paras: number;
   /**

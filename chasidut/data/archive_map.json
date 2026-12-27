@@ -305,6 +305,7 @@
   "13575": {"sids": ["person:rayatz"], "note": "the Previous Rebbe's glasses"},
   "15342": {"sids": ["person:rayatz"], "note": "9 Adar, the Previous Rebbe's rescue"},
   "7126": {"drop": ["sec:tehillim:80", "work:tehillim", "topic:tehillim"], "sids": ["work:tanya", "sec:tanya/igeres_hateshuva:1"], "note": "אגרת התשובה פרק א, filed under Tehillim; its transcript reads והנה מצות התשובה מן התורה, chapter 1 of Igeres Hateshuva (2026-12-27)"},
+  "7459": {"drop": ["work:derech_chaim", "rebbe:admur_haemtzai"], "sids": ["rebbe:maharash"], "note": "המשך וככה תרל\"ז, by its title, filed under Derech Chaim; its transcript reads nothing of Derech Chaim (2026-12-27)"},
   "7405": {"sids": ["person:rebbetzin_chana"], "note": "6 Tishrei 5725, Rebbetzin Chana"}
  },
  "gaps": [

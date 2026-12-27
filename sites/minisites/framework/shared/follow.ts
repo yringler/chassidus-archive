@@ -107,6 +107,7 @@ export const FOLLOW = {
   notice: ['It is a best effort, made from a computer transcript that is sometimes poor, and is here in the hope that it helps. Its only purpose is to make the shiur easier to listen to; the spoken shiur is the authority.',
     'הסימון נעשה כמיטב היכולת על פי תמלול ממוחשב, שלעיתים איכותו ירודה, ומובא כאן בתקווה שיועיל. כל מטרתו להקל על ההאזנה לשיעור, והקובע הוא מה שנאמר בשיעור עצמו.'],
   credit: ['Text: {}, via Sefaria', 'הטקסט: {}, באמצעות ספריא'],
+  creditScan: ['Text: {}, read from a scan by computer, so some words may be wrong', 'הטקסט: {}, נקרא מסריקה בידי מחשב, וייתכנו בו טעויות'],
   close: ['Close', 'סגירה'],
   allLangs: ['All', 'הכל'],
   noTeacher: ['No name', 'ללא שם'],

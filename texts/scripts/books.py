@@ -151,4 +151,14 @@ class Tehillim(Cut):
         return set()
 
 
-BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha, Rambam, Tehillim)}
+class DerechChaim(Cut):
+    """Its sections are the introduction, `hakdamah`, and the chapters, `<n>`. Most of its classes are filed under the sefer only."""
+    name, folder, work = "derech_chaim", "follow_derech_chaim", "work:derech_chaim"
+    sure = TorahOr.sure
+
+    def wider(self, t):
+        """All of it: it is short, and a class without a chapter can be anywhere in it."""
+        return {f"{w}:{s}" for w, s in self.chapters()}
+
+
+BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha, Rambam, Tehillim, DerechChaim)}

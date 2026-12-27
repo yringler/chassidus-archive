@@ -15,7 +15,7 @@
  "map":{
   "categories":29,
   "subcategories_hand":216,
-  "items_hand":40,
+  "items_hand":41,
   "subcategories_by_method":{
    "none":9,
    "subcategory_map":216,
@@ -25,14 +25,14 @@
  "subject_method":{
   "category_genre":13,
   "category_map":1059,
-  "item_map":40,
+  "item_map":41,
   "none":482,
-  "subcategory_map":4212,
+  "subcategory_map":4088,
   "subcategory_rule":6045,
   "title_classifier":138,
   "title_genre_word":5,
   "title_topic_class_on":2,
-  "transcript":108
+  "transcript":231
  },
  "sids_by_method":{
   "category_genre":1500,
@@ -46,26 +46,26 @@
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":46,
+  "item_map":47,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5213,
+  "subcategory_map":5212,
   "subcategory_rule":6341,
-  "subject_parent":9346,
-  "title_classifier":1588,
+  "subject_parent":9466,
+  "title_classifier":1586,
   "title_day":791,
   "title_genre_word":6,
-  "title_section":88,
+  "title_section":86,
   "title_topic_class_on":4,
-  "transcript":109,
+  "transcript":232,
   "work_genre":1597,
   "work_parent":65,
-  "work_rebbe":889
+  "work_rebbe":768
  },
  "facet_rows":{
   "rebbe":7222,
-  "work":7671,
-  "section":6496,
+  "work":7670,
+  "section":6616,
   "parsha":1066,
   "cal":3072,
   "year":1616,
@@ -383,15 +383,15 @@
  "pass":{
   "rule":"a speaker's rows of one work in class-date order (recorded_date, else the upload day); a new pass starts when the section falls by more than 30% of the work's sections (archive_rules.passes); rows on an upload day that mixes far-apart sections are left out",
   "method":{
-   "date_in_pass":27,
-   "none":9168,
-   "section_restart":2178,
-   "section_restart_upload":731
+   "date_in_pass":36,
+   "none":9004,
+   "section_restart":2304,
+   "section_restart_upload":760
   },
-  "passes":67,
+  "passes":74,
   "works":{
-   "held":8,
-   "not_held":32
+   "held":9,
+   "not_held":31
   }
  },
  "event":{

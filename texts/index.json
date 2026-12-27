@@ -1,6 +1,6 @@
 {
  "project": "texts",
- "subject": "The printed text of the sefarim that classes teach, from Sefaria, CC-BY-NC: Tanya, and places in Torah Or, Likkutei Torah, Derech Mitzvosecha, the Rambam and Tehillim with Rashi without their text",
+ "subject": "The printed text of the sefarim that classes teach, from Sefaria, CC-BY-NC: Tanya, and places in Torah Or, Likkutei Torah, Derech Mitzvosecha, the Rambam and Tehillim with Rashi without their text; and places in Derech Chaim, from a scan",
  "entry_doc": "README.md",
  "files": {
   "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, id, text",
@@ -15,12 +15,15 @@
   "data/follow_rambam/*.jsonl": "as data/follow/, for the Yiddish and English classes on the Rambam, shown on the rambam site",
   "data/tehillim-chapters.jsonl": "the chapters of Tehillim, the archive's ids for them and which lines are verses; no text",
   "data/follow_tehillim/*.jsonl": "as data/follow/, for the classes on Tehillim with Rashi, shown on the reb-chaim-shalom site",
+  "data/derech_chaim-*.jsonl": "the introduction and chapters of Derech Chaim, the archive's ids for them, and where each column of the print begins; no text",
+  "data/follow_derech_chaim/*.jsonl": "as data/follow/, for the classes on Derech Chaim, shown on the derech-chaim site",
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",
   "docs/follow-likkutei-torah.md": "the same for Likkutei Torah and Derech Mitzvosecha, with the classes refiled by their transcripts and those left as they were",
   "docs/follow-rambam.md": "the same for the Rambam: accuracy, what the text lacks",
   "docs/follow-tehillim.md": "the same for Tehillim with Rashi: accuracy, the 58 classes refiled by their transcripts, those left as they were",
+  "docs/follow-derech-chaim.md": "the same for Derech Chaim: the text from a scan, accuracy, the 143 classes given a chapter by their transcripts",
   "docs/follow-english.md": "English classes on every sefer: the second transcript by the Hebrew model, its cost, the result and its accuracy",
   "data/manifest.json": "files, source, license",
   "source.json": "the npm package with the text: version and hash, pinned",
@@ -32,7 +35,7 @@
   "scripts/carry_check.py": "measure that, on changes whose right answer is known",
   "scripts/test_carry.py": "tests of the package, and of moving places",
   "scripts/build.py": "build the text of Tanya",
-  "scripts/build_maamarim.py": "cut Torah Or, Likkutei Torah and Derech Mitzvosecha into maamarim, and the Rambam and Tehillim into chapters; their text goes to work/, not committed",
+  "scripts/build_maamarim.py": "cut Torah Or, Likkutei Torah and Derech Mitzvosecha into maamarim, and the Rambam, Tehillim and Derech Chaim into chapters; their text goes to work/, not committed",
   "scripts/books.py": "what the matching knows of a book: chapters, classes, version of the text",
   "scripts/test_maamarim.py": "tests of both",
   "scripts/follow.py": "the matching of a class with the text",
@@ -45,6 +48,7 @@
   "scripts/derech_mitzvosecha_parts.py": "the same for Derech Mitzvosecha",
   "scripts/rambam_parts.py": "the halachos of the Rambam: our names, the archive's ids, Sefaria's names",
   "scripts/tehillim_parts.py": "the five books of Tehillim, and a verse without its trop",
+  "scripts/derech_chaim_parts.py": "the introduction and the chapters of Derech Chaim",
   "data/torah_or-pages.jsonl": "where each page of the print begins"
  }
 }

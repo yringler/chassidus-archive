@@ -12,6 +12,7 @@
  *   /tefila/             (params.path) a path of works, each linking to its sefer page with that page's count.
  *
  * params (board): program: key; skip?: [sid…] (trailing * = prefix); extra?: [{href, label, sub?}]; intro?
+ *        (/sefarim/:key/): own?: {<work>: {href, label}} the sefer's own mini-site
  *        (/tefila/): path: [work sid…]; intro?; more?: [{href, label}]
  */
 import type { Bilingual } from '@tlt/data/types';
@@ -166,9 +167,11 @@ const sefarim: ModuleDef = {
         toc = `<h2 class="rcs-h2">${ctx.b({ en: 'Sections', he: 'סימנים' })} <span class="ms-n">${num(s.tops.length)}</span></h2><ol class="rcs-toc">${items}</ol>${loose}`;
       }
       const also = ctx.subject(d.work)?.also_in?.sid;
+      const own = (p['own'] as Record<string, { href: string; label: Bilingual }> | undefined)?.[d.work];
       const links = linkLine(ctx, [
         { href: `${ctx.base}/sefarim/`, label: ctx.b({ en: 'All sefarim', he: 'כל הספרים' }) },
         ...(also ? [{ href: seferHref(ctx, also), label: ctx.subjectHtml(also) }] : []),
+        ...(own ? [{ href: own.href, label: ctx.b(own.label) }] : []),
       ]);
       const courses = d.paging.page === 1 ? coursesOnHtml(ctx, d.work).replace('As a course, in order', 'Older courses, in order').replace('כקורס, לפי הסדר', 'קורסים קודמים, לפי הסדר') : '';
       return `${pageHead(ctx, ctx.subjectHtml(d.work), `${ctx.statsHtml(s.rows)} ${yearSpan(ctx, s.rows)}`)}${links}<p class="rcs-note">${ctx.b(how)}</p>${toc}${gbody(ctx, d)}${courses}`;

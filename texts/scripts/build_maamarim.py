@@ -8,6 +8,8 @@ Run alone it leaves the places in data/follow_*/ behind. To take a new version o
 The text comes from the npm package (package.py) and is not committed (owner, 2026-12-24): it goes to work/<book>.jsonl, which git
 ignores. data/ gets where each maamar is (<book>-maamarim.jsonl) and where each page of the print begins (<book>-pages.jsonl).
 
+The Rambam, Tehillim and Derech Chaim have their chapters in the package, and are only given our ids (<book>-chapters.jsonl).
+
 Derech Mitzvosecha is already divided by mitzvah (`mitzvos`). The others have numbered chapters and no list of maamarim. chabad.org's contents (../../chabadorg/data/nodes) has the maamarim in
 order, and its ids are those our own pieces are linked to (data/links/early.jsonl). `place` finds where in the text each entry
 begins, in order, and says how good each match is.
@@ -22,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import books          # noqa: E402
 import package        # noqa: E402
+import derech_chaim_parts            # noqa: E402
 import derech_mitzvosecha_parts      # noqa: E402
 import likkutei_torah_parts          # noqa: E402
 import rambam_parts                  # noqa: E402
@@ -34,7 +37,8 @@ PIECES = os.path.normpath(os.path.join(HERE, "..", "..", "chasidut", "data", "pi
 SURE = 0.75                            # an entry is `sure` when this much of its title is there, at the head of one of Sefaria's chapters
 START = 0.75                           # what beginning a chapter of Sefaria's is worth beside the words
 CUT = {"torah_or": ("torah-or", torah_or_parts), "likkutei_torah": ("likutei-torah", likkutei_torah_parts),
-       "derech_mitzvosecha": ("derech-mitzvosecha", derech_mitzvosecha_parts), "rambam": ("rambam", rambam_parts), "tehillim": (None, tehillim_parts)}          # book -> (its name in the package, its parts)
+       "derech_mitzvosecha": ("derech-mitzvosecha", derech_mitzvosecha_parts), "rambam": ("rambam", rambam_parts), "tehillim": (None, tehillim_parts),
+       "derech_chaim": ("derech-chaim", derech_chaim_parts)}          # book -> (its name in the package, its parts)
 LEAST = 0.6                            # less than this: the entry has no place, unless
 HEAD = 0.25                            # it is at the head of a chapter: then its place in the order speaks for it too
 HEADING = 60                           # letters: a line shorter than this is a heading
@@ -270,6 +274,23 @@ def tehillim(work, parts, verses, rashi):
     return heads, rows, []
 
 
+def derech_chaim(work, parts, lines):
+    """Derech Chaim: the introduction, and each chapter by its number. A line is a sentence of the print."""
+    heads, rows, pages = [], [], []
+    for part, ref in parts.PARTS.items():
+        by = {}
+        for x in lines[ref]:
+            by.setdefault(part or str(x["chapter"]), []).append(x)
+        for key, mine in by.items():
+            he, en = parts.name(key)
+            heads.append({"work": work, "section": key, "part_he": he, "part_en": en, "title_he": he if part else f"פרק {gematria(int(key))}",
+                          "sids": [parts.SIDS.get(key, f"sec:{work}:{key}")], "paras": len(mine)})
+            for p, x in enumerate(mine, 1):
+                rows.append({"work": work, "section": key, "p": p, "id": x["id"], "text": x["text"]})
+                pages += [{"section": key, "p": p, "at": a, "page": page} for a, page in x["marks"]]
+    return heads, rows, pages
+
+
 def gematria(n):
     """12 -> יב. Up to 199."""
     if n > 99:
@@ -311,10 +332,12 @@ def cut(name):
         heads, every, pages = mitzvos(name, parts, package.titles(folder), lines)
     elif parts is rambam_parts:
         heads, every, pages = rambam(name, parts, package.titles(folder), package.editions(folder), lines)
+    elif parts is derech_chaim_parts:
+        heads, every, pages = derech_chaim(name, parts, lines)
     elif parts is tehillim_parts:
         (of_verses, verses), (of_rashi, rashi) = package.part(*parts.VERSES), package.part(*parts.RASHI)
         heads, every, pages = tehillim(name, parts, verses, rashi)
-    for section, (refs, aid) in parts.PARTS.items() if parts not in (derech_mitzvosecha_parts, rambam_parts, tehillim_parts) else ():
+    for section, (refs, aid) in parts.PARTS.items() if parts not in (derech_chaim_parts, derech_mitzvosecha_parts, rambam_parts, tehillim_parts) else ():
         mine, last = [], 0
         for ref in (refs,) if isinstance(refs, str) else refs:          # a second reference goes on numbering the chapters
             mine += [{**x, "chapter": x["chapter"] + last} for x in lines[ref]]
@@ -329,18 +352,18 @@ def cut(name):
     elif parts is rambam_parts:          # 1,009 rows, too many for one file, and no page marks
         files = {"maamarim": sharded(DATA, f"{name}-chapters", heads)}
     else:
-        files = {"maamarim": f"{name}-maamarim.jsonl", "pages": f"{name}-pages.jsonl"}
+        files = {"maamarim": f"{name}-{'chapters' if parts is derech_chaim_parts else 'maamarim'}.jsonl", "pages": f"{name}-pages.jsonl"}
         dump(DATA, files["maamarim"], heads)
         dump(DATA, files["pages"], pages)
-    e = package.TORAT_EMET if parts is rambam_parts else package.KEHOT
+    e = {rambam_parts: package.TORAT_EMET, derech_chaim_parts: package.KEHOT_2012}.get(parts, package.KEHOT)
     if parts is tehillim_parts:
         e = {"title": f"{of_verses['title']}; Rashi: {of_rashi['title']}", "he": f"{of_verses['he']}; רש״י: {of_rashi['he']}",
              "license": f"{of_verses['license']}; {of_rashi['license']}", "copyright": f"{of_verses['copyright']}; {of_rashi['copyright']}"}
     path = os.path.join(DATA, "manifest.json")
     with open(path, encoding="utf-8") as f:
         man = json.load(f)
-    man["texts"][name] = {"committed": False, "rows": len(every), "text_id": None, **files, "source": "Sefaria", "version": e["title"], "version_he": e["he"],
-                          "license": e["license"], "copyright": e["copyright"], "package": package.name()}
+    man["texts"][name] = {"committed": False, "rows": len(every), "text_id": None, **files, "source": getattr(parts, "SOURCE", "Sefaria"), "version": e["title"], "version_he": e["he"],
+                          "license": getattr(parts, "LICENSE", e["license"]), "copyright": e["copyright"], "package": package.name()}
     save(path, man)          # first without the hash: a book reads this file to find its own
     man["texts"][name]["text_id"] = books.BOOKS[name]().text_id
     save(path, man)

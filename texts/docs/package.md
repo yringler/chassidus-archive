@@ -1,6 +1,6 @@
 # Where the text comes from, and what happens when it changes
 
-The text of Tanya and Torah Or comes from the npm package [seforim-offline](https://www.npmjs.com/package/seforim-offline), which is Sefaria's text in the Kehot edition. So do Likkutei Torah, Derech Mitzvosecha and, from 0.2.0 on, the Rambam ([follow-rambam.md](follow-rambam.md)), and from 0.3.0 on Tehillim with Rashi ([follow-tehillim.md](follow-tehillim.md)), in other editions. [source.json](../source.json) pins one version of it by npm's hash of the file. Here only Tanya is committed (`data/tanya-*.jsonl`); the others are read from the package when they are needed (owner, 2026-12-24).
+The text of Tanya and Torah Or comes from the npm package [seforim-offline](https://www.npmjs.com/package/seforim-offline), which is Sefaria's text in the Kehot edition. So do Likkutei Torah, Derech Mitzvosecha and, from 0.2.0 on, the Rambam ([follow-rambam.md](follow-rambam.md)), and from 0.3.0 on Tehillim with Rashi ([follow-tehillim.md](follow-tehillim.md)), in other editions. From 0.4.0 on it also has Derech Chaim, which was read from a scan ([follow-derech-chaim.md](follow-derech-chaim.md)). [source.json](../source.json) pins one version of it by npm's hash of the file. Here only Tanya is committed (`data/tanya-*.jsonl`); the others are read from the package when they are needed (owner, 2026-12-24).
 
 The switch (0.1.0, 2026-12-24) changed no word and moved no place: all 92,117 readings in Tanya and 37,197 in Torah Or are the same characters as before.
 

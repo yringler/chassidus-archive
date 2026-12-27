@@ -10,6 +10,7 @@ import books                     # noqa: E402
 import build_maamarim as M       # noqa: E402
 import package                   # noqa: E402
 import rambam_parts              # noqa: E402
+import derech_chaim_parts       # noqa: E402
 import tehillim_parts            # noqa: E402
 
 
@@ -137,6 +138,22 @@ class Tehillim(unittest.TestCase):
 
     def test_the_catalog_by_chapter(self):
         self.assertEqual(books.Tehillim().catalog({"piece": [], "section": ["sec:tehillim:119", "sec:tehillim:sefer_5"]}), ["tehillim:sefer_5/119"])
+
+
+class DerechChaim(unittest.TestCase):
+    def test_the_introduction_and_each_chapter_by_its_number(self):
+        line = lambda i, c=None, marks=(): {"id": i, "text": i, "marks": list(marks), **({"chapter": c} if c else {})}          # noqa: E731
+        lines = {"Derech Chaim, Introduction": [line("a", marks=[(0, "ב,א")]), line("b")], "Derech Chaim, Shaar HaTeshuvah": [line("c", 1), line("d", 16)]}
+        heads, rows, pages = M.derech_chaim("derech_chaim", derech_chaim_parts, lines)
+        self.assertEqual([(h["section"], h["title_he"], h["sids"], h["paras"]) for h in heads], [
+            ("hakdamah", "הקדמה", ["sec:derech_chaim:הקדמה"], 2), ("1", "פרק א", ["sec:derech_chaim:1"], 1), ("16", "פרק טז", ["sec:derech_chaim:16"], 1)])
+        self.assertEqual([(r["section"], r["p"], r["id"]) for r in rows], [("hakdamah", 1, "a"), ("hakdamah", 2, "b"), ("1", 1, "c"), ("16", 1, "d")])
+        self.assertEqual(pages, [{"section": "hakdamah", "p": 1, "at": 0, "page": "ב,א"}])
+
+    def test_the_catalog_by_chapter_and_everything_for_a_class_without_one(self):
+        b = books.DerechChaim()
+        self.assertEqual(b.catalog({"piece": [], "section": ["sec:derech_chaim:הקדמה"]}), ["derech_chaim:hakdamah"])
+        self.assertEqual(b.catalog({"piece": [], "section": []}), [])
 
 
 class Parts(unittest.TestCase):

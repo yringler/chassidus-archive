@@ -194,6 +194,10 @@
       "about": "mini-site spec: derech-mitzvosecha — דרך מצותיך, by mitzvah, in the order of the sefer"
     },
     {
+      "path": "docs/minisites/derech-chaim.md",
+      "about": "mini-site spec: derech-chaim — דרך חיים, by chapter with its text, and by the year it was taught"
+    },
+    {
       "path": "docs/minisites/english.md",
       "about": "mini-site spec: english — Chassidus in English: start here, this time of year, farbrengens, teachers, books, topics"
     },

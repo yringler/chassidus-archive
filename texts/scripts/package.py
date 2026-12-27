@@ -10,7 +10,9 @@ WIKISOURCE = {"title": "Wikisource", "he": "ויקיטקסט", "license": "CC-BY
 TANACH = {"title": "Tanach.us", "he": "Tanach.us", "license": "Public Domain", "copyright": "tanach.us"}
 SEFARIA = {"title": "Sefaria Vocalized Edition", "he": "ספריא", "license": "CC0", "copyright": "sefaria.org"}
 METSUDAH = {"title": "Metsudah Publications", "he": "Metsudah", "license": "CC-BY", "copyright": "Metsudah Publications"}
-EDITIONS = {"nach": {"Tanach with Ta'amei Hamikra": TANACH},
+KEHOT_2012 = {"title": "Kehot Publication Society, 2012", "he": "קה״ת, תשע״ב", "license": "unknown", "copyright": "© Kehot Publication Society"}          # the package read it from a scan: ../docs/follow-derech-chaim.md
+EDITIONS = {"derech-chaim": {"Kehot Publication Society, 2012": KEHOT_2012},
+            "nach": {"Tanach with Ta'amei Hamikra": TANACH},
             "rashi-nach": {"Sefaria Vocalized Edition": SEFARIA, "The Book of Joshua, Metsudah Publications, 1997": METSUDAH,
                            "The Metsudah Tanach series, Lakewood, N.J": METSUDAH, "The Metsudah Tanach series, Lakewood, N.J ": METSUDAH,
                            "The Metsudah Five Megillot, Lakewood, N.J., 2001": METSUDAH},

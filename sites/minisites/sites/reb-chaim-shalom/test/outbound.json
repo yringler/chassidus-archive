@@ -9,7 +9,15 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1072
+   "pages": 1059
+  },
+  {
+   "href": "/derech-chaim/chapters/",
+   "from": [
+    "/reb-chaim-shalom/sefarim/derech-chaim/",
+    "/reb-chaim-shalom/sefarim/derech-chaim/page/2/"
+   ],
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/text/balak/3/",
@@ -1464,7 +1472,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1072
+   "pages": 1059
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -1473,7 +1481,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1072
+   "pages": 1059
   }
  ],
  "archive_rows": {
