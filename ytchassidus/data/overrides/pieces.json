@@ -1,11 +1,31 @@
 {
-"about":"Videos whose transcript reads another maamar or mitzvah than the title or playlist gives, or one where they give none (2026-12-24), read by scripts/archive_ids.py: piece = the maamar it reads, section = the section, retitle = the words of the title that change. The same format as ../../../chasidut/data/overrides/pieces.json. YouTube's own title stays in data/items, what it gave in data/refiled.json. How the transcripts were read: ../../../texts/docs/follow-likkutei-torah.md.",
+"about":"Videos whose transcript reads another maamar or mitzvah than the title or playlist gives, or one where they give none (2026-12-24), read by scripts/archive_ids.py: piece = the maamar it reads, section = the section, retitle = the words of the title that change. The same format as ../../../chasidut/data/overrides/pieces.json. YouTube's own title stays in data/items, what it gave in data/refiled.json. How the transcripts were read: ../../../texts/docs/follow-likkutei-torah.md, follow-derech-chaim.md.",
 "items":{
 "3324":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
 "4914":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
 "4926":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
 "4983":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Reads מצות השבתת חמץ ואכילת מצה. Its title says it in other words, which the title rule does not match."},
 "5086":{"section": "sec:derech_mitzvosecha:ספירת_העומר", "method": "transcript", "reason": "Reads מצות ספירת העומר, as its title says. The mitzvah had no section in the archive."},
-"7169":{"piece": "piece:likkutei_torah:0:כי_תבואו_אל", "section": "sec:likkutei_torah:behar", "method": "transcript", "retitle": [["שיר השירים ד\"ה קול דודי דופק", "פרשת בהר ד\"ה כי תבואו אל הארץ"]], "reason": "Reads כי תבואו אל הארץ of Behar, 1,269 words, paragraphs 2 to 14, and nothing of קול דודי."}
+"7169":{"piece": "piece:likkutei_torah:0:כי_תבואו_אל", "section": "sec:likkutei_torah:behar", "method": "transcript", "retitle": [["שיר השירים ד\"ה קול דודי דופק", "פרשת בהר ד\"ה כי תבואו אל הארץ"]], "reason": "Reads כי תבואו אל הארץ of Behar, 1,269 words, paragraphs 2 to 14, and nothing of קול דודי."},
+"5553":{"section": "sec:derech_chaim:הקדמה", "method": "transcript", "reason": "Reads the introduction, 428 words, lines 17 to 22."},
+"5555":{"section": "sec:derech_chaim:הקדמה", "method": "transcript", "reason": "Reads the introduction, 426 words, lines 17 to 21."},
+"5557":{"section": "sec:derech_chaim:הקדמה", "method": "transcript", "reason": "Reads the introduction, 445 words, lines 18 to 30."},
+"5562":{"section": "sec:derech_chaim:2", "method": "transcript", "reason": "Reads chapter 2, 344 words, lines 7 to 10; also 251 words of chapter 3."},
+"5565":{"section": "sec:derech_chaim:3", "method": "transcript", "reason": "Reads chapter 3, 640 words, lines 6 to 10."},
+"5569":{"section": "sec:derech_chaim:4", "method": "transcript", "reason": "Reads chapter 4, 368 words, lines 1 to 7."},
+"5577":{"section": "sec:derech_chaim:4", "method": "transcript", "reason": "Reads chapter 4, 289 words, line 7."},
+"5767":{"section": "sec:derech_chaim:3", "method": "transcript", "reason": "Reads chapter 3, 640 words, lines 6 to 10."},
+"5768":{"section": "sec:derech_chaim:6", "method": "transcript", "reason": "Reads chapter 6, 623 words, lines 1 to 7."},
+"5769":{"section": "sec:derech_chaim:6", "method": "transcript", "reason": "Reads chapter 6, 421 words, lines 7 to 13."},
+"5770":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 313 words, line 1."},
+"5772":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 183 words, line 1."},
+"5800":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 355 words, line 1."},
+"5846":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 370 words, lines 2 to 6."},
+"5883":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 228 words, line 6."},
+"5915":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 120 words, line 2."},
+"5970":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 161 words, lines 6 to 8."},
+"5971":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 703 words, lines 2 to 7."},
+"5987":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 256 words, lines 2 to 8."},
+"6011":{"section": "sec:derech_chaim:7", "method": "transcript", "reason": "Reads chapter 7, 460 words, lines 9 to 16; also 52 words of chapter 9."}
 }
 }

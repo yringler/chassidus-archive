@@ -30,13 +30,15 @@ export const BOOKS: Readonly<Record<string, { places: string; list: TextList | n
   derech_mitzvosecha: { places: 'follow_derech_mitzvosecha', list: { href: '/derech-mitzvosecha/text/', one: ['text', 'הטקסט'], many: ['chapters and maamarim', 'פרקים ומאמרים'] } },
   // As in Tanya, a text page is under its chapter's page; the list is an index of them.
   rambam: { places: 'follow_rambam', list: { href: '/rambam/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/rambam/${section}/text/` },
+  // The list is the chapters' own page: seventeen texts need no second one.
+  derech_chaim: { places: 'follow_derech_chaim', list: { href: '/derech-chaim/chapters/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/derech-chaim/chapters/${section}/text/` },
   // On the site of the one teacher who taught nearly all of it: there is no site of Tehillim itself.
   tehillim: { places: 'follow_tehillim', list: { href: '/reb-chaim-shalom/tehillim/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/reb-chaim-shalom/tehillim/${section}/text/` },
 };
 
 interface Files { file: string; rows: number }
 interface Edition { title: string; he: string; copyright: string; license: string }
-interface TextMeta { files?: Files[]; maamarim?: string | string[]; version: string; version_he: string; copyright: string; license: string }
+interface TextMeta { source: string; files?: Files[]; maamarim?: string | string[]; version: string; version_he: string; copyright: string; license: string }
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean }
 interface TextRow { work: string; section: string }
@@ -72,8 +74,9 @@ function tanyaPage(subjects: readonly Subject[], s: Subject | undefined): string
 /** A book's chapters in order, with no class yet. */
 function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: readonly Subject[]): FollowChapter[] {
   const own: Edition = { title: meta.version, he: meta.version_he, copyright: meta.copyright, license: meta.license };
+  const scan = meta.source === 'scan' ? { scan: true as const } : {};
   const common = (sec: string, n: number, { title, he, copyright, license } = own) =>
-    ({ sec, book, n, file: textFile(book, sec), edition: { en: title, he }, copyright, license, classes: [] });
+    ({ sec, book, n, file: textFile(book, sec), edition: { en: title, he }, copyright, license, ...scan, classes: [] });
   if (meta.maamarim) {
     const known = new Set(subjects.map((s) => s.sid));
     const { list, page } = BOOKS[book] ?? {};

@@ -1,0 +1,204 @@
+{
+ "slug": "derech-chaim",
+ "name": {
+  "he": "דרך חיים",
+  "en": "Derech Chaim"
+ },
+ "tagline": {
+  "he": "ספרו של אדמו״ר האמצעי על התשובה: כל השיעורים, פרק אחר פרק, עם הטקסט בפנים",
+  "en": "The Mitteler Rebbe’s sefer on teshuvah, chapter by chapter, with its text"
+ },
+ "group": "sefarim",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "purple",
+  "scheme": "light"
+ },
+ "brand_key": "#4a3f7a",
+ "fonts": [
+  "frank-ruhl-libre",
+  "heebo"
+ ],
+ "select": {
+  "all": [
+   {
+    "has": [
+     "work",
+     "work:derech_chaim"
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   },
+   {
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "routes": [
+  {
+   "path": "/",
+   "module": "home",
+   "params": {
+    "doors": [
+     {
+      "href": "/chapters/",
+      "label": {
+       "he": "הפרקים",
+       "en": "The chapters"
+      },
+      "sub": {
+       "he": "ההקדמה ושער התשובה, עם הטקסט בפנים",
+       "en": "The introduction and Shaar HaTeshuvah, with the text"
+      },
+      "where": {
+       "has": [
+        "section",
+        "sec:derech_chaim:*"
+       ]
+      }
+     },
+     {
+      "href": "/years/",
+      "label": {
+       "he": "לפי שנה",
+       "en": "By year"
+      },
+      "sub": {
+       "he": "כל שנה לפי סדר הלימוד",
+       "en": "Each year in the order it was taught"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:derech_chaim"
+       ]
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "he": "שיעורים נוספים",
+       "en": "Other classes"
+      },
+      "where": {
+       "not": {
+        "has": [
+         "section",
+         "sec:derech_chaim:*"
+        ]
+       }
+      },
+      "sub": {
+       "he": "על פרקים אחרים, או בלי פרק",
+       "en": "On later chapters, or on none"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/chapters/",
+   "module": "site:toc",
+   "title": {
+    "he": "הפרקים",
+    "en": "The chapters"
+   },
+   "nav": {
+    "he": "הפרקים",
+    "en": "Chapters"
+   }
+  },
+  {
+   "path": "/chapters/:n/",
+   "module": "site:section"
+  },
+  {
+   "path": "/chapters/:n/text/",
+   "module": "site:text"
+  },
+  {
+   "path": "/years/",
+   "module": "site:years",
+   "title": {
+    "he": "לפי שנה",
+    "en": "By year"
+   },
+   "nav": {
+    "he": "לפי שנה",
+    "en": "By year"
+   }
+  },
+  {
+   "path": "/years/:year/",
+   "module": "site:year"
+  },
+  {
+   "path": "/more/",
+   "module": "site:more",
+   "title": {
+    "he": "שיעורים נוספים",
+    "en": "Other classes"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   }
+  }
+ ],
+ "progress": {
+  "work": "work:derech_chaim"
+ },
+ "footer_links": [
+  {
+   "href": "https://store.kehotonline.com/mobile/prodinfo.asp?number=HMR-DERE",
+   "label": {
+    "he": "לקניית הספר הנדפס, מקה״ת",
+    "en": "Buy the printed sefer from Kehot"
+   }
+  }
+ ]
+}

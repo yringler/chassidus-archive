@@ -1,0 +1,58 @@
+{
+ "site": "derech-chaim",
+ "note": "Links leaving /derech-chaim/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/derech-chaim/",
+    "/derech-chaim/404.html",
+    "/derech-chaim/about/"
+   ],
+   "pages": 53
+  },
+  {
+   "href": "/reb-chaim-shalom/",
+   "from": [
+    "/derech-chaim/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/study-aids/",
+   "from": [
+    "/derech-chaim/",
+    "/derech-chaim/404.html",
+    "/derech-chaim/about/"
+   ],
+   "pages": 53
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/derech-chaim/",
+    "/derech-chaim/404.html",
+    "/derech-chaim/about/"
+   ],
+   "pages": 53
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 259,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1010447",
+   "https://archive.shiurim.torahlearningtools.com/r/1010448",
+   "https://archive.shiurim.torahlearningtools.com/r/1010449",
+   "https://archive.shiurim.torahlearningtools.com/r/1010450",
+   "https://archive.shiurim.torahlearningtools.com/r/1010451"
+  ]
+ },
+ "source_links": {
+  "otzerhachassidus.com": 1,
+  "store.kehotonline.com": 1,
+  "texts.shiurim.torahlearningtools.com": 17,
+  "video.chasidut.net": 181,
+  "www.youtube.com": 21
+ }
+}

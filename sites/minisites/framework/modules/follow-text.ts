@@ -67,6 +67,7 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
   const url = ctx.shard(`text-${c.page.slice(ctx.base.length).split('/').filter((x) => x && x !== 'text').join('-')}`, shard(ctx, c, name));
   const text = `https://${ctx.model.site.texts.host}${c.file}`;
   const all = c.verses ? verseLines(c.verses, c.paras) : Array.from({ length: c.paras }, (_, i) => ({ p: i + 1 }));
+  const credit = c.scan ? FOLLOW.creditScan : FOLLOW.credit;
   const nums = c.verses ? c.verses.map((p, i) => `<a href="#p${p}">${i + 1}</a>`).join('') : all.map(({ p }) => `<a href="#p${p}">${p}</a>`).join('');
   // The paragraphs' places, for the links to them, until the text is there.
   const places = all.map((x, i) => `<div class="tn-p" id="p${x.p}"><span class="tn-pn"><span>${marginOf(x, all[i - 1])}</span></span></div>`).join('');
@@ -77,7 +78,7 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
 <nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria(c.verses ? 'goToVerse' : 'goTo')}>${nums}</nav>
 <article class="tn-text" dir="rtl" lang="he"><p class="tn-wait">${word('loading')}</p><noscript><p class="tn-wait">${word('noscript')}</p></noscript>${places}</article>
-<p class="ms-note">${bi(FOLLOW.credit[0].replace('{}', c.edition.en), FOLLOW.credit[1].replace('{}', c.edition.he))} (${esc(c.copyright)}, ${esc(c.license)})</p>
+<p class="ms-note">${bi(credit[0].replace('{}', c.edition.en), credit[1].replace('{}', c.edition.he))} (${esc(c.copyright)}, ${esc(c.license)})</p>
 <dialog class="tn-sheet" data-f-sheet ${aria('choose')}></dialog>
 </div>`;
 }

@@ -20,7 +20,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.normpath(os.path.join(HERE, "..", "source.json"))
 OUT = os.path.normpath(os.path.join(HERE, "..", "raw", "package"))
-BOOKS = ("tanya", "torah-or", "likutei-torah", "derech-mitzvosecha", "rambam", "nach", "rashi-nach")
+BOOKS = ("tanya", "torah-or", "likutei-torah", "derech-mitzvosecha", "rambam", "nach", "rashi-nach", "derech-chaim")
 REGISTRY = "https://registry.npmjs.org/"
 
 

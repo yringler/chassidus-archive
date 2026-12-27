@@ -251,7 +251,9 @@ def refile(key, source_title, pov, sm, known, piece_sid=None):
         for s in named:
             del sm[s]
         sm[sid] = pov['method']
-        row.update({facet: sid, f'{facet}_method': pov['method'], f'{facet}_catalog': (named or [''])[0]})
+        # a title can name two ("פרק א 2"), and one of them be right: what is kept is the wrong one
+        other = next((s for s in named if s != sid), (named or [''])[0])
+        row.update({facet: sid, f'{facet}_method': pov['method'], f'{facet}_catalog': other})
     title = retitle(source_title, pov.get('retitle'))
     return {**row, 'title': title or source_title, 'title_method': pov['method'] if title else 'source',
             'source_title': source_title}

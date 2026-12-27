@@ -1,0 +1,33 @@
+{
+ "version": "1",
+ "text": "derech_chaim",
+ "text_id": "08c0136d5e8dab4d",
+ "sure": {
+  "he": 34,
+  "yi": 30
+ },
+ "counts": {
+  "he_none": 13,
+  "he_timed": 244,
+  "yi_none": 1
+ },
+ "files": {
+  "classes": [
+   {
+    "file": "classes-001.jsonl",
+    "rows": 258
+   }
+  ],
+  "visits": [
+   {
+    "file": "visits-001.jsonl",
+    "rows": 1568
+   },
+   {
+    "file": "visits-002.jsonl",
+    "rows": 202
+   }
+  ],
+  "held": []
+ }
+}
