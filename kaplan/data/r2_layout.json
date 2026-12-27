@@ -1,0 +1,60 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"kaplan/audio/",
+ "files":205,
+ "by_kind":{
+  "drive":205
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":205
+ },
+ "work_method":{
+  "genre":13,
+  "work_label":192
+ },
+ "section_method":{
+  "none":30,
+  "section_label":168,
+  "small_folder":7
+ },
+ "series_method":{
+  "few":2,
+  "none":5,
+  "repeats":2,
+  "translit":196
+ },
+ "file_prefix_method":{
+  "series_pos":200,
+  "source_date":5
+ },
+ "title_method":{
+  "latin":15,
+  "translit_dict":152,
+  "translit_dict_cut":38
+ },
+ "folders":{
+  "speakers":1,
+  "works":5,
+  "leaf":34
+ },
+ "leaf_files":{
+  "max":13,
+  "median":6,
+  "one_file":3,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 2 Kislev-Shevat/DH Basi LeGani 5731",13],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/DH B'Shaah She'alah L'Marom 5725",12],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 3 Adar-Sivan/DH BaYom Ashtei Eser Yom 5731 (770)",11],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 3 Adar-Sivan/DH BaYom Ashtei Eser Yom 5731 (Oholei Torah)",11],["Reb Shlomo Kaplan/The Rebbe's Maamarim/DH Vaera El Avraham 5735",11],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 2 Kislev-Shevat/DH Basi LeGani 5731 (5780)",10],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 4 Tammuz-Elul/DH Gadol Yehi Kavod HaBayis 5722 (770)",10],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 4 Tammuz-Elul/DH Gadol Yehi Kavod HaBayis 5722 (Oholei Torah)",9],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 2 Kislev-Shevat/DH Padah B'Shalom 5726",9],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 3 Adar-Sivan/DH Vayedaber Elokim 5728 (Oholei Torah)",8],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 2 Kislev-Shevat/DH Basi LeGani 5711",8],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 3 Adar-Sivan/DH HaChodesh HaZeh Lachem 5747",7],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 3 Adar-Sivan/DH V'Nachah Alav 5725",7],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 4 Tammuz-Elul/DH Keitz Sam LaChoshech 5724",7],["Reb Shlomo Kaplan/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 4 Tammuz-Elul/DH V'Haya Eikev 5727",6]],
+ "largest_speakers":[["Reb Shlomo Kaplan",205]],
+ "without_speaker":0,
+ "without_subject":0,
+ "by_category":{
+  "Sefer HaMaamarim Melukat":171,
+  "Hemshech Samach Vov":14,
+  "The Rebbe's Maamarim":13,
+  "Sefer HaMaamarim":5,
+  "Kuntres Inyana Shel Toras HaChassidus":2
+ },
+ "max_key_chars":230
+}

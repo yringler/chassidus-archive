@@ -11,8 +11,19 @@ Run it after a resync has copied new files, and after `unified/` is rebuilt. A f
 
 A channel's videos in R2 (`<project>/data/youtube/audio_pass/`, state `uploaded`) are rows like the Drive's files: the video's title is its file name and its **smallest playlist** its folder (the most particular one: 'Hechaltzu', not 'Maamarim'), with the video's place in that playlist as the series order. The same rules then apply, and the methods say so: `title_method` `video_title` / `playlist_and_title` / `series_and_title`, `speaker_method` `video_title` / `playlist_name`, `date_method` `video_title` / `playlist_name`, `date_ceiling_method` `youtube_upload_date` (the exact upload day the audio pass read), series `series_method` `playlist_speaker` and `name_method` `playlist`. The row has `video_id` (and `drive_id` ''); a Drive file has `video_id` ''. The match the audio pass found (`match`) gives `same_as` as for a Drive file.
 
-- **heichalmonsey:** the titles name the teacher ("- הרב נפתלי גרינפעלד"). `data/teachers.json` now has the channel's names in their Yiddish spellings, each matched to an archive speaker only where first name and surname agree (26 names); 20 more with no archive speaker are names only (`speaker_name`). Two were left out on purpose: R' Ephraim Piekarski (the archive has two, Morristown and Crown Heights, which only the Drive's folders tell apart) and R' Gedaliah Oberlander (named beside R' Klyne in two of Klyne's files, where a second name would leave them with nobody). 37 videos of events (Melave Malka niggunim, a choir, a chanukas habayis) have no teacher; the niggun parts are `genre:niggun` (`fields_map.json`).
-- **dalfin:** no Drive; every video is his (`fields_map.json` `speaker_fixed`: his titles name the people he speaks about, not who speaks). His playlists give the sefer (Tanya and its parts, Derech Mitzvosecha) and the maamar (Hechaltzu 5659, Basi Legani 5711, V'Ata Tetzaveh 5741, Lo Tihye Meshakela 5712, B'Yom Ashtei Asar 5731, Mayim Rabim). Playlists that gather many subjects ('Maamarim', 'History', 'Farbrengens', 'Tributes', 'Interviews') are no series (`series_names` ""). His history talks have no subject in the vocabulary. The spoken language is not set: it is not guessed from the teacher, and the audio has not been read yet.
+- **heichalmonsey:** the titles name the teacher ("- הרב נפתלי גרינפעלד"). `data/teachers.json` has the channel's names in their Yiddish spellings, each matched to an archive speaker where first name and surname agree. Since 2026-12-27 the teachers the archive did not have are speakers of their own (`data/new_speakers.json` 15–31), which gave 61 more recordings their teacher. A name can be held to some projects (`"projects"`): R' Gedaliah Oberlander is a teacher here, but in Klyne's files he is the host. `(לפני נאום הרב X)`, what came before another man's speech, names no teacher. 47 still have none: 35 events with no teacher in the title (Melave Malka niggunim, a choir, a chanukas habayis), and names left open on purpose: R' Ephraim Piekarski (the archive has two, which only the Drive's folders tell apart), two names in English (Mendel Gurary, Yankel Goldberg) that no title ties to one man, and two held for the owner (below).
+- **dalfin:** no Drive; every video is his (`fields_map.json` `speaker_fixed`: his titles name the people he speaks about, not who speaks). Next section. The spoken language is not set: it is not guessed from the teacher, and the audio has not been read yet.
+
+### Rabbi Dalfin's channel (2026-12-27)
+
+His playlists give only part of what the titles say, so `dalfin/data/fields_map.json` has rules on the titles too:
+
+- **A daily class is a run on one maamar**, and its title states the place in it ("Maamar Zochor 1934 #5 …"). A rule's `course` names the run and makes it one series whatever playlist each video is in: 34 runs, 327 classes (`series_method` `title_course`, series `name_method` `title_map`; order: upload day, then the number). A maamar he taught in two years is two series (Matza Zu 2020 and 2021, Choviv 2020 and 2022), told apart by the upload date (`uploaded`).
+- **Whose maamar, and its year.** The maamarim he dates 1924 to 1949 are the Rebbe Rayatz's (`rebbe:rayatz`). A secular year is two Hebrew years, so the Hebrew year is given only where the maamar's occasion settles it: Purim, Zachor, Pesach, Shavuos, Rosh Hashana in Brownsville (5690), the wedding maamar of 14 Kislev 5689, and a maamar the archive already has of that year (Ohr L'Arbaah Asar 5700). Those have a maamar (`piece`); the others have the Rebbe and the series, whose name gives the secular year as he does. "Korov" states neither year nor Rebbe and has neither. Nasa Na keeps his spelling, since the opening words are not certain.
+- **Tanya:** "Igeres HaKodesh 26c", "Kuntres Acharon 3b", "Igeres haTeshuva 2b", "Shaar HaYichud chptr 12" give the part and the siman or chapter (153 classes, `title_chapter`; the letter is his own part of it). His Likkutei Amarim titles state no chapter, so those have none.
+- **History talks, tributes and interviews** have the archive's topic `topic:chassidim`; "Rebbe & Family" has `topic:rebbe`.
+- **Occasions:** an English title's day ("Yud Tes Kislev Farbrengen", "24 Teves", "Lag Bomer") gives `cal` (`title_english_day`, `scripts/english_days.py`). When a farbrengen names one day and the video went up within 14 days after it, that gives the class day and year (`date_method` `title_day_and_upload`, 71 videos). A later upload gives no year.
+- **`playlists`**: every playlist of the video, as the playlist's number (`pn` in `data/youtube/playlists/`, which has its title), a source fact. "Farbrengens" in a history title ("What's a Farbrengen?") does not make it one.
 
 ## Why from text
 
@@ -21,20 +32,20 @@ A Drive gives a file name, the folders above it, a size and a stored date. Nothi
 - **By hand** (`folder_map`): `<project>/data/fields_map.json`, rules written after reading every folder ("this folder is the maamar גדול יהי' כבוד of 5722, taught in 770"). `data/teachers.json` lists how the teachers' names are written, `data/new_speakers.json` the teachers the archive did not have, `data/hemshech_names.json` the English spellings of the openings of the maamarim of Hemshech Ayin-Beis.
 - **By rule**: the parsers every other source goes through (`unified/scripts` by way of `chasidut/scripts/archive_rules.py` and `archive_place.py`): title subjects, chapters, dates, the maamar's place in the archive.
 
-## Coverage (rows, hours in brackets; 2026-12-26; heichalmonsey, mayonei and dalfin with their videos)
+## Coverage (rows, hours in brackets; 2026-12-27; heichalmonsey, mayonei and dalfin with their videos)
 
 | | mayonei | heichalmonsey | alperowitz | klyne | greenwald | kaplan | dalfin |
 |---|---|---|---|---|---|---|---|
 | Recordings (hours) | 1,657 (1,887) | 802 (866) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
-| Teacher | 1,621 (1,836) | 694 (778) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
-| Sefer | 1,262 (1,106) | 472 (421) | 732 (758) | 70 (64) | 134 (146) | 192 (193) | 554 (290) |
-| Section or chapter | 1,121 (1,005) | 135 (115) | 650 (671) | 60 (54) | 72 (82) | 175 (176) | 104 (54) |
-| Maamar | 482 (437) | 270 (243) | 524 (543) | 22 (21) | 0 (0) | 203 (202) | 104 (54) |
-| Any subject | 1,637 (1,872) | 765 (839) | 750 (810) | 126 (140) | 229 (263) | 205 (205) | 991 (543) |
-| Series | 1,442 (1,254) | 517 (509) | 737 (778) | 194 (176) | 232 (267) | 200 (201) | 621 (293) |
+| Teacher | 1,621 (1,836) | 755 (830) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
+| Sefer | 1,262 (1,106) | 472 (421) | 732 (758) | 70 (64) | 134 (146) | 192 (193) | 628 (335) |
+| Section or chapter | 1,121 (1,005) | 135 (115) | 650 (671) | 60 (54) | 72 (82) | 175 (176) | 313 (167) |
+| Maamar | 482 (437) | 270 (243) | 524 (543) | 22 (21) | 0 (0) | 203 (202) | 203 (114) |
+| Any subject | 1,637 (1,872) | 765 (839) | 750 (810) | 126 (140) | 229 (263) | 205 (205) | 1,475 (672) |
+| Series | 1,442 (1,254) | 555 (531) | 737 (778) | 194 (176) | 232 (267) | 200 (201) | 948 (492) |
 | Part number | 1,244 (1,086) | 600 (566) | 716 (745) | 154 (106) | 194 (228) | 205 (205) | 738 (368) |
-| Year taught | 500 (822) | 554 (649) | 540 (593) | 59 (91) | 2 (3) | 17 (19) | 10 (4) |
-| Day taught | 184 (386) | 462 (547) | 47 (77) | 22 (42) | 0 (0) | 0 (0) | 2 (0) |
+| Year taught | 500 (822) | 554 (649) | 540 (593) | 59 (91) | 2 (3) | 17 (19) | 81 (49) |
+| Day taught | 184 (386) | 462 (547) | 47 (77) | 22 (42) | 0 (0) | 0 (0) | 69 (44) |
 | Language | 1,494 (1,669) | 458 (428) | 738 (790) | 195 (177) | 230 (265) | 203 (203) | 0 (0) |
 | Place | 984 (1,082) | 0 (0) | 0 (0) | 195 (181) | 0 (0) | 205 (205) | 0 (0) |
 | Audio in R2 | 1,657 (1,887) | 802 (866) | 751 (811) | 206 (188) | 232 (267) | 205 (205) | 1,478 (672) |
@@ -54,7 +65,9 @@ Key: `key`, the file's key in `audio/files/`. Subjects, series and course column
 | `date_ceiling` | `source_file_date` | The day Drive says the file was last changed: the class was not later. It is often the day of an upload years after. |
 | `spoken_lang` | `folder_name`, `text_language_word`, `audio_*` | Only where a folder or a name says it (אידיש, לה"ק, English). It is not guessed from the teacher: most of them teach in two languages. The audio pass of `transcripts/` (source code `dr`) wins over it where it has read the file; the folder's word stays in `spoken_lang_catalog`. `from_contained_copy`: a longer version has the language of the archive's recording it holds. |
 | `place`, `place_he` | `folder_map` | The city or yeshiva, where the folders are by place. |
-| `series_key`, `series_pos` | `folder_speaker` | One folder's files by one teacher, two or more. Order: chapter, part, day, file name. A folder that is only a teacher's name is a miscellany, not a series. |
+| `playlists` | | A video's playlists, as `pn` of `data/youtube/playlists/`; empty for a Drive file. |
+| `year` of a farbrengen | `farbrengen_class_year` | A farbrengen is its own text, so its year is the year it was held (`taught_year`), as in every other source. |
+| `series_key`, `series_pos` | `folder_speaker`, `playlist_speaker`, `title_course` | One folder's files by one teacher, two or more. Order: chapter, part, day, file name. A folder that is only a teacher's name is a miscellany, not a series. |
 | `section`, `work` of a maamar | `piece_section`, `work_parent` | A class on a maamar the archive files in a volume or year is filed there too, unless it is under another sefer (448 classes when the rule was added). |
 | `same_as` | `audio_longer`, `audio_partial`, `audio_unclear` | What the check by sound found (`audio/files.match_verdict`). `longer`: all of the archive's recording is in this one, with more; tier A, and from a minute more of sound this one becomes the main copy (`main_method`; with less, the archive's copy stays the main one); what it does not say itself (teacher, subjects, date, language) comes from the recording inside it (`from_contained_copy`). If the two name different teachers (`audio_longer_other_teacher`), tier B. The other two are tier B: to look at, never joined. When the check found a file or video that a copied source holds and did not upload (no row of its own), `same_as` names what that one is a copy of instead, following up to three such steps across every copied source (`source_fields.all_held`), so `same_as` always names a row that exists. |
 | `quality` | | `stub`: under two minutes. |
@@ -66,4 +79,4 @@ Key: `key`, the file's key in `audio/files/`. Subjects, series and course column
 - "המשך החודש ס"ו": 5666 is the maamar's year, so the class has no year.
 - A class with a part on each of two maamarim goes under the first one named.
 - "Venocho (2)", "Ranat 5" and other mixed folders have the sefer but no maamar when no name gives the maamar's opening.
-- Two names are held for the owner in `unified/data/source_speakers_held.json`: משה ארונשטיין and יוסף צבי סגל may be teachers the archive has under a close name.
+- Four names are held for the owner in `unified/data/source_speakers_held.json`, each perhaps a teacher the archive has under a close name: משה ארונשטיין, יוסף צבי סגל, שלום בער מאצקין and מאיר שלמה קפלן.

@@ -1,0 +1,75 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"klyne/audio/",
+ "files":206,
+ "by_kind":{
+  "drive":206
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":206
+ },
+ "work_method":{
+  "calendar":5,
+  "genre":15,
+  "series_only":80,
+  "topic":36,
+  "work_label":70
+ },
+ "section_method":{
+  "none":95,
+  "small_folder":75,
+  "topics_label":36
+ },
+ "series_method":{
+  "few":11,
+  "none":12,
+  "repeats":85,
+  "translit":98
+ },
+ "file_prefix_method":{
+  "class_day":7,
+  "series_pos":153,
+  "source_date":46
+ },
+ "title_method":{
+  "latin":143,
+  "latin_less_speaker_cut":11,
+  "translit_dict_cut":3,
+  "translit_dict_less_speaker":2,
+  "translit_dict_less_speaker_cut":35,
+  "translit_letters_less_speaker_cut":12
+ },
+ "folders":{
+  "speakers":1,
+  "works":13,
+  "leaf":32
+ },
+ "leaf_files":{
+  "max":35,
+  "median":4,
+  "one_file":7,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Reb Yosef Klyne/Likkutei Amarim",35],["Reb Yosef Klyne/Topics in Chassidus/Seder Hishtalshelus",20],["Reb Yosef Klyne/Various Topics/Bitul haolamos",16],["Reb Yosef Klyne/Various Topics/Levushim",14],["Reb Yosef Klyne/Igeres HaTeshuvah",12],["Reb Yosef Klyne/Various Topics/Ohr v'shefa",11],["Reb Yosef Klyne/Topics in Chassidus/Rebbe",9],["Reb Yosef Klyne/Various Topics/Nefashos",8],["Reb Yosef Klyne/Various Topics/Chochmah and binah",8],["Reb Yosef Klyne/Hemshech Samach Vov",8],["Reb Yosef Klyne/Various Topics/Hiskalelus",8],["Reb Yosef Klyne/Farbrengens/Farbrengen Yiddish",8],["Reb Yosef Klyne/Likkutei Torah",6],["Reb Yosef Klyne/Kuntres Heichaltzu/DH Heichaltzu 5659",4],["Reb Yosef Klyne/Yomim Tovim/Chagim U'Zmanim",4]],
+ "largest_speakers":[["Reb Yosef Klyne",206]],
+ "without_speaker":0,
+ "without_subject":80,
+ "by_category":{
+  "Various Topics":80,
+  "Topics in Chassidus":36,
+  "Likkutei Amarim":35,
+  "Igeres HaTeshuvah":12,
+  "Farbrengens":10,
+  "Hemshech Samach Vov":8,
+  "Likkutei Torah":6,
+  "Yomim Tovim":5,
+  "The Rebbe's Maamarim":5,
+  "Kuntres Heichaltzu":4,
+  "Torah Or":3,
+  "Sefer HaMaamarim Melukat":1,
+  "Siddur im Dach":1
+ },
+ "max_key_chars":186
+}
