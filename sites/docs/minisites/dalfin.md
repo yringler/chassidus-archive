@@ -1,6 +1,6 @@
 # dalfin — הרב חיים דלפין
 
-Plan for a mini-site at `/dalfin/`. **Not built, and not approved for building yet.** Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
+Plan for a mini-site at `/dalfin/`. **Not built yet. Approved by the owner on 2026-12-27: the data first, then the site, shown to the owner before it goes live.** Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
 
 Measured on 2026-12-27 on data build `f0d77e65cc6c71a6` (main at a6955ed2). **[V]** is counted from fields. **[T]** is counted for this plan by reading titles and playlists, because no field says it yet: those counts will move a little when the fields exist, and no site code may repeat that reading.
 
