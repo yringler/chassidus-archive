@@ -5,7 +5,7 @@
  "sorted_by":"n",
  "shard_rows":500,
  "rows":2385,
- "bytes":2002428,
+ "bytes":1999439,
  "fields":[
   "n","video_id","duration_s","state","batch","yt_format","yt_bytes","yt_sha256","yt_upload_date","verdict","same_as","cands","r2_key","bytes","sha256","md5","method","audio_format","out_duration_s","duration_note",
   "uploaded_at","error","updated","match"
@@ -16,9 +16,9 @@
   {"file":"ids-000709-001002.jsonl","rows":294,"key_min":709,"key_max":1002,"bytes":261168,"sha256":"8245f78b0a00a3245a3fc26db4d7bd58d394f876caeb770d6233c67b0beb3ded"},
   {"file":"ids-001003-001292.jsonl","rows":290,"key_min":1003,"key_max":1292,"bytes":261982,"sha256":"193e9dc6ef68814ad23c37ce9c5a2151f65ff6cdd621c3df8679325c207e795b"},
   {"file":"ids-001293-001641.jsonl","rows":349,"key_min":1293,"key_max":1641,"bytes":261891,"sha256":"6d8a001e9777b72ab7673d6c09459e61482e903e596adae12558ce87433bd531"},
-  {"file":"ids-001642-001939.jsonl","rows":298,"key_min":1642,"key_max":1939,"bytes":261082,"sha256":"f824f60fd89fc1790b935b004376a4bfa9f4697436da1a7816b5ea889096525c"},
-  {"file":"ids-001940-002254.jsonl","rows":315,"key_min":1940,"key_max":2254,"bytes":262101,"sha256":"9846a50158ae861b207007952a9b15db5b62cb17564dd1fcf1be90ac0b06ca3a"},
-  {"file":"ids-002255-002548.jsonl","rows":294,"key_min":2255,"key_max":2548,"bytes":261438,"sha256":"27a2090c6042122d9c8c245d2ba19c4da2a2f5eda3f5b6e04606159c4c1e135c"},
-  {"file":"ids-002549-002759.jsonl","rows":211,"key_min":2549,"key_max":2759,"bytes":171248,"sha256":"ce03451d082902768b065c3a53ae05caa2fc8e95158b1a33fd9bda91f9a156da"}
+  {"file":"ids-001642-001943.jsonl","rows":302,"key_min":1642,"key_max":1943,"bytes":262049,"sha256":"55d408332d4de4cecd5edb31fa8742115ba04577bb5b9c6f0cd1a1a85b91fefa"},
+  {"file":"ids-001944-002257.jsonl","rows":314,"key_min":1944,"key_max":2257,"bytes":261869,"sha256":"11a51cd74792ba164d773145a4404ba05962e34647abde82418cda1d12e18a0c"},
+  {"file":"ids-002258-002551.jsonl","rows":294,"key_min":2258,"key_max":2551,"bytes":261451,"sha256":"214739ad257902f30f55d518f9ea9f2c7f94f6983239e8ea62a412766ef8a168"},
+  {"file":"ids-002552-002759.jsonl","rows":208,"key_min":2552,"key_max":2759,"bytes":167511,"sha256":"023537b5cde5d6a96b42ef6fd0bd18803edf1b741b783d5100a84225e3991dbc"}
  ]
 }
