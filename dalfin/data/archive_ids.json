@@ -5,7 +5,7 @@
   "recordings":1478,
   "hours":672.4,
   "speaker":[1478,672.4],
-  "spoken_lang":[0,0.0],
+  "spoken_lang":[1445,658.7],
   "taught_year":[81,48.8],
   "class_day":[69,44.0],
   "work":[628,334.9],
@@ -23,7 +23,7 @@
   "10052":{
    "recordings":1478,
    "hours":672.4,
-   "spoken_lang":[0,0.0],
+   "spoken_lang":[1445,658.7],
    "taught_year":[81,48.8],
    "work":[628,334.9],
    "piece":[203,114.0],
@@ -43,7 +43,10 @@
    "video_title":10
   },
   "spoken_lang_method":{
-   "none":1478
+   "audio_lid":1428,
+   "audio_lid_v3":1,
+   "audio_tiebreak":16,
+   "none":33
   },
   "part_no_method":{
    "none":740,
@@ -93,7 +96,8 @@
   "course_piece_new":203,
   "course_series_new":745,
   "day_by_upload":71,
-  "langaudio_open":1478,
+  "langaudio_audio_new":1445,
+  "langaudio_open":33,
   "longer_other_teacher":1,
   "maamar_not_placed":174,
   "piece_dibur_title":153,
