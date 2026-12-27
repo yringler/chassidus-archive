@@ -5,11 +5,11 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":206,
- "bytes":58721,
+ "bytes":98063,
  "fields":["key","kind","id","r2_key","public_url","bytes","mime"],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-4737436559-1045190599213.jsonl","rows":200,"key_min":4737436559,"key_max":1045190599213,"bytes":57004,"sha256":"901e929fceb5d1801207c0a5c9798718a0356bc67757d015cb4d2b28c457f8b1"},
-  {"file":"ids-1054743557980-1090226419463.jsonl","rows":6,"key_min":1054743557980,"key_max":1090226419463,"bytes":1717,"sha256":"83e98b336a0f46b7ed1582c63d38e44e986563bfa64496a65c75b93942f14669"}
+  {"file":"ids-4737436559-1045190599213.jsonl","rows":200,"key_min":4737436559,"key_max":1045190599213,"bytes":95170,"sha256":"807fba139ac1ecedb8c390ad0386a2dac37c109eb9efe4ce1e9335026d3f8e29"},
+  {"file":"ids-1054743557980-1090226419463.jsonl","rows":6,"key_min":1054743557980,"key_max":1090226419463,"bytes":2893,"sha256":"32f7f6f329c3232159226139c345451c5bbf623e4daa06f5235efbd0264ec5de"}
  ]
 }

@@ -29,7 +29,7 @@ His playlists give only part of what the titles say, so `dalfin/data/fields_map.
 
 A Drive gives a file name, the folders above it, a size and a stored date. Nothing else says who teaches, what or when, so every field below is derived from those names. Two tools do it, and each value says which one:
 
-- **By hand** (`folder_map`): `<project>/data/fields_map.json`, rules written after reading every folder ("this folder is the maamar גדול יהי' כבוד of 5722, taught in 770"). `data/teachers.json` lists how the teachers' names are written, `data/new_speakers.json` the teachers the archive did not have, `data/hemshech_names.json` the English spellings of the openings of the maamarim of Hemshech Ayin-Beis.
+- **By hand** (`folder_map`): `<project>/data/fields_map.json`, rules written after reading every folder ("this folder is the maamar גדול יהי' כבוד of 5722, taught in 770"). `data/teachers.json` lists how the teachers' names are written, `data/new_speakers.json` the teachers the archive did not have, `data/hemshech_names.json` the English spellings of the openings of the maamarim of Hemshech Ayin-Beis. `top_folder` (kaplan) names a Drive folder whose files are read as if their paths began inside it: Kaplan's Drive was one folder before a second was added, and the rules and series ids come from those shorter paths.
 - **By rule**: the parsers every other source goes through (`unified/scripts` by way of `chasidut/scripts/archive_rules.py` and `archive_place.py`): title subjects, chapters, dates, the maamar's place in the archive.
 
 ## Coverage (rows, hours in brackets; 2026-12-27; heichalmonsey, mayonei and dalfin with their videos)
