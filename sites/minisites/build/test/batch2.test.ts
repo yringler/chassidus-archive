@@ -100,6 +100,22 @@ describe('events (the farbrengen rule)', () => {
     expect(by('t5')?.rows.map((r) => r.id)).toEqual(['t5', 't6']);
     expect(e).toHaveLength(4);
   });
+  it('2026-12-26: rows with no key, no date and no year join only the rows of their series; a row in no series stands alone', () => {
+    const e = ev([
+      row(1, { speaker_id: 7, series_id: 'd-a', part_no: 1 }),
+      row(2, { speaker_id: 7, series_id: 'd-a', part_no: 2 }),
+      row(3, { speaker_id: 7 }),
+      row(4, { speaker_id: 7 }),
+      // a year is enough for the old rule
+      row(5, { speaker_id: 7, year: ['year:5780'] }),
+      row(6, { speaker_id: 7, year: ['year:5780'] }),
+    ]);
+    const by = (id: string) => e.find((x) => x.rows.some((r) => r.id === id));
+    expect(by('t1')?.rows.map((r) => r.id)).toEqual(['t1', 't2']);
+    expect(by('t3')).not.toBe(by('t4'));
+    expect(by('t5')?.rows.map((r) => r.id)).toEqual(['t5', 't6']);
+    expect(e).toHaveLength(4);
+  });
 });
 
 describe('today: occasion_min and multi-day yom tov', () => {

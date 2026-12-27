@@ -2,7 +2,7 @@
  * farbrengen `site:sit` (farbrengen.md, "Replan 2026-12" §3 and owner decision 4):
  *  - `/sit/` (no var): the "Sit down" button, which picks only evenings that play on the site, the whole
  *    list by speaker in a closed "Or choose one", and one door per length band with its count.
- *  - `/sit/<band>/` (`1h`, `1h30`, `2h`, `2h30`, `3h`, `3h30`, `4h`, `5h`): every complete farbrengen of the band with a
+ *  - `/sit/<band>/` (`1h`, `1h30`, `2h`, `2h30`, `2h45`, `3h`, `3h30`, `4h`, `5h`): every complete farbrengen of the band with a
  *    speaker named, newest first, by decade and year (a year grid and closed decade groups). A farbrengen of
  *    one recording is a row that plays in place (`#r<id>`, where "Sit down" lands); an evening that does not
  *    play here is marked "at the source".
@@ -19,7 +19,9 @@ const BANDS: { key: string; lo: number; hi: number; en: string; he: string }[] =
   { key: '4h', lo: 4 * 3600, hi: 5 * 3600, en: 'Four to five hours', he: 'ארבע עד חמש שעות' },
   { key: '3h30', lo: 3.5 * 3600, hi: 4 * 3600, en: 'Three and a half to four hours', he: 'שלוש וחצי עד ארבע שעות' },
   { key: '3h', lo: 3 * 3600, hi: 3.5 * 3600, en: 'Three to three and a half hours', he: 'שלוש עד שלוש וחצי שעות' },
-  { key: '2h30', lo: 2.5 * 3600, hi: 3 * 3600, en: 'Two and a half to three hours', he: 'שעתיים וחצי עד שלוש' },
+  // split at 2:45 on 2026-12-26: the channels' farbrengens took the half hour past 450 KB
+  { key: '2h45', lo: 2.75 * 3600, hi: 3 * 3600, en: 'Two and three quarter hours to three', he: 'שעתיים ושלושה רבעים עד שלוש' },
+  { key: '2h30', lo: 2.5 * 3600, hi: 2.75 * 3600, en: 'Two and a half to two and three quarter hours', he: 'שעתיים וחצי עד שעתיים ושלושה רבעים' },
   { key: '2h', lo: 2 * 3600, hi: 2.5 * 3600, en: 'Two to two and a half hours', he: 'שעתיים עד שעתיים וחצי' },
   { key: '1h30', lo: 1.5 * 3600, hi: 2 * 3600, en: 'An hour and a half to two hours', he: 'שעה וחצי עד שעתיים' },
   { key: '1h', lo: 3600, hi: 1.5 * 3600, en: 'One hour to an hour and a half', he: 'שעה עד שעה וחצי' },

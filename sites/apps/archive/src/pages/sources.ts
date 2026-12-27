@@ -2,7 +2,9 @@
  * `/sources`, `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` (concept-static.md#sources). A2.
  *
  * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
- * counts of chasidut.net, the @chassidus YouTube channel and the copied Google Drives, whose catalogues have no tree here.
+ * counts of chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn's chazaras, the copied Google Drives (with the channels of
+ * two of them) and Rabbi Chaim Dalfin's channel, whose catalogues have no tree here; then the students' archives, whose trees are
+ * `/teachers/<name>`. Every source with rows has a section here (owner, 2026-12-26: "All sources should be on sources").
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
  *   recording; then every item filed directly in the node (over `LIST_MAX`: `classOutline`).
@@ -170,7 +172,9 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const chasidut = listed('chasidut');
   const youtube = listed('ytchassidus');
   const chazaras = listed('yoelchazara');
-  const drives = DRIVE_SRCS.map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
+  const drives = DRIVE_SRCS.filter((s) => s !== 'dalfin').map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
+  const dalfin = listed('dalfin');
+  const students = (['gurari', 'baras', 'mgourarie'] as const).map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
@@ -227,10 +231,30 @@ function index(model: Model, ctx: Ctx, path: string): string {
       ? section(
           ctx.ui('Google Drives of classes', 'תיקיות Google Drive של שיעורים'),
           `<p>${ctx.ui(
-            'Classes copied from the Google Drives of two places of learning, Mayonei Yisroel and Heichal Menachem of Monsey, and of single teachers. Each is filed here under its speaker, sefer and series, as its folder and file name give them, and links to its file on the Drive where the Drive is open to everyone. A class that another source also has is listed once.',
-            'שיעורים שהועתקו מתיקיות Google Drive של שני מקומות לימוד, מעייני ישראל והיכל מנחם במאנסי, ושל מגידי שיעור יחידים. כל שיעור מתויק כאן לפי מגיד השיעור, הספר והסדרה, כפי שהם רשומים בשם התיקייה והקובץ, ומקשר לקובץ בדרייב כשהדרייב פתוח לכולם. שיעור שנמצא גם במקור אחר רשום פעם אחת.',
+            'Classes copied from the Google Drives of two places of learning, Mayonei Yisroel and Heichal Menachem of Monsey, with the videos of their YouTube channels, and from the Drives of single teachers. Each is filed here under its speaker, sefer and series, as its folder and file name (or its playlist and title) give them, and links to its file on the Drive where the Drive is open to everyone, or to its video on YouTube. A class that another source also has is listed once.',
+            'שיעורים שהועתקו מתיקיות Google Drive של שני מקומות לימוד, מעייני ישראל והיכל מנחם במאנסי, עם הסרטונים של ערוצי היוטיוב שלהם, ומהדרייבים של מגידי שיעור יחידים. כל שיעור מתויק כאן לפי מגיד השיעור, הספר והסדרה, כפי שהם רשומים בשם התיקייה והקובץ (או ברשימת ההשמעה ובכותרת), ומקשר לקובץ בדרייב כשהדרייב פתוח לכולם, או לסרטון ביוטיוב. שיעור שנמצא גם במקור אחר רשום פעם אחת.',
           )}</p>` +
             `<ul>${drives.map(([s, n]) => `<li><a href="${ctx.esc(ctx.explore(`/browse?src=${s}`))}">${ctx.ui(...SRC_NAMES[s])}</a> <span class="count">${ctx.count(n)}</span></li>`).join('')}</ul>`,
+        )
+      : '') +
+    (dalfin
+      ? section(
+          ctx.ui(...SRC_NAMES.dalfin),
+          `<p>${ctx.ui(
+            'Rabbi Chaim Dalfin’s own classes, copied from <a href="https://www.youtube.com/@rabbidalfin2301" rel="noopener external">his YouTube channel</a>: Tanya, Derech Mitzvosecha, maamarim, farbrengens and more. Each is filed here under its sefer and series, as its playlist and title give them, and links to its video on YouTube.',
+            'השיעורים של הרב חיים דלפין, שהועתקו מ<a href="https://www.youtube.com/@rabbidalfin2301" rel="noopener external">ערוץ היוטיוב שלו</a>: תניא, דרך מצוותיך, מאמרים, התוועדויות ועוד. כל שיעור מתויק כאן לפי הספר והסדרה, כפי שהם רשומים ברשימת ההשמעה ובכותרת, ומקשר לסרטון ביוטיוב.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=dalfin'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(dalfin)}</span></li></ul>`,
+        )
+      : '') +
+    (students.length
+      ? section(
+          ctx.ui('Archives kept by teachers’ students', 'ארכיונים של תלמידי מגידי השיעור'),
+          `<p>${ctx.ui(
+            'The classes of Rabbi Gurary and Rabbi Baras as their students keep them on Google Drive, and the recordings on Bais Levi Yitzchok of Pomona’s Telegram channel that the Drive does not have. Each archive is here in its own folders.',
+            'השיעורים של הרב גורארי והרב בארס כפי שתלמידיהם שומרים אותם ב־Google Drive, וההקלטות בערוץ הטלגרם של בית לוי יצחק בפומונה שאינן בתיקייה. כל ארכיון מוצג כאן בתיקיות שלו.',
+          )}</p>` +
+            `<ul>${students.map(([s, n]) => `<li><a href="/teachers/${s}">${ctx.ui(...SRC_NAMES[s]!)}</a> <span class="count">${ctx.count(n)}</span></li>`).join('')}</ul>`,
         )
       : '');
   return ctx.layout({
@@ -238,7 +262,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
     path,
     main,
     crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
-    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn’s chazaras and the Google Drives of classes.',
+    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn’s chazaras, the Google Drives of classes, Rabbi Chaim Dalfin’s YouTube channel and the archives kept by teachers’ students.',
     explore: '/browse',
     bodyClass: 'page-sources',
   });

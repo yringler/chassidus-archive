@@ -2,10 +2,14 @@
  * Source-names guard (INGESTING.md "Every place that names the sources"): a page that says where the
  * recordings come from must name every public source it shows. Scans the built sites and fails when
  *
- * 1. the landing page, its /about, the archive's home, /about, /about/data, /about/credits, /sources or
- *    the collection index leaves out a public source that has rows in the data build;
- * 2. a mini-site shows `MIN_ROWS` or more recordings of a public source that its `content/about.en.md` or
+ * 1. the landing page, its /about, the archive's home, /about, /about/data, /about/credits or the collection index
+ *    leaves out a public source that has rows in the data build (they name the teachers' Drives and the students'
+ *    archives together), or the archive's /sources leaves out any source with rows, whatever its kind;
+ * 2. a mini-site shows `MIN_ROWS` or more recordings of a source, of any kind, that its `content/about.en.md` or
  *    `about.he.md` does not name (a site with no about page is skipped).
+ *
+ * Owner, 2026-12-26: "All sources should be on sources also for mini sites": every source on /sources and on the
+ * about page of every mini-site that shows it, the Drives and the students' archives too, not only the public ones.
  *
  *   npm run check:sources        (after `npm run build`)
  *
@@ -34,6 +38,7 @@ const NAMED: Record<Src, { en: RegExp; he: RegExp }> = {
   klyne: { en: /Klyne/, he: /קליין/ },
   greenwald: { en: /Greenwald/, he: /גרינוואלד/ },
   kaplan: { en: /Kaplan/, he: /קפלן/ },
+  dalfin: { en: /Dalfin/, he: /דלפין/ },
   zichronos: { en: /Zichronos/i, he: /זכרונות|zichronos/ },
   gurari: { en: /Gurar|Gourar/, he: /גורארי/ },
   baras: { en: /Baras/, he: /בארס|בראס/ },
@@ -49,13 +54,14 @@ const manifest = JSON.parse(read(join(DIST, 'data/v1/manifest.json'))) as Manife
 const index = JSON.parse(read(join(DIST, 'data/v1/recordings/index.json'))) as RecordingIndex;
 const srcOf = new Map(index.id.map((id, o) => [String(id), index.src[o] as Src]));
 const pub = sourcesIn(manifest.counts.by_src, 'public').map((s) => s.src);
+const all = sourcesIn(manifest.counts.by_src).map((s) => s.src);
 const problems: string[] = [];
-const unnamed = pub.filter((s) => !(s in NAMED));
+const unnamed = all.filter((s) => !(s in NAMED));
 if (unnamed.length) throw new Error(`add ${unnamed.join(', ')} to NAMED in test/sources.ts`);
 
 for (const page of ['home/index.html', 'home/about.html', 'archive/index.html', 'archive/about.html', 'archive/about/data.html', 'archive/about/credits.html', 'archive/sources.html', 'mini/index.html']) {
   const html = read(join(DIST, page));
-  for (const src of pub) for (const l of ['en', 'he'] as const) if (!NAMED[src][l].test(html)) problems.push(`dist/${page} (${l}) does not name ${src}`);
+  for (const src of page === 'archive/sources.html' ? all : pub) for (const l of ['en', 'he'] as const) if (!NAMED[src][l].test(html)) problems.push(`dist/${page} (${l}) does not name ${src}`);
 }
 
 let sites = 0;
@@ -75,7 +81,7 @@ for (const slug of readdirSync(join(ROOT, 'minisites/sites')).filter((s) => !s.s
   }
   for (const l of ['en', 'he'] as const) {
     const text = read(about(l));
-    for (const src of pub) {
+    for (const src of all) {
       const n = rows.get(src) ?? 0;
       if (n >= MIN_ROWS && !NAMED[src][l].test(text)) problems.push(`minisites/sites/${slug}/content/about.${l}.md does not name ${src} (${n} recordings on the site)`);
     }
@@ -86,4 +92,4 @@ if (problems.length) {
   console.error(`check:sources: ${problems.length} places leave out a source:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`check:sources: ${pub.length} public sources named on every page that lists them, ${sites} mini-site about pages`);
+console.log(`check:sources: ${pub.length} public sources named on every page that lists them, all ${all.length} on /sources and on ${sites} mini-site about pages`);

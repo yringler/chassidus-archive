@@ -14,7 +14,7 @@ No cover art exists in the data, so each album's sleeve is drawn from its name.
 
 The recordings come from **Heichal Menachem** (chassidus-content.com), through the archive's catalog. Every track links to its page on the source site, and all rights stay with the performers, producers and the source site.
 
-A few niggunim come from the Google Drive of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+A few niggunim come from the Google Drive and the YouTube channel of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 
 ## Find more
 

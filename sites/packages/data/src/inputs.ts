@@ -1070,35 +1070,54 @@ export interface Yoelchazara {
   links: Dataset<KLink>;
 }
 
-/** `../<project>/data/archive_ids/` of a copied Drive (drive-sync/scripts/source_fields.py, 2026-12-25): ytchassidus' columns, with
- * `same_as`, `pass` and `event` one object each (null where there is nothing). */
+/** `../<project>/data/archive_ids/` of a copied source (drive-sync/scripts/source_fields.py, 2026-12-25): ytchassidus' columns, with
+ * `same_as`, `pass` and `event` one object each (null where there is nothing). A row is a file on the Drive (`drive_id`, items
+ * `drive:<drive_id>`) or, from 2026-12-26, a video of the source's channel (`video_id`, items `yt:<video_id>`; `drive_id` `''`), whose
+ * title is its file name and smallest playlist its folder (methods `video_title`, `playlist_*`). Where its audio is: `r2/` (`DriveR2`). */
 export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_id' | 'speaker_name' | 'rebbe' | 'work' | 'section' | 'parsha' | 'cal' | 'year' | 'genre' | 'topics' | 'persons' | 'piece'
   | 'subject_methods' | 'series_key' | 'series_method' | 'series_pos' | 'part_no' | 'part_no_method' | 'taught_year' | 'recorded_date' | 'recorded_cal' | 'date_precision' | 'date_method' | 'date_ceiling' | 'date_ceiling_method'
   | 'spoken_lang' | 'spoken_lang_method' | 'quality' | 'audio_status' | 'audio_bytes' | 'course' | 'course_key' | 'course_method' | 'course_name'> {
+  /** The Drive file's id; `''` for a video. */
   drive_id: string;
+  /** The YouTube video id; `''` for a Drive file. */
+  video_id: string;
   title: string;
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file';
-  speaker_method: '' | 'file_name' | 'folder_name' | 'folder_map' | 'from_contained_copy';
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
+  speaker_method: '' | 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy';
   duration_s: number;
   place: string;
   place_he: string;
-  audio_url: string;
   audio_mime: string;
   same_as: { src: string; id: number; method: string; tier: 'A' | 'B'; score?: number; main_method?: string; extra_s?: number } | null;
   pass: { key: string; year: number; pos: number; method: string; work?: string; cycle?: string } | null;
   event: { key: string; method: string } | null;
 }
 
-/** One copied Drive (`../<project>/data/`): its files, their fields, its series and the maamarim it names that unified has no piece for. */
+/** `../<project>/data/r2/` of a copied source (2026-12-26): where each recording's audio is now, by archive_ids `key`. The R2 keys
+ * will be renamed: only this table changes then, so the sites read the address here, never from archive_ids. */
+export interface DriveR2 {
+  key: number;
+  kind: 'drive' | 'youtube';
+  /** The Drive id or the video id. */
+  id: string;
+  r2_key: string;
+  public_url: string;
+  bytes: number;
+  mime: string;
+}
+
+/** One copied source (`../<project>/data/`): its files and videos, their fields, its series and the maamarim it names that unified has no piece for. */
 export interface DriveProject {
   src: DriveSrc;
-  /** The Drive is open to anyone: a row links to its file (sync.json `drive_public`, default true). */
+  /** The Drive is open to anyone: a Drive file's row links to its file (sync.json `drive_public`, default true). A video always links to YouTube. */
   open: boolean;
-  items: Dataset<{ item_id: string; path: string | null; status: string; url: string }>;
+  /** `item_id` `drive:<id>` (a file; `path` its folders and name) or `yt:<id>` (a video, `kind` `youtube`; `path` null, `url` its watch page). */
+  items: Dataset<{ item_id: string; kind?: string; path: string | null; status: string; url: string }>;
   archiveIds: Dataset<DArchiveIds>;
   series: Dataset<Pick<YSeries, 'key' | 'series_key' | 'name' | 'name_method' | 'speaker_id' | 'sids' | 'work' | 'lang' | 'shape' | 'shape_method'>>;
   pieces: Dataset<CPiece>;
   hemshechMaamarim: Dataset<{ key: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
+  r2: Dataset<DriveR2>;
 }
 
 export interface Crosswalk {
@@ -1400,6 +1419,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       series: optDs(`../${src}/data/series`),
       pieces: optDs(`../${src}/data/pieces`),
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
+      r2: optDs(`../${src}/data/r2`),
     })),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

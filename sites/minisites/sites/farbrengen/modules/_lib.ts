@@ -236,6 +236,15 @@ export function rowsOf(evs: Ev[]): Row[] {
 
 export const NO_SPEAKER = 'none';
 export const NO_YEAR = 'none';
+/** `/year/none/other/`: the farbrengens with no year and no month or day either. */
+export const NONE_OTHER = 'other';
+/** More recordings with no year than this: `/year/none/` links a page per month instead of listing them (2026-12-26). */
+export const NONE_SPLIT = 200;
+
+/** Is `/year/none/` split into a page per month (`/year/none/<MM>/`, `/year/none/other/`)? */
+export function splitNone(ctx: SiteCtx): boolean {
+  return rowsOf(eventsByYear(ctx).get(null) ?? []).length > NONE_SPLIT;
+}
 
 /** A farbrengen of one recording: a row in every list, with no page of its own. */
 export function single(e: Ev): boolean {

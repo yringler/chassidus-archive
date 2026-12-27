@@ -40,6 +40,8 @@ export const SOURCES: Readonly<Record<Src, SourceInfo>> = {
   greenwald: { name: { en: 'Reb Nochum Greenwald’s Drive', he: 'הדרייב של ר׳ נחום גרינוואלד' }, kind: 'drives', url: 'https://drive.google.com/drive/folders/0B-B0bQSiPbhCN2Y1R2I5RG5RZHM', site: null },
   // his folders are open to the people they were shared with only: no address
   kaplan: { name: { en: 'Reb Shlomo Kaplan’s Drive', he: 'הדרייב של ר׳ שלמה קפלן' }, kind: 'drives', url: null, site: null },
+  // his own channel, copied video by video (2026-12-26): his only source, no Drive
+  dalfin: { name: { en: 'Rabbi Chaim Dalfin’s YouTube channel', he: 'ערוץ היוטיוב של הרב חיים דלפין' }, kind: 'public', url: 'https://www.youtube.com/@rabbidalfin2301', site: null },
   gurari: { name: { en: 'Rabbi Gurary’s students’ archive', he: 'ארכיון תלמידי הרב גורארי' }, kind: 'students', url: null, site: null },
   baras: { name: { en: 'Rabbi Baras’s students’ archive', he: 'ארכיון תלמידי הרב בארס' }, kind: 'students', url: null, site: null },
   mgourarie: { name: { en: 'Bais Levi Yitzchok of Pomona’s Telegram channel', he: 'ערוץ הטלגרם של בית לוי יצחק בפומונה' }, kind: 'students', url: 'https://t.me/mgourarie', site: null },

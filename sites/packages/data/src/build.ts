@@ -28,6 +28,7 @@ import {
   workSlicePath,
   type AudioIndex,
   type DriveFields,
+  type DriveSrc,
   type AudioMode,
   type AudioSource,
   type CalendarCounts,
@@ -134,8 +135,10 @@ const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
   title_speaker_name: 'title_full_name', desc_speaker_name: 'title_full_name', title_name_normalised: 'title_name_normalised',
   desc_name_normalised: 'title_name_normalised', title_first_name_alias: 'title_first_name_alias', desc_first_name_alias: 'title_first_name_alias',
 };
-/** A copied Drive's row: its teacher is named by the file or a folder, given by hand for the folder, or by the recording it holds. */
-const DRIVE_SPEAKER_METHOD: Record<string, SpeakerMethod> = { file_name: 'text_name', folder_name: 'text_name', folder_map: 'override', from_contained_copy: 'source' };
+/** A copied source's row: its teacher is named by the file or a folder (a video: its title or its playlist's), given by hand for the folder, or by the recording it holds. */
+const DRIVE_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
+  file_name: 'text_name', folder_name: 'text_name', video_title: 'text_name', playlist_name: 'text_name', folder_map: 'override', from_contained_copy: 'source',
+};
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -306,7 +309,7 @@ interface Row {
   y?: { item: YItem; arch: YArchiveIds };
   /** One of R' Yoel Kahn's chazaras (2026-12-23): its row and the archive's ids for it (../yoelchazara/data/archive_ids). */
   k?: { item: KItem; arch: KArchiveIds };
-  /** A file of a copied Drive (2026-12-25): its project, path and link, and the archive's ids for it (../<project>/data/archive_ids). */
+  /** A file of a copied Drive (2026-12-25), or a video of its channel (2026-12-26): its project, path and link, and the archive's ids for it (../<project>/data/archive_ids). */
   d?: { p: DriveProject; item: DriveProject['items']['rows'][number]; arch: DArchiveIds };
   /** Teacher folder series id (a chasidut row: its chasidut series id). */
   folder: string | null;
@@ -595,13 +598,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       },
     });
   }
-  // the copied Drives (2026-12-25): every file in R2, by project and key, as `d-<key in base 36>`. Every field is a column of the
-  // project's archive_ids table, derived from the folders and file name, each with its method (drive-sync/scripts/source_fields.py).
+  // the copied sources (2026-12-25): every file in R2, by project and key, as `d-<key in base 36>`: a file on the Drive (items
+  // `drive:<id>`) or a video of the channel (2026-12-26, items `yt:<id>`). Every field is a column of the project's archive_ids table,
+  // derived from the folders and file name (a video: its playlist and title), each with its method (drive-sync/scripts/source_fields.py).
   for (const p of inp.drives) {
     const items = new Map(p.items.rows.map((i) => [i.item_id, i]));
     const sers = new Map(p.series.rows.map((s) => [s.series_key, s.key]));
     for (const arch of [...p.archiveIds.rows].sort((a, b) => a.key - b.key)) {
-      const item = items.get(`drive:${arch.drive_id}`);
+      const item = items.get(arch.video_id ? `yt:${arch.video_id}` : `drive:${arch.drive_id}`);
       if (!item) throw new Error(`${p.src} ${arch.key}: no items row`);
       const known = (xs: string[]): string[] => {
         const out = [...new Set(xs)].filter((x) => SUB.has(x) || CPIECE.has(x));
@@ -1070,12 +1074,16 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const url = a.audio_status === 'ok' && a.audio_url_method === 'r2_upload' ? httpsOrNull(a.audio_url) : null;
     return url === null ? null : { src: 'r2', url, mime: a.audio_mime, kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null };
   };
-  // a copied Drive's file on R2: byte for byte (mp3, m4a, wma, mp4 …) or the mp3 made of a wav (`audio_mime`)
-  const driveFile = (a: DArchiveIds): OwnFile | null => {
-    const url = httpsOrNull(a.audio_url);
-    return url === null ? null : { src: 'r2', url, mime: a.audio_mime, kbps: a.audio_bytes && a.duration_s ? Math.round((a.audio_bytes * 8) / a.duration_s / 1000) : null };
+  // a copied source's recording on R2, by key (../<project>/data/r2 public_url, 2026-12-26): a Drive file byte for byte (mp3, m4a,
+  // wma, mp4 …), the mp3 made of a wav, or the mp3 made of a video's audio (`mime`)
+  const DR2 = new Map(inp.drives.map((p) => [p.src, new Map(p.r2.rows.map((e) => [e.key, e]))]));
+  const driveFile = (src: DriveSrc, a: DArchiveIds): OwnFile | null => {
+    const e = DR2.get(src)?.get(a.key);
+    const url = a.audio_status === 'ok' ? httpsOrNull(e?.public_url ?? null) : null;
+    const bytes = e?.bytes ?? a.audio_bytes;
+    return url === null ? null : { src: 'r2', url, mime: e?.mime || a.audio_mime, kbps: bytes && a.duration_s ? Math.round((bytes * 8) / a.duration_s / 1000) : null };
   };
-  const OWN = new Map(rows.map((x) => [x.id, x.d ? driveFile(x.d.arch) : x.z ? zichronosFile(x.z.rec) : x.c ? chasidutFile(x.c.arch) : x.y ? ytFile(x.y.arch) : x.k ? chazaraFile(x.k.arch) : ownFile(x)]));
+  const OWN = new Map(rows.map((x) => [x.id, x.d ? driveFile(x.d.p.src, x.d.arch) : x.z ? zichronosFile(x.z.rec) : x.c ? chasidutFile(x.c.arch) : x.y ? ytFile(x.y.arch) : x.k ? chazaraFile(x.k.arch) : ownFile(x)]));
   const ZREC = new Map(inp.zichronos.recordings.rows.map((z) => [z.id, z]));
   const linkOf = (x: Row): SourceLink | null => {
     if (x.z) {
@@ -1087,9 +1095,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       return url ? { src: 'zichronos', url } : null;
     }
     if (x.d) {
-      // the file on the Drive, where the Drive is open to anyone and still has it
+      // a video: on YouTube, while the channel has it (items `url`, the watch page)
+      // a file: on the Drive, where the Drive is open to anyone and still has it
       const url = httpsOrNull(x.d.item.url);
-      return x.d.p.open && x.d.item.status !== 'removed' && url ? { src: x.d.p.src, url } : null;
+      if (x.d.item.status === 'removed' || !url) return null;
+      if (x.d.arch.video_id) return /^[A-Za-z0-9_-]{11}$/.test(x.d.arch.video_id) ? { src: x.d.p.src, url: YOUTUBE_WATCH + x.d.arch.video_id } : null;
+      return x.d.p.open ? { src: x.d.p.src, url } : null;
     }
     if (x.k) {
       // the episode's page, the tape in the Drive, or (the index's own files) its page on the index; none once it is gone
@@ -1244,13 +1255,13 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     };
   };
 
-  // RecordingDetail.drive (2026-12-25): ../<project>/data/ items and archive_ids carried through
+  // RecordingDetail.drive (2026-12-25; videos 2026-12-26): ../<project>/data/ items and archive_ids carried through
   const driveField = (x: Row): { drive?: DriveFields } => {
     if (!x.d) return {};
     const { item: i, arch: a } = x.d;
     return {
       drive: {
-        path: i.path ?? '', status: i.status === 'removed' ? 'removed' : 'live', title_method: a.title_method, speaker_method: a.speaker_method || null, speaker_name: nz(a.speaker_name),
+        path: i.path ?? '', video_id: a.video_id || null, status: i.status === 'removed' ? 'removed' : 'live', title_method: a.title_method, speaker_method: a.speaker_method || null, speaker_name: nz(a.speaker_name),
         place: a.place ? { en: a.place, he: a.place_he } : null, subject_methods: a.subject_methods, quality: a.quality,
         same_as: a.same_as ? { src: a.same_as.src, id: a.same_as.id, method: a.same_as.method, tier: a.same_as.tier, score: a.same_as.score ?? null } : null,
       },
@@ -1366,7 +1377,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
         hm_category_ids: r.hm_category_ids ?? [],
         otzer_term_ids: sh ? [...new Set([...sh.presenter_ids, ...sh.lang_ids, ...sh.litwork_ids, ...sh.topic_ids])].sort((a, b) => a - b) : [],
-        drive_id: x.d ? x.d.arch.drive_id : x.teacher && x.teacher.file.drive_id ? x.teacher.file.drive_id : null, teacher_key: x.teacher ? x.teacher.file.key : null,
+        drive_id: x.d ? x.d.arch.drive_id || null : x.teacher && x.teacher.file.drive_id ? x.teacher.file.drive_id : null, teacher_key: x.teacher ? x.teacher.file.key : null,
       },
       hm_paths: (r.hm_category_ids ?? []).flatMap((c) => {
         const cat = HC.get(c);

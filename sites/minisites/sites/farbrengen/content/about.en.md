@@ -14,11 +14,11 @@ The site also holds three farbrengens of Rabbi Baras, recorded by his students.
 
 ## About the dates
 
-**The date is the occasion the farbrengen was held for, and the year is the one the source files it under (on chasidut.net and the @chassidus channel, the year of the class). Neither is a recording date.** A Yud-Tes Kislev farbrengen may have been held a few days later, and the source does not say when a tape was made. Some farbrengens are dated by month only; they are listed on their month's page. Farbrengens for a named day with no date (a Shabbos, a parsha), or with no occasion at all, are under "Other occasions". Some have no year.
+**The date is the occasion the farbrengen was held for, and the year is the one the source files it under (on chasidut.net and the @chassidus channel, the year of the class). Neither is a recording date.** A Yud-Tes Kislev farbrengen may have been held a few days later, and the source does not say when a tape was made. Some farbrengens are dated by month only; they are listed on their month's page. Farbrengens for a named day with no date (a Shabbos, a parsha), or with no occasion at all, are under "Other occasions". Many have no year: [those](/farbrengen/year/none/) are listed by the month of their occasion.
 
 A farbrengen here is one evening. When it was recorded in several parts it has a page, and its parts play through in order. When it is a single recording it has no page of its own: it plays right where it is listed, on its date, its speaker and its year.
 
-On chasidut.net and the @chassidus channel the archive's data says which recordings make up an evening (speaker, occasion and year, and the day they were uploaded when one of those is missing). On Heichal Menachem it is the recordings with the same speaker, the same dates and the same year; for recordings with no speaker named, the same category in the source takes the speaker's place. Its parts are in the source's order.
+On chasidut.net and the @chassidus channel the archive's data says which recordings make up an evening (speaker, occasion and year, and the day they were uploaded when one of those is missing). On Heichal Menachem, and on the Drives and channels the archive copied, it is the recordings with the same speaker, the same dates and the same year; for recordings with no speaker named, the same category in the source takes the speaker's place. A recording with no date, no occasion and no year joins only the recordings of its own folder or playlist, and is an evening of its own when it is in none. Its parts are in the source's order.
 
 "Sit down" picks one farbrengen of an hour or more at random and starts it. The [list](/farbrengen/sit/) has all of them, by length.
 
@@ -28,8 +28,9 @@ On chasidut.net and the @chassidus channel the archive's data says which recordi
 - **chasidut.net**, its farbrengens category (התוועדויות), through the unified archive catalog.
 - **The @chassidus YouTube channel**, through the unified archive catalog.
 - **The archive Rabbi Baras's students keep**, through its own catalog.
+- **Rabbi Chaim Dalfin’s YouTube channel**: his farbrengens and talks on chassidim and on the Rebbe's court, most with no date or year given.
 
-More farbrengens come from the Google Drives of **Mayonei Yisroel**, **Reb Zushe Alperovitz**, **Reb Yosef Klyne** and **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
+More farbrengens come from the Google Drives of **Mayonei Yisroel**, **Reb Zushe Alperovitz**, **Reb Yosef Klyne** and **Heichal Menachem of Monsey**, and from the YouTube channels of Mayonei Yisroel and Heichal Menachem of Monsey. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 
 Every recording links to its page at the source. All rights stay with the sources.
 

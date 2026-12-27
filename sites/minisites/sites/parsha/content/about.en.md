@@ -20,4 +20,6 @@ The length buttons narrow a page to classes under 20 minutes, classes of about a
 
 Recordings from **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com), **chasidut.net** (video.chasidut.net), the **@chassidus YouTube channel** and **Reb Yoel Kahn’s chazaras** (from a podcast of them and a Google Drive of the cassettes, indexed at [otzar-reb-yoel](https://otzar-reb-yoel.vercel.app/)), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The calendar is computed with Hebcal.
 
+A few more come from **Rabbi Gurary’s students’ archive** (his classes on the week's sicha in Likkutei Sichos, most in English), from the Google Drive and YouTube channel of **Mayonei Yisroel** and from the YouTube channel and Google Drive of **Heichal Menachem of Monsey** (classes on the parsha's maamarim and sichos). The copied ones play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
+
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are listed on the [collections page](/).

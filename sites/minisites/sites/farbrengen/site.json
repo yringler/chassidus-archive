@@ -26,6 +26,7 @@
     {"path": "/who/:speaker/:decade/:year/", "module": "site:who"},
     {"path": "/years/", "module": "site:year", "title": {"he": "שנים", "en": "Years"}, "nav": {"he": "שנים", "en": "Years"}},
     {"path": "/year/:year/", "module": "site:year"},
+    {"path": "/year/:year/:month/", "module": "site:year"},
     {"path": "/e/:event/", "module": "site:event"},
     {"path": "/sit/", "module": "site:sit", "title": {"he": "שבו להתוועדות", "en": "Sit down"}, "nav": {"he": "שבו", "en": "Sit down"}},
     {"path": "/sit/:band/", "module": "site:sit"},

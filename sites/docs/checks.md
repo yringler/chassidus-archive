@@ -42,7 +42,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 
 ## Sources: every page names what it shows
 
-`npm run check:sources` ([../test/sources.ts](../test/sources.ts), about 2 s) fails when a page that lists the sources leaves out a public one: the landing page, the archive's home, about, data, credits and sources pages and the collection index against the build's `counts.by_src`, and each mini-site's `about.en.md` and `about.he.md` against the recordings on its built pages (5 or more of a source). First run (2026-12-22), after the @chassidus channel had been added by hand: 3 more sites left out Zichronos or chasidut.net; fixed. What to update when a source is added: [INGESTING.md](../../INGESTING.md) "Every place that names the sources".
+`npm run check:sources` ([../test/sources.ts](../test/sources.ts), about 2 s) fails when a page that lists the sources leaves out a public one: the landing page, the archive's home, about, data, credits pages and the collection index against the build's `counts.by_src`. Since 2026-12-26 (owner: "All sources should be on sources also for mini sites") the archive's `/sources` and each mini-site's `about.en.md` and `about.he.md` must name every source, of any kind (the teachers' Drives and the students' archives too), the about pages against the recordings on the site's built pages (5 or more of a source). First run (2026-12-22), after the @chassidus channel had been added by hand: 3 more sites left out Zichronos or chasidut.net; fixed. What to update when a source is added: [INGESTING.md](../../INGESTING.md) "Every place that names the sources".
 
 ## Consumable and navigable: `check:consumable`, `check:heights`
 

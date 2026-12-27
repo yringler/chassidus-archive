@@ -7,7 +7,9 @@
  * The rows are `params.where` over the site's selection (the same expression the toc's "Not on one chapter"
  * cell counts, so the count opens exactly what it counts). One closed group per teacher, most classes first,
  * rows with no `speaker_id` last ("Unattributed", the framework's label); inside a teacher's group, rows of two
- * or more series get series subheadings. Over 200 rows: 200 a page (at most two; the build fails past 400).
+ * or more series get series subheadings. Over 200 rows: 200 a page (at most two; the build fails past 400), and page 1 says
+ * why (`data-paged-why`: the teacher groups run on across the pages, as on a section page; 2026-12-26, when Rabbi Dalfin's
+ * channel brought `/general/` about 200 classes on the Tanya as a whole).
  *
  * params: where: expr; part?: sid (the toc it belongs to, for the way back); intro?: {he,en}
  */
@@ -53,7 +55,10 @@ const loose: ModuleDef = {
     }).join('');
     const pageRows = d.chunks.flatMap((c) => c.rows);
     const bar = pageRows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${pageHead(ctx, ctx.b(route.title ?? ctx.site.name), ctx.statsHtml(d.all, true))}${back}${intro ? `<p class="ms-note">${ctx.b(intro)}</p>` : ''}${langChips(ctx, pageRows)}<div class="ms-groups" data-ms-queue data-ms-filterable>${bar}${body}</div>${pagerHtml(ctx, { base: route.path, page: d.page, pages: d.pages })}`;
+    const why = d.pages > 1 && d.page === 1
+      ? `<p class="ms-note" data-paged-why>${ctx.b({ en: `${d.all.length} classes, 200 a page: the teacher groups run on across the pages (a group that crosses the break is marked "continued").`, he: `${d.all.length} שיעורים, 200 בעמוד: קבוצות המגידים ממשיכות מעמוד לעמוד (קבוצה שעוברת לעמוד הבא מסומנת "המשך").` })}</p>`
+      : '';
+    return `${pageHead(ctx, ctx.b(route.title ?? ctx.site.name), ctx.statsHtml(d.all, true))}${back}${why}${intro ? `<p class="ms-note">${ctx.b(intro)}</p>` : ''}${langChips(ctx, pageRows)}<div class="ms-groups" data-ms-queue data-ms-filterable>${bar}${body}</div>${pagerHtml(ctx, { base: route.path, page: d.page, pages: d.pages })}`;
   },
 };
 export default loose;
