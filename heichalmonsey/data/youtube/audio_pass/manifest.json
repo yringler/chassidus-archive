@@ -5,17 +5,17 @@
  "sorted_by":"n",
  "shard_rows":500,
  "rows":1649,
- "bytes":1168161,
+ "bytes":1154909,
  "fields":[
   "n","video_id","duration_s","state","batch","yt_format","yt_bytes","yt_sha256","yt_upload_date","verdict","same_as","cands","r2_key","bytes","sha256","md5","method","audio_format","out_duration_s","duration_note",
   "uploaded_at","error","updated","match"
  ],
  "built_by":"ytchassidus/scripts/audio_pass.py",
  "shards":[
-  {"file":"ids-000001-000253.jsonl","rows":253,"key_min":1,"key_max":253,"bytes":262140,"sha256":"03117ab5d8d08e51bf97caffdca3a6e54dc490ddc40547d0a08544b72b20fccd"},
-  {"file":"ids-000254-000598.jsonl","rows":345,"key_min":254,"key_max":598,"bytes":261302,"sha256":"9e647330b4163770fb1d893b03658f6d544c5359c43c8fd41ccc56e88f3ed480"},
-  {"file":"ids-000599-001014.jsonl","rows":416,"key_min":599,"key_max":1014,"bytes":261734,"sha256":"5632114911c32c796c5852a40d92be1c6ba3e61ff7508c251ca942382f4927e2"},
-  {"file":"ids-001015-001463.jsonl","rows":449,"key_min":1015,"key_max":1463,"bytes":261952,"sha256":"e9c34197d94a1b76debfde9d59d7a7429c26410d32066d647ed3c44a5b916e71"},
-  {"file":"ids-001464-001649.jsonl","rows":186,"key_min":1464,"key_max":1649,"bytes":121033,"sha256":"52a52c9fb57cafb538166463d7dfc879e9381e7f87dc6bc5325daa29e8f9dcb2"}
+  {"file":"ids-000001-000256.jsonl","rows":256,"key_min":1,"key_max":256,"bytes":261529,"sha256":"d939b3a5a980c7dbe8bdceca42fa6bcdcfe9ab7fe4de04c743df6452d54786be"},
+  {"file":"ids-000257-000609.jsonl","rows":353,"key_min":257,"key_max":609,"bytes":261502,"sha256":"0a5bf111528e469eabca5aac40ce59b337143787649581a3cf418a020de87013"},
+  {"file":"ids-000610-001038.jsonl","rows":429,"key_min":610,"key_max":1038,"bytes":261873,"sha256":"1bd9a94231f99c88c4557ae5c7f22d638f8a4c37a6dd24f0d523302d6619e7d1"},
+  {"file":"ids-001039-001490.jsonl","rows":452,"key_min":1039,"key_max":1490,"bytes":261803,"sha256":"c9a679e5df9f215ad385af7ec6ca6b3cc063838d78a910e9156837ffe721e309"},
+  {"file":"ids-001491-001649.jsonl","rows":159,"key_min":1491,"key_max":1649,"bytes":108202,"sha256":"3d610923cb12c9e59c5b1d3091302573d94a6ec8ac81fbd35dbab8216ec09fc3"}
  ]
 }

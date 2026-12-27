@@ -38,7 +38,7 @@ Reb Yossi Paltiel/The Rebbe's Maamarim/Ki Sisa 5711/001 - Ma'amar D H Ki Tisa 57
 
 Every uploaded video has a row; keys are unique ignoring case and end with the exact video id; ASCII-safe characters only; no Windows-reserved name, trailing dot or double space; no folder in two spellings; keys at most 230 characters, so a download into a short Windows folder stays under 260.
 
-A key never changes once assigned: later runs give keys only to new uploads and reuse existing folders. A better name or a corrected speaker reaches only later files. To move old ones, raise `LAYOUT_VERSION`, run `r2_layout.py --relayout`, and extend `r2_move.py` to take the old key as its source (today it moves only from staging).
+(One exception, 2026-12-27, asked for by the owner: the 25 keys under the misspelled `Rabbi Chaim Delfin/` moved to `Rabbi Chaim Dalfin/`, the spelling of his name in the data.) A key never changes once assigned: later runs give keys only to new uploads and reuse existing folders. A better name or a corrected speaker reaches only later files. To move old ones, raise `LAYOUT_VERSION`, run `r2_layout.py --relayout`, and extend `r2_move.py` to take the old key as its source (today it moves only from staging).
 
 ## New uploads (after a resync)
 

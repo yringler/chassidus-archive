@@ -4,11 +4,11 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":500,
- "rows":18,
- "bytes":8725,
+ "rows":16,
+ "bytes":7794,
  "fields":["key","video_id","r2_key","public_url","bytes","duration_s"],
  "built_by":"ytchassidus/scripts/audio_pass.py",
  "shards":[
-  {"file":"ids-000022-001089.jsonl","rows":18,"key_min":22,"key_max":1089,"bytes":8725,"sha256":"8a6405603ddb20047847009dbe94568e75f1ae3b7ed08cbedb8566a2f06b71f9"}
+  {"file":"ids-000022-001089.jsonl","rows":16,"key_min":22,"key_max":1089,"bytes":7794,"sha256":"d4977184a64faf9b45650daa27831a5b7a934cfa72f142740fabbb6696d8ac1d"}
  ]
 }
