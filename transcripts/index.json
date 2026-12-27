@@ -65,6 +65,7 @@
   "scripts/vast/speeds.py": "table of measured speeds from the runs",
   "scripts/vast/time_check.py": "are the times true: browser seek, speech onsets, re-transcribed clips",
   "scripts/vast/overlap.py": "which minutes of one recording's words are found in another's",
+  "scripts/vast/same_talk.py": "are two recordings one talk: shared words at one constant time offset (drive-sync/docs/settled-pairs.md)",
   "scripts/vast/settle_lang.py": "Yiddish teaching or Hebrew teaching, from both models' transcripts",
   "scripts/vast/test_vast.py": "tests of the runner's logic, record format, queue and word times",
   "docs/run-from-cloud.md": "the bulk run from a Claude Code cloud session: owner's steps, prompt, the session's instructions and limits, safety, credentials, costs of sleeping",

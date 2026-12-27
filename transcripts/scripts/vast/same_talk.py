@@ -24,7 +24,7 @@ Verdict, from the found shares of the counted minutes (`found_a`, `found_b`); wh
   inside     a is whole in b, b has more
   longer     b is whole in a, a has more
   overlap    neither is whole in the other, but one is found at least PART: a piece of it, or two cuts
-  different  both at most NONE
+  different  both at most NONE, and at least SPOKEN of each recording's minutes have words to go by
   unclear    anything between, or fewer than MIN_COUNTED counted minutes on a side
 """
 import argparse
@@ -45,7 +45,7 @@ import store  # noqa: E402
 from compare import norm  # noqa: E402
 
 GRAM, RARE, TOL, MIN_HITS, SHARE, MIN_WORDS = 4, 3, 4.0, 4, 0.3, 25
-FULL, PART, NONE, MIN_COUNTED, OWN_S = 0.9, 0.2, 0.04, 2, 60
+FULL, PART, NONE, MIN_COUNTED, OWN_S, SPOKEN = 0.9, 0.2, 0.04, 2, 60, 0.3
 BRIDGE, EDGE, STEP = 5, 2, 8.0
 BASE = "https://chassidus.torahlearningtools.com/"
 
@@ -129,7 +129,7 @@ def compare(ra, rb):
     elif in_a or in_b:
         v = "same" if in_a and in_b else "inside" if in_b else "longer"
     elif max(pa, pb) <= NONE:
-        v = "different"
+        v = "different" if min(60 * len(ca) / da, 60 * len(cb) / db) >= SPOKEN else "unclear"
     elif max(pa, pb) >= PART:
         v = "overlap"
     else:

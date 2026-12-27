@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import shards  # noqa: E402
+import tables  # noqa: E402
 
 MONO = HERE.parents[1]
 MAIN_S = 60                     # as in source_fields.py
@@ -76,8 +77,10 @@ def copied_files():
         if json.loads(sj.read_text(encoding="utf-8")).get("audio_mode") != "copy":
             continue
         p = sj.parent
-        for r in shards.read_shards(str(p / "data/archive_ids")):
-            out[f"dr:{r['key']}"] = (p.name, f"{p.name}/yt:{r['video_id']}" if r.get("video_id") else f"{p.name}/drive:{r['drive_id']}")
+        for r in shards.read_shards(str(p / "data/audio/files")) if (p / "data/audio/files/manifest.json").exists() else []:
+            out[f"dr:{r['key']}"] = (p.name, f"{p.name}/drive:{r['drive_id']}")
+        for r in shards.read_shards(str(p / "data/youtube/audio_pass")) if (p / "data/youtube/audio_pass/manifest.json").exists() else []:
+            out[f"dr:{tables.hash_key('yt:' + r['video_id'])}"] = (p.name, f"{p.name}/yt:{r['video_id']}")
     return out
 
 

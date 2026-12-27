@@ -13,3 +13,4 @@ JSONL shards with a `manifest.json` (format: `otzer/data/README.md`).
 
 - `r2/`: where each copied file and video is in R2: `key`, `kind` (`drive`, `youtube`), `id`, `r2_key`, `public_url`, `bytes`, `mime`. Written by `source_fields.py` from `youtube/r2/`; the sites read `public_url` from here.
 - `r2_layout/`: the committed id → key map of the readable R2 folders (`<prefix>audio/<speaker>/<work>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>`), with a method beside each folder level; `r2_layout.json`: counts by method. Built by `drive-sync/scripts/r2_layout.py`; a key once given never changes ([drive-sync/docs/r2-layout.md](../../drive-sync/docs/r2-layout.md)).
+- `settled_pairs.jsonl`: what the full transcripts say of each file the audio check only flagged (`copy`, `longer`, `different`, `open`). Rule and columns: [settled-pairs.md](../../drive-sync/docs/settled-pairs.md).

@@ -6,6 +6,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import shards  # noqa: E402
 import r2_layout as L  # noqa: E402
+import source_fields as F  # noqa: E402
 
 ROOT = HERE.parent.parent
 PROJECTS = [p.parents[2].name for p in sorted(ROOT.glob("*/data/r2_layout/manifest.json"))
@@ -20,6 +21,9 @@ def test_committed_maps():
         rows = shards.read_shards(str(d / "r2_layout"))
         at = {r["key"]: r for r in shards.read_shards(str(d / "r2"))}
         ok = {r["key"] for r in shards.read_shards(str(d / "archive_ids")) if r["audio_status"] == "ok"}
+        gone = {r["key"] for r in rows} - set(at)             # a key never changes hands: settled copies keep theirs in the map
+        assert gone == {k for k, r in F.settled(ROOT / p).items() if r["outcome"] == "copy"}, p
+        rows = [r for r in rows if r["key"] not in gone]
         L.check_rows(rows, ok, L.prefix_of_project(p))
         for r in rows:
             assert r["kind"] == at[r["key"]]["kind"] and r["id"] == at[r["key"]]["id"], (p, r["key"])
