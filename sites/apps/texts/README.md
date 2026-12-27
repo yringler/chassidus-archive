@@ -15,11 +15,11 @@ npm run build:texts        # the books in config/follow.json `served`
 (cd apps/texts && npx wrangler dev)
 ```
 
-The text of Torah Or and Likkutei Torah is not in the repository and must not be put there (the owner, 2026-12-24), and that of Derech Mitzvosecha and the Rambam is treated the same way: `fetch:texts` writes it to a folder that git ignores.
+The text of Torah Or and Likkutei Torah is not in the repository and must not be put there (the owner, 2026-12-24), and that of Derech Mitzvosecha, the Rambam and Tehillim is treated the same way: `fetch:texts` writes it to a folder that git ignores.
 
 An address is made from the ids alone, so a page that knows its chapter needs one request.
 
-Built from 0.2.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB; Likkutei Torah 278 files, 8.3 MB; Derech Mitzvosecha 133 files, 2.7 MB; the Rambam 1,009 files, 14.7 MB. The largest is 165 KB, 44 KB compressed.
+Built from 0.2.0: Tanya 119 files, 6.4 MB; Torah Or 153 files, 4.3 MB; Likkutei Torah 278 files, 8.3 MB; Derech Mitzvosecha 133 files, 2.7 MB; the Rambam 1,009 files, 14.7 MB. From 0.3.0, Tehillim 150 files, 2.2 MB. The largest is 165 KB, 44 KB compressed.
 
 ## To add a book
 

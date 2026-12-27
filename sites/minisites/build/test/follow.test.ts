@@ -1,7 +1,7 @@
 /** Where a class is at a second of it (framework/shared/follow.ts), which decides everything the text page marks. */
 import { describe, expect, it } from 'vitest';
 import type { FollowRead } from '@tlt/data/types';
-import { joinPlaces, placeAt, printed, type FollowClass, type FollowRow } from '../../framework/shared/follow';
+import { joinPlaces, lineName, marginOf, placeAt, printed, verseLines, type FollowClass, type FollowRow } from '../../framework/shared/follow';
 import type { RowData } from '../../framework/shared/row';
 
 const c: Pick<FollowClass, 'v' | 'a'> = {
@@ -38,5 +38,18 @@ describe('the text from the Worker', () => {
   });
   it('begins a new line of print where the text says so, and every character keeps its place', () => {
     expect([printed({ text: 'אבגד הוז' }), printed({ text: 'חטיכ למ', breaks: [5] })]).toEqual(['אבגד הוז', 'חטיכ\nלמ']);
+  });
+});
+
+describe('a chapter of verses', () => {
+  const lines = verseLines([1, 4], 5);
+  it('has the comments of a verse after it, from the numbers of the verses alone', () => {
+    expect(lines).toEqual([{ p: 1, verse: 1 }, { p: 2, verse: 1, by: 'rashi' }, { p: 3, verse: 1, by: 'rashi' }, { p: 4, verse: 2 }, { p: 5, verse: 2, by: 'rashi' }]);
+  });
+  it('names a line by its verse, and a line of another text by its number', () => {
+    expect([lineName(lines[3]!, 0), lineName(lines[4]!, 0), lineName(lines[4]!, 1), lineName({ p: 7 }, 0)]).toEqual(['Verse 2', 'Verse 2, Rashi', 'פסוק 2, רש״י', 'Paragraph 7']);
+  });
+  it('puts the commentator\'s name by his first comment on a verse only', () => {
+    expect(lines.map((l, i) => marginOf(l, lines[i - 1]))).toEqual(['1', 'רש״י', '·', '2', 'רש״י']);
   });
 });

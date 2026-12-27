@@ -14,6 +14,7 @@ import { SOURCES, sourcesIn } from '@tlt/data/sources';
 import type {
   AudioIndex, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
 } from '@tlt/data/types';
+import { hebNum } from '@tlt/ui/lang';
 import { notice } from '@tlt/ui/notes';
 import {
   APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppTextNode,
@@ -132,6 +133,10 @@ export function notesOf(n: RecordingNotes): AppNotes | null {
   return out.summary || out.outline.length || out.questions.length || out.stories.length ? out : null;
 }
 
+/** A line as the app draws it. The app has no field for a verse's number, so it is in front of its words. */
+export const lineOf = (l: TextChapter['lines'][number]): AppChapterText['lines'][number] =>
+  l.breaks || l.by ? [l.id, l.text, 1] : [l.id, l.verse === undefined ? l.text : `(${hebNum(l.verse)}) ${l.text}`];
+
 /** The contents of a book: its chapters under the parts, and in the Rambam the halachos, that the data files them under. */
 export function contentsOf(book: string, chapters: readonly FollowChapter[], subjects: readonly Subject[], place: (sec: string) => AppPlace): AppBook {
   const bySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -150,7 +155,8 @@ export function contentsOf(book: string, chapters: readonly FollowChapter[], sub
     // Tanya's parts are works of their own; elsewhere the part is the chapter's own field.
     const part = c.part ? child(nodes, `${book}/${c.part.en}`, [c.part.en, c.part.he]) : child(nodes, parent!.sid, [parent!.label_en, parent!.label_he]);
     const numbered = subject?.n != null;
-    const under = c.part && numbered && parent?.facet === 'section' ? child(part.nodes, parent.sid, [parent.label_en, parent.label_he]) : part;
+    // The Rambam's halachos are under their sefer. Tehillim's five books are the parent and the part both.
+    const under = c.part && numbered && parent?.facet === 'section' && parent.label_en !== c.part.en ? child(part.nodes, parent.sid, [parent.label_en, parent.label_he]) : part;
     under.chapters.push({
       sec: c.sec,
       name: numbered || !c.title_he ? [subject?.label_en ?? null, subject?.label_he ?? c.title_he] : [null, c.title_he],
@@ -232,7 +238,7 @@ export function build(data: string, notes: string, texts: string, out: string): 
         const i = at.get(k.o);
         return i === undefined ? [] : [[i, k.visits.map((v) => [v.s, v.e, lines.get(v.p)!] as const)]];
       });
-      const value: AppChapterText = { lines: text.lines.map((l) => (l.breaks ? [l.id, l.text, 1] : [l.id, l.text])), classes };
+      const value: AppChapterText = { lines: text.lines.map(lineOf), classes };
       const bytes = Buffer.byteLength(JSON.stringify(value));
       if (size > 0 && size + bytes > TEXT_PACK) closeText();
       open[c.sec] = value;

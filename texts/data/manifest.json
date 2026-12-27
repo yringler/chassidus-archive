@@ -47,7 +47,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.2.0"
+   "package": "seforim-offline@0.3.0"
   },
   "likkutei_torah": {
    "committed": false,
@@ -60,7 +60,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.2.0"
+   "package": "seforim-offline@0.3.0"
   },
   "derech_mitzvosecha": {
    "committed": false,
@@ -73,7 +73,7 @@
    "version_he": "קה״ת",
    "license": "CC-BY-NC",
    "copyright": "© Kehot Publication Society",
-   "package": "seforim-offline@0.2.0"
+   "package": "seforim-offline@0.3.0"
   },
   "rambam": {
    "committed": false,
@@ -88,7 +88,19 @@
    "version_he": "תורת אמת",
    "license": "CC-BY-NC",
    "copyright": "Torat Emet, toratemetfreeware.com",
-   "package": "seforim-offline@0.2.0"
+   "package": "seforim-offline@0.3.0"
+  },
+  "tehillim": {
+   "committed": false,
+   "rows": 5048,
+   "text_id": "7e518ac55650c69f",
+   "maamarim": "tehillim-chapters.jsonl",
+   "source": "Sefaria",
+   "version": "Tanach.us; Rashi: Sefaria Vocalized Edition",
+   "version_he": "Tanach.us; רש״י: ספריא",
+   "license": "Public Domain; CC0",
+   "copyright": "tanach.us; sefaria.org",
+   "package": "seforim-offline@0.3.0"
   }
  }
 }

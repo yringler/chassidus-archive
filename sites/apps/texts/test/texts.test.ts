@@ -19,7 +19,12 @@ const row = (qid: string, lang: string): object => ({ qid, status: 'timed', lang
 const meta = { files: [{ file: 't.jsonl' }], text_id: textId(text), package: 'seforim-offline@9.9.9', source: 'S', version: 'V', copyright: 'C', license: 'L' };
 const places = (id: string): void => put('data/follow/manifest.json', { text_id: id, files: { classes: [{ file: 'c.jsonl' }], visits: [{ file: 'v.jsonl' }] } });
 const rambam = [{ work: 'rambam', section: 'hakdamah/x', p: 1, id: 'cccc', text: 'אב' }, { work: 'rambam', section: 'mada/deos/1', p: 1, id: 'dddd', text: 'גד' }];
-put('data/manifest.json', { texts: { tanya: meta, torah_or: { ...meta, files: undefined }, rambam: { ...meta, files: undefined, text_id: textId(rambam), maamarim: ['m1.jsonl', 'm2.jsonl'] } } });
+const psalm = [{ work: 'tehillim', section: 'sefer_1/23', p: 1, id: 'eeee', text: 'אב', verse: 1 }, { work: 'tehillim', section: 'sefer_1/23', p: 2, id: 'ffff', text: 'גד', verse: 1, by: 'rashi' }];
+put('data/manifest.json', { texts: { tanya: meta, torah_or: { ...meta, files: undefined }, rambam: { ...meta, files: undefined, text_id: textId(rambam), maamarim: ['m1.jsonl', 'm2.jsonl'] },
+  tehillim: { ...meta, files: undefined, text_id: textId(psalm), maamarim: 'p.jsonl' } } });
+put('work/tehillim.jsonl', psalm);
+put('data/p.jsonl', [{ work: 'tehillim', section: 'sefer_1/23', title_he: 'פ' }]);
+put('data/follow_tehillim/manifest.json', { text_id: textId(psalm), files: { classes: [], visits: [] } });
 put('work/rambam.jsonl', rambam);
 put('data/m1.jsonl', [{ work: 'rambam', section: 'hakdamah/x', title_he: 'א', edition: { title: 'W', copyright: 'WC', license: 'WL' } }]);
 put('data/m2.jsonl', [{ work: 'rambam', section: 'mada/deos/1', title_he: 'ב' }]);
@@ -51,6 +56,10 @@ describe('the files with the texts', () => {
     const [a, b] = (build(top, out, ['rambam'], ['he']).books[0]?.chapters ?? []).map((c) => read(c.file));
     expect(a).toMatchObject({ title_he: 'א', credit: { source: 'S', edition: 'W', copyright: 'WC', license: 'WL' } });
     expect(b).toMatchObject({ title_he: 'ב', credit: { source: 'S', edition: 'V', copyright: 'C', license: 'L' } });
+  });
+  it('says of a line which verse it is on, and that it is Rashi', () => {
+    const [c] = build(top, out, ['tehillim'], ['he']).books[0]?.chapters ?? [];
+    expect(read(c!.file).lines).toEqual([{ id: 'eeee', p: 1, text: 'אב', verse: 1 }, { id: 'ffff', p: 2, text: 'גד', verse: 1, by: 'rashi' }]);
   });
   it('stops when the places are in another version of the text', () => {
     places('0000000000000000');

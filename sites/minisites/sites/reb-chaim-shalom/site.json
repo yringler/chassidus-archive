@@ -111,6 +111,8 @@
 
     {"path": "/tehillim/", "module": "site:toc", "title": {"he": "תהילים עם רש\"י", "en": "Tehillim with Rashi"}, "nav": {"he": "תהילים", "en": "Tehillim"}, "params": {"program": "tehillim", "work": "work:tehillim", "hide_empty": true, "shallow": true,
       "intro": {"he": "שיעור יומי בתהילים עם פירוש רש\"י, תשע\"ג–תשע\"ח, לפי חלוקת התהילים לחודש. כאן לפי ספר ופרק; כל פרק לפי שנה.", "en": "A daily shiur on Tehillim with Rashi, 5773–5778, following the monthly division of Tehillim. Here by book and chapter; each chapter by year."}}},
+    {"path": "/tehillim/text/", "module": "site:texts", "title": {"he": "תהילים עם רש\"י, לעקוב בפנים", "en": "Tehillim with Rashi: follow along in the text"}},
+    {"path": "/tehillim/:book/:n/text/", "module": "site:text"},
     {"path": "/tehillim/sefer-1/", "module": "site:toc", "title": {"he": "תהילים, ספר ראשון", "en": "Tehillim, Book I"}, "params": {"work": "sec:tehillim:sefer_1", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
     {"path": "/tehillim/sefer-2/", "module": "site:toc", "title": {"he": "תהילים, ספר שני", "en": "Tehillim, Book II"}, "params": {"work": "sec:tehillim:sefer_2", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
     {"path": "/tehillim/sefer-3/", "module": "site:toc", "title": {"he": "תהילים, ספר שלישי", "en": "Tehillim, Book III"}, "params": {"work": "sec:tehillim:sefer_3", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},

@@ -199,7 +199,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 12858,
+  "distinct": 12859,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1000266",
@@ -211,6 +211,6 @@
  "source_links": {
   "chassidus-content.com": 3647,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 3119
+  "video.chasidut.net": 3120
  }
 }

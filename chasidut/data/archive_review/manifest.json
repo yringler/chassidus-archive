@@ -4,8 +4,8 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":1708,
- "bytes":252949,
+ "rows":1707,
+ "bytes":252794,
  "fields":["key","kind","item_key","detail","rids"],
  "built_by":"chasidut/scripts/archive_ids.py",
  "shards":[
@@ -16,7 +16,7 @@
   {"file":"ids-496033174805-622043638893.jsonl","rows":200,"key_min":496033174805,"key_max":622043638893,"bytes":29538,"sha256":"acedbe4ff6630d269badbd0292b5361d83e626991ffb59904fcc0fc94a3234a0"},
   {"file":"ids-622172819675-757343744179.jsonl","rows":200,"key_min":622172819675,"key_max":757343744179,"bytes":29689,"sha256":"4f26d3f9ad628123a2cbb647129fdf1698725e5e9c04cd2436ab833bc4b970e2"},
   {"file":"ids-757590271379-896593602964.jsonl","rows":200,"key_min":757590271379,"key_max":896593602964,"bytes":29586,"sha256":"5de7983f61d6a88fea93082a7b3b05de855e333c6f74e514c0fa3dfab82c81cd"},
-  {"file":"ids-896844788728-1037941705901.jsonl","rows":200,"key_min":896844788728,"key_max":1037941705901,"bytes":30776,"sha256":"6ce188cfcae9cac39d0c3a785565bcea3a6a60c85da89a5b75b65f8dce2f5f7d"},
-  {"file":"ids-1038358785135-1099170344644.jsonl","rows":108,"key_min":1038358785135,"key_max":1099170344644,"bytes":15940,"sha256":"bbac27441e861a5204a532d91f8e8cb459124e50a63f6fc23f87dd6605bae9f4"}
+  {"file":"ids-896844788728-1038358785135.jsonl","rows":200,"key_min":896844788728,"key_max":1038358785135,"bytes":30756,"sha256":"d22d8284ea45304040c56a169626b3518df47ebca833f9d3e2211825d65aaae4"},
+  {"file":"ids-1038531359436-1099170344644.jsonl","rows":107,"key_min":1038531359436,"key_max":1099170344644,"bytes":15805,"sha256":"ccd1ebfd1c51744a9de94d89e265f2dcc8ac106b02798102000c37808f883da7"}
  ]
 }

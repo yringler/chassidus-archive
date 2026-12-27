@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 922
+   "pages": 1072
   },
   {
    "href": "/likkutei-torah/lt/text/balak/3/",
@@ -1464,7 +1464,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 922
+   "pages": 1072
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -1473,7 +1473,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 922
+   "pages": 1072
   }
  ],
  "archive_rows": {
@@ -1491,6 +1491,7 @@
   "chassidus-content.com": 297,
   "drive.google.com": 124,
   "otzerhachassidus.com": 1,
+  "texts.shiurim.torahlearningtools.com": 149,
   "video.chasidut.net": 6683,
   "www.youtube.com": 392
  }

@@ -61,6 +61,19 @@ export function joinPlaces(rows: readonly FollowRow[], text: Pick<TextChapter, '
 /** A paragraph as printed: a line break in place of the space before each of `breaks`, so that every character keeps its place. */
 export const printed = (t: Pick<TextChapter['lines'][number], 'text' | 'breaks'>): string => (t.breaks ?? []).reduce((s, b) => `${s.slice(0, b - 1)}\n${s.slice(b)}`, t.text);
 
+type Line = Pick<TextChapter['lines'][number], 'p' | 'verse' | 'by'>;
+
+/** What a line is called, in English (0) or Hebrew (1): `Paragraph 4`, or in a text of verses `Verse 2`, `Verse 2, Rashi`. */
+export const lineName = (x: Line, lang: 0 | 1): string =>
+  x.verse === undefined ? `${FOLLOW.paragraph[lang]} ${x.p}` : `${FOLLOW.verse[lang]} ${x.verse}${x.by ? `, ${FOLLOW[x.by][lang]}` : ''}`;
+
+/** The lines of a chapter of verses, from where its verses are (`FollowChapter.verses`), as the text has them. */
+export const verseLines = (verses: readonly number[], paras: number): Line[] =>
+  verses.flatMap((p, i) => Array.from({ length: (verses[i + 1] ?? paras + 1) - p }, (_, k): Line => ({ p: p + k, verse: i + 1, ...(k ? { by: 'rashi' as const } : {}) })));
+
+/** The sign in the margin: the number, and for a verse's comments the commentator's name on the first and a dot on the others. */
+export const marginOf = (x: Line, before: Line | undefined): string => (x.by ? (before?.by === x.by ? '·' : FOLLOW[x.by][1]) : String(x.verse ?? x.p));
+
 /** [en, he] */
 export const FOLLOW = {
   text: ['Text', 'הטקסט'],
@@ -70,6 +83,10 @@ export const FOLLOW = {
   paragraphs: ['Paragraphs', 'פסקאות'],
   paragraph: ['Paragraph', 'פסקה'],
   goTo: ['Go to paragraph', 'מעבר לפסקה'],
+  verses: ['Verses', 'פסוקים'],
+  verse: ['Verse', 'פסוק'],
+  rashi: ['Rashi', 'רש״י'],
+  goToVerse: ['Go to verse', 'מעבר לפסוק'],
   reading: ['Reading here', 'קורא כאן'],
   lastRead: ['Last read here', 'כאן קרא לאחרונה'],
   ago: ['{} min ago', 'לפני {} דק׳'],
@@ -82,6 +99,7 @@ export const FOLLOW = {
   read: ['Read in this class', 'נקרא בשיעור זה'],
   notRead: ['Not read in this class', 'לא נקרא בשיעור זה'],
   others: ['Classes that read this paragraph', 'שיעורים שקוראים פסקה זו'],
+  othersVerse: ['Classes that read this', 'שיעורים שקוראים את זה'],
   points: ['Vowel points', 'ניקוד'],
   size: ['Text size', 'גודל הטקסט'],
   // The owner's notice (2026-12-23), in the words of `notice()` in packages/ui/src/notes.ts, said of a place.

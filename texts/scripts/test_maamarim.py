@@ -10,6 +10,7 @@ import books                     # noqa: E402
 import build_maamarim as M       # noqa: E402
 import package                   # noqa: E402
 import rambam_parts              # noqa: E402
+import tehillim_parts            # noqa: E402
 
 
 class Likeness(unittest.TestCase):
@@ -75,7 +76,8 @@ class Text(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(package.RAW), "the package is not here: fetch.py")
     def test_no_line_of_the_package_is_lost_or_twice(self):
         for name, (folder, _) in M.CUT.items():
-            there = [x["id"] for part in package.book(folder).values() for x in part]
+            parts = package.book(folder).values() if folder else [package.part(*x)[1] for x in (tehillim_parts.VERSES, tehillim_parts.RASHI)]
+            there = [x["id"] for part in parts for x in part]
             cut = [p["id"] for p in books.BOOKS[name]().paras]
             self.assertEqual(sorted(there), sorted(cut), name)
 
@@ -121,9 +123,25 @@ class Rambam(unittest.TestCase):
         self.assertEqual([(r["section"], r["p"], r["id"]) for r in rows][-2:], [(text, 1, "d"), (text, 2, "e")])
 
 
+class Tehillim(unittest.TestCase):
+    def test_rashi_stands_after_his_verse_and_the_verses_are_counted(self):
+        line = lambda c, v, i: {"chapter": c, "verse": v, "id": i, "text": i}          # noqa: E731
+        heads, rows, _ = M.tehillim("tehillim", tehillim_parts, [line(41, 1, "a"), line(41, 2, "b"), line(42, 1, "c")], [line(41, 1, "x"), line(41, 1, "y"), line(42, 1, "z")])
+        self.assertEqual([(h["section"], h["title_he"], h["sids"], h["paras"], h["verses"]) for h in heads], [
+            ("sefer_1/41", "תהילים פרק מא", ["sec:tehillim:41"], 4, [1, 4]), ("sefer_2/42", "תהילים פרק מב", ["sec:tehillim:42"], 2, [1])])
+        self.assertEqual([(r["p"], r["id"], r["verse"], r.get("by")) for r in rows], [
+            (1, "a", 1, None), (2, "x", 1, "rashi"), (3, "y", 1, "rashi"), (4, "b", 2, None), (1, "c", 1, None), (2, "z", 1, "rashi")])
+
+    def test_a_verse_keeps_its_vowels_and_loses_its_trop(self):
+        self.assertEqual(tehillim_parts.plain("אַ֥שְֽׁרֵי ׀ הָאִ֗ישׁ"), "אַשְֽׁרֵי הָאִישׁ")
+
+    def test_the_catalog_by_chapter(self):
+        self.assertEqual(books.Tehillim().catalog({"piece": [], "section": ["sec:tehillim:119", "sec:tehillim:sefer_5"]}), ["tehillim:sefer_5/119"])
+
+
 class Parts(unittest.TestCase):
     def test_numbers_as_letters(self):
-        self.assertEqual([M.gematria(n) for n in (1, 10, 15, 16, 21, 49)], ["א", "י", "טו", "טז", "כא", "מט"])
+        self.assertEqual([M.gematria(n) for n in (1, 10, 15, 16, 21, 49, 100, 115, 119)], ["א", "י", "טו", "טז", "כא", "מט", "ק", "קטו", "קיט"])
 
 
 if __name__ == "__main__":

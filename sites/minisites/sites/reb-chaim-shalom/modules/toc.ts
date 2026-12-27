@@ -14,7 +14,15 @@ import type { RouteConfig } from '../../../build/config';
 import { rowsUnder } from '../../../framework/modules/util';
 import toc from '../../../framework/modules/toc/index';
 import { afterHead, coursesOnHtml, oneTeacher, params, strList } from './lib';
-import { home, intro, nOf, yearSpan } from './rcs';
+import { openTexts } from '../../../framework/modules/follow-text';
+import { home, intro, linkLine, nOf, yearSpan } from './rcs';
+import { BOOK } from './text';
+
+/** On the pages of Tehillim and its books: the way to the text, when there is one. */
+function toText(ctx: SiteCtx, work: string): string {
+  if (!/^(work|sec):tehillim/.test(work) || !openTexts(ctx, BOOK).length) return '';
+  return linkLine(ctx, [{ href: `${ctx.base}/tehillim/text/`, label: ctx.b({ en: 'Follow along in the text, with Rashi', he: 'לעקוב בפנים, עם רש"י' }) }]);
+}
 
 export function dropCells(html: string, pats: string[]): string {
   if (!pats.length) return html;
@@ -53,7 +61,7 @@ function shallow(title: Bilingual, route: RouteConfig, ctx: SiteCtx): string {
     const inner = `<span class="rcs-door-t">${ctx.subjectHtml(k.sid)}</span>${range}${nOf(ctx, rows)} ${yearSpan(ctx, rows)}`;
     return `<li>${r ? `<a class="rcs-door" href="${esc(ctx.base + r.path)}">${inner}</a>` : `<span class="rcs-door">${inner}</span>`}</li>`;
   }).join('');
-  return `${pageHead(ctx, ctx.b(title), `${ctx.statsHtml(all)} ${yearSpan(ctx, all)}`)}${intro(ctx, params(route))}<ol class="rcs-doors rcs-books">${cards}</ol>`;
+  return `${pageHead(ctx, ctx.b(title), `${ctx.statsHtml(all)} ${yearSpan(ctx, all)}`)}${intro(ctx, params(route))}${toText(ctx, work)}<ol class="rcs-doors rcs-books">${cards}</ol>`;
 }
 
 const ryToc: ModuleDef = {
@@ -84,7 +92,7 @@ const ryToc: ModuleDef = {
       html = html.split(`<section class="ms-toc-sub"><h2>${label} `).join(`<section class="ms-toc-sub"><h2><a href="${esc(ctx.base + r.path)}">${label}</a> `);
     }
     const work = String(params(route)['work'] ?? '');
-    return afterHead(oneTeacher(ctx, html), work ? coursesOnHtml(ctx, work) : '');
+    return afterHead(oneTeacher(ctx, html), work ? toText(ctx, work) + coursesOnHtml(ctx, work) : '');
   },
 };
 export default ryToc;

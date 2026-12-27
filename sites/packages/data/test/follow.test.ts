@@ -17,9 +17,12 @@ afterAll(() => rmSync(top, { recursive: true }));
 const file = (name: string): { file: string; rows: number }[] => [{ file: name, rows: 1 }];
 const visit = (qid: string, s: number, sec: string, p: number, sure = true): object => ({ qid, s, e: s + 5, sec, p, sure, score: 90, reads: [[s, s + 5, 0, 4]] });
 const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100 });
-put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or', 'rambam'] });
+put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or', 'rambam', 'tehillim'] });
 put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' }, torah_or: { maamarim: 'm.jsonl', source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' },
-  rambam: { maamarim: ['r1.jsonl', 'r2.jsonl'], source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' } } });
+  rambam: { maamarim: ['r1.jsonl', 'r2.jsonl'], source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' },
+  tehillim: { maamarim: 'p.jsonl', source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' } } });
+put('texts/data/p.jsonl', [{ work: 'tehillim', section: 'sefer_1/23', part_he: 'ספר ראשון', part_en: 'Book I', title_he: 'תהילים פרק כג', sids: ['sec:tehillim:23'], paras: 5, verses: [1, 4] }]);
+put('texts/data/follow_tehillim/manifest.json', { files: { classes: [], visits: [] } });
 const intro = { title: 'W', he: 'ויקי', copyright: 'WC', license: 'WL' };
 put('texts/data/r1.jsonl', [{ work: 'rambam', section: 'hakdamah/mitzvos_asei', part_he: 'הקדמה', part_en: 'Introduction', title_he: 'מצוות עשה', sids: [], paras: 2, edition: intro }]);
 put('texts/data/r2.jsonl', [{ work: 'rambam', section: 'ahava/krias_shema/2', part_he: 'ספר אהבה', part_en: 'Sefer Ahavah', title_he: 'הלכות קריאת שמע פרק ב', sids: [], paras: 3 }]);
@@ -74,6 +77,10 @@ describe('follow along with the text', () => {
     const [a, b] = buildFollow(sites, recs, subjects, ['he']).slice(3);
     expect(a).toMatchObject({ n: 0, page: '/rambam/hakdamah/mitzvos-asei/text/', edition: { en: 'W', he: 'ויקי' }, copyright: 'WC', license: 'WL' });
     expect(b).toMatchObject({ n: 1, page: '/rambam/ahava/krias-shema/2/text/', file: '/rambam/ahava.krias_shema.2.json', edition: { en: 'V', he: 'ו' }, copyright: 'C', license: 'L' });
+  });
+  it('has a chapter of Tehillim with the lines that are its verses, on the page of its book', () => {
+    const c = buildFollow(sites, recs, subjects, ['he']).find((x) => x.book === 'tehillim');
+    expect(c).toMatchObject({ page: '/reb-chaim-shalom/tehillim/sefer-1/23/text/', verses: [1, 4], paras: 5, part: { en: 'Book I' } });
   });
   it('names the files by the ids', () => {
     expect(followPath('tanya/likkutei_amarim:3')).toBe('follow/tanya.likkutei_amarim.3.json');

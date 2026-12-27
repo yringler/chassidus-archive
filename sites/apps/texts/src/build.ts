@@ -16,7 +16,7 @@ import type { FollowRead, LangCode, TextChapter, TextCredit } from '@tlt/data/ty
 import type { TextBook, TextIndex } from './types';
 
 interface Files { file: string }
-interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[] }
+interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }
 interface TextMeta { files?: Files[]; maamarim?: string | string[]; text_id: string; package: string; source: string; version: string; copyright: string; license: string }
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
@@ -46,7 +46,7 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
   const maamarim = new Map([meta.maamarim ?? []].flat().flatMap((f) => lines<Maamar>(join(texts, 'data', f))).map((m) => [`${m.work}:${m.section}`, m]));
   const credit: TextCredit = { source: meta.source, edition: meta.version, copyright: meta.copyright, license: meta.license };
   const chapters = new Map<string, TextChapter>();
-  for (const { work, section, p, id: line, text, breaks } of rows) {
+  for (const { work, section, p, id: line, text, breaks, verse, by } of rows) {
     const sec = `${work}:${section}`;
     let c = chapters.get(sec);
     if (!c) {
@@ -54,7 +54,7 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
       const of = m?.edition ? { source: meta.source, edition: m.edition.title, copyright: m.edition.copyright, license: m.edition.license } : credit;
       chapters.set(sec, (c = { sec, title_he: m?.title_he ?? null, text_id: id, credit: of, lines: [], classes: [] }));
     }
-    c.lines.push({ id: line, p, text, ...(breaks ? { breaks } : {}) });
+    c.lines.push({ id: line, p, text, ...(breaks ? { breaks } : {}), ...(verse ? { verse } : {}), ...(by ? { by } : {}) });
   }
 
   const open = new Map(places.files.classes.flatMap((f) => lines<ClassRow>(join(at, f.file)))

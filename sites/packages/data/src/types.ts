@@ -1513,6 +1513,11 @@ export interface FollowChapter {
   license: string;
   /** How many paragraphs it has; they are numbered from 1. */
   paras: number;
+  /**
+   * Only in a text of verses with a commentary (Tehillim): the paragraph each verse is, from verse 1 on. The paragraphs after it, up to
+   * the next, are the comments on it. Pages then name a line by its verse and not by its paragraph.
+   */
+  verses?: number[];
   /** `o`: the recording. `away`: when it moves to another chapter, and which (`sec`). */
   classes: { o: number; visits: { s: number; e: number; p: number }[]; away: [number, string][] }[];
 }
@@ -1523,8 +1528,11 @@ export interface TextChapter {
   title_he: string | null;
   text_id: string;
   credit: TextCredit;
-  /** `id`: the line's permanent id in the package. `breaks`: characters after which a line of print begins. */
-  lines: { id: string; p: number; text: string; breaks?: number[] }[];
+  /**
+   * `id`: the line's permanent id in the package. `breaks`: characters after which a line of print begins. `verse`: the verse it is, or is
+   * on; `by`: whose comment on it this is, absent on the verse itself.
+   */
+  lines: { id: string; p: number; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }[];
   /** `audio_url`: the file that was timed; the seconds are true of no other copy. Only sure places, only languages open in config/follow.json. */
   classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string; visits: FollowVisit[] }[];
 }

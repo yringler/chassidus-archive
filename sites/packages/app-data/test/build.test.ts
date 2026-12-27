@@ -1,7 +1,7 @@
 /** What the phone app gets of the archive. Everything here is invented. */
 import type { FollowChapter, RecordingNotes, Subject } from '@tlt/data/types';
 import { describe, expect, it } from 'vitest';
-import { catalogOf, contentsOf, notesOf, type Inputs } from '../src/build';
+import { catalogOf, contentsOf, lineOf, notesOf, type Inputs } from '../src/build';
 
 const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
   ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
@@ -99,5 +99,16 @@ describe('the contents of a book', () => {
     expect(sefer!.nodes[0]!.chapters[0]).toMatchObject({ sec: 'r:h/1', n: 1 });
     expect(sefer!.chapters[0]).toMatchObject({ sec: 'r:m', n: null, name: [null, 'מאמר'] });
     expect(book.credits).toHaveLength(1);
+  });
+  it('numbers a verse, and sets Rashi and a note smaller', () => {
+    expect([{ id: 'a', p: 1, text: 'אב', verse: 12 }, { id: 'b', p: 2, text: 'גד', verse: 12, by: 'rashi' as const }, { id: 'c', p: 1, text: 'הו' }, { id: 'd', p: 1, text: 'זח', breaks: [1] }].map(lineOf))
+      .toEqual([['a', '(יב) אב'], ['b', 'גד', 1], ['c', 'הו'], ['d', 'זח', 1]]);
+  });
+  it('does not put one of Tehillim\'s books under itself', () => {
+    const list = [
+      subject({ sid: 'work:t', facet: 'work' }), subject({ sid: 'sec:t:1', facet: 'section', parent: 0, label_en: 'Book I' }), subject({ sid: 'sec:t:23', facet: 'section', parent: 1, n: 23 }),
+    ];
+    const [one] = contentsOf('t', [chapter({ sec: 't:1/23', sids: ['sec:t:23'], part: { en: 'Book I', he: 'ספר ראשון' } })], list, place).nodes;
+    expect(one).toMatchObject({ name: ['Book I', 'ספר ראשון'], nodes: [], chapters: [{ sec: 't:1/23', n: 23 }] });
   });
 });

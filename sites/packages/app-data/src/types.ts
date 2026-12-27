@@ -81,7 +81,7 @@ export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; 
 
 /** `texts/<pack>.json.gzip`: by `sec`. */
 export interface AppChapterText {
-  /** `[permanent id, text]`, and a 1 after them on a note (הגהה) in the text. */
+  /** `[permanent id, text]`, and a 1 after them on a line set smaller: a note (הגהה) in the text, or a comment of Rashi's after its verse. A verse has its number in front, `(יב)`. */
   lines: (readonly [id: string, text: string, note?: 1])[];
   /** A recording, and its stays: from which second to which, on which line (from 0). */
   classes: (readonly [recording: number, visits: (readonly [s: number, e: number, line: number])[]])[];

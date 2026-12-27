@@ -27,6 +27,7 @@ Kept from the first build (reb-yoel's single-teacher modules): `course`, `maamar
 | `site:halacha` | areas (`chasidut.area`) and their series |
 | `site:farbrengens` | occasion × year grid; occasion and year pages (`event.key`, `cal`) |
 | `site:hayomyom` | month cards and days (`cal:MM-DD`) |
+| `site:texts`, `site:text` | Tehillim with Rashi to follow along in: its chapters, and one chapter with its classes |
 | `site:years` | program × year table, a year, a program in a year |
 | `site:luach` | month × program table, a Hebrew month across the years |
 
