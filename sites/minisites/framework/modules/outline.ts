@@ -31,7 +31,7 @@ import {
 /** Smallest group that gets its own page; smaller groups stay inline. */
 export const GROUP_MIN = 10;
 
-export const LEVEL_NAMES = ['month', 'day', 'decade', 'year', 'speaker', 'series', 'part', 'book', 'album', 'person', 'genre', 'letter'] as const;
+export const LEVEL_NAMES = ['month', 'day', 'decade', 'year', 'speaker', 'series', 'part', 'book', 'album', 'playlist', 'person', 'genre', 'letter'] as const;
 export type LevelName = (typeof LEVEL_NAMES)[number];
 
 /** The order tried when a route names no levels (a level that does not split is skipped). */
@@ -265,6 +265,17 @@ export function level(ctx: SiteCtx, name: string): Level {
       title: (k) => subjTitle(ctx, k),
       slug: (k) => ctx.sectionKey(k).toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
       order: byTree(ctx),
+    };
+    // The playlists of the teacher's own channel (`drive.playlists`): what is left when no sefer and no series divides his talks.
+    case 'playlist': return {
+      name,
+      keys: (r) => (r.drive?.playlists ?? []).map((p) => `${r.src}|${p.pn}|${p.name}`),
+      label: (k) => `<span dir="auto">${esc(k.split('|').slice(2).join('|'))}</span>`,
+      title: (k) => {
+        const t = k.split('|').slice(2).join('|');
+        return { he: t, en: t };
+      },
+      slug: (k) => `p${k.split('|')[1]}`,
     };
     case 'album': return {
       name,

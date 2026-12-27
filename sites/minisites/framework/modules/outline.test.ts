@@ -211,8 +211,8 @@ describe('outline', () => {
   });
 
   it('every built-in level has keys, labels and ASCII slugs', () => {
-    const r = row({ speaker_id: 8, series_id: '717', cal: ['cal:03-19'], year: ['year:5739'], genre: ['genre:farbrengen'], section: ['sec:tanya/likkutei_amarim:27'], work: ['work:tanya'], hm_paths: [[1, 2]] });
-    for (const name of ['month', 'day', 'decade', 'year', 'speaker', 'series', 'part', 'book', 'sefer', 'album', 'genre', 'letter']) {
+    const r = row({ speaker_id: 8, series_id: '717', cal: ['cal:03-19'], year: ['year:5739'], genre: ['genre:farbrengen'], section: ['sec:tanya/likkutei_amarim:27'], work: ['work:tanya'], hm_paths: [[1, 2]], drive: { playlists: [{ pn: 68, name: 'History' }] } as unknown as NonNullable<RecordingDetail['drive']> });
+    for (const name of ['month', 'day', 'decade', 'year', 'speaker', 'series', 'part', 'book', 'sefer', 'album', 'playlist', 'genre', 'letter']) {
       const lv = level(ctx, name);
       const ks = lv.keys(r);
       expect(ks.length, name).toBeGreaterThan(0);

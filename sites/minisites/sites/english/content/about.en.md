@@ -8,6 +8,8 @@ The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chas
 
 More classes come from the Google Drives of **Reb Yosef Klyne**, **Reb Shlomo Kaplan** and **Reb Nochum Greenwald** (his classes in English, most of them on the mitzvah of tefillah in Derech Mitzvosecha). They play from the archive's own copy, and each links to its file on the Drive where the Drive is open to everyone.
 
+Rabbi Chaim Dalfin's classes, farbrengens and talks come from [his YouTube channel](https://www.youtube.com/@rabbidalfin2301). They play from the archive's own copy, and each links to its video.
+
 ## How the site is arranged
 
 - **Start here**: three short paths, each a list of classes chosen to be a good first step.
