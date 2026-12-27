@@ -24,6 +24,8 @@ data/recording_facts/       per-recording facts with their methods (part order, 
 data/tanya_yomi/            one row per Tanya Yomi portion (cycle, day): the Tanya chapters it covers and its daily recordings, key tyid (pipeline d1-10)
 data/placements/            one row per recording with a class, series place or course: its primary class, place in its series, course, key rid (pipeline d1-12)
 data/courses/               one row per course (one speaker's recordings of one thing taught), key key (pipeline d1-12)
+data/class_names/           one row per class of a teacher's repeated series, on any source: its name, key key (scripts/class_names.py, not build.py)
+data/class_names_hand.json  decisions by hand for it (hand-editable)
 data/mappings/label_map/    LLM label mapping (label_queue.py import only), key key (hash)
 data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json hemshechim.json basi_legani.json work_relations.json class_series.json series_retired.json (hand-editable); tanya_yomi.json (exported from hebcal by scripts/export_tanya_yomi.mjs, not hand-edited)
 data/overrides/             speakers.json attributions.json subjects.json matches.json clusters.json language.json pieces.json recordings.json
@@ -305,6 +307,20 @@ One row per Tanya Yomi portion, from the schedule in `vocab/tanya_yomi.json` (he
 - `chapters`: `[{sid, unit, part}]` in book order, as recordings `tanya_portion.chapters` (`part`: `whole` | `start` | `middle` | `end`; `sid` null for the Approbation). Two entries when the portion spans a chapter boundary (**[V]** 5 rows: 19 Kislev in both cycles, the IK 26→27 day in both cycles, regular 29+30 Kislev).
 - `method`: `tanya_yomi_schedule`. `rids`: the `work:tanya/daily` recordings of this portion (both languages), ascending; every row has at least one.
 - A chapter's daily portions are the rows whose `chapters` hold its sid (at most 12 per cycle).
+
+### class_names/ (key `key`)
+
+`key, qid, title, title_method, source_title, part, part_method, label, label_method, run, about, series_pos`
+
+One row per class whose teacher taught the same thing more than once, on every source and not only the two this project joins. Written by `scripts/class_names.py`, not by `build.py`; rules, counts and what is wrong in [docs/class-names.md](../docs/class-names.md).
+
+- `key`: the source's code (1 `rid`, 2 `cn`, 3 `yt`, 4 `dr`, 5 `gu`, 6 `mg`) × 10^14 + the source's own key. `qid`: `<code>:<key>`, e.g. `cn:5959`.
+- `title`: the name to show. `source_title`: what the source (or its refiling by transcript) calls it. **Derived** from the subjects' labels, `part` and `label`.
+- `title_method`: `built` (from the fields), `labelled` (the source's title, and the series after it, because the title says something no field does), `built_day` / `labelled_day` (with the Hebrew day, where two classes of one series still had one name).
+- `part`, `part_method`: the part of the chapter or maamar. `source` (the source's number), `counted` (the place among the series' classes on the chapter), `single` (the only class, no number), `class_no` (on no chapter: the title has the source's running number), `hand`, `none`.
+- `label`, `label_method`: the series as the title says it, in the title's language. `pass` (the years of a pass), `series_no` (HM's number), `taught_year`, `source` (the site).
+- `run`: the series' id in this table. `about`: the sid of the maamar or chapter, or of the sefer where the class is on no chapter.
+- `series_pos`: the class's new place in its source's series, only where the source had a chapter's parts in another order; else null.
 
 ### mappings/label_map/ (key `key`) *(pending)*
 `key, lk, kind, label, context, sid, confidence, mapper, mapped_on, status`

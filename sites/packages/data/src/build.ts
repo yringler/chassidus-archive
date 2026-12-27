@@ -75,6 +75,7 @@ import {
   type SectionLevel,
   type Subject,
   type ClassDateMethod,
+  type ClassName,
   type TeacherFields,
   type Totals,
   type TitleMethod,
@@ -650,6 +651,26 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (Object.keys(fills).length) kFilled.set(x.id, fills);
     x.r = { ...x.r, parsha, cal, cal_role: { ...(x.r.cal_role ?? {}), ...Object.fromEntries(cal.filter((c) => !(x.r.cal ?? []).includes(c)).map((c) => [c, 'occasion' as const])) } };
   }
+  // One teacher's repeated series (../unified/data/class_names): one way to name a class in all of them. `part_no` follows
+  // where the source's number counted the classes of the series and not the parts of the chapter.
+  const QID: Record<string, string> = { rid: '', cn: 'c-', yt: 'y-', dr: 'd-', gu: 'g-', mg: 'm-' };
+  const NAMES = new Map(inp.classNames.rows.map((n) => {
+    const [src, key] = n.qid.split(':') as [string, string];
+    return [src === 'rid' ? key : `${QID[src]}${b36(Number(key))}`, n];
+  }));
+  const named = new Map<string, ClassName>();
+  for (const x of rows) {
+    const n = NAMES.get(x.id);
+    if (!n) continue;
+    if (n.source_title !== x.r.title) throw new Error(`${x.id}: class_names is out of date, run python3 -I unified/scripts/class_names.py`);
+    const part_no = n.title_method.startsWith('built') && (n.part_method === 'counted' || n.part_method === 'single' || n.part_method === 'hand') ? n.part : x.r.part_no;
+    named.set(x.id, {
+      method: n.title_method, source_title: n.source_title, label: n.label, label_method: n.label_method, part_method: n.part_method,
+      ...(part_no === x.r.part_no ? {} : { source_part_no: x.r.part_no }),
+    });
+    x.r = { ...x.r, title: n.title, part_no };
+  }
+  if (named.size !== NAMES.size) warnings.push(`class_names: ${NAMES.size - named.size} names are of no recording`);
   rows.forEach((x, i) => (x.o = i));
   const ROW = new Map(rows.map((x) => [x.id, x]));
   // zichronos copies (index `dup`) and pieces (index `pc`): left out of headline totals
@@ -1412,6 +1433,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
       ...((f) => (kFilled.has(x.id) ? { ...f, fills: { ...(f.fills ?? {}), ...kFilled.get(x.id) } } : f))(factFields(x.teacher || x.z || x.c || x.y || x.k || x.d ? undefined : RF.get(r.rid as number))),
       ...refiledField(x),
+      ...(named.has(x.id) ? { title_method: 'class_name' as const, class_name: named.get(x.id)! } : {}),
+      ...((pos) => (pos != null && x.folder !== null ? { series_pos: pos } : {}))(NAMES.get(x.id)?.series_pos),
       // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
       ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {
         class_date: {
@@ -2187,7 +2210,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     ...(inp.yoelchazara.archiveIds.rows.length ? [inp.yoelchazara.items, inp.yoelchazara.archiveIds, inp.yoelchazara.series, inp.yoelchazara.links] : []),
     ...inp.drives.flatMap((d) => (d.archiveIds.rows.length ? [d.items, d.archiveIds, d.series, d.pieces, d.hemshechMaamarim, d.playlists].filter((x) => x.rows.length) : [])),
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
-    inp.recordingFacts, inp.recordingDates,
+    inp.recordingFacts, inp.recordingDates, inp.classNames,
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);

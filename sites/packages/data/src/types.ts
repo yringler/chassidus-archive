@@ -673,6 +673,18 @@ export interface EventFields {
   method: 'occasion_year' | 'occasion_year_upload_day' | 'occasion_year_part_split' | 'occasion_upload_day' | 'occasion_upload_day_part_split' | 'from_chasidut_copy';
 }
 
+/** How a class of a repeated series was named (unified `class_names/`, scripts/class_names.py). */
+export interface ClassName {
+  method: 'built' | 'labelled' | 'built_day' | 'labelled_day';
+  source_title: string;
+  /** The series as the title says it: a year, a number, or the site. */
+  label: string;
+  label_method: 'pass' | 'series_no' | 'taught_year' | 'source';
+  part_method: 'source' | 'counted' | 'single' | 'class_no' | 'hand' | 'none';
+  /** The source's own number, only where `part_no` was replaced: it counted the classes of the series, not the chapter's parts. */
+  source_part_no?: number | null;
+}
+
 export interface RecordingDetail {
   id: RecordingId;
   o: Ordinal;
@@ -755,7 +767,10 @@ export interface RecordingDetail {
   /** Sids added upstream to `work`, `section`, `parsha`, `cal` or `genre`, each with the rule that added it. */
   fills?: Record<Sid, FillMethod>;
   /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
-  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript';
+  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript' | 'class_name';
+  /** The teacher taught this more than once, so `title` names the class and its series the same way in every series
+   * (`title_method` `class_name`; ../unified/data/class_names, ../unified/docs/class-names.md): what the source said. */
+  class_name?: ClassName;
   /** The transcript reads another maamar or section than the source names, or one where it names none: what the source
    * said. `source_section` only where the section was refiled, the title only where `title` was changed (`title_method`
    * `transcript`). ../unified/data/overrides/pieces.json; refiled.json in ../chasidut/data and ../ytchassidus/data. */

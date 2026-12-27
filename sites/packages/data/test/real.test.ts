@@ -255,6 +255,22 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(rowOf(rashiO)?.persons).toContain('person:rashi');
   }, 60_000);
 
+  it('class names: one kind of name for every series of a teacher on a sefer', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const row = (id: string) => {
+      const o = idx.id.findIndex((x) => String(x) === id);
+      return j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o)!;
+    };
+    // chasidut 5959: the tenth class of its series, the first on chapter 2
+    const c = row('c-4lj');
+    expect(c.title).toBe('דרך חיים פרק ב – חלק א (תשע"ג–תשע"ד)');
+    expect([idx.t[c.o], c.part_no, c.title_method]).toEqual([c.title, 1, 'class_name']);
+    expect(c.class_name).toMatchObject({ method: 'built', source_title: 'ספר דרך חיים שערי תשובה חלק י', part_method: 'counted', source_part_no: 10 });
+    // 14865 and 14864 were put up last part first
+    expect(row('c-bgx').series_pos!).toBeLessThan(row('c-bgw').series_pos!);
+  }, 60_000);
+
   it('d1-14: mgourarie rows: only what gurari lacks, filed in gurari folders where the series continues', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
