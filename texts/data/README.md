@@ -91,6 +91,8 @@
 - `edition` is there only when the text is not from the edition that `manifest.json` gives for the book: `title`, `he`, `license`, `copyright`. The introduction is Wikisource's.
 - There is no `method`: the chapters are Sefaria's own.
 
+`tehillim-chapters.jsonl` and `follow_tehillim/`: Tehillim with Rashi, whose text is not here either ([../docs/follow-tehillim.md](../docs/follow-tehillim.md)). One row a chapter, with the same fields. `section` is `<sefer>/<chapter>` (`sefer_1/23`), as in the addresses on the reb-chaim-shalom site. A paragraph (`p`) is a verse, or one comment of Rashi's on the verse before it. `verses` has the paragraph of each verse, in order: `[1, 4]` says that verse 1 is paragraph 1, that 2 and 3 are Rashi on it, and that verse 2 is paragraph 4.
+
 `version_he` in `manifest.json` is the name of the edition in Hebrew. `maamarim` there is a list when the table is in several files.
 
 `follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for the other books too.

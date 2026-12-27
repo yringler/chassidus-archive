@@ -25,6 +25,7 @@ import package        # noqa: E402
 import derech_mitzvosecha_parts      # noqa: E402
 import likkutei_torah_parts          # noqa: E402
 import rambam_parts                  # noqa: E402
+import tehillim_parts                # noqa: E402
 import torah_or_parts                # noqa: E402
 
 DATA = os.path.normpath(os.path.join(HERE, "..", "data"))
@@ -33,7 +34,7 @@ PIECES = os.path.normpath(os.path.join(HERE, "..", "..", "chasidut", "data", "pi
 SURE = 0.75                            # an entry is `sure` when this much of its title is there, at the head of one of Sefaria's chapters
 START = 0.75                           # what beginning a chapter of Sefaria's is worth beside the words
 CUT = {"torah_or": ("torah-or", torah_or_parts), "likkutei_torah": ("likutei-torah", likkutei_torah_parts),
-       "derech_mitzvosecha": ("derech-mitzvosecha", derech_mitzvosecha_parts), "rambam": ("rambam", rambam_parts)}          # book -> (its name in the package, its parts)
+       "derech_mitzvosecha": ("derech-mitzvosecha", derech_mitzvosecha_parts), "rambam": ("rambam", rambam_parts), "tehillim": (None, tehillim_parts)}          # book -> (its name in the package, its parts)
 LEAST = 0.6                            # less than this: the entry has no place, unless
 HEAD = 0.25                            # it is at the head of a chapter: then its place in the order speaks for it too
 HEADING = 60                           # letters: a line shorter than this is a heading
@@ -242,8 +243,37 @@ def rambam(work, parts, title, editions, lines):
     return heads, rows, []
 
 
+def tehillim(work, parts, verses, rashi):
+    """Tehillim: a section is a chapter, and its lines are the verses, each with Rashi's comments after it. `verses` in a chapter's row
+    are the lines that are verses, in order; the lines up to the next are the comments (`by` in the text)."""
+    of = {}
+    for x in rashi:
+        of.setdefault((x["chapter"], x["verse"]), []).append(x)
+    by = {}
+    for v in verses:
+        by.setdefault(v["chapter"], []).append(v)
+    assert not of.keys() - {(v["chapter"], v["verse"]) for v in verses}, "comments on verses that are not there"
+    heads, rows = [], []
+    for n, mine in by.items():
+        assert [v["verse"] for v in mine] == list(range(1, len(mine) + 1)), n
+        group = parts.book_of(n)
+        key, at, p = f"{group}/{n}", [], 0
+        for v in mine:
+            at.append(p + 1)
+            for x in (v, *of.get((n, v["verse"]), ())):
+                p += 1
+                rows.append({"work": work, "section": key, "p": p, "id": x["id"], "text": parts.plain(x["text"]) if x is v else x["text"],
+                             "verse": v["verse"], **({} if x is v else {"by": "rashi"})})
+        _, he, en = parts.BOOKS[group]
+        heads.append({"work": work, "section": key, "part_he": he, "part_en": en, "title_he": f"תהילים פרק {gematria(n)}",
+                      "sids": [f"sec:tehillim:{n}"], "paras": p, "verses": at})
+    return heads, rows, []
+
+
 def gematria(n):
-    """12 -> יב. Up to 99."""
+    """12 -> יב. Up to 199."""
+    if n > 99:
+        return "ק" + (gematria(n - 100) if n > 100 else "")
     return {15: "טו", 16: "טז"}.get(n) or " יכלמנסעפצ"[n // 10].strip() + " אבגדהוזחט"[n % 10].strip()
 
 
@@ -274,14 +304,17 @@ def sharded(folder, name, rows, size=200_000):
 def cut(name):
     """Cut one book, and write its text to work/ and the rest to data/."""
     folder, parts = CUT[name]
-    heads, every, pages, lines = [], [], [], package.book(folder)
-    used = [r for x in parts.PARTS.values() for refs in [x if isinstance(x, str) else x[0]] for r in ((refs,) if isinstance(refs, str) else refs)]
+    heads, every, pages, lines = [], [], [], package.book(folder) if folder else {}
+    used = [r for x in (parts.PARTS.values() if folder else ()) for refs in [x if isinstance(x, str) else x[0]] for r in ((refs,) if isinstance(refs, str) else refs)]
     assert sorted(used) == sorted(lines), f"{name}: parts of the package that are not used, or not there: {set(used) ^ set(lines)}"
     if parts is derech_mitzvosecha_parts:
         heads, every, pages = mitzvos(name, parts, package.titles(folder), lines)
     elif parts is rambam_parts:
         heads, every, pages = rambam(name, parts, package.titles(folder), package.editions(folder), lines)
-    for section, (refs, aid) in parts.PARTS.items() if parts not in (derech_mitzvosecha_parts, rambam_parts) else ():
+    elif parts is tehillim_parts:
+        (of_verses, verses), (of_rashi, rashi) = package.part(*parts.VERSES), package.part(*parts.RASHI)
+        heads, every, pages = tehillim(name, parts, verses, rashi)
+    for section, (refs, aid) in parts.PARTS.items() if parts not in (derech_mitzvosecha_parts, rambam_parts, tehillim_parts) else ():
         mine, last = [], 0
         for ref in (refs,) if isinstance(refs, str) else refs:          # a second reference goes on numbering the chapters
             mine += [{**x, "chapter": x["chapter"] + last} for x in lines[ref]]
@@ -290,13 +323,19 @@ def cut(name):
             out += new
     os.makedirs(books.WORK, exist_ok=True)
     dump(books.WORK, f"{name}.jsonl", every)
-    if parts is rambam_parts:          # 1,009 rows, too many for one file, and no page marks
+    if parts is tehillim_parts:          # no page marks
+        files = {"maamarim": f"{name}-chapters.jsonl"}
+        dump(DATA, files["maamarim"], heads)
+    elif parts is rambam_parts:          # 1,009 rows, too many for one file, and no page marks
         files = {"maamarim": sharded(DATA, f"{name}-chapters", heads)}
     else:
         files = {"maamarim": f"{name}-maamarim.jsonl", "pages": f"{name}-pages.jsonl"}
         dump(DATA, files["maamarim"], heads)
         dump(DATA, files["pages"], pages)
     e = package.TORAT_EMET if parts is rambam_parts else package.KEHOT
+    if parts is tehillim_parts:
+        e = {"title": f"{of_verses['title']}; Rashi: {of_rashi['title']}", "he": f"{of_verses['he']}; רש״י: {of_rashi['he']}",
+             "license": f"{of_verses['license']}; {of_rashi['license']}", "copyright": f"{of_verses['copyright']}; {of_rashi['copyright']}"}
     path = os.path.join(DATA, "manifest.json")
     with open(path, encoding="utf-8") as f:
         man = json.load(f)

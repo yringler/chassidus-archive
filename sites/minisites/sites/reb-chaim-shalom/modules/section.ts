@@ -10,6 +10,7 @@
  */
 import type { Bilingual, Subject } from '@tlt/data/types';
 import { pageHead, type Crumb, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { withAids } from '../../../framework/modules/aids';
 import { numericTail, rowsUnder, secId } from '../../../framework/modules/util';
 import { findRoute } from './lib';
 import { chron, gbody, gpages, grp, home, linkLine, params, sibs, yearHtml, yearKey, yearOf, type GPage, type Group, type R } from './rcs';
@@ -75,7 +76,9 @@ const section: ModuleDef = {
     const sub = `${ctx.statsHtml(d.all)}`;
     const flat = d.groups.length === 1 && !d.groups[0]?.label;
     const lede = flat ? `<p class="rcs-note">${ctx.b({ en: 'In the order he taught it, the year on each class.', he: 'לפי סדר הלימוד, השנה ליד כל שיעור.' })}</p>` : `<p class="rcs-note">${ctx.b({ en: `By year (${years === 1 ? 'one year' : `${years} years`}), each in the order he taught it.`, he: `לפי שנה (${years === 1 ? 'שנה אחת' : `${years} שנים`}), כל שנה לפי סדר הלימוד.` })}</p>`;
-    return `${pageHead(ctx, `${ctx.subjectHtml(d.sid)} <span class="rcs-sep">·</span> <span class="rcs-of">${ctx.subjectHtml(work)}</span>`, sub)}${up}${lede}${gbody(ctx, d)}${sibs(ctx, link(ks[i - 1]), link(ks[i + 1]))}`;
+    // Tehillim has its text on this site. A chapter of Tanya's is on the Tanya site, whose own chapter page leads to it.
+    const aided = (head: string): string => (work.startsWith('sec:tehillim:') ? withAids(ctx, d.sid, head) : head);
+    return `${aided(pageHead(ctx, `${ctx.subjectHtml(d.sid)} <span class="rcs-sep">·</span> <span class="rcs-of">${ctx.subjectHtml(work)}</span>`, sub))}${up}${lede}${gbody(ctx, d)}${sibs(ctx, link(ks[i - 1]), link(ks[i + 1]))}`;
   },
 };
 export default section;

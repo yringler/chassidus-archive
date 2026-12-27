@@ -93,7 +93,8 @@ final class TextLine {
   final String id;
   final String text;
 
-  /// A note (הגהה) set in the text.
+  /// Set smaller: a note (הגהה) in the text, or a comment of Rashi's after its
+  /// verse.
   final bool isNote;
 }
 

@@ -24,7 +24,7 @@ Both are in the list ([transcripts/data/files/](../../transcripts/data/files/REA
 | Torah Or | 44 | 43 | 1 | 46 | 6 |
 | Likkutei Torah | 39 | 39 | 0 | 46 | 13 |
 
-Derech Mitzvosecha has no English classes.
+Derech Mitzvosecha has no English classes. Tehillim has 19, added on 2026-12-27: [follow-tehillim.md](follow-tehillim.md).
 
 - **Rambam.** Every class but Reb Berel Bell's on Sefer HaMitzvos, 306 of the 308 with nothing found: that is another work, whose text isn't here. All 1,009 sections have an English class.
 - **Tanya** has much less reading in it: 8% of the time, against 28% on the Rambam. The teachers read a few words and explain at length, so the mark stands still for minutes, and a class has about four sure places. All 119 chapters have an English class.

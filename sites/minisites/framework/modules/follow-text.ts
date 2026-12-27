@@ -8,7 +8,7 @@
 import type { FollowChapter, RecordingDetail } from '@tlt/data/types';
 import type { RouteConfig } from '../../build/config';
 import { bi, esc, type SiteCtx } from '../../build/context';
-import { FOLLOW, type FollowKey, type FollowRow, type FollowShard } from '../shared/follow';
+import { FOLLOW, marginOf, verseLines, type FollowKey, type FollowRow, type FollowShard } from '../shared/follow';
 
 export const word = (k: FollowKey): string => bi(FOLLOW[k][0], FOLLOW[k][1]);
 /** A label that client/main.ts turns with the interface language. */
@@ -66,16 +66,16 @@ function shard(ctx: SiteCtx, c: FollowChapter, name: NameOf): FollowShard {
 export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, name: NameOf): string {
   const url = ctx.shard(`text-${c.page.slice(ctx.base.length).split('/').filter((x) => x && x !== 'text').join('-')}`, shard(ctx, c, name));
   const text = `https://${ctx.model.site.texts.host}${c.file}`;
-  const each = (html: (p: number) => string): string => Array.from({ length: c.paras }, (_, i) => html(i + 1)).join('');
-  const nums = each((p) => `<a href="#p${p}">${p}</a>`);
+  const all = c.verses ? verseLines(c.verses, c.paras) : Array.from({ length: c.paras }, (_, i) => ({ p: i + 1 }));
+  const nums = c.verses ? c.verses.map((p, i) => `<a href="#p${p}">${i + 1}</a>`).join('') : all.map(({ p }) => `<a href="#p${p}">${p}</a>`).join('');
   // The paragraphs' places, for the links to them, until the text is there.
-  const places = each((p) => `<div class="tn-p" id="p${p}"><span class="tn-pn"><span>${p}</span></span></div>`);
+  const places = all.map((x, i) => `<div class="tn-p" id="p${x.p}"><span class="tn-pn"><span>${marginOf(x, all[i - 1])}</span></span></div>`).join('');
   return `<div class="tn-follow" data-ms-follow="${esc(url)}" data-ms-text="${esc(text)}">
 <link rel="preload" as="fetch" crossorigin href="${esc(text)}">
 <div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length}</span></button></div>
 <p class="tn-notice" role="note"><strong>${word('noticeLead')}</strong> ${word('notice')}</p>
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
-<nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria('goTo')}>${nums}</nav>
+<nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria(c.verses ? 'goToVerse' : 'goTo')}>${nums}</nav>
 <article class="tn-text" dir="rtl" lang="he"><p class="tn-wait">${word('loading')}</p><noscript><p class="tn-wait">${word('noscript')}</p></noscript>${places}</article>
 <p class="ms-note">${bi(FOLLOW.credit[0].replace('{}', c.edition.en), FOLLOW.credit[1].replace('{}', c.edition.he))} (${esc(c.copyright)}, ${esc(c.license)})</p>
 <dialog class="tn-sheet" data-f-sheet ${aria('choose')}></dialog>

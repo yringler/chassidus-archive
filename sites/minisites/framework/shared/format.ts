@@ -21,17 +21,5 @@ export function num(n: number): string {
   return n.toLocaleString('en-US');
 }
 
-const HEB_UNITS = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
-const HEB_TENS = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
-const HEB_HUNDREDS = ['', 'ק', 'ר', 'ש', 'ת'];
-
-/** 27 → "כז", 15 → "טו", 16 → "טז" (for chapter numbers; 1–499). */
-export function hebNum(n: number): string {
-  if (!Number.isInteger(n) || n <= 0 || n >= 1000) return String(n);
-  const hd = Math.floor(n / 100);
-  const h = 'ת'.repeat(Math.floor(hd / 4)) + (HEB_HUNDREDS[hd % 4] ?? '');
-  const rest = n % 100;
-  if (rest === 15) return `${h}טו`;
-  if (rest === 16) return `${h}טז`;
-  return `${h}${HEB_TENS[Math.floor(rest / 10)] ?? ''}${HEB_UNITS[rest % 10] ?? ''}`;
-}
+/** A chapter's number in Hebrew letters. */
+export { hebNum } from '@tlt/ui/lang';

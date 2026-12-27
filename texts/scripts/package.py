@@ -7,7 +7,14 @@ RAW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 KEHOT = {"title": "Kehot Publication Society", "he": "קה״ת", "license": "CC-BY-NC", "copyright": "© Kehot Publication Society"}
 TORAT_EMET = {"title": "Torat Emet", "he": "תורת אמת", "license": "CC-BY-NC", "copyright": "Torat Emet, toratemetfreeware.com"}
 WIKISOURCE = {"title": "Wikisource", "he": "ויקיטקסט", "license": "CC-BY-SA", "copyright": "Wikisource contributors"}
-EDITIONS = {"rambam": {"Torat Emet 363": TORAT_EMET, "Torat Emet 370": TORAT_EMET, "Wikisource Mishneh Torah": WIKISOURCE}}
+TANACH = {"title": "Tanach.us", "he": "Tanach.us", "license": "Public Domain", "copyright": "tanach.us"}
+SEFARIA = {"title": "Sefaria Vocalized Edition", "he": "ספריא", "license": "CC0", "copyright": "sefaria.org"}
+METSUDAH = {"title": "Metsudah Publications", "he": "Metsudah", "license": "CC-BY", "copyright": "Metsudah Publications"}
+EDITIONS = {"nach": {"Tanach with Ta'amei Hamikra": TANACH},
+            "rashi-nach": {"Sefaria Vocalized Edition": SEFARIA, "The Book of Joshua, Metsudah Publications, 1997": METSUDAH,
+                           "The Metsudah Tanach series, Lakewood, N.J": METSUDAH, "The Metsudah Tanach series, Lakewood, N.J ": METSUDAH,
+                           "The Metsudah Five Megillot, Lakewood, N.J., 2001": METSUDAH},
+            "rambam": {"Torat Emet 363": TORAT_EMET, "Torat Emet 370": TORAT_EMET, "Wikisource Mishneh Torah": WIKISOURCE}}
 NOTE = "הגהה"
 
 
@@ -45,6 +52,17 @@ def editions(name):
     with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:
         index = json.load(f)
     return {p["ref"]: edition(name, index, p) for p in index["parts"]}
+
+
+def part(name, ref):
+    """One part of a book of Tanach or of a commentary on it: (its edition, [{id, chapter, verse, text}])."""
+    with open(os.path.join(RAW, name, "index.json"), encoding="utf-8") as f:
+        index = json.load(f)
+    info = next(p for p in index["parts"] if p["ref"] == ref)
+    with open(os.path.join(RAW, name, info["id"] + ".json"), encoding="utf-8") as f:
+        sections = json.load(f)["sections"]
+    lines = [{"id": x["id"], "chapter": int(x["at"].split(":")[0]), "verse": int(x["at"].split(":")[1]), "text": x["text"]} for s in sections for x in s["lines"]]
+    return edition(name, index, info), lines
 
 
 def book(name):

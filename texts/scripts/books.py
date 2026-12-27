@@ -141,4 +141,14 @@ class Rambam(Cut):
         return {f"{w}:{s}" for w, s in self.chapters() if f"{w}:{s}".rsplit("/", 1)[0] in halachos}
 
 
-BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha, Rambam)}
+class Tehillim(Cut):
+    """Its sections are the chapters, `sefer_<1-5>/<n>`: the verses, each with Rashi's comments after it, as the classes read them."""
+    name, folder, work = "tehillim", "follow_tehillim", "work:tehillim"
+    sure = TorahOr.sure
+
+    def wider(self, t):
+        """None: a chapter has no part that a class filed wrongly would still be in. follow_build.py tries the likeliest chapters anyway."""
+        return set()
+
+
+BOOKS = {b.name: b for b in (Tanya, TorahOr, LikkuteiTorah, DerechMitzvosecha, Rambam, Tehillim)}

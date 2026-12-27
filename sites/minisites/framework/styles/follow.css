@@ -18,6 +18,9 @@ main[data-module="site:text"] { --ms-column: 44rem; }
 @media (min-width: 56rem) { .tn-text { font-size: calc(1.5rem * var(--tn-size, 1)); } }
 .tn-p { display: grid; grid-template-columns: 2.75rem 1fr; border-inline-start: 4px solid transparent; cursor: pointer; }
 .tn-p > p { margin: 0; padding-block: .35rem; white-space: pre-line; }
+/* A comment on the verse above it. */
+.tn-by > p { font-size: .82em; line-height: 1.75; }
+.tn-by .tn-pn span { font-size: .72rem; padding-inline: .2rem; }
 .tn-p.is-here { border-inline-start-color: var(--wa-color-text-link); background: color-mix(in srgb, var(--ms-accent, var(--wa-color-brand-fill-loud)) 7%, transparent); }
 .tn-pn { font: 500 .8rem/1 var(--wa-font-family-body); color: var(--wa-color-text-quiet); background: none; border: 0; cursor: pointer; inline-size: 2.75rem; min-block-size: 2.75rem; align-self: start; padding: 0; }
 span.tn-pn { text-align: center; cursor: auto; }

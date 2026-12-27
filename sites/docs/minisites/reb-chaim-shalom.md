@@ -453,3 +453,14 @@ Redirect stubs (`parents`): `/courses/` → `/sefarim/`, `/sichos/` → `/talks/
 ## The @chassidus channel (2026-12-21)
 
 The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 8,322 → 8,712 recordings, 4,484 → 4,849 h. The [V] counts above are from before. `/farbrengens/:year/` now lists a year whose farbrengens are mostly one recording each as one list, each row labelled with its occasion (5781, the channel's year). `/talks/` names the channel's group.
+
+<a id="follow-along"></a>
+## Follow along in Tehillim (2026-12-27)
+
+The owner asked to follow the Tehillim classes in the text. `/tehillim/text/` has the chapters, by the five books, and `/tehillim/sefer-N/:n/text/` a chapter with its verses and Rashi, on which AI marks the place of the class that plays. How the classes were matched and how accurate it is: [../../../texts/docs/follow-tehillim.md](../../../texts/docs/follow-tehillim.md).
+
+- **Every teacher's classes are there**, not only his: no other collection has these pages, and a player anywhere on the collections and on explore links to them. So far the only others are 12 English ones of Rabbi Paltiel's, on chapters 121 and 122.
+- **The verse is the unit.** The numbers at the top and in the margin are verses; Rashi's comments are smaller, with his name by the first on a verse. All of it is from fields (`verses`, `verse`, `by`: [../data-layer.md](../data-layer.md#follow-along)).
+- A chapter of the book pages (`/tehillim/sefer-N/:n/`) leads to its text, and so does each class. For the chapters of Tanya that he taught, the Tanya site has the text.
+- Chapter 53 is grey: the one class filed under it reads chapter 43.
+- 57 of his classes moved to the chapter that they read, and one to Igeres Hateshuva, so the counts by chapter above are a little out of date.

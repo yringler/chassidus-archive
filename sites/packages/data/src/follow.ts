@@ -30,6 +30,8 @@ export const BOOKS: Readonly<Record<string, { places: string; list: TextList | n
   derech_mitzvosecha: { places: 'follow_derech_mitzvosecha', list: { href: '/derech-mitzvosecha/text/', one: ['text', 'הטקסט'], many: ['chapters and maamarim', 'פרקים ומאמרים'] } },
   // As in Tanya, a text page is under its chapter's page; the list is an index of them.
   rambam: { places: 'follow_rambam', list: { href: '/rambam/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/rambam/${section}/text/` },
+  // On the site of the one teacher who taught nearly all of it: there is no site of Tehillim itself.
+  tehillim: { places: 'follow_tehillim', list: { href: '/reb-chaim-shalom/tehillim/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/reb-chaim-shalom/tehillim/${section}/text/` },
 };
 
 interface Files { file: string; rows: number }
@@ -38,7 +40,7 @@ interface TextMeta { files?: Files[]; maamarim?: string | string[]; version: str
 interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean }
 interface TextRow { work: string; section: string }
-interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number; edition?: Edition }
+interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number; verses?: number[]; edition?: Edition }
 
 const lines = <T>(file: string): T[] => readFileSync(file, 'utf8').split('\n').filter((l) => l).map((l) => JSON.parse(l) as T);
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
@@ -78,7 +80,7 @@ function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: reado
     const at = page ?? ((section: string) => (list ? `${list.href}${section}/` : null));
     return [meta.maamarim].flat().flatMap((f) => lines<MaamarRow>(join(texts, f))).map((m, n) => ({
       ...common(`${m.work}:${m.section}`, n, m.edition), sids: m.sids.filter((s) => known.has(s)), title_he: m.title_he, part: { he: m.part_he, en: m.part_en },
-      page: at(m.section.replace(/_/g, '-')), paras: m.paras,
+      page: at(m.section.replace(/_/g, '-')), paras: m.paras, ...(m.verses ? { verses: m.verses } : {}),
     }));
   }
   const by = new Map(subjects.map((s) => [s.sid, s]));

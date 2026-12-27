@@ -17,6 +17,10 @@ Most of his recordings come from his own site, chasidut.net, where he taught for
 
 Every number on these pages is counted from the archive's catalog when the site is built. Each recording appears once.
 
+## Follow along in Tehillim
+
+[Follow in the text](/reb-chaim-shalom/tehillim/text/) has Tehillim with Rashi, a chapter to a page, with the classes of every teacher in the archive that read from it. Play a class there, and AI marks the verse, or Rashi's comment, as the teacher reads. The text is from Sefaria: the verses are those of tanach.us, and Rashi is Sefaria's own edition.
+
 ## Sources
 
 The recordings come from **chasidut.net**, **Otzar HaChassidus**, **Heichal Menachem** and the **@chassidus YouTube channel**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net and the YouTube channel play from the archive's own copy of their audio); all rights remain with the sources.

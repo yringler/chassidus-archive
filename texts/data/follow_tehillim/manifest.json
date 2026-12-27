@@ -1,0 +1,64 @@
+{
+ "version": "1",
+ "text": "tehillim",
+ "text_id": "7e518ac55650c69f",
+ "sure": {
+  "he": 34,
+  "yi": 30
+ },
+ "counts": {
+  "en_none": 7,
+  "en_timed": 12,
+  "he_none": 14,
+  "he_timed": 925,
+  "yi_none": 1,
+  "yi_timed": 6
+ },
+ "files": {
+  "classes": [
+   {
+    "file": "classes-001.jsonl",
+    "rows": 465
+   },
+   {
+    "file": "classes-002.jsonl",
+    "rows": 464
+   },
+   {
+    "file": "classes-003.jsonl",
+    "rows": 36
+   }
+  ],
+  "visits": [
+   {
+    "file": "visits-001.jsonl",
+    "rows": 1877
+   },
+   {
+    "file": "visits-002.jsonl",
+    "rows": 1865
+   },
+   {
+    "file": "visits-003.jsonl",
+    "rows": 1873
+   },
+   {
+    "file": "visits-004.jsonl",
+    "rows": 1878
+   },
+   {
+    "file": "visits-005.jsonl",
+    "rows": 1869
+   },
+   {
+    "file": "visits-006.jsonl",
+    "rows": 1872
+   },
+   {
+    "file": "visits-007.jsonl",
+    "rows": 58
+   }
+  ],
+  "held": []
+ }
+}

@@ -16,7 +16,7 @@
  * `?with=<id>` chooses a class. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
  */
 import type { FollowRead, TextChapter } from '@tlt/data/types';
-import { FOLLOW, joinPlaces, placeAt, printed, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
+import { FOLLOW, joinPlaces, lineName, marginOf, placeAt, printed, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
 import { clock } from '../shared/format';
 import { timeFromUrl } from '@tlt/ui/player';
 import { uiLang } from './i18n';
@@ -57,7 +57,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   const off = new AbortController();
   const on = { signal: off.signal };
   const $ = <T extends HTMLElement>(s: string): T => box.querySelector<T>(s) as T;
-  const paras = new Map<number, { e: HTMLElement; p: HTMLElement; text: string }>();
+  const paras = new Map<number, { e: HTMLElement; p: HTMLElement; text: string; line: TextChapter['lines'][number] }>();
   const state = el('span');
   const back = button('', () => {
     following = true;
@@ -82,6 +82,12 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   let panel: HTMLElement | null = null;
   let auto = 0;
   let lock: WakeLockSentinel | null = null;
+
+  /** What paragraph `p` is called: by its number, or by its verse. */
+  const nameOf = (p: number): string => {
+    const x = paras.get(p);
+    return x ? lineName(x.line, uiLang() === 'he' ? 1 : 0) : '';
+  };
 
   const show = (s: string): string => (points ? s : s.replace(POINTS, ''));
 
@@ -135,7 +141,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       place = placeAt(c, player.core.time);
       if (place.k === 'here') {
         const old = place.how === 'old' ? ` · ${L('ago', String(Math.floor(place.ago / 60)))}` : '';
-        line = `${L(place.how === 'reading' ? 'reading' : 'lastRead')} · ${L('paragraph')} ${place.p}${old}`;
+        line = `${L(place.how === 'reading' ? 'reading' : 'lastRead')} · ${nameOf(place.p)}${old}`;
         key = `${place.p}|${place.read[0]}|${place.how}`;
       } else if (place.k === 'away') {
         const ch = data.chapters[place.chapter];
@@ -227,9 +233,10 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }
 
   const range = (c: FollowClass): string => {
-    const ps = c.v.map((v) => v[2]);
+    const verses = paras.get(1)?.line.verse !== undefined;
+    const ps = c.v.map((v) => (verses ? (paras.get(v[2])?.line.verse ?? 1) : v[2]));
     const [a, b] = [Math.min(...ps), Math.max(...ps)];
-    return a === b ? `${L('paragraph')} ${a}` : `${L('paragraphs')} \u2066${a}–${b}\u2069`;
+    return a === b ? `${L(verses ? 'verse' : 'paragraph')} ${a}` : `${L(verses ? 'verses' : 'paragraphs')} \u2066${a}–${b}\u2069`;
   };
 
   /** The words that depend on the class and the interface language. */
@@ -254,10 +261,13 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     for (const [p, x] of paras) {
       const n = read.get(p) ?? 0;
       x.e.classList.toggle('is-read', n > 0);
-      box.querySelector(`.tn-nums a[href="#p${p}"]`)?.classList.toggle('is-read', n > 0);
       x.e.classList.toggle('is-unread', !!sel && !n);
-      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${L('paragraph')} ${p}${sel ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
+      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${nameOf(p)}${sel ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
     }
+    // A verse's number stands for its comments too: the links are to verses only.
+    const links = [...box.querySelectorAll<HTMLAnchorElement>('.tn-nums a')].map((a) => ({ a, p: Number(a.hash.slice(2)) }));
+    const reads = [...read.keys()];
+    links.forEach(({ a, p }, i) => a.classList.toggle('is-read', reads.some((r) => r >= p && r < (links[i + 1]?.p ?? Infinity))));
   }
 
   // --- the panel under a paragraph ----------------------------------------------------
@@ -283,7 +293,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       else panel.append(el('span', '', L('notRead')));
     }
     const n = data.classes.filter((c) => c.v.some((v) => v[2] === p)).length;
-    if (n) panel.append(button(`${L('others')} (${n})`, () => openSheet(p)));
+    if (n) panel.append(button(`${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} (${n})`, () => openSheet(p)));
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       closePanel();
@@ -304,7 +314,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const cover = (l: FollowClass[]): number => new Set(l.flatMap((c) => c.v.map((v) => v[2]))).size;
     const groups = [...by].sort(([a, x], [b, y]) => Number(b === mine) - Number(a === mine) || cover(y) - cover(x) || y.length - x.length);
     const head = el('div', 'tn-sheet-h');
-    head.append(el('h2', '', p === undefined ? L('choose') : `${L('others')} · ${p}`), button(L('close'), () => sheet.close()));
+    head.append(el('h2', '', p === undefined ? L('choose') : `${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} · ${nameOf(p)}`), button(L('close'), () => sheet.close()));
     const langs = [...new Set(all.map((c) => c.r.l))].filter((l) => l !== null);
     if (langs.length > 1) {
       const name = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'אידיש'], en: ['English', 'אנגלית'] } as const;
@@ -439,16 +449,16 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
 
   /** The paragraphs, in place of the empty ones. */
   function write(lines: TextChapter['lines']): void {
-    const rows = lines.map((x) => {
-      const e = el('div', 'tn-p');
+    const rows = lines.map((x, i) => {
+      const e = el('div', x.by ? 'tn-p tn-by' : 'tn-p');
       e.id = `p${x.p}`;
       e.dataset['p'] = String(x.p);
       const n = button('', () => {}, 'tn-pn');
       n.setAttribute('aria-expanded', 'false');
-      n.append(el('span', '', String(x.p)));
+      n.append(el('span', '', marginOf(x, lines[i - 1])));
       const p = el('p');
       e.append(n, p);
-      paras.set(x.p, { e, p, text: printed(x) });
+      paras.set(x.p, { e, p, text: printed(x), line: x });
       return e;
     });
     $('.tn-text').replaceChildren(...rows);
