@@ -1,0 +1,14 @@
+{
+ "dataset":"pieces",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":5,
+ "bytes":1144,
+ "fields":["key","sid","label_he","owner","year","section","parent_sid","method","items","chabadorg_aid"],
+ "built_by":"drive-sync/scripts/source_fields.py",
+ "shards":[
+  {"file":"ids-18073577680-660912127628.jsonl","rows":5,"key_min":18073577680,"key_max":660912127628,"bytes":1144,"sha256":"9d7445e4298bdff7595640e647290476034a024a4846afa2fb06fe6b23203513"}
+ ]
+}

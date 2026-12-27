@@ -101,6 +101,14 @@ DECISIONS = {
                     "אורנשטיין (10041) with two letters switched, or another man, Aronstein"),
     ('drives', 6): ('review', [167], "יוסף צבי סגל (one farbrengen, Beitar, 3 Tammuz) may be HM's ר' יוסף סגל (167) "
                     "with his second name. Nothing ties the two"),
+    ('drives', 22): ('review', [149], "שלום בער מאצקין (one farbrengen, 19 Kislev 5768, Monsey) may be HM's ר' בערעל "
+                     "מוצקין (149): בערל is the short form of שלום בער. Nothing else ties the two"),
+    ('drives', 29): ('merge', 10002, "יוסף יצחק כצמן (one farbrengen, 2 Nisan 5780, Monsey) is the channel's יוסף כצמאן "
+                     "(10002): the channel's own titles also write him יוסף יצחק כאצמן, the same full name"),
+    ('ytchassidus', 2): ('new', None, "יוסף כצמאן keeps the row he has: the hit is the Drive's יוסף יצחק כצמן (drives 29), "
+                         "merged into it above"),
+    ('drives', 28): ('review', [59], "מאיר שלמה קפלן (two farbrengens, 5776 and 5779, Monsey) may be HM's ר' שלמה קפלן (59) "
+                     "with a first name more. Nothing else ties the two"),
 }
 
 # Hebrew word -> English, for `transliteration`. First names as the archive's HM speakers spell them (the commonest
@@ -131,6 +139,10 @@ WORDS = {
     'גליצינשטיין': 'Glitzenstein', 'בוקיעט': 'Bukiet', 'לבקובסקי': 'Labkowsky', 'הרץ': 'Hertz', 'ביסטרצקי': 'Bistritzky',
     'לאזאר': 'Lazar', 'הייזלער': 'Heizler', 'ליפשיץ': 'Lipshitz', 'אלתר': 'Alter', 'קליין': 'Klein',
     'רוזנבוים': 'Rosenbaum', 'שיף': 'Schiff', 'גלוכובסקי': 'Gluckowsky', 'קפלן': 'Kaplan',
+    # the Heichal Monsey channel's teachers (drives 15-31)
+    'בערל': 'Berel', 'פנחס': 'Pinchas', 'מתתיהו': 'Matisyahu', 'עזריעל': 'Azriel', 'טובי': 'Tuvia', 'דוב': 'Dov',
+    'אסטער': 'Oster', 'אלבוים': 'Elbaum', 'מינץ': 'Mintz', 'זלצמן': 'Zaltzman', 'וועבער': 'Weber', 'דובאוו': 'Dubov',
+    'הערצאג': 'Herzog', 'קאנטאר': 'Kantor', 'שארף': 'Scharf', 'מאנדל': 'Mandel', 'וועטנשטיין': 'Wettenstein', 'בלייער': 'Bleier',
 }
 
 

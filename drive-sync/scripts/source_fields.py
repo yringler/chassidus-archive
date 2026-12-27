@@ -14,10 +14,14 @@ first"). Two ways, each recorded beside the value:
 The columns, methods and counts: ../docs/source-fields.md. Tests: test_source_fields.py.
 
 fields_map.json rule keys (`re` searches the path, with its quote marks unified):
-  speaker (unified id) | sids, drop | lang (he, yi, en) | place, place_he, place_method
+  speaker (unified id) | sids, drop (the title rules do not add a dropped sid back) | lang (he, yi, en) | place, place_he, place_method
   maamar     the maamar's opening words, placed on unified's pieces by the row's work, or its Rebbe and year
+  piece_year the maamar's year, where the archive's subjects have no such year yet
   hemshech   the opening words of the hemshech maamar
-  perek      a work whose chapter the name gives ('פרק ל"ט'); perek_first: the name itself is the chapter ('יז 2')
+  perek      a work whose chapter the name gives ('פרק ל"ט'); perek_first: the name itself is the chapter ('יז 2');
+             perek_re: the chapter is this pattern's group 1 ('Igeres HaKodesh 26c')
+  course     the name of the series the file belongs to, whatever its folder (a class whose name states its place in a run)
+  uploaded   the rule holds only for videos whose upload date starts with this pattern (one maamar taught in two years)
 """
 from __future__ import annotations
 
@@ -38,6 +42,7 @@ import archive_ids as CA  # noqa: E402
 import project as PROJ  # noqa: E402
 import archive_place as AP  # noqa: E402
 import unified_link as UL  # noqa: E402
+import english_days as ED  # noqa: E402
 
 BY = "drive-sync/scripts/source_fields.py"
 UDATA = MONO / "unified" / "data"
@@ -80,9 +85,12 @@ class Teachers:
     def __init__(self, table):
         self.rx = [(re.compile(n["re"]), n) for n in table["names"]]
 
-    def find(self, text):
-        t, got = name_key(text), []
+    def find(self, text, project=""):
+        """The names in a text. `(לפני נאום הרב X)`, what came before another man's speech, names no teacher of this one."""
+        t, got = name_key(re.sub(r"\(לפני [^)]*\)", " ", text)), []
         for rx, n in self.rx:
+            if n.get("projects") and project not in n["projects"]:
+                continue
             got += [(m.start(), m.end(), n) for m in rx.finditer(t)]
         got.sort(key=lambda g: (g[0], -(g[1] - g[0])))
         out, end = [], -1
@@ -342,11 +350,11 @@ def load_map(path, W):
     return [(re.compile(r["re"]), r) for r in rules]
 
 
-def speaker_of(W, segs, mapped):
+def speaker_of(W, segs, mapped, project=""):
     """(unified id, method, name shown when there is no id): the file name's teacher, else the nearest folder's that names one, else the map's.
     Two teachers in one name: nobody (`speaker_name` gives both)."""
     for i, s in enumerate(segs):
-        got = W.teachers.find(s)
+        got = W.teachers.find(s, project)
         if not got:
             continue
         how = "file_name" if i == 0 else "folder_name"
@@ -369,6 +377,8 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
     U, sm = W.U, {}
 
     def add(s, how):
+        if s in m.get("dropped", ()) and how.startswith("title_"):        # the map says the title's word is not its subject
+            return
         if s in placer.known and s.split(":", 1)[0] in FACET and s not in sm:
             sm[s] = how
     for s in m["sids"]:
@@ -382,6 +392,8 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
         nums = UL.find_pereks(tidy(re.sub(r"(?i)(perek \d+)[a-z]\b", r"\1", leaf))) or UL.find_pereks(text)
         if m.get("perek_first"):
             nums = [n for n in (UL.heb_or_int(x) for x in re.findall(r"(?<![א-ת])[א-ת]{1,2}(?![א-ת])", MEDIA.sub("", leaf))) if n]
+        if m.get("perek_re"):
+            nums = [int(x) for x in re.findall(m["perek_re"], leaf)]
         for n in nums:
             add(f"sec:{m['perek']}:{n}", "title_chapter")
     farb = "genre:farbrengen" in sm
@@ -400,6 +412,9 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
             if f == "parsha" and (farb or works):
                 continue
             add(s, "title_classifier")
+    if not any(s.startswith(("cal:", "work:")) for s in sm) and "genre:maamar" not in sm and not EN_DATE.search(leaf):
+        for s in ED.english_days(re.sub(r"\([^)]*\)", " ", MEDIA.sub("", leaf))):        # 'Gimmel Tammuz Farbrengen', '24 Teves'
+            add(s, "title_english_day")
     for w in ("torah_or", "likkutei_torah"):        # the section the title's parsha is, where the map names none
         if f"work:{w}" in sm and not any(s.startswith(f"sec:{w}:") for s in sm):
             for x in {x for t in segs[:2] for x in U.c.parsha_of(re.sub(r".*?פרשת\s+", "", tidy(t)).split("[")[0].split(" - ")[0].strip()) or []}:
@@ -433,7 +448,8 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
         for text, how in ((m.get("maamar"), "folder_map"), (dh, "dibur_title")):
             if not text:
                 continue
-            got, drop = placer.dibur(key, f'ד"ה {text}', "", pick("work:"), pick("sec:"), pick("rebbe:"), pick("year:"), speaker=spk)
+            got, drop = placer.dibur(key, f'ד"ה {text}', "", pick("work:"), pick("sec:"), pick("rebbe:"),
+                                    pick("year:") or ([f"year:{m['piece_year']}"] if m.get("piece_year") else []), speaker=spk)
             for s0, m0 in got:
                 if m0.endswith("_new"):
                     placer.said.setdefault(s0, text)       # the words as written, for the new piece's label
@@ -504,7 +520,7 @@ def videos(proj, items):
         pl, pos = min(inside, key=lambda x: (x[0]["videos"], x[0]["pn"])) if inside else (None, None)
         title = re.sub(r"[/\\]", "-", it["title"])
         out.append({"key": it["key"], "drive_id": "", "video_id": r["video_id"], "drive_path": f"{pl['title'].replace('/', '-')}/{title}" if pl else title,
-                    "pl_pos": pos, "duration_s": r["out_duration_s"] or r["duration_s"], "public_url": (r2.get(r["video_id"]) or {}).get("public_url") or PROJ.public_url(PROJ.load_config(proj), r["r2_key"]), "r2_audio_key": r["r2_key"],
+                    "pl_pos": pos, "playlists": sorted({p["pn"] for p, _pos in inside}), "duration_s": r["out_duration_s"] or r["duration_s"], "public_url": (r2.get(r["video_id"]) or {}).get("public_url") or PROJ.public_url(PROJ.load_config(proj), r["r2_key"]), "r2_audio_key": r["r2_key"],
                     "output_size_bytes": r["bytes"], "content_type": "audio/mpeg", "match_verdict": m.get("verdict") or "",
                     "same_as": m.get("same_as") or "", "match_score": m.get("score"), "extra_s": m.get("extra_s"),
                     "uploaded": r["yt_upload_date"]})
@@ -544,10 +560,11 @@ def build(name, W):
         segs = [s for s in raw[::-1]]
         m = {"sids": []}
         for rx, r in rules:
-            if rx.search(path):
+            if rx.search(path) and re.match(r.get("uploaded", ""), f.get("uploaded") or ""):
+                m["dropped"] = [*m.get("dropped", []), *r.get("drop", [])]
                 m["sids"] = [s for s in m["sids"] if s not in r.get("drop", [])] + [s for s in r.get("sids", []) if s not in m["sids"]]
-                m.update({k: v for k, v in r.items() if k not in ("re", "sids", "drop")})
-        spk, spk_how, spk_name = (m["speaker"], "folder_map", "") if m.get("speaker_fixed") else speaker_of(W, segs, m.get("speaker"))
+                m.update({k: v for k, v in r.items() if k not in ("re", "sids", "drop", "uploaded")})
+        spk, spk_how, spk_name = (m["speaker"], "folder_map", "") if m.get("speaker_fixed") else speaker_of(W, segs, m.get("speaker"), name)
         sm, hem = subjects_of(W, placer, f["key"], segs, m, spk, stats)
         if hem:
             hems.append({"key": f["key"], **hem})
@@ -557,6 +574,15 @@ def build(name, W):
         y, mo, d, where = class_date([MEDIA.sub("", s) for s in segs], loose="genre:farbrengen" in sm or not any(s.startswith(("work:", "genre:maamar")) for s in sm))
         video = bool(f.get("video_id"))
         ceiling = f["uploaded"] if video else (items.get("drive:" + f["drive_id"], {}).get("modified") or "")[:10] or None
+        by_upload = False
+        if video and not y and "genre:farbrengen" in sm:         # the day the title names, when it had just been
+            named = [s for s, h in sm.items() if h == "title_english_day"]
+            got = ED.near_upload(named[0], ceiling, W.U.D.to_gregorian, W.U.D.hebrew_year_of) if len(named) == 1 else None
+            if got:
+                y, by_upload = got[0], True
+                if named[0] not in MULTI_DAY:
+                    mo, d = int(named[0][4:6]), int(named[0][7:9])
+                stats["day_by_upload"] += 1
         g = W.U.D.to_gregorian(y, mo, d) if mo else None
         if y and ceiling and W.U.D.new_year(y) > datetime.date.fromisoformat(ceiling).toordinal() + 30:
             stats["date_after_file"] += 1       # the file was stored before that year began: the year is of something else
@@ -575,10 +601,10 @@ def build(name, W):
         row.update({
             "subject_methods": sm, "place": m.get("place") or "", "place_he": m.get("place_he") or "",
             "place_method": (m.get("place_method") or "folder_map") if m.get("place") else "",
-            "folder": "/".join(raw[:-1]), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
+            "folder": "/".join(raw[:-1]), "in_course": m.get("course", ""), "playlists": f.get("playlists", []), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
             "taught_year": y, "recorded_date": g.isoformat() if g else None,
             "recorded_cal": None, "date_precision": "day" if g else "hebrew_year" if y else None,
-            "date_method": f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": ("youtube_upload_date" if video else "source_file_date") if ceiling else "",
+            "date_method": "title_day_and_upload" if by_upload else f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": ("youtube_upload_date" if video else "source_file_date") if ceiling else "",
             "spoken_lang": lang, "spoken_lang_method": lhow, "duration_s": round(f["duration_s"]), "quality": q, "audio_status": "ok",
             "audio_bytes": f["output_size_bytes"], "audio_mime": f["content_type"],
             "same_as_src": src, "same_as_id": sid, "same_as_method": how, "same_as_tier": tier,
@@ -594,6 +620,9 @@ def build(name, W):
                 sm[row["recorded_cal"]] = "class_day"
         if longer:
             fill_from_contained(W, row, W.known, stats)
+        if "genre:farbrengen" in row["genre"] and row["taught_year"] and not row["year"] and f'year:{row["taught_year"]}' in W.known:
+            row["year"] = [f'year:{row["taught_year"]}']            # a farbrengen is its own text: its year is when it was held, as in every source
+            sm[row["year"][0]] = "farbrengen_class_year"
         located.append({"key": f["key"], "kind": "youtube" if video else "drive", "id": f.get("video_id") or f["drive_id"], "r2_key": f["r2_audio_key"],
                       "public_url": f["public_url"], "bytes": f["output_size_bytes"], "mime": f["content_type"]})
         if video:
@@ -616,7 +645,7 @@ def build(name, W):
     series = series_of(name, rows, W, stats, labels, json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("series_names", {}))
     for r in rows:                      # 'VENCHO: 2', 'מלוקט ד: 05' -> the maamar's name
         s = next((s for s in series if s["series_key"] == r["series_key"]), None)
-        if r["title_method"] in ("folder_and_file", "playlist_and_title") and s and s["name_method"] not in ("drive_folder", "playlist"):
+        if r["title_method"] in ("folder_and_file", "playlist_and_title") and s and s["name_method"] not in ("drive_folder", "playlist", "title_map"):
             r["title"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}'
             r["title_method"] = "series_and_title" if r["video_id"] else "series_and_file"
     language_from_audio(rows, stats)
@@ -684,35 +713,39 @@ def series_of(name, rows, W, stats, labels, series_names):
     file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event."""
     groups = collections.defaultdict(list)
     for r in rows:
-        if r["unified_speaker_id"] is not None and r["folder"]:
-            groups[(r["folder"], r["unified_speaker_id"])].append(r)
+        if r["unified_speaker_id"] is not None and (r["folder"] or r["in_course"]):
+            groups[(r["in_course"] or r["folder"], r["unified_speaker_id"], bool(r["in_course"]))].append(r)
     ord_ = {r["sid"]: r.get("ord") or 0 for r in W.subject_rows}
     out = []
-    for (folder, spk), mem in groups.items():
+    for (folder, spk, course), mem in groups.items():
         last = folder.split("/")[-1]
         if len(mem) < 2 or last in ("התוועדויות", "1", "באידיש", "בעברית") or re.fullmatch(r"תשפ\"?.", last):
             continue
-        skey = f"{CA.IDS.hash_key(name + '|' + folder + '|' + str(spk)):x}"
+        skey = f"{CA.IDS.hash_key(name + ('|course:' if course else '|') + folder + '|' + str(spk)):x}"
         nums = [r["part_no"] for r in mem]
         by_no = None not in nums and (len(set(nums)) == len(nums) or any("title_chapter" in r["subject_methods"].values() for r in mem))
         dated = all(r["recorded_date"] for r in mem)
         mem.sort(key=lambda r: (min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0,
                                 r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", r["pl_pos"] or 0, natural(r["path"])))
+        if course:                  # a run of classes in the order he gave them; the parts of one upload day by their numbers
+            mem.sort(key=lambda r: (r["date_ceiling"] or "", r["part_no"] or 0, natural(r["path"])))
         video = all(r["video_id"] for r in mem)
         for i, r in enumerate(mem, 1):
-            r["series_key"], r["series_method"], r["series_pos"] = skey, "playlist_speaker" if video else "folder_speaker", i
+            r["series_key"], r["series_method"], r["series_pos"] = skey, "title_course" if course else "playlist_speaker" if video else "folder_speaker", i
         sids = sorted(set.intersection(*[set(r["subject_methods"]) for r in mem]))
         segs = folder.split("/")[::-1]
         label = folder_label(["", *segs]) or clean(segs[0])
         less = without_teacher(W, label)
         shape = "occasion" if "genre:farbrengen" in sids else "section" if any(s.startswith("piece:") for s in sids) else "course" if any(s.startswith("work:") for s in sids) else "collection"
         pcs = [s for s in sids if s.startswith("piece:")]
-        given = next((v for k, v in series_names.items() if re.search(k, tidy(folder))), None)
+        given = folder if course else next((v for k, v in series_names.items() if re.search(k, tidy(folder))), None)
         if not pcs and (given == "" or (given is None and not less)):       # the folder is only the teacher's name: his miscellany, no series
             for r in mem:
                 r["series_key"], r["series_method"], r["series_pos"] = "", "", None
             continue
-        if len(pcs) == 1:                     # the whole folder is one maamar: its name in the archive says more than 'מלוקט ד'
+        if course:
+            sname, show = folder, "title_map"
+        elif len(pcs) == 1:                     # the whole folder is one maamar: its name in the archive says more than 'מלוקט ד'
             y = next((int(s[5:]) for s in sids if s.startswith("year:")), None)
             sname, show = f'ד"ה {labels[pcs[0]].split(" - ")[0]}' + (f" {year_word(y)}" if y else ""), "piece_label"
         elif given:
@@ -722,7 +755,7 @@ def series_of(name, rows, W, stats, labels, series_names):
             if "genre:farbrengen" in sids and "התוועד" not in sname and not re.search("[a-z]", sname):
                 sname = "התוועדות " + sname
         out.append({"key": CA.IDS.hash_key(f"{name}-series|{skey}"), "series_key": skey, "name": sname, "name_method": show,
-                    "folder": folder, "speaker_id": spk, "sids": sids, "members": len(mem), "hours": round(sum(r["duration_s"] for r in mem) / 3600, 1),
+                    "folder": "" if course else folder, "speaker_id": spk, "sids": sids, "members": len(mem), "hours": round(sum(r["duration_s"] for r in mem) / 3600, 1),
                     "shape": shape, "shape_method": "folder_subjects", "work": CA.deepest_work(sids), "lang": None, "lang_method": ""})
     # one name twice (the same maamar taught in three years, or in two cities): the year it was taught, the place, else the outer folder
     seen, mem_of = collections.defaultdict(list), collections.defaultdict(list)
@@ -782,6 +815,7 @@ def write(name, rows, series, minted, hems, stats, located):
     for r in rows:
         r.pop("path", None)
         r.pop("folder", None)          # items.drive_path and series.folder have it
+        r.pop("in_course", None)       # series_key and its name
         r.pop("pl_pos", None)          # the video's place in the playlist: series_pos has the order
     for p in minted:
         p["key"] = CA.IDS.hash_key(p["sid"])

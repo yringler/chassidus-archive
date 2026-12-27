@@ -1,0 +1,66 @@
+{
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "layout_version":1,
+ "root":"alperowitz/audio/",
+ "files":751,
+ "by_kind":{
+  "drive":751
+ },
+ "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
+ "speaker_method":{
+  "speaker_name_en":751
+ },
+ "work_method":{
+  "genre":18,
+  "none":1,
+  "work_label":732
+ },
+ "section_method":{
+  "cal_label":16,
+  "none":85,
+  "section_label":650
+ },
+ "series_method":{
+  "few":4,
+  "none":14,
+  "repeats":157,
+  "translit":576
+ },
+ "file_prefix_method":{
+  "class_day":5,
+  "series_pos":715,
+  "source_date":31
+ },
+ "title_method":{
+  "latin":222,
+  "translit_dict":370,
+  "translit_dict_cut":25,
+  "translit_letters":94,
+  "translit_letters_cut":40
+ },
+ "folders":{
+  "speakers":1,
+  "works":7,
+  "leaf":97
+ },
+ "leaf_files":{
+  "max":54,
+  "median":3,
+  "one_file":21,
+  "over_100":0
+ },
+ "largest_leaf_folders":[["Reb Zushe Alperovitz/Shaar HaYichud VehaEmunah",54],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5664/DH Tiku BaChodesh 5664 (5762)",43],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5664/DH Tiku BaChodesh 5664",40],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5708/Sefer HaMaamarim 5708",38],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5661/DH Tiku BaChodesh 5661 (5770)",32],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5661/DH Tiku BaChodesh 5661 (5780)",22],["Reb Zushe Alperovitz/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 2 Kislev-Shevat/DH Padah B'Shalom 5726",22],["Reb Zushe Alperovitz/Sefer HaMaamarim Melukat",20],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5659/DH Lulav V'Arvah 5659",19],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5659/Sefer HaMaamarim 5659",16],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5659/DH Yom Tov Shel Rosh Hashanah 5659 (5772)",16],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5659/DH Yechayeinu MiYomayim 5659",16],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5661/DH Tiku BaChodesh 5661 (5773)",15],["Reb Zushe Alperovitz/Sefer HaMaamarim Melukat/Sefer HaMaamarim Melukat, Vol. 4 Tammuz-Elul/DH Gadol Yehi Kavod HaBayis 5722",15],["Reb Zushe Alperovitz/Sefer HaMaamarim/Sefer HaMaamarim 5661/DH Tiku BaChodesh 5661 (5766)",14]],
+ "largest_speakers":[["Reb Zushe Alperovitz",751]],
+ "without_speaker":0,
+ "without_subject":1,
+ "by_category":{
+  "Sefer HaMaamarim":292,
+  "Sefer HaMaamarim Melukat":269,
+  "Likkutei Amarim":78,
+  "Shaar HaYichud VehaEmunah":54,
+  "Hemshech Samach Vov":39,
+  "Farbrengens":18,
+  "Uncategorized":1
+ },
+ "max_key_chars":230
+}

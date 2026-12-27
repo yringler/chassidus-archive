@@ -1,0 +1,16 @@
+{
+ "dataset":"r2_layout",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":300,
+ "rows":751,
+ "bytes":573033,
+ "fields":["key","kind","id","r2_key","layout_version","speaker_folder","speaker_method","work_folder","work_method","section_folder","section_method","series_folder","series_method","year_folder","file_name","file_prefix_method","title_method","assigned"],
+ "built_by":"drive-sync/scripts/r2_layout.py",
+ "shards":[
+  {"file":"ids-37262001-411637063075.jsonl","rows":300,"key_min":37262001,"key_max":411637063075,"bytes":227887,"sha256":"abc20c4a46f5b4874c4d13793070a77bdd86a68ba156b9845fd672a62c9b87d1"},
+  {"file":"ids-412613422995-858821995267.jsonl","rows":300,"key_min":412613422995,"key_max":858821995267,"bytes":229683,"sha256":"be5727cccf3346cf156e98f37322fb288a93b19d3d5cb7533b5933a39f295a67"},
+  {"file":"ids-860365302213-1097281138808.jsonl","rows":151,"key_min":860365302213,"key_max":1097281138808,"bytes":115463,"sha256":"696c5e3b90cf8287ac7af8712bcee180d5b746e5d7f8a796572c565de25936db"}
+ ]
+}
