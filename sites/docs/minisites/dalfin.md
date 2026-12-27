@@ -1,8 +1,30 @@
 # dalfin — הרב חיים דלפין
 
-Plan for a mini-site at `/dalfin/`. **Not built yet. Approved by the owner on 2026-12-27: the data first, then the site, shown to the owner before it goes live.** Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
+Mini-site at `/dalfin/` ([../../minisites/sites/dalfin/README.md](../../minisites/sites/dalfin/README.md)). **Built 2026-12-27, waiting for the owner to look at it before it goes live** (approved that day: the data first, then the site). Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (678.6 counted hours); the owner asked for a plan on 2026-12-27.
 
 Measured on 2026-12-27 on data build `f0d77e65cc6c71a6` (main at a6955ed2). **[V]** is counted from fields. **[T]** is counted for this plan by reading titles and playlists, because no field says it yet: those counts will move a little when the fields exist, and no site code may repeat that reading.
+
+The sections below are the plan as measured before the data work; what was built, and where it differs, is here.
+
+## As built
+
+Data build `9ebef6413256ee21` (pipeline d1-21, with the course, chapter, occasion and playlist fields). 1,503 recordings, 678.6 h, 74 pages **[V]**:
+
+| Page | Holds [V] |
+|---|---|
+| `/class/`, `/class/by-author/` | 851 recordings, 473 h: 55 courses, and 5 classes the data puts in no course |
+| `/tanya/` and its parts | 339 of those, 154 of them by part (Shaar HaYichud 8, Igeres HaTeshuvah 31, Igeres HaKodesh 81, Kuntres Acharon 36; two classes are on two parts); 185 with no chapter yet, by month |
+| `/farbrengens/` | 146 recordings, 82 h; 97 under a day of the year, 49 with no day in the data |
+| `/history/` | 509 recordings, 124 h, in seven rooms; three are also farbrengens |
+
+Different from the plan:
+
+- **A course runs by the day posted, not by `series_pos`.** Up to 2023 the two agree; from 2024 many of his playlists run newest first, or mixed (*Hechaltzu* starts with its last class). A series numbered nearly throughout (`part_no`) runs by its own numbers.
+- **`/history/` holds the interviews,** as rooms made from the channel's playlists (`drive.playlists`, carried since d1-21). There is no `/interviews/` by guest: no field names the guest.
+- **No class number in front of a title.** Most titles already have it, and `series_pos` is the playlist's number, not the class's.
+- **No `/hebrew/` yet** (item 6 below), and nothing to change on the `english` site until the language is there.
+
+Still missing in the data: the chapter of 185 Tanya classes (item 2); the first class on Mitzvas Tzitzis, which is not in his playlist and so in no course, with four other single classes; the people in the history talks (item 4); the day of 49 farbrengens; the language (item 6); the eight talks counted twice (item 7).
 
 ## What the measuring showed
 
@@ -87,11 +109,11 @@ The class meets about four days a week, and a new video waits for a decision bef
 
 ## Visual theme: a desk diary
 
-A diary with a page for each class: cream paper, aubergine-grey cloth, and a saffron ribbon that marks the current day, the playing row and progress. Web Awesome `default / default / purple / light`, `brand_key` `#5f4b66` (contrast still to be checked), Fraunces and IBM Plex Sans Hebrew.
+A diary with a page for each class: cream paper, aubergine-grey cloth, and a saffron ribbon that marks the current day, the playing row and progress. Web Awesome `default / default / purple / light`, `brand_key` `#5f4b66` (white on it 7.8:1), Fraunces and IBM Plex Sans Hebrew.
 
 ## Acceptance
 
 - The build's total equals `speakers.json` for 10052, and every recording is on at least one page (the build fails otherwise).
 - Each door counts exactly the rows of the page it opens.
-- No recording of the daily class is without a course.
+- A recording of the daily class without a course is listed as such on `/class/` (5).
 - No `page/` directory; `check:consumable`, `check:pages`, `check:heights` and `check:sources` pass.

@@ -1,0 +1,68 @@
+{
+  "slug": "dalfin",
+  "name_from": "speaker",
+  "short_name": {"he": "ר' חיים דלפין", "en": "R' Chaim Dalfin"},
+  "aka": ["Dalfin", "דלפין", "Practical Chasidus"],
+  "tagline": {
+    "he": "שיעור יומי בחסידות, מאמר אחר מאמר, לצד התוועדויות ותולדות חב״ד",
+    "en": "A daily class in Chassidus, one text after another, with farbrengens and Chabad history"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "ltr",
+  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
+  "brand_key": "#5f4b66",
+  "fonts": ["fraunces", "ibm-plex-sans-hebrew"],
+  "select": {"speaker": 10052},
+  "footer_links": [
+    {"href": "https://www.youtube.com/@rabbidalfin2301", "label": {"en": "Rabbi Dalfin's YouTube channel", "he": "ערוץ היוטיוב של הרב דלפין"}}
+  ],
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/class/", "label": {"en": "The daily class", "he": "השיעור היומי"}, "sub": {"en": "Every course in the order he taught it, from the first class to the newest", "he": "כל קורס לפי הסדר שבו נלמד, מהשיעור הראשון עד החדש ביותר"}},
+        {"href": "/farbrengens/", "label": {"en": "Farbrengens", "he": "התוועדויות"}, "sub": {"en": "By the day of the year, from Tishrei", "he": "לפי ימי השנה, מתשרי"}},
+        {"href": "/history/", "label": {"en": "History and people", "he": "תולדות ואנשים"}, "sub": {"en": "Talks on Chabad history, tributes, interviews and memories", "he": "שיחות על תולדות חב״ד, דברים לזכרם, ראיונות וזיכרונות"}}
+      ]
+    }},
+
+    {"path": "/class/", "module": "site:class", "title": {"en": "The daily class", "he": "השיעור היומי"}, "nav": {"en": "Daily class", "he": "השיעור היומי"},
+      "params": {"by": "year", "intro": {"en": "One class most weekdays, about half an hour, working through a whole text before starting the next. The courses are in the order they began, under the year of the first class.", "he": "שיעור אחד כמעט בכל יום חול, כחצי שעה, טקסט שלם עד סופו ורק אז הבא אחריו. הקורסים לפי הסדר שבו התחילו, תחת השנה של השיעור הראשון."}}},
+    {"path": "/class/by-author/", "module": "site:class", "title": {"en": "The daily class, by author", "he": "השיעור היומי לפי בעל המאמר"},
+      "params": {"by": "author", "intro": {"en": "The same courses by whose text he is teaching.", "he": "אותם קורסים, לפי מחבר הטקסט הנלמד."}}},
+    {"path": "/class/:course/", "module": "site:course"},
+
+    {"path": "/tanya/", "module": "site:tanya", "title": {"en": "Tanya", "he": "תניא"}, "nav": {"en": "Tanya", "he": "תניא"},
+      "params": {
+        "intro": {"en": "His Tanya classes by part and chapter. A number opens the classes on that chapter or letter.", "he": "שיעורי התניא שלו לפי חלק ופרק. כל מספר פותח את השיעורים על אותו פרק או אותה אגרת."},
+        "parts": [
+          {"key": "shaar-hayichud", "work": "work:tanya/shaar_hayichud"},
+          {"key": "igeres-hateshuva", "work": "work:tanya/igeres_hateshuva"},
+          {"key": "igeres-hakodesh", "work": "work:tanya/igeres_hakodesh"},
+          {"key": "kuntres-acharon", "work": "work:tanya/kuntres_acharon"}
+        ]
+      }},
+    {"path": "/tanya/:part/", "module": "site:tanya"},
+
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"en": "Farbrengens", "he": "התוועדויות"}, "nav": {"en": "Farbrengens", "he": "התוועדויות"},
+      "params": {"intro": {"en": "By the day of the year each one was held for, from Tishrei. An evening recorded in several videos is one entry, its parts in order.", "he": "לפי היום בשנה שבו נערכה כל התוועדות, מתשרי. ערב שהוקלט בכמה סרטונים הוא פריט אחד, חלקיו לפי הסדר."}}},
+
+    {"path": "/history/", "module": "site:history", "title": {"en": "History and people", "he": "תולדות ואנשים"}, "nav": {"en": "History", "he": "תולדות"},
+      "params": {
+        "intro": {"en": "Single talks rather than a course: mostly Chabad history and the people in it, kept in the rooms his own playlists make.", "he": "שיחות בודדות ולא קורס: רובן על תולדות חב״ד ואנשיה, לפי רשימות ההשמעה שלו."},
+        "rooms": [
+          {"key": "rebbe-and-family", "playlists": [61], "first": true, "label": {"en": "The Rebbe and family", "he": "הרבי ובני משפחתו"}},
+          {"key": "history", "playlists": [68, 73, 53, 66], "label": {"en": "Chabad history", "he": "תולדות חב״ד"}},
+          {"key": "tributes", "playlists": [70, 37, 35, 10], "label": {"en": "Tributes", "he": "דברים לזכרם"}},
+          {"key": "interviews", "playlists": [51, 69, 41], "label": {"en": "Interviews", "he": "ראיונות"}},
+          {"key": "aron-dalfin", "playlists": [20], "order": "series", "label": {"en": "Reb Aron Dalfin", "he": "ר' אהרן דלפין"}},
+          {"key": "chassidus-channel", "source": "ytchassidus", "label": {"en": "From the @chassidus channel", "he": "מערוץ ‎@chassidus"}},
+          {"key": "more", "rest": true, "label": {"en": "More talks", "he": "שיחות נוספות"}}
+        ]
+      }},
+    {"path": "/history/:room/", "module": "site:history"},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+  ]
+}
