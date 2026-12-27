@@ -23,6 +23,7 @@ The owner asked for it on 2026-12-27, when the npm package with the texts got th
 - **A class's year** is `pass.year`, else `class_date.taught_year`. The 57 recordings of Otzer HaChassidus state none and stand together as one set (`otzer`).
 - **The introduction's address** is `hakdamah`, as in the texts, and not its slug (`modules/lib.ts` `keyOf`).
 - The page of the sefer on `/reb-chaim-shalom/` links here (`own` on its `/sefarim/:key/` route).
+- **The printed sefer.** Every page's footer and the about page link to it in Kehot's store (`footer_links`; the owner, 2026-12-27).
 
 ## Follow along
 How the text and the places are made, and how accurate they are: [../../../texts/docs/follow-derech-chaim.md](../../../texts/docs/follow-derech-chaim.md). The text was read from a scan, so the credit under it says that some words may be wrong (`FollowChapter.scan`). It ends at chapter 16; when a later version of the package has more, `section_count` in `unified/data/vocab/works.json` and the refiling of the 21 classes come first, and the chapters then appear by themselves.

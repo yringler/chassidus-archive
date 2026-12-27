@@ -10,7 +10,7 @@ The counts on each page are computed when the site is built, from the archive's 
 
 ## Follow along in the text
 
-Every one of [the chapters](/derech-chaim/chapters/) has its text. Play a class there, and AI marks the place as the teacher reads. The text is the Kehot edition of 2012. A computer read it from a scan, so some words may be wrong, and it goes no further than chapter 16.
+Every one of [the chapters](/derech-chaim/chapters/) has its text. Play a class there, and AI marks the place as the teacher reads. The text is the Kehot edition of 2012. A computer read it from a scan, so some words may be wrong, and it goes no further than chapter 16. The [printed sefer](https://store.kehotonline.com/mobile/prodinfo.asp?number=HMR-DERE) is sold by Kehot.
 
 ## Sources
 

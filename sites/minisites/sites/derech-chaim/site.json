@@ -191,5 +191,14 @@
  ],
  "progress": {
   "work": "work:derech_chaim"
- }
+ },
+ "footer_links": [
+  {
+   "href": "https://store.kehotonline.com/mobile/prodinfo.asp?number=HMR-DERE",
+   "label": {
+    "he": "לקניית הספר הנדפס, מקה״ת",
+    "en": "Buy the printed sefer from Kehot"
+   }
+  }
+ ]
 }
