@@ -48,7 +48,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1399,
+  "distinct": 1420,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10000",
    "https://archive.shiurim.torahlearningtools.com/r/10001",
@@ -59,6 +59,7 @@
  },
  "source_links": {
   "chassidus-content.com": 1392,
-  "drive.google.com": 7
+  "drive.google.com": 7,
+  "www.youtube.com": 21
  }
 }
