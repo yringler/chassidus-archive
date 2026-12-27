@@ -79,3 +79,11 @@ The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +36
 | Reb Yakov Moshe Wallberg (44) | 254.1 → 299.5 | under 300 h, by half an hour: he crosses with the next recording |
 
 The largest gains among speakers with a site: Gopin +1,169 h, Alperovitz +804, Kaplan +183, Klyne +173 and R' Chaim Shalom Deitsch +110. Reb Leima Wilhelm (no site; `hemshechim`) gains 210 h, nearly all Hemshech Ayin-Beis.
+
+**After the copied YouTube channels (2026-12-26).** The videos of Rabbi Dalfin's, Heichal Menachem Monsey's and Mayonei Yisroel's channels entered the data build. Counted hours on 2026-12-27.
+
+| Speaker (id) | Hours | Verdict |
+|---|---|---|
+| Rabbi Chaim Dalfin (10052) | 678.6 (about 6 before his channel) | newly over 300 h. Own site proposed; the owner asked for a plan (2026-12-27): [`dalfin`](dalfin.md). Not built: 70% of his channel's hours are one daily class through whole texts, which no page shows, and 769 of his 1,503 recordings are on no mini-site |
+| Rabbi Naftali Erlanger (10005) | 319.9 | as above: no site proposed, pending owner review |
+| Reb Yakov Moshe Wallberg (44) | 299.8 | under 300 h: not considered |
