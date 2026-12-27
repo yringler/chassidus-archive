@@ -24,6 +24,14 @@
       "about": "how to run, action rules, manifest schema, tags, failure handling, timing, adding a project in 5 steps"
     },
     {
+      "path": "docs/settled-pairs.md",
+      "about": "flagged copies settled from full transcripts: rule, steps, columns of <project>/data/settled_pairs.jsonl, evidence"
+    },
+    {
+      "path": "scripts/settle.py",
+      "about": "transcripts/scripts/vast/same_talk.py results -> <project>/data/settled_pairs.jsonl, read by source_fields.py"
+    },
+    {
       "path": "scripts/sync.py",
       "about": "the sync: crawl -> catalog -> plan vs R2 manifest by drive_id -> download/normalize/upload, move, retag, delete; writes data/audio/files/ shards, uploads catalog files.json/series.json"
     },

@@ -147,6 +147,7 @@ export const STRINGS = {
   lvl_part: ['By part', 'לפי חלק'],
   lvl_book: ['By book', 'לפי ספר'],
   lvl_album: ['By album', 'לפי אלבום'],
+  lvl_playlist: ['By playlist', 'לפי רשימת השמעה'],
   lvl_person: ['By person', 'לפי אישיות'],
   lvl_genre: ['By kind', 'לפי סוג'],
   lvl_letter: ['By letter', 'לפי אות'],

@@ -60,6 +60,10 @@
    "about": "commands for an update"
   },
   {
+   "path": "data/settled_pairs.jsonl",
+   "about": "flagged copies settled from the transcripts: copy, longer, different or open (drive-sync/docs/settled-pairs.md)"
+  },
+  {
    "path": "data/archive_ids/",
    "about": "the archive's fields per copied file: teacher, subjects, series, part, date, place, audio link (drive-sync/docs/source-fields.md)"
   },

@@ -61,6 +61,10 @@
    "about": "where each uploaded mp3 is in R2"
   },
   {
+   "path": "data/settled_pairs.jsonl",
+   "about": "flagged copies settled from the transcripts: copy, longer, different or open (drive-sync/docs/settled-pairs.md)"
+  },
+  {
    "path": "data/archive_ids/",
    "about": "the archive's fields per copied file and video: teacher, subjects, series, part, date, place (drive-sync/docs/source-fields.md)"
   },

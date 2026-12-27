@@ -14,7 +14,7 @@
  * 400 rows is outlined again by part, then by series).
  * A teacher whose own site lists his classes (`own_site`) gets a page of his subjects there instead (ownsite.ts, owner
  * decision 2026-12-22). When most of a teacher's series hold one class, those classes are joined in one group.
- * params (site:teacher): own_site?: {<speaker id>: slug}; sites?: {<speaker id>: "/<slug>/"} (a link to his own site); outline? (levels after the sefer; default ["part", "series"]).
+ * params (site:teacher): own_site?: {<speaker id>: slug}; sites?: {<speaker id>: "/<slug>/"} (a link to his own site); outline? (levels after the sefer; default ["part", "series", "playlist"]).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
@@ -120,7 +120,7 @@ export const teacher: ModuleDef = {
         path: base,
         title,
         vars,
-        levels: [seferLevel(ctx), ...outlineLevels(ctx, route.params ?? {}, ['part', 'series'])],
+        levels: [seferLevel(ctx), ...outlineLevels(ctx, route.params ?? {}, ['part', 'series', 'playlist'])],
         stamp: { id, all } satisfies Stamp,
         leaf: (rs, at) => {
           const ps = parts(ctx, rs);

@@ -56,7 +56,8 @@ def held_by_main(src, r):
         if not r.get("main_method"):
             return []
         s = r["src"]
-        return [f"{'cn' if s == 'chasidut' else 'yt' if s == 'yt' else 'dr' if s in DRIVES else 'rid'}:{r['id']}"]
+        other = {"chasidut": "cn", "yt": "yt", "gurari": "gu", "baras": "ba", "zichronos": "zi", "yoelchazara": "yk"}
+        return [f"{'dr' if s in DRIVES else other.get(s, 'rid')}:{r['id']}"]
     if not r.get("main_method"):
         return []
     code = {"chasidut": "cn", "yt": "yt"}
@@ -157,6 +158,11 @@ def targets():
             continue
         out.append(_bare("zi", z["key"], z["audio_url"], z.get("dur_sec"), z.get("audio_bytes"), *catalog(ztr(z), "lang"),
                          z.get("title")))
+    for q in copy_of:                   # a longer version inside a longer one still: the longest is the target
+        seen = {q}
+        while copy_of[q] in copy_of and copy_of[q] not in seen:
+            seen.add(copy_of[q])
+            copy_of[q] = copy_of[copy_of[q]]
     for t in out:
         t["copy_of"] = copy_of.get(t["qid"])
         t["niggun"] = is_niggun(t["genre"])

@@ -1,0 +1,18 @@
+{
+ "dataset":"dr",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":566,
+ "bytes":398204,
+ "fields":[
+  "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
+  "flags","uploaded"
+ ],
+ "built_by":"transcripts/scripts/store.py",
+ "shards":[
+  {"file":"ids-000001-000373.jsonl","rows":373,"key_min":1,"key_max":373,"bytes":261655,"sha256":"23dc3c5ad37298407a22cd97e4178dcaee04ade305af131fbe3e39f4e666d868"},
+  {"file":"ids-000374-000566.jsonl","rows":193,"key_min":374,"key_max":566,"bytes":136549,"sha256":"d9599f1aa7e9fff6890edeb7d69f73c49983ef95da0893573238bb11f079bb16"}
+ ]
+}

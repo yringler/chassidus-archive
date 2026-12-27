@@ -151,7 +151,7 @@ export const DriveFieldsC = obj({
   subject_methods: rec(lit('folder_map', 'title_classifier', 'title_chapter', 'title_parsha_section', 'title_english_day', 'farbrengen_class_year', 'class_day', 'work_parent', 'work_rebbe', 'work_genre', 'piece_section', 'from_contained_copy',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_new', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section')),
   quality: arr(lit('stub')), playlists: arr(obj({ pn: int, name: str })),
-  same_as: nul(obj({ src: str, id: int, method: lit('audio_longer', 'audio_partial', 'audio_unclear', 'audio_longer_other_teacher'), tier: lit('A', 'B'), score: nul(num) })),
+  same_as: nul(obj({ src: str, id: int, method: lit('audio_longer', 'transcript_longer', 'audio_partial', 'audio_unclear', 'audio_longer_other_teacher'), tier: lit('A', 'B'), score: nul(num) })),
 }, ['playlists']);
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({

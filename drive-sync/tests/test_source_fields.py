@@ -112,6 +112,7 @@ def test_committed():
         files = {r["key"] for r in F.table(d / "audio/files") if r["status"] == "uploaded"}
         items = {r["item_id"]: r["key"] for r in shards.read_shards(str(d / "items"))}
         files |= {items["yt:" + r["video_id"]] for r in F.table(d / "youtube/audio_pass") if r["state"] == "uploaded"}      # the channel's videos in R2
+        files -= {k for k, r in F.settled(root / p).items() if r["outcome"] == "copy"}          # the transcripts found them to be copies
         assert {r["key"] for r in rows} == files and len(rows) == len(files), p
         at = {r["key"]: r for r in shards.read_shards(str(d / "r2"))}
         assert set(at) == files and all(x["public_url"].startswith("https://") and x["r2_key"].startswith(p + "/") for x in at.values()), p

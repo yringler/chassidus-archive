@@ -2,28 +2,28 @@
  "project":"dalfin",
  "built_by":"drive-sync/scripts/source_fields.py",
  "coverage":{
-  "recordings":1478,
-  "hours":672.4,
-  "speaker":[1478,672.4],
-  "spoken_lang":[0,0.0],
+  "recordings":1469,
+  "hours":669.5,
+  "speaker":[1469,669.5],
+  "spoken_lang":[1436,655.8],
   "taught_year":[81,48.8],
   "class_day":[69,44.0],
   "work":[628,334.9],
   "section":[313,166.7],
   "piece":[203,114.0],
-  "subject_any":[1475,671.7],
+  "subject_any":[1466,668.8],
   "series":[948,492.3],
-  "part":[738,367.5],
-  "genre":[558,321.2],
+  "part":[737,367.4],
+  "genre":[557,320.8],
   "event_of_farbrengens":[74,47.7],
   "place":[0,0.0],
-  "audio":[1478,672.4]
+  "audio":[1469,669.5]
  },
  "coverage_by_speaker":{
   "10052":{
-   "recordings":1478,
-   "hours":672.4,
-   "spoken_lang":[0,0.0],
+   "recordings":1469,
+   "hours":669.5,
+   "spoken_lang":[1436,655.8],
    "taught_year":[81,48.8],
    "work":[628,334.9],
    "piece":[203,114.0],
@@ -32,45 +32,47 @@
  },
  "methods":{
   "title_method":{
-   "video_title":1478
+   "video_title":1469
   },
   "speaker_method":{
-   "folder_map":1478
+   "folder_map":1469
   },
   "date_method":{
-   "none":1397,
+   "none":1388,
    "title_day_and_upload":71,
    "video_title":10
   },
   "spoken_lang_method":{
-   "none":1478
+   "audio_lid":1419,
+   "audio_lid_v3":1,
+   "audio_tiebreak":16,
+   "none":33
   },
   "part_no_method":{
-   "none":740,
+   "none":732,
    "title_number":12,
-   "title_part_word":726
+   "title_part_word":725
   },
   "same_as_method":{
-   "audio_longer_other_teacher":1,
-   "audio_unclear":10,
-   "none":1467
+   "audio_unclear":1,
+   "none":1468
   },
   "course_method":{
    "event":74,
-   "none":456,
+   "none":447,
    "piece":203,
    "series":745
   },
   "event_method":{
-   "none":1404,
+   "none":1395,
    "occasion_year":74
   }
  },
  "subject_methods":{
   "cal:folder_map":14,
-  "cal:title_classifier":12,
+  "cal:title_classifier":7,
   "cal:title_english_day":186,
-  "genre:folder_map":523,
+  "genre:folder_map":522,
   "genre:work_genre":36,
   "piece:dibur_title":153,
   "piece:dibur_title_new":50,
@@ -79,7 +81,7 @@
   "sec:folder_map":15,
   "sec:piece_section":145,
   "sec:title_chapter":153,
-  "topic:folder_map":478,
+  "topic:folder_map":470,
   "work:folder_map":616,
   "work:title_classifier":23,
   "work:work_parent":180,
@@ -93,8 +95,8 @@
   "course_piece_new":203,
   "course_series_new":745,
   "day_by_upload":71,
-  "langaudio_open":1478,
-  "longer_other_teacher":1,
+  "langaudio_audio_new":1436,
+  "langaudio_open":33,
   "maamar_not_placed":174,
   "piece_dibur_title":153,
   "piece_dibur_title_new":50,

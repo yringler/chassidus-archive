@@ -9,7 +9,7 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 190
+   "pages": 246
   },
   {
    "href": "/baras/",
@@ -18,6 +18,13 @@
     "/english/teachers/9001/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/dalfin/",
+   "from": [
+    "/english/teachers/10052/"
+   ],
+   "pages": 1
   },
   {
    "href": "/farbrengen/day/01-01/",
@@ -85,7 +92,7 @@
   {
    "href": "/farbrengen/day/04-24/",
    "from": [
-    "/english/farbrengens/"
+    "/english/year/04-24/"
    ],
    "pages": 1
   },
@@ -446,6 +453,13 @@
    "pages": 1
   },
   {
+   "href": "/rambam/teachers/10052/",
+   "from": [
+    "/english/teachers/10052/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/rambam/teachers/214/",
    "from": [
     "/english/teachers/214/"
@@ -565,7 +579,7 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 190
+   "pages": 246
   },
   {
    "href": "/tanya/english/",
@@ -583,7 +597,7 @@
     "/english/sefarim/",
     "/english/short/"
    ],
-   "pages": 12
+   "pages": 13
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -592,12 +606,12 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 190
+   "pages": 246
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4688,
+  "distinct": 6027,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10050",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -614,6 +628,6 @@
   "video.chasidut.net": 144,
   "www.chassidus.com": 1,
   "www.otzerhachassidus.com": 1,
-  "www.youtube.com": 1518
+  "www.youtube.com": 2858
  }
 }

@@ -11,7 +11,7 @@
   "work":[70,64.3],
   "section":[60,54.3],
   "piece":[22,20.8],
-  "subject_any":[126,139.7],
+  "subject_any":[127,140.8],
   "series":[194,175.9],
   "part":[154,105.6],
   "genre":[38,71.6],
@@ -54,10 +54,10 @@
    "title_part_word":15
   },
   "same_as_method":{
-   "audio_longer":4,
-   "audio_partial":4,
-   "audio_unclear":3,
-   "none":195
+   "audio_partial":2,
+   "audio_unclear":1,
+   "none":197,
+   "transcript_longer":6
   },
   "course_method":{
    "event":10,
@@ -72,6 +72,7 @@
  },
  "subject_methods":{
   "cal:class_day":1,
+  "cal:from_contained_copy":2,
   "cal:title_classifier":13,
   "cal:title_english_day":1,
   "genre:folder_map":38,
@@ -95,6 +96,8 @@
   "course_event_new":10,
   "course_piece_new":22,
   "course_series_new":169,
+  "filled_cal":2,
+  "filled_genre":0,
   "filled_parsha":0,
   "filled_persons":0,
   "filled_piece":0,
