@@ -1,0 +1,547 @@
+{
+ "site": "dalfin",
+ "note": "Links leaving /dalfin/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/dalfin/",
+    "/dalfin/404.html",
+    "/dalfin/about/"
+   ],
+   "pages": 75
+  },
+  {
+   "href": "/maamarim/m/125166e68d/",
+   "from": [
+    "/dalfin/class/d-bu8bxlci/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/27920d07a0/",
+   "from": [
+    "/dalfin/class/d-4c1zso2c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2aac130e08/",
+   "from": [
+    "/dalfin/class/d-8xo4z847/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3daf359fd4/",
+   "from": [
+    "/dalfin/class/d-35buxaec/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4b0aadd617/",
+   "from": [
+    "/dalfin/class/d-b2mebpdg/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5220327f24/",
+   "from": [
+    "/dalfin/class/d-23o9qz3r/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5228a71289/",
+   "from": [
+    "/dalfin/class/d-5r0kinp7/",
+    "/dalfin/class/d-9kvib5ag/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5685442682/",
+   "from": [
+    "/dalfin/class/d-87bfouhq/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6362bebffe/",
+   "from": [
+    "/dalfin/class/d-7dtx8ffh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a235ec8b25/",
+   "from": [
+    "/dalfin/class/d-14i5siu6/",
+    "/dalfin/class/d-48huh69u/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b67f48b5dd/",
+   "from": [
+    "/dalfin/class/d-2j30863k/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/dalfin/class/d-bojb4lta/",
+    "/dalfin/class/d-c4g5xdj5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/dalfin/class/d-2tm7evb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ea00acdf14/",
+   "from": [
+    "/dalfin/class/d-7xxgou8u/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/study-aids/",
+   "from": [
+    "/dalfin/",
+    "/dalfin/404.html",
+    "/dalfin/about/"
+   ],
+   "pages": 75
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/1/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/10/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/11/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/12/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/13/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/14/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/15/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/16/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/17/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/18/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/19/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/2/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/20/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/21/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/22/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/23/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/24/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/25/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/26/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/27/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/28/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/29/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/3/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/30/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/31/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/32/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/4/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/5/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/6/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/7/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/9/",
+   "from": [
+    "/dalfin/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/1/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/10/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/11/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/12/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/2/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/3/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/4/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/5/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/6/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/7/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/8/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/9/",
+   "from": [
+    "/dalfin/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/1/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/2/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/3/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/4/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/5/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/6/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/7/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/8/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/9/",
+   "from": [
+    "/dalfin/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/10/",
+   "from": [
+    "/dalfin/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/12/",
+   "from": [
+    "/dalfin/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/7/",
+   "from": [
+    "/dalfin/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/8/",
+   "from": [
+    "/dalfin/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/9/",
+   "from": [
+    "/dalfin/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/dalfin/",
+    "/dalfin/404.html",
+    "/dalfin/about/"
+   ],
+   "pages": 75
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 1503,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/d-1082d6us",
+   "https://archive.shiurim.torahlearningtools.com/r/d-109je009",
+   "https://archive.shiurim.torahlearningtools.com/r/d-10b4ib6v",
+   "https://archive.shiurim.torahlearningtools.com/r/d-10lqodps",
+   "https://archive.shiurim.torahlearningtools.com/r/d-10lvjwvc"
+  ]
+ },
+ "source_links": {
+  "www.youtube.com": 1505
+ }
+}

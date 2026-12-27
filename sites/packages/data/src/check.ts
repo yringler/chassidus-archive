@@ -150,9 +150,9 @@ export const DriveFieldsC = obj({
   speaker_method: nul(lit('file_name', 'folder_name', 'video_title', 'playlist_name', 'folder_map', 'from_contained_copy')), speaker_name: nul(str), place: nul(obj({ en: str, he: str })),
   subject_methods: rec(lit('folder_map', 'title_classifier', 'title_chapter', 'title_parsha_section', 'title_english_day', 'farbrengen_class_year', 'class_day', 'work_parent', 'work_rebbe', 'work_genre', 'piece_section', 'from_contained_copy',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_new', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section')),
-  quality: arr(lit('stub')),
+  quality: arr(lit('stub')), playlists: arr(obj({ pn: int, name: str })),
   same_as: nul(obj({ src: str, id: int, method: lit('audio_longer', 'audio_partial', 'audio_unclear', 'audio_longer_other_teacher'), tier: lit('A', 'B'), score: nul(num) })),
-});
+}, ['playlists']);
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
   id: str, o: int, src, title: str, speaker_id: nul(int), rebbe_speaks: bool, speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),

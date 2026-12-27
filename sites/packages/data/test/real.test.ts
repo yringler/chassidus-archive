@@ -334,6 +334,9 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(videos.every((r) => r.ids.drive_id === null && r.drive?.path === '')).toBe(true);
     expect(videos.filter((r) => r.drive?.status === 'live').every((r) => r.link?.url === `https://www.youtube.com/watch?v=${r.drive?.video_id}`)).toBe(true);
     expect(rows.filter((r) => r.src === 'dalfin').every((r) => r.speaker_id === 10052 && r.drive?.video_id !== null)).toBe(true);
+    // a video's playlists by name, a Drive file has none (2026-12-27)
+    expect(files.every((r) => r.drive?.playlists === undefined)).toBe(true);
+    expect(rows.filter((r) => r.src === 'dalfin' && r.drive?.playlists?.some((p) => p.name === 'History')).length).toBeGreaterThan(200);
     // confirmed by audio: in one cluster with the recording it holds, and counted once
     const cl = new Map(j<Cluster[]>(DATA_FILES.clusters).map((c) => [c.id, c]));
     const same = rows.filter((r) => r.drive?.same_as?.tier === 'A');

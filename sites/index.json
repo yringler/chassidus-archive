@@ -282,6 +282,10 @@
       "about": "mini-site spec: paltiel — ר' יוסף פלטיאל, mostly the @chassidus channel, by the Chabad year; links his own site, Inside Chassidus"
     },
     {
+      "path": "docs/minisites/dalfin.md",
+      "about": "mini-site: dalfin — Rabbi Chaim Dalfin, his daily class as one path of courses, Tanya by part, farbrengens, history and interviews; what is built and which fields the data still lacks"
+    },
+    {
       "path": "docs/minisites/klyne.md",
       "about": "mini-site spec: klyne — ר' יוסף קליין, farbrengens by occasion, maamarim by Rebbe, the Derech Mitzvosecha course, shiurim"
     },

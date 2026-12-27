@@ -1091,6 +1091,8 @@ export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_
   same_as: { src: string; id: number; method: string; tier: 'A' | 'B'; score?: number; main_method?: string; extra_s?: number } | null;
   pass: { key: string; year: number; pos: number; method: string; work?: string; cycle?: string } | null;
   event: { key: string; method: string } | null;
+  /** A video's playlists on its channel (`pn` in `../<project>/data/youtube/playlists`), all of them, not only the one that names its series; null or absent for a Drive file. */
+  playlists?: number[] | null;
 }
 
 /** `../<project>/data/r2/` of a copied source (2026-12-26): where each recording's audio is now, by archive_ids `key`. The R2 keys
@@ -1118,6 +1120,8 @@ export interface DriveProject {
   pieces: Dataset<CPiece>;
   hemshechMaamarim: Dataset<{ key: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
   r2: Dataset<DriveR2>;
+  /** The channel's playlists, their titles as the channel has them; no rows for a source with no channel. */
+  playlists: Dataset<{ pn: number; title: string }>;
 }
 
 export interface Crosswalk {
@@ -1420,6 +1424,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       pieces: optDs(`../${src}/data/pieces`),
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
       r2: optDs(`../${src}/data/r2`),
+      playlists: optDs(`../${src}/data/youtube/playlists`),
     })),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

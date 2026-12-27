@@ -119,7 +119,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', ...DRIVE_SRCS];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-20';
+const PIPELINE_VERSION = 'd1-21';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -1256,13 +1256,20 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   };
 
   // RecordingDetail.drive (2026-12-25; videos 2026-12-26): ../<project>/data/ items and archive_ids carried through
+  const DPL = new Map(inp.drives.map((p) => [p.src, new Map(p.playlists.rows.map((l) => [l.pn, l.title]))]));
   const driveField = (x: Row): { drive?: DriveFields } => {
     if (!x.d) return {};
-    const { item: i, arch: a } = x.d;
+    const { p, item: i, arch: a } = x.d;
+    const playlists = [...(a.playlists ?? [])].sort((m, n) => m - n).map((pn) => {
+      const name = DPL.get(p.src)?.get(pn);
+      if (name === undefined) throw new Error(`${p.src} ${a.key}: playlist ${pn} is not in data/youtube/playlists`);
+      return { pn, name };
+    });
     return {
       drive: {
         path: i.path ?? '', video_id: a.video_id || null, status: i.status === 'removed' ? 'removed' : 'live', title_method: a.title_method, speaker_method: a.speaker_method || null, speaker_name: nz(a.speaker_name),
         place: a.place ? { en: a.place, he: a.place_he } : null, subject_methods: a.subject_methods, quality: a.quality,
+        ...(playlists.length ? { playlists } : {}),
         same_as: a.same_as ? { src: a.same_as.src, id: a.same_as.id, method: a.same_as.method, tier: a.same_as.tier, score: a.same_as.score ?? null } : null,
       },
     };
@@ -2178,7 +2185,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     ...(inp.chasidut.archiveIds.rows.length ? [inp.chasidut.items, inp.chasidut.archiveIds, inp.chasidut.series, inp.chasidut.r2] : []),
     ...(inp.ytchassidus.archiveIds.rows.length ? [inp.ytchassidus.items, inp.ytchassidus.archiveIds, inp.ytchassidus.series, inp.ytchassidus.r2] : []),
     ...(inp.yoelchazara.archiveIds.rows.length ? [inp.yoelchazara.items, inp.yoelchazara.archiveIds, inp.yoelchazara.series, inp.yoelchazara.links] : []),
-    ...inp.drives.flatMap((d) => (d.archiveIds.rows.length ? [d.items, d.archiveIds, d.series, d.pieces, d.hemshechMaamarim].filter((x) => x.rows.length) : [])),
+    ...inp.drives.flatMap((d) => (d.archiveIds.rows.length ? [d.items, d.archiveIds, d.series, d.pieces, d.hemshechMaamarim, d.playlists].filter((x) => x.rows.length) : [])),
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
     inp.recordingFacts, inp.recordingDates,
   ];
