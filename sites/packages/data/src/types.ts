@@ -947,6 +947,8 @@ export interface DriveFields {
   subject_methods: Record<Sid, string>;
   /** `stub`: under two minutes, left out of totals and lists like a copy. */
   quality: string[];
+  /** The playlists of the source's channel a video is in, in the channel's order, with the channel's own titles (2026-12-27); absent where there are none and on a file of the Drive. */
+  playlists?: Array<{ pn: number; name: string }>;
   /** What the audio found this file holds of a recording here: `audio_longer` (tier A, clustered, this one is the main row); `audio_partial`, `audio_unclear`, `audio_longer_other_teacher` (tier B, recorded only). */
   same_as: { src: string; id: number; method: string; tier: 'A' | 'B'; score: number | null } | null;
 }

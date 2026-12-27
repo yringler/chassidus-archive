@@ -1,0 +1,99 @@
+/* dalfin: a desk diary (docs/minisites/dalfin.md). Cream paper, aubergine-grey cloth, one saffron ribbon that marks
+   where the class is now, what is playing and progress. Fraunces for headings, IBM Plex Sans Hebrew for Hebrew and
+   for the body. Signature: the shelf on the home page, a bar a year and a block a course. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Fraunces", "IBM Plex Sans Hebrew", Georgia, serif;
+  --wa-font-family-longform: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+  --wa-font-family-body: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 0.5;
+  --ms-column: 58rem;
+  --df-cloth: #5f4b66;
+  --df-cloth-2: #8a7391;
+  --df-ribbon: #d98a00;
+  --df-on-cloth: #faf4e8;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #fbf7ee;
+  --wa-color-surface-raised: #fffdf8;
+  --wa-color-surface-lowered: #f2ebdc;
+  --wa-color-surface-border: #ddd2bf;
+  --wa-color-text-normal: #2a2230;
+  --wa-color-text-quiet: #635a68;
+  --wa-color-text-link: #5a3f66;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #18141b;
+  --wa-color-surface-raised: #211b25;
+  --wa-color-surface-lowered: #110e13;
+  --wa-color-surface-border: #3a3140;
+  --wa-color-text-normal: #efe8dc;
+  --wa-color-text-quiet: #b3a8b6;
+  --wa-color-text-link: #d3b8de;
+  --df-cloth: #3d3043;
+  --df-cloth-2: #8f7898;
+  --df-ribbon: #f0a92e;
+}
+a { text-underline-offset: 0.18em; }
+
+.ms-header { background: var(--df-cloth); color: var(--df-on-cloth); border-block-end: 4px solid var(--df-ribbon); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: var(--df-on-cloth); }
+.ms-header .ms-tool { border-color: rgb(250 244 232 / .45); }
+.ms-header :focus-visible { outline-color: var(--df-on-cloth); }
+.ms-nav a[aria-current] { text-decoration-color: var(--df-ribbon); text-decoration-thickness: 3px; }
+.ms-row.is-playing, .ms-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--df-ribbon); }
+progress { accent-color: var(--df-ribbon); }
+
+.df-hero { padding-block: var(--wa-space-l) var(--wa-space-m); }
+.df-hero h1 { font-size: var(--wa-font-size-4xl); line-height: 1.1; margin: 0; }
+.df-hero .ms-tagline { font-size: var(--wa-font-size-l); max-inline-size: 40rem; margin-block: var(--wa-space-xs); }
+.df-stats, .df-note, .df-meta { color: var(--wa-color-text-quiet); }
+.df-stats, .df-note { margin-block: 0 var(--wa-space-s); }
+.df-intro { max-inline-size: 44rem; }
+.df-now { border-inline-start: 4px solid var(--df-ribbon); padding-inline-start: var(--wa-space-m); margin-block: var(--wa-space-m) var(--wa-space-l); }
+.df-now h2 { font-size: var(--wa-font-size-l); margin: 0 0 var(--wa-space-2xs); }
+
+/* Web Awesome indents every list item; these lists are rows and grids. */
+.df-shelf li, .df-tabs li, .df-courses li, .df-cells li { margin: 0; }
+
+/* The shelf: a bar a year, a block a course. */
+.df-shelf { margin-block: var(--wa-space-xl); }
+.df-shelf h2 { margin-block-end: var(--wa-space-2xs); }
+.df-shelf ol { list-style: none; margin: 0; padding: 0; }
+.df-shelf li a { display: grid; grid-template-columns: 3.5rem 1fr 11rem; gap: var(--wa-space-s); align-items: center; min-block-size: 2.75rem; text-decoration: none; color: var(--wa-color-text-normal); border-block-end: 1px solid var(--wa-color-surface-border); }
+.df-shelf li a:hover { background: var(--wa-color-surface-lowered); }
+.df-y { font-family: var(--wa-font-family-heading); font-weight: 600; font-variant-numeric: tabular-nums; }
+.df-segs { display: flex; gap: 2px; block-size: 1.5rem; }
+.df-seg { background: var(--df-cloth-2); border-radius: 2px; flex: 1 1 0; min-inline-size: 2px; }
+.df-seg-now { background: var(--df-ribbon); }
+.df-yn { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .df-shelf li a { grid-template-columns: 3.5rem 1fr; row-gap: 0; padding-block: var(--wa-space-2xs); }
+  .df-yn { grid-column: 2; text-align: start; }
+}
+
+/* Courses, a line each. */
+.df-tabs ul { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); list-style: none; margin: 0 0 var(--wa-space-m); padding: 0; }
+.df-tabs a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); text-decoration: none; }
+.df-tabs a[aria-current] { background: var(--df-cloth); color: var(--df-on-cloth); border-color: var(--df-cloth); }
+.df-courses { list-style: none; margin: 0; padding: 0; }
+.df-courses li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--wa-space-m); padding-block: var(--wa-space-xs); border-block-end: 1px solid var(--wa-color-surface-border); }
+.df-courses li:last-child { border-block-end: 0; }
+.df-courses a { font-weight: 600; }
+.df-meta { font-size: var(--wa-font-size-s); font-variant-numeric: tabular-nums; }
+
+/* Tanya. */
+.df-parts { display: grid; gap: var(--wa-space-m); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.df-part { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-m); margin-block-end: var(--wa-space-m); }
+.df-parts .df-part { margin: 0; }
+.df-part h2 { font-size: var(--wa-font-size-l); margin: 0; }
+.df-part p:last-child { margin-block-end: 0; }
+.df-cells { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wa-space-2xs); grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); }
+.df-cells a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: 2.9rem; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); text-decoration: none; line-height: 1.15; }
+.df-cells a:hover { border-color: var(--df-ribbon); }
+.df-ch { font-weight: 600; }
+.df-cn { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+
+.df-day { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+.df-ev { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 600; color: var(--wa-color-text-quiet); margin-block: var(--wa-space-s) var(--wa-space-2xs); }
+.df-first .ms-door { border-block-start: 4px solid var(--df-ribbon); }

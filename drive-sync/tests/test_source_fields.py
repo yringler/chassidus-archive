@@ -16,6 +16,12 @@ def test_quotes():
     assert F.tidy("לקו''ת תשע”ט ר׳") == "לקו\"ת תשע\"ט ר'"
 
 
+def test_without_top():
+    r = {"drive_path": "A/b/c.mp3"}
+    assert F.without_top(r, "A")["drive_path"] == "b/c.mp3" and r["drive_path"] == "A/b/c.mp3"
+    assert F.without_top(r, None) == r and F.without_top({"drive_path": "A2/c.mp3"}, "A")["drive_path"] == "A2/c.mp3"
+
+
 def test_parts():
     for name, want in {
         "לקוטי אמרים תניא פרק ל\"ה חלק א' הרב נפתלי ערלנגר": (1, "title_chelek"),

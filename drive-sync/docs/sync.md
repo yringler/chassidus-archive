@@ -29,6 +29,7 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2  # one chunk o
 | `--reconcile` | List `<r2_prefix>audio/` (`staging/` for a copied source) and report every object the manifest does not explain, plus manifest entries whose object is missing. Does no other work and skips the catalog rebuild. Read-only unless `--prune` is also given |
 | `--verify` | HEAD every uploaded object first; any that is missing or is not what the manifest says gets re-encoded |
 | `--no-crawl` | Reuse the captures in `raw/` (skip the crawl and size probe), but still rebuild the catalog. Use it after editing `overrides.json`. Captures are not committed, so a fresh clone has none: run without it once (or recapture by hand, see the project's `raw/README.md`) |
+| `--moves-only` | Only server-side moves to the keys the catalog gives: no crawl, no `raw/` needed, no download, and no missing file is marked or deleted (a moved file's old key goes, unless `--keep-old`). For a computer without the Drive capture. Not with `--prune` or `--verify` |
 | `--no-build` | Use `data/catalog/` exactly as it is (the committed shards). For tests |
 | `--tmp-dir DIR` | Where per-file temp folders go (default: the system temp dir). Needs about 2× the largest source file per job |
 | `--show N` | Planned jobs listed per action (default 25) |

@@ -2,6 +2,8 @@
 
     python -P transcripts/scripts/build.py
     python -P transcripts/scripts/build.py --verdicts    # only data/lang/ again, from the committed verdicts
+    python -P transcripts/scripts/build.py --add RUN     # only RUN's rows into the committed data/lang/, where the
+                                                         # older runs' outputs (raw/out/) are not at hand
 
 Writes
   data/lang/             one row per recording with a language reading (pass 1), key `key`
@@ -318,7 +320,25 @@ def apply_verdicts():
     print(n, "rows changed language;", len(missing), "verdicts have no row in data/lang/", missing[:20])
 
 
+def add_run(run):
+    """`build.py --add RUN`: one collected run's rows over the committed ones; every other row stays as it is."""
+    recs = {q: r for q, r in outputs.merged(skip_runs=("smoke",)).items() if run in r["runs"]}
+    new = {r["qid"]: r for r in lang_rows(recs, sources.by_qid(), runs_meta()) if r["qid"] in recs}
+    old = shards.read_shards(os.path.join(DATA, "lang"))
+    rows = sorted([r for r in old if r["qid"] not in new] + list(new.values()), key=lambda x: x["key"])
+    write_lang(rows)
+    p = os.path.join(DATA, "summary.json")
+    with open(p, encoding="utf-8") as f:
+        summ = json.load(f)
+    summ.update(lang_rows=len(rows), lang_decided=sum(1 for r in rows if r["spoken_lang"]), runs=sorted({*summ["runs"], run}))
+    shards.write_small_json(p, summ)
+    print(run, len(new), "rows,", len(rows) - len(old), "of them new;", len(recs) - len(new), "read but no longer a source row")
+    print(collections.Counter(r["spoken_lang"] or "undecided" for r in new.values()))
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--add":
+        return add_run(sys.argv[2])
     if sys.argv[1:] == ["--verdicts"]:
         return apply_verdicts()
     recs = outputs.merged(skip_runs=("smoke",))

@@ -1,6 +1,6 @@
 # The readable R2 layout of a copied source
 
-A source copied as it is (`sync.json` `"audio_mode": "copy"`) uploads each Drive file and each video to a flat key, `<prefix>staging/<id>.<ext>`. The layout then gives every one a readable key under `<prefix>audio/`, and the file is moved there server side (owner, 2026-12-26: "organize under their new top level folders, name of speaker, event etc, we have a common way of organizing and naming"). Done for **heichalmonsey, mayonei and dalfin** (2026-12-26); alperowitz (751), klyne (206), greenwald (232) and kaplan (205) have their keys since 2026-12-27 (`data/r2_layout/`), and their files are still in `staging/` until the move below is run.
+A source copied as it is (`sync.json` `"audio_mode": "copy"`) uploads each Drive file and each video to a flat key, `<prefix>staging/<id>.<ext>`. The layout then gives every one a readable key under `<prefix>audio/`, and the file is moved there server side (owner, 2026-12-26: "organize under their new top level folders, name of speaker, event etc, we have a common way of organizing and naming"). Done for **heichalmonsey, mayonei and dalfin** (2026-12-26) and for **alperowitz, klyne, greenwald and kaplan** (2026-12-27).
 
 ```
 <prefix>audio/<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<Drive or video id>).<ext>
@@ -28,6 +28,14 @@ dalfin/audio/Rabbi Chaim Dalfin/Sefer HaMaamarim Melukat/Sefer HaMaamarim Meluka
 | No subject (`Uncategorized`, a series only) | 52 | 21 | 487 |
 | Longest key | 223 | 230 | 230 |
 
+| | alperowitz | klyne | greenwald | kaplan |
+|---|---|---|---|---|
+| Files (all from Drive; held duplicates are not uploaded) | 751 | 206 | 232 | 205 |
+| Speaker folders | 1 | 1 | 1 | 1 |
+| Folders that hold files | 97 (median 3, largest 54) | 32 (median 4, largest 35) | 60 (median 2, largest 56) | 34 (median 6, largest 13) |
+| No subject (`Uncategorized`) | 1 | 0 | 0 | 0 |
+| Longest key | 230 | 186 | 193 | 230 |
+
 Dalfin's history talks, tributes and interviews have no subject in the archive's vocabulary, so they sit in `Uncategorized/<year>/`.
 
 ## The move
@@ -38,6 +46,7 @@ python -I -X utf8 drive-sync/scripts/r2_layout.py --project NAME   # keys for wh
 # Drive files: the catalog takes each file's key from the map (source_catalog.py), so the sync moves it
 python -X utf8 drive-sync/scripts/sync.py --project NAME --no-crawl --dry-run     # 'move' for each file in staging
 python -X utf8 drive-sync/scripts/sync.py --project NAME --no-crawl --keep-old    # server-side copy, HEAD check; staging object kept
+# without the Drive capture (raw/ is not committed): --moves-only in place of --no-crawl in both
 # after the sites are deployed with the new keys:
 python -X utf8 drive-sync/scripts/sync.py --project NAME --reconcile             # each old staging object shows as orphan_stale_key
 python -X utf8 drive-sync/scripts/sync.py --project NAME --reconcile --prune     # deletes those
@@ -49,4 +58,4 @@ python -I -X utf8 drive-sync/scripts/source_fields.py NAME         # data/r2/ no
 python -X utf8 ytchassidus/scripts/r2_move.py delete --project NAME    # each video's staging object, after its new one verifies
 ```
 
-Without `--keep-old`, `sync.py` deletes a Drive file's staging object as soon as its move is recorded, and the deployed sites, which still have the old key, cannot play that file until the next deploy; so move with `--keep-old` and prune after the deploy. (`--reconcile` lists `staging/` for a copied source, so it sees the old objects.) A video's staging object likewise stays until `delete`, run after the deploy. Run on 2026-12-26: heichalmonsey 419 Drive files moved in 110 s, mayonei 1,639 in 544 s, none failed. New uploads after a resync land in `staging/` as before and get their key the same way: the layout gives keys only to files that have none.
+Without `--keep-old`, `sync.py` deletes a Drive file's staging object as soon as its move is recorded, and the deployed sites, which still have the old key, cannot play that file until the next deploy; so move with `--keep-old` and prune after the deploy. (`--reconcile` lists `staging/` for a copied source, so it sees the old objects.) A video's staging object likewise stays until `delete`, run after the deploy. Run on 2026-12-26: heichalmonsey 419 Drive files moved in 110 s, mayonei 1,639 in 544 s, none failed. Run on 2026-12-27 from a cloud session, with `--moves-only`: alperowitz 751 in 188 s, klyne 206 in 59 s, greenwald 232 in 30 s, kaplan 205 in 41 s, none failed. New uploads after a resync land in `staging/` as before and get their key the same way: the layout gives keys only to files that have none.

@@ -1,5 +1,6 @@
 {
  "about": "Hand-made: what each folder of the Drive says about the files in it. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches the path (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up.",
+ "top_folder": "שיעורי ר' שלמה קפלן",
  "rules": [
   {"re": ".", "speaker": 59},
   {"re": "\\(אהלי תורה\\)/", "place": "Oholei Torah", "place_he": "אהלי תורה", "place_method": "source_folder"},

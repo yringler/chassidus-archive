@@ -48,7 +48,7 @@ socket.socket.connect_ex = _no_net
 socket.create_connection = _no_net
 
 sys.path.insert(0, str(SCRIPTS))
-import sync, normalize_audio as na, crawl_drive, project, tables  # noqa: E402
+import sync, normalize_audio as na, crawl_drive, project, source_catalog, tables  # noqa: E402
 
 FX = None  # set in main(): the temporary working directory
 FAILS = 0
@@ -533,6 +533,37 @@ def test_main_end_to_end():
         sync.R2, sync.download = orig_r2, orig_dl
 
 
+def test_moves_only():
+    """--moves-only: no raw/ needed, the copy verified, the old key kept with --keep-old, a file not in the catalog left as it is."""
+    pdir = FX / "moves"
+    pdir.mkdir()
+    (pdir / "sync.json").write_text(json.dumps({"name": "moves", "r2_bucket": "b", "r2_prefix": "moves/", "audio_mode": "copy",
+                                                "drive_root_id": "r", "artist": "A", "album_format": ["A"], "public_base_url": "https://x/"}))
+    old, new = "moves/staging/F1.mp3", "moves/audio/A/F1.mp3"
+    files = [row("F1", old), row("F2", "moves/staging/F2.mp3")]
+    check(source_catalog.place(files, {"F1": new}) == 1 and [f["r2_audio_key"] for f in files] == [new, "moves/staging/F2.mp3"],
+          "moves-only: the layout's key goes on the committed catalog row, others keep theirs")
+    tables.save(pdir, "files", files, "test")
+    fake = FakeS3()
+    none = {"tags": {}, "tags_sha256": sync.sha_json({}), "normalizer_version": sync.COPY_VERSION}
+    gone = uploaded("GONE", "moves/staging/GONE.mp3", **none)
+    for did in ("F1", "GONE"):
+        fake.objs[f"moves/staging/{did}.mp3"] = {"body": b"x" * 10, "etag": "e", "meta": {"drive-id": did}}
+    fake.objs["moves/catalog/manifest.json"] = {"etag": "e", "meta": {}, "body": json.dumps(
+        {"schema": 1, "project": "moves", "r2_prefix": "moves/", "files": {"F1": uploaded("F1", old, **none), "GONE": gone}}).encode()}
+    orig = sync.R2, sync.download
+    sync.R2 = lambda b, p, read_only: orig[0](b, p, read_only, client=fake)
+    sync.download = lambda *a, **k: check(False, "moves-only: nothing is downloaded")
+    try:
+        rc = sync.main(["--project", str(pdir), "--no-build", "--moves-only", "--keep-old"])
+        man = json.loads(fake.objs["moves/catalog/manifest.json"]["body"])["files"]
+        check(rc == 0 and man["F1"]["r2_audio_key"] == new and {old, new} <= set(fake.objs), "moves-only: moved, old key kept")
+        check(man["GONE"] == gone and "moves/staging/GONE.mp3" in fake.objs and "F2" not in man,
+              "moves-only: a missing file is not marked or deleted, a new one is left for a real sync")
+    finally:
+        sync.R2, sync.download = orig
+
+
 def make_src_mp3(path: Path):
     """A short synthetic MP3 standing in for a Drive download in the end-to-end test."""
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=20",
@@ -559,7 +590,7 @@ def main():
         make_src_mp3(FX / "audio" / "src.mp3")
         orig_sleep = time.sleep
         for t in (test_offline_guards, test_probe_failure_catalog, test_encode_verdicts, test_crawl_and_prune,
-                  test_lock, test_orphans, test_move_order, test_minor, test_main_guards, test_main_end_to_end):
+                  test_lock, test_orphans, test_move_order, test_minor, test_moves_only, test_main_guards, test_main_end_to_end):
             print(f"--- {t.__name__}")
             try:
                 t()
