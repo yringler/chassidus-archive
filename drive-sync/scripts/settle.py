@@ -4,8 +4,8 @@
 
 Writes <project>/data/settled_pairs.jsonl for each copied source, one row per flagged file, which source_fields.py reads:
 
-  copy       the whole file is in the other recording (same_talk `same` or `inside`; or `longer` with under MAIN_S of speech of
-             its own): a confirmed duplicate. source_fields.py gives it no row, as for a file the audio check held, and its R2
+  copy       the whole file is in the other recording (same_talk `same` or `inside`, which allow under a minute of sound of its
+             own), and the audio check measured no MAIN_S more in it either: a confirmed duplicate. source_fields.py gives it no row, as for a file the audio check held, and its R2
              object can be deleted once the sites are deployed (owner, 2026-12-26: a confirmed duplicate is deleted)
   longer     all of the other recording is in it, and at least MAIN_S more: it is the main recording (owner, 2026-12-22)
   different  no talk in common: the flag is lifted
@@ -32,9 +32,9 @@ OTZER = 1_000_000               # rids from here up are otzer's
 def outcome(r):
     v = r["verdict"]
     if v in ("same", "inside"):
-        return "copy"
+        return "copy" if (r.get("extra_s") or 0) < MAIN_S else "open"       # the two checks disagree: nothing is deleted on that
     if v == "longer":
-        return "longer" if r["only_a_s"] >= MAIN_S else "copy"
+        return "longer"
     return "different" if v == "different" else "open"
 
 
@@ -91,7 +91,7 @@ def main():
         proj, me = files[a]
         out[proj].append({"key": int(a.split(":")[1]), "file": me, "outcome": what, "same_as": named(b, files), "verdict": r["verdict"],
                           "compared_with": named(r["b"], files), "found_here": r.get("found_a"), "found_there": r.get("found_b"),
-                          "only_here_s": r.get("only_a_s"), "only_there_s": r.get("only_b_s"), "transcript_lang": r.get("lang"), "method": "transcript_match"})
+                          "only_here_s": r.get("own_a_s"), "only_there_s": r.get("own_b_s"), "transcript_lang": r.get("lang"), "method": "transcript_match"})
     for proj, rows in out.items():
         rows.sort(key=lambda x: x["key"])
         p = MONO / proj / "data/settled_pairs.jsonl"

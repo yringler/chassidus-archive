@@ -9,8 +9,8 @@ import source_fields as F  # noqa: E402
 
 
 def test_outcomes():
-    o = lambda v, extra=0: S.outcome({"verdict": v, "only_a_s": extra})  # noqa: E731
-    assert [o("same"), o("inside"), o("longer", 59), o("longer", 60)] == ["copy", "copy", "copy", "longer"]
+    o = lambda v, extra=None: S.outcome({"verdict": v, "extra_s": extra})  # noqa: E731
+    assert [o("same"), o("inside", 59), o("same", 60), o("longer")] == ["copy", "copy", "open", "longer"]
     assert [o("different"), o("overlap"), o("unclear"), o("no_transcript")] == ["different", "open", "open", "open"]
 
 
