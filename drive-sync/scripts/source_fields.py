@@ -214,6 +214,11 @@ MAIN_S = 60         # a longer version is the main recording from a minute more 
 def same_as(row, held):
     """(src, id, tier, method, longer): the archive's recording the audio check found in this one. `longer`: all of it is here and more
     (tier A, and this one is the main recording: owner, 2026-12-22). partial and unclear say only 'look' (tier B)."""
+    done = row.get("settled")
+    if done and done["outcome"] in ("longer", "different"):         # the transcripts answered (settle.py)
+        if done["outcome"] == "different":
+            return "", None, "", "", False
+        row = dict(row, match_verdict="longer", same_as=done["same_as"])
     v = row["match_verdict"]
     for _ in range(3):      # a file or video a copied source did not copy (no row): what that one is a copy of, which may be held too
         if v in ("longer", "partial", "unclear") and row["same_as"].partition(":")[2] in held and ("/drive:" in row["same_as"] or "/yt:" in row["same_as"]):
@@ -228,7 +233,7 @@ def same_as(row, held):
     src = SRC_OF.get(src, src)
     if not str(i).isdigit() or int(i) == row.get("key"):        # its own key: the file we did not copy is a copy of this one
         return "", None, "", "", False
-    return src, int(i), "A" if v == "longer" else "B", f"audio_{v}", v == "longer"
+    return src, int(i), "A" if v == "longer" else "B", "transcript_longer" if done and done["outcome"] == "longer" else f"audio_{v}", v == "longer"
 
 
 def shards_key(drive_id):
@@ -527,10 +532,18 @@ def videos(proj, items):
     return out, held
 
 
+def settled(proj):
+    """key -> what the transcripts say of a file the audio check flagged (settle.py)."""
+    p = proj / "data/settled_pairs.jsonl"
+    return {r["key"]: r for r in map(json.loads, p.read_text(encoding="utf-8").splitlines())} if p.exists() else {}
+
+
 def held_of(proj):
-    """Drive id or video id -> what it is a copy of, for the files and videos a copied source holds and did not upload."""
+    """Drive id or video id -> what it is a copy of, for the files and videos a copied source holds: not uploaded, or uploaded and
+    then found to be a copy by the transcripts."""
     out = {r["drive_id"]: r["same_as"] for r in table(proj / "data/audio/files") if r["status"] == "held"}
     out.update({r["video_id"]: r["same_as"] for r in table(proj / "data/youtube/audio_pass") if r["state"] == "skipped_copy"})
+    out.update({re.split("/(?:drive|yt):", r["file"])[1]: r["same_as"] for r in settled(proj).values() if r["outcome"] == "copy"})
     return out
 
 
@@ -552,6 +565,11 @@ def build(name, W):
     vids, _ = videos(proj, items)
     files += vids
     held = all_held(proj)
+    said = settled(proj)
+    files = [dict(r, settled=said.get(r["key"])) for r in files if (said.get(r["key"]) or {}).get("outcome") != "copy"]
+    for f in files:                 # the longer one's extra sound, when the audio check had not measured it
+        if (f["settled"] or {}).get("outcome") == "longer":
+            f["extra_s"] = f["extra_s"] or f["settled"]["only_here_s"]
     placer, stats, rows, hems, located = W.new_placer(), collections.Counter(), [], [], []
     placer.said = {}
     for f in sorted(files, key=lambda r: r["key"]):
