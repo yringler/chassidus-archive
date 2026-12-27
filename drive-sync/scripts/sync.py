@@ -1222,11 +1222,16 @@ def main(argv=None) -> int:
     ap.add_argument("--compared-only", action="store_true",
                     help="copy mode: only files compare_pass.py has finished; the rest wait")
     ap.add_argument("--no-crawl", action="store_true", help="reuse raw/ (skip crawl + size probe); still rebuild")
+    ap.add_argument("--moves-only", action="store_true",
+                    help="only server-side moves to the catalog's keys: no crawl, no raw/ needed, no download, no delete "
+                         "of anything missing; for a computer without the Drive capture")
     ap.add_argument("--no-build", action="store_true", help="use data/catalog/ as it is (skip step 1 entirely)")
     ap.add_argument("--verify", action="store_true", help="HEAD every uploaded object; re-encode missing/wrong ones")
     ap.add_argument("--tmp-dir", help="where per-file temp dirs go (default: system temp)")
     ap.add_argument("--show", type=int, default=25, help="planned jobs to list per action (default 25)")
     a = ap.parse_args(argv)
+    if a.moves_only and (a.prune or a.verify):
+        ap.error("--moves-only does not go with --prune or --verify")
     os.environ.setdefault("AWS_DEFAULT_REGION", "auto")
     t_start = time.time()
     started = now()
@@ -1257,7 +1262,7 @@ def main(argv=None) -> int:
     # 1. crawl -> probe sizes -> catalog (+ overrides) -> TODO.md
     proj = ["--project", str(pdir)]
     if not a.no_build and not a.reconcile:
-        if not a.no_crawl:
+        if not a.no_crawl and not a.moves_only:
             run_step([str(HERE / "crawl_drive.py")] + proj)
             run_step([str(HERE / "probe_sizes.py")] + proj)
         run_step([str(pdir / "scripts" / "build_catalog.py")])
@@ -1271,7 +1276,7 @@ def main(argv=None) -> int:
     if bad:
         raise SystemExit(f"catalog keys outside {' or '.join(dirs)}: {bad[:3]}")
     s.catalog_ids = {r["drive_id"] for r in rows}
-    s.ctx = crawl_ctx(pdir)
+    s.ctx = Ctx() if a.moves_only or a.reconcile else crawl_ctx(pdir)   # neither uses the crawl
     only_ids = set(filter(None, (a.only or "").split(",")))
     probe_failed = [r for r in rows if r.get("size_bytes") in (None, -1) and (not only_ids or r["drive_id"] in only_ids)]
     if probe_failed:
@@ -1315,7 +1320,10 @@ def main(argv=None) -> int:
         if a.verify and s.r2:
             verify_uploaded(s, pman)
         jobs, counts = plan(prow, pman, cfg, a, s.ctx)
-        mark_missing(s, rows, a)
+        if a.moves_only:
+            jobs = [j for j in jobs if j.action == "move"]
+        else:
+            mark_missing(s, rows, a)
         log(f"plan for {cfg['name']}: {len(prow)} catalog rows, {before} manifest entries -> "
             + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
         by_act: dict[str, list[Job]] = {}

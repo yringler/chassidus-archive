@@ -350,6 +350,12 @@ def load_map(path, W):
     return [(re.compile(r["re"]), r) for r in rules]
 
 
+def without_top(row, top):
+    """The row with its path read from inside `top` (fields_map.json `top_folder`): a source that began as one folder and got a second
+    keeps its rules and its series ids, which come from the folder's path, when the first folder's name is put before its files."""
+    return dict(row, drive_path=row["drive_path"][len(top) + 1:]) if top and row["drive_path"].startswith(top + "/") else row
+
+
 def speaker_of(W, segs, mapped, project=""):
     """(unified id, method, name shown when there is no id): the file name's teacher, else the nearest folder's that names one, else the map's.
     Two teachers in one name: nobody (`speaker_name` gives both)."""
@@ -547,7 +553,8 @@ def build(name, W):
     proj = MONO / name
     rules = load_map(proj / "data/fields_map.json", W)
     drive = table(proj / "data/audio/files")
-    files = [r for r in drive if r["status"] == "uploaded"]
+    top = json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("top_folder")
+    files = [without_top(r, top) for r in drive if r["status"] == "uploaded"]
     items = {r["item_id"]: r for r in shards.read_shards(str(proj / "data/items"))}
     vids, _ = videos(proj, items)
     files += vids

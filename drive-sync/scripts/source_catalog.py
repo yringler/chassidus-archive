@@ -121,6 +121,17 @@ def drive_rows(cfg: dict, tree: dict, sizes: dict, placed: dict | None = None) -
     return files, folders
 
 
+def place(files: list[dict], placed: dict) -> int:
+    """Give committed catalog rows their readable keys (no crawl needed: only the key changes). Returns how many changed."""
+    n = 0
+    for r in files:
+        k = placed.get(r["drive_id"])
+        if k and r.get("r2_audio_key") and r["r2_audio_key"] != k:
+            r["r2_audio_key"] = k
+            n += 1
+    return n
+
+
 def merge_items(old: list[dict], files: list[dict] | None, seen: str, videos: list[dict]) -> list[dict]:
     """Committed items + this crawl (`files`, None when Drive was not read) + the channel's committed rows."""
     rows = {r["item_id"]: {c: r.get(c) for c in ITEM_COLS} for r in old}
@@ -164,12 +175,12 @@ def build(pdir: Path) -> dict:
     tree_p, sizes_p = pdir / "raw" / "drive_tree.json", pdir / "raw" / "drive_sizes.json"
     files = None
     seen = None
+    lay = pdir / "data" / "r2_layout"
+    placed = {r["id"]: r["r2_key"] for r in shards.read_shards(str(lay)) if r["kind"] == "drive"} if (lay / "manifest.json").exists() else {}
     if tree_p.exists() and sizes_p.exists():
         tree = json.loads(tree_p.read_text(encoding="utf-8"))
         if not tree.get("complete"):
             raise SystemExit(f"{tree_p}: the crawl is not complete")
-        lay = pdir / "data" / "r2_layout"
-        placed = {r["id"]: r["r2_key"] for r in shards.read_shards(str(lay)) if r["kind"] == "drive"} if (lay / "manifest.json").exists() else {}
         files, folders = drive_rows(cfg, tree, json.loads(sizes_p.read_text(encoding="utf-8")), placed)
         seen = tree["crawled_at"][:10]
         tables.save(pdir, "files", files, BUILT_BY)
@@ -179,6 +190,10 @@ def build(pdir: Path) -> dict:
             write_source(pdir, tree["root_titles"], seen, cfg.get("drive_roots") or ())
     elif (cfg.get("drive_roots") or cfg.get("drive_root_id")) and tables.load(pdir, "files") is None:
         raise SystemExit(f"{pdir}: no Drive capture and no committed catalog: run crawl_drive.py and probe_sizes.py")
+    elif placed:   # no capture here (raw/ is not committed): the committed catalog still takes the layout's keys
+        kept = tables.load(pdir, "files", default=[])
+        if place(kept, placed):
+            tables.save(pdir, "files", kept, BUILT_BY)
     yt = pdir / "data" / "youtube"
     videos = shards.read_shards(str(yt / "items")) if (yt / "items" / "manifest.json").exists() else []
     old = tables.read_table(pdir / "data" / "items") or []
