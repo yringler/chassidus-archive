@@ -12,7 +12,7 @@ He is not Rabbi Leima Wilhelm.
 
 The site is one course of study:
 
-1. **[Tanya](/baruch-wilhelm/tanya/)**: the five books in order. Each chapter lists its class, the parts in order, and the source sheet (PDF) where there is one. Play all runs a whole book.
+1. **[Tanya](/baruch-wilhelm/tanya/)**: the five books in order. Each chapter lists its class and the parts in order. Play all runs a whole book.
 2. **[Chassidus on the parsha](/baruch-wilhelm/parsha/)**: Torah Or and Likkutei Torah, parsha by parsha. "This week's parsha" opens the parsha of the week, or the next one he taught.
 3. **[Pirkei Avos](/baruch-wilhelm/avos/)** and **[talks](/baruch-wilhelm/talks/)**: shorter listens.
 
@@ -20,4 +20,4 @@ What you have heard is kept in this browser and marks your place in each course.
 
 ## Sources
 
-The recordings are from [Otzar HaChassidus](https://otzerhachassidus.com/), with his short talks, most of them in Yiddish, from chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus); every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).
+The recordings are from Otzar HaChassidus, with his short talks, most of them in Yiddish, from chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus); every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).

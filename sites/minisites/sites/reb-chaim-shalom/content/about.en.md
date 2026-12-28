@@ -23,7 +23,7 @@ Every number on these pages is counted from the archive's catalog when the site 
 
 ## Sources
 
-The recordings come from **chasidut.net**, **Otzar HaChassidus**, **Heichal Menachem** and the **@chassidus YouTube channel**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net and the YouTube channel play from the archive's own copy of their audio); all rights remain with the sources.
+The recordings come from **chasidut.net**, **Otzar HaChassidus**, **Heichal Menachem** and the **@chassidus YouTube channel**, through the archive's unified catalog. Every recording links to its page on the source site, except those from Otzar HaChassidus (recordings from chasidut.net and the YouTube channel play from the archive's own copy of their audio); all rights remain with the sources.
 
 More classes come from the Google Drives of **Heichal Menachem of Monsey** and **Mayonei Yisroel**, and from the YouTube channel of Heichal Menachem of Monsey. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 

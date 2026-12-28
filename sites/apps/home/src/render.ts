@@ -407,8 +407,8 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
     block(
       t('Where the recordings come from', 'מאין ההקלטות'),
       t(
-        `Public archives of shiurim: ${open.en}; the recordings ${teacherNames(m, 'en', 'archive')} shared${zich ? `; and ${esc(z.en)}'s stories from ${zich.en}` : ''}. Every recording links back to its source.`,
-        `ארכיונים ציבוריים של שיעורים: ${open.he}; ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}${zich ? `; וסיפוריו של ${esc(z.he)} מ${zich.he}` : ''}. כל הקלטה מקשרת למקורה.`,
+        `Public archives of shiurim: ${open.en}; the recordings ${teacherNames(m, 'en', 'archive')} shared${zich ? `; and ${esc(z.en)}'s stories from ${zich.en}` : ''}. Every recording links back to its source, except those from Otzer HaChassidus.`,
+        `ארכיונים ציבוריים של שיעורים: ${open.he}; ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}${zich ? `; וסיפוריו של ${esc(z.he)} מ${zich.he}` : ''}. כל הקלטה מקשרת למקורה, חוץ מההקלטות מאוצר החסידות.`,
       ),
     ) +
     block(

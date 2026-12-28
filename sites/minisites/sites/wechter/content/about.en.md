@@ -23,6 +23,6 @@ Some recordings are on more than one source. Each is listed once here; if one co
 
 ## Sources
 
-Recordings from **Otzer HaChassidus**, **Heichal Menachem** (chassidus.com), **chasidut.net** and **the @chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Otzer HaChassidus**, **Heichal Menachem** (chassidus.com), **chasidut.net** and **the @chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site, except those from Otzer HaChassidus; all rights stay with the source sites.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

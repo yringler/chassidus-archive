@@ -18,7 +18,7 @@ The counts on each page are computed from the archive's catalog when the site is
 
 ## Sources
 
-Recordings from **Heichal Menachem**, **video.chasidut.net**, the **@chassidus YouTube channel** and **Otzer HaChassidus**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Heichal Menachem**, **video.chasidut.net**, the **@chassidus YouTube channel** and **Otzer HaChassidus**, through the unified archive catalog. Every recording links to its page on the source site, except those from Otzer HaChassidus; all rights stay with the source sites.
 
 More classes come from the Google Drive and the YouTube channel of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 

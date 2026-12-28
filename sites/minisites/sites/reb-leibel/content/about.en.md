@@ -20,7 +20,7 @@ Many of his recordings are on both source sites. Each is listed once here; if on
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel** (his daily Hayom Yom among them), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel** (his daily Hayom Yom among them), through the unified archive catalog. Every recording links to its page on the source site, except those from Otzer HaChassidus; all rights stay with the source sites.
 
 More classes come from the Google Drive of **Heichal Menachem of Monsey**. They play from the archive's own copy, and each links to its file on the Drive.
 

@@ -4,7 +4,7 @@
 
 ## Where the classes come from
 
-The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , [Otzer HaChassidus](https://www.otzerhachassidus.com), chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page. This site only arranges them; it does not change them.
+The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , Otzer HaChassidus, chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page, except those from Otzer HaChassidus. This site only arranges them; it does not change them.
 
 More classes come from the Google Drives of **Reb Yosef Klyne**, **Reb Shlomo Kaplan** and **Reb Nochum Greenwald** (his classes in English, most of them on the mitzvah of tefillah in Derech Mitzvosecha). They play from the archive's own copy, and each links to its file on the Drive where the Drive is open to everyone.
 

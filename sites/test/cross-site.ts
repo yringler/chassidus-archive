@@ -22,6 +22,9 @@
  *   `/browse` every query key must be one explore reads and every value must resolve
  *   (`readBrowse`), so an archive "Explore this" link opens the matching filter.
  *
+ * It also fails on any link in those HTML files to a host we don't link to (`NO_LINK_HOSTS` in
+ * `packages/data/src/sources.ts`): in a page's text, or in the data a page or its player carries.
+ *
  * Resolution follows each Worker's `assets.html_handling`: the archive and home
  * `drop-trailing-slash` (`/r/5411` → `r/5411.html`), the collection `force-trailing-slash`
  * (`/tanya/` → `tanya/index.html`) plus its script's `/today` and `/<slug>/today` redirects.
@@ -29,6 +32,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { NO_LINK_HOSTS, linkable } from '@tlt/data/sources';
 import { FACETS } from '@tlt/data/types';
 import type { Aids, Series, SiteConfig, Speaker, Subject, RecordingIndex } from '@tlt/data/types';
 import { readBrowse, slugMap } from '../apps/explore/src/lib/browse';
@@ -148,6 +152,12 @@ for (const [what, ok] of [
 
 // ---------------------------------------------------------------------------- scanning
 
+/** Pages with a link to a host we don't link to. */
+const forbidden: Bad[] = [];
+/** Any address on such a host, wherever it stands in the page. An audio file is what a player plays, not a link; `<a href>` to one is. */
+const FORBIDDEN = new RegExp(`https?:(?:\\\\?/){2}(?:[\\w-]+\\.)*(?:${NO_LINK_HOSTS.map((h) => h.replaceAll('.', '\\.')).join('|')})(?![\\w.-])[^"'\\s<>&]*`, 'gi');
+const AUDIO_FILE = /\.(?:mp3|m4a|wav|ogg|aac)$/i;
+
 interface Bad { from: string; href: string }
 const broken: Bad[] = [];
 /** Per pair: links checked, and targets first resolved under that pair (a target already seen is not resolved again). */
@@ -193,6 +203,11 @@ function scanSite(k: Key): number {
     const pagePath = rel.endsWith('/index.html') ? rel.slice(0, -'index.html'.length) : rel;
     const pageUrl = new URL(`https://${SITE.sites[k].host}${pagePath}`);
     const html = readFileSync(file, 'utf8');
+    for (const m of html.matchAll(FORBIDDEN)) if (!AUDIO_FILE.test(m[0])) forbidden.push({ from: `${k}:${rel}`, href: m[0] });
+    for (const m of html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
+      const href = unescape(m[1]!);
+      if (AUDIO_FILE.test(href) && linkable(href) === null) forbidden.push({ from: `${k}:${rel}`, href });
+    }
     for (const m of html.matchAll(ATTR)) {
       const raw = unescape(m[1] ?? m[2] ?? '');
       if (!raw || raw.startsWith('#') || /^(mailto|tel|data|javascript):/i.test(raw)) continue;
@@ -260,10 +275,15 @@ for (const [by, map] of Object.entries({ subjects: aids.subjects, pieces: aids.p
   if (has !== Number(says)) broken.push({ from: `aids.json:${key} says ${says} classes, the page has ${has}`, href: a.href });
 }
 
-const report = { pages, outbound_json_links: outboundLinks, counts, broken: broken.length, sample: broken.slice(0, 50) };
+const report = { forbidden: forbidden.length, pages, outbound_json_links: outboundLinks, counts, broken: broken.length, sample: broken.slice(0, 50) };
 writeFileSync(join(ROOT, 'test/cross-site.report.json'), JSON.stringify(report, null, 1) + '\n');
 for (const [pair, c] of Object.entries(counts).sort()) console.log(`${pair.padEnd(24)} ${String(c.links).padStart(8)} links, ${String(c.distinct).padStart(6)} distinct targets`);
 console.log(`pages scanned: ${Object.entries(pages).map(([k, n]) => `${k} ${n}`).join(', ')}; outbound.json links ${outboundLinks}`);
+if (forbidden.length) {
+  console.log(`LINKS TO A HOST WE DON'T LINK TO (NO_LINK_HOSTS): ${forbidden.length}`);
+  for (const b of forbidden.slice(0, 40)) console.log(`  ${b.from} → ${b.href}`);
+  process.exitCode = 1;
+}
 if (broken.length) {
   console.log(`BROKEN: ${broken.length}`);
   for (const b of broken.slice(0, 40)) console.log(`  ${b.from} → ${b.href}`);

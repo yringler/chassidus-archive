@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { AUDIO_MARKERS, audioHosts } from './audio';
 import * as C from './check';
 import { readDataset, readJson, sha256 } from './io';
+import { linkable } from './sources';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
   AIDS_FILE, DATA_FILES, GUIDES_FILE, SPEAKERS_RETIRED_FILE, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
@@ -478,6 +479,13 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     // a chasidut row's link is its page on video.chasidut.net, which serves plain http only (pipeline d1-15)
     if (d.link && !d.link.url.startsWith('https://') && !(d.src === 'chasidut' && d.link.url.startsWith('http://video.chasidut.net/'))) bad(`${d.id}: link is not https`);
   }
+  // No address a page would link to is on a host we don't link to (sources.ts NO_LINK_HOSTS): the source's page, a class's
+  // PDF, a courtesy, or a file offered as a download. A class may still play from there.
+  for (const d of details) {
+    if (d.link && linkable(d.link.url) === null) bad(`${d.id}: links to a host in NO_LINK_HOSTS`);
+    if (d.download && d.play && linkable(d.play.url) === null) bad(`${d.id}: offers a download from a host in NO_LINK_HOSTS`);
+  }
+  for (const u of units) for (const url of [u.pdf, u.courtesy_url ?? null]) if (url !== null && linkable(url) === null) bad(`unit ${u.uid}: links to a host in NO_LINK_HOSTS`);
   for (const [s, re] of Object.entries(AUDIO_MARKERS) as [keyof typeof AUDIO_MARKERS, RegExp][]) {
     if (manifest.audio[s] === 'play') continue;
     for (const p of onDisk) if (re.test(text.get(p) ?? readFileSync(join(dir, p), 'utf8'))) bad(`${p}: contains ${s} audio while ${s} is in ${manifest.audio[s]} mode`);

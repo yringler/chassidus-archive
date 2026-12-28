@@ -12,7 +12,7 @@
 
 האתר הוא סדר לימוד אחד:
 
-1. **[תניא](/baruch-wilhelm/tanya/)**: חמשת החלקים לפי הסדר. בכל פרק: השיעור, חלקיו לפי הסדר, ודף המקורות (PDF) כשיש. "השמע הכל" מנגן חלק שלם.
+1. **[תניא](/baruch-wilhelm/tanya/)**: חמשת החלקים לפי הסדר. בכל פרק: השיעור וחלקיו לפי הסדר. "השמע הכל" מנגן חלק שלם.
 2. **[חסידות על הפרשה](/baruch-wilhelm/parsha/)**: תורה אור ולקוטי תורה, פרשה אחר פרשה. "פרשת השבוע" פותח את פרשת השבוע, או את הבאה שלימד.
 3. **[פרקי אבות](/baruch-wilhelm/avos/)** ו**[שיחות](/baruch-wilhelm/talks/)**: האזנות קצרות.
 
@@ -20,4 +20,4 @@
 
 ## מקורות
 
-ההקלטות מ[אוצר החסידות](https://otzerhachassidus.com/), ושיחותיו הקצרות, רובן באידיש, מחסידות.נט (video.chasidut.net) ומ[ערוץ היוטיוב ‎@chassidus](https://www.youtube.com/@chassidus); לכל אחת דף משלה ב[ארכיון](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).
+ההקלטות מאוצר החסידות, ושיחותיו הקצרות, רובן באידיש, מחסידות.נט (video.chasidut.net) ומ[ערוץ היוטיוב ‎@chassidus](https://www.youtube.com/@chassidus); לכל אחת דף משלה ב[ארכיון](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).

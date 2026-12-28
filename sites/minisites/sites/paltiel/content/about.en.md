@@ -19,4 +19,4 @@ Rabbi Yosef Yitzchok (Yossi) Paltiel teaches Chassidus and the history of Chabad
 
 ## Sources
 
-Almost all of these recordings come from the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), a few from [video.chasidut.net](http://video.chasidut.net/), [Heichal Menachem](https://chassidus.com/) and [Otzer HaChassidus](https://otzerhachassidus.com/). Every class links to its page there and to its page in the archive. The playlists are the channel's own; the days, parshiyos and years come from the archive's data, and where the data does not give them yet, a page says so.
+Almost all of these recordings come from the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), a few from [video.chasidut.net](http://video.chasidut.net/), [Heichal Menachem](https://chassidus.com/) and Otzer HaChassidus. Every class links to its page in the archive and, except those from Otzer HaChassidus, to its page there. The playlists are the channel's own; the days, parshiyos and years come from the archive's data, and where the data does not give them yet, a page says so.

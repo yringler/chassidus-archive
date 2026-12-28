@@ -18,4 +18,4 @@ Progress is kept on this device only. You can save it to a file and load it else
 
 ## Sources
 
-The recordings and their details come from [Heichal Menachem](https://chassidus.com/) and [Otzer HaChassidus](https://otzerhachassidus.com/) and from the [@chassidus YouTube channel](https://www.youtube.com/@chassidus) (all of the Hebrew, and most of the English outside the two courses) and chasidut.net (video.chasidut.net); every class links to its page there and to its page in the archive. The order of the classes and their chapters come from those sources' own categories.
+The recordings and their details come from [Heichal Menachem](https://chassidus.com/) and Otzer HaChassidus and from the [@chassidus YouTube channel](https://www.youtube.com/@chassidus) (all of the Hebrew, and most of the English outside the two courses) and chasidut.net (video.chasidut.net); every class links to its page in the archive and, except those from Otzer HaChassidus, to its page there. The order of the classes and their chapters come from those sources' own categories.
