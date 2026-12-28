@@ -16,6 +16,7 @@ Data build `9ebef6413256ee21` (pipeline d1-21, with the course, chapter, occasio
 | `/tanya/` and its parts | 339 of those, 154 of them by part (Shaar HaYichud 8, Igeres HaTeshuvah 31, Igeres HaKodesh 81, Kuntres Acharon 36; two classes are on two parts); 185 with no chapter yet, by month |
 | `/farbrengens/` | 146 recordings, 82 h; 97 under a day of the year, 49 with no day in the data |
 | `/history/` | 509 recordings, 124 h, in seven rooms; three are also farbrengens |
+| `/nigunim/` | 70 recordings, 7.3 h, by the year posted (2026-12-28). First a room of `/history/`, where the owner could not find it, so it has its own menu item and door |
 
 Different from the plan:
 

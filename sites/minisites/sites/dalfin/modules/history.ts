@@ -1,11 +1,11 @@
 /**
  * `/history/`: the rooms of talks (lib.rooms, from his playlists), the Rebbe and family first and in a block of their
  * own. `/history/:room/`: one room, by the year posted, newest first; a room with `order` "series" is one series in its order.
- * params (index): intro: {he,en}; rooms: [{key, label, playlists?: [pn], source?: src, genre?: sid, rest?: true, first?: true, order?: "series"}]
+ * params (index): intro: {he,en}; rooms: [{key, label, playlists?: [pn], source?: src, rest?: true, first?: true, order?: "series"}]
  */
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { runSections, sections } from '../../../framework/modules/util';
-import { checkReach, groupBy, intro, list, params, postedYear, progress, rooms, talkRows } from './lib';
+import { runSections } from '../../../framework/modules/util';
+import { byYear, checkReach, intro, list, params, progress, rooms, talkRows } from './lib';
 
 const mod: ModuleDef = {
   name: 'site:history',
@@ -26,9 +26,7 @@ const mod: ModuleDef = {
     if (!x) return '';
     const head = pageHead(ctx, ctx.b(page.title), ctx.statsHtml(x.rows));
     if (x.room.order === 'series') return `${head}<div data-ms-queue data-ms-course data-ms-marks>${progress(ctx, `room-${x.room.key}`, x.rows)}${runSections(ctx, x.rows, (r) => list(ctx, r), { openFirst: true })}</div>`;
-    const ys = [...groupBy(x.rows, postedYear)].sort((a, b) => b[0].localeCompare(a[0]));
-    const secs = ys.map(([y, r]) => ({ id: `y-${y}`, label: ctx.b({ en: `Posted in ${y}`, he: `פורסם ב־${y}` }), count: r.length, hours: ctx.stats(r).h, body: list(ctx, r) }));
-    return `${head}<div data-ms-queue>${sections(ctx, secs)}</div>`;
+    return `${head}${byYear(ctx, x.rows)}`;
   },
 };
 export default mod;
