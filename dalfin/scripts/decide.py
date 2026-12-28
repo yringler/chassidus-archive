@@ -26,6 +26,7 @@ NUMBERED = re.compile(r'#\s*\d')               # one of a run: a short part is s
 BY_HAND = {
     2454: ('exclude', 'outside the scope, by the owner'),
     2459: ('exclude', 'outside the scope, by the owner'),
+    2380: ('exclude', 'in his Nigunim playlist, but it answers a viral song; left out by the owner, 2026-12-27'),
 }
 
 TEXT_PLAYLIST = re.compile(

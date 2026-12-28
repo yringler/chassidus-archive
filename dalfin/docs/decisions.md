@@ -6,17 +6,17 @@ The channel covers far more than this archive does: classes in Chassidus, and al
 
 | Decision | Videos | Listed hours | Where |
 |---|---|---|---|
-| `include` | 1,570 | 687 | `data/youtube_decisions/` |
+| `include` | 1,569 | 687 | `data/youtube_decisions/` |
 | `wait` | 0 | 0 | `data/youtube_waiting/`, only when something waits |
-| `exclude` | 1,189 | 202, without the 374 Shorts, which have no listed length | `data/youtube_decisions/` |
+| `exclude` | 1,190 | 202, without the 374 Shorts, which have no listed length | `data/youtube_decisions/` |
 
 The first rule that applies wins.
 
 | Rule | Decision | Videos | What it says |
 |---|---|---|---|
-| `by_hand` | exclude | 2 | Decided by the owner |
+| `by_hand` | exclude | 3 | Decided by the owner |
 | `short` | exclude | 374 | A Short |
-| `nigunim_playlist` | include | 66 | In his Nigunim playlist, whatever the length |
+| `nigunim_playlist` | include | 65 | In his Nigunim playlist, whatever the length |
 | `nigun_title` | include | 5 | Titled "Nigun …", outside the playlist |
 | `clip` | exclude | 378 | Under 5 minutes |
 | `other_series` | exclude | 35 | The "Zionism" series |
@@ -37,7 +37,7 @@ The first rule that applies wins.
 
 A `wait` is then settled by the owner's review: 366 videos waited, and the owner went through them by title (2026-12-24). A yes comes in (`owner_yes`, 71 videos, 21 hours); everything else stays out (`owner_not_yes`, 295). The answers are in `data/owner_review.jsonl`, by video id, with `answer` null where none was given. The review settles only waiting videos.
 
-**What it gets right and wrong.** Checked by reading titles, not by listening. Right: "Hechaltzu chptr 25- Marriage is greater than chemistry" is in. Possibly too loose: `tanya_playlist` trusts the playlist. `chassidic_history` goes by names in the title, so a talk that only mentions one of them in passing is in as well. Nigunim: `nigunim_playlist` trusts the playlist, which has one video that answers a viral song ("You Bekeshe"). Clips of a nigun at a farbrengen or a wedding, outside the playlist and not titled "Nigun …", stay out.
+**What it gets right and wrong.** Checked by reading titles, not by listening. Right: "Hechaltzu chptr 25- Marriage is greater than chemistry" is in. Possibly too loose: `tanya_playlist` trusts the playlist. `chassidic_history` goes by names in the title, so a talk that only mentions one of them in passing is in as well. Nigunim: `nigunim_playlist` trusts the playlist; the owner took out one video in it, his answer to a viral song ("You Bekeshe"). Clips of a nigun at a farbrengen or a wedding, outside the playlist and not titled "Nigun …", stay out.
 
 **New waiting videos.** A video that waits has no row in `youtube_decisions/`, so the audio pass holds it. Settle it with a row in `data/owner_review.jsonl`, or by number in `BY_HAND`.
 

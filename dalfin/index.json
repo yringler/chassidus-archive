@@ -8,11 +8,11 @@
   "hours_listed": 888.8,
   "playlists": 73,
   "stable_key": "item_id: yt:<video id>",
-  "included": 1570,
+  "included": 1569,
   "waiting": 0,
-  "excluded": 1189,
+  "excluded": 1190,
   "r2": "bucket chassidus, prefix dalfin/ (audio/Rabbi Chaim Dalfin/<work>/...; map data/r2_layout/)",
-  "in_r2": 1540,
+  "in_r2": 1539,
   "held": 30
  },
  "files": [

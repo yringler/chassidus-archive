@@ -177,7 +177,7 @@
 {"n":2377,"video_id":"OTo07Yrdpm4","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Basi Legani 1951\""}
 {"n":2378,"video_id":"0Grs0QBYiyo","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Basi Legani 1951\""}
 {"n":2379,"video_id":"f3OX_FXCxYU","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Basi Legani 1951\""}
-{"n":2380,"video_id":"vVf80Wi1eHs","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
+{"n":2380,"video_id":"vVf80Wi1eHs","decision":"exclude","method":"by_hand","rule":"by_hand","reason":"in his Nigunim playlist, but it answers a viral song; left out by the owner, 2026-12-27"}
 {"n":2381,"video_id":"1N_THe3wZVI","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2382,"video_id":"cbOL-xbTMsk","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Basi Legani 1951\""}
 {"n":2383,"video_id":"85dJMtm8om0","decision":"include","method":"title_playlist_length","rule":"text_playlist","reason":"in the playlist \"Basi Legani 1951\""}

@@ -7,7 +7,7 @@ Chabad niggunim to play: at a farbrengen, in the kitchen before Shabbos, or whil
 - **Published albums**: Zalman Goldstein's albums and the Nichoach volumes, as they appear in the archive's catalog.
 - **Heichal Negina**, a large recorded collection of Chabad niggunim, arranged by Rebbe, by town and by kind. The catalog holds it twice, in a Yiddish and in an English edition; most tracks are the same niggun in both. In the lists of every niggun and of each kind, a niggun found in both editions is listed once, and each edition's album pages stay complete.
 - **Reb Yoel Kahn** singing and explaining niggunim, and niggunim **at the Rebbe's farbrengens**, from the Kol Rabbeinu collection.
-- **Rabbi Chaim Dalfin** singing and explaining niggunim, 71 short recordings, under [Every niggun](/niggunim/all/).
+- **Rabbi Chaim Dalfin** singing and explaining niggunim, 70 short recordings, under [Every niggun](/niggunim/all/).
 
 No cover art exists in the data, so each album's sleeve is drawn from its name.
 
