@@ -192,7 +192,7 @@
 {"n":392,"video_id":"88QgUdzL7XY","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":393,"video_id":"J002MH-Ea3g","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":394,"video_id":"hWbs8i-6Als","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
-{"n":395,"video_id":"xPB1WIp-aSs","decision":"exclude","method":"title_playlist_length","rule":"nigunim_playlist","reason":"a nigun"}
+{"n":395,"video_id":"xPB1WIp-aSs","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
 {"n":396,"video_id":"jodG8XxS4Eg","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":397,"video_id":"6hSg-OgE--I","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":398,"video_id":"c6bsEvVFal4","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}

@@ -23,6 +23,10 @@ CASES = [
     ('wait', 577, "Pesach 1970s Boro Park", 540, ['History']),
     ('exclude', 1317, "Israeli Election: Netanyahu- Sincerity", 540, ['History']),
     ('exclude', 122, "IMAGINE being there!", None, []),
+    ('include', 1149, "Nigun - Achein Ata: Emphasize the Positive not the Negative", 198, ['Nigunim']),
+    ('include', 1459, "Do you really love your job? How to love it when it's difficult", 603, ['Nigunim']),
+    ('include', 1219, "Nigun: Nyet Nyet Nikava - There is only G-d and nothing else", 246, []),
+    ('exclude', 151, "Chabad yeshiva Cincinnati, July 23, 2024 Nigun Avinu Malkeinu", None, ['Farbrengens']),
     ('exclude', 2154, "Ramat Beit Shemesh #3 Farbrengen- Nigun", 60, ['Farbrengens']),
 ]
 bad = [(c, decide(*c[1:])) for c in CASES if decide(*c[1:])[0] != c[0]]

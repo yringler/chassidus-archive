@@ -202,6 +202,15 @@ export interface USeries {
   mirror_method?: 'members_equal' | 'members_subset' | null;
 }
 
+/** A copied source's series that was joined into another: both are `key`s of its `data/series/`. */
+export interface DriveSeriesRetired {
+  key: number;
+  to: number;
+  since: string;
+  rule: string;
+  name: string;
+}
+
 /** A series id a rule change retired, and the series its recordings are in now (`../unified/data/series_retired.json`; row 26). */
 /** unified `speakers_retired.json`: a speaker id or English name a decision retired. */
 export interface USpeakerRetired {
@@ -1148,6 +1157,8 @@ export interface DriveProject {
   r2: Dataset<DriveR2>;
   /** The channel's playlists, their titles as the channel has them; no rows for a source with no channel. */
   playlists: Dataset<{ pn: number; title: string }>;
+  /** Series that were joined into another (`series_retired.json`, from `fields_map.json`); empty when there are none. */
+  seriesRetired: DriveSeriesRetired[];
 }
 
 export interface Crosswalk {
@@ -1455,6 +1466,8 @@ export function loadInputs(sitesRoot: string): Inputs {
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
       r2: optDs(`../${src}/data/r2`),
       playlists: optDs(`../${src}/data/youtube/playlists`),
+      seriesRetired: existsSync(join(sitesRoot, `../${src}/data/series_retired.json`))
+        ? json<{ retired: DriveSeriesRetired[] }>(`../${src}/data/series_retired.json`).retired : [],
     })),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

@@ -46,6 +46,8 @@ RISK = re.compile(
 NOT_A_CLASS = re.compile(
     r"(gravesite|^grave of|book sale|book review|\bpianist|^constructive criticism|Olympics"
     r"|^\W*niguni?( series)? ?(:|#|\d)|\bsings\b)", re.I)
+# A nigun by its own title ('Nigun #5 ...', 'Nigun: V'Harikoisi lachem'), for the few that are not in the Nigunim playlist
+NIGUN_TITLE = re.compile(r"^\W*nigun( series)? ?(:|-|#|\d)", re.I)
 # A person, community or event of chassidim, or one connected to them ("Reb Aron Kotler and Chabad")
 CHASSIDIM = re.compile(
     r"(chabad|lubav|chass?id|chasid|\bchozer\b|rebbe|raayatz|rashab\b|rashag|ma?ha?rash\b|baal hatanya|baal shem|besht"
@@ -83,6 +85,10 @@ def decide(n, title, seconds, playlists):
         return (BY_HAND[n][0], 'by_hand', BY_HAND[n][1])
     if seconds is None:
         return 'exclude', 'short', 'a YouTube Short'
+    if any(KIND.get(p) == 'nigunim' for p in playlists):      # whatever the length: most are under 5 minutes
+        return 'include', 'nigunim_playlist', 'in his Nigunim playlist'
+    if NIGUN_TITLE.search(title):
+        return 'include', 'nigun_title', 'title says it is a nigun'
     if seconds < CLIP_S:
         return 'exclude', 'clip', 'under 5 minutes'
     kinds = [KIND[p] for p in playlists if p in KIND]
@@ -96,8 +102,6 @@ def decide(n, title, seconds, playlists):
         return 'exclude', 'not_a_class', 'title says a person, place, song or news item'
     elsewhere = playlists and not any(p in OPEN for p in playlists)
     if (elsewhere or kinds) and not farb:
-        if 'nigunim' in kinds:
-            return 'exclude', 'nigunim_playlist', 'a nigun'
         if NEWS.search(title):
             return 'exclude', 'news', 'title is on the news'
         if 'commentary' in kinds or 'other' in kinds:

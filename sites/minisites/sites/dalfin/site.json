@@ -23,7 +23,7 @@
       "doors": [
         {"href": "/class/", "label": {"en": "The daily class", "he": "השיעור היומי"}, "sub": {"en": "Every course in the order he taught it, from the first class to the newest", "he": "כל קורס לפי הסדר שבו נלמד, מהשיעור הראשון עד החדש ביותר"}},
         {"href": "/farbrengens/", "label": {"en": "Farbrengens", "he": "התוועדויות"}, "sub": {"en": "By the day of the year, from Tishrei", "he": "לפי ימי השנה, מתשרי"}},
-        {"href": "/history/", "label": {"en": "History and people", "he": "תולדות ואנשים"}, "sub": {"en": "Talks on Chabad history, tributes, interviews and memories", "he": "שיחות על תולדות חב״ד, דברים לזכרם, ראיונות וזיכרונות"}}
+        {"href": "/history/", "label": {"en": "History and people", "he": "תולדות ואנשים"}, "sub": {"en": "Talks on Chabad history, tributes, interviews, memories and nigunim", "he": "שיחות על תולדות חב״ד, דברים לזכרם, ראיונות, זיכרונות וניגונים"}}
       ]
     }},
 
@@ -53,6 +53,7 @@
         "intro": {"en": "Single talks rather than a course: mostly Chabad history and the people in it, kept in the rooms his own playlists make.", "he": "שיחות בודדות ולא קורס: רובן על תולדות חב״ד ואנשיה, לפי רשימות ההשמעה שלו."},
         "rooms": [
           {"key": "rebbe-and-family", "playlists": [61], "first": true, "label": {"en": "The Rebbe and family", "he": "הרבי ובני משפחתו"}},
+          {"key": "nigunim", "genre": "genre:niggun", "label": {"en": "Nigunim", "he": "ניגונים"}},
           {"key": "history", "playlists": [68, 73, 53, 66], "label": {"en": "Chabad history", "he": "תולדות חב״ד"}},
           {"key": "tributes", "playlists": [70, 37, 35, 10], "label": {"en": "Tributes", "he": "דברים לזכרם"}},
           {"key": "interviews", "playlists": [51, 69, 41], "label": {"en": "Interviews", "he": "ראיונות"}},

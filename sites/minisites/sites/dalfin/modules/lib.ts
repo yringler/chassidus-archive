@@ -95,7 +95,7 @@ function most(xs: (string | undefined)[]): string | null {
 /** His courses in the order they began. */
 export function courses(ctx: SiteCtx): Course[] {
   return ctx.cache('df:courses', () => {
-    const m = groupBy(ctx.rows.filter((r) => r.src === 'dalfin' && r.series_id !== null), (r) => r.series_id as string);
+    const m = groupBy(ctx.rows.filter((r) => r.src === 'dalfin' && r.series_id !== null && !isNiggun(r)), (r) => r.series_id as string);
     return [...m]
       .filter(([, rs]) => rs.filter((r) => r.topics.length).length * 2 <= rs.length)
       .map(([id, rs]): Course => {
@@ -108,6 +108,8 @@ export function courses(ctx: SiteCtx): Course[] {
 }
 
 export const isFarbrengen = (r: RecordingDetail): boolean => r.genre.includes('genre:farbrengen');
+
+export const isNiggun = (r: RecordingDetail): boolean => r.genre.includes('genre:niggun');
 
 /** Classes of the daily class that the data puts in no course. */
 export function loose(ctx: SiteCtx): RecordingDetail[] {
@@ -180,7 +182,7 @@ export function yearHtml(y: number): string {
 
 // --- history and people ------------------------------------------------------------------------------------
 
-export interface Room { key: string; label: Bilingual; playlists?: number[]; source?: string; rest?: boolean; first?: boolean; order?: 'series' }
+export interface Room { key: string; label: Bilingual; playlists?: number[]; source?: string; genre?: string; rest?: boolean; first?: boolean; order?: 'series' }
 
 /** Every row that is not the daily class and not a farbrengen, and the farbrengens that are also talks on people. */
 export function talkRows(ctx: SiteCtx): RecordingDetail[] {
@@ -190,14 +192,14 @@ export function talkRows(ctx: SiteCtx): RecordingDetail[] {
   });
 }
 
-/** The rooms of `/history/`; a talk in two of his playlists is in the first room listed that has one of them. */
+/** The rooms of `/history/`; a talk in two of his playlists is in the first room listed that has one of them, a nigun in the rooms' `genre` one. */
 export function rooms(ctx: SiteCtx): { room: Room; rows: RecordingDetail[] }[] {
   return ctx.cache('df:rooms', () => {
     const route = ctx.routes.find((r) => r.module === 'site:history' && !r.path.includes(':'));
     const defs = (route ? params(route)['rooms'] : []) as Room[];
     const left = new Set(talkRows(ctx));
     const out = [...defs].sort((a, b) => Number(!!a.rest) - Number(!!b.rest)).map((room) => {
-      const rows = [...left].filter((r) => room.rest || (room.source !== undefined && r.src === room.source) || (r.drive?.playlists ?? []).some((p) => room.playlists?.includes(p.pn)));
+      const rows = [...left].filter((r) => room.rest || (room.source !== undefined && r.src === room.source) || (room.genre !== undefined && r.genre.includes(room.genre)) || (r.drive?.playlists ?? []).some((p) => room.playlists?.includes(p.pn)));
       for (const r of rows) left.delete(r);
       return { room, rows: room.order === 'series' ? inOrder(rows) : rows.sort((a, b) => byPosted(b, a)) };
     });

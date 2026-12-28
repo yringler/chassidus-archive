@@ -2072,9 +2072,10 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   if (m.courses.length) files.set(DATA_FILES.courses, m.courses);
   // row 26: retired series ids that resolve to a series the build has
   const liveSeries = new Set(m.series.map((s) => s.id));
-  const retired: RetiredSeries[] = inp.seriesRetired
-    .filter((x) => x.to !== null && liveSeries.has(String(x.to)) && !liveSeries.has(String(x.ser_id)))
-    .map((x) => ({ id: String(x.ser_id), to: String(x.to), since: x.since, rule: x.rule }));
+  const retired: RetiredSeries[] = [
+    ...inp.seriesRetired.map((x) => ({ id: String(x.ser_id), to: String(x.to), since: x.since, rule: x.rule })),
+    ...inp.drives.flatMap((d) => d.seriesRetired).map((x) => ({ id: `d-${b36(x.key)}`, to: `d-${b36(x.to)}`, since: x.since, rule: x.rule })),
+  ].filter((x) => liveSeries.has(x.to) && !liveSeries.has(x.id));
   if (retired.length) files.set(DATA_FILES.seriesRetired, retired);
   // retired speaker addresses (2026-12-22): the page his old id or name had, by the rule that makes the live ones
   const speakerPath = new Map(m.speakers.map((s) => [s.id, s.path]));

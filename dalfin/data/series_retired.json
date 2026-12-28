@@ -1,0 +1,12 @@
+{
+ "built_by": "drive-sync/scripts/source_fields.py",
+ "retired": [
+  {
+   "key": 1062434322549,
+   "to": 310996088862,
+   "since": "2026-12-27",
+   "rule": "playlists_joined",
+   "name": "Tanya- Igeres HaKodesh"
+  }
+ ]
+}

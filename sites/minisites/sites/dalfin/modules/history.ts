@@ -1,7 +1,7 @@
 /**
  * `/history/`: the rooms of talks (lib.rooms, from his playlists), the Rebbe and family first and in a block of their
  * own. `/history/:room/`: one room, by the year posted, newest first; a room with `order` "series" is one series in its order.
- * params (index): intro: {he,en}; rooms: [{key, label, playlists?: [pn], source?: src, rest?: true, first?: true, order?: "series"}]
+ * params (index): intro: {he,en}; rooms: [{key, label, playlists?: [pn], source?: src, genre?: sid, rest?: true, first?: true, order?: "series"}]
  */
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { runSections, sections } from '../../../framework/modules/util';
