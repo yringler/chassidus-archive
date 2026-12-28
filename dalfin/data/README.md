@@ -8,7 +8,7 @@ JSONL shards with a `manifest.json` (format: `otzer/data/README.md`).
 - `youtube_waiting/`: the same columns, `decision` `wait`: held for a decision. The folder is absent when nothing waits.
 - `owner_review.jsonl`: the owner's answers on the videos that waited. `n`, `video_id`, `reviewed` (date), `answer` (`yes`, `no`, `idk`, null for none), `decision` (`include` only for a yes).
 - `sync_state.json`: scrape points (INGESTING.md section 7).
-- `youtube/audio_pass/`: one row per included video: the download, the audio comparison (`verdict` `new`, `same`, `longer`, `partial`, `unclear`; `same_as`), the R2 key and hashes (columns: `ytchassidus/data/README.md`). `youtube/r2/`: where each uploaded mp3 is in R2.
+- `youtube/audio_pass/`: one row per included video: the download, the audio comparison (`verdict` `new`, `same`, `longer`, `partial`, `unclear`, and `not_compared` for the 71 nigunim, which the owner had put in without the check; `same_as`), the R2 key and hashes (columns: `ytchassidus/data/README.md`). `youtube/r2/`: where each uploaded mp3 is in R2.
 - `archive_ids/`: the archive's fields per video in R2 (teacher, subjects, series, part, date), `series/`, `archive_ids.json` (coverage, methods). Built by `drive-sync/scripts/source_fields.py` from the titles and playlists and `fields_map.json` (by hand). Columns, rules and coverage: [drive-sync/docs/source-fields.md](../../drive-sync/docs/source-fields.md). `playlists`: a video's playlists, by their `pn` in `youtube/playlists/`.
 
 - `series_retired.json`: series joined into another (`key` → `to`, both keys of `series/`), so an old address can follow. Written from `fields_map.json` `series_retired`.

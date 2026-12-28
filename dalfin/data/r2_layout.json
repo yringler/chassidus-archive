@@ -2,73 +2,73 @@
  "built_by":"drive-sync/scripts/r2_layout.py",
  "layout_version":1,
  "root":"dalfin/audio/",
- "files":1478,
+ "files":1549,
  "by_kind":{
-  "youtube":1478
+  "youtube":1549
  },
  "rule":"<speaker>/<work or category>/[<section>/][<series>/][<year>/]<prefix> - <title> (<id>).<ext>; drive-sync/docs/r2-layout.md",
  "speaker_method":{
-  "speaker_name_en":1478
+  "speaker_name_en":1549
  },
  "work_method":{
-  "calendar":11,
+  "calendar":21,
   "genre":426,
   "none":381,
-  "series_only":106,
+  "series_only":167,
   "work_label":554
  },
  "section_method":{
-  "cal_label":1,
-  "none":1362,
+  "cal_label":11,
+  "none":1423,
   "section_label":104,
   "small_folder":11
  },
  "series_method":{
-  "few":6,
+  "few":16,
   "none":857,
   "repeats":409,
-  "translit":206
+  "translit":267
  },
  "file_prefix_method":{
   "class_day":2,
-  "series_pos":275,
-  "source_date":1201
+  "series_pos":338,
+  "source_date":1209
  },
  "title_method":{
-  "latin":839,
-  "latin_cut":611,
-  "translit_letters":5,
+  "latin":903,
+  "latin_cut":617,
+  "translit_letters":6,
   "translit_letters_cut":23
  },
  "folders":{
   "speakers":1,
   "works":19,
-  "leaf":48
+  "leaf":57
  },
  "leaf_files":{
   "max":155,
-  "median":11,
-  "one_file":5,
+  "median":10,
+  "one_file":11,
   "over_100":4
  },
- "largest_leaf_folders":[["Rabbi Chaim Dalfin/Farbrengens",155],["Rabbi Chaim Dalfin/Tanya/2023",120],["Rabbi Chaim Dalfin/Maamarei Chassidus/2021",107],["Rabbi Chaim Dalfin/Maamarei Chassidus/2022",106],["Rabbi Chaim Dalfin/Uncategorized/2020",93],["Rabbi Chaim Dalfin/Igeres HaKodesh",81],["Rabbi Chaim Dalfin/Tanya/2024",75],["Rabbi Chaim Dalfin/Derech Mitzvosecha",74],["Rabbi Chaim Dalfin/Uncategorized/2021",71],["Rabbi Chaim Dalfin/Various Topics/Aron Dalfin",64],["Rabbi Chaim Dalfin/Uncategorized/2022",52],["Rabbi Chaim Dalfin/Sefer HaMaamarim/Sefer HaMaamarim 5659/DH Hachalatzo 5659",48],["Rabbi Chaim Dalfin/Uncategorized/2019",44],["Rabbi Chaim Dalfin/Maamarei Chassidus/2020",39],["Rabbi Chaim Dalfin/Uncategorized/2024",37]],
- "largest_speakers":[["Rabbi Chaim Dalfin",1478]],
+ "largest_leaf_folders":[["Rabbi Chaim Dalfin/Farbrengens",155],["Rabbi Chaim Dalfin/Tanya/2023",120],["Rabbi Chaim Dalfin/Maamarei Chassidus/2021",107],["Rabbi Chaim Dalfin/Maamarei Chassidus/2022",106],["Rabbi Chaim Dalfin/Uncategorized/2020",93],["Rabbi Chaim Dalfin/Igeres HaKodesh",81],["Rabbi Chaim Dalfin/Tanya/2024",75],["Rabbi Chaim Dalfin/Derech Mitzvosecha",74],["Rabbi Chaim Dalfin/Uncategorized/2021",71],["Rabbi Chaim Dalfin/Various Topics/Aron Dalfin",64],["Rabbi Chaim Dalfin/Various Topics/Nigunim",61],["Rabbi Chaim Dalfin/Uncategorized/2022",52],["Rabbi Chaim Dalfin/Sefer HaMaamarim/Sefer HaMaamarim 5659/DH Hachalatzo 5659",48],["Rabbi Chaim Dalfin/Uncategorized/2019",44],["Rabbi Chaim Dalfin/Maamarei Chassidus/2020",39]],
+ "largest_speakers":[["Rabbi Chaim Dalfin",1549]],
  "without_speaker":0,
- "without_subject":487,
+ "without_subject":548,
  "by_category":{
   "Uncategorized":381,
   "Maamarei Chassidus":263,
   "Tanya":204,
+  "Various Topics":167,
   "Farbrengens":156,
-  "Various Topics":106,
   "Igeres HaKodesh":81,
   "Derech Mitzvosecha":74,
   "Sefer HaMaamarim":59,
   "Sefer HaMaamarim Melukat":45,
   "Kuntres Acharon":34,
   "Igeres HaTeshuvah":25,
+  "Yomim Tovim":21,
   "Likkutei Torah":15,
-  "Yomim Tovim":11,
   "Shaar HaYichud VehaEmunah":8,
   "The Rebbe's Maamarim":7,
   "Rambam":4,
