@@ -47,8 +47,8 @@ function about(ctx: Ctx, model: Model): string {
       `ארכיון זה מונה ${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות, שנאספו ${ctx.esc(sourceList(c.by_src, { name: withSite, hePrefix: 'מ' }).he)}. לכל הקלטה יש עמוד משלה, ולכל מגיד שיעור, ספר, תאריך, נושא וסדרה יש עמוד המונה את הקלטותיו.`,
     )}</p>` +
     `<p>${ctx.ui(
-      'The pages work without JavaScript. Audio plays in the page; every recording also links to its page on the source site.',
-      'העמודים פועלים גם בלי JavaScript. השמע מושמע בעמוד, וכל הקלטה מקשרת גם לעמודה באתר המקור.',
+      'The pages work without JavaScript. Audio plays in the page; every recording also links to its page on the source site, except those from Otzer HaChassidus.',
+      'העמודים פועלים גם בלי JavaScript. השמע מושמע בעמוד, וכל הקלטה מקשרת גם לעמודה באתר המקור, חוץ מההקלטות מאוצר החסידות.',
     )}</p>` +
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
     `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
@@ -102,7 +102,10 @@ function credits(ctx: Ctx, model: Model): string {
     `<h1>${ctx.ui(...S.credits)}</h1>` +
     `<p>${ctx.ui('The recordings and their catalog come from:', 'ההקלטות והקטלוג שלהן מגיעים מ:')}</p><ul>` +
     sourcesIn(model.manifest.counts.by_src, 'public')
-      .map((s) => `<li><a href="${ctx.esc(s.url ?? '')}" rel="noopener external">${ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he))}</a>${s.site ? ` (${s.site})` : ''}</li>`)
+      .map((s) => {
+        const name = ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he));
+        return `<li>${s.url ? `<a href="${ctx.esc(s.url)}" rel="noopener external">${name}</a>` : name}${s.site ? ` (${s.site})` : ''}</li>`;
+      })
       .join('') +
     sourcesIn(model.manifest.counts.by_src, 'drives')
       .map((s) => {

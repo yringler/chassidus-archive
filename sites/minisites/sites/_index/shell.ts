@@ -63,7 +63,7 @@ export function shellEnd(o: Shell, p: { setting?: boolean } = {}): string {
   const ai = !!o.study?.parts.length;
   return `</main>
 <footer class="ix-foot-page">
-<p>${o.sources?.en ? bi({ en: `The recordings come from ${o.sources.en}; every recording links to its source.`, he: `ההקלטות מגיעות מ${o.sources.he}; כל הקלטה מקשרת למקורה.` }) : bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
+<p>${o.sources?.en ? bi({ en: `The recordings come from ${o.sources.en}; every recording links to its source, except those from Otzer HaChassidus.`, he: `ההקלטות מגיעות מ${o.sources.he}; כל הקלטה מקשרת למקורה, חוץ מההקלטות מאוצר החסידות.` }) : bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
 <p><a href="https://${esc(hosts.home)}/">${esc(hosts.home)}</a> · <a href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a> · <a href="${explore}/">${bi({ en: 'Explore', he: 'סייר' })}</a>${ai ? ` · <a href="${STUDY_AIDS_PATH}">${bi(pair(STUDY_AIDS_NAME))}</a>` : ''}${ai && p.setting !== false ? ` ${notesSettingHtml()}` : ''}</p>
 </footer>
 </body>

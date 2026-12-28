@@ -4,7 +4,7 @@
 
 ## Reb Zushe Alperovitz
 
-In these recordings Reb Zushe Alperovitz teaches maamarim of the Rebbeim the slow way: one maamar at a time, line by line, over many classes of about an hour each. Most of his recordings in the archive are such courses, from Otzer HaChassidus, with the maamar's text as a PDF, and from his own Google Drive.
+In these recordings Reb Zushe Alperovitz teaches maamarim of the Rebbeim the slow way: one maamar at a time, line by line, over many classes of about an hour each. Most of his recordings in the archive are such courses, from Otzer HaChassidus and from his own Google Drive.
 
 ## What is here
 
@@ -17,6 +17,6 @@ The counts on each page are computed from the archive's catalog when the site is
 
 ## Sources
 
-Recordings from **Otzer HaChassidus**, **Heichal Menachem**, **chasidut.net** (video.chasidut.net) the **@chassidus YouTube channel** and **Reb Zushe Alperovitz's own Google Drive**, through the unified archive catalog. Every recording links to its page on the source site, or its file on the Drive; all rights stay with the source sites.
+Recordings from **Otzer HaChassidus**, **Heichal Menachem**, **chasidut.net** (video.chasidut.net) the **@chassidus YouTube channel** and **Reb Zushe Alperovitz's own Google Drive**, through the unified archive catalog. Every recording links to its page on the source site, or its file on the Drive, except those from Otzer HaChassidus; all rights stay with the source sites.
 
 The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

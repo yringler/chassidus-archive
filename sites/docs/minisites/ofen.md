@@ -9,7 +9,7 @@ People who learn a maamar of Chassidus in depth and want a teacher who takes one
 The archive's speaker page is one flat list of 711 rows, and the topic sites show a slice of him among other teachers. This site shows him as a teacher of maamarim in depth: **the unit of the site is the maamar as a small course** (a class of `units.json`, its parts in `ord` order), grouped under the sefer it belongs to. Three things no other page has:
 
 1. **A hemshech coverage map**: Samach-Vav and Ayin-Beis against the whole hemshech (`hemshechim.json`), which maamarim he taught and which not.
-2. **Learn inside**: a class page puts the maamar's text (`Unit.pdf`, otzer; with `courtesy`) beside the player.
+2. **Learn inside** (off since 2026-12-28: the PDFs are on a host we don't link to, owner decision 27): a class page puts the maamar's text (`Unit.pdf`, otzer; with `courtesy`) beside the player.
 3. **His Sukkos farbrengen as a timeline**, year by year.
 
 ## Data selection

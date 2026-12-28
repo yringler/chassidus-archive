@@ -14,7 +14,7 @@ Every one of [the chapters](/derech-chaim/chapters/) has its text. Play a class 
 
 ## Sources
 
-Classes from Otzer HaChassidus (otzerhachassidus.com), video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. Every recording links to its page on the source site. All rights stay with the teachers and the source sites.
+Classes from Otzer HaChassidus, video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. Every recording links to its page on the source site, except those from Otzer HaChassidus. All rights stay with the teachers and the source sites.
 
 ## Find more
 

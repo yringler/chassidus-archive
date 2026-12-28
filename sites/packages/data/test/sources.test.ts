@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOURCES, joinNames, sourceList, sourcesIn } from '../src/sources';
+import { SOURCES, joinNames, linkable, sourceList, sourcesIn } from '../src/sources';
 
 const counts = { hm: 5, otzer: 4, chasidut: 3, ytchassidus: 2, yoelchazara: 1, zichronos: 1, gurari: 1, baras: 1, mgourarie: 1, mayonei: 1, heichalmonsey: 1, alperowitz: 1, klyne: 1, dalfin: 1 };
 
@@ -23,5 +23,14 @@ describe('sources', () => {
   it('prefixes every Hebrew item', () => {
     expect(joinNames([{ en: 'a', he: 'א' }, { en: 'b', he: 'ב' }, { en: 'c', he: 'ג' }], 'מ')).toEqual({ en: 'a, b and c', he: 'מא, מב ומג' });
     expect(joinNames([])).toEqual({ en: '', he: '' });
+  });
+  it('names a source we don’t link to without its address (NO_LINK_HOSTS)', () => {
+    expect(sourcesIn({ otzer: 4 })[0]).toMatchObject({ name: { en: 'Otzer HaChassidus' }, url: null, site: null });
+    expect(sourcesIn({ hm: 4 })[0]?.url).toBe('https://chassidus.com/');
+  });
+  it('knows an address on such a host, its subdomains included', () => {
+    for (const u of ['https://otzerhachassidus.com/play/', 'https://www.otzerhachassidus.com', 'http://OTZERHACHASSIDUS.com/wp-content/uploads/a.pdf']) expect(linkable(u), u).toBeNull();
+    for (const u of ['https://chassidus.com/', 'https://notzerhachassidus.com/', 'https://us-east-1.linodeobjects.com/otzerhachassidus.com/a.mp3']) expect(linkable(u), u).toBe(u);
+    expect(linkable(null)).toBeNull();
   });
 });

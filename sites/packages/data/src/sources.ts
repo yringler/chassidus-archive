@@ -47,14 +47,34 @@ export const SOURCES: Readonly<Record<Src, SourceInfo>> = {
   mgourarie: { name: { en: 'Bais Levi Yitzchok of Pomona’s Telegram channel', he: 'ערוץ הטלגרם של בית לוי יצחק בפומונה' }, kind: 'students', url: 'https://t.me/mgourarie', site: null },
 };
 
+/**
+ * Sites that nothing we publish may link to, with their subdomains (owner decision 27). The addresses stay in the
+ * committed data and in the tables above and below; `linkable` keeps them out of everything the sites and the app show.
+ * Take a host out of the list to link to it again.
+ *
+ * otzerhachassidus.com: on 2026-12-28 its /play/ page sent the owner to an indecent page on another site.
+ */
+export const NO_LINK_HOSTS: readonly string[] = ['otzerhachassidus.com'];
+
+/** The address, or null when it is on a host we don't link to. */
+export function linkable(url: string | null): string | null {
+  if (url === null) return null;
+  const host = URL.parse(url)?.hostname ?? '';
+  return NO_LINK_HOSTS.some((h) => host === h || host.endsWith(`.${h}`)) ? null : url;
+}
+
 const DRIVES: Bi = { en: 'Google Drives of teachers’ classes', he: 'תיקיות גוגל דרייב של שיעורי מגידי שיעור' };
 const STUDENTS: Bi = { en: 'archives kept by teachers’ students', he: 'ארכיונים של תלמידי מגידי השיעור' };
 
-/** The sources with rows in this build, in `SOURCES` order. */
+/** The sources with rows in this build, in `SOURCES` order; one we don't link to comes with its name only. */
 export function sourcesIn(bySrc: Partial<SrcCounts>, kind?: SourceInfo['kind']): (SourceInfo & { src: Src; n: number })[] {
   return (Object.keys(SOURCES) as Src[])
     .filter((src) => (bySrc[src] ?? 0) > 0 && (!kind || SOURCES[src].kind === kind))
-    .map((src) => ({ src, n: bySrc[src] ?? 0, ...SOURCES[src] }));
+    .map((src) => {
+      const s = SOURCES[src];
+      const url = linkable(s.url);
+      return { src, n: bySrc[src] ?? 0, ...s, url, site: url === s.url ? s.site : null };
+    });
 }
 
 /** "a, b and c" / "a, b וc"; `hePrefix` goes before every Hebrew item ("מ": "מa, מb ומc"). */

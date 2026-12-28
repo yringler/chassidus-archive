@@ -16,6 +16,7 @@ import { readGuides } from './guides';
 import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
+import { linkable } from './sources';
 import {
   DATA_FILES, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
@@ -119,8 +120,8 @@ export interface BuildResult {
 }
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', ...DRIVE_SRCS];
-/** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-21';
+/** Bumped when the output changes and its inputs don't, so `manifest.build` changes with it and browsers drop the data they keep. */
+const PIPELINE_VERSION = 'd1-22';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -1155,7 +1156,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const p = policy.sources.otzer;
     if (p.mode === 'hide' || !p.link) return null;
-    return { src: 'otzer', url: p.link };
+    const url = linkable(p.link);
+    return url ? { src: 'otzer', url } : null;
   };
 
   // Hemshech maamarim (pipeline d1-6): placed by unified and gurari's pipelines, carried through.
@@ -1413,7 +1415,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         const cat = HC.get(c);
         return cat ? [cat.path_ids] : [];
       }),
-      dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download,
+      dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download && linkable(play.url) !== null,
       teacher, transcript: false,
       ...hemshechField(x),
       ...zichronosField(x),
@@ -1811,9 +1813,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (src === 'otzer') {
       const sh = SH.get(uid - 1_000_000);
       named = UCL.get(uid) ?? { title: (sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), method: 'source' };
-      pdf = httpsOrNull(sh?.pdf);
+      pdf = linkable(httpsOrNull(sh?.pdf));
       courtesy = nz(sh?.courtesy);
-      courtesyUrl = httpsOrNull(sh?.courtesy_url);
+      courtesyUrl = linkable(httpsOrNull(sh?.courtesy_url));
       const m = cmA.find((c) => c.uid === uid);
       match = m?.hm_category_id != null && unitSrc.has(m.hm_category_id) ? m.hm_category_id : null;
     } else {

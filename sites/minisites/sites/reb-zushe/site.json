@@ -16,8 +16,8 @@
   "routes": [
     {"path": "/", "module": "site:home", "params": {
       "what": {
-        "en": "Each course is one maamar, learned line by line in classes of about an hour, and where there is one, the maamar’s text as a PDF beside it. Your progress is kept on this device.",
-        "he": "כל קורס הוא מאמר אחד, נלמד שורה אחר שורה בשיעורים של כשעה, ולצדו, כשיש, טקסט המאמר ב־PDF. ההתקדמות נשמרת במכשיר זה."
+        "en": "Each course is one maamar, learned line by line in classes of about an hour. Your progress is kept on this device.",
+        "he": "כל קורס הוא מאמר אחד, נלמד שורה אחר שורה בשיעורים של כשעה. ההתקדמות נשמרת במכשיר זה."
       },
       "doors": [
         {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "לפי ספר: מהרש\"ב, מהריי\"ץ, ספר המאמרים מלוקט", "en": "By sefer: the Rebbe Rashab, the Rebbe Rayatz, Sefer HaMaamarim Melukat"}, "courses": "only"},
@@ -37,7 +37,7 @@
     }},
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
-      "params": {"intro": {"he": "כל קורס הוא מאמר אחד או ספר אחד לפי הסדר, חלקם עם ה־PDF של המאמר. לפי הרבי והספר, ובתוכם לפי שנת המאמר. מאמר שלימד בכמה שנים מופיע פעם לכל שנה.", "en": "Each course is one maamar or one sefer in order, some with the maamar’s PDF. By Rebbe and sefer, and within each by the year of the maamar. A maamar he taught in several years is there once for each."}}},
+      "params": {"intro": {"he": "כל קורס הוא מאמר אחד או ספר אחד לפי הסדר. לפי הרבי והספר, ובתוכם לפי שנת המאמר. מאמר שלימד בכמה שנים מופיע פעם לכל שנה.", "en": "Each course is one maamar or one sefer in order. By Rebbe and sefer, and within each by the year of the maamar. A maamar he taught in several years is there once for each."}}},
     {"path": "/courses/:unit/", "module": "site:course", "params": {"by": "unit", "min": 8, "series_min": 4, "progress": "hours", "next_up": true, "marks": true,
       "maamarim": "/maamarim/m/:piece/", "moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
 
