@@ -437,7 +437,7 @@ def test_placer_numbered():
     pl.nth, pl.split = {d[0][0]: 1, d[2][0]: 3}, set()
     eq(pl._match(y, d), P.AMBIGUOUS, 'ששת ימים names none of them')
     rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
-    for k in (10990, 10997, 10998, 11007, 11008, 11012):
+    for k in (10990, 10997, 10998, 11007, 11012):          # 11008 reads another maamar (test_refiled)
         eq(rows[k]['piece'], ['piece:likkutei_torah:0:אלה_מסעי_ב'], f'item {k}: מאמר ב')
     eq(rows[9904]['piece'], ['piece:likkutei_torah:0:ויקרא_משה'], 'item 9904: the Ki Savo maamar (item_map)')
 
@@ -489,8 +489,22 @@ def test_refiled():
     eq(rows[11113]['piece'], ['piece:likkutei_torah:0:ראה_אנכי_נותן'], 'part 5 of the series stays with ראה אנכי')
     eq(rows[13735]['piece'], ['piece:torah_or:0:ויושט_המלך'], 'part 2 of the series stays with ויושט המלך')
     new = [p for p in shards.read_shards(os.path.join(PROJ, 'data', 'pieces')) if p['method'] == 'transcript']
-    eq([(p['sid'], p['chabadorg_aid'], p['items']) for p in new], [('piece:torah_or:0:זכור_את_יום_א', 7440955, 2)],
-       'the first זכור את יום השבת is a piece of its own')
+    eq([(p['sid'], p['chabadorg_aid'], p['items']) for p in new], [
+        ('piece:torah_or:0:ביאור_הבאים_ישרש', 7440933, 1), ('piece:torah_or:0:להבין_שרשי_הדברים_קחו', 7440999, 5),
+        ('piece:torah_or:0:להבין_בתוספת_ביאור', 7441006, 3), ('piece:torah_or:0:זכור_את_יום_א', 7440955, 2),
+        ('piece:likkutei_torah:0:לבאר_ענין_המסעות', 7441146, 1)], 'maamarim no class was filed under')
+    # 2026-12-28: a letter of Igeres Hakodesh under Likkutei Amarim: the section of the other sefer goes, and the sefer
+    eq((rows[14140]['section'], rows[14140]['work'], done[14140]['section_catalog']),
+       (['sec:tanya/likkutei_amarim:51'], ['work:tanya/likkutei_amarim', 'work:tanya'], 'sec:tanya/igeres_hateshuva:8'),
+       'item 14140: another sefer')
+    sm = {'sec:x:1': 'm', 'work:x': 'm', 'work:z': 'm'}
+    row = A.refile(1, 'א', {'section': 'sec:y:2', 'replaces': 'sec:x:1', 'method': 'transcript'}, sm, {'sec:y:2'})
+    eq((sm, row['section_catalog']), ({'work:z': 'm', 'sec:y:2': 'transcript'}, 'sec:x:1'), 'replaces')
+    try:
+        A.refile(1, 'א', {'section': 'sec:y:2', 'replaces': 'sec:x:3', 'method': 'transcript'}, {}, {'sec:y:2'})
+        eq(True, False, 'the section replaced must be the item\'s')
+    except ValueError:
+        pass
 
 
 def test_words_variant():

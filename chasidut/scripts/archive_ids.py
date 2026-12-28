@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import collections
 import datetime
+import glob
 import json
 import os
 import re
@@ -206,14 +207,24 @@ def read_piece_overrides(data=DATA):
     mitzvos are sections and not pieces, has only this); one of the two is needed;
     `retitle` (optional) the pairs [words of the site's title that name the wrong one, the right words]; `new` the
     entry of `new_pieces` for a piece unified does not have. A key no item has, or words not in its title, fail.
-    `data`: the project's data folder (ytchassidus/scripts/archive_ids.py reads its own file with this)."""
-    path = os.path.join(data, 'overrides', 'pieces.json')
-    d = read_json(path) if os.path.exists(path) else {}
-    new = d.get('new_pieces') or {}
+    `replaces` (optional, 2026-12-28): the section of another sefer the site gave ("סימן כה" of Igeres Hakodesh under
+    Likkutei Amarim), which goes, with its sefer; a section of the same sefer goes by itself.
+    `data`: the project's data folder (ytchassidus/scripts/archive_ids.py reads its own file with this). The files are
+    pieces.json, pieces-02.json, … (40 KB each); an item is in one of them."""
+    new, items = {}, {}
+    for path in sorted(glob.glob(os.path.join(data, 'overrides', 'pieces.json')) +
+                       glob.glob(os.path.join(data, 'overrides', 'pieces-[0-9][0-9].json'))):
+        d = read_json(path)
+        twice = set(items) & set(d.get('items') or {})
+        if twice:
+            raise ValueError(f'overrides/{os.path.basename(path)}: decided twice: {sorted(twice)}')
+        new.update(d.get('new_pieces') or {})
+        items.update(d.get('items') or {})
     out = {}
-    for k, v in (d.get('items') or {}).items():
+    for k, v in items.items():
         if v.get('method') != 'transcript' or not (v.get('piece') or v.get('section')) or not v.get('reason') or \
-                not v.get('piece', 'piece:').startswith('piece:') or not v.get('section', 'sec:').startswith('sec:'):
+                not v.get('piece', 'piece:').startswith('piece:') or not v.get('section', 'sec:').startswith('sec:') or \
+                ('replaces' in v and not ('section' in v and v['replaces'].startswith('sec:'))):
             raise ValueError(f'overrides/pieces.json: item {k}: needs piece or section, method transcript and reason')
         out[int(k)] = dict(v, new=new.get(v.get('piece')))
     return out
@@ -248,6 +259,11 @@ def refile(key, source_title, pov, sm, known, piece_sid=None):
         if sid not in known:
             raise ValueError(f'overrides/pieces.json: item {key}: no {facet} {sid}')
         named = sorted(s for s in sm if s.startswith(own))      # a section: those of its own work
+        if facet == 'section' and pov.get('replaces'):
+            if pov['replaces'] not in sm:
+                raise ValueError(f'overrides/pieces.json: item {key} is not on {pov["replaces"]}')
+            named.append(pov['replaces'])
+            sm.pop('work:' + pov['replaces'].split(':')[1], None)
         for s in named:
             del sm[s]
         sm[sid] = pov['method']

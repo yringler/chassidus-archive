@@ -95,7 +95,7 @@ Nobody has listened. In 59 classes the catalog's maamar had no sure place at all
 - **`rid:1013259` is the same file, byte for byte, as `1013273`**, part 2 of וישב יעקב. So otzer has no part 2 of וישלח יעקב. The two are not joined as one recording: that stays as it was decided for a wrong file at the source ([pairing.md](../../unified/docs/pairing.md)).
 - **The first רני ושמחי** had two ids, one from each site: HM's (א), whose only recording was `6507`, and otzer's (הא'). They are one now.
 
-**The biur, 21 classes.** They are filed under a maamar and read only from the biur on it, which has no id in our data: `cn:10049`, `10050`, `10051`, `10061`, `10071`, `10072`, `10100`, `10108`, `10112`, `10641`, `10642`, `10647`, `10661`, `11332`, `11646`, `rid:49034`, `1013223`, `1013224`, `1013350`, `1013485`, `yt:5881`. These are not mistakes so much as something the data can't say yet.
+**The biur, 21 classes.** They are filed under a maamar and read only from the biur on it, which has no id in our data: `cn:10049`, `10050`, `10051`, `10061`, `10071`, `10072`, `10100`, `10108`, `10112`, `10641`, `10642`, `10647`, `10661`, `11332`, `11646`, `rid:49034`, `1013223`, `1013224`, `1013350`, `1013485`, `yt:5881`. Since 2026-12-28 they have one, and the classes are filed under it ([follow-roles.md](follow-roles.md)).
 
 **Too little to say, 3 classes:** `cn:10084`, `cn:14478`, `yt:9902`.
 

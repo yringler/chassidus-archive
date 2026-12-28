@@ -24,7 +24,7 @@
   "docs/follow-rambam.md": "the same for the Rambam: accuracy, what the text lacks",
   "docs/follow-tehillim.md": "the same for Tehillim with Rashi: accuracy, the 58 classes refiled by their transcripts, those left as they were",
   "docs/follow-derech-chaim.md": "the same for Derech Chaim: the text from a scan, accuracy, the 143 classes given a chapter by their transcripts",
-  "docs/follow-roles.md": "which chapters a class is on (role main, runs_on, turns_to), matches too weak to keep, classes filed under one chapter that read another",
+  "docs/follow-roles.md": "which chapters a class is on (role main, runs_on, turns_to), matches too weak to keep, the 132 classes refiled by their transcripts and the 31 left",
   "docs/follow-english.md": "English classes on every sefer: the second transcript by the Hebrew model, its cost, the result and its accuracy",
   "data/manifest.json": "files, source, license",
   "source.json": "the npm package with the text: version and hash, pinned",

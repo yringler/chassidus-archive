@@ -1291,6 +1291,8 @@ export interface Summary {
   datasets: Record<string, number>;
 }
 
+export interface USectionRefiled { section: string; section_catalog: string[]; method: 'transcript' }
+
 export interface Inputs {
   recordings: Dataset<URecording>;
   speakers: Dataset<USpeaker>;
@@ -1306,6 +1308,9 @@ export interface Inputs {
   seriesLinks: Dataset<USeriesLink>;
   /** Row 26: retired series ids (`../unified/data/series_retired.json`); empty when the unified build predates it. */
   seriesRetired: USeriesRetired[];
+  /** 2026-12-28: by rid, the section a recording's transcript reads and the ones its source gave
+   * (`../unified/data/sections_refiled.json`); empty when the unified build predates it. */
+  sectionsRefiled: Record<string, USectionRefiled>;
   /** 2026-12-22: retired speaker addresses (`../unified/data/speakers_retired.json`); empty when the unified build predates it. */
   speakersRetired: USpeakerRetired[];
   clusters: Dataset<UCluster>;
@@ -1399,6 +1404,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     seriesLinks: ds('../unified/data/series_links'),
     seriesRetired: existsSync(join(sitesRoot, '../unified/data/series_retired.json'))
       ? json<{ retired: USeriesRetired[] }>('../unified/data/series_retired.json').retired : [],
+    sectionsRefiled: existsSync(join(sitesRoot, '../unified/data/sections_refiled.json'))
+      ? json<{ items: Record<string, USectionRefiled> }>('../unified/data/sections_refiled.json').items : {},
     speakersRetired: existsSync(join(sitesRoot, '../unified/data/speakers_retired.json'))
       ? json<{ retired: USpeakerRetired[] }>('../unified/data/speakers_retired.json').retired : [],
     clusters: ds('../unified/data/clusters'),

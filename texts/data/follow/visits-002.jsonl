@@ -1465,14 +1465,14 @@
 {"qid":"cn:11623","s":1075.6,"e":1550.7,"sec":"tanya/likkutei_amarim:7","p":4,"sure":true,"score":88,"reads":[[1075.6,1085.5,0,129],[1360.3,1373.8,173,327],[1479.1,1490.8,157,365],[1548.8,1550.7,177,246]]}
 {"qid":"cn:11623","s":2131.0,"e":2144.1,"sec":"tanya/likkutei_amarim:7","p":5,"sure":true,"score":149,"reads":[[2131.0,2144.1,0,258]]}
 {"qid":"cn:11623","s":2209.4,"e":2217.3,"sec":"tanya/likkutei_amarim:8","p":6,"sure":false,"score":28,"reads":[[2209.4,2217.3,0,57]]}
-{"qid":"cn:11628","s":59.2,"e":67.4,"sec":"tanya/likkutei_amarim:7","p":6,"sure":true,"score":49,"reads":[[59.2,67.4,546,707]]}
+{"qid":"cn:11628","s":59.2,"e":67.4,"sec":"tanya/likkutei_amarim:7","p":6,"sure":false,"score":49,"reads":[[59.2,67.4,546,707]]}
 {"qid":"cn:11628","s":98.7,"e":122.0,"sec":"tanya/igeres_hakodesh:26","p":16,"sure":false,"score":32,"reads":[[98.7,115.8,42,216],[116.9,122.0,42,126]]}
 {"qid":"cn:11628","s":165.2,"e":241.3,"sec":"tanya/likkutei_amarim:8","p":1,"sure":true,"score":231,"reads":[[165.2,176.6,12,169],[185.5,200.1,170,269],[215.2,225.1,270,369],[232.3,241.3,370,477]]}
 {"qid":"cn:11628","s":873.6,"e":1002.1,"sec":"tanya/likkutei_amarim:8","p":1,"sure":true,"score":131,"reads":[[873.6,879.5,12,78],[992.5,1002.1,379,553]]}
 {"qid":"cn:11628","s":1031.3,"e":1084.3,"sec":"tanya/likkutei_amarim:8","p":2,"sure":true,"score":131,"reads":[[1031.3,1040.6,0,115],[1062.3,1069.8,61,107],[1078.4,1084.3,108,205]]}
 {"qid":"cn:11628","s":1197.0,"e":1205.2,"sec":"tanya/likkutei_amarim:8","p":3,"sure":true,"score":73,"reads":[[1197.0,1205.2,0,173]]}
 {"qid":"cn:11628","s":1352.1,"e":1594.3,"sec":"tanya/likkutei_amarim:8","p":3,"sure":true,"score":156,"reads":[[1352.1,1368.8,0,121],[1568.6,1580.2,152,338],[1590.5,1594.3,339,422]]}
-{"qid":"cn:11628","s":1657.6,"e":1665.2,"sec":"tanya/likkutei_amarim:7","p":7,"sure":true,"score":64,"reads":[[1657.6,1665.2,0,127]]}
+{"qid":"cn:11628","s":1657.6,"e":1665.2,"sec":"tanya/likkutei_amarim:7","p":7,"sure":false,"score":64,"reads":[[1657.6,1665.2,0,127]]}
 {"qid":"cn:11631","s":64.0,"e":68.2,"sec":"tanya/likkutei_amarim:8","p":5,"sure":true,"score":46,"reads":[[64.0,68.2,0,84]]}
 {"qid":"cn:11631","s":343.7,"e":352.3,"sec":"tanya/likkutei_amarim:8","p":6,"sure":false,"score":24,"reads":[[343.7,352.3,182,251]]}
 {"qid":"cn:11631","s":352.5,"e":359.6,"sec":"tanya/likkutei_amarim:8","p":7,"sure":false,"score":24,"reads":[[352.5,359.6,0,83]]}

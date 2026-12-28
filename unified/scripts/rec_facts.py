@@ -300,6 +300,11 @@ def apply(ctx, rows):
         if x and x['source_title'] != r['title']:       # 2026-12-24: retitled by recordings (overrides/pieces.json)
             r['source_title'], r['title_method'] = x['source_title'], 'transcript'
             c['title_transcript'] += 1
+            t, how = text_fields.clean_title(r['title'])
+            if how:                                     # 2026-12-28: and its bidi controls go too
+                r['title'] = t
+                stem, n, pm = text_fields.title_part(t)
+                r.update({'title_stem': stem, 'title_part': n, 'title_part_method': pm})
             continue
         t, how = text_fields.clean_title(r['title'])
         if how:

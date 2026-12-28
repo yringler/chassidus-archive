@@ -9,7 +9,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1224
+   "pages": 1232
   },
   {
    "href": "/derech-mitzvosecha/text/maamarim/16/",
@@ -2091,6 +2091,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/lt/text/chukas/3/",
+   "from": [
+    "/maamarim/m/ce2595ef4b/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/lt/text/chukas/5/",
    "from": [
     "/maamarim/m/37f4a26315/"
@@ -2279,6 +2286,13 @@
    "href": "/likkutei-torah/lt/text/masei/2/",
    "from": [
     "/maamarim/m/893e15f9fa/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/lt/text/masei/3/",
+   "from": [
+    "/maamarim/m/3ae975e1bf/"
    ],
    "pages": 1
   },
@@ -2867,6 +2881,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/torah-or/text/bereishis/5/",
+   "from": [
+    "/maamarim/m/dc87ee89fb/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/torah-or/text/beshalach/1/",
    "from": [
     "/maamarim/m/276f7781dc/"
@@ -3172,6 +3193,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/torah-or/text/mishpatim/4/",
+   "from": [
+    "/maamarim/m/5102adaba6/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/torah-or/text/mishpatim/5/",
    "from": [
     "/maamarim/m/ca29f91fb1/"
@@ -3189,6 +3217,13 @@
    "href": "/likkutei-torah/torah-or/text/noach/1/",
    "from": [
     "/maamarim/m/2f1707f88a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/torah-or/text/noach/3/",
+   "from": [
+    "/maamarim/m/2e35797c37/"
    ],
    "pages": 1
   },
@@ -3235,9 +3270,23 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/torah-or/text/shemos/8/",
+   "from": [
+    "/maamarim/m/f8b1ea5a57/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/torah-or/text/terumah/1/",
    "from": [
     "/maamarim/m/67e7e6ae7a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/torah-or/text/terumah/2/",
+   "from": [
+    "/maamarim/m/e451af135c/"
    ],
    "pages": 1
   },
@@ -3341,6 +3390,13 @@
    "pages": 1
   },
   {
+   "href": "/likkutei-torah/torah-or/text/vayakhel-hosafos/1/",
+   "from": [
+    "/maamarim/m/06fa8cb082/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/likkutei-torah/torah-or/text/vayakhel/1/",
    "from": [
     "/maamarim/m/fd74e1761f/"
@@ -3365,6 +3421,13 @@
    "href": "/likkutei-torah/torah-or/text/vayechi/1/",
    "from": [
     "/maamarim/m/df63405a81/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/torah-or/text/vayechi/2/",
+   "from": [
+    "/maamarim/m/216a7abb21/"
    ],
    "pages": 1
   },
@@ -3589,7 +3652,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1224
+   "pages": 1232
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -3598,7 +3661,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1224
+   "pages": 1232
   }
  ],
  "archive_rows": {
@@ -3617,7 +3680,7 @@
   "chassidus-content.com": 3729,
   "drive.google.com": 1242,
   "video.chasidut.net": 1400,
-  "www.chabad.org": 336,
+  "www.chabad.org": 337,
   "www.youtube.com": 935
  }
 }

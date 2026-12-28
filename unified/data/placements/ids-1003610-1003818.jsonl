@@ -42,8 +42,8 @@
 {"rid":1003655,"class_uid":1003654,"class_ord":2,"class_method":"otzer_parts","series_pos":74,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
 {"rid":1003656,"class_uid":1003654,"class_ord":3,"class_method":"otzer_parts","series_pos":75,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
 {"rid":1003657,"class_uid":1003654,"class_ord":4,"class_method":"otzer_parts","series_pos":76,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
-{"rid":1003658,"class_uid":1003658,"class_ord":1,"class_method":"otzer_parts","series_pos":77,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
-{"rid":1003659,"class_uid":1003658,"class_ord":2,"class_method":"otzer_parts","series_pos":78,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
+{"rid":1003658,"class_uid":1003658,"class_ord":1,"class_method":"otzer_parts","series_pos":78,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
+{"rid":1003659,"class_uid":1003658,"class_ord":2,"class_method":"otzer_parts","series_pos":77,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
 {"rid":1003660,"class_uid":1003660,"class_ord":1,"class_method":"otzer_parts","series_pos":79,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
 {"rid":1003661,"class_uid":1003660,"class_ord":2,"class_method":"otzer_parts","series_pos":80,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}
 {"rid":1003662,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":81,"series_ids":[1003566],"series_ids_method":{"1003566":"own"},"course_id":1035890327732,"course_method":"work_year"}

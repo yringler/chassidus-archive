@@ -373,6 +373,10 @@
    "about": "source teachers with no speaker row yet (decision review): candidates and why (scripts/source_speakers.py)"
   },
   {
+   "path": "data/sections_refiled.json",
+   "about": "recordings whose transcript reads another section than the source names, with the source's (overrides/pieces.json, sec: keys)"
+  },
+  {
    "path": "data/otzer_term_tree.json",
    "about": "otzer's term hierarchy recovered from term order and counts"
   },

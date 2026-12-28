@@ -122,8 +122,9 @@ SKIP = re.compile(r"^(?:קיצור|קיצורים)")
 NTH = {"א": 1, "הא": 1, "הראשון": 1, "1": 1, "ב": 2, "הב": 2, "השני": 2, "2": 2, "ג": 3, "הג": 3, "השלישי": 3, "3": 3}
 VALUE = {c: v for v, cs in ((1, "אבגדהוזחט"), (10, "יכלמנסעפצ"), (100, "קרשת")) for v, c in zip(range(v, v * 10, v), cs)}
 FINAL = str.maketrans("ךםןףץ", "כמנפצ")
-# the page of a maamar whose only class that named one was refiled by its transcript (HM 6507, "(א) - לו.", 2026-12-24)
-PAGES = {"piece:torah_or:0:רני_ושמחי_הא": " - לו."}
+# the page of a maamar whose only class that named one was refiled by its transcript (HM 6507, "(א) - לו.", 2026-12-24),
+# or whose only class names none (otzer 1013350, 2026-12-28: it reads the biur from its first paragraph, before page מו.)
+PAGES = {"piece:torah_or:0:רני_ושמחי_הא": " - לו.", "piece:torah_or:0:ביאור_יהודה_אתה": " - מה:"}
 CHECK = {
     "piece:torah_or:0:חייב_אינש_2": "the label and the page say the second; most classes say only the opening",
 }
