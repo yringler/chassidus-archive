@@ -1045,7 +1045,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 14437,
+  "distinct": 14447,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -1062,7 +1062,7 @@
   "t.me": 2,
   "video.chasidut.net": 2324,
   "www.hebcal.com": 1,
-  "www.youtube.com": 3226,
+  "www.youtube.com": 3236,
   "zichronos.app": 278
  }
 }

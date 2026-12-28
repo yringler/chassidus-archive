@@ -1,6 +1,6 @@
 {"n":401,"video_id":"ZYnkir91Dg8","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":402,"video_id":"aGv0ncuH9Pw","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
-{"n":403,"video_id":"RP5J_dIs_ZQ","decision":"exclude","method":"title_playlist_length","rule":"nigunim_playlist","reason":"a nigun"}
+{"n":403,"video_id":"RP5J_dIs_ZQ","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
 {"n":404,"video_id":"dKQfSvAmKi8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":405,"video_id":"u-dX1D6p_F8","decision":"include","method":"by_hand","rule":"owner_yes","reason":"the owner said yes, going by the title"}
 {"n":406,"video_id":"c5Ls2bqdiRI","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
@@ -54,7 +54,7 @@
 {"n":454,"video_id":"c-LzcDdnheE","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":455,"video_id":"U2KykuE9Oh8","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":456,"video_id":"TI6rHBcO_lQ","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":457,"video_id":"I8_Qeaumpbc","decision":"exclude","method":"title_playlist_length","rule":"nigunim_playlist","reason":"a nigun"}
+{"n":457,"video_id":"I8_Qeaumpbc","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
 {"n":458,"video_id":"1JQqPXLpZ9Q","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":459,"video_id":"KjQKz_GIIRE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":460,"video_id":"JFGdBOyzfHY","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
@@ -167,7 +167,7 @@
 {"n":567,"video_id":"8znlFa2TaDE","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":568,"video_id":"kohICWJH9Gs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":569,"video_id":"fPMrZX7wKZU","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
-{"n":570,"video_id":"aXACKqjz3Kc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":570,"video_id":"aXACKqjz3Kc","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
 {"n":571,"video_id":"mIGOZlNKrUs","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":572,"video_id":"z9tZl3AXNFA","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
 {"n":573,"video_id":"irAKPqcrZrE","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}

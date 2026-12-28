@@ -4,8 +4,8 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":1469,
- "bytes":1859104,
+ "rows":1539,
+ "bytes":1941309,
  "fields":[
   "key","drive_id","video_id","title","title_method","unified_speaker_id","speaker_method","speaker_name","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","place",
   "place_he","place_method","playlists","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","spoken_lang_catalog","spoken_lang_catalog_method","spoken_lang_held",
@@ -13,13 +13,13 @@
  ],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-75623735-144107658663.jsonl","rows":200,"key_min":75623735,"key_max":144107658663,"bytes":253003,"sha256":"ead29dc4b1239ccf00519ac3c3c41a28f5abbbb87bfa19e89f345150324eac7d"},
-  {"file":"ids-144989421000-280163769340.jsonl","rows":200,"key_min":144989421000,"key_max":280163769340,"bytes":254419,"sha256":"976ef432a1784eaeef42b98f1829ab504e14cf2c3917fb98970669b3decb5d13"},
-  {"file":"ids-280167396076-439741078366.jsonl","rows":200,"key_min":280167396076,"key_max":439741078366,"bytes":255574,"sha256":"90b3ef065d6cb2be8b9989b3f12e49603fcfadcb2723d89ba87d43d836f3a625"},
-  {"file":"ids-440656628961-596006030393.jsonl","rows":200,"key_min":440656628961,"key_max":596006030393,"bytes":253805,"sha256":"d44d18acde92bc4d2b10824d22b9829766f9a5bd6735d6038150119f41209c04"},
-  {"file":"ids-598126431678-741097883471.jsonl","rows":200,"key_min":598126431678,"key_max":741097883471,"bytes":253090,"sha256":"ca47303fe8c3549e66cb6068ae863e340e935ab8d0f66ae93ce4344d43fca8fb"},
-  {"file":"ids-742213500351-885884803850.jsonl","rows":200,"key_min":742213500351,"key_max":885884803850,"bytes":250737,"sha256":"5ff4932d128f306e542dcd7330b5e1d3e3b47ebd777c23aa966a06e0c406eb12"},
-  {"file":"ids-886313533490-1035762840642.jsonl","rows":200,"key_min":886313533490,"key_max":1035762840642,"bytes":253092,"sha256":"17e302f51d188f88d691ebd545d3e3d49513d6f40a76b60be89118517f9391d7"},
-  {"file":"ids-1036426439788-1098315254812.jsonl","rows":69,"key_min":1036426439788,"key_max":1098315254812,"bytes":85384,"sha256":"f0c9f5108d979fbd9a947e2ebd0db54f40c145b6b47fd3bd4138a6e36e1909d6"}
+  {"file":"ids-75623735-141764885176.jsonl","rows":200,"key_min":75623735,"key_max":141764885176,"bytes":252737,"sha256":"3ea1e4ff2975bf92c2a534281f412ab65baf456f9e272e39c381c412b5e906ed"},
+  {"file":"ids-142909625653-271052424585.jsonl","rows":200,"key_min":142909625653,"key_max":271052424585,"bytes":253338,"sha256":"54086199bd01dbdbf63917a001a62cd546b8e0a5aad17f3180c93922f58a6e79"},
+  {"file":"ids-271134910090-427384960137.jsonl","rows":200,"key_min":271134910090,"key_max":427384960137,"bytes":253909,"sha256":"4ac0303d443ae9c37c4260d244e392798dba92fba622ddac351c1c473ec0aeee"},
+  {"file":"ids-428179897049-564018189779.jsonl","rows":200,"key_min":428179897049,"key_max":564018189779,"bytes":253322,"sha256":"15ee5e7469e0a02d4d55e5495c620ccbf19edf314698cfa9ef39f94a8da47271"},
+  {"file":"ids-564109332630-701661507450.jsonl","rows":200,"key_min":564109332630,"key_max":701661507450,"bytes":253492,"sha256":"2e14bbe8f85149eeb74c4c93783a25c75f0b470aae17f2105602dbc86d47ab63"},
+  {"file":"ids-703863258082-843226783240.jsonl","rows":200,"key_min":703863258082,"key_max":843226783240,"bytes":249088,"sha256":"449f17eeec325dce9af8041be7a296c579bbf1e3be082ee3b48f6a82d2031c48"},
+  {"file":"ids-843801017116-978905969803.jsonl","rows":200,"key_min":843801017116,"key_max":978905969803,"bytes":251990,"sha256":"5363d3bf4d2b50f10cb1881e28a32f1fc7fa0582f4b0564d49194e21a7158bd7"},
+  {"file":"ids-979531314791-1098315254812.jsonl","rows":139,"key_min":979531314791,"key_max":1098315254812,"bytes":173433,"sha256":"2a9efcb4b3318cf133e5aeaeb80b238fd5d25e524af4f0b24eaa1af8d240d8bb"}
  ]
 }

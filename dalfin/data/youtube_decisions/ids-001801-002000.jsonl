@@ -195,6 +195,6 @@
 {"n":1995,"video_id":"Hc2nd6Wn13g","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":1996,"video_id":"8HF2B0QBc2c","decision":"include","method":"title_playlist_length","rule":"text_title","reason":"title names the text or the class series"}
 {"n":1997,"video_id":"i44EXdOaZrQ","decision":"include","method":"title_playlist_length","rule":"farbrengen_title","reason":"title says it is a farbrengen"}
-{"n":1998,"video_id":"hvWincZOjsU","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":1999,"video_id":"1obBj4zNuC8","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2000,"video_id":"RZQhoLsxqMs","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":1998,"video_id":"hvWincZOjsU","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
+{"n":1999,"video_id":"1obBj4zNuC8","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
+{"n":2000,"video_id":"RZQhoLsxqMs","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}

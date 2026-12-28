@@ -13,7 +13,7 @@ Rabbi Chaim Dalfin teaches Chassidus in English, most weekdays, for about half a
 - **The daily class**: every course in the order he taught it, or by whose text it is, with your place kept on this device.
 - **Tanya**: his Tanya classes by part and chapter.
 - **Farbrengens**: by the day of the year.
-- **History and people**: talks, tributes, interviews, and the memories of Reb Aron Dalfin.
+- **History and people**: talks, tributes, interviews, the memories of Reb Aron Dalfin, and nigunim, sung and explained.
 
 ## Sources
 

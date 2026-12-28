@@ -1,6 +1,7 @@
 """Tests of source_fields: what a copied Drive's folders and file names say. Run: python3 -I drive-sync/tests/test_source_fields.py"""
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -148,6 +149,29 @@ def test_dalfin_runs():
     by = {r["title"]: r for r in rows}
     r = next(r for t, r in by.items() if "Igeres HaKodesh 26c" in t)
     assert r["section"] == ["sec:tanya/igeres_hakodesh:26"] and r["subject_methods"]["sec:tanya/igeres_hakodesh:26"] == "title_chapter"
+
+
+def test_dalfin_series_names():
+    """His two Igeres HaKodesh playlists are one series, by siman and his letter; the names his assistant corrected (2026-12-27)."""
+    d = HERE.parent.parent / "dalfin/data"
+    series = {s["name"]: s for s in shards.read_shards(str(d / "series"))}
+    assert not [n for n in series if "Mitzvasecha" in n or n == "Sand mm"] and series["Reb Menachem Mendel Sand"]["members"] == 4
+    ik = [n for n in series if "Igeres HaKodesh" in n]
+    assert ik == ["Tanya - Igeres HaKodesh"]
+    rows = sorted((r for r in shards.read_shards(str(d / "archive_ids")) if r["series_key"] == series[ik[0]]["series_key"]), key=lambda r: r["series_pos"])
+    got = [m[1] for r in rows for m in [re.search(r"(?i)igeres hakodesh (\d+[a-z]?)(?![a-z])", r["title"])] if m]
+    order = [(int(re.match(r"\d+", g)[0]), g[-1] if g[-1].isalpha() else "") for g in got]
+    assert len(rows) >= 81 and order == sorted(order), got
+    gone = json.loads((d / "series_retired.json").read_text(encoding="utf-8"))["retired"]
+    keys = {s["key"] for s in series.values()}
+    assert [g["to"] for g in gone] == [series[ik[0]]["key"]] and not keys & {g["key"] for g in gone}
+
+
+def test_chapter_letter():
+    m = {"perek_re": r"(?i)igeres hakodesh #?(\d{1,2})"}
+    for title, want in {"Kindness - Igeres HaKodesh 10a - R": "a", "Igeres HaKodesh 29c- R": "c", "Igeres HaKodesh 16-RC": "", "Igeres HaKodesh 27 #1": ""}.items():
+        assert F.chapter_letter(m, title) == want, title
+    assert F.chapter_letter({}, "Igeres HaKodesh 10a") == ""
 
 
 if __name__ == "__main__":

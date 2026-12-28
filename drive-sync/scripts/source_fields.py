@@ -13,6 +13,8 @@ first"). Two ways, each recorded beside the value:
                     archive_place.py: the same rules every other source goes through
 The columns, methods and counts: ../docs/source-fields.md. Tests: test_source_fields.py.
 
+fields_map.json `series_retired`: a series that was joined into another, so its old address can follow (-> series_retired.json).
+
 fields_map.json rule keys (`re` searches the path, with its quote marks unified):
   speaker (unified id) | sids, drop (the title rules do not add a dropped sid back) | lang (he, yi, en) | place, place_he, place_method
   maamar     the maamar's opening words, placed on unified's pieces by the row's work, or its Rebbe and year
@@ -21,6 +23,8 @@ fields_map.json rule keys (`re` searches the path, with its quote marks unified)
   perek      a work whose chapter the name gives ('פרק ל"ט'); perek_first: the name itself is the chapter ('יז 2');
              perek_re: the chapter is this pattern's group 1 ('Igeres HaKodesh 26c')
   course     the name of the series the file belongs to, whatever its folder (a class whose name states its place in a run)
+  folder     the folder (playlist) whose series the file belongs to, when it lies in another one or in none
+  short_ok   short by nature (a nigun is whole in a minute and a half): under two minutes is no stub
   uploaded   the rule holds only for videos whose upload date starts with this pattern (one maamar taught in two years)
 """
 from __future__ import annotations
@@ -618,7 +622,7 @@ def build(name, W):
         lang, lhow = next(((c, "text_language_word") for c, rx in LANG_WORD if rx.search(tidy(segs[0]))), (m.get("lang"), "folder_name" if m.get("lang") else ""))
         part, phow = parts_of(MEDIA.sub("", segs[0]))
         src, sid, tier, how, longer = same_as(f, held)
-        q = ["stub"] if (f["duration_s"] or 0) < STUB_S else []
+        q = ["stub"] if (f["duration_s"] or 0) < STUB_S and not m.get("short_ok") else []
         row = {"key": f["key"], "drive_id": f["drive_id"], "video_id": f.get("video_id", ""), "pl_pos": f.get("pl_pos"), "path": f["drive_path"], "title": title, "title_method": thow,
                "unified_speaker_id": spk, "speaker_method": spk_how, "speaker_name": spk_name}
         for fc in FACETS:
@@ -626,7 +630,7 @@ def build(name, W):
         row.update({
             "subject_methods": sm, "place": m.get("place") or "", "place_he": m.get("place_he") or "",
             "place_method": (m.get("place_method") or "folder_map") if m.get("place") else "",
-            "folder": "/".join(raw[:-1]), "in_course": m.get("course", ""), "playlists": f.get("playlists", []), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
+            "folder": m.get("folder") or "/".join(raw[:-1]), "own_folder": "/".join(raw[:-1]), "chapter_letter": chapter_letter(m, segs[0]), "in_course": m.get("course", ""), "playlists": f.get("playlists", []), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
             "taught_year": y, "recorded_date": g.isoformat() if g else None,
             "recorded_cal": None, "date_precision": "day" if g else "hebrew_year" if y else None,
             "date_method": "title_day_and_upload" if by_upload else f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": ("youtube_upload_date" if video else "source_file_date") if ceiling else "",
@@ -733,6 +737,12 @@ def without_teacher(W, label):
     return "" if re.match(r"(?:הרב|ר')\s\S+$", s) else s
 
 
+def chapter_letter(m, leaf):
+    """'Igeres HaKodesh 9b' -> 'b': the teacher's own part of a chapter his rule's `perek_re` finds, '' when it states none."""
+    x = re.search(m["perek_re"] + r"([a-z])(?![a-z])", leaf) if m.get("perek_re") else None
+    return x[x.lastindex].lower() if x else ""
+
+
 def series_of(name, rows, W, stats, labels, series_names):
     """A series is a folder's files by one teacher (`folder_speaker`), in order: chapter, part, class day, file name. A folder with one
     file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event."""
@@ -750,8 +760,11 @@ def series_of(name, rows, W, stats, labels, series_names):
         nums = [r["part_no"] for r in mem]
         by_no = None not in nums and (len(set(nums)) == len(nums) or any("title_chapter" in r["subject_methods"].values() for r in mem))
         dated = all(r["recorded_date"] for r in mem)
-        mem.sort(key=lambda r: (min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0,
-                                r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", r["pl_pos"] or 0, natural(r["path"])))
+        chapters = any("title_chapter" in r["subject_methods"].values() for r in mem)
+        joined = len({r["own_folder"] for r in mem}) > 1        # places in two playlists do not compare: the upload day stands for them
+        mem.sort(key=lambda r: (joined and chapters and not r["section"],
+                                min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0, r["chapter_letter"],
+                                (r["date_ceiling"] or "", r["part_no"] or 0) if joined else ("", 0), r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", r["pl_pos"] or 0, natural(r["path"])))
         if course:                  # a run of classes in the order he gave them; the parts of one upload day by their numbers
             mem.sort(key=lambda r: (r["date_ceiling"] or "", r["part_no"] or 0, natural(r["path"])))
         video = all(r["video_id"] for r in mem)
@@ -840,6 +853,8 @@ def write(name, rows, series, minted, hems, stats, located):
     for r in rows:
         r.pop("path", None)
         r.pop("folder", None)          # items.drive_path and series.folder have it
+        r.pop("own_folder", None)
+        r.pop("chapter_letter", None)  # series_pos has the order
         r.pop("in_course", None)       # series_key and its name
         r.pop("pl_pos", None)          # the video's place in the playlist: series_pos has the order
     for p in minted:
@@ -849,6 +864,16 @@ def write(name, rows, series, minted, hems, stats, located):
                          ("hemshech_maamarim", hems, "key"), ("r2", sorted(located, key=lambda r: r["key"]), "key")):
         if rs or (d / sub).exists():
             shards.write_shards(str(d / sub), rs, key, shard_rows=200, built_by=BY)
+    gone = json.loads((d / "fields_map.json").read_text(encoding="utf-8")).get("series_retired", [])
+    if gone:
+        live = {s["series_key"]: s["key"] for s in series}
+        key = lambda folder, spk: f"{CA.IDS.hash_key(name + '|' + folder + '|' + str(spk)):x}"  # noqa: E731  (series_of's skey)
+        out = []
+        for g in gone:
+            old = key(g["folder"], g["speaker"])
+            assert old not in live, f"{g['folder']}: retired, and a series again"
+            out.append({"key": CA.IDS.hash_key(f"{name}-series|{old}"), "to": live[key(g["to"], g["speaker"])], "since": g["since"], "rule": g["rule"], "name": g["folder"]})
+        (d / "series_retired.json").write_bytes((json.dumps({"built_by": BY, "retired": out}, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     by_spk = collections.defaultdict(list)
     for r in rows:
         by_spk[r["unified_speaker_id"]].append(r)

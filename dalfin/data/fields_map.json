@@ -1,6 +1,9 @@
 {
  "about": "Hand-made: what each playlist of the channel (the video's smallest playlist, as its folder) and each title says about the videos. Read by ../../drive-sync/scripts/source_fields.py, which documents the keys. Every rule whose `re` matches '<playlist>/<title>' (quote marks unified) applies, in order; a later rule's value replaces an earlier one's, `sids` add up. Every video is Rabbi Chaim Dalfin's (`speaker_fixed`): his titles name the people he speaks about, not who speaks. `series_names` \"\": a playlist that gathers many series and subjects ('Maamarim', 'History') is no series.",
- "series_names": {"^(Maamarim|History|Farbrengens|Tributes|Interviews|Meaningful Interviews|Podcasts|Chasidus and Farbrengens)$": ""},
+ "series_names": {"^(Maamarim|History|Farbrengens|Tributes|Interviews|Meaningful Interviews|Podcasts|Chasidus and Farbrengens)$": "", "^Tanya: Igeres HaKodesh$": "Tanya - Igeres HaKodesh", "^Sand mm$": "Reb Menachem Mendel Sand", "^Nigunim$": "Nigunim",
+  "^Derech Mitzvasecha Ner Chanuka$": "Derech Mitzvosecha - Ner Chanuka", "^Derech Mitzvasecha Mitzvas Tzitzis$": "Derech Mitzvosecha - Mitzvas Tzitzis",
+  "^Derech Mitzvasecha, Vidu VTeshuva$": "Derech Mitzvosecha - Vidu VTeshuva", "^Derech Mitzvasecha Taglachas Metzora$": "Derech Mitzvosecha - Taglachas Metzora"},
+ "series_retired": [{"folder": "Tanya- Igeres HaKodesh", "speaker": 10052, "to": "Tanya: Igeres HaKodesh", "since": "2026-12-27", "rule": "playlists_joined"}],
  "rules": [
   {"re": ".", "speaker": 10052, "speaker_fixed": true},
   {"re": "^Farbrengens/|(?i:farbrengen)", "sids": ["genre:farbrengen"]},
@@ -63,6 +66,8 @@
   {"re": "^Farbrengens/(?!.*Ze 1929)|(?i:farbrengen -? ?what's difference|farbrengen #3-)", "drop": ["genre:maamar"]},
   {"re": "Rambam of Chasidus|Kapital Tehillim Nigun", "drop": ["work:rambam", "work:tehillim"]},
   {"re": "^(Chanuka (1940|Message from 1940)|Reb Pinya Korf|Rabbi Elimelech|הרב אלימלך|Ponovitz and Chabad|Tisha B'Av Story|Rabbis Sacks|90 Years|Bensonhurst 1930|HaRav |Yud Shevat 2021|Rebbe & R' Shmuel|הרש\"ב|סוכות ושמח\"ת|עבודת התפלה)", "sids": ["topic:chassidim"]},
-  {"re": "Pesach Laws & Customs|Pesach Chabad Customs", "sids": ["cal:07-15"]}
+  {"re": "Pesach Laws & Customs|Pesach Chabad Customs", "sids": ["cal:07-15"]},
+  {"re": "^Tanya- Igeres HaKodesh/|(?i:igeres hakodesh) ?\\d", "folder": "Tanya: Igeres HaKodesh"},
+  {"re": "^Nigunim/|(?:^|/)\\W*Nigun(?: Series)? ?[:#\\d-]|^Tel Aviv[^/]*/Nigun Hop Kazak", "folder": "Nigunim", "short_ok": true, "sids": ["genre:niggun"], "drop": ["genre:maamar", "genre:farbrengen"]}
  ]
 }

@@ -1,5 +1,5 @@
-{"n":2001,"video_id":"x4GscHKgJMc","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
-{"n":2002,"video_id":"H_9XBYjlK68","decision":"exclude","method":"title_playlist_length","rule":"clip","reason":"under 5 minutes"}
+{"n":2001,"video_id":"x4GscHKgJMc","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
+{"n":2002,"video_id":"H_9XBYjlK68","decision":"include","method":"title_playlist_length","rule":"nigunim_playlist","reason":"in his Nigunim playlist"}
 {"n":2003,"video_id":"34dzkhaTG6I","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
 {"n":2004,"video_id":"d9JOzD4NvL0","decision":"exclude","method":"by_hand","rule":"owner_not_yes","reason":"reviewed by the owner, going by the title, without a yes"}
 {"n":2005,"video_id":"HFM0SAqCORY","decision":"include","method":"title_playlist_length","rule":"chassidic_history","reason":"history of chassidim, or connected to them"}
