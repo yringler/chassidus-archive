@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
 import { esc, type SiteCtx } from '../../../build/context';
-import { hebYear, MONTH_ORDER } from '../../../framework/modules/util';
+import { hebYear, MONTH_ORDER, sections } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 
 export type Params = Record<string, unknown>;
@@ -182,24 +182,39 @@ export function yearHtml(y: number): string {
 
 // --- history and people ------------------------------------------------------------------------------------
 
-export interface Room { key: string; label: Bilingual; playlists?: number[]; source?: string; genre?: string; rest?: boolean; first?: boolean; order?: 'series' }
+export interface Room { key: string; label: Bilingual; playlists?: number[]; source?: string; rest?: boolean; first?: boolean; order?: 'series' }
 
-/** Every row that is not the daily class and not a farbrengen, and the farbrengens that are also talks on people. */
-export function talkRows(ctx: SiteCtx): RecordingDetail[] {
-  return ctx.cache('df:talks', () => {
+/** The nigunim he sings and explains, newest first: a page of their own, not among the talks. */
+export function nigunim(ctx: SiteCtx): RecordingDetail[] {
+  return ctx.cache('df:nigunim', () => {
     const on = new Set(daily(ctx));
-    return ctx.rows.filter((r) => !on.has(r) && (r.topics.length > 0 || !isFarbrengen(r)));
+    return ctx.rows.filter((r) => isNiggun(r) && !on.has(r)).sort((a, b) => byPosted(b, a));
   });
 }
 
-/** The rooms of `/history/`; a talk in two of his playlists is in the first room listed that has one of them, a nigun in the rooms' `genre` one. */
+/** A list by the year posted, newest first. */
+export function byYear(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const ys = [...groupBy(rows, postedYear)].sort((a, b) => b[0].localeCompare(a[0]));
+  const secs = ys.map(([y, r]) => ({ id: `y-${y}`, label: ctx.b({ en: `Posted in ${y}`, he: `פורסם ב־${y}` }), count: r.length, hours: ctx.stats(r).h, body: list(ctx, r) }));
+  return `<div data-ms-queue>${sections(ctx, secs)}</div>`;
+}
+
+/** Every row that is not the daily class, a nigun or a farbrengen, and the farbrengens that are also talks on people. */
+export function talkRows(ctx: SiteCtx): RecordingDetail[] {
+  return ctx.cache('df:talks', () => {
+    const on = new Set(daily(ctx));
+    return ctx.rows.filter((r) => !on.has(r) && !isNiggun(r) && (r.topics.length > 0 || !isFarbrengen(r)));
+  });
+}
+
+/** The rooms of `/history/`; a talk in two of his playlists is in the first room listed that has one of them. */
 export function rooms(ctx: SiteCtx): { room: Room; rows: RecordingDetail[] }[] {
   return ctx.cache('df:rooms', () => {
     const route = ctx.routes.find((r) => r.module === 'site:history' && !r.path.includes(':'));
     const defs = (route ? params(route)['rooms'] : []) as Room[];
     const left = new Set(talkRows(ctx));
     const out = [...defs].sort((a, b) => Number(!!a.rest) - Number(!!b.rest)).map((room) => {
-      const rows = [...left].filter((r) => room.rest || (room.source !== undefined && r.src === room.source) || (room.genre !== undefined && r.genre.includes(room.genre)) || (r.drive?.playlists ?? []).some((p) => room.playlists?.includes(p.pn)));
+      const rows = [...left].filter((r) => room.rest || (room.source !== undefined && r.src === room.source) || (r.drive?.playlists ?? []).some((p) => room.playlists?.includes(p.pn)));
       for (const r of rows) left.delete(r);
       return { room, rows: room.order === 'series' ? inOrder(rows) : rows.sort((a, b) => byPosted(b, a)) };
     });
@@ -215,13 +230,14 @@ export function pageRows(ctx: SiteCtx, path: string): RecordingDetail[] {
   if (path === '/class/') return daily(ctx);
   if (path === '/farbrengens/') return farbrengenRows(ctx);
   if (path === '/history/') return talkRows(ctx);
+  if (path === '/nigunim/') return nigunim(ctx);
   throw new Error(`dalfin: no count for door ${path}`);
 }
 
 /** Every recording is on a page: the build fails otherwise. */
 export function checkReach(ctx: SiteCtx): void {
   ctx.cache('df:reach', () => {
-    const on = new Set([...daily(ctx), ...farbrengenRows(ctx), ...talkRows(ctx)]);
+    const on = new Set([...daily(ctx), ...farbrengenRows(ctx), ...talkRows(ctx), ...nigunim(ctx)]);
     const lost = ctx.rows.filter((r) => !on.has(r));
     if (lost.length) throw new Error(`dalfin: ${lost.length} recordings on no page (${lost.slice(0, 5).map((r) => r.id).join(', ')})`);
     return true;

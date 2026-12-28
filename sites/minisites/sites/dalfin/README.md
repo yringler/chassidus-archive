@@ -12,6 +12,7 @@ Build: `npm run build:mini -- --site dalfin` (in `sites/`). Screenshots: `CHROME
 | `site:course` | one course: play all, progress, mark heard, the courses before and after |
 | `site:tanya` | `/tanya/` with a cell per chapter, and a page per part |
 | `site:farbrengens` | by month and day; an evening in several videos is one entry |
+| `site:nigunim` | the nigunim he sings and explains, by the year posted |
 | `site:history` | the rooms, and a page per room by the year posted |
 
 Nothing reads a title. Dates are the day a video was posted (`class_date.ceiling`) and are never called the class's date; only a farbrengen shows a year held (`taught_year`).

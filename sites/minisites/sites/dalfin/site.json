@@ -15,12 +15,14 @@
   "fonts": ["fraunces", "ibm-plex-sans-hebrew"],
   "select": {"speaker": 10052},
   "featured": null,
+  "parents": {"/history/nigunim/": "/nigunim/"},
   "routes": [
     {"path": "/", "module": "site:home", "params": {
       "doors": [
         {"href": "/class/", "label": {"en": "The daily class", "he": "השיעור היומי"}, "sub": {"en": "Every course in the order he taught it, from the first class to the newest", "he": "כל קורס לפי הסדר שבו נלמד, מהשיעור הראשון עד החדש ביותר"}},
         {"href": "/farbrengens/", "label": {"en": "Farbrengens", "he": "התוועדויות"}, "sub": {"en": "By the day of the year, from Tishrei", "he": "לפי ימי השנה, מתשרי"}},
-        {"href": "/history/", "label": {"en": "History and people", "he": "תולדות ואנשים"}, "sub": {"en": "Talks on Chabad history, tributes, interviews, memories and nigunim", "he": "שיחות על תולדות חב״ד, דברים לזכרם, ראיונות, זיכרונות וניגונים"}}
+        {"href": "/history/", "label": {"en": "History and people", "he": "תולדות ואנשים"}, "sub": {"en": "Talks on Chabad history, tributes, interviews and memories", "he": "שיחות על תולדות חב״ד, דברים לזכרם, ראיונות וזיכרונות"}},
+        {"href": "/nigunim/", "label": {"en": "Nigunim", "he": "ניגונים"}, "sub": {"en": "Nigunim sung and explained, a few minutes each", "he": "ניגונים מושרים ומוסברים, כמה דקות כל אחד"}}
       ]
     }},
 
@@ -50,7 +52,6 @@
         "intro": {"en": "Single talks rather than a course: mostly Chabad history and the people in it, kept in the rooms his own playlists make.", "he": "שיחות בודדות ולא קורס: רובן על תולדות חב״ד ואנשיה, לפי רשימות ההשמעה שלו."},
         "rooms": [
           {"key": "rebbe-and-family", "playlists": [61], "first": true, "label": {"en": "The Rebbe and family", "he": "הרבי ובני משפחתו"}},
-          {"key": "nigunim", "genre": "genre:niggun", "label": {"en": "Nigunim", "he": "ניגונים"}},
           {"key": "history", "playlists": [68, 73, 53, 66], "label": {"en": "Chabad history", "he": "תולדות חב״ד"}},
           {"key": "tributes", "playlists": [70, 37, 35, 10], "label": {"en": "Tributes", "he": "דברים לזכרם"}},
           {"key": "interviews", "playlists": [51, 69, 41], "label": {"en": "Interviews", "he": "ראיונות"}},
@@ -60,6 +61,9 @@
         ]
       }},
     {"path": "/history/:room/", "module": "site:history"},
+
+    {"path": "/nigunim/", "module": "site:nigunim", "title": {"en": "Nigunim", "he": "ניגונים"}, "nav": {"en": "Nigunim", "he": "ניגונים"},
+      "params": {"intro": {"en": "Nigunim he sings and explains, newest first.", "he": "ניגונים שהוא שר ומסביר, החדשים קודם."}}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
   ]
