@@ -27,18 +27,18 @@
   "category_map":1059,
   "item_map":41,
   "none":482,
-  "subcategory_map":4088,
-  "subcategory_rule":6045,
+  "subcategory_map":4084,
+  "subcategory_rule":5959,
   "title_classifier":138,
   "title_genre_word":5,
   "title_topic_class_on":2,
-  "transcript":231
+  "transcript":321
  },
  "sids_by_method":{
   "category_genre":1500,
-  "category_map":10630,
+  "category_map":10629,
   "dibur_subcategory":98,
-  "dibur_title":630,
+  "dibur_title":613,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -49,15 +49,15 @@
   "item_map":47,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5212,
-  "subcategory_rule":6341,
-  "subject_parent":9466,
+  "subcategory_map":5208,
+  "subcategory_rule":6272,
+  "subject_parent":9467,
   "title_classifier":1586,
   "title_day":791,
   "title_genre_word":6,
   "title_section":86,
   "title_topic_class_on":4,
-  "transcript":232,
+  "transcript":322,
   "work_genre":1597,
   "work_parent":65,
   "work_rebbe":768
@@ -198,7 +198,7 @@
  },
  "piece_method":{
   "dibur_subcategory":98,
-  "dibur_title":630,
+  "dibur_title":613,
   "dibur_title_new":262,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
@@ -209,12 +209,12 @@
   "none":10170,
   "subcategory_map":299,
   "subcategory_rule":267,
-  "transcript":29
+  "transcript":46
  },
  "pieces_minted":{
   "dibur_title_new":56,
   "ls_title":49,
-  "transcript":1
+  "transcript":5
  },
  "piece_other_section_dropped":45,
  "speaker_name":{
@@ -383,10 +383,10 @@
  "pass":{
   "rule":"a speaker's rows of one work in class-date order (recorded_date, else the upload day); a new pass starts when the section falls by more than 30% of the work's sections (archive_rules.passes); rows on an upload day that mixes far-apart sections are left out",
   "method":{
-   "date_in_pass":36,
-   "none":9004,
+   "date_in_pass":37,
+   "none":8993,
    "section_restart":2304,
-   "section_restart_upload":760
+   "section_restart_upload":770
   },
   "passes":74,
   "works":{

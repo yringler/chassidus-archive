@@ -104,6 +104,14 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/06fa8cb082/",
+   "from": [
+    "/parsha/vayakhel-pekudei/",
+    "/parsha/vayakhel/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/07377c0d01/",
    "from": [
     "/parsha/toldos/"
@@ -438,6 +446,13 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/216a7abb21/",
+   "from": [
+    "/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/21a2e9b5da/",
    "from": [
     "/parsha/behar-bechukosai/",
@@ -625,6 +640,13 @@
     "/parsha/tazria/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2e35797c37/",
+   "from": [
+    "/parsha/noach/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/m/2e8808d9f1/",
@@ -820,6 +842,14 @@
     "/parsha/tetzaveh/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ae975e1bf/",
+   "from": [
+    "/parsha/masei/",
+    "/parsha/matos-masei/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/3b9e4fcfeb/",
@@ -1095,7 +1125,7 @@
   {
    "href": "/maamarim/m/500a46c5f4/",
    "from": [
-    "/parsha/noach/"
+    "/parsha/noach/page/2/"
    ],
    "pages": 1
   },
@@ -2603,6 +2633,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/ce2595ef4b/",
+   "from": [
+    "/parsha/chukas-balak/",
+    "/parsha/chukas/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/cf4c6812b2/",
    "from": [
     "/parsha/devarim/"
@@ -2783,6 +2821,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/dc87ee89fb/",
+   "from": [
+    "/parsha/bereishis/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/dcd4567aa4/",
    "from": [
     "/parsha/bereishis/"
@@ -2850,6 +2895,13 @@
    "href": "/maamarim/m/e359e1cd80/",
    "from": [
     "/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e451af135c/",
+   "from": [
+    "/parsha/terumah/"
    ],
    "pages": 1
   },
@@ -3124,6 +3176,13 @@
    "href": "/maamarim/m/f771bbab33/",
    "from": [
     "/parsha/shemini/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f8b1ea5a57/",
+   "from": [
+    "/parsha/shemos/"
    ],
    "pages": 1
   },

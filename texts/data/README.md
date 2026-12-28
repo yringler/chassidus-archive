@@ -22,7 +22,7 @@
 | `work`, `section` | as above |
 | `part_he`, `part_en` | the parsha or part it is in, for readers: `ויחי, הוספות`, `Vayechi, Supplements` (`NAMES` in `scripts/torah_or_parts.py`) |
 | `title_he`, `chabadorg_aid` | its title and id in chabad.org's contents |
-| `sids` | the archive's ids for it (`piece:…`), from `links/early.jsonl`. The biurim have none |
+| `sids` | the archive's ids for it (`piece:…`), from `links/early.jsonl`. Most biurim have none |
 | `sefaria_from`, `sefaria_to` | its first and last paragraph in that parsha on Sefaria, as `chapter:paragraph` |
 | `paras`, `chars` | how long it is |
 | `opens` | its first 60 characters |

@@ -797,7 +797,8 @@ export interface RecordingDetail {
   round?: ClassRound;
   /** The transcript reads another maamar or section than the source names, or one where it names none: what the source
    * said. `source_section` only where the section was refiled, the title only where `title` was changed (`title_method`
-   * `transcript`). ../unified/data/overrides/pieces.json; refiled.json in ../chasidut/data and ../ytchassidus/data. */
+   * `transcript`). ../unified/data/overrides/pieces.json and sections_refiled.json; refiled.json in ../chasidut/data and
+   * ../ytchassidus/data. */
   refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_section?: Sid | null; source_title: string | null };
   /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
   rebbe_method?: 'piece_owner';

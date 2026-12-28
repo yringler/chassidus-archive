@@ -1327,10 +1327,16 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         },
       };
     }
-    if (x.r.piece_method !== 'transcript') return {};
-    const raw = x.r.piece_raw_sid ?? null;
+    const sec = x.r.rid === null ? undefined : inp.sectionsRefiled[String(x.r.rid)];
+    if (x.r.piece_method !== 'transcript' && !sec) return {};
+    const raw = x.r.piece_method === 'transcript' ? x.r.piece_raw_sid ?? null : null;
     const f = x.r.rid === null ? undefined : RF.get(x.r.rid);
-    return { refiled: { method: 'transcript', source_piece_sid: raw === null ? null : (PIECE_ALIAS.get(raw) ?? raw), source_title: f?.title_method === 'transcript' ? f.source_title : null } };
+    return {
+      refiled: {
+        method: 'transcript', source_piece_sid: raw === null ? null : (PIECE_ALIAS.get(raw) ?? raw),
+        ...(sec ? { source_section: sec.section_catalog[0] ?? null } : {}), source_title: f?.title_method === 'transcript' ? f.source_title : null,
+      },
+    };
   };
   // the longer version of a cluster (canonical_method) lists the series of the recordings it holds, method `cluster`, as
   // unified's placements do for the canonical row of its own clusters

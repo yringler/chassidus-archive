@@ -8,7 +8,8 @@
   "A section with sid null has no recordings yet and is listed greyed.",
   "2026-12-18: 48 maamarim that the data carries and this file did not list (32 minted upstream for chasidut.net rows, method dibur_title_new; the rest HM or otzer pieces new since the draft) were added in the section their recordings are tagged with, at their alphabetical place.",
   "2026-12-18 (data commits 16110a6 and 41e869b): 52 sids that are no longer pieces in the data were removed. 11 are minted duplicates the chasidut pipeline merged into unified pieces (ציון_במשפט_תפד, ציון_במשפט_תפדה_2, ויעש_משה_נחש_2, למען_תהי_תורת, למען_תהי_תורה, אתם_נצבים_היום, כי_ביום_הזה_2, ונקדשתי_בתוך_בני_2, קול_דודי_2, שוש_אשיש_3, and כי_תצא_מלחמה, a typo for כי_תצא_למלחמה (owner; data commit 41e869b); a 12th, כי_המצווה_הזאת, was never listed): their rows now carry the unified piece and are on its maamar page. 41 came into the draft from older data: 39 are alias_sids of a unified piece this file lists (e.g. מי_כה_אלקינו of מי_כה, ונקדשתי of ונקדשתי_בתוך_בני), and two (LT להבין_הטעם, שיר_השירים) are in no data. A sid with no rows was never shown, so no page changes for those 41. Every sid listed here is now a piece in pieces.json (sites/docs/minisites/likkutei-torah.md, Built 2026-12).",
-  "2026-12-22: filing mistakes fixed in the data (texts/docs/data-errors.md). Pekudei, and ראו כי ה' of Beshalach, are Likkutei Torah's; Parshas Zachor is Torah Or's (in Tetzaveh); maamarim that share their opening words are now separate pieces (מים רבים in Noach and Toldos, צו את בני ישראל א and ב, ביום השמיני עצרת in Sukkos and Shemini Atzeres, and others), each in its own section."
+  "2026-12-22: filing mistakes fixed in the data (texts/docs/data-errors.md). Pekudei, and ראו כי ה' of Beshalach, are Likkutei Torah's; Parshas Zachor is Torah Or's (in Tetzaveh); maamarim that share their opening words are now separate pieces (מים רבים in Noach and Toldos, צו את בני ישראל א and ב, ביום השמיני עצרת in Sukkos and Shemini Atzeres, and others), each in its own section.",
+  "2026-12-28: 7 maamarim that classes were refiled to by their transcripts (texts/docs/follow-roles.md), each after the maamar it goes with."
  ],
  "sefarim": [
   {
@@ -40,6 +41,7 @@
         "piece:torah_or:0:ביאור_כי_כאשר",
         "piece:torah_or:0:כי_כאשר_השמים",
         "piece:torah_or:0:להבין_הטעם",
+        "piece:torah_or:0:להבין_בתוספת_ביאור",
         "piece:torah_or:0:להבין_ענין_הברכות"
        ]
       },
@@ -53,7 +55,8 @@
        "parsha": "parsha:noach",
        "pieces": [
         "piece:torah_or:0:ויאמר_ה_הן",
-        "piece:torah_or:0:מים_רבים"
+        "piece:torah_or:0:מים_רבים",
+        "piece:torah_or:0:ביאור_מים_רבים"
        ]
       },
       {
@@ -226,7 +229,8 @@
         "piece:torah_or:0:ביאור_על_חכלילי",
         "piece:torah_or:0:חכלילי_עינים",
         "piece:torah_or:0:יהודה_אחיך",
-        "piece:torah_or:0:יהודה_אתה"
+        "piece:torah_or:0:יהודה_אתה",
+        "piece:torah_or:0:ביאור_יהודה_אתה"
        ]
       }
      ]
@@ -248,6 +252,7 @@
        "parsha": "parsha:shemos",
        "pieces": [
         "piece:torah_or:0:הבאים_ישרש_יעקב",
+        "piece:torah_or:0:ביאור_הבאים_ישרש",
         "piece:torah_or:0:ואלה_שמות",
         "piece:torah_or:0:ויאמר_גו_מי",
         "piece:torah_or:0:זה_שמי",
@@ -396,7 +401,8 @@
        "parsha": "parsha:vayakhel",
        "pieces": [
         "piece:torah_or:0:ויקהל_משה",
-        "piece:torah_or:0:קחו_מאתכם"
+        "piece:torah_or:0:קחו_מאתכם",
+        "piece:torah_or:0:להבין_שרשי_הדברים_קחו"
        ]
       }
      ]
@@ -761,7 +767,8 @@
         "piece:likkutei_torah:0:וידבר",
         "piece:likkutei_torah:0:וידבר_וגו_זאת",
         "piece:likkutei_torah:0:ויעש_משה_נחש",
-        "piece:likkutei_torah:0:ויקחו_אליך"
+        "piece:likkutei_torah:0:ויקחו_אליך",
+        "piece:likkutei_torah:0:ויקחו_אליך_ג"
        ]
       },
       {
@@ -819,6 +826,7 @@
         "piece:likkutei_torah:0:איתה_במדרש_תהלים",
         "piece:likkutei_torah:0:אלה_מסעי_א",
         "piece:likkutei_torah:0:אלה_מסעי_ב",
+        "piece:likkutei_torah:0:לבאר_ענין_המסעות",
         "piece:likkutei_torah:0:אלה_מסעי_ג"
        ]
       }

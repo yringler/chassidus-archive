@@ -118,7 +118,7 @@ What the owner may want to check: `kind` (`no_subject`, `probable_same`, `speake
 
 ## overrides/pieces.json, refiled.json
 
-`overrides/pieces.json` (2026-12-24, hand-made): 26 videos whose transcript reads another maamar or section than the title and playlist give, or one where they give none: `items` {n: {`piece`, `section`, `method` `transcript`, `retitle`, `reason`}}, in chasidut's format and read with its code (`../../chasidut/scripts/archive_ids.py` `read_piece_overrides`, `refile`). It gives `archive_ids` the sid with the method `transcript`. `refiled.json`, written by `scripts/archive_ids.py`, keeps what was there before: `piece_catalog`, `section_catalog`, `source_title`. The evidence: [follow-likkutei-torah.md](../../texts/docs/follow-likkutei-torah.md), and for 20 on Derech Chaim [follow-derech-chaim.md](../../texts/docs/follow-derech-chaim.md).
+`overrides/pieces.json` (2026-12-24, hand-made): 40 videos whose transcript reads another maamar or section than the title and playlist give, or one where they give none: `items` {n: {`piece`, `section`, `method` `transcript`, `retitle`, `reason`}}, in chasidut's format and read with its code (`../../chasidut/scripts/archive_ids.py` `read_piece_overrides`, `refile`). It gives `archive_ids` the sid with the method `transcript`. `refiled.json`, written by `scripts/archive_ids.py`, keeps what was there before: `piece_catalog`, `section_catalog`, `source_title`. The evidence: [follow-likkutei-torah.md](../../texts/docs/follow-likkutei-torah.md), and for 20 on Derech Chaim [follow-derech-chaim.md](../../texts/docs/follow-derech-chaim.md).
 
 ## archive_map.json, archive_ids.json
 

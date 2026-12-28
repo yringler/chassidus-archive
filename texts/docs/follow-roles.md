@@ -37,7 +37,7 @@ What is still wrong: a real reading with a score from 50 to 80 in a distant chap
 
 ## The result (2026-12-28)
 
-A row counts places of a class in a chapter; the last two columns count classes.
+A row counts places of a class in a chapter; the last two columns count classes. The table is from before the refiling below, which moves the roles of 132 classes.
 
 | | Before | Too weak | `turns_to` | `main` | `runs_on` | Classes timed before | Now |
 |---|---|---|---|---|---|---|---|
@@ -59,19 +59,43 @@ Examples from Derech Chaim:
 - `cn:11286`, on chapter 5, touches chapter 6 at the end for 34 seconds: `turns_to`.
 - `cn:1589`, `1592`, `3435`, `3442`, `6245` and `13330`, on chapters after 16, which the package doesn't have, had a sentence each from an earlier chapter. They have no places now.
 
-## Filed under one chapter, reads another
+## Refiled by the transcript: 132 classes
 
-159 classes read more than twice as long, and for a minute or more, from a chapter that the catalogs don't name. Their text page is the right one, because it goes by the transcript. The archive still files them where their title says. By the owner's rule of 2026-12-24 ("the things which you can refile based on the transcript, you should refile based on the transcript") they are candidates to refile. That is **not done**: each needs a look first, since some titles count parts of a series and some teachers review the chapter before. The catalog's chapter → the one read:
+163 classes read, for a minute or more, mostly from a chapter that the catalogs didn't name. (The first count here, 159, left out the 4 letters of Igeres Hakodesh that were filed under the chapter of Likkutei Amarim with the same number.) The owner's rule is of 2026-12-24, "the things which you can refile based on the transcript, you should refile based on the transcript", and on 2026-12-28 the owner said yes to doing it here. Each one was looked at: the site's own title, the chapters that the teacher names, and all the places the class reads. No one listened to them.
 
-- **Tanya** (114): `cn:1014` 27 → 37; `cn:10235` 8 → 9; `cn:10382` 19 → 20; `cn:10400` 21 → 22; `cn:11010` 11 → 10; `cn:11201` 15 → 14; `cn:11497` 4 → 3; `cn:11600` 6 → 5; `cn:11628` 7 → 8; `cn:11653` 11 → 12; `cn:11692` 17 → 15; `cn:11845` 30 → 31; `cn:1185` 48 → 49; `cn:11861` 31 → 29; `cn:11862` 31 → 29; `cn:11863` 31 → 29; `cn:11939` 41 → 42; `cn:12229` 8 → 9; `cn:12232` 9 → 10; `cn:12343` 17 → 16; `cn:12633` 12 → 13; `cn:12657` 19 → 18; `cn:12739` 26 → 27; `cn:13063` 13 → 12; `cn:13067` 6 → 7; `cn:13204` 11 → 10; `cn:13395` 27 → 28; `cn:13440` 1 → 29; `cn:13637` 29 → 31; `cn:13775` 38 → 51; `cn:13790` 31 → 33; `cn:14102` 3 → 4; `cn:14137` 52 → 51; `cn:14140` 8 → 51; `cn:14253` 42 → 41; `cn:14420` 8 → 7; `cn:14638` 27 → 26; `cn:14657` 27 → 26; `cn:14661` 28 → 27; `cn:14668` 29 → 28; `cn:14706` 1 → 8; `cn:14739` 11 → 12; `cn:14799` 36 → 37; `cn:14857` 2 → 12; `cn:15` 2 → 3; `cn:15031` 7 → 6; `cn:15042` 12 → 14; `cn:15070` הקדמת המלקט → 17; `cn:15153` 33 → 32; `cn:1825` 5 → 6; `cn:2575` 48 → 46; `cn:278` 11 → 26; `cn:3553` 26 → 25; `cn:372` 12 → 7; `cn:446` 4 → 5; `cn:46` 39 → 29; `cn:4760` 24 → 22; `cn:5594` 50 → 51; `cn:5867` 1 → 5; `cn:6062` 20 → 21; `cn:6064` 20 → 21; `cn:7240` 3 → 4; `cn:7790` 9 → 10; `cn:8154` 42 → 43; `cn:8160` 42 → 43; `cn:8162` 42 → 43; `cn:8174` 42 → 44; `cn:8178` 42 → 44; `cn:8191` 46 → 44; `cn:8214` 45 → 46; `cn:8215` 45 → 46; `cn:8221` 45 → 46; `cn:8667` 1 → 10; `cn:8782` 17 → 15; `cn:9566` 44 → 46; `cn:9573` 44 → 46; `cn:9804` 4 → 5; `rid:1003659` 32 → 31; `rid:1003759` 3 → 2; `rid:1004191` 11 → 12; `rid:1004192` 12 → 11; `rid:1004858` 5 → 4; `rid:1004863` 8 → 6; `rid:1004867` 9 → 7; `rid:1004869` 10 → 7; `rid:1004870` 11 → 7; `rid:1004872` 12 → 7; `rid:1005733` 3 → 33; `rid:1006345` 1, 4 → 6; `rid:1010998` 1 → 2; `rid:1011560` 11 → 12; `rid:1045918` 47 → 46; `rid:1045920` 47 → 31; `rid:11434` 28 → 27; `rid:11486` 37 → 38; `rid:11526` 44 → 43; `rid:11527` 44 → 43; `rid:2137` 1 → 2; `rid:2141` 2 → 3; `rid:2147` 3 → 4; `yt:10256` 23 → 24; `yt:4685` 27 → 28; `yt:4996` 42 → 43; `yt:5164` 46 → 48; `yt:5414` 13 → 12; `yt:5523` 22 → 21; `yt:5678` 18 → 19; `yt:5697` 26 → 25; `yt:5792` 25 → 26; `yt:6213` 5 → 2; `yt:8779` 6 → 7; `yt:9077` 36 → 35; `yt:9428` 15 → 16; `yt:9907` 16 → 17.
-- **Torah Or** (34): `cn:10049` bereishis/2 → bereishis/3; `cn:10050` bereishis/2 → bereishis/3; `cn:10051` bereishis/2 → bereishis/3; `cn:10061` bereishis/2 → bereishis/3; `cn:10071` bereishis/2 → bereishis/3; `cn:10072` bereishis/2 → bereishis/3; `cn:10100` bereishis/4 → bereishis/5; `cn:10108` bereishis/4 → bereishis/5; `cn:10112` bereishis/4 → bereishis/5; `cn:10630` vayakhel/2 → vayakhel hosafos/1; `cn:10641` vayakhel/2 → vayakhel hosafos/1; `cn:10642` vayakhel/2 → vayakhel hosafos/1; `cn:10647` vayakhel/2 → vayakhel hosafos/1; `cn:10654` vayakhel/2 → vayakhel hosafos/1; `cn:10661` vayakhel/2 → vayakhel hosafos/1; `cn:11325` noach/1 → miketz/2; `cn:11332` noach/1 → noach/3; `cn:11645` shemos/7 → shemos/9; `cn:11646` shemos/7 → shemos/8; `cn:11658` shemos/7 → shemos/9; `cn:14478` miketz/4 → miketz/13; `cn:6295` miketz/3 → miketz/4; `rid:1004156` vayishlach/6 → vayishlach/5; `rid:1013223` toldos/2 → toldos/3; `rid:1013224` toldos/2 → toldos/3; `rid:1013225` toldos/2 → toldos/3; `rid:1013226` toldos/2 → toldos/3; `rid:1013350` vayechi/1 → vayechi/2; `rid:1013467` mishpatim/1 → mishpatim/4; `rid:1013468` mishpatim/1 → mishpatim/4; `rid:1013485` terumah/1 → terumah/2; `rid:2953` vayishlach/1 → vayishlach/4; `rid:49034` noach/1 → noach/3; `yt:5881` toldos/2 → toldos/3.
-- **Likkutei Torah** (6): `cn:10777` emor/1 → emor/2; `cn:11008` masei/2 → masei/3; `rid:11919` vayikra/4 → vayikra/6; `rid:47916` chukas/5 → chukas/3; `rid:48847` sukkos/2 → sukkos/1; `yt:5026` kedoshim/2 → kedoshim/1.
-- **Derech Mitzvosecha** (1): `rid:1801` shoresh mitzvas hatefillah/9, shoresh mitzvas hatefillah/21 → nedarim.
-- **Rambam** (1): `rid:16967` ahava/seder hatefillah/4 → ahava/seder hatefillah/5.
-- **Tehillim** (2): `cn:5638` sefer 1/24 → sefer 1/25; `cn:6172` sefer 2/71 → sefer 3/73.
-- **Derech Chaim** (1): `cn:7371` hakdamah → 7.
+- **Refiled** when the class doesn't teach the chapter it was filed under, and does teach the other. In many the source's title was right and only its folder wrong (`cn:1014`, "פרק לז", in the folder of chapter 27). In the others, marked `*`, the title named the wrong chapter too, and that word of it is changed; the part number stays the source's.
+- **Left** when the class teaches both, or when the transcript can't say.
 
-`cn:7371` is not one of the mistakes: it is on the introduction, with a long digression into chapter 7.
+What the source said is kept: `refiled.json` in `chasidut/data/` and `ytchassidus/data/`, and `sections_refiled.json` and `piece_raw_sid` in `unified/data/`. The method is `transcript`. The decisions, each with its evidence: `chasidut/data/overrides/pieces-02.json`, `ytchassidus/data/overrides/pieces.json`, `unified/data/overrides/pieces-02.json`.
+
+| Sefer | Filed under → reads |
+|---|---|
+| Igeres Hateshuva (6) | 2 → 3: `cn:15`*, `rid:2141`; 9 → 10: `cn:12232`*; 11 → 10: `cn:13204`*; 1 → 2: `rid:2137`; 3 → 4: `rid:2147` |
+| Likkutei Amarim (56) | 39 → 29: `cn:46`*; 27 → 37: `cn:1014`; 48 → 49: `cn:1185`; 48 → 46: `cn:2575`; 50 → 51: `cn:5594`*; 9 → 10: `cn:7790`*; 42 → 43: `cn:8154`, `cn:8160`, `cn:8162`; 42 → 44: `cn:8174`*, `cn:8178`*; 46 → 44: `cn:8191`; 45 → 46: `cn:8214`*, `cn:8215`*, `cn:8221`*; 44 → 46: `cn:9566`*, `cn:9573`*; 19 → 20: `cn:10382`*; 21 → 22: `cn:10400`; 6 → 5: `cn:11600`; 7 → 8: `cn:11628`*; 11 → 12: `cn:11653`; 17 → 15: `cn:11692`*; 30 → 31: `cn:11845`*; 31 → 29: `cn:11861`*, `cn:11862`*, `cn:11863`*; 12 → 13: `cn:12633`*; 19 → 18: `cn:12657`*; 26 → 27: `cn:12739`*; 13 → 12: `cn:13063`; 29 → 31: `cn:13637`; 38 → 51: `cn:13775`; 31 → 32: `cn:13790`; 52 → 51: `cn:14137`*; Igeres Hateshuva 8 → 51: `cn:14140`*; 42 → 41: `cn:14253`; 8 → 7: `cn:14420`*; 27 → 26: `cn:14638`*, `cn:14657`*; 28 → 27: `cn:14661`*; 29 → 28: `cn:14668`*; 36 → 37: `cn:14799`*; 7 → 6: `cn:15031`*; 12 → 14: `cn:15042`; הקדמת המלקט → 17: `cn:15070`; 33 → 32: `cn:15153`*; 44 → 43: `rid:11526`*, `rid:11527`*; 32 → 31: `rid:1003659`*; 27 → 28: `yt:4685`*; 46 → 48: `yt:5164`*; 22 → 21: `yt:5523`*; 18 → 19: `yt:5678`*; 5 → 2: `yt:6213`*; 36 → 35: `yt:9077`* |
+| Igeres Hakodesh (24) | 11 → 26: `cn:278`; 12 → 7: `cn:372`*; 26 → 25: `cn:3553`; 24 → 22: `cn:4760`; 1 → 5: `cn:5867`*; 20 → 21: `cn:6062`, `cn:6064`; 3 → 4: `cn:7240`; 1 → 10: `cn:8667`; 17 → 15: `cn:8782`*; 15 → 14: `cn:11201`; 17 → 16: `cn:12343`*; 27 → 28: `cn:13395`; 1 → 29: `cn:13440`*; 1 → 8: `cn:14706`*; 2 → 12: `cn:14857`; 3 → 2: `rid:1003759`*; 13 → 12: `yt:5414`*; Likkutei Amarim 24 → 24: `yt:5652`*; Likkutei Amarim 25 → 25: `yt:5675`*, `yt:5679`*, `yt:5687`*; Likkutei Amarim 26 → 25: `yt:5697`*; 25 → 26: `yt:5792`* |
+| Kuntres Acharon (3) | 5 → 6: `cn:1825`; 8 → 9: `cn:10235`; 4 → 3: `cn:11497` |
+| Tehillim (2) | 24 → 25: `cn:5638`*; 71 → 73: `cn:6172`* |
+| Torah Or (27) | bereishis/2 → bereishis/3: `cn:10049`*, `cn:10050`*, `cn:10051`*, `cn:10061`*, `cn:10071`*, `cn:10072`*; bereishis/4 → bereishis/5: `cn:10100`*, `cn:10108`*, `cn:10112`*; vayakhel/2 → vayakhel hosafos/1: `cn:10641`*, `cn:10642`*, `cn:10647`*, `cn:10654`*, `cn:10661`*; noach/1 → noach/3: `cn:11332`*, `rid:49034`*; shemos/7 → shemos/8: `cn:11646`*; vayishlach/6 → vayishlach/5: `rid:1004156`*; toldos/2 → toldos/3: `rid:1013223`, `rid:1013224`, `rid:1013225`, `rid:1013226`, `yt:5881`; vayechi/1 → vayechi/2: `rid:1013350`; mishpatim/1 → mishpatim/4: `rid:1013467`, `rid:1013468`; terumah/1 → terumah/2: `rid:1013485` |
+| Likkutei Torah (3) | masei/2 → masei/3: `cn:11008`*; chukas/5 → chukas/3: `rid:47916`; sukkos/2 → sukkos/1: `rid:48847` |
+| Shaar HaYichud (11) | 6 → 7: `cn:13067`*; 11 → 12: `cn:14739`, `rid:1004191`*; 12 → 11: `rid:1004192`*; 5 → 4: `rid:1004858`*; 8 → 6: `rid:1004863`*; 9 → 7: `rid:1004867`*; 10 → 7: `rid:1004869`*; 11 → 7: `rid:1004870`*; 12 → 7: `rid:1004872`*; 1 → 2: `rid:1010998` |
+
+In Torah Or and Likkutei Torah most are classes on the biur of a maamar, which had no name of its own in our data. 7 maamarim are new for this: the biurim on מים רבים (Noach), יהודה אתה and הבאים ישרש יעקב, להבין בתוספת ביאור ענין וייצר, להבין שרשי הדברים ע"פ קחו מאתכם תרומה, לבאר ענין המסעות, and the first ויקחו אליך of Chukas. The two names of the biur on מים רבים of Toldos are one now.
+
+### Left as they were: 31 classes
+
+| Class | Why |
+|---|---|
+| `cn:11939`, `cn:12229`, `cn:14102`, `cn:446`, `cn:9804`, `yt:4996`, `yt:8779`, `yt:9428`, `yt:9907`, `yt:10256` | They finish the chapter they are filed under and go on into the next, and most of their titles name both. Each is on both chapters' lists |
+| `cn:10630`, `cn:10777`, `cn:11645`, `cn:6295`, `rid:11919`, `rid:16967`, `yt:5026` | The same, from a maamar into its biur or into another one, or from chapter 4 of Seder HaTefillah into 5 |
+| `rid:11434`, `rid:11486` | Rabbi Jacobson's titles name the chapter that the class comes to at its end (28), or sums up (37) |
+| `rid:2953` | Reads the first four maamarim of Vayishlach in order, and begins with the one it is filed under |
+| `rid:1006345` | A review of Tanya's first five chapters, filed under all five |
+| `rid:1045918`, `rid:1045920` | Two of three talks before Pesach on chapter 47, which quote 46 and 31 |
+| `rid:1005733` | Comes to Shaar HaYichud 3 after an opening from Likkutei Amarim 33 |
+| `rid:1011560` | Talks about chapter 11 without reading from it, and then begins 12 |
+| `cn:7371` | On the introduction of Derech Chaim, with a long digression into chapter 7 |
+| `rid:1801` | Part 13 of שורש מצות התפלה; parts 12 and 14 read it in order |
+| `cn:11010`, `cn:11325`, `cn:11658`, `cn:14478` | Too little is read to say |
 
 ## Rebuild
 

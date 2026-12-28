@@ -254,7 +254,8 @@ def test_refiled():
     rows = {r['key']: r for r in shards.read_shards(os.path.join(DATA, 'archive_ids'))}
     for k, d in ov.items():
         eq(rows[k]['piece'], [d['piece']] if 'piece' in d else [], f'video {k}: its maamar')
-        eq((rows[k]['section'], rows[k]['subject_methods'][d['section']]), ([d['section']], 'transcript'), f'video {k}: its section')
+        if 'section' in d:
+            eq((rows[k]['section'], rows[k]['subject_methods'][d['section']]), ([d['section']], 'transcript'), f'video {k}: its section')
     eq((done[7169]['piece_catalog'], done[7169]['section_catalog']),
        ('piece:likkutei_torah:0:קול_דודי', 'sec:likkutei_torah:shir_hashirim'), 'what the title gave is kept')
     eq(done[7169]['title'].startswith('לקוטי תורה פרשת בהר ד"ה כי תבואו אל הארץ חלק א'), True, 'its title')

@@ -697,7 +697,7 @@
 {"key":300000000004663,"qid":"yt:4663","round":"heichal-menachem","he":"היכל מנחם","en":"Heichal Menachem","no":null,"ord":4,"year":null,"method":"source","run":"hm:625:","about":"work:tanya/likkutei_amarim"}
 {"key":300000000004674,"qid":"yt:4674","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:415:44:5782","about":"sec:tanya/likkutei_amarim:17"}
 {"key":300000000004675,"qid":"yt:4675","round":"series-1","he":"סדרה 1","en":"Series 1","no":1,"ord":1,"year":null,"method":"series_no","run":"hm:736","about":"sec:tanya/likkutei_amarim:25"}
-{"key":300000000004685,"qid":"yt:4685","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/likkutei_amarim:27"}
+{"key":300000000004685,"qid":"yt:4685","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/likkutei_amarim:28"}
 {"key":300000000004687,"qid":"yt:4687","round":"5782","he":"סדרה 2 · תשפ\"ב","en":"Series 2 · 5782","no":2,"ord":2,"year":5782,"method":"taught_year","run":"yt:pl:275:40:5782","about":"sec:tanya/likkutei_amarim:5"}
 {"key":300000000004695,"qid":"yt:4695","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":5,"year":5782,"method":"taught_year","run":"yt:pl:349:9:5782","about":"sec:tanya/likkutei_amarim:26"}
 {"key":300000000004697,"qid":"yt:4697","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"work:tanya/likkutei_amarim"}
@@ -772,7 +772,7 @@
 {"key":300000000005151,"qid":"yt:5151","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":5,"year":5782,"method":"taught_year","run":"yt:pl:349:9:5782","about":"sec:tanya/likkutei_amarim:34"}
 {"key":300000000005153,"qid":"yt:5153","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/likkutei_amarim:46"}
 {"key":300000000005155,"qid":"yt:5155","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":1,"year":5782,"method":"taught_year","run":"yt:pl:485:58:5782","about":"piece:likkutei_torah:0:וידבר_אלקים"}
-{"key":300000000005164,"qid":"yt:5164","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/likkutei_amarim:46"}
+{"key":300000000005164,"qid":"yt:5164","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/likkutei_amarim:48"}
 {"key":300000000005186,"qid":"yt:5186","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:218:82:5782","about":"sec:tanya/likkutei_amarim:18"}
 {"key":300000000005188,"qid":"yt:5188","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":1,"year":5782,"method":"taught_year","run":"yt::5782","about":"work:pirkei_avos"}
 {"key":300000000005200,"qid":"yt:5200","round":"5782","he":"סדרה 14 · תשפ\"ב","en":"Series 14 · 5782","no":14,"ord":14,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/likkutei_amarim:48"}
@@ -804,7 +804,7 @@
 {"key":300000000005338,"qid":"yt:5338","round":"5782","he":"סדרה 1 · תשפ\"ב","en":"Series 1 · 5782","no":1,"ord":1,"year":5782,"method":"taught_year","run":"yt:pl:217:42:5782","about":"piece:rebbe:5736:נתת_ליראך"}
 {"key":300000000005403,"qid":"yt:5403","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":5,"year":5782,"method":"taught_year","run":"yt:pl:349:9:5782","about":"sec:tanya/likkutei_amarim:36"}
 {"key":300000000005413,"qid":"yt:5413","round":"his-own-set","he":"הסדרה שלו","en":"his own set","no":null,"ord":5,"year":null,"method":"source","run":"gurari:אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא:","about":"sec:tanya/likkutei_amarim:23"}
-{"key":300000000005414,"qid":"yt:5414","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/igeres_hakodesh:13"}
+{"key":300000000005414,"qid":"yt:5414","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/igeres_hakodesh:12"}
 {"key":300000000005430,"qid":"yt:5430","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/igeres_hakodesh:12"}
 {"key":300000000005432,"qid":"yt:5432","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt::5782","about":"sec:tanya/igeres_hakodesh:14"}
 {"key":300000000005437,"qid":"yt:5437","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:13"}
@@ -815,7 +815,7 @@
 {"key":300000000005490,"qid":"yt:5490","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:15"}
 {"key":300000000005495,"qid":"yt:5495","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:15"}
 {"key":300000000005513,"qid":"yt:5513","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:16"}
-{"key":300000000005523,"qid":"yt:5523","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:415:44:5782","about":"sec:tanya/likkutei_amarim:22"}
+{"key":300000000005523,"qid":"yt:5523","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:415:44:5782","about":"sec:tanya/likkutei_amarim:21"}
 {"key":300000000005534,"qid":"yt:5534","round":"heichal-menachem","he":"היכל מנחם","en":"Heichal Menachem","no":null,"ord":4,"year":null,"method":"source","run":"hm:None:","about":"piece:likkutei_torah:0:אתם_נצבים"}
 {"key":300000000005538,"qid":"yt:5538","round":"5782","he":"תשפ\"ב","en":"5782","no":null,"ord":1,"year":5782,"method":"taught_year","run":"yt:pl:485:73:5782","about":"piece:likkutei_torah:0:אתם_נצבים"}
 {"key":300000000005539,"qid":"yt:5539","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:16"}
@@ -829,12 +829,12 @@
 {"key":300000000005569,"qid":"yt:5569","round":"5782-5783","he":"סדרה 11 · תשפ\"ב–תשפ\"ג","en":"Series 11 · 5782–5783","no":11,"ord":12,"year":5782,"method":"taught_year","run":"yt:pl:210:58:5782","about":"sec:derech_chaim:4"}
 {"key":300000000005577,"qid":"yt:5577","round":"5782-5783","he":"סדרה 11 · תשפ\"ב–תשפ\"ג","en":"Series 11 · 5782–5783","no":11,"ord":12,"year":5782,"method":"taught_year","run":"yt:pl:210:58:5782","about":"sec:derech_chaim:4"}
 {"key":300000000005592,"qid":"yt:5592","round":"5782","he":"סדרה 15 · תשפ\"ב","en":"Series 15 · 5782","no":15,"ord":18,"year":5782,"method":"taught_year","run":"yt:pl:253:58:5782","about":"sec:tanya/igeres_hakodesh:15"}
-{"key":300000000005652,"qid":"yt:5652","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:24"}
-{"key":300000000005675,"qid":"yt:5675","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:25"}
-{"key":300000000005678,"qid":"yt:5678","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:218:82:5782","about":"sec:tanya/likkutei_amarim:18"}
-{"key":300000000005679,"qid":"yt:5679","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:25"}
-{"key":300000000005687,"qid":"yt:5687","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:25"}
-{"key":300000000005697,"qid":"yt:5697","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:26"}
+{"key":300000000005652,"qid":"yt:5652","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:24"}
+{"key":300000000005675,"qid":"yt:5675","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
+{"key":300000000005678,"qid":"yt:5678","round":"5782","he":"סדרה 3 · תשפ\"ב","en":"Series 3 · 5782","no":3,"ord":4,"year":5782,"method":"taught_year","run":"yt:pl:218:82:5782","about":"sec:tanya/likkutei_amarim:19"}
+{"key":300000000005679,"qid":"yt:5679","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
+{"key":300000000005687,"qid":"yt:5687","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
+{"key":300000000005697,"qid":"yt:5697","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
 {"key":300000000005710,"qid":"yt:5710","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
 {"key":300000000005738,"qid":"yt:5738","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
 {"key":300000000005742,"qid":"yt:5742","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:297:13:5783","about":"sec:tanya/likkutei_amarim:20"}
@@ -845,7 +845,7 @@
 {"key":300000000005771,"qid":"yt:5771","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
 {"key":300000000005772,"qid":"yt:5772","round":"5782-5783","he":"סדרה 11 · תשפ\"ב–תשפ\"ג","en":"Series 11 · 5782–5783","no":11,"ord":12,"year":5782,"method":"taught_year","run":"yt:pl:210:58:5782","about":"sec:derech_chaim:7"}
 {"key":300000000005781,"qid":"yt:5781","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:297:13:5783","about":"sec:tanya/likkutei_amarim:21"}
-{"key":300000000005792,"qid":"yt:5792","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:25"}
+{"key":300000000005792,"qid":"yt:5792","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:26"}
 {"key":300000000005800,"qid":"yt:5800","round":"5782-5783","he":"סדרה 11 · תשפ\"ב–תשפ\"ג","en":"Series 11 · 5782–5783","no":11,"ord":12,"year":5782,"method":"taught_year","run":"yt:pl:210:58:5782","about":"sec:derech_chaim:7"}
 {"key":300000000005820,"qid":"yt:5820","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:297:13:5783","about":"sec:tanya/likkutei_amarim:21"}
 {"key":300000000005829,"qid":"yt:5829","round":"5783","he":"סדרה 16 · תשפ\"ג","en":"Series 16 · 5783","no":16,"ord":19,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/igeres_hakodesh:26"}
@@ -903,7 +903,7 @@
 {"key":300000000006199,"qid":"yt:6199","round":"5783-5785","he":"סדרה 4 · תשפ\"ג–תשפ\"ה","en":"Series 4 · 5783–5785","no":4,"ord":5,"year":5783,"method":"pass","run":"yt:yt:tanya/likkutei_amarim:44:5784","about":"sec:tanya/likkutei_amarim:23"}
 {"key":300000000006202,"qid":"yt:6202","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:4"}
 {"key":300000000006209,"qid":"yt:6209","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:297:13:5783","about":"sec:tanya/likkutei_amarim:15"}
-{"key":300000000006213,"qid":"yt:6213","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:5"}
+{"key":300000000006213,"qid":"yt:6213","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:2"}
 {"key":300000000006217,"qid":"yt:6217","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:302:73:5783","about":"sec:tanya/likkutei_amarim:26"}
 {"key":300000000006218,"qid":"yt:6218","round":"5783","he":"סדרה 2 · תשפ\"ג","en":"Series 2 · 5783","no":2,"ord":2,"year":5783,"method":"taught_year","run":"yt:pl:297:13:5783","about":"sec:tanya/likkutei_amarim:13"}
 {"key":300000000006221,"qid":"yt:6221","round":"5783","he":"סדרה 15 · תשפ\"ג","en":"Series 15 · 5783","no":15,"ord":15,"year":5783,"method":"taught_year","run":"yt:pl:253:58:5783","about":"sec:tanya/likkutei_amarim:4"}

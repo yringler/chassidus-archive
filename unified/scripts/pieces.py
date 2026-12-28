@@ -84,6 +84,10 @@ import norm as N  # noqa: E402
 # parsha's or festival's maamar).
 # A list may hold both kinds, sids and objects: a piece that is joined and has recordings refiled to it, or two groups of
 # recordings with another `retitle` each (a key is decided once in the file).
+# Or (2026-12-28) the key is a section (`sec:tanya/likkutei_amarim:31`) and the decision one or more objects of `rids`,
+# `method` `transcript` and maybe `retitle`: the recordings' transcripts read that section (a chapter of Tanya), and not
+# the one of the same work the source names. The rows get it in `section` (`section_method` `transcript`), and
+# data/sections_refiled.json keeps the source's. HM and otzer alike.
 OVERRIDES = ('pieces',)
 PREFIX = {'section': 'sec:', 'parsha': 'parsha:', 'cal': 'cal:'}
 
@@ -110,12 +114,24 @@ def decision_parts(dec):
 
 
 def validate_override(ctx, name, d):
+    if isinstance(d['key'], str) and re.fullmatch(r'sec:[^:\s]+:\S+', d['key']):
+        joins, objects = decision_parts(d['decision']) if isinstance(d['decision'], (dict, list)) else ([1], [])
+        if joins or not objects or any(set(x) - {'rids', 'method', 'retitle'} or 'method' not in x for x in objects):
+            return 'a section\'s decision is {"rids": [...], "method": "transcript", "retitle": [...]}, or a list of them'
+        return next((e for e in map(validate_part, objects) if e), None)
     if not isinstance(d['key'], str) or not re.fullmatch(r'piece:[^:\s]+:\d+:\S+', d['key']):
-        return 'key must be a piece sid'
+        return 'key must be a piece or section sid'
     if not isinstance(d['decision'], (dict, list)):
         return 'decision must be a list of piece sids or an object'
     joins, objects = decision_parts(d['decision'])
     return validate_part(joins) or next((e for e in map(validate_part, objects) if e), None)
+
+
+def refile_section(sections, sid):
+    """(a row's sections with `sid` in place of the others of its work, the ones it replaces)"""
+    own = sid.rsplit(':', 1)[0] + ':'
+    old = [x for x in sections if x.startswith(own) and x != sid]
+    return [x for x in sections if not x.startswith(own)] + [sid], old
 
 
 def validate_part(dec):
@@ -674,11 +690,29 @@ def run(ctx):
     by_hand = {}                                        # sid -> [src:ext_id]
     refiled = {}                                        # rid -> {'retitle', 'facets'}, the transcript's (recordings, units)
     changed = {}                                        # key -> whether its objects changed anything
+    sec_refiled = {}                                    # rid -> its row of data/sections_refiled.json
+    item_f = ctx.state['subjects.item_facets']
+    cls_rid = {ids.rid_otzer(r['id']): xref.oz_class_of(r) for r in xref.oz_audio(ctx)}
     for d in ov.decisions('pieces'):
         objects = decision_parts(d['decision'])[1]
         gone = [r for dec in objects for r in dec.get('rids', ()) if r not in rows]
         if gone:
             ov.missing('pieces', d['key'], f'no recording {gone}')
+            continue
+        if d['key'].startswith('sec:'):                 # 2026-12-28: the section the transcripts read
+            if d['key'] not in {x['sid'] for x in subj}:
+                ov.missing('pieces', d['key'], 'no such section')
+                continue
+            for dec in objects:
+                for rid in dec['rids']:
+                    if rid in refiled:
+                        raise ValueError(f'overrides/pieces.json: rid {rid} is refiled twice')
+                    f = (item_f.get(rid) if rid < 1_000_000 else oz_f.get(cls_rid.get(rid))) or {}
+                    new, old = refile_section(f.get('section') or [], d['key'])
+                    refiled[rid] = {**({'retitle': dec['retitle']} if 'retitle' in dec else {}), 'facets': {'section': new}}
+                    sec_refiled[rid] = {'section': d['key'], 'section_catalog': old, 'method': dec['method']}
+                    changed[d['key']] = changed.get(d['key'], False) or bool(old) or 'retitle' in dec
+            ov.applied('pieces', d['key'], changed=changed[d['key']])
             continue
         for dec in objects:
             ch = bool({'label_he', 'ext', 'retitle', 'facets'} & set(dec))
@@ -700,6 +734,10 @@ def run(ctx):
         if isinstance(d['decision'], dict):
             ov.applied('pieces', d['key'], changed=changed[d['key']])
     ctx.state['pieces.refiled'] = refiled
+    ctx.emit_json('sections_refiled.json', {
+        'about': 'recordings whose transcript reads another section than the source names (overrides/pieces.json, sec: keys): '
+                 'the section, and the ones the source gave',
+        'items': {str(k): v for k, v in sorted(sec_refiled.items())}})
 
     # ---- 4. join the sids that name one maamar
     counts = collections.Counter(r['raw'] for r in rows.values() if r['raw'])
@@ -724,7 +762,7 @@ def run(ctx):
             if not J.join(own, p, 'vocab'):
                 raise ValueError(f'hemshechim.json: {p} is listed under two maamarim')
     for d in ov.decisions('pieces'):
-        if isinstance(d['decision'], dict):
+        if isinstance(d['decision'], dict) or d['key'].startswith('sec:'):
             continue
         sids = [d['key']] + decision_parts(d['decision'])[0]
         unknown = [p for p in sids if p not in J.parent]
@@ -766,7 +804,9 @@ def finish(ctx, st):
     """Groups -> canonical sids -> each recording's (piece_sid, raw sid, method); sets ctx.state['pieces.of_rid'].
     Run again by a later stage after it adds rows' evidence and joins to st (st['rows'], st['J'])."""
     rows, J, msids, own_of, works = st['rows'], st['J'], st['msids'], st['own_of'], st['works']
-    counts = collections.Counter(r['raw'] for r in rows.values() if r['raw'])
+    # a refiled recording still counts for the sid its source names (2026-12-28): a maamar's id, which its address is
+    # made of, must not change because a class left it
+    counts = collections.Counter(r.get('catalog') or r['raw'] for r in rows.values() if r['raw'])
     groups = J.groups()
     canon_of, maamar_of = {}, {}
     for root, members in groups.items():
@@ -1107,14 +1147,15 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     import sections
     rec_secs = {}
     rec_occ = {}
-    refiled_n = collections.Counter()           # sid -> recordings the transcripts' `facets` add to it or take away
+    refiled_n = collections.Counter()           # (hm or otzer, sid) -> recordings the transcripts' `facets` add to it or take away
     for rid in out:
         f = (facets.get(rid) if rid < 1_000_000 else oz_f.get(cls_of.get(rid))) or {}
         fix = ctx.state['pieces.refiled'].get(rid, {}).get('facets')
         if fix:
             for k, new in fix.items():
-                refiled_n.update(set(new) - set(f.get(k) or []))
-                refiled_n.subtract(set(f.get(k) or []) - set(new))
+                src_ = 'hm' if rid < 1_000_000 else 'otzer'
+                refiled_n.update((src_, x) for x in set(new) - set(f.get(k) or []))
+                refiled_n.subtract((src_, x) for x in set(f.get(k) or []) - set(new))
             f = {**f, **fix}
         rec_secs[rid] = list(f.get('section') or []) + ([ys_rec[rid][0]] if rid in ys_rec else [])
         rec_occ[rid] = [x for x in (f.get('parsha') or []) + (f.get('cal') or []) if not re.fullmatch(r'cal:\d\d', x)]
@@ -1132,8 +1173,8 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
             adds.setdefault(rid, []).append((f'sec:{mel}:v{vol_of[p]}', 'piece_volume'))
     ctx.state['sections.of_rid'] = adds
     sec_n = collections.defaultdict(collections.Counter)
-    for s, n in refiled_n.items():
-        sec_n[s]['otzer'] += n                  # HM items have facets of their own (overrides/recordings.json)
+    for (src_, s), n in refiled_n.items():
+        sec_n[s][src_] += n
     for rid, xs in adds.items():
         for sec, _how in xs:
             sec_n[sec]['otzer' if rid >= 1_000_000 else 'hm'] += 1
@@ -1345,6 +1386,12 @@ def _selftest():
     for dec, ok in ((['piece:x:0:b', rf], True), ([rf, rf], True), ([rf, 'b'], False), ([{'rids': ['1']}], False),
                     ({**rf, 'facets': {'cal': ['cal:01-22']}}, False), ('piece:x:0:b', False)):
         assert (validate_override(None, 'pieces', {'key': 'piece:x:0:a', 'decision': dec}) is None) == ok, dec
+    # 2026-12-28: a section's key, for the chapter of a sefer a transcript reads
+    for dec, ok in ((rf, True), ([rf, rf], True), ({'rids': [1]}, False), ({**rf, 'label_he': 'a'}, False),
+                    ([rf, 'sec:tanya/likkutei_amarim:2'], False), ({**rf, 'facets': {'section': ['sec:x:1']}}, False)):
+        assert (validate_override(None, 'pieces', {'key': 'sec:tanya/likkutei_amarim:1', 'decision': dec}) is None) == ok, dec
+    assert refile_section(['sec:tanya/likkutei_amarim:32', 'sec:x:1'], 'sec:tanya/likkutei_amarim:31') == \
+        (['sec:x:1', 'sec:tanya/likkutei_amarim:31'], ['sec:tanya/likkutei_amarim:32'])
     print('pieces: self-tests passed')
 
 
