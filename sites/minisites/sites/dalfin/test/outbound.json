@@ -532,7 +532,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1494,
+  "distinct": 1565,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/d-1082d6us",
    "https://archive.shiurim.torahlearningtools.com/r/d-109je009",
@@ -542,6 +542,6 @@
   ]
  },
  "source_links": {
-  "www.youtube.com": 1496
+  "www.youtube.com": 1567
  }
 }
