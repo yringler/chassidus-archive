@@ -25,6 +25,7 @@ data/tanya_yomi/            one row per Tanya Yomi portion (cycle, day): the Tan
 data/placements/            one row per recording with a class, series place or course: its primary class, place in its series, course, key rid (pipeline d1-12)
 data/courses/               one row per course (one speaker's recordings of one thing taught), key key (pipeline d1-12)
 data/class_names/           one row per class of a teacher's repeated series, on any source: its name, key key (scripts/class_names.py, not build.py)
+data/class_rounds/          one row per class of a thing its teacher taught more than once: which of the times it is from, key key (scripts/class_names.py)
 data/class_names_hand.json  decisions by hand for it (hand-editable)
 data/mappings/label_map/    LLM label mapping (label_queue.py import only), key key (hash)
 data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json hemshechim.json basi_legani.json work_relations.json class_series.json series_retired.json (hand-editable); tanya_yomi.json (exported from hebcal by scripts/export_tanya_yomi.mjs, not hand-edited)
@@ -321,6 +322,18 @@ One row per class whose teacher taught the same thing more than once, on every s
 - `label`, `label_method`: the series as the title says it, in the title's language. `pass` (the years of a pass), `series_no` (HM's number), `taught_year`, `source` (the site).
 - `run`: the series' id in this table. `about`: the sid of the maamar or chapter, or of the sefer where the class is on no chapter.
 - `series_pos`: the class's new place in its source's series, only where the source had a chapter's parts in another order; else null.
+
+### class_rounds/ (key `key`)
+
+`key, qid, round, he, en, no, ord, year, method, run, about`
+
+Which of the times its teacher taught a chapter or maamar a class is from: one row per class of anything a teacher taught more than once, whether or not `class_names/` renamed it. Written by the same script; [docs/class-names.md](../docs/class-names.md) "The rounds".
+
+- `key`, `qid`, `run`, `about`: as in `class_names/`.
+- `round`: the round's id among one teacher's of one `about`, fit for an address (`5773-5774`, `series-2`, `chasidut-net`). Series the names can't tell apart are one round.
+- `he`, `en`: what to show, `סדרה 5 · תשע"ג–תשע"ד`. **Derived** from `no` and the series' label.
+- `no`: the number in it: the place by year among the teacher's series (of 3 classes or more) of the sefer or maamar, or HM's number where HM numbers most of his classes on it; else null. Don't save it: it moves when an earlier series is found.
+- `ord`: the place in a list, those with no year last. `year`: the first year, or null. `method`: as `label_method` in `class_names/`.
 
 ### mappings/label_map/ (key `key`) *(pending)*
 `key, lk, kind, label, context, sid, confidence, mapper, mapped_on, status`

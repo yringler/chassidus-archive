@@ -179,6 +179,7 @@ export const RecordingDetailC = obj({
     method: lit('built', 'labelled', 'built_day', 'labelled_day'), source_title: str, label: str, label_method: lit('pass', 'series_no', 'taught_year', 'source'),
     part_method: lit('source', 'counted', 'single', 'class_no', 'hand', 'none'), source_part_no: nul(num),
   }, ['source_part_no']),
+  round: obj({ key: str, about: str, no: nul(int), ord: int, he: str, en: str, year: nul(int), method: lit('pass', 'series_no', 'taught_year', 'source') }),
   refiled: obj({ method: lit('transcript'), source_piece_sid: nul(str), source_section: nul(str), source_title: nul(str) }, ['source_section']),
   rebbe_method: lit('piece_owner'),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match', 'ytchassidus_match', 'yoelchazara_match', 'drive_match'), canonical: str, members: arr(str) })),
@@ -218,7 +219,7 @@ export const RecordingDetailC = obj({
   pass: obj({ key: str, year: int, pos: int, method: lit('section_restart', 'section_restart_upload', 'date_in_pass', 'from_chasidut_copy'), work: str, cycle: str }, ['work', 'cycle']),
   event: obj({ key: str, method: lit('occasion_year', 'occasion_year_upload_day', 'occasion_year_part_split', 'occasion_upload_day', 'occasion_upload_day_part_split', 'from_chasidut_copy') }),
 }, ['rebbe_speaks', 'hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'chasidut', 'ytchassidus', 'yoelchazara', 'farbrengen', 'drive',
-  'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'class_name', 'refiled', 'rebbe_method',
+  'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'class_name', 'round', 'refiled', 'rebbe_method',
   'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method', 'pass', 'event']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });

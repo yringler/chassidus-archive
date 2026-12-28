@@ -1,3 +1,8 @@
+## 1.1.0
+
+- `Recording.round`: which of the times its teacher taught a chapter or maamar
+  a class is from. Reads the files made before it too.
+
 ## 1.0.0
 
 - The catalog, the class notes, and the sefarim with the times classes read

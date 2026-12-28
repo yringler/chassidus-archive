@@ -149,6 +149,7 @@ One speaker on one subject: `/speakers/58-reb-chaim-shalom-deitch/seforim/w/tany
 - A contents line above the list: a group that a narrower page holds exactly (its count equals that page's rows) opens it; other groups jump to where they start (`page/N#g-<subject>`), so a paged slice still has named places instead of page numbers.
 - The reverse direction: on a subject page, each speaker group heading carries "all N on this →" and the "Speakers" list links to the same slice when it exists.
 - Inside a speaker's group (subject pages, slices, short speaker pages), when his rows on it come from two or more series, each series gets an indented subheading, largest series first, "Not in a series" last (`bySeries` in `pages/a2/list.ts`). Reb Yoel Kahn's 28 recordings on Tanya chapter 42 fall under 8 series.
+- A teacher who taught the chapter or maamar in two or more rounds (`round`), with more than 10 classes on it or a series that mixes rounds, gets a subheading per round in place of his series (`byRound`), and his own slice of it is grouped the same way.
 
 ### Subject pages over 200 recordings
 

@@ -4,7 +4,7 @@
  * `.gz` assets and drops the ending. A breaking change raises `APP_SCHEMA`, which is the packages' major version. A
  * recording is named by its number in the catalog, which holds only within one build; what a device saves are the ids.
  */
-import type { Facet, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
+import type { ClassRound, Facet, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
 
 export const APP_SCHEMA = 1;
 
@@ -25,6 +25,8 @@ export interface AppCatalog {
   subjects: { id: Sid; facet: Facet; name: TextPair; short?: TextPair; parent: number | null; ord: number }[];
   speakers: { id: SpeakerId; name: TextPair; role: Speaker['role'] }[];
   groups: AppGroup[];
+  /** The times a teacher taught one chapter or maamar he taught more than once. Absent from files made before 2026-12-28. */
+  rounds: AppRound[];
   /**
    * Ids that no recording or group here has any more, each with the one that has what it named: a recording found to be a
    * copy of another, a series merged into another. For what a device saved under the old id. Either may be empty.
@@ -39,6 +41,8 @@ export interface AppCatalog {
     subjects: number[][];
     /** A number in `groups`. */
     group: (number | null)[];
+    /** A number in `rounds`. */
+    round: (number | null)[];
     /** The audio is `play_bases[play_base] + play`; its page at the source, `link_bases[link_base] + link`. */
     play_base: number[]; play: string[]; link_base: (number | null)[]; link: (string | null)[];
     /** Its notes are in `notes/<n>.json.gzip`; null when it has none. */
@@ -48,6 +52,9 @@ export interface AppCatalog {
 
 /** A series (`s-<series id>`) or a class in parts (`c-<unit id>`): two recordings or more, in order. */
 export interface AppGroup { id: string; t: string; r: number[] }
+
+/** A `ClassRound`: `id` is its `key`; `about`, a number in `subjects`; `ord`: its place among the teacher's. Teachers whose rounds of one thing read the same share one. */
+export interface AppRound { id: ClassRound['key']; name: TextPair; about: number; ord: number }
 
 /** `notes/<n>.json.gzip`: by recording id. Written by AI; `notice` says so and goes above them. */
 export interface AppNotes {

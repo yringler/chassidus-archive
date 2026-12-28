@@ -31,6 +31,10 @@ const inputs = {
   units: [],
   pieces: [{ sid: 'piece:m', kind: 'maamar' }, { sid: 'piece:folder', kind: 'folder' }],
   manifest: { build: 'b', counts: { by_src: {} } },
+  rounds: new Map([
+    [0, { key: '5780', about: 'piece:m', no: 1, ord: 1, he: 'סדרה 1', en: 'Series 1', year: 5780, method: 'pass' }],
+    [5, { key: '5781', about: 'piece:folder', no: null, ord: 2, he: 'x', en: 'x', year: 5781, method: 'pass' }],
+  ]),
   retired: [{ id: 3, to: 7 }, { id: 4, to: 99 }],
 } as unknown as Inputs;
 
@@ -60,6 +64,14 @@ describe('the catalog', () => {
     expect(catalog.groups).toEqual([{ id: 's-7', t: 'Series', r: [1, 0] }]);
     expect(catalog.recordings.group).toEqual([0, 0]);
     expect(catalog.speakers.map((s) => s.role)).toEqual(['teacher', 'rebbe']);
+  });
+});
+
+describe('the rounds of what a teacher taught more than once', () => {
+  it('are kept where what they are of is', () => {
+    const { catalog } = catalogOf(inputs);
+    expect(catalog.rounds).toEqual([{ id: '5780', name: ['Series 1', 'סדרה 1'], about: 2, ord: 1 }]);
+    expect(catalog.recordings.round).toEqual([0, null]);
   });
 });
 

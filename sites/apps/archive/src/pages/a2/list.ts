@@ -9,7 +9,7 @@
  * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
  * - every data string goes through a ctx helper; numbers are the only interpolated values.
  */
-import { type Facet, isRebbe, type Ordinal, type Series, type Sid, type Speaker, type SpeakerId, type Subject, type SubjectIndex, type Totals } from '@tlt/data/types';
+import { type ClassRound, type Facet, isRebbe, type Ordinal, type Series, type Sid, type Speaker, type SpeakerId, type Subject, type SubjectIndex, type Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, LANG_NAMES, S } from '../../build/strings';
 import { aidRows } from './aids';
@@ -170,6 +170,60 @@ export function bySeries(ctx: Ctx, model: Model): SubGrouping {
       return ctx.link(se, ctx.seriesTitle(se, { speaker: se.speaker_id }) || ctx.seriesTitle(se)) + ` <span class="count">${ctx.ui('series', 'סדרה')}</span>`;
     },
     rank: (k) => (k === ZICHRONOS_SUB ? 0 : k ? -(model.seriesById(k)?.count ?? 0) : 1e9),
+  };
+}
+
+/** A teacher's classes on one chapter or maamar from which on each round he taught it stands apart. */
+const ROUNDS_OVER = 10;
+
+/**
+ * The teachers who have rounds (`RecordingDetail.round`) of `s` to list one by one among `rows`: two or more, and either more
+ * than `ROUNDS_OVER` classes, or a source's series that holds more than one of them, whose title would stand over all.
+ */
+export function roundSpeakers(model: Model, rows: readonly Ordinal[], s: Subject): Set<SpeakerId> {
+  const by = new Map<SpeakerId, { n: number; rounds: Set<string>; series: Map<string, string>; mixed: boolean }>();
+  for (const o of rows) {
+    const r = model.rows[o]!;
+    if (r.speaker_id === null) continue;
+    let e = by.get(r.speaker_id);
+    if (!e) by.set(r.speaker_id, (e = { n: 0, rounds: new Set(), series: new Map(), mixed: false }));
+    e.n++;
+    if (r.round?.about !== s.sid) continue;
+    e.rounds.add(r.round.key);
+    if (r.series_id === null) continue;
+    const id = String(r.series_id);
+    if ((e.series.get(id) ?? r.round.key) !== r.round.key) e.mixed = true;
+    e.series.set(id, r.round.key);
+  }
+  return new Set([...by].filter(([, e]) => e.rounds.size > 1 && (e.n > ROUNDS_OVER || e.mixed)).map(([id]) => id));
+}
+
+/** Split a teacher's group on `s` by the rounds he taught it in, in their order; the rest, and
+ * every other teacher's, by series (`bySeries`). */
+export function byRound(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: Subject): SubGrouping {
+  const series = bySeries(ctx, model);
+  const speakers = roundSpeakers(model, rows, s);
+  if (!speakers.size) return series;
+  const rounds = new Map<string, ClassRound>();
+  const PRE = 'round-';
+  for (const o of rows) {
+    const r = model.rows[o]!.round;
+    if (r?.about === s.sid) rounds.set(PRE + r.key, r);
+  }
+  return {
+    key: (o) => {
+      const r = model.rows[o]!;
+      return r.round?.about === s.sid && speakers.has(r.speaker_id!) ? PRE + r.round.key : series.key(o);
+    },
+    head: (k) => {
+      const r = rounds.get(k);
+      return r ? ctx.ui(r.en, r.he) : series.head(k);
+    },
+    // Below every series: `bySeries` ranks the largest first, by a negative count.
+    rank: (k) => {
+      const r = rounds.get(k);
+      return r ? -1e6 + r.ord : series.rank(k);
+    },
   };
 }
 
@@ -519,7 +573,7 @@ export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
     row: () => ({ speaker: false }),
     single: () => ({ speaker: true }),
     singlesHead: (n) => ctx.ui(`Speakers with one recording (${n})`, `מגידי שיעור עם הקלטה אחת (${n})`),
-    sub: bySeries(ctx, model),
+    sub: about ? byRound(ctx, model, canonical(model, model.bySubject(about.i)), about) : bySeries(ctx, model),
   };
 }
 

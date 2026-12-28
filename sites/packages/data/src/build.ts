@@ -654,10 +654,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   // One teacher's repeated series (../unified/data/class_names): one way to name a class in all of them. `part_no` follows
   // where the source's number counted the classes of the series and not the parts of the chapter.
   const QID: Record<string, string> = { rid: '', cn: 'c-', yt: 'y-', dr: 'd-', gu: 'g-', mg: 'm-' };
-  const NAMES = new Map(inp.classNames.rows.map((n) => {
-    const [src, key] = n.qid.split(':') as [string, string];
-    return [src === 'rid' ? key : `${QID[src]}${b36(Number(key))}`, n];
-  }));
+  const idOf = (qid: string): string => {
+    const [src, key] = qid.split(':') as [string, string];
+    return src === 'rid' ? key : `${QID[src]}${b36(Number(key))}`;
+  };
+  const NAMES = new Map(inp.classNames.rows.map((n) => [idOf(n.qid), n]));
+  const ROUNDS = new Map(inp.classRounds.rows.map((n) => [idOf(n.qid), n]));
   const named = new Map<string, ClassName>();
   for (const x of rows) {
     const n = NAMES.get(x.id);
@@ -1434,6 +1436,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...((f) => (kFilled.has(x.id) ? { ...f, fills: { ...(f.fills ?? {}), ...kFilled.get(x.id) } } : f))(factFields(x.teacher || x.z || x.c || x.y || x.k || x.d ? undefined : RF.get(r.rid as number))),
       ...refiledField(x),
       ...(named.has(x.id) ? { title_method: 'class_name' as const, class_name: named.get(x.id)! } : {}),
+      ...((u) => (u ? { round: { key: u.round, about: u.about, no: u.no, ord: u.ord, he: u.he, en: u.en, year: u.year, method: u.method } } : {}))(ROUNDS.get(x.id)),
       ...((pos) => (pos != null && x.folder !== null ? { series_pos: pos } : {}))(NAMES.get(x.id)?.series_pos),
       // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
       ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {
@@ -2210,7 +2213,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     ...(inp.yoelchazara.archiveIds.rows.length ? [inp.yoelchazara.items, inp.yoelchazara.archiveIds, inp.yoelchazara.series, inp.yoelchazara.links] : []),
     ...inp.drives.flatMap((d) => (d.archiveIds.rows.length ? [d.items, d.archiveIds, d.series, d.pieces, d.hemshechMaamarim, d.playlists].filter((x) => x.rows.length) : [])),
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
-    inp.recordingFacts, inp.recordingDates, inp.classNames,
+    inp.recordingFacts, inp.recordingDates, inp.classNames, inp.classRounds,
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);

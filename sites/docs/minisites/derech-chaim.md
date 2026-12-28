@@ -20,7 +20,7 @@ The owner asked for it on 2026-12-27, when the npm package with the texts got th
 | `/about/` | `prose` | |
 
 - **By year, not by teacher.** Nearly all the classes are one teacher's, so the framework's `section` and `people`, which split by teacher, would show one group.
-- **A class's year** is `pass.year`, else `class_date.taught_year`. The 57 recordings of Otzer HaChassidus state none and stand together as one set (`otzer`).
+- **A class's year** is its round (`round`, the words of its name with the series' number: "Series 5 · 5773–5774"), so a series over two years is one course. The addresses by one year that this replaced lead to it (`parents` in site.json). The 57 recordings of Otzer HaChassidus state none and stand together as one set (`otzer-hachassidus`).
 - **The introduction's address** is `hakdamah`, as in the texts, and not its slug (`modules/lib.ts` `keyOf`).
 - The page of the sefer on `/reb-chaim-shalom/` links here (`own` on its `/sefarim/:key/` route).
 - **The printed sefer.** Every page's footer and the about page link to it in Kehot's store (`footer_links`; the owner, 2026-12-27).

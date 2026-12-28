@@ -267,6 +267,7 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(c.title).toBe('דרך חיים פרק ב – חלק א (תשע"ג–תשע"ד)');
     expect([idx.t[c.o], c.part_no, c.title_method]).toEqual([c.title, 1, 'class_name']);
     expect(c.class_name).toMatchObject({ method: 'built', source_title: 'ספר דרך חיים שערי תשובה חלק י', part_method: 'counted', source_part_no: 10 });
+    expect(c.round).toEqual({ key: '5773-5774', about: 'sec:derech_chaim:2', no: 5, ord: 5, he: 'סדרה 5 · תשע"ג–תשע"ד', en: 'Series 5 · 5773–5774', year: 5773, method: 'pass' });
     // 14865 and 14864 were put up last part first
     expect(row('c-bgx').series_pos!).toBeLessThan(row('c-bgw').series_pos!);
   }, 60_000);
