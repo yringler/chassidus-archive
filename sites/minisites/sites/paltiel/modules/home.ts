@@ -1,5 +1,5 @@
 /**
- * paltiel's home: the hero with his own site (Inside Chassidus, owner decision 2026-12-21), continue listening,
+ * paltiel's home: the hero with his own site (Inside Chassidus, from the speaker data; owner decision 2026-12-21), continue listening,
  * the doors (each counts the rows of the page it opens: lib.pageRows), the year as twelve months (rows with an
  * occasion in each month, the visitor's month marked through `data-month`), and the newest classes (by upload day,
  * `class_date.ceiling`).
@@ -7,9 +7,10 @@
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
+import { speakerSitesHtml } from '../../../build/layout';
 import { MONTH_ORDER, secId } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { checkReach, list, monthLabel, monthOf, newest, occasions, ownSiteHtml, pageRows, params } from './lib';
+import { checkReach, list, monthLabel, monthOf, newest, occasions, pageRows, params } from './lib';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual }
 
@@ -21,7 +22,7 @@ const home: ModuleDef = {
   },
   render(_page, route, ctx) {
     const p = params(route);
-    const hero = `<header class="ms-hero pt-hero"><p class="pt-kicker">${ctx.b({ en: 'Chassidus in English, through the Chabad year', he: 'חסידות באנגלית, לאורך שנת חב״ד' })}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="pt-stats">${ctx.statsHtml(ctx.rows)}</p>${ownSiteHtml(ctx, 'pt-own pt-own-hero')}</header>`;
+    const hero = `<header class="ms-hero pt-hero"><p class="pt-kicker">${ctx.b({ en: 'Chassidus in English, through the Chabad year', he: 'חסידות באנגלית, לאורך שנת חב״ד' })}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="pt-stats">${ctx.statsHtml(ctx.rows)}</p>${speakerSitesHtml(ctx.site)}</header>`;
     const cont = `<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`;
     const doors = ((Array.isArray(p['doors']) ? p['doors'] : []) as Door[]).map((d) => {
       const rows = pageRows(ctx, d.href);

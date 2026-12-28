@@ -227,7 +227,8 @@ export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDet
 export const SpeakerC = obj({
   id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source', 'transliteration')), slug: str, path: str, is_person: bool, role: lit('rebbe', 'rebbe_collection', 'collection', 'teacher'), recordings: int, canonical: int, hours: num,
   by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
-}, ['total', 'name_en_method', 'role']);
+  sites: arr(obj({ kind: lit('website', 'youtube'), url: str, name: obj({ he: str, en: str }) })),
+}, ['total', 'name_en_method', 'role', 'sites']);
 
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),

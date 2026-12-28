@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
-import type { SiteConfig } from '@tlt/data/types';
-import { validateSite, type SiteJson } from '../config';
+import type { SiteConfig, SpeakerSite } from '@tlt/data/types';
+import { resolveSites, validateSite, type SiteJson } from '../config';
 import { fontRegistry } from '../fonts';
-import { footerLinksHtml, page, type Chrome } from '../layout';
+import { footerLinksHtml, page, speakerSitesHtml, type Chrome } from '../layout';
 import { CONFIG_DIR, SITES_DIR } from '../paths';
 
 const fonts = new Set(Object.keys(fontRegistry()));
@@ -21,10 +21,13 @@ function chrome(site: SiteJson): Chrome {
   return { site, config, css: '/x.css', js: '/x.js', preload: [], nav: [], sources: ['hm'], base: `/${site.slug}`, langSnippet: '' };
 }
 
-/** paltiel's site.json with its name filled as the build would (`name_from: "speaker"`). */
+const INSIDE: SpeakerSite = { kind: 'website', url: 'https://www.insidechassidus.org/', name: { he: 'האתר Inside Chassidus', en: 'Inside Chassidus' } };
+const TUBE: SpeakerSite = { kind: 'youtube', url: 'https://www.youtube.com/@x', name: { he: 'הערוץ', en: 'The channel' } };
+
+/** paltiel's site.json with its name and his own websites filled as the build would (`name_from: "speaker"`). */
 function paltiel(): SiteJson {
   const s = validateSite(read('paltiel'), fonts, 'paltiel/site.json');
-  return { ...s, name: { he: 'הרב יוסף יצחק פלטיאל', en: 'Rabbi Yossi Paltiel' } };
+  return resolveSites({ ...s, name: { he: 'הרב יוסף יצחק פלטיאל', en: 'Rabbi Yossi Paltiel' } }, (id) => (id === 42 ? { sites: [INSIDE] } : undefined));
 }
 
 /** Hebrew text nodes with no isolating ancestor (an element with `dir`, or <bdi>) below <body>. */
@@ -67,17 +70,38 @@ describe('footer_links', () => {
     expect(link.getAttribute('href')).toBe('https://www.insidechassidus.org/');
     expect(link.getAttribute('rel')).toBe('noopener');
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.querySelector('.ui-en')?.textContent).toBe("Inside Chassidus — Rabbi Paltiel's website");
+    expect(link.querySelector('.ui-en')?.textContent).toBe('Inside Chassidus');
     const he = link.querySelector('.ui-he');
     expect(he?.getAttribute('dir')).toBe('rtl');
     expect(he?.getAttribute('lang')).toBe('he');
-    expect(he?.textContent).toMatch(/^Inside Chassidus — [א-ת]/);
+    expect(he?.textContent).toBe('האתר Inside Chassidus');
     expect(link.querySelector('.ms-footer-host')?.getAttribute('dir')).toBe('ltr');
     expect(link.querySelector('.ms-footer-host')?.textContent).toBe('insidechassidus.org');
     // Above the credits row.
     expect(w.document.querySelector('footer.ms-footer')?.firstElementChild?.className).toBe('ms-footer-out');
     w.close();
     expect(unisolated(html)).toEqual([]);
+  });
+
+  it("takes a speaker's own websites from the data, ahead of links set by hand, each address once", () => {
+    const hand = { href: 'https://x.org/', label: { he: 'א', en: 'X' } };
+    const base = { ...paltiel(), footer_links: [{ href: TUBE.url, label: hand.label }, hand] };
+    const r = resolveSites(base, () => ({ sites: [INSIDE, TUBE] }));
+    expect(r.footer_links?.map((l) => l.label.en)).toEqual(['Inside Chassidus', 'The channel', 'X']);
+    const html = speakerSitesHtml(r);
+    expect(html).toContain('His own sites:');
+    expect(html.match(/<a /g)?.length).toBe(2);
+    expect(html).toContain('insidechassidus.org</span>');
+    expect(html).not.toContain('youtube.com</span>');
+    expect(unisolated(`<body>${html}</body>`)).toEqual([]);
+    expect(resolveSites(base, () => ({}))).toBe(base);
+    expect(speakerSitesHtml(base.speaker_sites ? { ...base, speaker_sites: [] } : base)).toBe('');
+    // A site whose select is not one speaker says whose it is.
+    const other = { ...base, select: { all: [] } } as unknown as SiteJson;
+    expect(resolveSites(other, () => ({ sites: [INSIDE] }))).toBe(other);
+    expect(resolveSites({ ...other, speaker: 98 }, (id) => (id === 98 ? { sites: [INSIDE] } : undefined)).speaker_sites).toEqual([INSIDE]);
+    expect(() => resolveSites({ ...other, speaker: 5 }, () => undefined)).toThrow(/speaker 5 is not in the data/);
+    expect(() => validateSite({ ...read('paltiel'), speaker_sites: [INSIDE] }, fonts, 'x.json')).toThrow(/comes from the speaker data/);
   });
 
   it('adds nothing to a site without footer_links', () => {

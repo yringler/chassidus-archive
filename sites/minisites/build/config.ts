@@ -2,7 +2,7 @@
  * `sites/<slug>/site.json`: the type and its hand-written validator (no schema library).
  * The reference for site authors is sites/_template/README.md.
  */
-import type { Bilingual, MiniGroup, UiLang, WaHue, WaPalette, WaTheme, ColorScheme } from '@tlt/data/types';
+import type { Bilingual, MiniGroup, SpeakerSite, UiLang, WaHue, WaPalette, WaTheme, ColorScheme } from '@tlt/data/types';
 import { DEFAULT_SOURCES, validateExpr, type TopSelect } from './select';
 
 export const MODULES = ['home', 'toc', 'section', 'shelf', 'people', 'course', 'today', 'calendar', 'timeline', 'piece', 'queue', 'prose', 'guide'] as const;
@@ -78,6 +78,16 @@ export interface SiteJson {
    * as row source links do, and its host is shown after the label.
    */
   footer_links?: FooterLink[];
+  /**
+   * The speaker whose site this is, when `select` is not simply `{"speaker": id}` (seligson): his own websites
+   * (`speaker_sites`) are taken from his record. A site of one speaker needs no `speaker`.
+   */
+  speaker?: number;
+  /**
+   * The speaker's own websites (`speakers.json` `sites`), filled by the build (`resolveSites`), never by hand. They
+   * lead `footer_links`, and the site's home shows them in its hero (layout.ts `speakerSitesHtml`).
+   */
+  speaker_sites?: SpeakerSite[];
   /** Why `select.sources` leaves out a default source (required when it does; select.ts DEFAULT_SOURCES). */
   sources_note?: string;
   /**
@@ -118,6 +128,21 @@ export function resolveName(site: SiteJson, speaker: (id: number) => { name_he: 
   const sp = speaker(id);
   if (!sp?.name_he || !sp.name_en) throw new Error(`sites/${site.slug}/site.json: name_from "speaker": speaker ${id} has no record with both names`);
   return { ...site, name: { he: sp.name_he, en: sp.name_en } };
+}
+
+/**
+ * Fills `speaker_sites` from the record of the site's one speaker (`speaker`, else `select`'s) and puts them at the
+ * head of `footer_links`; an address also set by hand is shown once, with the data's name. No sites: unchanged.
+ */
+export function resolveSites(site: SiteJson, speaker: (id: number) => { sites?: SpeakerSite[] } | undefined): SiteJson {
+  const id = site.speaker ?? speakerOf(site.select);
+  if (id === null) return site;
+  const sp = speaker(id);
+  if (site.speaker !== undefined && !sp) throw new Error(`sites/${site.slug}/site.json: speaker ${id} is not in the data`);
+  if (!sp?.sites?.length) return site;
+  const own = new Set(sp.sites.map((s) => s.url));
+  const links = sp.sites.map((s) => ({ href: s.url, label: s.name }));
+  return { ...site, speaker_sites: sp.sites, footer_links: [...links, ...(site.footer_links ?? []).filter((l) => !own.has(l.href))] };
 }
 
 /** Throws on the first problem, naming the field. */
@@ -191,6 +216,8 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     if (s['sources_note'] !== undefined && (typeof s['sources_note'] !== 'string' || !s['sources_note'].trim())) throw e('sources_note must be a non-empty string');
     if (drops && s['sources_note'] === undefined) throw e(`select.sources leaves out a default source (${DEFAULT_SOURCES.join(', ')}): add sources_note saying why`);
   }
+  if (s['speaker'] !== undefined && !Number.isInteger(s['speaker'])) throw e('speaker must be a speaker id');
+  if (s['speaker_sites'] !== undefined) throw e('speaker_sites comes from the speaker data (unified/data/overrides/speakers.json sites:<id>), not from site.json');
   if (s['footer_links'] !== undefined) {
     const fl = s['footer_links'];
     if (!Array.isArray(fl) || !fl.length || fl.length > 3) throw e('footer_links must list 1 to 3 links: [{"href": "https://…", "label": {"he": …, "en": …}}]');

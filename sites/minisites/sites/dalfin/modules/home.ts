@@ -6,6 +6,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { speakerSitesHtml } from '../../../build/layout';
 import { num } from '../../../framework/shared/format';
 import { byPosted, checkReach, classes, courseHref, courseName, courses, daily, list, pageRows, params, posted, SEP, type Course } from './lib';
 
@@ -33,9 +34,7 @@ const home: ModuleDef = {
     return [{ path: route.path, vars: {}, title: ctx.site.name }];
   },
   render(_page, route, ctx) {
-    const channel = ctx.site.footer_links?.[0];
-    if (!channel) throw new Error('dalfin: site.json footer_links[0] (his channel) is missing');
-    const hero = `<header class="ms-hero df-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="df-stats">${ctx.statsHtml(ctx.rows)}${SEP}<a href="${esc(channel.href)}" rel="noopener">${ctx.b({ en: 'His YouTube channel', he: 'ערוץ היוטיוב שלו' })} <span aria-hidden="true">↗</span></a></p></header>`;
+    const hero = `<header class="ms-hero df-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="df-stats">${ctx.statsHtml(ctx.rows)}</p>${speakerSitesHtml(ctx.site)}</header>`;
     const cont = `<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`;
     const last = [...daily(ctx)].sort(byPosted).pop();
     const c = courses(ctx).find((x) => x.id === last?.series_id);

@@ -300,6 +300,17 @@ function miniBlock(model: Model, ctx: Ctx, id: SpeakerId): string {
   return `<p class="mini-links">${ctx.ui('On the collections site:', 'באתר האוספים:')} ${li.join(' · ')}</p>`;
 }
 
+/** His own websites (`Speaker.sites`), as buttons right under his name. `''` when none is known. */
+export function ownSites(ctx: Ctx, sp: Speaker): string {
+  if (!sp.sites?.length) return '';
+  const li = sp.sites.map((s) => {
+    // The name says which channel; youtube.com would add nothing to it.
+    const host = s.kind === 'youtube' ? '' : ` <span class="own-host" dir="ltr">${ctx.esc(new URL(s.url).hostname.replace(/^www\./, ''))}</span>`;
+    return `<li><a href="${ctx.esc(s.url)}" rel="noopener external">${ctx.ui(ctx.esc(s.name.en), ctx.esc(s.name.he))}${host} <span aria-hidden="true">↗</span></a></li>`;
+  });
+  return `<div class="own-sites"><span>${li.length > 1 ? ctx.ui('His own sites:', 'האתרים שלו:') : ctx.ui('His own site:', 'האתר שלו:')}</span><ul>${li.join('')}</ul></div>`;
+}
+
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
   const id = route.data.id;
   const sp = model.speaker(id)!;
@@ -349,6 +360,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
   );
   const main =
     `<h1>${ctx.label(sp)}</h1>` +
+    ownSites(ctx, sp) +
     lede(ctx, [
       nRecordings(ctx, tot(sp)),
       totHours(sp) > 0 && ctx.hours(totHours(sp)),
@@ -378,7 +390,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     crumbs: [...speakerTrail(ctx, model, sp), { label: ctx.label(sp), name: nm }],
     description: `${[sp.name_en, sp.name_he].filter(Boolean).join(' · ')}: ${tot(sp)} recordings`,
     explore: `/speakers/${sp.id}`,
-    jsonLd: [{ '@context': 'https://schema.org', '@type': sp.is_person || sp.role === 'rebbe' ? 'Person' : 'Organization', name: nm, url: ctx.abs(sp.path) }],
+    jsonLd: [{ '@context': 'https://schema.org', '@type': sp.is_person || sp.role === 'rebbe' ? 'Person' : 'Organization', name: nm, url: ctx.abs(sp.path), ...(sp.sites?.length ? { sameAs: sp.sites.map((s) => s.url) } : {}) }],
     bodyClass: 'page-speaker',
   });
 }

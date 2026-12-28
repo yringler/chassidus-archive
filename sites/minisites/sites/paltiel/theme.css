@@ -57,11 +57,8 @@ progress { accent-color: var(--pt-gold); }
 .pt-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin: 0 0 var(--wa-space-2xs); }
 .pt-hero .ms-tagline { font-size: var(--wa-font-size-l); max-inline-size: 42rem; margin-block: var(--wa-space-xs); }
 .pt-stats { color: var(--wa-color-text-quiet); margin-block: 0 var(--wa-space-m); }
-.pt-own a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .4em; text-decoration: none; padding: .45rem 1rem; border-radius: 999px; border: 2px solid var(--pt-gold); color: var(--wa-color-text-normal); background: var(--pt-gold-soft); }
-.pt-own a:hover { border-color: var(--pt-ink); }
-.pt-own strong { font-weight: 700; }
-.pt-host { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
-.wa-dark .pt-own a { border-color: var(--pt-gold); }
+.pt-hero .ms-own-sites a { border: 2px solid var(--pt-gold); color: var(--wa-color-text-normal); background: var(--pt-gold-soft); }
+.pt-hero .ms-own-sites a:hover { border-color: var(--pt-ink); }
 
 /* Doors: calendar cards with an ink top edge. */
 .pt-doors .ms-door { border-block-start: 4px solid var(--pt-ink); }
@@ -121,6 +118,5 @@ html[data-month="10"] .pt-month[data-month="10"] .pt-now, html[data-month="11"] 
 .pt-chips { margin-block: 0 var(--wa-space-m); }
 .pt-chip { display: inline-block; padding: .2rem .8rem; border: 1px solid var(--pt-ink); border-radius: 999px; text-decoration: none; }
 .wa-dark .pt-chip { border-color: var(--wa-color-text-link); }
-.pt-own-about a { margin-block: var(--wa-space-s); }
 .pt-mo > li, .pt-occ-l > li, .pt-pl-l > li { margin-inline-start: 0; }
 .ui-he.pt-kicker, .pt-kicker .ui-he, .pt-now .ui-he { letter-spacing: 0; }

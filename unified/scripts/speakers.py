@@ -12,6 +12,8 @@ Rules (ported from the analyst's speakers.py, on norm.name_key):
 - Unmerged otzer terms become otzer-only speakers (term id + 1,000); tier B when a candidate needs review.
 - `role`: `rebbe` (the Rebbe), `rebbe_collection` (his own sichos under a program's name: Sicha Yomi), `collection`
   (a name that is no one person: Various, Maros Kodesh) or `teacher`; the hand table ROLES.
+- `sites`: the speaker's own places on the web (his website, his YouTube channel), by hand (`sites:<speaker_id>`
+  decisions; no source gives them); [] for everyone else. Not where the recordings came from: that is the source.
 - Source teachers (source_speakers.py, 2026-12-21): Rabbi Baras and the teachers the @chassidus channel and
   video.chasidut.net name whom otzer and HM do not have. Each becomes a row of its own (method `source_teacher`,
   ids 9,001 / 10,000 + n / 20,000 + n) or is merged into an existing speaker by a decision; `source_ids` lists the
@@ -32,6 +34,8 @@ Overrides:
                      key 'hm_authors:<a>,<b>..' decision "merge" | "separate"
                      key 'name_en:<speaker_id>'  decision the English name (name_en_method `override`)
                      key 'name_he:<speaker_id>'  decision the Hebrew name (`name_he_method` `override`; else `source`)
+                     key 'sites:<speaker_id>'    decision [{"kind", "url", "name_en", "name_he"}, ..], in the order to
+                                                 show them (`check_sites`)
   attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
                      optionally with "confirm": true: a reviewed answer that the rules' speaker is right (a
                      file name naming someone else is wrong). When it equals the rules' speaker, the speaker and
@@ -40,6 +44,7 @@ Overrides:
 """
 import collections
 import re
+import urllib.parse
 
 import ids
 import norm
@@ -55,6 +60,39 @@ ROLES = {87: 'rebbe', 215: 'rebbe_collection', 211: 'collection', 205: 'collecti
 
 def role(r):
     return next((ROLES[a] for a in r['hm_author_ids'] if a in ROLES), 'teacher')
+
+
+SITE_KINDS = ('website', 'youtube')
+YOUTUBE_HOSTS = ('www.youtube.com', 'youtube.com')
+
+
+def check_sites(v):
+    """What is wrong with a `sites` list, or None. Each entry: `kind` (SITE_KINDS), `url` (absolute http(s), lower-case
+    host, a path: `https://host/`), `name_en`, `name_he` (what to call it), nothing else; no address twice."""
+    if not (isinstance(v, list) and v):
+        return 'sites must be a non-empty list'
+    seen = set()
+    for i, x in enumerate(v):
+        if not (isinstance(x, dict) and set(x) == {'kind', 'url', 'name_en', 'name_he'}
+                and all(isinstance(t, str) and t and t == t.strip() for t in x.values())):
+            return f'sites[{i}] must have kind, url, name_en, name_he, each a non-empty trimmed string'
+        if x['kind'] not in SITE_KINDS:
+            return f'sites[{i}].kind must be one of {", ".join(SITE_KINDS)}'
+        try:
+            u = urllib.parse.urlsplit(x['url'])
+        except ValueError:
+            u = None
+        if not u or u.scheme not in ('http', 'https') or not re.fullmatch(r'[a-z0-9-]+(\.[a-z0-9-]+)+', u.netloc) \
+                or not u.path.startswith('/') or re.search(r'\s', x['url']):
+            return f'sites[{i}].url must be absolute, as https://host/'
+        if (x['kind'] == 'youtube') != (u.netloc in YOUTUBE_HOSTS):
+            return f'sites[{i}]: kind youtube is for youtube.com, and only for it'
+        if max(len(x['name_en']), len(x['name_he'])) > 60:
+            return f'sites[{i}]: a name is at most 60 characters'
+        if x['url'] in seen:
+            return f'sites[{i}].url is listed twice'
+        seen.add(x['url'])
+    return None
 
 
 RANK = {'exact': 0, 'strong': 1, 'weak': 2, 'surname-only': 3}
@@ -125,8 +163,10 @@ def validate_override(ctx, name, d):
         elif k.startswith(('name_en:', 'name_he:')):
             if not re.fullmatch(r'name_(en|he):\d+', k) or not (isinstance(v, str) and v.strip() == v and v):
                 return "key must be 'name_en:<speaker_id>' or 'name_he:<speaker_id>', decision a non-empty trimmed string"
+        elif k.startswith('sites:'):
+            return check_sites(v) if re.fullmatch(r'sites:\d+', k) else "key must be 'sites:<speaker_id>'"
         else:
-            return "key must start with 'otzer_term:', 'hm_authors:', 'name_en:' or 'name_he:'"
+            return "key must start with 'otzer_term:', 'hm_authors:', 'name_en:', 'name_he:' or 'sites:'"
     else:
         if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
             return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
@@ -191,7 +231,7 @@ def run(ctx):
     name_ov = []
     for d in ov.decisions('speakers'):
         k, v = d['key'], d['decision']
-        if k.startswith(('name_en:', 'name_he:')):
+        if k.startswith(('name_en:', 'name_he:', 'sites:')):
             name_ov.append(d)                         # applied once the rows exist
             continue
         if k.startswith('otzer_term:'):
@@ -316,6 +356,7 @@ def run(ctx):
     for r in rows:
         r['name_he_method'] = 'source'
         r['role'] = role(r)
+        r['sites'] = []
     for d in name_ov:
         kind, n = d['key'].split(':')
         n = int(n)
@@ -324,7 +365,9 @@ def run(ctx):
             continue
         r = by_spk[n]
         ov.applied('speakers', d['key'], changed=(r[kind] != d['decision']))
-        r[kind], r[kind + '_method'] = d['decision'], 'override'
+        r[kind] = d['decision']
+        if kind != 'sites':                       # a site has no other method: it is always by hand
+            r[kind + '_method'] = 'override'
     ctx.emit('speakers', rows, 'speaker_id')
     ctx.emit_json('speakers_retired.json', {
         'about': 'speaker ids and English names (the page address) a decision in overrides/speakers.json retired, with '

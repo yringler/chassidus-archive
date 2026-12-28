@@ -192,11 +192,13 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     }
     return out;
   };
+  const homeWarnings: string[] = [];
   for (const [route, p] of all) {
     if (seen.has(p.path)) throw new Error(`${site.slug}: two pages at ${p.path}`);
     seen.add(p.path);
     const mod = moduleFor(route.module) as ModuleDef;
     let main = compactLists(finishMain(ctx, mod.render(p, route, ctx)));
+    if (p.path === '/' && site.speaker_sites?.length && !main.includes('ms-own-sites')) homeWarnings.push(`/${site.slug}/: the home does not show the speaker's own websites (layout.ts speakerSitesHtml)`);
     if (p.path !== '/' && !main.includes('aria-label="Breadcrumb"')) main = crumbs(ctx, p.trail ?? trailOf(p.path), label(p)) + main;
     const htmlText = page(chrome, { title: p.title, main, module: route.module, path: p.path, ...(p.long ? { long: p.long } : {}) });
     const f = join(siteOut, p.path, 'index.html');
@@ -254,5 +256,5 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   write(join(siteOut, '404.html'), page(chrome, { title: { en: STRINGS.notFound[0], he: STRINGS.notFound[1] }, main: nf, module: '404', path: '/404/' }));
   const st = ctx.stats(rows);
   const spPages = speakerPages(site, base, rows, all.map(([, p]) => p), (id) => model.speakers.has(id));
-  return { speakerPages: spPages, site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: [...theme.warnings, ...unsplitLists(ctx).map((u) => `unsplit list (no level divides it; paged with a note): /${site.slug}${u.path} ${u.rows} rows`)], cssBytes: Buffer.byteLength(theme.css) };
+  return { speakerPages: spPages, site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: [...theme.warnings, ...homeWarnings, ...unsplitLists(ctx).map((u) => `unsplit list (no level divides it; paged with a note): /${site.slug}${u.path} ${u.rows} rows`)], cssBytes: Buffer.byteLength(theme.css) };
 }

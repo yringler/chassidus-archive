@@ -13,6 +13,7 @@
  "brand_key": "#2e4a7d",
  "fonts": ["fraunces", "source-sans-3", "noto-sans-hebrew"],
  "select": {"all": [{"any": [{"speaker": 98}, {"src": "zichronos"}]}, {"not": {"has": ["flags", "zichronos_copy"]}}], "extra_sources": ["zichronos"]},
+ "speaker": 98,
  "featured": null,
  "local_date": true,
  "today": "/day/:cal/",
