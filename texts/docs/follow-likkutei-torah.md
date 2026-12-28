@@ -13,6 +13,8 @@ The owner asked for both on 2026-12-24. Likkutei Torah is on the likkutei-torah 
 | Derech Mitzvosecha, Hebrew | 281 | 273 | 8 | 168 | 28 |
 | Derech Mitzvosecha, Yiddish | 576 | 556 | 20 | 431 | 40 |
 
+**These counts are from before 2026-12-28**, when matches that were only a shared phrase were taken out: [follow-roles.md](follow-roles.md).
+
 These are all the Hebrew and Yiddish classes on them that have a full transcript. Likkutei Torah: 9,493 stays on a paragraph, 8,698 of them sure, in 200 of its 278 sections. Derech Mitzvosecha: 1,696 stays, 1,582 sure, in 68 of 133 sections; its paragraphs are long, so a stay lasts longer. The pages count fewer sections, 184 and 63, because a site shows only classes whose playing file is the one that was timed.
 
 ## Cutting Likkutei Torah

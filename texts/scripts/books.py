@@ -53,6 +53,11 @@ class Tanya:
             out.setdefault((p["work"], p["section"]), []).append(p)
         return out
 
+    @functools.cached_property
+    def lengths(self):
+        """{"work:section": how many paragraphs}, in the order of the book."""
+        return {f"{w}:{s}": len(x) for (w, s), x in self.chapters().items()}
+
     def catalog(self, t):
         """The chapters the catalogs give this recording, as "work:section"."""
         return [s[4:] for s in t["section"]]

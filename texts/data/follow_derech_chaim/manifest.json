@@ -7,8 +7,8 @@
   "yi": 30
  },
  "counts": {
-  "he_none": 13,
-  "he_timed": 244,
+  "he_none": 19,
+  "he_timed": 238,
   "yi_none": 1
  },
  "files": {
@@ -21,11 +21,11 @@
   "visits": [
    {
     "file": "visits-001.jsonl",
-    "rows": 1568
+    "rows": 1566
    },
    {
     "file": "visits-002.jsonl",
-    "rows": 202
+    "rows": 190
    }
   ],
   "held": []

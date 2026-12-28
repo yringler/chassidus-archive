@@ -11,6 +11,8 @@ The owner asked for it on 2026-12-27. It is on a site of its own, `/derech-chaim
 | Hebrew | 257 | 244 | 13 |
 | Yiddish | 1 | 0 | 1 |
 
+**These counts are from before 2026-12-28**, when matches that were only a shared phrase were taken out: [follow-roles.md](follow-roles.md).
+
 258 classes, 128 hours, of which 20.5 are sure reading, in 1,662 sure stays on a line. All but one are Reb Chaim Shalom Deitch's, or have no name and are filed with his.
 
 **With nothing found.** `cn:1579`, `1580`, `1584`, `1595`, `3469`, `3472`, `6241`, `11399`, `13333`, `13336`, `13368`, `13371`, `rid:1010503` and `yt:11271`. Most read chapters after 16, which the package doesn't have: the titles of `3469` and `3472` say chapter 21, that of `6241` says Shaar HaTefillah chapter 28, and the 5780 classes name pages from 70 on.
@@ -36,7 +38,7 @@ From the package seforim-offline 0.4.0: 314 lines in 17 sections, the introducti
 
 **Read against the transcript.** 45 random classes, one sure reading of each (seed 21). An AI agent compared the marked words with what the transcript has at those seconds. 43 are plainly the same words, or the same sentence told in the teacher's own words. Two are doubtful, `cn:13330` and `cn:1589`. Nobody listened.
 
-**Classes on later chapters are the weak spot.** Both doubtful ones have no chapter in the catalog. Seven such classes have sure places (`cn:1589`, `1592`, `3432`, `3435`, `3442`, `6245`, `13330`), a sentence or two each: a verse or a phrase that the later chapter shares with an earlier one, or a passage he goes back to. Their pages show little, and once the package has the later chapters they should be matched again.
+**Classes on later chapters are the weak spot.** Both doubtful ones have no chapter in the catalog. Seven such classes have sure places (`cn:1589`, `1592`, `3432`, `3435`, `3442`, `6245`, `13330`), a sentence or two each: a verse or a phrase that the later chapter shares with an earlier one, or a passage he goes back to. The rule of 2026-12-28 took out all but `cn:3432`'s. Once the package has the later chapters they should be matched again.
 
 The limits for `sure` are Torah Or's, 34 for Hebrew and 30 for Yiddish.
 

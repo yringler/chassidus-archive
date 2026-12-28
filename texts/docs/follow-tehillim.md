@@ -12,6 +12,8 @@ The owner asked for it on 2026-12-27. It is on the reb-chaim-shalom site: one pa
 | Yiddish | 7 | 6 | 1 |
 | English | 19 | 12 | 7 |
 
+**These counts are from before 2026-12-28**, when matches that were only a shared phrase were taken out: [follow-roles.md](follow-roles.md).
+
 965 classes, 222 hours, of which 24.7 are sure reading, in 11,292 stays on a verse or on a comment of Rashi's. Nearly all the Hebrew and Yiddish classes are Reb Chaim Shalom Deitch's daily shiur in Tehillim with Rashi. The English ones are Rabbi Yossi Paltiel's; they were transcribed a second time by the Hebrew model (run `th1`, with 3 Yiddish classes that had no transcript: 14.1 hours, $0.03), as [follow-english.md](follow-english.md) explains.
 
 **With nothing found.** Nine of the 14 Hebrew classes are filed under chapter 107. The two whose transcripts were read learn the Baal Shem Tov's commentary on it, whose words aren't here. The others with nothing found quote no verse for long enough, and six of the English ones are talks about Tehillim with no chapter in the catalog.

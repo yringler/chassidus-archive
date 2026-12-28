@@ -68,6 +68,7 @@ void main() {
     final lines = <String>{};
     final reads = <int>{};
     final opens = <int>{};
+    final over = <String>{};
     final packs = <int, Map<String, ChapterText>>{};
     void visit(BookNode node) {
       node.nodes.forEach(visit);
@@ -84,6 +85,8 @@ void main() {
         reads.addAll(c.recordings);
         opens.addAll(c.opens);
         expect(c.recordings.toSet().containsAll(c.opens), isTrue);
+        expect(c.recordings.toSet().containsAll(c.over.keys), isTrue);
+        over.addAll(c.over.values);
         for (final r in text.readings.values.expand((r) => r)) {
           expect(r.line, inInclusiveRange(0, text.lines.length - 1));
         }
@@ -95,6 +98,7 @@ void main() {
       expect(b.credits, isNotEmpty);
     }
     expect(ids.length, greaterThan(1500));
+    expect(ids.containsAll(over), isTrue);
     expect(opens, reads, reason: 'each class opens at a chapter');
   });
 }

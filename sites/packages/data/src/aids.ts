@@ -65,7 +65,7 @@ export function buildAids(x: Input): Aids {
   };
   const subject = new Map(x.subjects.map((s) => [s.sid, s]));
 
-  // The text: each chapter, and each class at the first chapter it reads from (the page itself goes on to the next).
+  // The text: each chapter, and each class at the first chapter it is on (the page itself goes on to the next).
   // A subject whose text is in several (the 12 chapters of האמנת אלקות) has one link, to them in the book's list.
   const texts = new Map<Sid, FollowChapter[]>();
   for (const c of x.follow) if (c.page && c.classes.length) for (const sid of c.sids) texts.set(sid, [...(texts.get(sid) ?? []), c]);
@@ -87,7 +87,7 @@ export function buildAids(x: Input): Aids {
     }
     for (const k of c.classes) {
       const r = x.details[k.o];
-      const at = k.visits[0]?.s;
+      const at = k.role === 'main' ? k.visits[0]?.s : undefined;
       if (!r || at === undefined || (first.get(r.id)?.at ?? Infinity) <= at) continue;
       first.set(r.id, { at, aid: { kind: 'text', href: `${href}?with=${encodeURIComponent(r.id)}`, name: AID_NAME.text, line: lead } });
     }

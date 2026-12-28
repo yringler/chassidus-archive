@@ -45,19 +45,22 @@ function label(ctx: SiteCtx, r: RecordingDetail): [string, string] | null {
 function shard(ctx: SiteCtx, c: FollowChapter, name: NameOf): FollowShard {
   const chapters: FollowShard['chapters'] = [];
   const at = new Map<string, number>();
-  const index = (sec: string): number => {
-    let i = at.get(sec);
+  // A class that only refers to a chapter isn't on that chapter's page: there is nothing to open there.
+  const index = (sec: string, o: number): number => {
+    const x = ctx.model.follow?.get(sec) as FollowChapter;
+    const page = open(x) && x.classes.some((k) => k.o === o) ? x.page : null;
+    const key = `${sec} ${page === null}`;
+    let i = at.get(key);
     if (i === undefined) {
-      const x = ctx.model.follow?.get(sec) as FollowChapter;
       const [en, he] = name(x);
-      at.set(sec, (i = chapters.length));
-      chapters.push({ h: open(x) ? x.page : null, l: [en, he] });
+      at.set(key, (i = chapters.length));
+      chapters.push({ h: page, l: [en, he] });
     }
     return i;
   };
   const classes = c.classes.map((k): FollowRow => {
     const r = ctx.model.rows[k.o] as RecordingDetail;
-    return { r: ctx.rowData(r), x: label(ctx, r), a: k.away.map(([s, sec]) => [s, index(sec)]) };
+    return { r: ctx.rowData(r), x: label(ctx, r), a: k.away.map(([s, sec]) => [s, index(sec, k.o)]), w: k.role, on: k.on === undefined ? null : index(k.on, k.o), t: k.stays };
   });
   return { classes, chapters };
 }
@@ -73,7 +76,7 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
   const places = all.map((x, i) => `<div class="tn-p" id="p${x.p}"><span class="tn-pn"><span>${marginOf(x, all[i - 1])}</span></span></div>`).join('');
   return `<div class="tn-follow" data-ms-follow="${esc(url)}" data-ms-text="${esc(text)}">
 <link rel="preload" as="fetch" crossorigin href="${esc(text)}">
-<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length}</span></button></div>
+<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length}</span></button><p class="tn-where" data-f-where hidden></p></div>
 <p class="tn-notice" role="note"><strong>${word('noticeLead')}</strong> ${word('notice')}</p>
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
 <nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria(c.verses ? 'goToVerse' : 'goTo')}>${nums}</nav>

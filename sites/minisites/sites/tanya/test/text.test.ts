@@ -13,7 +13,7 @@ const rows = base.rows.filter((r) => r.section.includes(LA27));
 const route = { path: '/likkutei-amarim/:n/text/', module: 'site:text', params: { work: 'work:tanya/likkutei_amarim' } } as unknown as RouteConfig;
 const chapter = (...os: number[]): FollowChapter => ({
   sec: 'tanya/likkutei_amarim:27', book: 'tanya', n: 0, sids: [LA27], title_he: null, part: null, page: '/tanya/likkutei-amarim/27/text/', file: '/tanya/likkutei_amarim.27.json', edition: { en: 'E', he: 'א' }, copyright: 'C & D', license: 'L', paras: 2,
-  classes: os.map((o) => ({ o, visits: [{ s: 5, e: 9, p: 2 }], away: [] })),
+  classes: os.map((o) => ({ o, role: 'main' as const, stays: [[5, 9]] as [number, number][], visits: [{ s: 5, e: 9, p: 2 }], away: [] })),
 });
 const site = (follow?: Map<string, FollowChapter>): SiteCtx => {
   const m: Model = { ...base, ...(follow ? { follow } : {}) };

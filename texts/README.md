@@ -11,6 +11,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/rambam-chapters-*.jsonl`, `data/follow_rambam/` | the same for the Rambam's Mishneh Torah, chapter by chapter, for the Yiddish and English classes: [docs/follow-rambam.md](docs/follow-rambam.md) |
 | `data/tehillim-chapters.jsonl`, `data/follow_tehillim/` | the same for Tehillim with Rashi, verse by verse, for Reb Chaim Shalom Deitch's classes and a few others: [docs/follow-tehillim.md](docs/follow-tehillim.md) |
 | `data/derech_chaim-*.jsonl`, `data/follow_derech_chaim/` | the same for the Mitteler Rebbe's Derech Chaim, whose text comes from a scan and not from Sefaria: [docs/follow-derech-chaim.md](docs/follow-derech-chaim.md) |
+| [docs/follow-roles.md](docs/follow-roles.md) | which chapters a class is on, and which it only refers to, on every sefer; matches too weak to keep |
 | [docs/follow-english.md](docs/follow-english.md) | how English classes are matched on every sefer here: a second transcript by the Hebrew model; what it cost and how accurate it is |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |

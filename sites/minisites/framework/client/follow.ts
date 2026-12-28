@@ -16,7 +16,7 @@
  * `?with=<id>` chooses a class. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
  */
 import type { FollowRead, TextChapter } from '@tlt/data/types';
-import { FOLLOW, joinPlaces, lineName, marginOf, placeAt, printed, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
+import { FOLLOW, joinPlaces, lineName, marginOf, placeAt, printed, queueOf, startIn, whereIn, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
 import { clock } from '../shared/format';
 import { timeFromUrl } from '@tlt/ui/player';
 import { uiLang } from './i18n';
@@ -50,6 +50,7 @@ const button = (text: string, on: () => void, cls = 'ms-btn'): HTMLButtonElement
   return b;
 };
 
+const ltr = (s: string): string => `\u2066${s}\u2069`;
 const who = (c: FollowClass): string => (c.r.s ? pick(c.r.s, true) : L('noTeacher'));
 
 /** Runs the page until its `<main>` is swapped out. */
@@ -135,6 +136,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const c = data.classes.find((x) => x.r.id === cur);
     let line = '';
     let link: string | null = null;
+    let again: number | null = null;
     let key = '';
     let place: Place | null = null;
     if (c && c === sel) {
@@ -147,16 +149,22 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
         const ch = data.chapters[place.chapter];
         line = L('nowIn', ch ? pick(ch.l, false) : '');
         link = ch?.h ?? null;
-        key = `away${place.chapter}`;
+        again = place.back;
+        key = `away${place.chapter}|${place.back}`;
       } else {
         line = L('notYet', `\u2066${clock(place.first)}\u2069`);
         key = 'before';
       }
     } else if (cur && !player.hidden) line = L('other');
-    const full = `${line}|${link}`;
+    const full = `${line}|${link}|${again}`;
     if (state.dataset['now'] !== full) {
       state.dataset['now'] = full;
       state.textContent = line;
+      if (c && again !== null) {
+        const s = again;
+        state.append(' · ', button(L('backAt', ltr(clock(s))), () => play(c, s), 'tn-back'));
+        if (link) state.append(' ·');
+      }
       if (link) {
         const a = el('a', '', L('open'));
         a.href = `${link}?with=${encodeURIComponent(cur ?? '')}`;
@@ -201,8 +209,13 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
 
   // --- choosing and playing ---------------------------------------------------------
 
-  /** A class's own teacher's classes on this chapter: what plays on after it. */
-  const queue = (c: FollowClass): FollowClass[] => data.classes.filter((x) => x.r.p && x.r.sp === c.r.sp);
+  const queue = (c: FollowClass): FollowClass[] => queueOf(data.classes, c);
+
+  /** Plays a class picked with no paragraph: from where it comes to this chapter, or on when it is playing here. */
+  function pickClass(c: FollowClass): void {
+    const here = player.currentId === c.r.id && placeAt(c, player.core.time).k === 'here';
+    play(c, here ? undefined : (startIn(whereIn(c)) ?? undefined));
+  }
 
   function play(c: FollowClass, at?: number): void {
     choose(c);
@@ -239,6 +252,19 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     return a === b ? `${L(verses ? 'verse' : 'paragraph')} ${a}` : `${L(verses ? 'verses' : 'paragraphs')} \u2066${a}–${b}\u2069`;
   };
 
+  /** Where in the class this chapter is, for its row in the list (a string) or for the line over the text (with the link). Null when it is all here. */
+  function where(c: FollowClass, line: boolean): (string | HTMLElement)[] | null {
+    const w = whereIn(c);
+    if (w.k === 'all') return null;
+    const [before = '', after = ''] = L(line ? `${w.k}Line` : w.k, ltr(clock(w.at))).split('{c}');
+    const ch = data.chapters[w.chapter];
+    const name = ch ? pick(ch.l, false) : '';
+    if (!line || !ch?.h) return [before, name, after];
+    const a = el('a', '', name);
+    a.href = `${ch.h}?with=${encodeURIComponent(c.r.id)}`;
+    return [before, a, after];
+  }
+
   /** The words that depend on the class and the interface language. */
   function label(): void {
     if (!loaded) return;
@@ -255,6 +281,14 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       line.append(name, ' · ', title, ' · ', el('span', '', range(c)), ' ');
       if (held) line.append(button(L('playFrom', `\u2066${clock(player.core.time)}\u2069`), () => play(c)));
       else if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0])}\u2069`)}`, () => play(c, c.v[0]?.[0])));
+    }
+    const about = $('[data-f-where]');
+    const said = sel ? where(sel, true) : null;
+    about.hidden = !said;
+    about.replaceChildren(...(said ?? []));
+    if (said && sel && startIn(whereIn(sel)) !== null) {
+      const c = sel;
+      about.append(' ', button(L('start'), () => play(c, 0), 'tn-back'));
     }
     const read = new Map<number, number>();
     for (const v of sel?.v ?? []) read.set(v[2], (read.get(v[2]) ?? 0) + 1);
@@ -311,7 +345,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const by = new Map<number | null, FollowClass[]>();
     for (const c of all) if (!lang || c.r.l === lang) by.set(c.r.sp, [...(by.get(c.r.sp) ?? []), c]);
     const mine = Number(teacher.get());
-    const cover = (l: FollowClass[]): number => new Set(l.flatMap((c) => c.v.map((v) => v[2]))).size;
+    const cover = (l: FollowClass[]): number => new Set(l.filter((c) => c.w === 'main').flatMap((c) => c.v.map((v) => v[2]))).size;
     const groups = [...by].sort(([a, x], [b, y]) => Number(b === mine) - Number(a === mine) || cover(y) - cover(x) || y.length - x.length);
     const head = el('div', 'tn-sheet-h');
     head.append(el('h2', '', p === undefined ? L('choose') : `${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} · ${nameOf(p)}`), button(L('close'), () => sheet.close()));
@@ -331,28 +365,37 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       const d = el('details');
       const s = el('summary', '', who(l[0] as FollowClass));
       s.append(' ', el('span', 'ms-n', String(l.length)));
-      const ul = el('ul');
-      for (const c of l) {
-        const first = p === undefined ? undefined : c.v.find((v) => v[2] === p)?.[0];
-        const b = button('', () => {
-          sheet.close();
-          play(c, first);
-        }, 'tn-pick');
-        const title = el('bdi', '', c.r.t);
-        const more = [c.x ? pick(c.x, false) : '', clock(c.r.d), first === undefined ? range(c) : L('playFrom', `\u2066${clock(first)}\u2069`)].filter(Boolean);
-        const meta = el('small');
-        more.forEach((m, i) => meta.append(i ? ' · ' : '', el('bdi', '', m)));
-        b.append(title, meta);
-        if (c === sel) b.setAttribute('aria-current', 'true');
-        const li = el('li');
-        li.append(b);
-        ul.append(li);
+      d.append(s);
+      const kinds = [l.filter((c) => c.w === 'main'), l.filter((c) => c.w !== 'main')] as const;
+      for (const [k, list] of kinds.entries()) {
+        if (!list.length) continue;
+        if (k) d.append(el('h3', 'tn-else', L('elsewhere')));
+        const ul = el('ul');
+        for (const c of list) ul.append(item(c));
+        d.append(ul);
       }
-      d.append(s, ul);
       d.open = groups.length === 1 || l.includes(sel as FollowClass);
       sheet.append(d);
     }
     if (!sheet.open) sheet.showModal();
+
+    function item(c: FollowClass): HTMLElement {
+      const first = p === undefined ? undefined : c.v.find((v) => v[2] === p)?.[0];
+      const b = button('', () => {
+        sheet.close();
+        if (first === undefined) pickClass(c);
+        else play(c, first);
+      }, 'tn-pick');
+      const title = el('bdi', '', c.r.t);
+      const more = [c.x ? pick(c.x, false) : '', clock(c.r.d), first === undefined ? (where(c, false) ?? []).join('') : '', first === undefined ? range(c) : L('playFrom', `\u2066${clock(first)}\u2069`)].filter(Boolean);
+      const meta = el('small');
+      more.forEach((m, i) => meta.append(i ? ' · ' : '', el('bdi', '', m)));
+      b.append(title, meta);
+      if (c === sel) b.setAttribute('aria-current', 'true');
+      const li = el('li');
+      li.append(b);
+      return li;
+    }
   }
 
   // --- wiring ------------------------------------------------------------------------------

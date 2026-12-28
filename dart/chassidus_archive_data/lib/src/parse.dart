@@ -178,6 +178,11 @@ List<ArchiveBook> parseLibrary(Uint8List file) {
           pack: c['pack']! as int,
           recordings: (c['classes']! as List<Object?>).cast<int>(),
           opens: (c['opens']! as List<Object?>).cast<int>(),
+          over: {
+            for (final o in (c['over'] as List<Object?>? ?? const []))
+              (o! as List<Object?>)[0]! as int:
+                  (o as List<Object?>)[1]! as String,
+          },
         ),
     ],
   );

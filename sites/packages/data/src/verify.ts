@@ -322,6 +322,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     for (const s of c.sids) if (!sidSet.has(s)) bad(`${p}: ${s} is not a subject`);
     for (const k of c.classes) {
       if (!details[k.o]?.play) bad(`${p}: class ${k.o} does not play`);
+      if ((k.role === 'main') === (k.on !== undefined) || k.on === c.sec) bad(`${p}: class ${k.o} is ${k.role} here and on ${k.on}`);
+      if (k.stays[0]?.[0] !== k.visits[0]?.s) bad(`${p}: class ${k.o}: its first stay is not its first visit`);
       k.visits.forEach((v, i) => {
         if (v.e < v.s || (i > 0 && v.s < (k.visits[i - 1]?.s ?? 0))) bad(`${p}: class ${k.o}: times out of order at ${v.s}`);
         if (v.p < 1 || v.p > c.paras) bad(`${p}: class ${k.o}: there is no paragraph ${v.p}`);

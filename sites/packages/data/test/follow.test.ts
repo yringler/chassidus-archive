@@ -16,7 +16,8 @@ afterAll(() => rmSync(top, { recursive: true }));
 
 const file = (name: string): { file: string; rows: number }[] => [{ file: name, rows: 1 }];
 const visit = (qid: string, s: number, sec: string, p: number, sure = true): object => ({ qid, s, e: s + 5, sec, p, sure, score: 90, reads: [[s, s + 5, 0, 4]] });
-const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100 });
+const does = [{ sec: 'tanya/x:1', role: 'main', read_s: 10 }, { sec: 'tanya/x:2', role: 'runs_on', read_s: 5 }];
+const row = (qid: string, lang: string, url: string): object => ({ qid, status: 'timed', lang, audio_url: url, audio_s: 100, chapters: qid === 'cn:2' ? [{ ...does[0], sec: 'tanya/x:1' }, { ...does[1], role: 'turns_to' }] : does });
 put('sites/config/follow.json', { note: '', langs: ['he'], served: ['tanya', 'torah_or', 'rambam', 'tehillim', 'derech_chaim'] });
 put('texts/data/manifest.json', { texts: { tanya: { files: file('t.jsonl'), source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' }, torah_or: { maamarim: 'm.jsonl', source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' },
   rambam: { maamarim: ['r1.jsonl', 'r2.jsonl'], source: 'S', version: 'V', version_he: 'ו', copyright: 'C', license: 'L' },
@@ -36,7 +37,7 @@ put('texts/data/t.jsonl', [{ work: 'tanya/x', section: '1', p: 1, text: 'אבג�
 put('texts/data/follow/manifest.json', { files: { classes: file('c.jsonl'), visits: file('v.jsonl') } });
 put('texts/data/follow/c.jsonl', [row('cn:1', 'he', 'https://a/1.mp3'), row('cn:2', 'yi', 'https://a/2.mp3'), row('cn:3', 'he', 'https://a/3.mp3'), row('cn:4', 'he', 'https://a/4.mp3')]);
 put('texts/data/follow/v.jsonl', [visit('cn:1', 10, 'tanya/x:1', 1), visit('cn:1', 20, 'tanya/x:2', 1), visit('cn:1', 30, 'tanya/x:1', 1, false), visit('cn:1', 40, 'tanya/x:1', 1),
-  visit('cn:2', 10, 'tanya/x:1', 1), visit('cn:3', 10, 'tanya/x:1', 1), visit('cn:4', 10, 'tanya/x:1', 1)]);
+  visit('cn:2', 10, 'tanya/x:1', 1), visit('cn:2', 20, 'tanya/x:2', 1), visit('cn:3', 10, 'tanya/x:1', 1), visit('cn:4', 10, 'tanya/x:1', 1)]);
 
 const rec = (o: number, url: string, canonical = true): RecordingDetail => ({ o, canonical, play: { url } }) as unknown as RecordingDetail;
 // recording 2's file is another upload of the class that was timed (cn:3); recording 3 is a copy
@@ -64,6 +65,17 @@ describe('follow along with the text', () => {
     expect(one?.classes[0]?.visits.map((v) => v.s)).toEqual([10, 40]);
     expect(one?.classes[0]?.away).toEqual([[20, 'tanya/x:2']]);
     expect(two?.classes[0]?.away).toEqual([[10, 'tanya/x:1'], [40, 'tanya/x:1']]);
+  });
+  it('says what the class does in each chapter, and how long it stays there each time', () => {
+    const [one, two] = buildFollow(sites, recs, subjects, ['he']);
+    expect(one?.classes[0]).toMatchObject({ role: 'main', stays: [[10, 15], [40, 45]] });
+    expect(one?.classes[0]?.on).toBeUndefined();
+    expect(two?.classes[0]).toMatchObject({ role: 'runs_on', on: 'tanya/x:1', stays: [[20, 25]] });
+  });
+  it('leaves a class that only refers to a chapter off its list, and still says when it is away there', () => {
+    const [one, two] = buildFollow(sites, recs, subjects, ['he', 'yi']);
+    expect(two?.classes.map((c) => c.o)).toEqual([0]);
+    expect(one?.classes.find((c) => c.o === 1)?.away).toEqual([[20, 'tanya/x:2']]);
   });
   it('names a chapter by its subject, its page and its file, and counts its paragraphs', () => {
     const [one, two] = buildFollow(sites, recs, subjects, ['he']);

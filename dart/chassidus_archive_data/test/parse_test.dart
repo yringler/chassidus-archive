@@ -162,7 +162,7 @@ void main() {
       'classes': [1],
       'opens': [1],
     };
-    final book = parseLibrary(
+    ArchiveBook read() => parseLibrary(
       pack({
         'books': [
           {
@@ -187,8 +187,15 @@ void main() {
         ],
       }),
     ).single;
+    final book = read();
     expect(book.nodes.single.chapters.single.number, 1);
     expect(book.nodes.single.chapters.single.opens, [1]);
+    expect(book.nodes.single.chapters.single.over, isEmpty);
+
+    chapter['over'] = [
+      [1, 'x:2'],
+    ];
+    expect(read().nodes.single.chapters.single.over, {1: 'x:2'});
 
     final text = parseChapters(
       pack({

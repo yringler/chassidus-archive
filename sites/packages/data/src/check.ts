@@ -362,8 +362,8 @@ export const AidsC = obj({ subjects: aids, pieces: aids, recordings: aids, books
 export const FollowChapterC = obj({
   sec: str, book: str, n: int, sids: arr(str), title_he: nul(str), part: nul(obj({ he: str, en: str })), page: nul(str), file: str, copyright: str, license: str, edition: obj({ en: str, he: str }), scan: bool, paras: int, verses: arr(int),
   classes: arr(obj({
-    o: int, visits: arr(obj({ s: num, e: num, p: int })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sec]', v))),
-  })),
+    o: int, role: lit('main', 'runs_on'), on: str, stays: arr(arr(num)), visits: arr(obj({ s: num, e: num, p: int })), away: arr((v, at, e) => void ((Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'string') || fail(e, at, '[second, sec]', v))),
+  }, ['on'])),
 }, ['verses', 'scan']);
 
 export const CalendarCountsC = obj({

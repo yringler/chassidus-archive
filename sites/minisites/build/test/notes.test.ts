@@ -1,7 +1,7 @@
 /** The AI notes and the printed text on the collections (docs/ai-notes-ux.md): what a row says of itself, the chip, and the address. */
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FollowChapter } from '@tlt/data/types';
+import type { FollowChapter, FollowRole } from '@tlt/data/types';
 import type { NotesHost, OpenedBy } from '@tlt/ui/notes-element';
 import type { MsPlayer } from '../../framework/client/player';
 import { langChips } from '../../framework/modules/util';
@@ -11,9 +11,9 @@ import { FIXTURE_DATA } from '../paths';
 import { followIndex, textPages } from '../texts';
 
 const base = loadModel(FIXTURE_DATA);
-const chapter = (n: number, o: number, visits: number[], away: [number, string][] = []): FollowChapter => ({
+const chapter = (n: number, o: number, visits: number[], away: [number, string][] = [], role: FollowRole = 'main'): FollowChapter => ({
   sec: `tanya/likkutei_amarim:${n}`, book: 'tanya', n, sids: [`sec:tanya/likkutei_amarim:${n}`], title_he: null, part: null, page: `/tanya/likkutei-amarim/${n}/text/`, file: '', edition: { en: 'E', he: 'א' }, copyright: 'C', license: 'L', paras: 1,
-  classes: [{ o, visits: visits.map((s) => ({ s, e: s + 4, p: 1 })), away }],
+  classes: [{ o, role, stays: [], visits: visits.map((s) => ({ s, e: s + 4, p: 1 })), away }],
 });
 const ctxOf = (m: Partial<Model>): SiteCtx => new SiteCtx({ slug: 'x' } as never, { ...base, ...m }, base.rows, { cycle: new Map() }, [], [], { contentDir: '.' });
 
@@ -22,6 +22,9 @@ describe('rows', () => {
     const follow = new Map([['27', chapter(27, 3, [50, 60, 1900], [[900, 'tanya/likkutei_amarim:28']])], ['28', chapter(28, 3, [900], [[50, 'tanya/likkutei_amarim:27'], [1900, 'tanya/likkutei_amarim:27']])]]);
     expect([...textPages({ ...base, follow })]).toEqual([[3, '/tanya/likkutei-amarim/27/text/']]);
     expect(followIndex({ ...base, follow })).toEqual({ pages: ['/tanya/likkutei-amarim/27/text/', '/tanya/likkutei-amarim/28/text/'], at: { [base.rows[3]!.id]: [[50, 0], [900, 1], [1900, 0]] } });
+    // A chapter it only finishes first is not where the class leads.
+    const turned = new Map([['27', chapter(27, 3, [50], [], 'runs_on')], ['28', chapter(28, 3, [900])]]);
+    expect([...textPages({ ...base, follow: turned })]).toEqual([[3, '/tanya/likkutei-amarim/28/text/']]);
     const ctx = ctxOf({ follow });
     expect(ctx.row(base.rows[3]!)).toContain('data-f="/tanya/likkutei-amarim/27/text/"');
     expect(ctx.row(base.rows[4]!)).not.toContain('data-f');

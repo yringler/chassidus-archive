@@ -3,16 +3,17 @@
  * as one file for each chapter. The text and the words being read are not here: the texts' Worker has them (apps/texts), and a
  * page loads them when it is opened.
  *
- * Three gates, all decided here and nowhere else:
+ * Four gates, all decided here and nowhere else:
  * - `config/follow.json` `served`: only books that the Worker serves.
  * - its `langs`: only classes in a language that the owner has switched on. With none, no file is written and no site shows
  *   anything. FOLLOW_LANGS=he,yi overrides it for a local preview.
+ * - A class that only refers to a chapter (`turns_to`) is not listed there: a reader wants a class on it (the owner, 2026-12-28).
  * - The file a site plays must be the very file that was timed (`audio_url`): a copy may open differently, and every
  *   mark would be off.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FollowChapter, LangCode, RecordingDetail, Sid, Subject } from './types';
+import type { FollowChapter, FollowRole, LangCode, RecordingDetail, Sid, Subject } from './types';
 
 const TEXTS = '../texts/data';
 
@@ -39,7 +40,7 @@ export const BOOKS: Readonly<Record<string, { places: string; list: TextList | n
 interface Files { file: string; rows: number }
 interface Edition { title: string; he: string; copyright: string; license: string }
 interface TextMeta { source: string; files?: Files[]; maamarim?: string | string[]; version: string; version_he: string; copyright: string; license: string }
-interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string }
+interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; chapters: { sec: string; role: FollowRole | 'turns_to'; read_s: number }[] }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean }
 interface TextRow { work: string; section: string }
 interface MaamarRow { work: string; section: string; part_he: string; part_en: string; title_he: string; sids: Sid[]; paras: number; verses?: number[]; edition?: Edition }
@@ -104,9 +105,12 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
     const root = join(texts, at.places);
     const man = json<{ files: { classes: Files[]; visits: Files[] } }>(join(root, 'manifest.json'));
     const of = new Map<string, RecordingDetail>();
+    const does = new Map<string, ClassRow['chapters']>();
     for (const c of man.files.classes.flatMap((f) => lines<ClassRow>(join(root, f.file)))) {
       const d = c.status === 'timed' && langs.includes(c.lang) ? byUrl.get(c.audio_url) : undefined;
-      if (d) of.set(c.qid, d);
+      if (!d) continue;
+      of.set(c.qid, d);
+      does.set(c.qid, c.chapters);
     }
     const visits = new Map<string, VisitRow[]>();
     for (const v of man.files.visits.flatMap((f) => lines<VisitRow>(join(root, f.file)))) {
@@ -119,12 +123,27 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
     const bySec = new Map(chapters.map((c) => [c.sec, c]));
     for (const [qid, vs] of visits) {
       const d = of.get(qid) as RecordingDetail;
+      const own = does.get(qid) as ClassRow['chapters'];
       for (const sec of new Set(vs.map((v) => v.sec))) {
+        const role = own.find((c) => c.sec === sec)?.role;
+        if (!role) throw new Error(`${at.places}: ${qid} has a place in ${sec} that its row does not list`);
+        if (role === 'turns_to') continue;
+        // Of several chapters a class is on, the one beside this comes first, then the one it reads longest.
+        const n = bySec.get(sec)?.n ?? 0;
+        const beside = (s: string): number => Number(Math.abs((bySec.get(s)?.n ?? -9) - n) === 1);
+        const on = own.filter((c) => c.role === 'main').sort((a, b) => beside(b.sec) - beside(a.sec) || b.read_s - a.read_s)[0]?.sec;
+        const stays: [number, number][] = [];
+        vs.forEach((v, i) => {
+          if (v.sec !== sec) return;
+          const last = stays.at(-1);
+          if (last && vs[i - 1]?.sec === sec) last[1] = Math.max(last[1], v.e);
+          else stays.push([v.s, v.e]);
+        });
         const away: [number, string][] = [];
         vs.forEach((v, i) => {
           if (v.sec !== sec && (i === 0 || vs[i - 1]?.sec !== v.sec)) away.push([v.s, v.sec]);
         });
-        bySec.get(sec)?.classes.push({ o: d.o, visits: vs.filter((v) => v.sec === sec).map(({ s, e, p }) => ({ s, e, p })), away });
+        bySec.get(sec)?.classes.push({ o: d.o, role, ...(role !== 'main' && on ? { on } : {}), stays, visits: vs.filter((v) => v.sec === sec).map(({ s, e, p }) => ({ s, e, p })), away });
       }
     }
     for (const c of chapters) c.classes.sort((a, b) => a.o - b.o);

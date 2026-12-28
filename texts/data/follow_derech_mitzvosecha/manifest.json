@@ -9,18 +9,18 @@
  "counts": {
   "he_none": 8,
   "he_timed": 273,
-  "yi_none": 20,
-  "yi_timed": 556
+  "yi_none": 23,
+  "yi_timed": 553
  },
  "files": {
   "classes": [
    {
     "file": "classes-001.jsonl",
-    "rows": 470
+    "rows": 445
    },
    {
     "file": "classes-002.jsonl",
-    "rows": 387
+    "rows": 412
    }
   ],
   "visits": [
@@ -30,11 +30,11 @@
    },
    {
     "file": "visits-002.jsonl",
-    "rows": 654
+    "rows": 653
    },
    {
     "file": "visits-003.jsonl",
-    "rows": 358
+    "rows": 356
    }
   ],
   "held": []

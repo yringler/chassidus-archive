@@ -56,6 +56,7 @@ final class BookChapter {
     required this.pack,
     required this.recordings,
     required this.opens,
+    this.over = const {},
   });
 
   /// Permanent, and unique among all the books' chapters.
@@ -74,6 +75,10 @@ final class BookChapter {
   /// Of [recordings], those that read it before any other chapter: what they
   /// say before its first line is the class's introduction.
   final List<int> opens;
+
+  /// Of [recordings], those that are on another chapter (by its [id]), the one
+  /// before or after this: they go on into this one, or finish it first.
+  final Map<int, String> over;
 }
 
 /// A chapter's words, and when each class reads them.
