@@ -8,7 +8,8 @@
  * 200 rows a page, at most two (PAGE_SIZE). A list over 400 tracks (the "all" shelf, ~1,170) is an
  * outline instead (AGENTS.md "Pagination and counts"): its albums under their collections, each
  * linking to the album's own page with that page's track count (an album is linked only when every
- * track on its page is in this list), and the tracks no linked album holds listed inline.
+ * track on its page is in this list), and the tracks no linked album holds listed inline,
+ * a teacher's series of them in a section of its own.
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
@@ -54,6 +55,23 @@ function albumOutline(ctx: SiteCtx, rows: Row[], raw: Row[]): { shelves: Shelf[]
     };
   });
   return { shelves, loose: rows.filter((r) => !held.has(r.id)) };
+}
+
+/** Tracks in no album: a teacher's series of them (`series_id`; 20 or more) under its own heading, the rest first. */
+function bySeries(ctx: SiteCtx, rows: Row[]): G[] {
+  const m = new Map<string, Row[]>();
+  for (const r of rows) if (r.series_id !== null) m.set(r.series_id, [...(m.get(r.series_id) ?? []), r]);
+  const big = [...m].filter(([, rs]) => rs.length >= 20);
+  const held = new Set(big.flatMap(([, rs]) => rs.map((r) => r.id)));
+  const rest = rows.filter((r) => !held.has(r.id));
+  return [
+    ...(rest.length || !big.length ? [{ title: ctx.b({ en: 'Single tracks', he: 'ניגונים בודדים' }), href: null, rows: rest }] : []),
+    ...big.map(([id, rs]): G => {
+      const sp = ctx.model.speakers.get(rs[0]?.speaker_id ?? -1);
+      const name = `<span dir="auto">${esc(ctx.model.series.get(id)?.name ?? id)}</span>`;
+      return { title: sp ? `${ctx.b({ en: sp.name_en ?? sp.name_he ?? '', he: sp.name_he ?? sp.name_en ?? '' })} · ${name}` : name, href: null, rows: rs };
+    }),
+  ];
 }
 
 function groupByAlbum(ctx: SiteCtx, rows: Row[], cats: number[] | null): G[] {
@@ -110,8 +128,8 @@ const tracks: ModuleDef = {
     rows = dedupe(ctx, rows);
     if (rows.length > LIST_MAX && p['group'] !== false) {
       const { shelves, loose } = albumOutline(ctx, rows, raw);
-      const pages = loose.length ? chunkGroups(ctx, [{ group: 0, rows: loose }], PAGE_SIZE) : [[]];
-      const groups: G[] = [{ title: '', href: null, rows: loose }];
+      const groups = bySeries(ctx, loose);
+      const pages = loose.length ? chunkGroups(ctx, groups.map((g, n) => ({ group: n, rows: g.rows })), PAGE_SIZE) : [[]];
       return pages.map((chunks, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { groups, chunks, paging: { base: route.path, page: i + 1, pages: pages.length }, all: loose, kind: null, shelves, total: rows } satisfies TPage }));
     }
     const groups = p['group'] === false ? [{ title: '', href: null, rows: [...rows].sort((a, b) => a.title.localeCompare(b.title, 'he')) }] : groupByAlbum(ctx, rows, cats);
