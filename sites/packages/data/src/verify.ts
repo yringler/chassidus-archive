@@ -485,6 +485,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (d.link && linkable(d.link.url) === null) bad(`${d.id}: links to a host in NO_LINK_HOSTS`);
     if (d.download && d.play && linkable(d.play.url) === null) bad(`${d.id}: offers a download from a host in NO_LINK_HOSTS`);
   }
+  for (const s of speakers) for (const x of s.sites ?? []) if (linkable(x.url) === null) bad(`speaker ${s.id}: links to a host in NO_LINK_HOSTS`);
   for (const u of units) for (const url of [u.pdf, u.courtesy_url ?? null]) if (url !== null && linkable(url) === null) bad(`unit ${u.uid}: links to a host in NO_LINK_HOSTS`);
   for (const [s, re] of Object.entries(AUDIO_MARKERS) as [keyof typeof AUDIO_MARKERS, RegExp][]) {
     if (manifest.audio[s] === 'play') continue;

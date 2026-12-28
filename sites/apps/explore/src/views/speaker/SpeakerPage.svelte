@@ -256,6 +256,16 @@
 {:else}
   <header class="head">
     <h1><a href={archiveUrl(sp.path)} title={tr('Speaker page on the archive', 'דף מגיד השיעור בארכיון')}><bdi dir="auto">{nameOf(sp)}</bdi></a></h1>
+    {#if sp.sites?.length}
+      <div class="own">
+        <span>{#if sp.sites.length > 1}<T en="His own sites:" he="האתרים שלו:" />{:else}<T en="His own site:" he="האתר שלו:" />{/if}</span>
+        <ul>
+          {#each sp.sites as s (s.url)}
+            <li><a href={s.url} rel="external noopener"><T en={s.name.en} he={s.name.he} />{#if s.kind !== 'youtube'}{' '}<span class="host" dir="ltr">{new URL(s.url).hostname.replace(/^www\./, '')}</span>{/if} <span aria-hidden="true">↗</span></a></li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
     <p class="quiet">
       {formatCount(sp.total?.recordings ?? sp.canonical, ui.lang)} <T en="recordings" he="הקלטות" /> · {formatHours(sp.total?.hours ?? sp.hours, ui.lang)} <T en="hours" he="שעות" />
       {#if copies > 0}· {formatCount(copies, ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
@@ -463,6 +473,42 @@
   }
   .head h1 a:hover {
     text-decoration: underline;
+  }
+  .own,
+  .own ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .own {
+    margin-block-end: var(--wa-space-xs);
+  }
+  .own li {
+    margin: 0;
+  }
+  .own a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+    padding: var(--wa-space-2xs) var(--wa-space-m);
+    border: 1px solid var(--wa-color-brand-border-loud);
+    border-radius: 999px;
+    background: var(--wa-color-brand-fill-quiet);
+    color: var(--wa-color-brand-on-quiet);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .own a:hover {
+    text-decoration: underline;
+  }
+  .own .host {
+    font-size: var(--wa-font-size-s);
+    font-weight: normal;
   }
   .gs {
     display: grid;

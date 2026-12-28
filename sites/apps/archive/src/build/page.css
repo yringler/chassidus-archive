@@ -156,6 +156,46 @@
     }
   }
 
+  /* A speaker's own websites, right under his name */
+  .own-sites {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    margin-block: 0 var(--wa-space-s);
+  }
+  .own-sites ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .own-sites li {
+    margin: 0;
+  }
+  .own-sites a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+    padding: var(--wa-space-2xs) var(--wa-space-m);
+    border: 1px solid var(--wa-color-brand-border-loud);
+    border-radius: 999px;
+    background: var(--wa-color-brand-fill-quiet);
+    color: var(--wa-color-brand-on-quiet);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .own-sites a:hover {
+    text-decoration: underline;
+  }
+  .own-host {
+    font-size: var(--wa-font-size-s);
+    font-weight: normal;
+  }
+
   /* A2's grouped lists and grids (were inline styles) */
   .group-h {
     font-size: 1.1em;
