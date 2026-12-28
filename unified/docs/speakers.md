@@ -22,6 +22,22 @@ Method: a hand table by HM author id (`scripts/speakers.py` `ROLES`), not a rule
 
 For a consumer: leave both roles out of every list, rank, chart and count of speakers, and show them apart and first. The sites do (`../../sites/docs/owner-decisions.md` #23).
 
+<a id="sites"></a>
+## A speaker's own websites (`sites`, 2026-12-28)
+
+The owner asked for "a concept of 'this speaker has sites [x,y,z]' and that's displayed prominently on their pages". `sites` is that list: a speaker's own website or YouTube channel, any number of them.
+
+- **By hand.** No source states it, so each speaker's list is one decision, `sites:<speaker_id>`, in `data/overrides/speakers.json`. To add a site, add it to the list there and run the build. `check_sites` refuses a relative address, an unknown kind, a missing name in either language, or an address given twice.
+- **Only a site that is the speaker's own.** A page about him on someone else's site, or a source that holds his classes among others', does not belong here.
+- **Apart from the sources.** A source is where our recordings came from (`sites/packages/data/src/sources.ts`). The two can meet: zichronos.app and Rabbi Dalfin's channel are both. rabbidalfin.com is not a source of ours.
+- **Shown** under the speaker's name on the archive and on explore, and on his mini-site's home page and in its footer.
+
+| Speaker | Sites | From |
+|---|---|---|
+| 42 Reb Yossi Paltiel | insidechassidus.org | the owner, 2026-12-21 |
+| 98 Reb Michoel Seligson | zichronos.app | `../zichronos/README.md` |
+| 10052 Rabbi Chaim Dalfin | rabbidalfin.com, his YouTube channel | his assistant's request, approved by the owner; `../dalfin/README.md` |
+
 ## English names (`name_en`, `name_en_method`)
 
 **Before:** 16 of 208 speakers had `name_en` null, all of them otzer-only speakers (an otzer presenter term that matched no HM author), Rabbi Boruch Wilhelm (1587) among them. The sites make a speaker's URL slug from `name_en` (`sites/packages/data/src/slug.ts`), so these 16 had an empty slug and the bare `/speakers/<id>` path, and an English page had no English name to show.

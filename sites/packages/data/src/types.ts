@@ -1324,6 +1324,16 @@ export type SpeakerRole = 'rebbe' | 'rebbe_collection' | 'collection' | 'teacher
  */
 export const isRebbe = (s: { role?: SpeakerRole } | null | undefined): boolean => s?.role === 'rebbe' || s?.role === 'rebbe_collection';
 
+export type SpeakerSiteKind = 'website' | 'youtube';
+
+/** One of a speaker's own places on the web (unified `speakers.sites`): his website or his channel, not a source of ours as such. */
+export interface SpeakerSite {
+  kind: SpeakerSiteKind;
+  /** Absolute http(s) address, never on a host in `NO_LINK_HOSTS`. */
+  url: string;
+  name: Bilingual;
+}
+
 export interface Speaker {
   id: SpeakerId;
   name_he: string | null;
@@ -1358,6 +1368,8 @@ export interface Speaker {
   /** Source counts from `../unified/data/speakers/` (0 for a source teacher). */
   otzer_classes: number | null;
   hm_items: number | null;
+  /** His own websites, in the order to show them. Absent when none is known. */
+  sites?: SpeakerSite[];
 }
 
 // ---------------------------------------------------------------------------

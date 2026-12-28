@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 import build  # noqa: E402
 import ids  # noqa: E402
 import norm  # noqa: E402
+import speakers  # noqa: E402
 import inputs as inputs_mod  # noqa: E402
 from shards import MAX_SHARD_BYTES, check_small_json, read_shards, verify as verify_dataset  # noqa: E402
 
@@ -186,6 +187,10 @@ def check_speakers():
         want = {87: 'rebbe', 215: 'rebbe_collection', 211: 'collection', 205: 'collection'}.get(r['speaker_id'], 'teacher')
         if r['role'] != want:
             errs.append(f'speaker {r["speaker_id"]}: role {r["role"]}, should be {want}')
+    for r in sp:
+        why = r['sites'] and speakers.check_sites(r['sites'])
+        if why:
+            errs.append(f'speaker {r["speaker_id"]}: {why}')
     # no two speakers share a name or a URL slug (the sites' slug rule, sites/packages/data/src/slug.ts)
     for col in ('name_he', 'name_en', 'slug'):
         c = collections.Counter(re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', r['name_en'] or '')

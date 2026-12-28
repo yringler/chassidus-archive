@@ -78,6 +78,21 @@ export function footerLinksHtml(links: SiteJson['footer_links']): string {
   return `<ul class="ms-footer-out">${li}</ul>\n`;
 }
 
+/**
+ * The speaker's own websites (`SiteJson.speaker_sites`) for his site's home, right under his name: every site of one
+ * speaker calls it in its hero, and the build warns of one that doesn't. `''` when none is known.
+ */
+export function speakerSitesHtml(site: SiteJson): string {
+  const sites = site.speaker_sites ?? [];
+  if (!sites.length) return '';
+  const li = sites.map((s) => {
+    const host = s.kind === 'youtube' ? '' : ` <span class="ms-footer-host" dir="ltr">${esc(new URL(s.url).hostname.replace(/^www\./, ''))}</span>`;
+    return `<li><a href="${esc(s.url)}" rel="noopener" target="_blank">${bi(s.name.en, s.name.he)}${host} <span aria-hidden="true">↗</span></a></li>`;
+  }).join('');
+  const lead = sites.length > 1 ? bi('His own sites:', 'האתרים שלו:') : bi('His own site:', 'האתר שלו:');
+  return `<div class="ms-own-sites"><span>${lead}</span><ul>${li}</ul></div>`;
+}
+
 export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered' | 'text'; head?: string }): string {
   const s = ch.site;
   const t = (k: keyof typeof STRINGS) => bi(STRINGS[k][0], STRINGS[k][1]);

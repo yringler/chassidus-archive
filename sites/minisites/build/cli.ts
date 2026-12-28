@@ -15,7 +15,7 @@ import { bundleClient, bundleFrameworkOnly } from './bundle';
 import { loadModel } from './data';
 import { deriveCycle, deriveDays } from './derive';
 import { copyFonts } from './fonts';
-import { resolveName } from './config';
+import { resolveName, resolveSites } from './config';
 import { generateSite, loadSiteModules, readSite, write, type Built } from './generate';
 import { cspHash, DATE_SCRIPT, SCHEME_SCRIPT } from './layout';
 import { DEFAULT_DATA, DEFAULT_OUT, FIXTURE_DATA, NODE_MODULES, SITES_DIR } from './paths';
@@ -94,7 +94,9 @@ async function main(): Promise<void> {
   for (const s of slugs) {
     const dir = join(SITES_DIR, s);
     // `name_from: "speaker"`: the name (header, titles and the registry entry below) is the speaker record's.
-    const site = resolveName(readSite(dir), (id) => model.speakers.get(id));
+    // His own websites, for the hero and the footer, are the record's too.
+    const speaker = (id: number) => model.speakers.get(id);
+    const site = resolveSites(resolveName(readSite(dir), speaker), speaker);
     if (site.slug !== s) throw new Error(`sites/${s}/site.json: slug is "${site.slug}"`);
     const b = generateSite(site, dir, { ...opts, siteModules: await loadSiteModules(site, dir) });
     built.push(b);

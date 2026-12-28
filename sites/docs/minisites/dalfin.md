@@ -105,7 +105,7 @@ The class meets about four days a week, and a new video waits for a decision bef
 
 - **History is in,** as a room of its own and never mixed into the class path. It is 31% of the recordings but 16% of the hours.
 - **The `english` site** links here and shows his subjects, instead of listing all his classes again: the same answer the owner gave for Rabbi Paltiel ([../owner-decisions.md](../owner-decisions.md) #18, item 4).
-- **His YouTube channel is linked** in the hero and the footer (`footer_links`).
+- **His website and his YouTube channel are linked** in the hero and the footer, from the speaker data (`speakers.json` `sites`, 2026-12-28).
 
 ## Visual theme: a desk diary
 

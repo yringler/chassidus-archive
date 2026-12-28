@@ -5,9 +5,10 @@
  * short, Hebrew). Every count is what the page it links to lists.
  */
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { speakerSitesHtml } from '../../../build/layout';
 import { monthName, todayBoxHtml } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { classGroups, pool, PART_T, IKINDS, IKIND_SLUG, IKIND_SUB, IKIND_T, KINDS, KIND_SUB, KIND_T, SEP, SOURCE_URL, counted, kindOf, kindSubjects, monthPath, monthRows, monthsWithRows, stats, t2 } from './lib';
+import { classGroups, pool, PART_T, IKINDS, IKIND_SLUG, IKIND_SUB, IKIND_T, KINDS, KIND_SUB, KIND_T, SEP, counted, kindOf, kindSubjects, monthPath, monthRows, monthsWithRows, stats, t2 } from './lib';
 
 /** An open book with a ribbon: the hero's mark (strokes and fills from the theme's tokens). */
 const MARK = `<svg class="zk-mark" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
@@ -33,7 +34,8 @@ const home: ModuleDef = {
     const out: string[] = [];
     out.push(`<header class="ms-hero zk-hero">${MARK}<div class="zk-hero-t"><h1>${ctx.b(ctx.site.name)}</h1>
 <p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>
-<p class="zk-credit">${t2('The stories are from', 'הסיפורים מתוך')} <a href="${SOURCE_URL}" rel="noopener"><cite>Zichronos of the Rebbe</cite> (zichronos.app)</a>, ${t2('where he posts them', 'שם הוא מפרסם אותם')}</p>
+<p class="zk-credit">${t2('The stories are from', 'הסיפורים מתוך')} <cite>Zichronos of the Rebbe</cite>, ${t2('where he posts them', 'שם הוא מפרסם אותם')}</p>
+${speakerSitesHtml(ctx.site)}
 <p class="zk-total"><a href="#stories">${t2('Stories', 'סיפורים')}</a>: ${stats(ctx, rows)}${SEP}<a href="#classes">${t2('Classes', 'שיעורים')}</a>: ${stats(ctx, pool(ctx, 'c'))}</p></div></header>`);
 
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);

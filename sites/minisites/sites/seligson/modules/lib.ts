@@ -33,7 +33,6 @@ export const SEP = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 
 /** The teller: his name as the data's speaker record gives it (`_lib/stories.ts`). */
 export { TELLER_ID, tellerName } from '../../_lib/stories';
-export const SOURCE_URL = 'https://zichronos.app/';
 
 // --- rows ------------------------------------------------------------------------------
 

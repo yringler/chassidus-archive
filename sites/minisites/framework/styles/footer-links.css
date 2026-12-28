@@ -2,8 +2,12 @@
  * site.json `footer_links` (build/layout.ts footerLinksHtml): the site's own outbound links, such as a speaker's
  * website, at the top of the footer on every page. Added to a site's CSS only when it sets footer_links
  * (build/theme.ts), so the other sites pay nothing for it. Brand fill and ink tokens, so it follows the scheme.
+ * `.ms-own-sites` is the same links in the hero of a speaker's site (layout.ts speakerSitesHtml).
  */
+:where(.ms-own-sites, .ms-own-sites ul) { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs) var(--wa-space-s); margin: 0; padding: 0; list-style: none; }
+:where(.ms-own-sites) { margin-block: var(--wa-space-s); }
+.ms-own-sites li { margin: 0; }
 :where(.ms-footer .ms-footer-out) { margin: 0 0 var(--wa-space-s); gap: var(--wa-space-s); }
-:where(.ms-footer-out a) { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5em; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--wa-color-brand-border-normal); background: var(--wa-color-brand-fill-quiet); color: var(--wa-color-brand-on-quiet); font-size: var(--wa-font-size-m); font-weight: 600; text-decoration: none; }
-:where(.ms-footer-out a:hover) { border-color: var(--wa-color-brand-border-loud); text-decoration: underline; }
+:where(.ms-footer-out a, .ms-own-sites a) { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5em; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--wa-color-brand-border-normal); background: var(--wa-color-brand-fill-quiet); color: var(--wa-color-brand-on-quiet); font-size: var(--wa-font-size-m); font-weight: 600; text-decoration: none; }
+:where(.ms-footer-out a:hover, .ms-own-sites a:hover) { border-color: var(--wa-color-brand-border-loud); text-decoration: underline; }
 :where(.ms-footer-host) { font-weight: normal; font-size: var(--wa-font-size-s); }

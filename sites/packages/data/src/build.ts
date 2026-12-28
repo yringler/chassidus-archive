@@ -1501,6 +1501,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, role: s.role ?? 'teacher', otzer_term_ids: s.otzer_term_ids ?? [],
     hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     slug: s.speaker_id === inp.baras.speakerId ? inp.barasSpeaker.slug : undefined,
+    sites: (s.sites ?? []).filter((x) => linkable(x.url) !== null).map((x) => ({ kind: x.kind, url: x.url, name: { he: x.name_he, en: x.name_en } })),
   })).sort((a, b) => a.id - b.id);
   const speakers: Speaker[] = speakerRows.map((s) => {
     const ds = bySpeaker.get(s.id) ?? [];
@@ -1512,6 +1513,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       total: totalsOf(cs.filter((d) => !dups.has(d.id) && (!zPieceOf.has(d.id) || fullOf(d)?.speaker_id !== d.speaker_id))),
       by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, chasidut: 0, ytchassidus: 0, yoelchazara: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
       otzer_term_ids: s.otzer_term_ids, hm_author_ids: s.hm_author_ids, otzer_classes: s.otzer_classes, hm_items: s.hm_items,
+      ...(s.sites.length ? { sites: s.sites } : {}),
     };
   });
   const knownSpeakers = new Set(speakers.map((s) => s.id));

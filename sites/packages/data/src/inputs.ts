@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type ClassRound, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
+import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type ClassRound, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type SpeakerSiteKind, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -118,6 +118,8 @@ export interface USpeaker {
   method?: string;
   /** The source teachers of this speaker (`baras:1`, `ytchassidus:<n>`, `chasidut:<n>`); absent in builds before 2026-12-21. */
   source_ids?: string[];
+  /** His own websites, by hand; absent in builds before 2026-12-28. */
+  sites?: { kind: SpeakerSiteKind; url: string; name_en: string; name_he: string }[];
 }
 
 export interface USubject {

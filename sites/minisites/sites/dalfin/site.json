@@ -14,9 +14,6 @@
   "brand_key": "#5f4b66",
   "fonts": ["fraunces", "ibm-plex-sans-hebrew"],
   "select": {"speaker": 10052},
-  "footer_links": [
-    {"href": "https://www.youtube.com/@rabbidalfin2301", "label": {"en": "Rabbi Dalfin's YouTube channel", "he": "ערוץ היוטיוב של הרב דלפין"}}
-  ],
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {
