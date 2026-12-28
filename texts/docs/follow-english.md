@@ -24,6 +24,8 @@ Both are in the list ([transcripts/data/files/](../../transcripts/data/files/REA
 | Torah Or | 44 | 43 | 1 | 46 | 6 |
 | Likkutei Torah | 39 | 39 | 0 | 46 | 13 |
 
+**These counts are from before 2026-12-28**, when matches that were only a shared phrase were taken out: [follow-roles.md](follow-roles.md).
+
 Derech Mitzvosecha has no English classes. Tehillim has 19, added on 2026-12-27: [follow-tehillim.md](follow-tehillim.md).
 
 - **Rambam.** Every class but Reb Berel Bell's on Sefer HaMitzvos, 306 of the 308 with nothing found: that is another work, whose text isn't here. All 1,009 sections have an English class.

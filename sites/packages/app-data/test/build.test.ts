@@ -101,6 +101,12 @@ describe('the contents of a book', () => {
   ];
   const place = (): { pack: number; classes: number[]; opens: number[] } => ({ pack: 0, classes: [], opens: [] });
 
+  it('names an introduction in both languages', () => {
+    const intro = subject({ sid: 'sec:r:i', facet: 'section', parent: 0, label_en: 'Introduction', label_he: 'הקדמה', level: 'front_matter', n: null } as Partial<Subject> & Pick<Subject, 'sid' | 'facet'>);
+    const book = contentsOf('r', [chapter({ sec: 'r:i', sids: ['sec:r:i'], title_he: 'הקדמה', part: { en: 'Introduction', he: 'הקדמה' } })], [...list, intro], place);
+    expect(book.nodes[0]!.chapters[0]!.name).toEqual(['Introduction', 'הקדמה']);
+  });
+
   it('puts a chapter under its halachos, in their part, and names the edition once', () => {
     const book = contentsOf('r', [
       chapter({ sec: 'r:h/1', sids: ['sec:r:h/1'], part: { en: 'Sefer', he: 'ספר' } }),

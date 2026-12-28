@@ -18,7 +18,7 @@ import type { TextBook, TextIndex } from './types';
 interface Files { file: string }
 interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }
 interface TextMeta { files?: Files[]; maamarim?: string | string[]; text_id: string; package: string; source: string; version: string; copyright: string; license: string }
-interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string }
+interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string; chapters: { sec: string; role: string }[] }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
 interface Maamar { work: string; section: string; title_he: string; edition?: { title: string; copyright: string; license: string } }
 
@@ -61,7 +61,8 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
     .filter((c) => c.status === 'timed' && langs.includes(c.lang)).map((c) => [c.qid, c]));
   for (const v of places.files.visits.flatMap((f) => lines<VisitRow>(join(at, f.file)))) {
     const c = open.get(v.qid);
-    if (!v.sure || !c) continue;
+    // A class that only refers to a chapter is not one on it (../../../texts/docs/follow-roles.md).
+    if (!v.sure || !c || c.chapters.find((x) => x.sec === v.sec)?.role === 'turns_to') continue;
     const chapter = chapters.get(v.sec);
     if (!chapter) throw new Error(`${book}: ${v.qid} is in ${v.sec}, which is not in the text`);
     let k = chapter.classes.find((x) => x.qid === v.qid);

@@ -60,7 +60,7 @@
 | `first` | the second of the first sure reading, or null |
 | `read_s` | seconds of sure reading in all. The rest is explanation, or anything else |
 | `visits` | how many rows it has in `visits-*.jsonl`, sure or not |
-| `chapters` | the chapters with a sure place, in the order he comes to them: `sec` (`<work>:<section>`), `paras` (how many paragraphs), `p0` and `p1` (the first and last), `s` (from which second) |
+| `chapters` | the chapters with a sure place, in the order he comes to them: `sec` (`<work>:<section>`), `paras` (how many paragraphs), `p0` and `p1` (the first and last), `s` (from which second), `read_s` (seconds of sure reading there), `role`: `main`, the class is on it; `runs_on`, it is on the chapter before or after and goes on into this one or finishes it first; `turns_to`, it only refers to it, and no page lists it there. The rule: [../docs/follow-roles.md](../docs/follow-roles.md) |
 | `catalog_agrees` | whether one of them is the chapter the catalogs give; null when they give none, or nothing was found |
 
 `follow/visits-*.jsonl`, one row for each stay of a timed class on a paragraph, in order of time:

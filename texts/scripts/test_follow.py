@@ -91,5 +91,54 @@ class Visits(unittest.TestCase):
         self.assertEqual(B.lasting([{**v, "reads": [[0, 1, 0, 9]]}], text), [])
 
 
+def at(sec, p, s, long, score=90):
+    """A sure place: from second `s`, reading for `long` seconds."""
+    return {"sec": sec, "p": p, "s": s, "e": s + long, "score": score, "sure": True, "reads": [[s, s + long, 0, 9]]}
+
+
+class Roles(unittest.TestCase):
+    """What a class does in a chapter: ../docs/follow-roles.md."""
+    CHAPTERS = {"x:1": 10, "x:2": 10, "x:3": 10, "x:4": 10}
+
+    def roles(self, *vs, catalog=("x:2",), ends=3000):
+        return B.roles(list(vs), set(catalog), self.CHAPTERS, ends)
+
+    def test_a_reference_to_an_earlier_chapter(self):
+        """He opens chapter 1 for two minutes in the middle of a class on chapter 4 (cn:11555)."""
+        self.assertEqual(self.roles(at("x:4", 1, 0, 60), at("x:1", 1, 75, 100), at("x:4", 2, 215, 60), catalog=["x:4"]),
+                         {"x:4": "main", "x:1": "turns_to"})
+
+    def test_goes_on_into_the_next(self):
+        self.assertEqual(self.roles(at("x:2", 9, 0, 60), at("x:3", 1, 1200, 60)), {"x:2": "main", "x:3": "runs_on"})
+
+    def test_finishes_the_one_before(self):
+        self.assertEqual(self.roles(at("x:1", 10, 0, 60), at("x:2", 1, 600, 60)), {"x:1": "runs_on", "x:2": "main"})
+
+    def test_a_line_of_the_next_at_the_end_is_not_a_class_on_it(self):
+        self.assertEqual(self.roles(at("x:2", 9, 0, 60), at("x:3", 1, 2900, 20))["x:3"], "turns_to")
+
+    def test_the_middle_of_the_next_is_a_reference(self):
+        self.assertEqual(self.roles(at("x:2", 9, 0, 60), at("x:3", 7, 1200, 60))["x:3"], "turns_to")
+
+    def test_reads_mostly_another_chapter(self):
+        got = self.roles(at("x:2", 5, 0, 20), at("x:4", 5, 300, 200))
+        self.assertEqual(got, {"x:2": "main", "x:4": "main"})
+
+    def test_no_chapter_in_the_catalog(self):
+        self.assertEqual(self.roles(at("x:3", 5, 0, 90), at("x:1", 5, 300, 20), catalog=[]), {"x:3": "main", "x:1": "turns_to"})
+
+    def settle(self, *vs, catalog=("x:2",)):
+        vs = list(vs)
+        role = B.settle(vs, set(catalog), self.CHAPTERS, 3000)
+        return role, [v["sec"] for v in vs if v["sure"]]
+
+    def test_a_weak_match_elsewhere_is_no_place(self):
+        """A verse that both chapters quote."""
+        self.assertEqual(self.settle(at("x:2", 5, 0, 60), at("x:4", 5, 300, 8, score=45)), ({"x:2": "main"}, ["x:2"]))
+
+    def test_its_own_chapter_and_the_next_need_less(self):
+        self.assertEqual(self.settle(at("x:2", 9, 0, 60, score=30), at("x:3", 1, 600, 60, score=55))[1], ["x:2", "x:3"])
+
+
 if __name__ == "__main__":
     unittest.main()

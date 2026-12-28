@@ -11,6 +11,8 @@ The same matching on Torah Or: [follow-torah-or.md](follow-torah-or.md). In Engl
 | Hebrew | 4,200 | 4,103 | 97 | 0 | 2,358 | 250 |
 | Yiddish | 469 | 439 | 27 | 3 | 349 | 31 |
 
+**These counts are from before 2026-12-28**, when matches that were only a shared phrase were taken out: [follow-roles.md](follow-roles.md).
+
 42,287 stays on a paragraph, sure or not. The Tanya site shows 3,849 of the timed classes, 3,621 of them Hebrew; the rest are copies, or play from another file than the one timed.
 
 ## What is derived, from what

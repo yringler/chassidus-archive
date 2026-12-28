@@ -1571,8 +1571,25 @@ export interface FollowChapter {
    * the next, are the comments on it. Pages then name a line by its verse and not by its paragraph.
    */
   verses?: number[];
-  /** `o`: the recording. `away`: when it moves to another chapter, and which (`sec`). */
-  classes: { o: number; visits: { s: number; e: number; p: number }[]; away: [number, string][] }[];
+  classes: FollowPlace[];
+}
+/**
+ * What a class does in a chapter (../texts/docs/follow-roles.md). `main`: it is on this chapter. `runs_on`: it is on the one before or after,
+ * and goes on into this one or finishes it first. One that only refers to a chapter (`turns_to` in ../texts/data) is not a class on it, and
+ * is not in its list (the owner, 2026-12-28).
+ */
+export type FollowRole = 'main' | 'runs_on';
+export interface FollowPlace {
+  /** The recording. */
+  o: number;
+  role: FollowRole;
+  /** Unless `role` is `main`: the chapter the class is on (`sec`). */
+  on?: string;
+  visits: { s: number; e: number; p: number }[];
+  /** From which second to which he stays in this chapter, without reading from another between. */
+  stays: [number, number][];
+  /** When it moves to another chapter, and which (`sec`); also to one that it only refers to. */
+  away: [number, string][];
 }
 
 /** One file of the texts' Worker (apps/texts): a chapter or maamar, and the classes' places in this very text. */

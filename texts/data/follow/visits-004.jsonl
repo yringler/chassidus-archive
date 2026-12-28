@@ -1,5 +1,3 @@
-{"qid":"cn:12257","s":2189.4,"e":2228.4,"sec":"tanya/igeres_hakodesh:5","p":16,"sure":true,"score":155,"reads":[[2189.4,2199.8,0,114],[2207.0,2228.4,115,243]]}
-{"qid":"cn:12257","s":2339.2,"e":2347.4,"sec":"tanya/igeres_hakodesh:5","p":15,"sure":true,"score":402,"reads":[[2339.2,2347.4,549,714]]}
 {"qid":"cn:12257","s":2348.5,"e":2378.7,"sec":"tanya/igeres_hakodesh:5","p":16,"sure":true,"score":402,"reads":[[2348.5,2354.0,0,143],[2376.1,2378.7,144,243]]}
 {"qid":"cn:12257","s":2380.3,"e":2416.8,"sec":"tanya/igeres_hakodesh:5","p":17,"sure":true,"score":402,"reads":[[2380.3,2416.8,0,402]]}
 {"qid":"cn:12257","s":2419.1,"e":2661.3,"sec":"tanya/igeres_hakodesh:5","p":18,"sure":true,"score":402,"reads":[[2419.1,2427.2,0,112],[2447.3,2458.8,113,185],[2648.0,2661.3,410,679]]}
@@ -17,16 +15,16 @@
 {"qid":"cn:12258","s":609.1,"e":616.0,"sec":"tanya/igeres_hakodesh:6","p":3,"sure":true,"score":127,"reads":[[609.1,616.0,52,117]]}
 {"qid":"cn:12258","s":623.5,"e":819.9,"sec":"tanya/igeres_hakodesh:6","p":4,"sure":true,"score":203,"reads":[[623.5,651.1,5,302],[712.2,722.8,57,202],[730.0,737.8,203,275],[757.5,773.8,276,360],[781.0,785.6,361,471],[801.1,805.9,462,544],[816.6,819.9,539,619]]}
 {"qid":"cn:12258","s":839.0,"e":843.9,"sec":"tanya/igeres_hakodesh:5","p":2,"sure":false,"score":30,"reads":[[839.0,843.9,95,166]]}
-{"qid":"cn:12258","s":907.8,"e":910.3,"sec":"tanya/igeres_hakodesh:7","p":4,"sure":true,"score":43,"reads":[[907.8,910.3,311,365]]}
+{"qid":"cn:12258","s":907.8,"e":910.3,"sec":"tanya/igeres_hakodesh:7","p":4,"sure":false,"score":43,"reads":[[907.8,910.3,311,365]]}
 {"qid":"cn:12258","s":954.2,"e":960.4,"sec":"tanya/igeres_hakodesh:6","p":3,"sure":false,"score":20,"reads":[[954.2,960.4,66,117]]}
 {"qid":"cn:12258","s":1344.8,"e":1354.4,"sec":"tanya/igeres_hakodesh:6","p":4,"sure":false,"score":25,"reads":[[1344.8,1354.4,367,432]]}
 {"qid":"cn:12258","s":1391.6,"e":1485.0,"sec":"tanya/igeres_hakodesh:6","p":5,"sure":true,"score":180,"reads":[[1391.6,1417.0,0,236],[1439.0,1451.5,168,221],[1458.3,1485.0,214,591]]}
 {"qid":"cn:12258","s":1509.0,"e":1512.4,"sec":"tanya/igeres_hakodesh:25","p":8,"sure":false,"score":35,"reads":[[1509.0,1512.4,879,932]]}
-{"qid":"cn:12258","s":1514.1,"e":1527.2,"sec":"tanya/shaar_hayichud:7","p":23,"sure":true,"score":34,"reads":[[1514.1,1527.2,98,197]]}
+{"qid":"cn:12258","s":1514.1,"e":1527.2,"sec":"tanya/shaar_hayichud:7","p":23,"sure":false,"score":34,"reads":[[1514.1,1527.2,98,197]]}
 {"qid":"cn:12258","s":1607.3,"e":1614.3,"sec":"tanya/shaar_hayichud:7","p":19,"sure":false,"score":33,"reads":[[1607.3,1614.3,492,543]]}
 {"qid":"cn:12258","s":1639.2,"e":1663.0,"sec":"tanya/igeres_hakodesh:6","p":5,"sure":true,"score":36,"reads":[[1639.2,1643.4,445,510],[1654.8,1663.0,445,535]]}
-{"qid":"cn:12258","s":1704.7,"e":2030.3,"sec":"tanya/igeres_hakodesh:25","p":8,"sure":true,"score":38,"reads":[[1704.7,1707.3,879,932],[2025.1,2030.3,879,932]]}
-{"qid":"cn:12258","s":2052.4,"e":2064.8,"sec":"tanya/igeres_hakodesh:25","p":9,"sure":true,"score":38,"reads":[[2052.4,2064.8,0,49]]}
+{"qid":"cn:12258","s":1704.7,"e":2030.3,"sec":"tanya/igeres_hakodesh:25","p":8,"sure":false,"score":38,"reads":[[1704.7,1707.3,879,932],[2025.1,2030.3,879,932]]}
+{"qid":"cn:12258","s":2052.4,"e":2064.8,"sec":"tanya/igeres_hakodesh:25","p":9,"sure":false,"score":38,"reads":[[2052.4,2064.8,0,49]]}
 {"qid":"cn:12258","s":2174.3,"e":2181.2,"sec":"tanya/shaar_hayichud:7","p":19,"sure":false,"score":32,"reads":[[2174.3,2181.2,492,553]]}
 {"qid":"cn:12258","s":2212.2,"e":2252.2,"sec":"tanya/igeres_hakodesh:6","p":5,"sure":true,"score":260,"reads":[[2212.2,2225.8,345,525],[2247.0,2252.2,526,635]]}
 {"qid":"cn:12258","s":2264.0,"e":2575.3,"sec":"tanya/igeres_hakodesh:6","p":6,"sure":true,"score":260,"reads":[[2264.0,2275.8,0,173],[2288.9,2296.5,166,297],[2358.9,2369.7,373,512],[2379.8,2384.1,513,608],[2411.6,2423.0,534,757],[2516.6,2529.6,657,781],[2569.4,2575.3,792,919]]}
@@ -142,7 +140,7 @@
 {"qid":"cn:12282","s":1328.6,"e":1390.0,"sec":"tanya/igeres_hakodesh:7","p":3,"sure":true,"score":42,"reads":[[1328.6,1344.6,315,508],[1385.7,1390.0,322,383]]}
 {"qid":"cn:12282","s":1456.5,"e":1515.8,"sec":"tanya/igeres_hakodesh:7","p":4,"sure":true,"score":44,"reads":[[1456.5,1460.4,20,73],[1499.8,1515.8,39,157]]}
 {"qid":"cn:12282","s":1608.2,"e":2107.0,"sec":"tanya/shaar_hayichud:7","p":18,"sure":false,"score":30,"reads":[[1608.2,1623.8,633,696],[1664.3,1670.0,385,438],[1814.4,1830.4,334,434],[1910.4,1919.2,563,641],[1928.6,1934.7,563,632],[2085.5,2091.2,576,632],[2103.3,2107.0,623,672]]}
-{"qid":"cn:12282","s":2141.6,"e":2182.1,"sec":"tanya/igeres_hakodesh:8","p":3,"sure":true,"score":42,"reads":[[2141.6,2158.6,0,65],[2174.4,2182.1,98,170]]}
+{"qid":"cn:12282","s":2141.6,"e":2182.1,"sec":"tanya/igeres_hakodesh:8","p":3,"sure":false,"score":42,"reads":[[2141.6,2158.6,0,65],[2174.4,2182.1,98,170]]}
 {"qid":"cn:12282","s":2232.1,"e":2408.4,"sec":"tanya/shaar_hayichud:7","p":18,"sure":false,"score":25,"reads":[[2232.1,2235.1,580,687],[2406.3,2408.4,563,632]]}
 {"qid":"cn:12282","s":2423.6,"e":2438.2,"sec":"tanya/igeres_hakodesh:7","p":4,"sure":false,"score":27,"reads":[[2423.6,2438.2,133,283]]}
 {"qid":"cn:12282","s":2469.4,"e":2491.3,"sec":"tanya/igeres_hakodesh:7","p":5,"sure":true,"score":141,"reads":[[2469.4,2491.3,0,228]]}
@@ -320,7 +318,7 @@
 {"qid":"cn:1237","s":948.2,"e":980.8,"sec":"tanya/shaar_hayichud:1","p":5,"sure":true,"score":133,"reads":[[948.2,951.9,48,107],[969.3,980.8,113,313]]}
 {"qid":"cn:1237","s":1279.1,"e":1281.2,"sec":"tanya/shaar_hayichud:7","p":18,"sure":false,"score":23,"reads":[[1279.1,1281.2,128,183]]}
 {"qid":"cn:1237","s":1606.1,"e":1610.8,"sec":"tanya/igeres_hakodesh:25","p":6,"sure":false,"score":32,"reads":[[1606.1,1610.8,56,135]]}
-{"qid":"cn:1237","s":1617.7,"e":1635.1,"sec":"tanya/shaar_hayichud:2","p":5,"sure":true,"score":36,"reads":[[1617.7,1635.1,0,124]]}
+{"qid":"cn:1237","s":1617.7,"e":1635.1,"sec":"tanya/shaar_hayichud:2","p":5,"sure":false,"score":36,"reads":[[1617.7,1635.1,0,124]]}
 {"qid":"cn:12373","s":41.0,"e":46.1,"sec":"tanya/igeres_hakodesh:25","p":34,"sure":false,"score":24,"reads":[[41.0,46.1,273,337]]}
 {"qid":"cn:12373","s":149.9,"e":152.5,"sec":"tanya/igeres_hakodesh:25","p":33,"sure":false,"score":24,"reads":[[149.9,152.5,686,755]]}
 {"qid":"cn:12373","s":329.0,"e":336.7,"sec":"tanya/igeres_hakodesh:25","p":34,"sure":false,"score":27,"reads":[[329.0,336.7,0,85]]}
@@ -424,7 +422,7 @@
 {"qid":"cn:12401","s":1423.9,"e":1445.2,"sec":"tanya/igeres_hakodesh:27","p":5,"sure":true,"score":244,"reads":[[1423.9,1433.0,0,85],[1442.3,1445.2,86,155]]}
 {"qid":"cn:12401","s":1756.8,"e":1763.5,"sec":"tanya/igeres_hakodesh:27","p":4,"sure":true,"score":316,"reads":[[1756.8,1763.5,661,769]]}
 {"qid":"cn:12401","s":1763.6,"e":1888.0,"sec":"tanya/igeres_hakodesh:27","p":5,"sure":true,"score":316,"reads":[[1763.6,1771.3,0,190],[1786.6,1808.0,236,501],[1884.0,1888.0,442,508]]}
-{"qid":"cn:12408","s":68.4,"e":86.0,"sec":"tanya/likkutei_amarim:1","p":15,"sure":true,"score":51,"reads":[[68.4,86.0,292,458]]}
+{"qid":"cn:12408","s":68.4,"e":86.0,"sec":"tanya/likkutei_amarim:1","p":15,"sure":false,"score":51,"reads":[[68.4,86.0,292,458]]}
 {"qid":"cn:12408","s":284.9,"e":292.3,"sec":"tanya/likkutei_amarim:2","p":1,"sure":true,"score":32,"reads":[[284.9,292.3,0,72]]}
 {"qid":"cn:12408","s":420.0,"e":663.7,"sec":"tanya/likkutei_amarim:2","p":7,"sure":true,"score":29,"reads":[[420.0,427.6,136,194],[659.1,663.7,116,194]]}
 {"qid":"cn:12408","s":737.1,"e":753.9,"sec":"tanya/likkutei_amarim:2","p":10,"sure":true,"score":165,"reads":[[737.1,753.9,259,325]]}
@@ -443,7 +441,7 @@
 {"qid":"cn:12409","s":548.1,"e":567.7,"sec":"tanya/likkutei_amarim:3","p":6,"sure":true,"score":70,"reads":[[548.1,567.7,38,184]]}
 {"qid":"cn:12409","s":568.1,"e":576.1,"sec":"tanya/likkutei_amarim:3","p":7,"sure":true,"score":119,"reads":[[568.1,576.1,0,72]]}
 {"qid":"cn:12409","s":622.4,"e":647.0,"sec":"tanya/likkutei_amarim:3","p":8,"sure":true,"score":119,"reads":[[622.4,647.0,0,324]]}
-{"qid":"cn:12409","s":802.4,"e":829.6,"sec":"tanya/likkutei_amarim:4","p":7,"sure":true,"score":39,"reads":[[802.4,806.7,24,131],[823.2,829.6,24,131]]}
+{"qid":"cn:12409","s":802.4,"e":829.6,"sec":"tanya/likkutei_amarim:4","p":7,"sure":false,"score":39,"reads":[[802.4,806.7,24,131],[823.2,829.6,24,131]]}
 {"qid":"cn:12409","s":855.0,"e":923.0,"sec":"tanya/likkutei_amarim:3","p":8,"sure":true,"score":153,"reads":[[855.0,867.8,45,203],[868.9,876.6,273,354],[914.3,923.0,219,376]]}
 {"qid":"cn:12409","s":935.7,"e":951.1,"sec":"tanya/likkutei_amarim:3","p":9,"sure":true,"score":153,"reads":[[935.7,951.1,0,148]]}
 {"qid":"cn:12409","s":965.5,"e":975.0,"sec":"tanya/likkutei_amarim:3","p":10,"sure":true,"score":153,"reads":[[965.5,975.0,15,171]]}
@@ -454,7 +452,7 @@
 {"qid":"cn:12409","s":1328.8,"e":1348.5,"sec":"tanya/likkutei_amarim:3","p":15,"sure":true,"score":274,"reads":[[1328.8,1335.1,0,72],[1346.2,1348.5,65,144]]}
 {"qid":"cn:12409","s":1423.9,"e":1426.6,"sec":"tanya/likkutei_amarim:3","p":14,"sure":false,"score":22,"reads":[[1423.9,1426.6,99,156]]}
 {"qid":"cn:12409","s":1436.6,"e":1441.7,"sec":"tanya/likkutei_amarim:3","p":15,"sure":true,"score":27,"reads":[[1436.6,1441.7,12,121]]}
-{"qid":"cn:12409","s":1571.4,"e":1688.2,"sec":"tanya/likkutei_amarim:4","p":1,"sure":true,"score":41,"reads":[[1571.4,1580.0,7,98],[1684.2,1688.2,44,108]]}
+{"qid":"cn:12409","s":1571.4,"e":1688.2,"sec":"tanya/likkutei_amarim:4","p":1,"sure":false,"score":41,"reads":[[1571.4,1580.0,7,98],[1684.2,1688.2,44,108]]}
 {"qid":"cn:12411","s":105.0,"e":557.3,"sec":"tanya/likkutei_amarim:4","p":1,"sure":true,"score":78,"reads":[[105.0,119.2,25,108],[476.0,490.1,0,127],[496.1,511.8,117,345],[547.1,557.3,378,465]]}
 {"qid":"cn:12411","s":592.7,"e":598.6,"sec":"tanya/likkutei_amarim:4","p":1,"sure":true,"score":139,"reads":[[592.7,598.6,366,454]]}
 {"qid":"cn:12411","s":661.6,"e":718.6,"sec":"tanya/likkutei_amarim:4","p":2,"sure":true,"score":139,"reads":[[661.6,668.0,64,127],[675.8,689.3,118,219],[699.9,703.4,206,274],[714.4,718.6,277,385]]}
@@ -493,7 +491,7 @@
 {"qid":"cn:12428","s":1084.7,"e":1126.1,"sec":"tanya/igeres_hakodesh:27","p":15,"sure":true,"score":430,"reads":[[1084.7,1091.3,0,94],[1105.8,1126.1,95,349]]}
 {"qid":"cn:12428","s":1151.6,"e":1453.6,"sec":"tanya/igeres_hakodesh:27","p":16,"sure":true,"score":430,"reads":[[1151.6,1202.8,10,525],[1254.9,1264.6,508,607],[1272.6,1283.5,595,756],[1426.4,1433.3,697,769],[1446.7,1453.6,608,756]]}
 {"qid":"cn:1243","s":111.7,"e":125.0,"sec":"tanya/shaar_hayichud:1","p":1,"sure":true,"score":60,"reads":[[111.7,125.0,0,131]]}
-{"qid":"cn:1243","s":193.4,"e":206.2,"sec":"tanya/shaar_hayichud:חינוך_קטן","p":12,"sure":true,"score":62,"reads":[[193.4,206.2,870,1023]]}
+{"qid":"cn:1243","s":193.4,"e":206.2,"sec":"tanya/shaar_hayichud:חינוך_קטן","p":12,"sure":false,"score":62,"reads":[[193.4,206.2,870,1023]]}
 {"qid":"cn:1243","s":333.9,"e":473.8,"sec":"tanya/shaar_hayichud:1","p":1,"sure":true,"score":57,"reads":[[333.9,348.4,40,175],[457.1,473.8,51,187]]}
 {"qid":"cn:1243","s":487.6,"e":594.3,"sec":"tanya/shaar_hayichud:1","p":2,"sure":true,"score":52,"reads":[[487.6,489.6,0,54],[562.9,568.8,47,128],[575.8,594.3,205,295]]}
 {"qid":"cn:1243","s":594.4,"e":719.1,"sec":"tanya/shaar_hayichud:1","p":3,"sure":true,"score":44,"reads":[[594.4,598.2,0,63],[700.1,719.1,17,131]]}
@@ -512,7 +510,7 @@
 {"qid":"cn:1243","s":1867.4,"e":1868.8,"sec":"tanya/shaar_hayichud:1","p":9,"sure":false,"score":30,"reads":[[1867.4,1868.8,251,307]]}
 {"qid":"cn:1243","s":2002.3,"e":2017.8,"sec":"tanya/shaar_hayichud:2","p":1,"sure":true,"score":106,"reads":[[2002.3,2007.6,0,69],[2014.1,2017.8,70,152]]}
 {"qid":"cn:1243","s":2019.6,"e":2020.8,"sec":"tanya/igeres_hakodesh:25","p":7,"sure":false,"score":31,"reads":[[2019.6,2020.8,25,75]]}
-{"qid":"cn:1243","s":2171.9,"e":2204.2,"sec":"tanya/igeres_hakodesh:25","p":6,"sure":true,"score":46,"reads":[[2171.9,2176.7,56,123],[2188.0,2204.2,26,135]]}
+{"qid":"cn:1243","s":2171.9,"e":2204.2,"sec":"tanya/igeres_hakodesh:25","p":6,"sure":false,"score":46,"reads":[[2171.9,2176.7,56,123],[2188.0,2204.2,26,135]]}
 {"qid":"cn:1243","s":2255.2,"e":2347.6,"sec":"tanya/shaar_hayichud:2","p":1,"sure":true,"score":287,"reads":[[2255.2,2265.5,29,106],[2281.7,2305.3,83,269],[2314.9,2319.6,270,355],[2325.6,2347.6,356,571]]}
 {"qid":"cn:1243","s":2381.4,"e":2402.0,"sec":"tanya/shaar_hayichud:2","p":2,"sure":true,"score":184,"reads":[[2381.4,2402.0,0,258]]}
 {"qid":"cn:1243","s":2421.9,"e":2431.1,"sec":"tanya/shaar_hayichud:2","p":2,"sure":false,"score":28,"reads":[[2421.9,2431.1,0,51]]}
@@ -536,7 +534,7 @@
 {"qid":"cn:12433","s":198.1,"e":243.3,"sec":"tanya/likkutei_amarim:5","p":5,"sure":true,"score":532,"reads":[[198.1,243.3,0,623]]}
 {"qid":"cn:12433","s":262.3,"e":270.9,"sec":"tanya/likkutei_amarim:5","p":6,"sure":true,"score":532,"reads":[[262.3,270.9,0,159]]}
 {"qid":"cn:12433","s":350.3,"e":352.4,"sec":"tanya/likkutei_amarim:5","p":5,"sure":false,"score":33,"reads":[[350.3,352.4,134,197]]}
-{"qid":"cn:12433","s":592.7,"e":595.5,"sec":"tanya/likkutei_amarim:4","p":9,"sure":true,"score":45,"reads":[[592.7,595.5,29,96]]}
+{"qid":"cn:12433","s":592.7,"e":595.5,"sec":"tanya/likkutei_amarim:4","p":9,"sure":false,"score":45,"reads":[[592.7,595.5,29,96]]}
 {"qid":"cn:12433","s":900.5,"e":914.5,"sec":"tanya/likkutei_amarim:5","p":7,"sure":true,"score":277,"reads":[[900.5,914.5,0,245]]}
 {"qid":"cn:12433","s":916.9,"e":972.9,"sec":"tanya/likkutei_amarim:5","p":8,"sure":true,"score":277,"reads":[[916.9,938.3,0,233],[965.2,972.9,264,440]]}
 {"qid":"cn:12433","s":1024.7,"e":1055.1,"sec":"tanya/likkutei_amarim:5","p":10,"sure":true,"score":205,"reads":[[1024.7,1055.1,0,503]]}
@@ -681,7 +679,7 @@
 {"qid":"cn:12488","s":2070.1,"e":2073.1,"sec":"tanya/kuntres_acharon:4","p":25,"sure":false,"score":32,"reads":[[2070.1,2073.1,0,55]]}
 {"qid":"cn:12497","s":43.8,"e":46.9,"sec":"tanya/kuntres_acharon:4","p":15,"sure":false,"score":29,"reads":[[43.8,46.9,101,176]]}
 {"qid":"cn:12497","s":104.1,"e":156.9,"sec":"tanya/kuntres_acharon:4","p":18,"sure":true,"score":209,"reads":[[104.1,110.9,65,198],[135.5,156.9,199,373]]}
-{"qid":"cn:12499","s":80.3,"e":100.2,"sec":"tanya/likkutei_amarim:6","p":12,"sure":true,"score":40,"reads":[[80.3,100.2,286,418]]}
+{"qid":"cn:12499","s":80.3,"e":100.2,"sec":"tanya/likkutei_amarim:6","p":12,"sure":false,"score":40,"reads":[[80.3,100.2,286,418]]}
 {"qid":"cn:12499","s":154.6,"e":511.6,"sec":"tanya/likkutei_amarim:7","p":1,"sure":true,"score":126,"reads":[[154.6,166.5,0,121],[197.1,206.7,130,216],[213.1,221.9,217,383],[306.6,314.8,497,574],[338.2,341.1,588,652],[398.8,406.8,723,834],[429.2,450.6,835,1058],[483.9,511.6,1059,1231]]}
 {"qid":"cn:12499","s":525.7,"e":531.1,"sec":"tanya/likkutei_amarim:7","p":2,"sure":true,"score":91,"reads":[[525.7,531.1,7,119]]}
 {"qid":"cn:12499","s":776.8,"e":779.0,"sec":"tanya/likkutei_amarim:7","p":3,"sure":true,"score":123,"reads":[[776.8,779.0,272,333]]}
@@ -806,7 +804,6 @@
 {"qid":"cn:12529","s":2412.6,"e":2451.0,"sec":"tanya/kuntres_acharon:9","p":11,"sure":true,"score":340,"reads":[[2412.6,2421.0,0,128],[2443.8,2451.0,129,185]]}
 {"qid":"cn:12529","s":2465.1,"e":2480.7,"sec":"tanya/kuntres_acharon:9","p":12,"sure":true,"score":340,"reads":[[2465.1,2480.7,0,202]]}
 {"qid":"cn:12529","s":2510.5,"e":2527.4,"sec":"tanya/kuntres_acharon:9","p":10,"sure":true,"score":51,"reads":[[2510.5,2527.4,68,231]]}
-{"qid":"cn:12530","s":976.5,"e":1425.7,"sec":"tanya/igeres_hakodesh:27","p":1,"sure":true,"score":36,"reads":[[976.5,978.8,135,197],[1086.4,1089.5,242,291],[1423.8,1425.7,135,197]]}
 {"qid":"cn:1254","s":49.6,"e":52.7,"sec":"tanya/shaar_hayichud:4","p":7,"sure":true,"score":143,"reads":[[49.6,52.7,194,248]]}
 {"qid":"cn:1254","s":77.3,"e":661.3,"sec":"tanya/shaar_hayichud:4","p":8,"sure":true,"score":143,"reads":[[77.3,108.4,33,285],[378.6,395.0,343,481],[483.0,499.9,346,443],[538.6,541.2,456,519],[556.8,559.3,520,569],[631.7,637.0,471,519],[653.2,661.3,570,664]]}
 {"qid":"cn:12542","s":90.1,"e":635.0,"sec":"tanya/likkutei_amarim:6","p":2,"sure":true,"score":199,"reads":[[90.1,111.4,0,260],[418.3,432.1,261,351],[442.1,455.6,352,452],[465.8,473.4,269,321],[544.0,560.3,429,632],[619.7,635.0,436,505]]}
@@ -846,7 +843,7 @@
 {"qid":"cn:12552","s":9.6,"e":21.9,"sec":"tanya/likkutei_amarim:7","p":2,"sure":true,"score":51,"reads":[[9.6,21.9,7,119]]}
 {"qid":"cn:12552","s":57.8,"e":123.8,"sec":"tanya/likkutei_amarim:7","p":6,"sure":true,"score":223,"reads":[[57.8,77.1,0,211],[86.7,107.8,212,419],[119.8,123.8,420,485]]}
 {"qid":"cn:12552","s":314.9,"e":319.3,"sec":"tanya/likkutei_amarim:7","p":6,"sure":false,"score":31,"reads":[[314.9,319.3,393,505]]}
-{"qid":"cn:12552","s":392.1,"e":399.7,"sec":"tanya/likkutei_amarim:8","p":1,"sure":true,"score":71,"reads":[[392.1,399.7,141,269]]}
+{"qid":"cn:12552","s":392.1,"e":399.7,"sec":"tanya/likkutei_amarim:8","p":1,"sure":false,"score":71,"reads":[[392.1,399.7,141,269]]}
 {"qid":"cn:12552","s":414.8,"e":563.3,"sec":"tanya/likkutei_amarim:7","p":6,"sure":true,"score":180,"reads":[[414.8,438.7,424,626],[540.0,545.7,472,545],[555.8,563.3,539,707]]}
 {"qid":"cn:12552","s":576.8,"e":602.2,"sec":"tanya/likkutei_amarim:7","p":7,"sure":true,"score":343,"reads":[[576.8,581.7,0,53],[598.2,602.2,48,127]]}
 {"qid":"cn:12552","s":679.8,"e":688.5,"sec":"tanya/likkutei_amarim:7","p":8,"sure":true,"score":343,"reads":[[679.8,688.5,0,139]]}
@@ -854,7 +851,7 @@
 {"qid":"cn:12552","s":849.7,"e":856.5,"sec":"tanya/likkutei_amarim:7","p":10,"sure":true,"score":58,"reads":[[849.7,856.5,0,127]]}
 {"qid":"cn:12552","s":927.4,"e":946.4,"sec":"tanya/likkutei_amarim:7","p":11,"sure":true,"score":138,"reads":[[927.4,946.4,0,220]]}
 {"qid":"cn:12552","s":1167.4,"e":1199.5,"sec":"tanya/likkutei_amarim:7","p":12,"sure":true,"score":41,"reads":[[1167.4,1176.8,73,148],[1187.4,1199.5,73,193]]}
-{"qid":"cn:12552","s":1660.2,"e":1665.1,"sec":"tanya/likkutei_amarim:6","p":5,"sure":true,"score":34,"reads":[[1660.2,1665.1,58,144]]}
+{"qid":"cn:12552","s":1660.2,"e":1665.1,"sec":"tanya/likkutei_amarim:6","p":5,"sure":false,"score":34,"reads":[[1660.2,1665.1,58,144]]}
 {"qid":"cn:12553","s":218.6,"e":837.3,"sec":"tanya/likkutei_amarim:8","p":1,"sure":true,"score":77,"reads":[[218.6,224.5,12,94],[235.1,251.1,88,200],[259.5,266.1,201,261],[294.4,303.7,270,369],[325.0,336.3,285,351],[347.3,359.9,352,452],[586.4,597.7,399,553],[803.4,814.5,429,503],[823.4,837.3,491,553]]}
 {"qid":"cn:12553","s":837.5,"e":841.9,"sec":"tanya/likkutei_amarim:8","p":2,"sure":true,"score":40,"reads":[[837.5,841.9,0,94]]}
 {"qid":"cn:12553","s":932.4,"e":1015.4,"sec":"tanya/likkutei_amarim:8","p":3,"sure":true,"score":97,"reads":[[932.4,957.1,0,198],[967.4,979.6,199,276],[999.1,1015.4,277,422]]}
@@ -945,7 +942,7 @@
 {"qid":"cn:12576","s":159.2,"e":831.1,"sec":"tanya/likkutei_amarim:10","p":7,"sure":true,"score":185,"reads":[[159.2,186.0,0,339],[191.7,200.8,380,612],[253.9,255.8,495,553],[819.9,831.1,142,215]]}
 {"qid":"cn:12576","s":1289.0,"e":1379.2,"sec":"tanya/likkutei_amarim:10","p":7,"sure":true,"score":331,"reads":[[1289.0,1322.5,0,518],[1346.7,1379.2,519,808]]}
 {"qid":"cn:12576","s":1733.4,"e":2076.0,"sec":"tanya/likkutei_amarim:10","p":8,"sure":true,"score":167,"reads":[[1733.4,1741.9,0,121],[2001.9,2009.7,30,121],[2017.6,2032.3,122,244],[2039.6,2044.3,245,328],[2064.5,2076.0,329,439]]}
-{"qid":"cn:12577","s":352.7,"e":455.8,"sec":"tanya/likkutei_amarim:9","p":8,"sure":true,"score":43,"reads":[[352.7,356.4,0,70],[391.5,394.0,73,129],[449.0,455.8,73,174]]}
+{"qid":"cn:12577","s":352.7,"e":455.8,"sec":"tanya/likkutei_amarim:9","p":8,"sure":false,"score":43,"reads":[[352.7,356.4,0,70],[391.5,394.0,73,129],[449.0,455.8,73,174]]}
 {"qid":"cn:12577","s":585.7,"e":806.7,"sec":"tanya/likkutei_amarim:10","p":1,"sure":true,"score":92,"reads":[[585.7,595.4,239,333],[651.0,659.6,24,133],[681.7,690.2,125,221],[709.3,715.0,222,283],[741.3,759.0,329,520],[797.5,806.7,521,619]]}
 {"qid":"cn:12577","s":1171.6,"e":1635.5,"sec":"tanya/likkutei_amarim:10","p":2,"sure":true,"score":125,"reads":[[1171.6,1175.6,26,85],[1189.5,1198.2,78,190],[1479.0,1498.8,147,346],[1590.3,1609.4,680,819],[1627.5,1635.5,820,969]]}
 {"qid":"cn:12577","s":1651.3,"e":1659.2,"sec":"tanya/likkutei_amarim:10","p":3,"sure":true,"score":125,"reads":[[1651.3,1659.2,0,102]]}
@@ -971,7 +968,7 @@
 {"qid":"cn:1259","s":2.3,"e":39.3,"sec":"tanya/shaar_hayichud:6","p":1,"sure":true,"score":140,"reads":[[2.3,13.9,0,110],[31.6,39.3,94,267]]}
 {"qid":"cn:1259","s":1628.2,"e":1874.2,"sec":"tanya/shaar_hayichud:6","p":1,"sure":true,"score":187,"reads":[[1628.2,1636.2,236,347],[1847.8,1851.2,268,329],[1867.4,1874.2,320,450]]}
 {"qid":"cn:1259","s":1883.7,"e":1906.1,"sec":"tanya/shaar_hayichud:6","p":2,"sure":true,"score":187,"reads":[[1883.7,1906.1,0,162]]}
-{"qid":"cn:12594","s":178.6,"e":196.3,"sec":"tanya/likkutei_amarim:9","p":6,"sure":true,"score":52,"reads":[[178.6,196.3,653,818]]}
+{"qid":"cn:12594","s":178.6,"e":196.3,"sec":"tanya/likkutei_amarim:9","p":6,"sure":false,"score":52,"reads":[[178.6,196.3,653,818]]}
 {"qid":"cn:12594","s":274.8,"e":315.6,"sec":"tanya/likkutei_amarim:10","p":1,"sure":true,"score":122,"reads":[[274.8,294.5,0,246],[308.3,315.6,249,306]]}
 {"qid":"cn:12594","s":469.8,"e":472.5,"sec":"tanya/likkutei_amarim:10","p":1,"sure":true,"score":28,"reads":[[469.8,472.5,175,238]]}
 {"qid":"cn:12594","s":872.3,"e":878.5,"sec":"tanya/likkutei_amarim:10","p":3,"sure":true,"score":27,"reads":[[872.3,878.5,62,146]]}
@@ -1004,7 +1001,7 @@
 {"qid":"cn:1260","s":1480.8,"e":1757.6,"sec":"tanya/shaar_hayichud:6","p":5,"sure":true,"score":447,"reads":[[1480.8,1486.8,0,91],[1497.9,1525.5,85,492],[1588.1,1603.9,269,381],[1747.2,1757.6,197,280]]}
 {"qid":"cn:1260","s":1774.2,"e":1782.3,"sec":"tanya/shaar_hayichud:6","p":4,"sure":false,"score":29,"reads":[[1774.2,1782.3,8,116]]}
 {"qid":"cn:1260","s":1814.9,"e":1820.6,"sec":"tanya/shaar_hayichud:6","p":5,"sure":true,"score":76,"reads":[[1814.9,1820.6,232,345]]}
-{"qid":"cn:1260","s":1954.3,"e":1960.0,"sec":"tanya/shaar_hayichud:7","p":15,"sure":true,"score":52,"reads":[[1954.3,1960.0,0,83]]}
+{"qid":"cn:1260","s":1954.3,"e":1960.0,"sec":"tanya/shaar_hayichud:7","p":15,"sure":false,"score":52,"reads":[[1954.3,1960.0,0,83]]}
 {"qid":"cn:1260","s":2093.5,"e":2136.2,"sec":"tanya/shaar_hayichud:6","p":5,"sure":true,"score":132,"reads":[[2093.5,2101.8,226,390],[2131.4,2136.2,391,492]]}
 {"qid":"cn:1260","s":2167.8,"e":2247.0,"sec":"tanya/shaar_hayichud:6","p":5,"sure":true,"score":243,"reads":[[2167.8,2185.4,436,647],[2205.4,2223.1,648,891],[2233.6,2247.0,886,1089]]}
 {"qid":"cn:12600","s":83.2,"e":93.3,"sec":"tanya/likkutei_amarim:12","p":5,"sure":false,"score":26,"reads":[[83.2,93.3,261,334]]}
@@ -1061,7 +1058,7 @@
 {"qid":"cn:12610","s":392.0,"e":435.1,"sec":"tanya/likkutei_amarim:13","p":3,"sure":true,"score":241,"reads":[[392.0,416.5,323,473],[420.7,435.1,238,360]]}
 {"qid":"cn:12610","s":486.8,"e":507.4,"sec":"tanya/likkutei_amarim:13","p":4,"sure":true,"score":241,"reads":[[486.8,507.4,0,196]]}
 {"qid":"cn:12610","s":508.6,"e":583.0,"sec":"tanya/likkutei_amarim:13","p":5,"sure":true,"score":241,"reads":[[508.6,516.5,0,106],[526.3,534.6,107,228],[573.9,583.0,229,403]]}
-{"qid":"cn:12610","s":594.6,"e":620.5,"sec":"tanya/likkutei_amarim:12","p":1,"sure":true,"score":49,"reads":[[594.6,602.1,189,251],[611.3,620.5,238,317]]}
+{"qid":"cn:12610","s":594.6,"e":620.5,"sec":"tanya/likkutei_amarim:12","p":1,"sure":false,"score":49,"reads":[[594.6,602.1,189,251],[611.3,620.5,238,317]]}
 {"qid":"cn:12610","s":624.7,"e":840.2,"sec":"tanya/likkutei_amarim:13","p":5,"sure":true,"score":239,"reads":[[624.7,656.6,483,682],[678.5,688.3,565,628],[706.5,712.8,116,166],[734.8,743.2,565,641],[797.8,802.0,483,589],[817.4,840.2,601,937]]}
 {"qid":"cn:12610","s":922.0,"e":1116.8,"sec":"tanya/likkutei_amarim:13","p":5,"sure":true,"score":476,"reads":[[922.0,948.1,483,691],[995.0,997.9,472,530],[1023.0,1030.4,938,1085],[1102.7,1116.8,995,1085]]}
 {"qid":"cn:12610","s":1132.2,"e":1238.6,"sec":"tanya/likkutei_amarim:13","p":6,"sure":true,"score":476,"reads":[[1132.2,1155.5,0,250],[1162.6,1172.2,237,414],[1181.3,1185.6,415,480],[1220.9,1238.6,481,730]]}
@@ -1086,9 +1083,9 @@
 {"qid":"cn:12610","s":3554.0,"e":3613.5,"sec":"tanya/likkutei_amarim:13","p":13,"sure":true,"score":357,"reads":[[3554.0,3560.2,0,99],[3589.9,3594.6,5,65],[3600.8,3613.5,66,307]]}
 {"qid":"cn:12610","s":3614.5,"e":3692.8,"sec":"tanya/likkutei_amarim:13","p":14,"sure":true,"score":302,"reads":[[3614.5,3629.3,0,114],[3671.6,3692.8,100,456]]}
 {"qid":"cn:12611","s":335.8,"e":1587.2,"sec":"tanya/likkutei_amarim:14","p":1,"sure":true,"score":509,"reads":[[335.8,346.6,289,361],[378.4,387.8,0,88],[455.8,472.7,157,326],[476.1,485.1,163,261],[533.0,545.6,232,429],[1445.3,1474.6,362,801],[1488.9,1502.7,809,946],[1524.7,1541.2,940,1155],[1551.2,1566.2,1156,1293],[1572.5,1587.2,1283,1488]]}
-{"qid":"cn:12611","s":1808.2,"e":1827.9,"sec":"tanya/likkutei_amarim:15","p":6,"sure":true,"score":42,"reads":[[1808.2,1827.9,169,353]]}
+{"qid":"cn:12611","s":1808.2,"e":1827.9,"sec":"tanya/likkutei_amarim:15","p":6,"sure":false,"score":42,"reads":[[1808.2,1827.9,169,353]]}
 {"qid":"cn:12611","s":2423.5,"e":2681.1,"sec":"tanya/likkutei_amarim:14","p":1,"sure":true,"score":369,"reads":[[2423.5,2441.0,463,678],[2589.5,2638.6,710,1620],[2678.4,2681.1,1545,1620]]}
-{"qid":"cn:12621","s":175.6,"e":187.7,"sec":"tanya/likkutei_amarim:13","p":10,"sure":true,"score":54,"reads":[[175.6,181.8,0,91],[184.9,187.7,250,311]]}
+{"qid":"cn:12621","s":175.6,"e":187.7,"sec":"tanya/likkutei_amarim:13","p":10,"sure":false,"score":54,"reads":[[175.6,181.8,0,91],[184.9,187.7,250,311]]}
 {"qid":"cn:12621","s":676.4,"e":871.5,"sec":"tanya/likkutei_amarim:14","p":1,"sure":true,"score":115,"reads":[[676.4,682.5,10,96],[693.2,699.4,1071,1149],[721.6,740.8,1225,1454],[864.2,871.5,1545,1601]]}
 {"qid":"cn:12621","s":904.5,"e":954.0,"sec":"tanya/likkutei_amarim:14","p":2,"sure":true,"score":194,"reads":[[904.5,919.2,305,488],[951.0,954.0,548,630]]}
 {"qid":"cn:12621","s":962.6,"e":975.7,"sec":"tanya/likkutei_amarim:14","p":3,"sure":true,"score":194,"reads":[[962.6,975.7,51,268]]}
@@ -1104,7 +1101,7 @@
 {"qid":"cn:12622","s":77.6,"e":103.6,"sec":"tanya/likkutei_amarim:15","p":2,"sure":true,"score":356,"reads":[[77.6,103.6,0,348]]}
 {"qid":"cn:12622","s":105.0,"e":127.0,"sec":"tanya/likkutei_amarim:15","p":3,"sure":true,"score":356,"reads":[[105.0,127.0,0,266]]}
 {"qid":"cn:12622","s":727.5,"e":732.4,"sec":"tanya/likkutei_amarim:10","p":6,"sure":false,"score":28,"reads":[[727.5,732.4,80,138]]}
-{"qid":"cn:12622","s":733.0,"e":736.4,"sec":"tanya/likkutei_amarim:10","p":5,"sure":true,"score":46,"reads":[[733.0,736.4,346,434]]}
+{"qid":"cn:12622","s":733.0,"e":736.4,"sec":"tanya/likkutei_amarim:10","p":5,"sure":false,"score":46,"reads":[[733.0,736.4,346,434]]}
 {"qid":"cn:12624","s":7.6,"e":13.4,"sec":"tanya/likkutei_amarim:15","p":1,"sure":true,"score":74,"reads":[[7.6,13.4,19,124]]}
 {"qid":"cn:12624","s":22.4,"e":42.8,"sec":"tanya/likkutei_amarim:15","p":2,"sure":true,"score":74,"reads":[[22.4,42.8,0,140]]}
 {"qid":"cn:12624","s":115.7,"e":129.1,"sec":"tanya/likkutei_amarim:15","p":2,"sure":false,"score":25,"reads":[[115.7,129.1,0,96]]}
@@ -1135,7 +1132,7 @@
 {"qid":"cn:12634","s":360.6,"e":487.3,"sec":"tanya/likkutei_amarim:13","p":1,"sure":true,"score":225,"reads":[[360.6,367.8,55,138],[382.4,388.7,139,217],[470.6,487.3,237,416]]}
 {"qid":"cn:12634","s":494.5,"e":603.3,"sec":"tanya/likkutei_amarim:13","p":2,"sure":true,"score":225,"reads":[[494.5,507.5,8,198],[515.8,518.8,187,248],[600.9,603.3,257,325]]}
 {"qid":"cn:12634","s":608.6,"e":693.6,"sec":"tanya/likkutei_amarim:13","p":3,"sure":true,"score":105,"reads":[[608.6,620.3,0,115],[636.7,638.9,61,115],[659.4,671.9,139,282],[685.9,693.6,283,388]]}
-{"qid":"cn:12634","s":752.5,"e":834.8,"sec":"tanya/likkutei_amarim:12","p":6,"sure":true,"score":49,"reads":[[752.5,758.5,13,115],[831.1,834.8,43,115]]}
+{"qid":"cn:12634","s":752.5,"e":834.8,"sec":"tanya/likkutei_amarim:12","p":6,"sure":false,"score":49,"reads":[[752.5,758.5,13,115],[831.1,834.8,43,115]]}
 {"qid":"cn:12634","s":867.0,"e":875.3,"sec":"tanya/likkutei_amarim:13","p":4,"sure":true,"score":58,"reads":[[867.0,875.3,77,188]]}
 {"qid":"cn:12634","s":905.8,"e":909.9,"sec":"tanya/likkutei_amarim:13","p":3,"sure":false,"score":33,"reads":[[905.8,909.9,424,486]]}
 {"qid":"cn:12634","s":1047.8,"e":1478.7,"sec":"tanya/likkutei_amarim:13","p":5,"sure":true,"score":184,"reads":[[1047.8,1054.0,13,93],[1065.0,1071.3,94,148],[1078.4,1083.5,149,208],[1178.1,1181.2,149,208],[1198.2,1202.6,134,228],[1209.2,1228.1,229,434],[1233.0,1247.2,229,313],[1266.7,1270.1,483,576],[1353.4,1358.9,565,641],[1431.6,1439.8,608,699],[1447.5,1478.7,700,1085]]}
@@ -1144,7 +1141,7 @@
 {"qid":"cn:12634","s":2372.2,"e":2426.7,"sec":"tanya/likkutei_amarim:13","p":8,"sure":true,"score":162,"reads":[[2372.2,2384.3,0,100],[2413.0,2426.7,129,235]]}
 {"qid":"cn:12634","s":2455.8,"e":2473.3,"sec":"tanya/likkutei_amarim:13","p":9,"sure":true,"score":162,"reads":[[2455.8,2456.8,0,104],[2463.1,2473.3,92,289]]}
 {"qid":"cn:12634","s":2487.1,"e":2778.7,"sec":"tanya/likkutei_amarim:13","p":10,"sure":true,"score":162,"reads":[[2487.1,2492.2,0,51],[2528.1,2538.5,0,143],[2539.1,2551.5,187,323],[2561.3,2566.6,56,143],[2776.1,2778.7,63,113]]}
-{"qid":"cn:12635","s":51.3,"e":62.0,"sec":"tanya/likkutei_amarim:16","p":7,"sure":true,"score":41,"reads":[[51.3,62.0,38,135]]}
+{"qid":"cn:12635","s":51.3,"e":62.0,"sec":"tanya/likkutei_amarim:16","p":7,"sure":false,"score":41,"reads":[[51.3,62.0,38,135]]}
 {"qid":"cn:12635","s":65.8,"e":70.7,"sec":"tanya/likkutei_amarim:17","p":1,"sure":true,"score":40,"reads":[[65.8,70.7,0,104]]}
 {"qid":"cn:12635","s":96.5,"e":819.2,"sec":"tanya/likkutei_amarim:17","p":2,"sure":true,"score":225,"reads":[[96.5,102.6,0,90],[129.3,131.2,0,61],[262.6,274.3,62,194],[325.1,329.0,121,194],[347.9,360.5,187,285],[778.8,797.2,91,312],[813.2,819.2,313,383]]}
 {"qid":"cn:12635","s":825.8,"e":842.2,"sec":"tanya/likkutei_amarim:17","p":3,"sure":true,"score":225,"reads":[[825.8,842.2,0,321]]}
@@ -1207,12 +1204,12 @@
 {"qid":"cn:12659","s":468.1,"e":499.7,"sec":"tanya/likkutei_amarim:18","p":4,"sure":true,"score":161,"reads":[[468.1,479.6,18,234],[497.2,499.7,235,292]]}
 {"qid":"cn:12659","s":781.8,"e":789.5,"sec":"tanya/likkutei_amarim:18","p":5,"sure":true,"score":77,"reads":[[781.8,789.5,6,138]]}
 {"qid":"cn:12659","s":795.6,"e":798.6,"sec":"tanya/likkutei_amarim:18","p":4,"sure":false,"score":26,"reads":[[795.6,798.6,104,155]]}
-{"qid":"cn:12659","s":802.8,"e":814.5,"sec":"tanya/likkutei_amarim:2","p":5,"sure":true,"score":54,"reads":[[802.8,814.5,461,551]]}
-{"qid":"cn:12659","s":814.8,"e":818.9,"sec":"tanya/likkutei_amarim:2","p":6,"sure":true,"score":54,"reads":[[814.8,818.9,0,54]]}
+{"qid":"cn:12659","s":802.8,"e":814.5,"sec":"tanya/likkutei_amarim:2","p":5,"sure":false,"score":54,"reads":[[802.8,814.5,461,551]]}
+{"qid":"cn:12659","s":814.8,"e":818.9,"sec":"tanya/likkutei_amarim:2","p":6,"sure":false,"score":54,"reads":[[814.8,818.9,0,54]]}
 {"qid":"cn:12659","s":841.9,"e":854.6,"sec":"tanya/likkutei_amarim:18","p":5,"sure":true,"score":112,"reads":[[841.9,854.6,11,201]]}
 {"qid":"cn:12659","s":857.4,"e":864.5,"sec":"tanya/likkutei_amarim:18","p":6,"sure":true,"score":112,"reads":[[857.4,864.5,0,93]]}
-{"qid":"cn:12659","s":1100.7,"e":1111.1,"sec":"tanya/likkutei_amarim:2","p":7,"sure":true,"score":66,"reads":[[1100.7,1111.1,46,164]]}
-{"qid":"cn:12659","s":1112.2,"e":1117.9,"sec":"tanya/likkutei_amarim:2","p":10,"sure":true,"score":72,"reads":[[1112.2,1117.9,0,114]]}
+{"qid":"cn:12659","s":1100.7,"e":1111.1,"sec":"tanya/likkutei_amarim:2","p":7,"sure":false,"score":66,"reads":[[1100.7,1111.1,46,164]]}
+{"qid":"cn:12659","s":1112.2,"e":1117.9,"sec":"tanya/likkutei_amarim:2","p":10,"sure":false,"score":72,"reads":[[1112.2,1117.9,0,114]]}
 {"qid":"cn:12659","s":1859.2,"e":1871.3,"sec":"tanya/likkutei_amarim:18","p":5,"sure":true,"score":161,"reads":[[1859.2,1871.3,0,201]]}
 {"qid":"cn:12659","s":1872.6,"e":2032.7,"sec":"tanya/likkutei_amarim:18","p":6,"sure":true,"score":327,"reads":[[1872.6,1880.6,0,182],[1968.7,1977.1,157,217],[1987.4,2010.1,99,196],[2018.4,2032.7,197,347]]}
 {"qid":"cn:12659","s":2036.7,"e":2088.1,"sec":"tanya/likkutei_amarim:18","p":7,"sure":true,"score":327,"reads":[[2036.7,2049.3,0,143],[2058.6,2061.9,144,216],[2078.1,2088.1,210,375]]}
@@ -1220,7 +1217,7 @@
 {"qid":"cn:12662","s":72.2,"e":533.9,"sec":"tanya/likkutei_amarim:14","p":1,"sure":true,"score":232,"reads":[[72.2,85.6,36,156],[109.2,122.2,157,273],[131.0,151.7,274,480],[166.6,183.6,481,709],[191.7,207.5,710,871],[240.3,246.5,1225,1278],[428.4,455.0,731,1020],[488.5,496.1,1115,1224],[503.7,512.9,1225,1328],[521.3,533.9,1319,1533]]}
 {"qid":"cn:12662","s":597.7,"e":737.1,"sec":"tanya/likkutei_amarim:14","p":2,"sure":true,"score":117,"reads":[[597.7,608.6,0,163],[626.0,635.9,175,364],[709.2,727.4,305,523],[733.8,737.1,524,591]]}
 {"qid":"cn:12662","s":901.9,"e":920.3,"sec":"tanya/likkutei_amarim:14","p":3,"sure":true,"score":88,"reads":[[901.9,920.3,51,268]]}
-{"qid":"cn:12663","s":26.7,"e":38.7,"sec":"tanya/kuntres_acharon:4","p":27,"sure":true,"score":28,"reads":[[26.7,38.7,197,290]]}
+{"qid":"cn:12663","s":26.7,"e":38.7,"sec":"tanya/kuntres_acharon:4","p":27,"sure":false,"score":28,"reads":[[26.7,38.7,197,290]]}
 {"qid":"cn:12663","s":136.9,"e":141.3,"sec":"tanya/likkutei_amarim:13","p":10,"sure":true,"score":28,"reads":[[136.9,141.3,348,414]]}
 {"qid":"cn:12663","s":141.7,"e":161.2,"sec":"tanya/likkutei_amarim:13","p":11,"sure":true,"score":28,"reads":[[141.7,147.2,0,55],[154.5,161.2,56,124]]}
 {"qid":"cn:12663","s":185.1,"e":197.5,"sec":"tanya/likkutei_amarim:13","p":10,"sure":false,"score":22,"reads":[[185.1,197.5,222,311]]}
@@ -1246,7 +1243,7 @@
 {"qid":"cn:12671","s":2615.3,"e":2654.0,"sec":"tanya/shaar_hayichud:חינוך_קטן","p":9,"sure":true,"score":961,"reads":[[2615.3,2636.5,0,433],[2643.0,2654.0,434,685]]}
 {"qid":"cn:12671","s":2654.4,"e":2692.2,"sec":"tanya/shaar_hayichud:חינוך_קטן","p":10,"sure":true,"score":961,"reads":[[2654.4,2692.2,0,651]]}
 {"qid":"cn:12671","s":2725.4,"e":2740.4,"sec":"tanya/igeres_hakodesh:26","p":10,"sure":false,"score":25,"reads":[[2725.4,2740.4,38,121]]}
-{"qid":"cn:12672","s":33.1,"e":40.0,"sec":"tanya/likkutei_amarim:19","p":4,"sure":true,"score":45,"reads":[[33.1,40.0,122,217]]}
+{"qid":"cn:12672","s":33.1,"e":40.0,"sec":"tanya/likkutei_amarim:19","p":4,"sure":false,"score":45,"reads":[[33.1,40.0,122,217]]}
 {"qid":"cn:12672","s":1164.0,"e":1168.8,"sec":"tanya/likkutei_amarim:19","p":14,"sure":false,"score":28,"reads":[[1164.0,1168.8,298,353]]}
 {"qid":"cn:12672","s":1219.6,"e":1349.0,"sec":"tanya/likkutei_amarim:20","p":1,"sure":true,"score":105,"reads":[[1219.6,1245.2,0,274],[1331.7,1335.9,318,384],[1343.6,1349.0,310,395]]}
 {"qid":"cn:12672","s":1639.2,"e":1705.9,"sec":"tanya/likkutei_amarim:20","p":1,"sure":true,"score":40,"reads":[[1639.2,1646.1,44,110],[1699.5,1705.9,196,295]]}
@@ -1482,7 +1479,7 @@
 {"qid":"cn:12763","s":1147.9,"e":1151.9,"sec":"tanya/likkutei_amarim:27","p":14,"sure":true,"score":49,"reads":[[1147.9,1151.9,0,68]]}
 {"qid":"cn:12763","s":1155.0,"e":1217.1,"sec":"tanya/likkutei_amarim:27","p":13,"sure":true,"score":80,"reads":[[1155.0,1166.1,54,138],[1207.1,1217.1,193,258]]}
 {"qid":"cn:12763","s":1223.4,"e":1607.0,"sec":"tanya/likkutei_amarim:27","p":14,"sure":true,"score":169,"reads":[[1223.4,1233.0,0,68],[1240.1,1243.0,69,142],[1257.2,1285.0,11,369],[1587.4,1607.0,148,482]]}
-{"qid":"cn:12767","s":194.8,"e":198.7,"sec":"tanya/likkutei_amarim:26","p":1,"sure":true,"score":52,"reads":[[194.8,198.7,197,255]]}
+{"qid":"cn:12767","s":194.8,"e":198.7,"sec":"tanya/likkutei_amarim:26","p":1,"sure":false,"score":52,"reads":[[194.8,198.7,197,255]]}
 {"qid":"cn:12767","s":569.6,"e":579.6,"sec":"tanya/likkutei_amarim:27","p":1,"sure":false,"score":30,"reads":[[569.6,579.6,17,105]]}
 {"qid":"cn:12767","s":611.1,"e":620.0,"sec":"tanya/likkutei_amarim:26","p":8,"sure":false,"score":22,"reads":[[611.1,620.0,16,154]]}
 {"qid":"cn:12767","s":632.0,"e":639.2,"sec":"tanya/likkutei_amarim:28","p":1,"sure":true,"score":71,"reads":[[632.0,639.2,0,139]]}
@@ -1513,3 +1510,6 @@
 {"qid":"cn:12777","s":1064.8,"e":1071.9,"sec":"tanya/likkutei_amarim:29","p":13,"sure":true,"score":213,"reads":[[1064.8,1071.9,44,225]]}
 {"qid":"cn:12777","s":1072.3,"e":1110.7,"sec":"tanya/likkutei_amarim:29","p":14,"sure":true,"score":213,"reads":[[1072.3,1091.5,0,257],[1106.6,1110.7,258,318]]}
 {"qid":"cn:12780","s":776.8,"e":780.4,"sec":"tanya/likkutei_amarim:29","p":9,"sure":true,"score":56,"reads":[[776.8,780.4,154,209]]}
+{"qid":"cn:12780","s":781.5,"e":1218.4,"sec":"tanya/likkutei_amarim:29","p":10,"sure":true,"score":257,"reads":[[781.5,785.5,0,50],[817.5,826.8,0,196],[1187.7,1195.9,51,266],[1203.0,1218.4,267,490]]}
+{"qid":"cn:12780","s":2015.2,"e":2016.2,"sec":"tanya/likkutei_amarim:29","p":9,"sure":false,"score":16,"reads":[[2015.2,2016.2,6,56]]}
+{"qid":"cn:12780","s":2068.0,"e":2072.9,"sec":"tanya/likkutei_amarim:29","p":10,"sure":true,"score":110,"reads":[[2068.0,2072.9,370,559]]}

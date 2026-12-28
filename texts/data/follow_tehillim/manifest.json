@@ -18,15 +18,15 @@
   "classes": [
    {
     "file": "classes-001.jsonl",
-    "rows": 465
+    "rows": 445
    },
    {
     "file": "classes-002.jsonl",
-    "rows": 464
+    "rows": 442
    },
    {
     "file": "classes-003.jsonl",
-    "rows": 36
+    "rows": 78
    }
   ],
   "visits": [

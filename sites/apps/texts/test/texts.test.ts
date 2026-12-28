@@ -15,7 +15,7 @@ const put = (path: string, value: unknown): void => {
 
 const text = [{ work: 'tanya/x', section: '1', p: 1, id: 'aaaa', text: 'הגהה אבגד', breaks: [5] }, { work: 'tanya/x', section: '2', p: 1, id: 'bbbb', text: 'הוזח' }];
 const visit = (qid: string, sec: string, sure = true): object => ({ qid, s: 1, e: 5, sec, p: 1, sure, score: 90, reads: [[1, 5, 0, 4]] });
-const row = (qid: string, lang: string): object => ({ qid, status: 'timed', lang, audio_url: `https://a/${qid}`, audio_sha256: 'x' });
+const row = (qid: string, lang: string): object => ({ qid, status: 'timed', lang, audio_url: `https://a/${qid}`, audio_sha256: 'x', chapters: [{ sec: 'tanya/x:1', role: 'main' }, ...(qid === 'cn:2' ? [{ sec: 'tanya/x:2', role: 'turns_to' }] : [])] });
 const meta = { files: [{ file: 't.jsonl' }], text_id: textId(text), package: 'seforim-offline@9.9.9', source: 'S', version: 'V', copyright: 'C', license: 'L' };
 const places = (id: string): void => put('data/follow/manifest.json', { text_id: id, files: { classes: [{ file: 'c.jsonl' }], visits: [{ file: 'v.jsonl' }] } });
 const rambam = [{ work: 'rambam', section: 'hakdamah/x', p: 1, id: 'cccc', text: 'אב' }, { work: 'rambam', section: 'mada/deos/1', p: 1, id: 'dddd', text: 'גד' }];
@@ -32,7 +32,7 @@ put('data/follow_rambam/manifest.json', { text_id: textId(rambam), files: { clas
 put('data/t.jsonl', text);
 places(textId(text));
 put('data/follow/c.jsonl', [row('cn:1', 'he'), row('cn:2', 'yi')]);
-put('data/follow/v.jsonl', [visit('cn:1', 'tanya/x:1'), visit('cn:1', 'tanya/x:2', false), visit('cn:2', 'tanya/x:1')]);
+put('data/follow/v.jsonl', [visit('cn:1', 'tanya/x:1'), visit('cn:1', 'tanya/x:2', false), visit('cn:2', 'tanya/x:1'), visit('cn:2', 'tanya/x:2')]);
 
 const out = join(top, 'dist');
 const read = (file: string): TextChapter => JSON.parse(readFileSync(join(out, file), 'utf8')) as TextChapter;
@@ -45,6 +45,10 @@ describe('the files with the texts', () => {
     expect(one?.lines).toEqual([{ id: 'aaaa', p: 1, text: 'הגהה אבגד', breaks: [5] }]);
     expect(one?.classes.map((c) => c.qid)).toEqual(['cn:1']);
     expect(two?.classes).toEqual([]);
+  });
+  it('leaves out a class that only refers to the chapter', () => {
+    const [one, two] = (build(top, out, ['tanya'], ['he', 'yi']).books[0]?.chapters ?? []).map((c) => read(c.file).classes.map((k) => k.qid));
+    expect([one, two]).toEqual([['cn:1', 'cn:2'], []]);
   });
   it('makes a file\'s address from its ids alone', () => {
     const files = (langs: ('he' | 'yi')[]): string[] => (build(top, out, ['tanya'], langs).books[0]?.chapters ?? []).map((c) => c.file);

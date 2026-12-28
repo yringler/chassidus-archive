@@ -12,7 +12,7 @@ export const FOLLOW_INDEX = '/_shared/follow.json';
 
 const made = new WeakMap<Model, ReadonlyMap<number, string>>();
 
-/** By ordinal: the page of the first chapter a class reads from. */
+/** By ordinal: the page of the first chapter a class is on, and not one that it runs over into. */
 export function textPages(model: Model): ReadonlyMap<number, string> {
   const old = made.get(model);
   if (old) return old;
@@ -20,7 +20,7 @@ export function textPages(model: Model): ReadonlyMap<number, string> {
   for (const c of model.follow?.values() ?? []) {
     if (!c.page) continue;
     for (const k of c.classes) {
-      const at = k.visits[0]?.s;
+      const at = k.role === 'main' ? k.visits[0]?.s : undefined;
       if (at !== undefined && at < (first.get(k.o)?.at ?? Infinity)) first.set(k.o, { at, page: c.page });
     }
   }

@@ -8,62 +8,62 @@
  },
  "counts": {
   "en_timed": 39,
-  "he_none": 9,
-  "he_timed": 537,
-  "yi_none": 4,
-  "yi_timed": 601
+  "he_none": 15,
+  "he_timed": 531,
+  "yi_none": 6,
+  "yi_timed": 599
  },
  "files": {
   "classes": [
    {
     "file": "classes-001.jsonl",
-    "rows": 437
+    "rows": 426
    },
    {
     "file": "classes-002.jsonl",
-    "rows": 505
+    "rows": 486
    },
    {
     "file": "classes-003.jsonl",
-    "rows": 248
+    "rows": 278
    }
   ],
   "visits": [
    {
     "file": "visits-001.jsonl",
-    "rows": 1283
+    "rows": 1279
    },
    {
     "file": "visits-002.jsonl",
-    "rows": 1200
+    "rows": 1202
    },
    {
     "file": "visits-003.jsonl",
-    "rows": 1145
+    "rows": 1138
    },
    {
     "file": "visits-004.jsonl",
-    "rows": 1184
+    "rows": 1190
    },
    {
     "file": "visits-005.jsonl",
-    "rows": 1154
-   },
-   {
-    "file": "visits-006.jsonl",
     "rows": 1150
    },
    {
+    "file": "visits-006.jsonl",
+    "rows": 1154
+   },
+   {
     "file": "visits-007.jsonl",
-    "rows": 1143
+    "rows": 1134
    },
    {
     "file": "visits-008.jsonl",
-    "rows": 1048
+    "rows": 1057
    },
    {
     "file": "visits-009.jsonl",
-    "rows": 611
+    "rows": 577
    }
   ],
   "held": []

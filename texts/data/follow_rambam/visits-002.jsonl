@@ -1,7 +1,7 @@
 {"qid":"rid:13692","s":406.3,"e":427.6,"sec":"rambam:hafla/shevuos/2","p":9,"sure":true,"score":377,"reads":[[406.3,427.6,0,221]]}
 {"qid":"rid:13692","s":478.5,"e":496.0,"sec":"rambam:hafla/shevuos/2","p":11,"sure":true,"score":245,"reads":[[478.5,496.0,155,388]]}
 {"qid":"rid:13692","s":496.2,"e":573.4,"sec":"rambam:hafla/shevuos/2","p":12,"sure":true,"score":245,"reads":[[496.2,526.9,0,399],[534.2,556.1,400,626],[566.6,573.4,627,736]]}
-{"qid":"rid:13692","s":624.7,"e":638.0,"sec":"rambam:hafla/shevuos/3","p":10,"sure":true,"score":52,"reads":[[624.7,638.0,145,289]]}
+{"qid":"rid:13692","s":624.7,"e":638.0,"sec":"rambam:hafla/shevuos/3","p":10,"sure":false,"score":52,"reads":[[624.7,638.0,145,289]]}
 {"qid":"rid:13692","s":660.8,"e":683.3,"sec":"rambam:hafla/shevuos/2","p":15,"sure":true,"score":80,"reads":[[660.8,683.3,256,387]]}
 {"qid":"rid:13692","s":683.6,"e":692.2,"sec":"rambam:hafla/shevuos/2","p":16,"sure":true,"score":80,"reads":[[683.6,692.2,0,145]]}
 {"qid":"rid:13692","s":728.1,"e":745.1,"sec":"rambam:hafla/shevuos/2","p":17,"sure":true,"score":213,"reads":[[728.1,745.1,200,390]]}
@@ -142,7 +142,7 @@
 {"qid":"rid:13709","s":460.2,"e":489.4,"sec":"rambam:tahara/tumas_mes/20","p":3,"sure":true,"score":261,"reads":[[460.2,489.4,101,231]]}
 {"qid":"rid:13709","s":520.7,"e":590.6,"sec":"rambam:tahara/tumas_mes/20","p":4,"sure":true,"score":56,"reads":[[520.7,523.3,19,79],[588.4,590.6,112,165]]}
 {"qid":"rid:13709","s":857.3,"e":1173.3,"sec":"rambam:tahara/tumas_mes/20","p":5,"sure":true,"score":120,"reads":[[857.3,864.1,461,527],[938.3,943.1,686,766],[951.3,962.5,767,827],[983.2,993.8,778,879],[1023.3,1034.1,880,942],[1168.6,1173.3,1141,1198]]}
-{"qid":"rid:13709","s":1248.1,"e":1266.3,"sec":"rambam:tahara/tumas_mes/21","p":8,"sure":true,"score":48,"reads":[[1248.1,1266.3,247,340]]}
+{"qid":"rid:13709","s":1248.1,"e":1266.3,"sec":"rambam:tahara/tumas_mes/21","p":8,"sure":false,"score":48,"reads":[[1248.1,1266.3,247,340]]}
 {"qid":"rid:13709","s":1357.3,"e":1424.6,"sec":"rambam:tahara/tumas_mes/20","p":6,"sure":true,"score":318,"reads":[[1357.3,1367.6,732,811],[1416.0,1424.6,840,908]]}
 {"qid":"rid:13709","s":1424.6,"e":1670.6,"sec":"rambam:tahara/tumas_mes/20","p":7,"sure":true,"score":318,"reads":[[1424.6,1434.8,0,57],[1475.1,1478.0,64,118],[1540.4,1550.3,119,248],[1576.3,1614.9,249,485],[1646.2,1670.6,486,671]]}
 {"qid":"rid:13709","s":1726.8,"e":2020.7,"sec":"rambam:tahara/tumas_mes/20","p":8,"sure":true,"score":318,"reads":[[1726.8,1735.6,74,149],[1765.4,1780.8,140,221],[1831.8,1836.9,312,359],[1920.8,1933.4,491,561],[2013.6,2020.7,642,742]]}
@@ -1103,7 +1103,7 @@
 {"qid":"rid:13798","s":934.3,"e":1068.3,"sec":"rambam:mishpatim/malveh_veloveh/19","p":6,"sure":true,"score":150,"reads":[[934.3,960.6,0,134],[968.2,982.0,121,206],[996.6,1005.8,193,290],[1042.3,1045.8,342,416],[1059.6,1068.3,403,489]]}
 {"qid":"rid:13798","s":1175.8,"e":1300.5,"sec":"rambam:mishpatim/malveh_veloveh/19","p":7,"sure":true,"score":127,"reads":[[1175.8,1179.6,8,63],[1202.6,1211.7,50,141],[1225.0,1230.7,142,213],[1264.0,1266.4,214,263],[1297.7,1300.5,264,328]]}
 {"qid":"rid:13798","s":1417.4,"e":1589.5,"sec":"rambam:mishpatim/malveh_veloveh/19","p":8,"sure":true,"score":128,"reads":[[1417.4,1421.4,596,651],[1481.7,1484.0,519,573],[1541.8,1555.8,563,651],[1563.9,1576.6,652,740],[1585.8,1589.5,741,811]]}
-{"qid":"rid:13798","s":1607.7,"e":1620.0,"sec":"rambam:hakdamah/mesiras_hatorah","p":11,"sure":true,"score":41,"reads":[[1607.7,1620.0,28,234]]}
+{"qid":"rid:13798","s":1607.7,"e":1620.0,"sec":"rambam:hakdamah/mesiras_hatorah","p":11,"sure":false,"score":41,"reads":[[1607.7,1620.0,28,234]]}
 {"qid":"rid:13798","s":1674.5,"e":1798.6,"sec":"rambam:mishpatim/malveh_veloveh/19","p":8,"sure":true,"score":69,"reads":[[1674.5,1678.1,766,849],[1730.9,1759.5,759,921],[1790.0,1798.6,988,1063]]}
 {"qid":"rid:13799","s":177.5,"e":224.0,"sec":"rambam:mishpatim/malveh_veloveh/20","p":1,"sure":true,"score":152,"reads":[[177.5,190.8,194,353],[202.4,208.9,354,441],[215.6,224.0,442,521]]}
 {"qid":"rid:13799","s":388.0,"e":510.0,"sec":"rambam:mishpatim/malveh_veloveh/20","p":2,"sure":true,"score":139,"reads":[[388.0,399.8,240,341],[430.1,441.6,416,517],[467.8,484.3,518,606],[499.7,510.0,622,739]]}
@@ -1224,7 +1224,7 @@
 {"qid":"rid:13813","s":780.6,"e":918.5,"sec":"rambam:shoftim/edus/11","p":8,"sure":true,"score":177,"reads":[[780.6,789.5,40,134],[804.5,811.6,135,227],[908.0,918.5,313,438]]}
 {"qid":"rid:13813","s":964.5,"e":1039.4,"sec":"rambam:shoftim/edus/11","p":9,"sure":true,"score":177,"reads":[[964.5,983.0,0,145],[1034.7,1039.4,146,253]]}
 {"qid":"rid:13813","s":1128.6,"e":1211.9,"sec":"rambam:shoftim/edus/11","p":10,"sure":true,"score":81,"reads":[[1128.6,1139.4,49,151],[1155.8,1167.2,140,221],[1183.4,1211.9,210,380]]}
-{"qid":"rid:13813","s":1264.9,"e":1271.9,"sec":"rambam:mada/teshuvah/3","p":6,"sure":true,"score":49,"reads":[[1264.9,1271.9,9,78]]}
+{"qid":"rid:13813","s":1264.9,"e":1271.9,"sec":"rambam:mada/teshuvah/3","p":6,"sure":false,"score":49,"reads":[[1264.9,1271.9,9,78]]}
 {"qid":"rid:13814","s":49.7,"e":367.9,"sec":"rambam:shoftim/edus/12","p":1,"sure":true,"score":215,"reads":[[49.7,64.2,0,118],[165.8,178.7,261,373],[193.4,198.1,374,455],[224.2,240.9,503,641],[250.1,265.2,642,776],[334.6,344.3,1044,1136],[352.8,367.9,1137,1197]]}
 {"qid":"rid:13814","s":391.1,"e":703.7,"sec":"rambam:shoftim/edus/12","p":2,"sure":true,"score":347,"reads":[[391.1,396.7,48,136],[514.2,516.5,457,507],[531.3,534.3,508,563],[569.9,577.1,564,646],[596.0,609.3,653,773],[683.5,703.7,861,991]]}
 {"qid":"rid:13814","s":736.2,"e":826.3,"sec":"rambam:shoftim/edus/12","p":3,"sure":true,"score":347,"reads":[[736.2,756.7,0,153],[803.8,826.3,214,343]]}
@@ -1268,7 +1268,6 @@
 {"qid":"rid:13819","s":501.4,"e":504.4,"sec":"rambam:shoftim/edus/17","p":4,"sure":false,"score":24,"reads":[[501.4,504.4,6,57]]}
 {"qid":"rid:13819","s":631.4,"e":650.9,"sec":"rambam:shoftim/edus/17","p":5,"sure":false,"score":24,"reads":[[631.4,650.9,0,141]]}
 {"qid":"rid:13819","s":782.6,"e":790.5,"sec":"rambam:shoftim/edus/17","p":7,"sure":false,"score":24,"reads":[[782.6,790.5,145,197]]}
-{"qid":"rid:13840","s":490.1,"e":493.5,"sec":"rambam:zemanim/shabbos/24","p":5,"sure":true,"score":34,"reads":[[490.1,493.5,625,675]]}
-{"qid":"rid:14047","s":28.0,"e":36.8,"sec":"rambam:zemanim/shabbos/27","p":1,"sure":true,"score":38,"reads":[[28.0,36.8,54,137]]}
-{"qid":"rid:14116","s":21.3,"e":39.3,"sec":"rambam:zemanim/shabbos/29","p":1,"sure":true,"score":37,"reads":[[21.3,39.3,94,171]]}
-{"qid":"rid:14324","s":372.6,"e":637.4,"sec":"rambam:mada/avodah_zarah/2","p":3,"sure":true,"score":41,"reads":[[372.6,378.2,1204,1249],[634.6,637.4,530,579]]}
+{"qid":"rid:14364","s":202.2,"e":217.4,"sec":"rambam:zemanim/megillah_chanukah/1","p":3,"sure":true,"score":54,"reads":[[202.2,211.6,276,350],[214.5,217.4,397,464]]}
+{"qid":"rid:14364","s":431.3,"e":433.0,"sec":"rambam:zemanim/megillah_chanukah/2","p":7,"sure":false,"score":29,"reads":[[431.3,433.0,0,65]]}
+{"qid":"rid:14364","s":433.1,"e":436.0,"sec":"rambam:zemanim/megillah_chanukah/2","p":7,"sure":false,"score":28,"reads":[[433.1,436.0,0,65]]}

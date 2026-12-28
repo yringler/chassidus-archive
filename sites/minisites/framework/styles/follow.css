@@ -49,3 +49,6 @@ span.tn-pn { text-align: center; cursor: auto; }
 .tn-pick:hover, .tn-pick[aria-current] { background: var(--wa-color-surface-raised); }
 .tn-pick small { color: var(--wa-color-text-quiet); }
 .tn-wait { font: 1rem/1.5 var(--wa-font-family-body); color: var(--wa-color-text-quiet); text-align: center; padding-block: 3rem; }
+.tn-class .tn-where { flex: 1 1 100%; color: var(--wa-color-text-quiet); }
+.tn-back { font: inherit; color: var(--wa-color-text-link); background: none; border: 0; padding: .25rem .1rem; min-block-size: 0; block-size: auto; text-decoration: underline; cursor: pointer; }
+.tn-else { font-size: .9rem; font-weight: 600; margin: .75rem 0 .1rem; padding-inline: .5rem; color: var(--wa-color-text-quiet); }

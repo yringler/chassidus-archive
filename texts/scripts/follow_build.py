@@ -5,6 +5,7 @@ With `--book torah_or`, the same for Torah Or in data/follow_torah_or/ (../docs/
     python3 texts/scripts/follow_build.py write --cache DIR                  # those files -> data/follow/
     python3 texts/scripts/follow_build.py place|write --cache DIR --held     # only the classes update.py held readings of
     python3 texts/scripts/follow_build.py place|write --cache DIR --spoken en   # only the English classes
+    python3 texts/scripts/follow_build.py roles [--book all]                 # the committed places again: which are sure, and what each class does in a chapter
     python3 texts/scripts/follow_build.py learn --cache DIR                  # data/follow/model-*.json, from the classes already placed
 
 `place` needs the transcripts: it fetches those that are not in DIR from the public address and checks their SHA-256.
@@ -38,6 +39,12 @@ VERSION = "1"
 SURE = books.Tanya.sure              # a hit's score from which chance is ruled out (../docs/follow.md, "How sure")
 VISIT = 600                          # seconds: later than this, the same paragraph is a new visit
 SHORT = 24                           # letters, about six words: most doubtful readings in the samples were shorter
+# A verse or a phrase that two chapters share matches both, so a chapter that nothing else speaks for needs a higher score than a place
+# in the chapter a class is on (../docs/follow-roles.md, "The limits").
+ELSEWHERE = {"turns_to": 80, "runs_on": 50, "main": 50}          # "main": only when the catalogs don't name it
+LEARNED = 180                        # seconds: a class that stays less than this in the chapter before or after its own only refers to it
+NEAR = 3                             # paragraphs from a chapter's end or beginning that count as reading into the next one
+TAKES_OVER = 2                       # another chapter read this many times longer than the catalog's is what the class is on, too
 SHARD = 240_000
 
 
@@ -200,27 +207,112 @@ def shards(folder, name, rows):
     return files
 
 
-def summary(vs):
+def seconds(vs):
+    return sum(r[1] - r[0] for v in vs for r in v["reads"])
+
+
+def roles(vs, catalog, chapters, ends):
+    """What a class does in each chapter it has a place in (../docs/follow-roles.md) -> {sec: role}. `chapters`: {sec: how many
+    paragraphs}, in the order of the book. `ends`: the length of the recording.
+
+    main      it is on this chapter: the catalogs say so, or, when they don't, it reads most from it
+    runs_on   it goes on into this chapter from the one before, or finishes this one and goes on to the next
+    turns_to  it is on another chapter, and only refers to this one: he opens it and reads from it, or touches it at the edge
+    """
+    at = {k: i for i, k in enumerate(chapters)}
+    secs = {}
+    for v in vs:
+        secs.setdefault(v["sec"], []).append(v)
+    if not secs:
+        return {}
+    long = {k: seconds(x) for k, x in secs.items()}
+    stays = collections.Counter()          # from a place to the next one: he explains between the readings
+    for v, after in zip(vs, [*(v["s"] for v in vs[1:]), ends]):
+        stays[v["sec"]] += after - v["s"]
+    most = max(long, key=long.get)
+    out = {k: "main" for k in secs if k in catalog}
+    if not out or (long[most] > TAKES_OVER * max(long[k] for k in out) and max(v["score"] for v in secs[most]) >= ELSEWHERE["turns_to"]):
+        out[most] = "main"
+
+    def before(a, b):
+        """Chapter `a` is read before `b`, but for a line or so."""
+        begins = min(v["s"] for v in secs[b])
+        return seconds(v for v in secs[a] if v["s"] > begins) <= 0.2 * long[a]
+
+    def next_to(c, k):
+        step, ps = at[c] - at[k], [v["p"] for v in secs[c]]
+        return stays[c] >= LEARNED and ((step == 1 and min(ps) <= NEAR and before(k, c)) or (step == -1 and max(ps) > chapters[c] - NEAR and before(c, k)))
+    while more := [c for c in secs if c not in out and any(next_to(c, k) for k in out)]:
+        out.update((c, "runs_on") for c in more)
+    return {k: out.get(k, "turns_to") for k in secs}
+
+
+def settle(vs, catalog, chapters, ends):
+    """Take `sure` off the places in a chapter whose best score is too low for what the class does there -> the roles of the others."""
+    while True:
+        sure = [v for v in vs if v["sure"]]
+        role = roles(sure, catalog, chapters, ends)
+        weak = {k for k, r in role.items() if k not in catalog and max(v["score"] for v in sure if v["sec"] == k) < ELSEWHERE[r]}
+        if not weak:
+            return role
+        for v in sure:
+            v["sure"] = v["sec"] not in weak
+
+
+def summary(vs, role):
     """What a class's row says of its visits: from the sure ones, except `visits`."""
     secs = collections.OrderedDict()
     sure = [v for v in vs if v["sure"]]
     for v in sure:
-        paras = secs.setdefault(v["sec"], {})
-        paras.setdefault(v["p"], v["s"])
-    return {"first": sure[0]["s"] if sure else None, "read_s": round(sum(r[1] - r[0] for v in sure for r in v["reads"])), "visits": len(vs),
-            "chapters": [{"sec": k, "paras": len(v), "p0": min(v), "p1": max(v), "s": min(v.values())} for k, v in secs.items()]}
+        secs.setdefault(v["sec"], []).append(v)
+    return {"first": sure[0]["s"] if sure else None, "read_s": round(seconds(sure)), "visits": len(vs),
+            "chapters": [{"sec": k, "role": role[k], "paras": len({v["p"] for v in x}), "p0": min(v["p"] for v in x), "p1": max(v["p"] for v in x),
+                          "s": min(v["s"] for v in x), "read_s": round(seconds(x))} for k, x in secs.items()]}
 
 
 def class_rows(d, book, texts):
     """A placed class -> its row, and its visits (none when no place is sure)."""
     assert d.get("text_id", book.text_id) == book.text_id, f"{d['qid']}: placed in another version of the text; run place again"
     vs = moves(lasting(d["visits"], texts), d["lang"], book.sure)
-    s = summary(vs)
+    s = summary(vs, settle(vs, d["catalog"], book.lengths, d["audio_s"]))
     secs = [c["sec"] for c in s["chapters"]]
-    head = {"qid": d["qid"], "status": "timed" if secs else "unusable" if d["grade"] == "D" else "none",
-            "lang": (spoken := d.get("spoken", d["lang"])), **({"by": d["lang"]} if spoken != d["lang"] else {}), **{k: d[k] for k in ("content_id", "audio_url", "audio_sha256", "audio_s")}, **s,
-            "catalog_agrees": any(k in d["catalog"] for k in secs) if secs and d["catalog"] else None}
+    status = "timed" if secs else "unusable" if d["grade"] == "D" else "none"
+    head = {"qid": d["qid"], "status": status, "lang": (spoken := d.get("spoken", d["lang"])), **({"by": d["lang"]} if spoken != d["lang"] else {}),
+            **{k: d[k] for k in ("content_id", "audio_url", "audio_sha256", "audio_s")}, **s, "catalog_agrees": agrees(secs, d["catalog"])}
     return head, [{"qid": d["qid"], **{k: v[k] for k in ("s", "e", "sec", "p", "sure", "score", "reads")}} for v in vs] if secs else []
+
+
+def agrees(secs, catalog):
+    return any(k in catalog for k in secs) if secs and catalog else None
+
+
+def again(a):
+    """`roles`: the committed places of a book, or of all, by the rules and the catalogs of today. Needs the texts and no transcript."""
+    given = {t["qid"]: t for t in sources.targets()}
+    for name in (books.BOOKS if a.book == "all" else [a.book]):
+        book = books.BOOKS[name]()
+        folder = os.path.join(DATA, book.folder)
+        texts = {(f"{x['work']}:{x['section']}", x["p"]): x["text"] for x in book.paras}
+        heads, visits, held = read(folder)
+        by = {}
+        for v in visits:
+            by.setdefault(v["qid"], []).append(v)
+        out, kept = [], []
+        for h in heads:
+            if h["status"] != "timed":
+                out.append(h)
+                continue
+            vs, was = by[h["qid"]], {c["sec"]: c for c in h["chapters"]}
+            words = [sum(len(spans(texts[v["sec"], v["p"]][r[2]:r[3]])) for r in v["reads"]) for v in vs]
+            vs = moves([{**v, "words": n} for v, n in zip(vs, words)], h.get("by", h["lang"]), book.sure)
+            # A class the catalogs no longer have keeps the chapters they gave it.
+            catalog = book.catalog(given[h["qid"]]) if h["qid"] in given else [k for k, c in was.items() if c.get("role") == "main"]
+            s = summary(vs, settle(vs, catalog, book.lengths, h["audio_s"]))
+            secs = [c["sec"] for c in s["chapters"]]
+            out.append({**h, **s, "status": "timed" if secs else "none", "catalog_agrees": agrees(secs, catalog)})
+            if secs:
+                kept += [{k: x for k, x in v.items() if k != "words"} for v in vs]
+        save(folder, book, out, kept, held)
 
 
 def read(folder):
@@ -308,9 +400,9 @@ def save_model(lang, heard, often, said, n):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=["place", "write", "learn"])
-    ap.add_argument("--cache", required=True)
-    ap.add_argument("--book", choices=list(books.BOOKS), default="tanya")
+    ap.add_argument("do", choices=["place", "write", "roles", "learn"])
+    ap.add_argument("--cache", help="place, write, learn: where the transcripts and the placed classes are")
+    ap.add_argument("--book", choices=[*books.BOOKS, "all"], default="tanya", help="all: only with roles")
     ap.add_argument("--part", default="1/1")
     ap.add_argument("--qids", help="place, write: only these classes, with commas between")
     ap.add_argument("--spoken", choices=["he", "yi", "en"], help="place, write: only the classes in this language")
@@ -318,4 +410,6 @@ if __name__ == "__main__":
     ap.add_argument("--classes", type=int, default=60, help="learn: how many classes of each language")
     ap.add_argument("--langs", default="he,yi")
     a = ap.parse_args()
-    {"place": place, "write": write, "learn": learn}[a.do](a)
+    if a.do != "roles" and (not a.cache or a.book == "all"):
+        ap.error("place, write and learn need --cache, and one book")
+    {"place": place, "write": write, "roles": again, "learn": learn}[a.do](a)

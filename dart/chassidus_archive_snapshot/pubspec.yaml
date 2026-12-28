@@ -17,7 +17,7 @@ environment:
 resolution: workspace
 
 dev_dependencies:
-  chassidus_archive_data: ^1.0.0
+  chassidus_archive_data: ^1.2.0
   lints: ^6.0.0
   test: ^1.25.0
 

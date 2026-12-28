@@ -51,7 +51,9 @@ def moved(old, new, folder):
         if h["status"] != "timed":
             out.append(h)
             continue
-        s = F.summary(of.get(h["qid"], []))
+        vs, role = of.get(h["qid"], []), {c["sec"]: c["role"] for c in h["chapters"]}
+        # What he does in a chapter doesn't change with its text; a place that moved to another chapter only reads from it.
+        s = F.summary(vs, {v["sec"]: role.get(v["sec"], "turns_to") for v in vs})
         lost = not s["chapters"]
         out.append({**h, **s, **({"status": "none", "catalog_agrees": None} if lost else {})})
         if lost:

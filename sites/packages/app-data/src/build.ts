@@ -178,7 +178,8 @@ export function contentsOf(book: string, chapters: readonly FollowChapter[], sub
     const under = c.part && numbered && parent?.facet === 'section' && parent.label_en !== c.part.en ? child(part.nodes, parent.sid, [parent.label_en, parent.label_he]) : part;
     under.chapters.push({
       sec: c.sec,
-      name: numbered || !c.title_he ? [subject?.label_en ?? null, subject?.label_he ?? c.title_he] : [null, c.title_he],
+      // An introduction goes by the archive's name for it, which is in both languages; a maamar by its first words.
+      name: numbered || !c.title_he || subject?.level === 'front_matter' ? [subject?.label_en ?? null, subject?.label_he ?? c.title_he] : [null, c.title_he],
       n: numbered ? subject.n! : null,
       ...place(c.sec),
     });
@@ -267,9 +268,11 @@ export function build(data: string, notes: string, texts: string, out: string): 
       if (size > 0 && size + bytes > TEXT_PACK) closeText();
       open[c.sec] = value;
       size += bytes;
+      const over = c.classes.flatMap((k) => (k.role === 'runs_on' && k.on && at.has(k.o) ? [[at.get(k.o)!, k.on] as const] : []));
       places.set(c.sec, {
         pack: textPacks, classes: classes.map(([i]) => i),
         opens: c.classes.flatMap((k) => (at.has(k.o) && firstOf(k) === start.get(k.o) ? [at.get(k.o)!] : [])),
+        ...(over.length ? { over } : {}),
       });
     }
     contents.books.push(contentsOf(book, chapters, d.subjects, (sec) => places.get(sec)!));

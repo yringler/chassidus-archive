@@ -82,6 +82,8 @@ export interface AppPlace {
   classes: number[];
   /** Of `classes`, those that read this chapter before any other: what they say before it is their introduction. */
   opens: number[];
+  /** Of `classes`, those that are on the chapter before or after this one (its `sec`) and only go on into this, or finish it first. Absent when none are. */
+  over?: (readonly [recording: number, sec: string])[];
 }
 /** `n`: its number, when it has no name of its own. */
 export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; n: number | null }

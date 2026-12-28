@@ -2,7 +2,7 @@
  * "Follow along with the text": what the page (`site:text`) and its browser code (client/follow.ts) share: the shape of
  * the shards and the words. Kept out of i18n.ts, whose every string is in the bundle each page loads.
  */
-import type { FollowRead, TextChapter } from '@tlt/data/types';
+import type { FollowRead, FollowRole, TextChapter } from '@tlt/data/types';
 import type { RowData } from './row';
 
 /** A class that reads here: its row, and when it leaves for another chapter. */
@@ -12,6 +12,11 @@ export interface FollowRow {
   x: [string, string] | null;
   /** `[second, index in `chapters`]`. */
   a: [number, number][];
+  /** What it does here, and unless that is `main` the chapter it is on (an index in `chapters`). */
+  w: FollowRole;
+  on: number | null;
+  /** From which second to which it stays here. */
+  t: [number, number][];
 }
 /** With its visits `[s, e, p, reads]`, which come with the text (`TextChapter`). */
 export interface FollowClass extends FollowRow {
@@ -32,7 +37,7 @@ const FADE = 180;
 
 export type Place =
   | { k: 'before'; first: number }
-  | { k: 'away'; chapter: number }
+  | { k: 'away'; chapter: number; back: number | null }
   | { k: 'here'; p: number; read: FollowRead; how: 'reading' | 'recent' | 'old'; ago: number };
 
 /** Where a class is at second `at`. */
@@ -41,13 +46,35 @@ export function placeAt(c: Pick<FollowClass, 'v' | 'a'>, at: number): Place {
   for (const x of c.v) if (x[0] <= at) v = x;
   let away: [number, number] | undefined;
   for (const x of c.a) if (x[0] <= at) away = x;
-  if (away && (!v || away[0] > v[0])) return { k: 'away', chapter: away[1] };
+  if (away && (!v || away[0] > v[0])) return { k: 'away', chapter: away[1], back: c.v.find((x) => x[0] > at)?.[0] ?? null };
   if (!v) return { k: 'before', first: c.v[0]?.[0] ?? 0 };
   let read = v[3][0] as FollowRead;
   for (const r of v[3]) if (r[0] <= at) read = r;
   const ago = Math.max(0, at - read[1]);
   return { k: 'here', p: v[2], read, how: ago <= HOLD ? 'reading' : ago <= FADE ? 'recent' : 'old', ago };
 }
+
+/** A class on this chapter that spends less than this in another one first is said to begin here, and starts at its beginning. */
+const LEAD = 180;
+
+/**
+ * Where in a class this chapter is. `all`: from its beginning. `later`: after another chapter. `until`: only at first, and then another
+ * chapter.
+ */
+export type Where = { k: 'all' } | { k: 'later'; chapter: number; at: number } | { k: 'until'; chapter: number; at: number };
+export function whereIn(c: Pick<FollowRow, 'a' | 'w' | 'on' | 't'>): Where {
+  const at = c.t[0]?.[0] ?? 0;
+  const first = c.a.find(([s]) => s < at);
+  if (c.w === 'main') return first && at - first[0] >= LEAD ? { k: 'later', chapter: first[1], at } : { k: 'all' };
+  const chapter = c.on ?? c.a[0]?.[1] ?? 0;
+  return first ? { k: 'later', chapter, at } : { k: 'until', chapter, at: c.t.at(-1)?.[1] ?? 0 };
+}
+/** The second to start a class at so that it is in this chapter, or null when it begins here. */
+export const startIn = (w: Where): number | null => (w.k === 'later' ? w.at : null);
+
+/** What plays on after a class: the same teacher's classes on this chapter, without those that only run over into it. */
+export const queueOf = <T extends Pick<FollowRow, 'r' | 'w'>>(all: readonly T[], c: T): T[] =>
+  all.filter((x) => x === c || (x.w === 'main' && !!x.r.p && x.r.sp === c.r.sp));
 
 /** The classes with their places: those of the page whose very file was timed. */
 export function joinPlaces(rows: readonly FollowRow[], text: Pick<TextChapter, 'classes'>): FollowClass[] {
@@ -93,6 +120,14 @@ export const FOLLOW = {
   notYet: ['Not reading yet · first reading at {}', 'עדיין לא קורא · קריאה ראשונה ב־{}'],
   nowIn: ['Now in {}', 'עכשיו ב{}'],
   open: ['Open it', 'מעבר לשם'],
+  // Where in a class this chapter is ({c}: the other chapter): in a row of the list, and over the text.
+  elsewhere: ['Classes on what comes before or after, that go on into this', 'שיעורים על מה שלפני או אחרי, שנכנסים גם לכאן'],
+  later: ['{c}, then here from {}', '{c}, וכאן מ־{}'],
+  until: ['Here until {}, then {c}', 'כאן עד {}, ואחר כך {c}'],
+  laterLine: ['This class reads {c} first, and reaches this text at {}.', 'השיעור קורא תחילה {c}, ומגיע לכאן ב־{}.'],
+  untilLine: ['This class reads here until {}, and then {c}.', 'השיעור קורא כאן עד {}, ואחר כך {c}.'],
+  start: ['From the beginning', 'מתחילת השיעור'],
+  backAt: ['here at {}', 'כאן ב־{}'],
   other: ['Another class is playing', 'מתנגן שיעור אחר'],
   back: ['Back to the place', 'חזרה למקום'],
   playFrom: ['Play from {}', 'ניגון מ־{}'],

@@ -518,8 +518,8 @@
 {"qid":"rid:13615","s":1807.8,"e":1811.2,"sec":"rambam:hakdamah/tochen_hachibur","p":140,"sure":true,"score":82,"reads":[[1807.8,1811.2,62,100]]}
 {"qid":"rid:13615","s":1813.4,"e":1820.2,"sec":"rambam:hakdamah/tochen_hachibur","p":141,"sure":true,"score":82,"reads":[[1813.4,1820.2,0,54]]}
 {"qid":"rid:13615","s":1823.2,"e":1837.0,"sec":"rambam:hakdamah/tochen_hachibur","p":142,"sure":true,"score":82,"reads":[[1823.2,1837.0,0,82]]}
-{"qid":"rid:13616","s":32.8,"e":60.1,"sec":"rambam:hakdamah/tochen_hachibur","p":118,"sure":true,"score":69,"reads":[[32.8,60.1,0,108]]}
-{"qid":"rid:13616","s":60.2,"e":102.6,"sec":"rambam:hakdamah/tochen_hachibur","p":119,"sure":true,"score":69,"reads":[[60.2,66.2,0,94],[90.9,102.6,106,147]]}
+{"qid":"rid:13616","s":32.8,"e":60.1,"sec":"rambam:hakdamah/tochen_hachibur","p":118,"sure":false,"score":69,"reads":[[32.8,60.1,0,108]]}
+{"qid":"rid:13616","s":60.2,"e":102.6,"sec":"rambam:hakdamah/tochen_hachibur","p":119,"sure":false,"score":69,"reads":[[60.2,66.2,0,94],[90.9,102.6,106,147]]}
 {"qid":"rid:13616","s":126.0,"e":154.4,"sec":"rambam:mada/yesodei_hatorah/1","p":1,"sure":true,"score":249,"reads":[[126.0,154.4,0,212]]}
 {"qid":"rid:13616","s":175.5,"e":183.7,"sec":"rambam:mada/yesodei_hatorah/1","p":2,"sure":true,"score":249,"reads":[[175.5,183.7,0,88]]}
 {"qid":"rid:13616","s":184.7,"e":220.8,"sec":"rambam:mada/yesodei_hatorah/1","p":3,"sure":true,"score":249,"reads":[[184.7,220.8,0,288]]}
@@ -542,7 +542,7 @@
 {"qid":"rid:13617","s":606.8,"e":649.5,"sec":"rambam:mada/yesodei_hatorah/2","p":9,"sure":true,"score":284,"reads":[[606.8,637.1,0,228],[644.5,649.5,229,280]]}
 {"qid":"rid:13617","s":681.6,"e":895.3,"sec":"rambam:mada/yesodei_hatorah/2","p":10,"sure":true,"score":571,"reads":[[681.6,707.1,0,244],[737.4,752.7,297,436],[760.7,762.9,442,506],[770.9,787.3,507,602],[811.1,816.4,611,716],[846.7,857.9,778,900],[869.5,877.1,901,1035],[887.3,895.3,1027,1128]]}
 {"qid":"rid:13617","s":926.8,"e":932.9,"sec":"rambam:mada/yesodei_hatorah/2","p":11,"sure":true,"score":571,"reads":[[926.8,932.9,0,144]]}
-{"qid":"rid:13617","s":967.9,"e":970.8,"sec":"rambam:mada/yesodei_hatorah/4","p":10,"sure":true,"score":41,"reads":[[967.9,970.8,270,343]]}
+{"qid":"rid:13617","s":967.9,"e":970.8,"sec":"rambam:mada/yesodei_hatorah/4","p":10,"sure":false,"score":41,"reads":[[967.9,970.8,270,343]]}
 {"qid":"rid:13618","s":30.8,"e":85.8,"sec":"rambam:mada/yesodei_hatorah/3","p":2,"sure":true,"score":41,"reads":[[30.8,39.3,5,85],[82.5,85.8,256,311]]}
 {"qid":"rid:13618","s":97.3,"e":127.5,"sec":"rambam:mada/yesodei_hatorah/3","p":1,"sure":true,"score":464,"reads":[[97.3,107.3,672,828],[116.8,127.5,810,965]]}
 {"qid":"rid:13618","s":141.7,"e":181.0,"sec":"rambam:mada/yesodei_hatorah/3","p":2,"sure":true,"score":464,"reads":[[141.7,181.0,5,336]]}
@@ -564,8 +564,8 @@
 {"qid":"rid:13619","s":814.1,"e":882.5,"sec":"rambam:mada/yesodei_hatorah/4","p":7,"sure":true,"score":795,"reads":[[814.1,828.3,0,140],[835.3,846.2,141,266],[853.5,882.5,267,483]]}
 {"qid":"rid:13619","s":889.1,"e":1020.3,"sec":"rambam:mada/yesodei_hatorah/4","p":8,"sure":true,"score":795,"reads":[[889.1,924.7,0,318],[932.1,938.7,319,383],[946.8,950.4,453,530],[969.0,976.9,531,651],[985.7,992.3,645,753],[999.1,1020.3,754,927]]}
 {"qid":"rid:13619","s":1035.8,"e":1054.8,"sec":"rambam:mada/yesodei_hatorah/4","p":9,"sure":true,"score":375,"reads":[[1035.8,1039.0,0,83],[1046.4,1054.8,84,188]]}
-{"qid":"rid:13619","s":1144.9,"e":1158.8,"sec":"rambam:mada/yesodei_hatorah/2","p":11,"sure":true,"score":37,"reads":[[1144.9,1158.8,129,193]]}
-{"qid":"rid:13619","s":1186.9,"e":1193.3,"sec":"rambam:mada/yesodei_hatorah/2","p":12,"sure":true,"score":37,"reads":[[1186.9,1193.3,0,79]]}
+{"qid":"rid:13619","s":1144.9,"e":1158.8,"sec":"rambam:mada/yesodei_hatorah/2","p":11,"sure":false,"score":37,"reads":[[1144.9,1158.8,129,193]]}
+{"qid":"rid:13619","s":1186.9,"e":1193.3,"sec":"rambam:mada/yesodei_hatorah/2","p":12,"sure":false,"score":37,"reads":[[1186.9,1193.3,0,79]]}
 {"qid":"rid:13619","s":1254.5,"e":1265.9,"sec":"rambam:mada/yesodei_hatorah/4","p":11,"sure":true,"score":245,"reads":[[1254.5,1265.9,347,554]]}
 {"qid":"rid:13619","s":1281.3,"e":1360.4,"sec":"rambam:mada/yesodei_hatorah/4","p":12,"sure":true,"score":245,"reads":[[1281.3,1360.4,0,638]]}
 {"qid":"rid:13619","s":1385.2,"e":1490.8,"sec":"rambam:mada/yesodei_hatorah/4","p":13,"sure":true,"score":164,"reads":[[1385.2,1413.7,117,436],[1485.8,1490.8,956,1040]]}
@@ -640,7 +640,7 @@
 {"qid":"rid:13629","s":1715.9,"e":1742.0,"sec":"rambam:mada/deos/4","p":21,"sure":true,"score":70,"reads":[[1715.9,1742.0,98,342]]}
 {"qid":"rid:13629","s":1785.9,"e":1798.9,"sec":"rambam:mada/deos/4","p":23,"sure":true,"score":53,"reads":[[1785.9,1798.9,0,195]]}
 {"qid":"rid:13630","s":13.7,"e":18.1,"sec":"rambam:mada/deos/5","p":1,"sure":true,"score":66,"reads":[[13.7,18.1,0,92]]}
-{"qid":"rid:13630","s":71.4,"e":83.9,"sec":"rambam:mada/deos/4","p":15,"sure":true,"score":39,"reads":[[71.4,83.9,433,513]]}
+{"qid":"rid:13630","s":71.4,"e":83.9,"sec":"rambam:mada/deos/4","p":15,"sure":false,"score":39,"reads":[[71.4,83.9,433,513]]}
 {"qid":"rid:13630","s":95.9,"e":163.8,"sec":"rambam:mada/deos/5","p":1,"sure":true,"score":350,"reads":[[95.9,101.9,793,836],[122.6,163.8,837,1208]]}
 {"qid":"rid:13630","s":168.0,"e":258.0,"sec":"rambam:mada/deos/5","p":2,"sure":true,"score":350,"reads":[[168.0,188.1,0,213],[197.4,241.1,214,541],[255.6,258.0,610,688]]}
 {"qid":"rid:13630","s":273.7,"e":313.0,"sec":"rambam:mada/deos/5","p":3,"sure":true,"score":175,"reads":[[273.7,278.6,0,128],[286.3,313.0,129,394]]}
@@ -1362,7 +1362,7 @@
 {"qid":"rid:13683","s":719.7,"e":722.9,"sec":"rambam:kedusha/shechitah/7","p":7,"sure":true,"score":296,"reads":[[719.7,722.9,450,514]]}
 {"qid":"rid:13683","s":743.8,"e":756.6,"sec":"rambam:kedusha/shechitah/7","p":8,"sure":true,"score":296,"reads":[[743.8,756.6,45,146]]}
 {"qid":"rid:13683","s":779.7,"e":818.4,"sec":"rambam:kedusha/shechitah/7","p":9,"sure":true,"score":296,"reads":[[779.7,783.2,33,89],[803.3,818.4,90,198]]}
-{"qid":"rid:13683","s":951.1,"e":1073.7,"sec":"rambam:kedusha/shechitah/8","p":26,"sure":true,"score":42,"reads":[[951.1,966.0,455,540],[1061.4,1073.7,45,108]]}
+{"qid":"rid:13683","s":951.1,"e":1073.7,"sec":"rambam:kedusha/shechitah/8","p":26,"sure":false,"score":42,"reads":[[951.1,966.0,455,540],[1061.4,1073.7,45,108]]}
 {"qid":"rid:13683","s":1120.5,"e":1214.0,"sec":"rambam:kedusha/shechitah/7","p":12,"sure":true,"score":405,"reads":[[1120.5,1124.9,137,204],[1172.1,1175.2,233,290],[1185.3,1214.0,277,456]]}
 {"qid":"rid:13683","s":1225.2,"e":1279.8,"sec":"rambam:kedusha/shechitah/7","p":13,"sure":true,"score":405,"reads":[[1225.2,1229.5,0,76],[1273.4,1279.8,172,244]]}
 {"qid":"rid:13683","s":1295.9,"e":1316.7,"sec":"rambam:kedusha/shechitah/7","p":14,"sure":true,"score":405,"reads":[[1295.9,1316.7,0,136]]}
