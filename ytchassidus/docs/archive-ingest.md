@@ -337,7 +337,7 @@ Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 
 
 YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and the audio pass took a dubbed one for six videos: 11359, 11366, 11367, 11369, 11370, 11371 (found 2026-12-30: `data/audio_pass/` `yt_format` with a suffix, beside an `yt_language` that is not the teacher's). `audio_pass.py` now asks for the track marked original first.
 
-Replaced with the original track, downloaded by the owner (2026-12-30, `scripts/replace_audio.py`, same R2 keys): 11367, 11369, 11370, 11371. **Still dubbed: 11359 and 11366.** To fetch one:
+Replaced with the original track, downloaded by the owner (2026-12-30, `scripts/replace_audio.py`, same R2 keys): all six. To fetch another:
 
 `yt-dlp -f "ba[format_note*=original]/ba[language^=en]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
 
