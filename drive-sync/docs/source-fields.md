@@ -83,4 +83,4 @@ Key: `key`, the file's key in `audio/files/`. Subjects, series and course column
 - "המשך החודש ס"ו": 5666 is the maamar's year, so the class has no year.
 - A class with a part on each of two maamarim goes under the first one named.
 - "Venocho (2)", "Ranat 5" and other mixed folders have the sefer but no maamar when no name gives the maamar's opening.
-- Four names are held for the owner in `unified/data/source_speakers_held.json`, each perhaps a teacher the archive has under a close name: משה ארונשטיין, יוסף צבי סגל, שלום בער מאצקין and מאיר שלמה קפלן.
+- Three names are held for the owner in `unified/data/source_speakers_held.json`, each perhaps a teacher the archive has under a close name: משה ארונשטיין, יוסף צבי סגל and שלום בער מאצקין. מאיר שלמה קפלן is R' Shlomo Kaplan (59; Yehuda, 2026-12-30).

@@ -34,10 +34,10 @@ Every new credit was read against its title.
 - Not guessed: a bare surname several men have (גורארי, כהן, לנדא, סגל, קנטור, טווערסקי), and "the Tzanz-Klausenburger Rebbe", which can be either of two.
 - By name alone, so worth a second look: videos 8846 and 6419, "Yosef Rosenfeld", are credited to 128, who has exactly that name.
 
-**A full name that may be an existing speaker under another name** has a row of its own until somebody confirms it:
-יהודה לייב שפירא (12?), יוסף יצחק גולדברג (120?), יעקב גולדשמיט (10075?), גדליה אוברלנד (10015?), מנדל פרלוב (72?), יהודה לייב פויזנער (158?),
-משה ארונשטיין (10041?), שלום בער מאצקין (149?), מאיר שלמה קפלן (59?), Yosef Cohen (219?). Where the title could be either
-of two men, or the name was too thin for a row, the video is left with nobody.
+**A full name that may be an existing speaker under another name** is held (`unified/data/source_speakers_held.json`): the class shows
+the name but is under no speaker, until somebody says. Four were the same man (Yehuda, 2026-12-30): יהודה לייב שפירא is Leibel Schapiro (12), יוסף
+יצחק גולדברג is Yitzchok Goldberg (120), מנדל פרלוב is Mendel Perlow (72) and מאיר שלמה קפלן is Shlomo Kaplan (59). Still held: יעקב גולדשמיט (10075?), גדליה
+אוברלנד (10015?), יהודה לייב פויזנער (158?), יעקב אייזיק לנדא (80 or 142), משה ארונשטיין (10041?), יוסף צבי סגל (167?), שלום בער מאצקין (149?).
 
 **In a resync** a title with a name no table has stays without a speaker, and nothing adds the person by itself. Read the new rows with no
 speaker (`unified_speaker_id` null in `data/archive_ids`); a full name is appended to
