@@ -9,7 +9,7 @@
     "/tanya/404.html",
     "/tanya/about/"
    ],
-   "pages": 492
+   "pages": 490
   },
   {
    "href": "/reb-chaim-shalom/sefarim/tanya/igeres-hakodesh/1/",
@@ -880,7 +880,7 @@
     "/tanya/404.html",
     "/tanya/about/"
    ],
-   "pages": 492
+   "pages": 490
   },
   {
    "href": "/yomi/",
@@ -3845,12 +3845,12 @@
     "/tanya/404.html",
     "/tanya/about/"
    ],
-   "pages": 492
+   "pages": 490
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 10313,
+  "distinct": 10325,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10008",
    "https://archive.shiurim.torahlearningtools.com/r/10009",
@@ -3866,6 +3866,6 @@
   "t.me": 1,
   "texts.shiurim.torahlearningtools.com": 119,
   "video.chasidut.net": 2978,
-  "www.youtube.com": 818
+  "www.youtube.com": 830
  }
 }

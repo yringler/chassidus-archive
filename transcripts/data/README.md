@@ -87,6 +87,21 @@ Rows of `lang/` with `held: true` on 2026-12-22 (otzer files the source calls Yi
 
 A recording with no known language was transcribed by both the Hebrew and the Yiddish model. 2026-12-23: the rule of `scripts/vast/settle_lang.py` (calibration: [../docs/vast.md](../docs/vast.md)), run over the published transcripts of all 1,705 recordings listed in `files/` with both, read 1,165 as Yiddish, 186 as Hebrew and 354 as unclear. Listed and applied (method `transcript_he_yi`): the 1,165 Yiddish ones, and the 176 Hebrew ones that had no language (owner). The rest keep the label they had. Columns: `qid`; `spoken_lang` (`yi`, `he`); `conf` (`high`, `medium`); `share_yi`, `share_he` (share of the compared 30 s chunks that read as Yiddish, as spoken Hebrew); `chunks`.
 
+## settled_language.jsonl: the recordings nothing else gave a language
+
+Written by `scripts/settle_open.py` (2026-12-30; [../docs/language.md](../docs/language.md#settled)). One row for each recording the source, the detectors and the two-model rule left with no language.
+
+| Column | What |
+|---|---|
+| `qid` | the recording |
+| `spoken_lang` | `he`, `yi`, `en`; null for a song |
+| `method` | `transcript_excerpts`, `transcript_words`: read in the transcript. `same_recording`, `audio_and_teacher`, `teacher_language`: **estimates**. `none_niggun`: a song |
+| `conf` | `high`, `medium`, `low` |
+| `note` | what it rests on (the counts of the series or teacher, the copy, what was read) |
+| `replace` | true where it corrects a label of the detectors; else absent |
+
+`settled_hand.json` is its input written by hand: `qid`, `lang`, `conf`, `note`, and where needed `replace` and `method`.
+
 ## lang_check.jsonl: transcripts whose language looks wrong
 
 2026-12-23, over the 19,817 full Hebrew and English transcripts listed in `files/` then (HM's not yet among them). Models judged each from three 30-word excerpts of the transcript (15%, 50%, 80%); nobody listened to the audio. **Applied (owner, 2026-12-23)**: every `yi` and `mix` row is filed as Yiddish ("Yiddish" means mostly Yiddish; Chabad Yiddish carries much Hebrew): `scripts/build.py` puts it in `lang/` `transcript_lang` (method `transcript_read`), over the audio windows and the catalog; an owner's override for one recording still wins. `part` (an English transcript with some Yiddish, still mostly English), `other` and `bad` rows change nothing.

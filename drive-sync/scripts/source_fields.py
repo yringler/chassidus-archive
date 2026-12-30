@@ -266,6 +266,7 @@ class World:
         works = json.loads((UDATA / "vocab" / "works.json").read_text(encoding="utf-8"))["works"]
         self.maamar_year = {(h["key"], x["key"]): x.get("year") for h in vocab["hemshechim"] for x in h["maamarim"]}
         self.works = {w["id"]: w for w in works}
+        self.sections = CR.section_index(self.subject_rows)
         self.speakers = {r["speaker_id"]: r for r in shards.read_shards(str(UDATA / "speakers"))}
         self.new = {}
         for r in self.speakers.values():
@@ -434,6 +435,12 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
         if f"work:{w}" in sm and not any(s.startswith(f"sec:{w}:") for s in sm):
             for x in {x for t in segs[:2] for x in U.c.parsha_of(re.sub(r".*?פרשת\s+", "", tidy(t)).split("[")[0].split(" - ")[0].strip()) or []}:
                 add(f"sec:{w}:{x}", "title_parsha_section")
+    if "work:derech_mitzvosecha" in sm and not any(s.startswith("sec:derech_mitzvosecha:") for s in sm):
+        for text in segs[:2]:                      # the mitzva: the name's, else its folder's (playlist's)
+            s = CR.mitzva_of_title(MEDIA.sub("", tidy(text)), W.sections, W.works)
+            if s:
+                add(s, "title_mitzva")
+                break
     pick = lambda p: sorted(s for s in sm if s.startswith(p))  # noqa: E731
     # the maamar: the hemshech's, else the words the map or the title's ד"ה gives
     hem = None

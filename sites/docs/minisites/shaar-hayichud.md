@@ -6,9 +6,9 @@ Spec for the mini-site at `/shaar-hayichud/`. Conventions: [../concept-minisites
 The owner asked for it on 2026-12-28, when the classes and study guide of his site shaarhayichudresources.com came into the archive ([../../../shaarhayichud/README.md](../../../shaarhayichud/README.md)): in the archive's own style, without everything that site does.
 
 ## Data selection
-`has(work, "work:shaar_hayichud_mitteler")`, canonical rows, without a teacher's own duplicates and stubs. Build of 2026-12-30: 471 recordings, 172 hours: Rabbi Benyamin Walters (280), Rabbi Yossi Markel (107), Reb Chaim Shalom Deitch in Hebrew (83), one with no teacher.
+`has(work, "work:shaar_hayichud_mitteler")`, canonical rows, without a teacher's own duplicates and stubs. Build of 2026-12-30: 459 recordings, 164 hours: Rabbi Benyamin Walters (280), Rabbi Yossi Markel (107), Reb Chaim Shalom Deitch in Hebrew (72).
 
-Not to be confused with the second part of Tanya, `work:tanya/shaar_hayichud`.
+Not to be confused with the second part of Tanya, `work:tanya/shaar_hayichud`: 12 classes on that, titled "שער היחוד ואמונה", were filed here until that spelling was added to its `aliases` in `unified/data/vocab/works.json` (2026-12-30).
 
 ## Pages
 | Route | Module | Content |

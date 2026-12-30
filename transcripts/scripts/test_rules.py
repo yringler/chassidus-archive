@@ -203,6 +203,26 @@ def test_niggun_has_no_language():
     del lang_apply._cache["zn"]
 
 
+def test_settled():
+    """Rule 6: settle_open.py's answers fill what is open, replace only where marked, and name songs."""
+    old = lang_apply._cache.get("_settled")
+    lang_apply._cache["_settled"] = {"cn": {1: ("he", "transcript_words", False), 2: ("he", "teacher_language", False),
+                                            3: ("he", "transcript_excerpts", True), 4: (None, "none_niggun", False),
+                                            5: ("he", "teacher_language", True)}}
+    try:
+        rows = [{"key": k, "spoken_lang": lang, "spoken_lang_method": m} for k, lang, m in
+                [(1, None, ""), (2, "yi", "text_language_word"), (3, None, ""), (4, None, ""), (5, "en", "owner_override"), (6, None, "")]]
+        c = lang_apply.apply_rows(rows, "cn", empty="", labels={2: ("yi", "audio_lid"), 3: ("en", "audio_lid"), 4: ("en", "audio_lid")})
+        assert [(r["spoken_lang"], r["spoken_lang_method"]) for r in rows] == \
+            [("he", "transcript_words"), ("yi", "audio_lid"), ("he", "transcript_excerpts"), (None, "none_niggun"),
+             ("en", "owner_override"), (None, "")]
+        assert c == {"settled": 2, "audio_same": 1, "niggun": 1, "open": 2}, c
+    finally:
+        lang_apply._cache.pop("_settled")
+        if old is not None:
+            lang_apply._cache["_settled"] = old
+
+
 def test_queue_skips_niggunim():
     import queue_build
     ts = [{"qid": "rid:1", "niggun": True}, {"qid": "rid:2", "niggun": False, "gone": False}]

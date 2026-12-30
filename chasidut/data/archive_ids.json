@@ -15,7 +15,7 @@
  "map":{
   "categories":29,
   "subcategories_hand":216,
-  "items_hand":41,
+  "items_hand":45,
   "subcategories_by_method":{
    "none":9,
    "subcategory_map":216,
@@ -25,9 +25,9 @@
  "subject_method":{
   "category_genre":13,
   "category_map":1059,
-  "item_map":41,
+  "item_map":45,
   "none":482,
-  "subcategory_map":4084,
+  "subcategory_map":4080,
   "subcategory_rule":5959,
   "title_classifier":138,
   "title_genre_word":5,
@@ -39,19 +39,19 @@
   "category_map":10629,
   "dibur_subcategory":98,
   "dibur_title":613,
-  "dibur_title_new":262,
+  "dibur_title_new":263,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":47,
+  "item_map":54,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5208,
+  "subcategory_map":5204,
   "subcategory_rule":6272,
-  "subject_parent":9467,
+  "subject_parent":9474,
   "title_classifier":1586,
   "title_day":791,
   "title_genre_word":6,
@@ -60,19 +60,19 @@
   "transcript":322,
   "work_genre":1597,
   "work_parent":65,
-  "work_rebbe":768
+  "work_rebbe":766
  },
  "facet_rows":{
   "rebbe":7222,
-  "work":7670,
-  "section":6616,
+  "work":7672,
+  "section":6619,
   "parsha":1066,
   "cal":3072,
   "year":1616,
   "genre":4286,
   "topics":2652,
   "persons":40,
-  "piece":1934
+  "piece":1938
  },
  "unknown_sids_dropped":{
   "sec:derech_chaim:21":3,
@@ -125,28 +125,34 @@
  },
  "spoken_lang_method_final":{
   "archive_match":811,
+  "audio_and_teacher":23,
   "audio_check":79,
-  "audio_lid":8504,
-  "audio_lid_v3":175,
+  "audio_lid":8502,
+  "audio_lid_v3":174,
   "audio_tiebreak":1312,
-  "none":436,
+  "none":4,
+  "same_recording":2,
   "series_majority":57,
   "speaker_majority":15,
+  "teacher_language":4,
   "text_language_word":586,
+  "transcript_excerpts":74,
   "transcript_he_yi":63,
-  "transcript_read":66
+  "transcript_read":66,
+  "transcript_words":332
  },
  "spoken_lang_audio":{
-  "audio_new":6357,
+  "audio_new":6689,
   "audio_override":169,
   "audio_same":3594,
-  "open":1984
+  "open":1552,
+  "settled":100
  },
  "spoken_lang":{
-  "en":146,
-  "he":8907,
-  "none":436,
-  "yi":2615
+  "en":143,
+  "he":9337,
+  "none":4,
+  "yi":2620
  },
  "same_as":{
   "audio_hm":{
@@ -199,14 +205,14 @@
  "piece_method":{
   "dibur_subcategory":98,
   "dibur_title":613,
-  "dibur_title_new":262,
+  "dibur_title_new":263,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "hemshech":76,
-  "item_map":9,
+  "item_map":12,
   "ls_title":175,
-  "none":10170,
+  "none":10166,
   "subcategory_map":299,
   "subcategory_rule":267,
   "transcript":46
@@ -425,7 +431,7 @@
   "speaker_title_none":27,
   "speaker_title_over_list":17,
   "speaker_title_several":21,
-  "title_work_differs":26
+  "title_work_differs":25
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",

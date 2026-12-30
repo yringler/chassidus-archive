@@ -4,7 +4,7 @@ The [Chassidus Shiurim Archive](https://archive.shiurim.torahlearningtools.com),
 
 - `catalog.json.gzip`: every class, with its audio link, and the teachers, sefarim, days and topics it is filed under
 - `contents.json.gzip`: the contents of Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha and the Rambam
-- `texts/<n>.json.gzip`: their text, and when each class reads each line
+- `texts/<n>.json.gzip`: their text, and when each class reads each line, and which words of it
 - `notes/<n>.json.gzip`: notes on classes, in English, Hebrew or both
 
 The notes are written by AI from computer transcripts and are not reviewed. The texts are from Sefaria, under the licenses that `contents.json.gzip` names, most of which don't allow commercial use.

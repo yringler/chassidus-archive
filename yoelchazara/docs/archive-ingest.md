@@ -14,7 +14,7 @@ Heichal Menachem's 278 and the 25 YouTube videos are not rows of this source. `d
 | Parsha, occasion, year | the farbrengen's, from the same words, as unified's subject ids |
 | Genre | `genre:chazara`: the review of a farbrengen, never a farbrengen he held (below) |
 | Date taught | `taught_year` is the farbrengen's year. No source says the day the chazara was given, so no row has one |
-| Spoken language | Yiddish where HM's copy was heard to be (464), where the index says so (114), or by a file with the same audio (92); the other 37 with sound by the owner's word (`owner_default`, 2026-12-23: the chazaras are all Yiddish, with Hebrew quoted), until the audio is heard. The 12 blank tapes have none |
+| Spoken language | Yiddish where HM's copy was heard to be (464), where the index says so (114), or by a file with the same audio (92); the other 49, the 12 blank tapes among them, by the owner's word (`owner_default`, 2026-12-23: the chazaras are all Yiddish, with Hebrew quoted), until the audio is heard |
 | Series | one a year (5740 to 5751), in the order of the farbrengens, and one for the 30 files with no year |
 | Part | the number in an episode's title; for tapes, the order of the sides |
 | Same recording | by audio ([overlap.md](overlap.md)) |

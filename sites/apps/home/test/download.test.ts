@@ -126,6 +126,6 @@ describe('the /download page on the fixture', () => {
     const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
     expect(csp).toContain(`connect-src 'self' ${AUDIO} https://stats.torahlearningtools.com;`);
     const scripts = [...html.matchAll(/<script>([^]*?)<\/script>/g)].length;
-    expect(scripts).toBe(4); // language, colour scheme, page views, download
+    expect(scripts).toBe(5); // language, colour scheme, inside our apps, page views, download
   });
 });
