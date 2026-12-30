@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { entriesOf } from '@tlt/data/notes-search';
 import type { RecordingNotes } from '@tlt/data/types';
 import { cite, cost, mostCost, type Passage } from '../src/answer';
 import { handle, type Books, type Deps, type Env, type Written } from '../src/app';
-import { cut, DIMS, parseVectorId, sectionText, vectorId } from '../src/embed';
+import { cut, DIMS, kept, parseVectorId, sectionText, vectorId } from '../src/embed';
 import { doubt, plan, sections } from '../src/sync';
 
 const notes = (id: string, over: Partial<RecordingNotes> = {}): RecordingNotes => ({
@@ -19,17 +20,19 @@ const passage = (n: number): Passage => ({ id: `r${n}`, i: 1, s: n * 10, title: 
 describe('sections', () => {
   const n = notes('yt:5');
   const want = sections([n]);
-  const [id, text] = [...want][0]!;
+  const [id, { text, kept: beside }] = [...want][0]!;
 
   it('are the parts that have a text, in both languages, numbered as the word search numbers them', () => {
     expect(want.size).toBe(1);
     expect(text).toBe('Joy. Joy breaks walls.\nשמחה. שמחה פורצת גדר.');
     expect(parseVectorId(id)).toEqual({ id: 'yt:5', i: 1 });
+    expect(beside).toEqual({ s: 10, en: 'Joy', he: 'שמחה' });
     expect(sectionText({ kind: 'ask', s: 0, title: ['a', null], gist: ['b', null], more: [] })).toBeNull();
   });
 
   it('get another id when the text changes, so the old one goes', () => {
-    const other = vectorId('yt:5', 1, text + '!');
+    const other = vectorId('yt:5', 1, 10, text + '!');
+    expect(vectorId('yt:5', 1, 11, text)).not.toBe(id);
     expect(plan(want, new Set([id]))).toEqual({ add: [], drop: [] });
     expect(plan(want, new Set([other]))).toEqual({ add: [id], drop: [other] });
   });
@@ -68,14 +71,15 @@ it('books more than an answer costs', () => {
 function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; matches?: { id: string; score: number }[] } = {}) {
   const n = notes('r1');
   const [id] = [...sections([n]).keys()];
-  const kept = new Map<string, string>();
+  const metadata = kept(entriesOf(n)[1]!);
+  const stored = new Map<string, string>();
   const books = {
     status: vi.fn(async () => ({ why: null, left: { day: 5, month: 30 } })),
     reserve: vi.fn(async () => (over.refuse ? { ok: false as const, why: over.refuse } : { ok: true as const, use: 7, left: { day: 4, month: 29 } })),
     settle: vi.fn(async () => {}),
     release: vi.fn(async () => {}),
-    answer: async (k: string) => kept.get(k) ?? null,
-    keep: async (k: string, _: number, b: string) => void kept.set(k, b),
+    answer: async (k: string) => stored.get(k) ?? null,
+    keep: async (k: string, _: number, b: string) => void stored.set(k, b),
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {
@@ -88,7 +92,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     now: () => 0,
   } satisfies Deps;
   const env: Env = {
-    INDEX: { query: async () => ({ matches: over.matches ?? [{ id: id!, score: 0.8 }] }) },
+    INDEX: { query: async () => ({ matches: (over.matches ?? [{ id: id!, score: 0.8 }]).map((m) => ({ ...m, metadata })) }) },
     RATE: { limit: async () => ({ success: true }) },
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u' } : null },
     NOTES_BASE: 'https://x/notes/', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
@@ -106,7 +110,7 @@ describe('GET /v1/search', () => {
   it('gives each near section once, and nothing that is far', async () => {
     const id = [...sections([notes('r1')]).keys()][0]!;
     const { call } = setup({ matches: [{ id, score: 0.8 }, { id: 'r1:1:00000000', score: 0.79 }, { id: 'r2:0:00000000', score: 0.5 }] });
-    expect((await call('/v1/search?q=joy')).body).toEqual({ hits: [{ id: 'r1', i: 1, score: 0.8 }] });
+    expect((await call('/v1/search?q=joy')).body).toEqual({ hits: [{ id: 'r1', i: 1, s: 10, title: ['Joy', 'שמחה'], score: 0.8 }] });
   });
   it('asks for the same words once', async () => {
     const { call, deps } = setup();

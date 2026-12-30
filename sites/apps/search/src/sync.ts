@@ -12,33 +12,37 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { entriesOf, type NotesSearchIndex } from '@tlt/data/notes-search';
 import type { RecordingNotes } from '@tlt/data/types';
-import { DIMS, embed, sectionText, vectorId } from './embed';
+import { DIMS, embed, kept, sectionText, vectorId, type Kept } from './embed';
 
 const NOTES = resolve(import.meta.dirname, '../../../dist/notes/v1');
 const INDEX = 'shiurim-notes';
 const BATCH = 64;
 const AT_ONCE = 8;
 
-/** Every section to be found: its id in the index, and its text. The recordings are those the word search has. */
-export function sections(notes: Iterable<RecordingNotes>): Map<string, string> {
-  const out = new Map<string, string>();
+export interface Section {
+  text: string;
+  kept: Kept;
+}
+/** Every section to be found, by its id in the index. The recordings are those the word search has. */
+export function sections(notes: Iterable<RecordingNotes>): Map<string, Section> {
+  const out = new Map<string, Section>();
   for (const n of notes)
     entriesOf(n).forEach((e, i) => {
       const text = sectionText(e);
       if (!text) return;
-      const id = vectorId(n.id, i, text);
+      const id = vectorId(n.id, i, e.s, text);
       if (Buffer.byteLength(id) > 64) throw new Error(`${id} is over the 64 bytes a vector's id can have`);
-      out.set(id, text);
+      out.set(id, { text, kept: kept(e) });
     });
   return out;
 }
 
-export function plan(want: ReadonlyMap<string, string>, have: ReadonlySet<string>): { add: string[]; drop: string[] } {
+export function plan(want: ReadonlyMap<string, unknown>, have: ReadonlySet<string>): { add: string[]; drop: string[] } {
   return { add: [...want.keys()].filter((k) => !have.has(k)), drop: [...have].filter((k) => !want.has(k)) };
 }
 
 /** Why a plan should not be carried out unasked: notes that went missing must not empty the search. */
-export function doubt(want: ReadonlyMap<string, string>, have: ReadonlySet<string>): string | null {
+export function doubt(want: ReadonlyMap<string, unknown>, have: ReadonlySet<string>): string | null {
   if (!want.size) return 'there are no notes to index';
   return want.size < have.size / 2 ? `the notes have ${want.size} sections and the index ${have.size}` : null;
 }
@@ -53,9 +57,9 @@ const need = (k: string): string => process.env[k] || (() => { throw new Error(`
 async function main(argv: string[]): Promise<void> {
   if (!existsSync(join(NOTES, 'search/index.json'))) throw new Error(`${NOTES} is not built`);
   const makeOnly = argv.includes('--make-index');
-  const want = makeOnly ? new Map<string, string>() : sections(notesOf(NOTES));
+  const want = makeOnly ? new Map<string, Section>() : sections(notesOf(NOTES));
   if (argv.includes('--dry-run')) {
-    console.log(`${want.size} sections, ${[...want.values()].reduce((a, t) => a + t.length, 0)} characters`);
+    console.log(`${want.size} sections, ${[...want.values()].reduce((a, x) => a + x.text.length, 0)} characters`);
     return;
   }
   const base = `https://api.cloudflare.com/client/v4/accounts/${need('CLOUDFLARE_ACCOUNT_ID')}/vectorize/v2/indexes`;
@@ -93,8 +97,8 @@ async function main(argv: string[]): Promise<void> {
     const part = add.slice(at, at + BATCH * AT_ONCE);
     const batches = Array.from({ length: Math.ceil(part.length / BATCH) }, (_, k) => part.slice(k * BATCH, (k + 1) * BATCH));
     const lines = (await Promise.all(batches.map(async (ids) => {
-      const vs = await again(() => embed(ids.map((id) => want.get(id)!), key, AbortSignal.timeout(60_000)));
-      return ids.map((id, k) => JSON.stringify({ id, values: vs[k]!.map((x) => Number(x.toFixed(6))) }));
+      const vs = await again(() => embed(ids.map((id) => want.get(id)!.text), key, AbortSignal.timeout(60_000)));
+      return ids.map((id, k) => JSON.stringify({ id, values: vs[k]!.map((x) => Number(x.toFixed(6))), metadata: want.get(id)!.kept }));
     }))).flat();
     const form = new FormData();
     form.append('vectors', new File([lines.join('\n')], 'vectors.ndjson', { type: 'application/x-ndjson' }));

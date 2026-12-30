@@ -4,7 +4,7 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 
 | Address | Who | What |
 |---|---|---|
-| `GET /v1/search?q=` | everyone | `{hits: [{id, i, score}]}`, at most 50, best first. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
+| `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}]}`, at most 50, best first: at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
 | `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
 
@@ -14,7 +14,7 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 
 `src/embed.ts`: every part of a class that has a published text is embedded in both languages together, title and gist, with Gemini Embedding 2 through OpenRouter. The model's 3,072 numbers are cut to the first 768, which it is trained for; Vectorize takes 1,536 at most and 768 found as much. Of four models tried on 48 questions it did best.
 
-`src/sync.ts` keeps the index `shiurim-notes` the same as the notes, after each deploy. A vector's id is `<recording>:<entry>:<hash of its text>`, so the ids say what is new and what is gone and there is no other state. It stops when more than half would disappear (`--force`).
+`src/sync.ts` keeps the index `shiurim-notes` the same as the notes, after each deploy. A vector's id is `<recording>:<entry>:<hash of its second and text>`, so the ids say what is new and what is gone and there is no other state. It stops when more than half would disappear (`--force`).
 
 <a id="cutoff"></a>
 **The cutoff**, a likeness of 0.64. Something is always nearest, also to a question about football. The best find of eight questions that have nothing to do with the archive was at 0.52 to 0.66, and of 48 that do at 0.68 or more for nine in ten (the median 0.81). A real question below the line still gets its search by words.

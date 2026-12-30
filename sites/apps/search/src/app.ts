@@ -9,13 +9,13 @@
  */
 import { entriesOf } from '@tlt/data/notes-search';
 import { normalize } from '@tlt/data/normalize';
-import type { RecordingNotes } from '@tlt/data/types';
+import type { RecordingNotes, TextPair } from '@tlt/data/types';
 import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
-import { NEAR, parseVectorId, sectionText } from './embed';
+import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Left, Limits, Refusal, Reserved } from './ledger';
 
 export interface Env {
-  INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'none' }): Promise<{ matches: { id: string; score: number }[] }> };
+  INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
@@ -56,11 +56,15 @@ export interface Near {
   id: string;
   /** Its place in `entriesOf` of its recording. */
   i: number;
+  /** Where it starts, and its title. */
+  s: number;
+  title: TextPair;
   score: number;
 }
 export type AnswerError = 'signin' | 'short' | 'off' | 'failed' | Refusal;
 
 const MOST_CHARS = 300;
+/** The most Vectorize gives with what is kept beside a vector. */
 const FOUND = 50;
 const ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)*torahlearningtools\.com$/;
 
@@ -92,15 +96,16 @@ async function allowed(req: Request, env: Env): Promise<boolean> {
 }
 
 async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<Near[]> {
-  const { matches } = await env.INDEX.query(await deps.embed(q), { topK, returnValues: false, returnMetadata: 'none' });
+  const { matches } = await env.INDEX.query(await deps.embed(q), { topK, returnValues: false, returnMetadata: 'all' });
   // For the moment between a section's new text going in and the old one coming out, it is there twice.
   const seen = new Set<string>();
   return matches.flatMap((m) => {
     const at = parseVectorId(m.id);
     const key = at && `${at.id}:${at.i}`;
-    if (!at || !key || m.score < NEAR || seen.has(key)) return [];
+    const k = m.metadata as Kept | undefined;
+    if (!at || !key || !k || m.score < NEAR || seen.has(key)) return [];
     seen.add(key);
-    return [{ ...at, score: Math.round(m.score * 1e4) / 1e4 }];
+    return [{ ...at, s: k.s, title: titleOf(k), score: Math.round(m.score * 1e4) / 1e4 }];
   });
 }
 

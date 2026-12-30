@@ -4,6 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { NoteEntry } from '@tlt/data/notes-search';
+import type { TextPair } from '@tlt/data/types';
 
 export const MODEL = 'google/gemini-embedding-2';
 /** The model gives 3,072 numbers and is trained so that the first ones can stand alone; Vectorize takes 1,536 at most. */
@@ -18,12 +19,21 @@ export function sectionText(e: NoteEntry): string | null {
   return [line(0), line(1)].filter(Boolean).join('\n');
 }
 
+/** What the index keeps beside a vector, so that a client that has no notes (the app) can show and play what is found. */
+export interface Kept {
+  s: number;
+  en?: string;
+  he?: string;
+}
+export const kept = (e: NoteEntry): Kept => ({ s: e.s, ...(e.title[0] ? { en: e.title[0] } : {}), ...(e.title[1] ? { he: e.title[1] } : {}) });
+export const titleOf = (k: Kept): TextPair => [k.en ?? null, k.he ?? null];
+
 /**
- * `<recording>:<entry>:<hash of the text>`, at most 64 bytes. The hash is the whole bookkeeping: a section whose text
+ * `<recording>:<entry>:<hash of its second and text>`, at most 64 bytes. The hash is the whole bookkeeping: a section that
  * changed has another id, so the ids that are in the index tell what is to be added and what taken out.
  */
-export const vectorId = (id: string, i: number, text: string): string =>
-  `${id}:${i}:${createHash('sha256').update(`${MODEL}/${DIMS}\n${text}`).digest('hex').slice(0, 8)}`;
+export const vectorId = (id: string, i: number, s: number, text: string): string =>
+  `${id}:${i}:${createHash('sha256').update(`${MODEL}/${DIMS}/${s}\n${text}`).digest('hex').slice(0, 8)}`;
 
 export function parseVectorId(v: string): { id: string; i: number } | null {
   const m = /^(.+):(\d+):[0-9a-f]{8}$/.exec(v);
