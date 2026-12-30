@@ -153,6 +153,29 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 
 **Effects.** The queues leave niggunim out (`sources.py` `niggun`, `queue_build.live`): pass 2 and 3 (`gaps.open_rows`, `gaps.full_rows`), the LID, third-vote and tie-break queues. Before the rule the full-transcription queue held 1,881 niggunim (147.8 hours: 1,714 from unified's `transcript_priority`, as HM author-0 items under `speaker_unknown`, and 167 more as archive rows); the first-2-minutes queue 296 (23.6 h); the LID queue 48 (1.4 h). unified's `transcript_priority` no longer asks `speaker_unknown` of a niggun (a transcript of a song names no speaker): 8,839 rows before, 7,168 after. chasidut's and the channel's `speaker_majority` read unified's `spoken_lang`, now null on niggunim, so they no longer count them; their `series_majority` and `rows_majority` run on their own rows, none of them niggunim. One channel row, `yt:10821` (a copy of HM 7836, Reb Yoel's ניגון התוועדות, the channel's genre farbrengen), took its language from the HM row by `archive_match` and now has none.
 
+## Settled
+
+**Owner's request, 2026-12-30: every class has a language; only a niggun has none.** In the app a recording with no language shows under every language, so a listener who asked for English still got Hebrew classes. 1,150 recordings were open: the source said nothing, the detectors disagreed, and no two-model rule applied. `scripts/settle_open.py` answers each with the first of these that can, and writes [`../data/settled_language.jsonl`](../data/README.md#settled_languagejsonl-the-recordings-nothing-else-gave-a-language); `lang_apply.py` rule 6 applies it.
+
+| Step | Method | Rows | What it rests on |
+|---|---|---|---|
+| By hand | `transcript_excerpts` | 113 | a model read three excerpts of the full transcript (`settled_hand.json`); nobody listened |
+| Song | `none_niggun` | 184 | a farbrengen's track, not of the Rebbe, whose title says it is singing (ניגון, ריקודים, ברכת המזון); one by its transcript |
+| Words | `transcript_words` | 376 | the full transcript: the Hebrew model is sure of itself and writes everyday Hebrew words only when it hears Hebrew. On 488 recordings settled another way: 234 of 270 Hebrew ones found and 36 left open; none of 218 Yiddish ones called Hebrew; 2 called English |
+| Copy | `same_recording` | 41 | the recording it is a copy of |
+| **Estimate** | `audio_and_teacher` | 324 | the detectors' votes, weighed against the language of the rest of its series, else of the teacher's other recordings |
+| **Estimate** | `teacher_language` | 117 | the series or teacher alone |
+
+**The last two are guesses, and marked as such.** `settle_open.py --check` against 1,276 recordings that full transcripts settled: with votes, 93% right (`conf` `medium` about 98%, `low` about 81%); the teacher alone, 94%. They are for a recording with no transcript that can be read, and only there. Any reading replaces them, `data/lang/` does not carry them, and the transcription queue still counts those recordings as open. After new transcripts, run `settle_open.py`, then `build.py --verdicts`, then the builds in [apply.md](apply.md) (or `apply_committed.py`).
+
+**Labels corrected.** A row of `settled_hand.json` with `replace` corrects a label the detectors gave. Rabbi Deitch had 5 recordings labelled English: `cn:59` and `yt:6159` are spoken Hebrew by their transcripts, `cn:49` and `cn:15013` have no transcript and are taken as Hebrew, and `cn:10875`, a farbrengen its source calls English, is English. `yt:8003` is wordless singing. The recordings labelled English of 10 other teachers who rarely teach in it were read too, and are English.
+
+**He does teach in Yiddish**: about 700 of his classes are Yiddish by their own titles or their transcripts.
+
+**Dubbed files.** Four files of one farbrengen series (`yt:11367`, `yt:11369`, `yt:11370`, `yt:11371`) hold YouTube's machine dub (Tamil, Japanese, another, Indonesian) and not the teacher. They are filed `en`, the language taught; the audio has to be fetched again from the original track.
+
+**The check.** `sites/packages/data/src/verify.ts` fails the sites' build when a recording that can be played has neither a language nor `none_niggun`, so a new source cannot bring the gap back. Left open, none of them playable: `rid:17890` (a test entry), `cn:1000035`, `cn:1000050`, `cn:1000055`, `cn:1000060` (audio lost).
+
 ## Doubts
 
 - **Mixed-language classes.** "Primary language" is the language of most of three 30-second windows. A Yiddish class that reads a maamar in Lashon Kodesh can be heard as Hebrew if the windows land in the reading (the otzer speaker 8 rows above). Large-v3 alone is not allowed to call such a row Hebrew when the tie-break's Yiddish transcript reads as Yiddish (≥ 20 Yiddish function words per 100); that leaves 546 rows open that large-v3 alone would have called Hebrew (catalog: 343 he, 160 yi, 43 none), and they keep the catalog's value.

@@ -18,7 +18,7 @@ source, the audio detectors and the two-model rule (vast/settle_lang.py) all say
 
 The first three are readings of the recording. The last three are ESTIMATES (lang_apply.ESTIMATES): any reading replaces
 them, and the transcription queue still counts those recordings as open. A row stays here only while it is open, so run
-this after new transcripts or a new source; what it cannot answer it lists (and check_language.py fails on)."""
+this after new transcripts or a new source; what it cannot answer it lists (and the sites' verify fails on, if they can be played)."""
 import collections
 import concurrent.futures
 import gzip
