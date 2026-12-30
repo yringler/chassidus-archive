@@ -22,7 +22,7 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 | Descriptions (donation appeal removed) and chapters | `data/descriptions/`, `data/chapters/` |
 | **How to resync** (new videos, removals, edits; only what's new goes through the audio pass) | [docs/resync.md](docs/resync.md), `data/sync_state.json` |
 | The 524 playlists: size, hours, teacher; entries that are not channel videos | `data/playlists/`, `data/playlist_extra/` |
-| Teachers not in the archive | `data/new_speakers.json`, [docs/speakers.md](docs/speakers.md) |
+| Teachers not in the archive | `data/new_speakers/`, [docs/speakers.md](docs/speakers.md) |
 | How speakers are read from titles and playlists, aliases, what is left | [docs/speakers.md](docs/speakers.md) |
 | **What the archive already has**: per-video matches, the estimate with range, by speaker, source, year; who had it first; the audio-check sample to run elsewhere | `data/overlap_items/`, `data/overlap.json`, `data/overlap_strata.json`, [docs/overlap.md](docs/overlap.md) |
 | **Audio check and R2 copy** (batch pass on the owner's computer): per-video state, verdict, candidates and scores, R2 key and hashes; the sample's pairs; rates and the corrected estimate | `data/audio_pass/`, `data/audio_checks/`, `data/audio_checks.json`, [docs/overlap.md](docs/overlap.md) "Audio check" |
@@ -56,7 +56,7 @@ python3 -I ytchassidus/scripts/test_build.py
 | Script | Does |
 |---|---|
 | `scripts/fetch.py` | Listings into `raw/` through yt-dlp `--flat-playlist` (no watch pages); `update` for a resync |
-| `scripts/build.py` | Committed data + captures → `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers.json`, `summary.json`, `sync_state.json` (modes `full`, `update`, `meta`); tests in `scripts/test_build.py` |
+| `scripts/build.py` | Committed data + captures → `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers/`, `summary.json`, `sync_state.json` (modes `full`, `update`, `meta`); tests in `scripts/test_build.py` |
 | `scripts/r2_layout.py`, `scripts/r2_move.py` | The readable R2 key of each upload, and the move from `staging/` to it; tests in `scripts/test_r2_layout.py` |
 | `scripts/meta_pass.py` | Watch-page metadata for videos the audio pass did not record (owner's computer) |
 | `scripts/rules.py` | The text rules: speaker from a title (Hebrew and English), new teachers, a playlist's teacher; tests in `scripts/test_rules.py` |

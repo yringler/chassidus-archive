@@ -9,7 +9,7 @@
     "/farbrengen/404.html",
     "/farbrengen/about/"
    ],
-   "pages": 1300
+   "pages": 1385
   },
   {
    "href": "/farbrengen/today",
@@ -60,7 +60,7 @@
     "/farbrengen/day/01-01/",
     "/farbrengen/day/01-03/"
    ],
-   "pages": 899
+   "pages": 882
   },
   {
    "href": "/ofen/farbrengens/",
@@ -160,7 +160,7 @@
     "/farbrengen/404.html",
     "/farbrengen/about/"
    ],
-   "pages": 1300
+   "pages": 1385
   },
   {
    "href": "/wechter/talks/farbrengens/",
@@ -176,12 +176,12 @@
     "/farbrengen/404.html",
     "/farbrengen/about/"
    ],
-   "pages": 1300
+   "pages": 1385
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4730,
+  "distinct": 4729,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11799",
    "https://archive.shiurim.torahlearningtools.com/r/11822",
@@ -194,6 +194,6 @@
   "chassidus-content.com": 1642,
   "drive.google.com": 314,
   "video.chasidut.net": 994,
-  "www.youtube.com": 1780
+  "www.youtube.com": 1779
  }
 }

@@ -354,6 +354,17 @@ def test_speaker_names():
     eq(m('דייטש'), (58, 'title_speaker_surname'), 'שלום חיים דייטש agrees')
     eq(AR.SpeakerNames(SPEAKERS, corpus + ['יוסף אליהו דייטש']).match('דייטש')[3], 'surname_elsewhere',
        'another Deitsch in the corpus (archive_ids passes only names in speaker position)')
+    # a guest (guest_speakers) never takes a bare surname, from its teacher or alone; his full name is his
+    more = SPEAKERS + [{'speaker_id': 10172, 'name_he': 'הרב מאיר דייטש', 'method': 'source_teacher', 'source_ids': ['ytchassidus:172']},
+                       {'speaker_id': 10023, 'name_he': 'הרב יוסף חיים קנטור', 'method': 'source_teacher', 'source_ids': ['ytchassidus:23']},
+                       {'speaker_id': 30023, 'name_he': 'הרב מתתיהו קאנטאר', 'method': 'source_teacher', 'source_ids': ['drives:23']},
+                       {'speaker_id': 30025, 'name_he': 'הרב עזריעל מאנדל', 'method': 'source_teacher', 'source_ids': ['drives:25']}]
+    guests = AR.guest_speakers(more, [{'new_speaker': 172, 'items': 1}, {'new_speaker': 23, 'items': 40}])
+    eq(guests, {10172, 30023, 30025}, 'guests: one video, or the Drives only')
+    G = AR.SpeakerNames(more, corpus, guests)
+    eq([G.match(n)[0] for n in ('דייטש', 'מאיר דייטש', 'קנטור', 'מתתיהו קאנטאר', 'מאנדל')], [58, 10172, 10023, 30023, None],
+       'a surname is never a guest')
+    eq(AR.SpeakerNames(more, corpus).match('דייטש')[0], None, 'without the guests rule he would lose it')
     # never a guess
     eq(M.match('גורארי')[3], 'several', 'a surname two speakers share')
     eq(M.match('גורביץ')[2:], ([127, 191], 'several'), 'גורביץ: 127 and 191')

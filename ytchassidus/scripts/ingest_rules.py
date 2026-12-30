@@ -919,6 +919,8 @@ EN_FIRST_ALIAS = [{'shulem', 'sholom', 'shalom', 'shlom'}, {'aharon', 'ahron', '
 SPEAKER_HAND = {
     'סימון גייקובסון': (10028, "ג'ייקובסון is the channel's own spelling of Jacobson (R' Yossi: rules.ALIASES)"),
     'משה קוטלרסקי': (10076, 'Kotlarsky; the channel elsewhere swaps two letters (קוטרלסקי, rules.NEW_SPEAKERS 76)'),
+    'נחמן וילהלם': (10040, "R' Nachman Yosef (rules.NEW_SPEAKERS 40), who has the channel's other videos; נחמן דוד (173) is always "
+                    'named in full'),
     'chaim yehuda krinaky': (10054, 'Krinsky with an a for the s; the channel writes חיים יהודה קרינסקי'),
     'yosef yitzhak jacobson': (23, "YY Jacobson's full name, as יוסף יצחק ג'ייקובסון (rules.ALIASES)"),
     'shlomo zarci': (86, 'Zarchi with the h lost'),
@@ -943,7 +945,30 @@ VIDEO_SPEAKERS = {
                          'other'),
     'bPy0S24EB68': (10051, "2026-12-22: 'סדר ניגונים וביאוריהם - ע\"י הרה\"ח ר' מ\"מ שי' איטצינגער בליווי תזמורת …': his, with two "
                            'musicians; the initials hide his name from the rules'),
+    # 2026-12-30, titles whose other name is the subject, the translator or a song's composer
+    'RJlCv4MMdbk': (58, "the title's R' Shlomo Chaim Kesselman is whose guidance it is; the description: excerpts from R' Chaim "
+                        'Shalom Deitsch'),
+    'Val-vm4ruQE': (None, "a panel; the description says it is Rabbi Klein's part, a name two people have"),
+    'Xvy6Qli7guc': (23, "R' YY Jacobson on what the Rebbe told R' Adin Even-Yisrael"),
+    '6Wc0qV6yIP4': (42, "a story about R' Yosef Wineberg, told by R' Yosef Paltiel"),
+    'O5LC58BK8D4': (42, "R' Yossi Paltiel on Reb Yoel Kahn"),
+    'GYqLYw3X1_I': (10052, "R' Chaim Dalfin on Reb Yoel Kahn"),
+    '0MXPuW589CU': (10052, "R' Chaim Dalfin on Reb Yoel Kahn"),
+    'iD5pAS-uWDY': (10052, "R' Chaim Dalfin on Reb Yoel Kahn"),
+    'pR-0NZKaGUk': (10219, "an interview with R' Ben Tzion Korf about R' Pinye Korf"),
+    'JRCNfVUR50M': (10247, "an interview with R' Sholom Ber Gurary about R' Moshe Gurary"),
+    'q14jlTCgudU': (10247, "an interview with R' Sholom Ber Gurary about R' Moshe Gurary"),
+    '1I5hUZFozU8': (10001, "R' Yaakov Winner's Thought for the Week, on words of Reb Yoel Kahn"),
+    'mlGvpBxlLFg': (10266, "a conversation with R' Gershon Mendel Garelik; R' Moshe Meizlish only asks"),
+    'fxet9DQO6ok': (10083, "'Rabbi Yossi & Mendel Groner': two brothers, one surname (VIDEO_CO)"),
+    '6s0LSfkGaSA': (30018, "'האחים בערל והלל זלצמן': two brothers, one surname (VIDEO_CO)"),
+    'fpMsEAhwj58': (74, "R' Shalom Ber Levine on R' Lipa Dubrawsky"),
+    'mFmvT0rH6NY': (10170, "an interview with R' Aharon Dalfin about R' Chaim Serebryanski"),
+    'pXoaer1B3ps': (None, "stories of R' Pinye Korf; nobody says who tells them"),
+    'BG2VogGbriM': (None, "a farbrengen in memory of R' Moshe Kotlarsky, by many people"),
 }
+# the other speakers of a VIDEO_SPEAKERS video (`co_speakers`)
+VIDEO_CO = {'fxet9DQO6ok': [10013], '6s0LSfkGaSA': [10101]}
 MANY_SPEAKERS = re.compile(r'\bspeakers\b|הנואמים|נואמים|(?<![א-ת])עם\s+(?!ה?רב|ר\')[א-ת]+\s+[א-ת]+,\s*הרב', re.I)
 EN_SKIP = {'the', 'rebbe', 'lubavitcher', 'chabad'}
 

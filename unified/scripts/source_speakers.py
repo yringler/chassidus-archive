@@ -6,7 +6,7 @@ Owner, 2026-12-21: the teachers the @chassidus channel names whom the archive di
 speakers, along with Baras". The teachers come from four tables, each with the source's own stable local id:
 
     baras         baras/sync.json `speaker`                      Rabbi Baras (local id 1)
-    ytchassidus   ytchassidus/data/new_speakers.json `new_speaker`  the channel's teachers (ytchassidus/docs/speakers.md)
+    ytchassidus   ytchassidus/data/new_speakers `new_speaker`  the channel's teachers (ytchassidus/docs/speakers.md)
     chasidut      chasidut/data/new_speakers.json `new_speaker`     names video.chasidut.net's titles give (hand-made)
     drives        drive-sync/data/new_speakers.json `new_speaker`   names the copied Drives' files, and the linked
                                                                     sources' catalogs, give (hand-made)
@@ -45,6 +45,7 @@ import norm
 METHOD = 'source_teacher'
 SOURCES = ('baras', 'ytchassidus', 'chasidut', 'drives')
 TITLE_HE = 'הרב '
+REBBE_HE = 'אדמו"ר '
 TITLE_EN = re.compile(r"^(rabbi|reb|rav|r')\s", re.I)
 SCREEN_CLASSES = ('exact', 'strong', 'weak')
 
@@ -110,6 +111,12 @@ DECISIONS = {
                          "merged into it above"),
     ('drives', 28): ('review', [59], "מאיר שלמה קפלן (two farbrengens, 5776 and 5779, Monsey) may be HM's ר' שלמה קפלן (59) "
                      "with a first name more. Nothing else ties the two"),
+    # 2026-12-30, the full names of the channel's titles (ytchassidus/docs/speakers.md "Every full name")
+    ('ytchassidus', 40): ('new', None, "נחמן יוסף וילהלם and נחמן דוד וילהלם (new teacher 173) share a first name and the "
+                          "surname; each is named in full"),
+    ('ytchassidus', 173): ('new', None, "נחמן דוד וילהלם is not נחמן יוסף (new teacher 40): each is named in full"),
+    ('ytchassidus', 80): ('new', None, "שלמה סגל is not otzer's שלום דוד סגל (1702): שלמה is not שלום"),
+    ('ytchassidus', 131): ('new', None, "חיים דוד סגל is not otzer's שלום דוד סגל (1702): another first name"),
 }
 
 # Hebrew word -> English, for `transliteration`. First names as the archive's HM speakers spell them (the commonest
@@ -144,6 +151,32 @@ WORDS = {
     'בערל': 'Berel', 'פנחס': 'Pinchas', 'מתתיהו': 'Matisyahu', 'עזריעל': 'Azriel', 'טובי': 'Tuvia', 'דוב': 'Dov',
     'אסטער': 'Oster', 'אלבוים': 'Elbaum', 'מינץ': 'Mintz', 'זלצמן': 'Zaltzman', 'וועבער': 'Weber', 'דובאוו': 'Dubov',
     'הערצאג': 'Herzog', 'קאנטאר': 'Kantor', 'שארף': 'Scharf', 'מאנדל': 'Mandel', 'וועטנשטיין': 'Wettenstein', 'בלייער': 'Bleier',
+    # every full name in the channel's titles (2026-12-30, ytchassidus 79-260); surnames by sound, as above
+    'ערד': 'Arad', 'סגל': 'Segal', 'יעקובוביץ': 'Yakubovitz', 'שניאורסון': 'Schneerson', 'קטן': 'Katan',
+    'ירוסלבסקי': 'Yaroslavsky', 'ליפסקר': 'Lipsker', 'הלל': 'Hillel', 'זקס': 'Zaks', 'אלישיב': 'Elyashiv',
+    'הכהן': 'Hakohen', 'קפלון': 'Kaplun', 'והבה': 'Vahaba', 'בלאזנשטיין': 'Blazenstein', 'יונה': 'Yonah',
+    'שאול': 'Shaul', 'וילהעלם': 'Wilhelm', 'דוכמאן': 'Duchman', 'קעסלער': 'Kesler', 'עמרם': 'Amram', 'מלכא': 'Malka',
+    'סופר': 'Sofer', 'גורביץ': 'Gurevitch', 'נתן': 'Noson', 'סילברבערג': 'Silberberg', 'אבוחצירא': 'Abuchatzeira',
+    'בן': 'Ben', 'ציון': 'Tzion', 'טווערסקי': 'Twersky', 'מאסקאוויטש': 'Moskowitz', 'פאלאק': 'Pollak',
+    'רויזענפעלד': 'Rosenfeld', 'פורסט': 'Furst', 'הבלין': 'Havlin', 'קעניג': 'Kenig', 'יהונתן': 'Yehonasan',
+    'רייניץ': 'Reinitz', 'אניקסטר': 'Anikster', 'מישולובין': 'Mishulovin', 'וואלעך': 'Wallach', 'בנימין': 'Binyomin',
+    'רבינוביץ': 'Rabinowitz', 'ליפא': 'Lipa', 'קורצוויל': 'Kurzweil', 'צדקה': 'Tzadka', 'פלקסר': 'Flakser',
+    'דובער': 'Dovber', 'אליעזרוב': 'Eliezrov', 'שמרלר': 'Shmerler', 'דניאל': 'Daniel', 'שמעון': 'Shimon',
+    'לאו': 'Lau', 'עמאר': 'Amar', 'טייטלבוים': 'Teitelbaum', 'דייטש': 'Deitsch', 'מנדלסון': 'Mendelson',
+    'קנאלל': 'Knoll', 'מאזוז': 'Mazuz', 'אליקים': 'Elyakim', 'וואלף': 'Wolf', 'בייטש': 'Beitsh', 'הבר': 'Haber',
+    'אלחנן': 'Elchonon', 'נחמנסון': 'Nachmanson', 'הערץ': 'Hertz', 'פבזנר': 'Pevzner', 'זאב': 'Zev',
+    'הלפרין': 'Halperin', 'זילברשטרוים': 'Silberstrom', 'אלפרוביץ': 'Alperovitz', 'לוונטל': 'Lowenthal',
+    'בארי': 'Beeri', 'וולפסאן': 'Wolfson', 'קמינצקי': 'Kaminetzky', 'ברגשטיין': 'Bergstein', 'בער': 'Ber',
+    'מענטליק': 'Mentlik', 'גוראריה': 'Gurary', 'ישכר': 'Yissochor', 'טייכטל': 'Teichtel', 'צירקוס': 'Tzirkus',
+    'יוזביץ': 'Yuzevitz', 'זילברשטיין': 'Silberstein', 'גרוסמן': 'Grossman', 'גרוזמן': 'Gruzman', 'יאלעס': 'Yolles',
+    'רפאל': 'Refoel', 'פסח': 'Pesach', 'שמערלינג': 'Schmerling', 'טוביה': 'Tuvia', 'בלוי': 'Blau',
+    'איידלמאן': 'Eidelman', 'רייצס': 'Reitzes', 'קארף': 'Korf', 'אלטיין': 'Altein', 'בר': 'Bar', 'אדרי': 'Edri',
+    'ידידיה': 'Yedidya', 'איינהארן': 'Einhorn', 'פוטאש': 'Potash', 'גאלדשטיין': 'Goldstein', 'שטערנברג': 'Sternberg',
+    'אזדאבא': 'Ezdaba', 'אלפנביין': 'Elfenbein', 'שמחה': 'Simcha', 'זאיאנץ': 'Zajac', 'הגר': 'Hager', 'יואב': 'Yoav',
+    'אקריש': 'Akrish', 'שטערן': 'Stern', 'יחיאל': 'Yechiel', 'שטיינמץ': 'Steinmetz', 'איסר': 'Isser',
+    'שפינגר': 'Springer', 'בועז': 'Boaz', 'יורקוביץ': 'Yurkowitz', 'כץ': 'Katz', 'גורארי': 'Gurary', 'פרוס': 'Prus',
+    'לבנוני': 'Levanoni', 'אלחרר': 'Elharar', 'אקסלרוד': 'Axelrod', 'גרינבערג': 'Greenberg', 'וויינבערג': 'Wineberg',
+    'שיין': 'Shein', 'אלקנה': 'Elkana', 'גרשון': 'Gershon', 'גולדברג': 'Goldberg', 'גרליק': 'Garelik',
 }
 
 
@@ -162,7 +195,7 @@ def transliterate(name_he):
 
 def titled_en(name):
     n = ' '.join((name or '').split())
-    return n if not n or TITLE_EN.match(n) else 'Rabbi ' + n
+    return n if not n or TITLE_EN.match(n) or n.endswith(' Rebbe') else 'Rabbi ' + n
 
 
 def teachers(baras_sync, yt_rows, ch_rows, dr_rows=None):
@@ -253,7 +286,8 @@ def plan(speakers, teacher_list, decisions=None):
         if t['source'] == 'baras':
             name_he = t['name_he']
         else:
-            name_he = TITLE_HE + t['name_he'] if t['name_he'] else None
+            # a rebbe the source names by his office ('אדמו"ר מקאסוב', 'Kossover Rebbe') has his title already
+            name_he = t['name_he'] if not t['name_he'] or t['name_he'].startswith(REBBE_HE) else TITLE_HE + t['name_he']
         if t['name_en']:
             name_en, en_method = titled_en(t['name_en']), 'source'
         else:

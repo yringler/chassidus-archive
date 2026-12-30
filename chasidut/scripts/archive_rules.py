@@ -905,11 +905,26 @@ def first_names_agree(a, b, alias=False):
     return first_names_fit(a, b, alias) is not None
 
 
+GUEST_MAX = 4       # videos
+
+
+def guest_speakers(speakers, channel_teachers):
+    """The speaker ids SpeakerNames takes for guests: source teachers (unified `method` source_teacher) known only from
+    the teachers' Drives, or from at most GUEST_MAX videos of the @chassidus channel (`channel_teachers`, the rows of
+    ytchassidus/data/new_speakers). Without this every guest added to the archive takes bare surnames away from the
+    teacher they always meant (2026-12-30: 47 rows here)."""
+    few = {f"ytchassidus:{r['new_speaker']}" for r in channel_teachers if (r['items'] or 0) <= GUEST_MAX}
+    return {s['speaker_id'] for s in speakers if s.get('method') == 'source_teacher' and s.get('source_ids')
+            and all(x in few or x.startswith('drives:') for x in s['source_ids'])}
+
+
 class SpeakerNames:
     """Match a name from a title to one of unified's speakers (`speakers` rows: speaker_id, name_he, is_person).
     `corpus`: every name the texts give (title_speaker over all titles and descriptions), so that a bare surname
     matches only when no text gives that surname with another first name ('גרונר' with 'לייבל גרונר' and 'מנחם
     מנדל גרונר' about: none).
+    `guests` (guest_speakers): speakers another source names once or twice. A surname alone never means one of them
+    (`why` 'guest'), and a teacher of the archive keeps his: 'הרב דייטש' stays R' Chaim Shalom's though a Meir Deitsch once spoke elsewhere.
 
     match(name) -> (speaker_id or None, method, candidates, why):
       title_name_hand         NAME_HAND
@@ -924,7 +939,8 @@ class SpeakerNames:
     surname is a speaker's, the first name another: candidates), 'surname_elsewhere' (a bare surname the texts also
     give with another first name), 'none'."""
 
-    def __init__(self, speakers, corpus=()):
+    def __init__(self, speakers, corpus=(), guests=()):
+        self.guests = set(guests)
         self.exact, self.by_sur = [], collections.defaultdict(list)
         for s in speakers:
             if s.get('speaker_id') is None or not s.get('name_he') or s.get('is_person') is False:
@@ -971,12 +987,16 @@ class SpeakerNames:
         f = [name_fold(w) for w in q]
         cands = self.by_sur.get(f[-1], [])
         sids = sorted({s for s, _ in cands})
+        sids = [s for s in sids if s not in self.guests] or sids
         exact = sorted({s for s, ws in self.exact if ws[-len(q):] == q})
         if len(q) >= 2 and len(exact) == 1:
             return exact[0], 'title_speaker_name', [], ''
         if len(q) == 1:
+            exact = [s for s in exact if s in sids]
             if len(sids) != 1:
                 return None, '', sids, 'several' if sids else 'none'
+            if sids[0] in self.guests:
+                return None, '', sids, 'guest'
             if self._elsewhere(f[-1], sids[0]):
                 return None, '', sids, 'surname_elsewhere'
             return sids[0], 'title_speaker_surname' if exact == sids else 'title_surname_unique', [], ''

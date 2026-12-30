@@ -1,0 +1,15 @@
+{
+ "dataset":"new_speakers",
+ "key":"new_speaker",
+ "format":"jsonl",
+ "sorted_by":"new_speaker",
+ "shard_rows":200,
+ "rows":267,
+ "bytes":62772,
+ "fields":["new_speaker","name_he","name_en","variants_he","variants_en","maybe_unified","note","items","hours","first_upload","last_upload"],
+ "built_by":"ytchassidus/scripts/build.py",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":47643,"sha256":"17b547c0041c1db5f7c59d6ba047731d00dfdef1bc9be84cca62bc36e70c5c71"},
+  {"file":"ids-000201-000267.jsonl","rows":67,"key_min":201,"key_max":267,"bytes":15129,"sha256":"8935c49726bdc3173173823760d6c76872459968c9714f205adb019d083515a6"}
+ ]
+}

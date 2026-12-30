@@ -9,10 +9,39 @@ and applied by `scripts/build.py`. Every derived value carries `*_method = "titl
 | `speaker_id` | the unified speaker (`unified/data/speakers`) the title names, or null |
 | `speaker_method` | `title_rule` when `speaker_id` is set |
 | `speakers_named` | the unified speaker ids the title names, when it names two or more (else null). New speakers are not listed here |
-| `new_speaker` | the local id of a teacher who is **not** a unified speaker (`data/new_speakers.json`), or null |
+| `new_speaker` | the local id of a teacher who is **not** a unified speaker (`data/new_speakers/`), or null |
 | `new_speaker_method` | `title_rule` when `new_speaker` is set |
 
+| `co_speakers`, `co_new_speakers` | the other speakers of a joint class, unified ids and local ids ("Joint titles" below); empty otherwise |
+
 A row has `speaker_id` or `new_speaker` or neither, never both.
+
+## Every full name (2026-12-30)
+
+The first table left out about 500 names that stand in one or two titles each, so 598 videos showed "speaker not listed"
+while their titles named the speaker. Now **every teacher a title names in full is a speaker**: ids 79 to 267 of
+`NEW_SPEAKERS` (189 people), and more spellings of existing speakers in `ALIASES` / `ALIASES_EN`. Two rules came with it:
+
+- **4d, joint titles** (`several_from_text`): below.
+- **A name the title is about is not its speaker** (`ABOUT`: "של", "על", "לדמותו", "about", "of" … before the name), when a joint title is read; rules 4 and 4b do it for a mourned person.
+
+What it did, by `unified_speaker_id` in `data/archive_ids`: **598 videos without a speaker, now 188**. 397 videos gained one, nobody
+lost one, and about 10 changed: all joint titles, now under the first name in the title, but 12264, which had the wrong man.
+Every new credit was read against its title.
+
+- Right: "Siyem Hasloshim Of Reb Yoel Kahn Obm, Rabbi Shulem Ber Leviten" is Leviten (108), not Reb Yoel. "זיכרונות מהרה"ג ר' ישראל
+  פרידמאן ע"ה , הרב אהרן דאלפין" is Aharon Dalfin (170).
+- Not guessed: a bare surname several men have (גורארי, כהן, לנדא, סגל, קנטור, טווערסקי), and "the Tzanz-Klausenburger Rebbe", which can be either of two.
+- By name alone, so worth a second look: videos 8846 and 6419, "Yosef Rosenfeld", are credited to 128, who has exactly that name.
+
+**A full name that may be an existing speaker under another name** has a row of its own until somebody confirms it:
+יהודה לייב שפירא (12?), יוסף יצחק גולדברג (120?), יעקב גולדשמיט (10075?), גדליה אוברלנד (10015?), מנדל פרלוב (72?), יהודה לייב פויזנער (158?),
+משה ארונשטיין (10041?), שלום בער מאצקין (149?), מאיר שלמה קפלן (59?), Yosef Cohen (219?). Where the title could be either
+of two men, or the name was too thin for a row, the video is left with nobody.
+
+**In a resync** a title with a name no table has stays without a speaker, and nothing adds the person by itself. Read the new rows with no
+speaker (`unified_speaker_id` null in `data/archive_ids`); a full name is appended to
+`NEW_SPEAKERS` (never renumbered) or to the aliases. A title in any spelling the tables hold is credited by itself.
 
 ## The rule
 
@@ -106,11 +135,11 @@ Each was checked against titles on the channel and against namesakes in `unified
   Both are kept as new speakers with `maybe_unified` set, until someone confirms.
 - Michoel Gourarie (3 English titles) may be unified 68 Michoel Gurary (1 HM item); not aliased.
 
-## New speakers (`data/new_speakers.json`)
+## New speakers (`data/new_speakers/`)
 
 **Since 2026-12-21 they are unified speakers** (owner: "add them as archive speakers"; `unified/scripts/source_speakers.py`, [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"): 68 have a speaker row of their own, id 10,000 + `new_speaker`; 8 were found to be existing speakers and are merged into them (10 → 120, 19 → 1557, 20 → 127, 34 → 118, 35 → 1552, 49 → 55, 50 → 142, 67 → 151); 32 and 72 are held for review. The items keep `new_speaker` (this table stays the channel's own list, and the title rule leaves out their unified rows so the two never compete); `archive_ids.py` maps each to its unified id. A new teacher added here in a resync is screened by unified against every speaker before it gets a row.
 
-78 teachers the channel names who are not unified speakers: 2,121 videos, 1,319 h. Columns: `new_speaker` (local id,
+78 teachers at the first run (267 since 2026-12-30) the channel names who are not unified speakers: 2,121 videos, 1,319 h. Columns: `new_speaker` (local id,
 1..N, numbered by hours at the first build on 2026-12-18; stable from now on, append only), `name_he` (the channel's
 commonest Hebrew spelling, null for 4 teachers named only in English), `name_en` (the channel's English spelling,
 when it uses one), `variants_he`, `variants_en`, `maybe_unified`, `note`, `items`, `hours`, `first_upload`,
@@ -152,12 +181,17 @@ The largest (all under the 250-hour mini-site line):
 
 ## Joint titles (2+ people named)
 
-107 videos name two or more unified speakers and get none (plus ~25 more that name a unified and a new speaker, or
-two new speakers). Almost all are joint farbrengens: "התוועדות ה' טבת - הרב חיים שלום דייטש, הרב יוסף צבי סגל",
-"הרב לייבל אלטיין והרב פישל אסטער". They are genuinely two speakers; the rule does not pick one. The memorial
+Almost all are joint farbrengens: "התוועדות ה' טבת - הרב חיים שלום דייטש, הרב יוסף צבי סגל",
+"הרב לייבל אלטיין והרב פישל אסטער". Until 2026-12-30 they had no speaker. Now (rule 4d) the class is under **the one the title names
+first**, method `title_first_of_several`, and the others are in `co_speakers`, in the title's order: 112 videos. A video has one
+speaker in every table and total, so a joint class is counted once; the sites name everybody on its page and list it on the
+others' pages under "Together with other speakers". A panel still has none (4c): its title rarely names everyone. A joint video is
+kept out of the event pairing by speaker, since another part of the evening may be under the other man. The memorial
 pattern (one name with ע"ה, the speaker without) is handled by rule 4.
 
 ## What is left unattributed
+
+**Since 2026-12-30: 188 videos** ("Every full name" above): titles with no name, panels, bare surnames and people the title is about. The table is the first run's.
 
 1,436 videos, 1,517 h. By pattern (counted on the built items):
 

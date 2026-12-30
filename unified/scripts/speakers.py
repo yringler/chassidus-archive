@@ -25,7 +25,8 @@ ctx.state:
   'speakers.of_term'    {otzer term id: speaker_id}
   'speakers.of_author'  {HM author id: speaker_id}       (author 0 has none)
   'speakers.of_class'   {shiur_id: (speaker_id or None, method)}   method: term | override | none
-  'speakers.of_item'    {HM item id: (speaker_id or None, method)} method: author | override | none
+  'speakers.of_item'    {HM item id: (speaker_id or None, method)} method: author | folder | override | none
+  'speakers.of_media'   {otzer media id no class lists: (speaker_id or None, method)}  method: override | none
   'speakers.hm_authors' {speaker_id: [HM author ids]}    (for match candidates)
   'speakers.pairs'      [(term id, author id, class, why)] every candidate pair, for review rows
 
@@ -37,6 +38,8 @@ Overrides:
                      key 'sites:<speaker_id>'    decision [{"kind", "url", "name_en", "name_he"}, ..], in the order to
                                                  show them (`check_sites`)
   attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
+                     key 'otzer_media:<id>'   the same, for a file no otzer class lists (hidden media): its title is
+                     the only place its teacher is named
                      optionally with "confirm": true: a reviewed answer that the rules' speaker is right (a
                      file name naming someone else is wrong). When it equals the rules' speaker, the speaker and
                      its method stay as the rules gave them and the decision is not stale; when it does not,
@@ -50,8 +53,11 @@ import ids
 import norm
 import source_speakers
 import speaker_names
+import xref
 
 OVERRIDES = ('speakers', 'attributions')
+REBBE = 87
+REBBE_STORIES = 479          # HM category סיפורים under קול רבינו
 NOT_PERSON = {87, 211, 215, 205}          # הרבי, שונים, שיחה יומי, מראות קודש
 # `role`, by hand (owner, 2026-12-24; docs/speakers.md "The Rebbe is not one of the speakers"): HM author id -> role; everyone
 # else is `teacher`. The Rebbe is never ranked, counted or listed among the teachers, and Sicha Yomi is his own sichos.
@@ -168,8 +174,8 @@ def validate_override(ctx, name, d):
         else:
             return "key must start with 'otzer_term:', 'hm_authors:', 'name_en:', 'name_he:' or 'sites:'"
     else:
-        if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
-            return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
+        if not re.fullmatch(r'(otzer_class|otzer_media|hm_item):\d+', k):
+            return "key must be 'otzer_class:<shiur_id>', 'otzer_media:<id>' or 'hm_item:<id>'"
         if not (isinstance(v, dict) and (set(v) == {'speaker_id'} or (set(v) == {'speaker_id', 'confirm'}
                                                                        and v['confirm'] is True))):
             return 'decision must be {"speaker_id": <id or null>} or {"speaker_id": <id or null>, "confirm": true}'
@@ -286,13 +292,19 @@ def run(ctx):
         of_class[s['shiur_id']] = (of_term[p[0]], 'term') if p else (None, 'none')
     of_item = {r['id']: ((of_author[r['author_id']], 'author') if r['author_id'] else (None, 'none'))
                for r in inp.hm_items}
+    # HM names no author on the stories it files under קול רבינו ("the Rebbe's voice"): the folder says who speaks
+    folder = {c['id']: c['path_ids'] or [] for c in inp.hm_categories}
+    for r in inp.hm_items:
+        if not r['author_id'] and any(REBBE_STORIES in [c] + folder.get(c, []) for c in r['category_ids'] or []):
+            of_item[r['id']] = (REBBE, 'folder')
     speaker_ids = set(of_term.values()) | set(of_author.values())
+    of_media = {r['id']: (None, 'none') for r in xref.oz_audio(ctx) if xref.oz_class_of(r) not in of_class}
     sh_by_id = inp.by_key('oz_shiurim')
     for d in ov.decisions('attributions'):
         k, v = d['key'], d['decision']
         kind, n = k.split(':')
         n = int(n)
-        target = of_class if kind == 'otzer_class' else of_item
+        target = {'otzer_class': of_class, 'otzer_media': of_media}.get(kind, of_item)
         sid = v['speaker_id']
         if n not in target or (sid is not None and sid not in speaker_ids):
             ov.missing('attributions', k, f'unknown {kind} {n} or speaker_id {sid}')
@@ -385,6 +397,7 @@ def run(ctx):
     ctx.state['speakers.of_author'] = of_author
     ctx.state['speakers.of_class'] = of_class
     ctx.state['speakers.of_item'] = of_item
+    ctx.state['speakers.of_media'] = of_media
     ctx.state['speakers.hm_authors'] = hm_authors_of          # otzer/HM speakers only, as before source teachers
     ctx.state['speakers.pairs'] = pairs
     m = collections.Counter(r['method'] for r in rows if r['otzer_term_ids'])

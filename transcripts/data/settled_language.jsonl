@@ -1033,33 +1033,26 @@
 {"qid": "rid:48931", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:8"}
 {"qid": "rid:49200", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "title"}
 {"qid": "rid:49207", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "title"}
-{"qid": "yt:11", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "teacher he:8617 yi:851 en:5"}
+{"qid": "yt:2", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher"}
 {"qid": "yt:12", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "rid:1003598"}
 {"qid": "yt:366", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:12506"}
 {"qid": "yt:486", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:9881"}
 {"qid": "yt:487", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:9884"}
 {"qid": "yt:488", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:9885"}
 {"qid": "yt:561", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:10292"}
-{"qid": "yt:581", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:3 yi:3"}
 {"qid": "yt:966", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:12210"}
 {"qid": "yt:1365", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "cn:13047"}
-{"qid": "yt:1509", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "teacher he:579 yi:241"}
 {"qid": "yt:1556", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "cn:13350"}
-{"qid": "yt:1663", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "teacher he:8617 yi:851 en:5"}
-{"qid": "yt:1689", "spoken_lang": "yi", "method": "teacher_language", "conf": "low", "note": "teacher he:45 yi:803 en:500"}
 {"qid": "yt:1736", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:1771", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:6"}
 {"qid": "yt:1968", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "teacher he:2255 yi:457"}
 {"qid": "yt:1974", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "teacher he:2255 yi:457"}
-{"qid": "yt:2030", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:12 yi:5"}
 {"qid": "yt:2383", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "teacher he:2255 yi:457"}
 {"qid": "yt:2458", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "cn:14133"}
 {"qid": "yt:2548", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:4"}
 {"qid": "yt:2698", "spoken_lang": "he", "method": "same_recording", "conf": "high", "note": "rid:1014458"}
-{"qid": "yt:2725", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "teacher he:8617 yi:851 en:5"}
 {"qid": "yt:2727", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:2905", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:12 yi:1"}
-{"qid": "yt:2921", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:6"}
 {"qid": "yt:2968", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:3295", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:3557", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
@@ -1114,17 +1107,18 @@
 {"qid": "yt:6793", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:4827"}
 {"qid": "yt:6794", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:3314"}
 {"qid": "yt:6812", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:3313"}
-{"qid": "yt:7052", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "teacher he:8617 yi:851 en:5"}
 {"qid": "yt:7388", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "low", "note": "mixed: more Yiddish than Hebrew"}
 {"qid": "yt:7505", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "series he:4"}
 {"qid": "yt:7593", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "medium", "note": "the Hebrew model's text shows Yiddish words; it is unsure throughout"}
 {"qid": "yt:8003", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "singing without words", "replace": true}
+{"qid": "yt:8039", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "yt:8080", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "a song"}
 {"qid": "yt:8376", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:8514", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "yt:8615", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "medium", "note": "the Hebrew model's text shows Yiddish words; it is unsure throughout"}
 {"qid": "yt:8744", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "medium", "note": "the Hebrew model's text shows Yiddish words; it is unsure throughout"}
 {"qid": "yt:8775", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "yt:8785", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "one of an evening's talks under English titles, the others English"}
 {"qid": "yt:9017", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "medium", "note": "the Hebrew model's text shows Yiddish words; it is unsure throughout"}
 {"qid": "yt:9123", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:9038"}
 {"qid": "yt:9171", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:9131"}
@@ -1150,7 +1144,11 @@
 {"qid": "yt:11546", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "a song"}
 {"qid": "yt:11604", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "a song"}
 {"qid": "yt:11629", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "yt:12101", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "yt:12206", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "a song"}
 {"qid": "yt:12238", "spoken_lang": null, "method": "none_niggun", "conf": "high", "note": "a song"}
 {"qid": "yt:12395", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "low", "note": "several speakers; more Yiddish than Hebrew"}
+{"qid": "yt:12485", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
+{"qid": "yt:12559", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "yt:12562", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "yt:12708", "spoken_lang": "he", "method": "teacher_language", "conf": "low", "note": "teacher he:5"}
