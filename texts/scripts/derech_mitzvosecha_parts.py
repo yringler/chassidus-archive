@@ -63,6 +63,8 @@ BOOK = 5878334                            # on chabad.org
 # Ids of the archive for a section that chabad.org has no page for
 PIECES = {
     "piece:derech_mitzvosecha:0:אחרי_ה_אלוקיכם": "maamarim/16",          # "אחרי ה"א תלכו"
+    "sec:derech_mitzvosecha:ענין_ההלל": "maamarim/1",                    # and maamarim/2, the addition to it
+    "sec:derech_mitzvosecha:ושבתה_הארץ": "maamarim/10",
     "sec:derech_mitzvosecha:אהבה": "hosafos/7",                          # "להבין מצות אהבה": both its classes read from it
 }
 

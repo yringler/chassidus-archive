@@ -305,20 +305,28 @@ The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source
 
 `/<part>/<n>/text/` (`site:text`, `modules/text.ts`; browser code `framework/client/follow.ts`) shows a chapter's printed text. While a class that reads from it plays, the paragraph has a bar, the words being read have a tint, and the page scrolls along. The page loads the text and the places from the texts' Worker since 2026-12-24 (the owner); without a script or that Worker it shows no text, and says so with a button to try again. Which chapters have a page is data: `follow/<chapter>.json` ([data-layer.md](../data-layer.md#follow-along)). What it shares with the Torah Or pages is `framework/modules/follow-text.ts` and `framework/styles/follow.css`.
 
-**Which classes a page lists** (2026-12-28, on every site with such pages). Only classes on the chapter: one that opens it for a moment in the middle of another chapter is a reference, and is not listed (the owner; [../../../texts/docs/follow-roles.md](../../../texts/docs/follow-roles.md)). A class on the chapter before or after that goes on into this one is listed after a teacher's others, under a heading of its own. When a class comes to the chapter late or leaves it early, its row and a line above the text say so ("Introduction, then here from 20:55"), with a link to the other chapter. Choosing it starts where this chapter begins; "From the beginning" is beside it. When the class moves on, the page stays, and says where it is and when it was here. What plays next is the teacher's next class on the chapter, without those that only run over into it.
+**Which classes a page lists** (2026-12-28, on every site with such pages). Only classes on the chapter: one that opens it for a moment in the middle of another chapter is a reference, and is not listed (the owner; [../../../texts/docs/follow-roles.md](../../../texts/docs/follow-roles.md)). A class on the chapter before or after that goes on into this one is listed after a teacher's others, under a heading of its own. When a class comes to the chapter late or leaves it early, its row and a line above the text say so ("Introduction, then here from 20:55"), with a link to the other chapter. Choosing it starts where this chapter begins; "From the beginning" is beside it. When the class moves on, the page stays, and says where it is and when it was here. What plays next is the next part of the same shiur on the chapter (below), without those that only run over into it.
+
+**What a reader chooses is a shiur, not a recording** (the owner, 2026-12-28; built 2026-12-30, on every site with such pages). A shiur is one teacher's one time through the text: his `speaker_id` and the class's `round` ([data-layer.md](../data-layer.md)), or the teacher alone where he taught it once. With no teacher known, a series is one. The recordings of it on the chapter are its parts.
+
+- The list has shiurim only, under their teachers: a teacher with several opens to them. Each says how many parts it has and how long they are, its language, and which paragraphs it reads when that is under 80% of the text. The Rebbe stands first, apart.
+- Choosing one starts nothing; "Start" does, or "Continue from 12:30" where a part was left. While another shiur plays, the chosen one takes over, at the paragraph being read, if it reads it.
+- Under its name is a row with the numbers of its parts; one that is pressed plays. The numbers beside the text show what the whole shiur reads.
+- It is kept on the device for the other chapters: there the same shiur opens, else the same teacher's fullest, else "my teacher", else the fullest on the chapter. A `?with=` in the address comes before all of these.
+- What is kept is the shiur's id (`shiurId` in `follow-text.ts`), never the round's number, which moves.
 
 **Hebrew, Yiddish and, since 2026-12-25, English are on, each with its own switch** (`config/follow.json`). With no language there, there is no text page, no button on the chapter page and no link in the player. A text page always opens with the owner's notice (2026-12-23): the marked line was found by computer, expect mistakes, the spoken shiur is the authority. It cannot be closed. The words follow `notice()` in `packages/ui/src/notes.ts`.
 
-**Ways in.** "Follow along in the text" on a chapter page; "Follow in the text" in the player, on a class that has places, which opens the chapter he is in at that second. `?with=<recording id>` names the class (`?class=` belongs to another panel).
+**Ways in.** "Follow along in the text" on a chapter page; "Follow in the text" in the player, on a class that has places, which opens the chapter he is in at that second. `?with=<recording id>` names the class, and with it the shiur (`?class=` belongs to another panel).
 
 **What it says, and what it does not.** The status line says "Reading here", "Last read here", "Last read here · 4 min ago", "Not reading yet · first reading at 3:10" or "Now in chapter 12". It never says that he is explaining a line, because the data knows only when he reads. Where the match is weak it marks nothing.
 
 **Choices, with their reasons:**
 
 - Scrolling by hand stops the page from following, and "Back to the place" starts it again. A page that pulls a reader back while they look ahead is worse than one that does not scroll.
-- A tap on a paragraph opens a small panel (play from each time he reads it; the other classes that read it). It does not seek at once, because on a phone a tap is often the start of a scroll.
-- A strip of paragraph numbers above the text goes to any paragraph. There and beside the text, a number shows whether this class reads it at all.
-- The class list is grouped by teacher, the reader's own teacher first.
+- A tap on a paragraph opens a small panel (play from each time he reads it; the other shiurim that read it). It does not seek at once, because on a phone a tap is often the start of a scroll.
+- A strip of paragraph numbers above the text goes to any paragraph. There and beside the text, a number shows whether this shiur reads it at all.
+- The list is grouped by teacher, the chosen shiur's teacher first.
 - The screen stays on while the page follows a class.
 - Vowel points and text size can be changed, and are remembered.
 

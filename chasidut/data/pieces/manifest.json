@@ -9,6 +9,6 @@
  "fields":["key","sid","label_he","owner","year","section","parent_sid","method","items","chabadorg_aid"],
  "built_by":"chasidut/scripts/archive_ids.py",
  "shards":[
-  {"file":"ids-11033559835-1092952480220.jsonl","rows":110,"key_min":11033559835,"key_max":1092952480220,"bytes":30322,"sha256":"31359a1dfd4387223c11b37264b65453a6b04ba7065b6a21b3d007793ac47736"}
+  {"file":"ids-11033559835-1092952480220.jsonl","rows":110,"key_min":11033559835,"key_max":1092952480220,"bytes":30322,"sha256":"5a54b6cd269f7c0bbf387767bf3a102704dd35d6f3293321da9bbc846dcc3896"}
  ]
 }

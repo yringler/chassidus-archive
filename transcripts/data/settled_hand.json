@@ -1,7 +1,8 @@
 {
  "note":"Read by a model from three excerpts of each transcript (2026-12-30); nobody listened. lang null: a song. Used by scripts/settle_open.py.",
  "rows":[
-  {"qid": "yt:11367", "lang": "en", "conf": "medium", "replace": true, "note": "taught in English; the audio file is YouTube's machine dub (Tamil by the sound of it), which the detectors called Hebrew"},
+  {"qid": "yt:11366", "lang": "en", "conf": "medium", "replace": true, "note": "an English title and a speaker who teaches in English; the audio file was YouTube's machine dub into Ukrainian (items yt_language uk), which the detectors called Hebrew"},
+  {"qid": "yt:11367", "lang": "en", "conf": "medium", "replace": true, "note": "taught in English; the audio file is YouTube's machine dub (Malayalam: items yt_language ml), which the detectors called Hebrew"},
   {"qid": "cn:59", "lang": "he", "conf": "high", "replace": true, "note": "both transcripts are spoken Hebrew; the detectors heard a silent start and said English"},
   {"qid": "cn:49", "lang": "he", "conf": "low", "replace": true, "method": "teacher_language", "note": "under half a minute, no transcript; the same upload as cn:59, whose English label is wrong; the teacher has almost no English"},
   {"qid": "cn:15013", "lang": "he", "conf": "low", "replace": true, "method": "audio_and_teacher", "note": "no transcript; the windows disagree (English, unsure, Hebrew); the teacher has almost no English"},
