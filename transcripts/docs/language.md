@@ -172,7 +172,7 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 
 **He does teach in Yiddish**: about 700 of his classes are Yiddish by their own titles or their transcripts.
 
-**Dubbed files.** Four files of one farbrengen series (`yt:11367`, `yt:11369`, `yt:11370`, `yt:11371`) hold YouTube's machine dub (Tamil, Japanese, another, Indonesian) and not the teacher. They are filed `en`, the language taught; the audio has to be fetched again from the original track.
+**Dubbed files.** Six videos had YouTube's machine dub in place of the teacher: `yt:11359` (Indonesian), `yt:11366` (Ukrainian), `yt:11367` and `yt:11370` (Malayalam), `yt:11369` (Japanese), `yt:11371` (Indonesian). They are filed `en`, the language taught. The last four have the original track since 2026-12-30; their transcripts, and those of the first two, were made from the dub and have to be made again ([../../ytchassidus/docs/archive-ingest.md](../../ytchassidus/docs/archive-ingest.md#dubbed-tracks)).
 
 **The check.** `sites/packages/data/src/verify.ts` fails the sites' build when a recording that can be played has neither a language nor `none_niggun`, so a new source cannot bring the gap back. Left open, none of them playable: `rid:17890` (a test entry), `cn:1000035`, `cn:1000050`, `cn:1000055`, `cn:1000060` (audio lost).
 

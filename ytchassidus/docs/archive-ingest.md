@@ -188,7 +188,7 @@ Events: 1,751 → 1,748, with `occasion_year_part_split` 17 → 71 rows, because
    - 61 speaker-less rows get the one speaker an English name in their title names (`speaker_method` `text_name_en`, the channel's name rule). Among them are Klyne's c-b7b, c-b8n, c-b8u, c-b8w and c-b9e ('Rabbi Yosef klyan'). A title that also has a Hebrew name, or two people, is left.
    - 'שיעור ב<topic>' gives the topic (`title_topic_class_on`, `archive_rules.class_on_topics`): c-9jt, c-9km, c-9p9 and c-9td are `topic:yud_gimmel_ikkarim` (27 rows over both sources would match: 11 yud_gimmel_ikkarim, 7 halacha, 6 geula_moshiach, 3 achdus_hashem).
 10. **Series names** (`name_method` `playlist_title_less_speaker`, 340; `name_less_speaker`). The playlist title less a run of words that name the series' own teacher (the name rule finds only that teacher, plus titles and honorifics), or a title plus that teacher's surname ('הרב פרקש', 'Rabbi Jacobson'). The cut takes the separator before the name with it, and keeps a year. A title that would still name another teacher keeps its whole name ('היום יום - הרב לייבל אלטיין - הרב יעקב פרץ בלומינג'). `playlist_title` keeps the playlist's own title.
-11. **Derech Mitzvosecha** (`title_mitzva`, `mitzva_section`). The words after 'מצות' / 'מצוות', matched by unified's label skeleton to one mitzva section: 'מצות אחדות ה'' → `sec:derech_mitzvosecha:אחדות_השם`. Left: 'שביעית - שמיטה' and 'הלל' have no section of their own.
+11. **Derech Mitzvosecha** (`title_mitzva`, `mitzva_of_title` in `../../chasidut/scripts/archive_rules.py`, the same for every source since 2026-12-30). The words after 'מצות' / 'מצוות', matched by unified's label skeleton to one mitzva section: 'מצות אחדות ה'' → `sec:derech_mitzvosecha:אחדות_השם`. Else a name from unified's `works.json` `title_sections`. 'שביעית - שמיטה' and 'הלל' read maamarim at the end of the sefer, which have sections since 2026-12-30 (`data/overrides/pieces.json`).
 12. **unified.** `../../unified/scripts/sections.py` labelled the 7 Torah Or / Likkutei Torah sefer sections 'Sefer Sefer Vayikra'; they are now 'Sefer Vayikra'. `cal:sefiras_haomer` and `cal:bein_hametzarim` have no month on purpose: each spans months, and a subject has one parent (`../../unified/data/README.md`).
 
 ### Left for the owner
@@ -332,3 +332,13 @@ Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 
 3. **Six speakers newly over 250 h** (above): do any of them get a mini-site? **Answered** (owner, 2026-12-21): Paltiel, Klyne and Noson Gurary get their own (`paltiel`, `klyne`, `reb-noson`, built); the line is now 300 h, so Charitonov, Slavaticki and Sofer are not considered ([speaker-review](../../sites/docs/minisites/speaker-review.md)).
 4. **The R2 layout:** **Answered** (owner, 2026-12-23): "make it a move". The mp3s are in readable folders under `ytchassidus/audio/`; the staging addresses are gone. [r2-layout.md](r2-layout.md).
 5. **Tier B:** should a `probable_same` with a score near 0.7 be promoted without listening? Spot check sent to the owner 2026-12-21: only one of the 406 unclear pairs scores near 0.7 (n 350, the three windows agree); most are short Hayom Yom clips matching on the voice. The owner also ruled (INGESTING.md §2): parts of one evening in one source are the whole in another when speaker, event, title and summed length agree.
+
+## Dubbed tracks
+
+YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and the audio pass took a dubbed one for six videos: 11359, 11366, 11367, 11369, 11370, 11371 (found 2026-12-30: `data/audio_pass/` `yt_format` with a suffix, beside an `yt_language` that is not the teacher's). `audio_pass.py` now asks for the track marked original first.
+
+Replaced with the original track, downloaded by the owner (2026-12-30, `scripts/replace_audio.py`, same R2 keys): 11367, 11369, 11370, 11371. **Still dubbed: 11359 and 11366.** To fetch one:
+
+`yt-dlp -f "ba[format_note*=original]/ba[language^=en]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
+
+then `python ytchassidus/scripts/replace_audio.py --backup DIR --apply N=FILE`.
