@@ -484,6 +484,7 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
                 break
         else:
             stats["maamar_not_placed"] += 1
+    CR.file_under_author(sm)
     # what follows from the above: a work's parents, its Rebbe and genre
     for w in [s[5:] for s in pick("work:")]:
         while w:

@@ -802,8 +802,9 @@ export interface RecordingDetail {
    * `transcript`). ../unified/data/overrides/pieces.json and sections_refiled.json; refiled.json in ../chasidut/data and
    * ../ytchassidus/data. */
   refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_section?: Sid | null; source_title: string | null };
-  /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
-  rebbe_method?: 'piece_owner';
+  /** `piece_owner`: `rebbe` was cut to its piece's owner (the row named two Rebbeim). `work_author`: the source gave no
+   * Rebbe, or another for a sefer of these years, and `rebbe` is whose sefer it is (../unified/docs/authors.md). */
+  rebbe_method?: 'piece_owner' | 'work_author';
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -1469,9 +1470,9 @@ export interface Subject {
   cal_kind?: CalKind;
   /**
    * Works only: another work that prints the same maamarim (unified `vocab/work_relations.json`, relation
-   * `same_maamarim`): `sid` the other work, `section` where in it (its series of `rebbe`). Neither work is a part of
+   * `same_maamarim`): `sid` the other work, `section` where in it (null: all of it). Neither work is a part of
    * the other (no `parent` joins them), so a site may show this work beside or under `sid`, never as a part of it.
-   * Sefer HaMaamarim Melukat → Sefer HaMaamarim (`sec:sefer_hamaamarim:rebbe`). Added in the upstream-gaps round (row 22).
+   * Sefer HaMaamarim Melukat → the Rebbe's Sefer HaMaamarim (`work:sefer_hamaamarim_rebbe`). Added in the upstream-gaps round (row 22).
    */
   also_in?: { sid: Sid; relation: 'same_maamarim'; section: Sid | null };
 }

@@ -462,8 +462,7 @@ def build():
         own_works = {s[5:] for s in sm if s.startswith('work:')}
         tsids = AR.title_sids(it['title_he'])
         tw = {x[5:] for x in tsids if x.startswith('work:')}
-        if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/')
-                                        for a in tw for b in own_works):
+        if own_works and tw and not any(U.A.same(a, b) for a in tw for b in own_works):
             review.append(('title_work_differs', it['key'], f'title names {",".join(sorted(tw))}; the site files it '
                            f'under {",".join(sorted(own_works))}', []))
         for s in tsids:
@@ -543,6 +542,7 @@ def build():
                 else:
                     add(p, 'subject_parent')
                 p = parent_sid.get(p)
+        AR.file_under_author(sm)
         # derived from the works: parents, the author, the genre
         for s in [x for x in sm if x.startswith('work:')]:
             p = works.get(s[5:], {}).get('parent')

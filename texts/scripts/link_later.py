@@ -225,14 +225,15 @@ def main():
     for key, vs in volumes.items():
         note = f"in two volumes: the second is {vs[1][0]}" if len(vs) > 1 else \
             "part one only" if vs[0][1].endswith('ח"א') else None
-        rows.append(link(f"sec:sefer_hamaamarim:{key}", "volume", cl=vs[0][0], note=note))
-    rows.append(link("sec:sefer_hamaamarim:maharash", "volume", cl=TORAS_SHMUEL,
+        rows.append(link(f"sec:sefer_hamaamarim_{key}", "volume", cl=vs[0][0], note=note))
+    rows.append(link("work:sefer_hamaamarim_maharash", "volume", cl=TORAS_SHMUEL,
                      note="Toras Shmuel; the site has only some of the years"))
-    rows.append(link("sec:sefer_hamaamarim:rayatz", "volume", cl=SHM_RAYATZ, note="the site has only 5689, 5692 and 5693"))
+    rows.append(link("work:sefer_hamaamarim_rayatz", "volume", cl=SHM_RAYATZ, note="the site has only 5689, 5692 and 5693"))
 
     rows.sort(key=lambda r: r["sid"])
     assert len({r["sid"] for r in rows}) == len(rows)
-    assert {r["sid"] for r in rows} <= {p["sid"] for p in pieces if not ref(p, "chabadlibrary")} | set(sids)
+    assert {r["sid"] for r in rows} <= {p["sid"] for p in pieces if not ref(p, "chabadlibrary")} | set(sids) | \
+        {f"work:sefer_hamaamarim_{r}" for r in ("maharash", "rayatz")}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     methods = [r["method"] for r in rows]

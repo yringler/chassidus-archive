@@ -41,7 +41,7 @@ SIDS = {SEFER: {"rebbe:admur_haemtzai": "work_rebbe", SEFER: "source"}, KUNTRES:
 # Tisha B'Av that was put off (5724).
 MAAMAR = "Walters 2020 Edited/Maamar Keitz Sam LaChoshech.mp3"
 OF_MAAMAR = {
-    "rebbe": ["rebbe:rebbe"], "work": ["work:sefer_hamaamarim", "work:sefer_hamaamarim_melukat"], "section": ["sec:sefer_hamaamarim_melukat:v4"], "year": ["year:5724"],
+    "rebbe": ["rebbe:rebbe"], "work": ["work:sefer_hamaamarim_melukat"], "section": ["sec:sefer_hamaamarim_melukat:v4"], "year": ["year:5724"],
     "genre": ["genre:maamar"], "piece": ["piece:rebbe:5724:קץ_שם_לחושך"],
 }
 

@@ -400,7 +400,8 @@
      "work:kuntres_haavoda": "/sefarim/kuntres-haavoda/",
      "work:kuntres_etz_hachaim": "/sefarim/kuntres-etz-hachaim/",
      "work:hemshech_samach_vav": "/sefarim/samach-vav/",
-     "work:sefer_hamaamarim": "/sefarim/sefer-hamaamarim/",
+     "work:sefer_hamaamarim_rashab": "/sefarim/sefer-hamaamarim-rashab/",
+     "work:sefer_hamaamarim_rayatz": "/sefarim/sefer-hamaamarim-rayatz/",
      "work:tanya": "/sefarim/tanya/"
     }
    }
@@ -712,19 +713,46 @@
    }
   },
   {
-   "path": "/sefarim/sefer-hamaamarim/",
+   "path": "/sefarim/sefer-hamaamarim-rashab/",
    "module": "site:grouped",
    "title": {
-    "en": "Sefer HaMaamarim",
-    "he": "ספר המאמרים"
+    "en": "The Rebbe Rashab's Sefer HaMaamarim",
+    "he": "ספר המאמרים של הרבי הרש\"ב"
    },
    "params": {
     "by": "piece",
-    "work": "work:sefer_hamaamarim",
+    "work": "work:sefer_hamaamarim_rashab",
     "where": {
      "has": [
       "work",
-      "work:sefer_hamaamarim"
+      "work:sefer_hamaamarim_rashab"
+     ]
+    },
+    "others": "/maamarim/m/:piece/",
+    "note": {
+     "en": "Some Otzar HaChassidus recordings here may be the same lectures as the Heichal Menachem class beside them, cut into shorter parts. The archive does not link the two yet, so both are listed.",
+     "he": "ייתכן שחלק מהקלטות אוצר החסידות כאן הן אותם שיעורים כמו השיעור מהיכל מנחם שלידן, חתוכים לחלקים קצרים יותר. הארכיון עדיין אינו מקשר ביניהם, ולכן שניהם מופיעים."
+    },
+    "intro": {
+     "en": "The maamarim he taught from the Sefer HaMaamarim volumes, by year.",
+     "he": "המאמרים שלימד מכרכי ספר המאמרים, לפי שנה."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/sefer-hamaamarim-rayatz/",
+   "module": "site:grouped",
+   "title": {
+    "en": "The Rebbe Rayatz's Sefer HaMaamarim",
+    "he": "ספר המאמרים של הרבי הריי\"צ"
+   },
+   "params": {
+    "by": "piece",
+    "work": "work:sefer_hamaamarim_rayatz",
+    "where": {
+     "has": [
+      "work",
+      "work:sefer_hamaamarim_rayatz"
      ]
     },
     "others": "/maamarim/m/:piece/",

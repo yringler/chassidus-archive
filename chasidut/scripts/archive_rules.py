@@ -94,8 +94,18 @@ def unified():
     u.D = _load('dates')
     u.v = u.S.Vocab(_VocabCtx())
     u.c = u.S.Classifier(u.v, [])
+    A = _load('authors')
+    u.A, u.refile_methods = A.Authors(list(u.v.works.values()), list(u.v.rebbes.values())), A.refile_methods
     _CACHE['u'] = u
     return u
+
+
+def file_under_author(sm):
+    """Sefer HaMaamarim, Sefer HaSichos and the kuntresim under the Rebbe whose they are, on one row's {sid: method}
+    (unified/scripts/authors.py). The maamar's Rebbe is its sid's owner."""
+    u = unified()
+    own = {s.split(':')[1] for s in sm if s.startswith('piece:')}
+    return u.refile_methods(sm, u.A, own.pop() if len(own) == 1 else None)
 
 
 # ---------------------------------------------------------------- subjects from the site's taxonomy

@@ -18,7 +18,7 @@
   "series_links":142,
   "speakers":321,
   "subject_sources":16018,
-  "subjects":4685,
+  "subjects":4687,
   "tanya_yomi":744,
   "transcript_priority":7165
  },
@@ -277,10 +277,7 @@
   "first_2min_both":257,
   "full":11
  },
- "series_unplaced":[
-  1002207,1002211,1002291,1003497,1003566,1003777,1003876,1004602,1004847,1005564,1005623,1005724,1006004,1006718,1006776,1007177,1008381,1009120,1010716,1010971,
-  1013690,1045375,1045521,1045553
- ],
+ "series_unplaced":[1002207,1002211,1002291,1003497,1003566,1003777,1003876,1004847,1005623,1005724,1006004,1006718,1006776,1008381,1010716,1010971,1013690,1045375,1045521,1045553],
  "transcripts_top10":[
   {"rank":1,"rid":1006568,"score":37.746,"reasons":["dup_ambiguous","no_work"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":21,"no_work":21},"title":"מצות ידיעת השם – חלק א'"},
   {"rank":2,"rid":1006629,"score":28.54,"reasons":["hm_credit_no_match","no_work"],"need":"first_2min","reason_leverage":{"hm_credit_no_match":20,"no_work":27},"title":"משיח ותחיית המתים – חלק א'"},
@@ -294,6 +291,11 @@
   {"rank":10,"rid":1013136,"score":20.0,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8},"title":"ד\"ה ונחה תשי\"ד – חלק א'"}
  ],
  "facts":{
+  "authors_rebbe_filled":43,
+  "authors_series_one_author":46,
+  "authors_series_shared":14,
+  "authors_shared_rows":3570,
+  "authors_shared_rows_no_author":0,
   "cal_adar_i_from_topic":6,
   "class_matches_accepted":361,
   "class_matches_files":1799,
@@ -600,8 +602,8 @@
   "series_pos_parsha_class_part":233,
   "series_pos_section_class_part":475,
   "series_retired":10,
-  "series_span_members":690,
-  "series_span_none":147,
+  "series_span_members":677,
+  "series_span_none":160,
   "series_span_scope":32,
   "speakers":321,
   "speakers_hm_only":148,
@@ -635,7 +637,7 @@
   "spoken_lang_owner_default":279,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
-  "subjects.concepts":4513,
+  "subjects.concepts":4519,
   "subjects.hm_categories_piece":2437,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
@@ -646,7 +648,7 @@
   "subjects.otzer_terms_hm_key":450,
   "subjects.otzer_terms_untyped":0,
   "subjects.sources":16018,
-  "subjects_short_vocab":14,
+  "subjects_short_vocab":20,
   "subjects_short_work_prefix":0,
   "tanya_cycle_leap":773,
   "tanya_cycle_regular":714,
@@ -679,7 +681,7 @@
   "transcripts_possible_mislabel":11,
   "transcripts_rows":7165,
   "transcripts_series_unplaced":0,
-  "transcripts_series_unplaced_series":24,
+  "transcripts_series_unplaced_series":20,
   "transcripts_speaker_conflict":64,
   "transcripts_speaker_identity":1,
   "transcripts_speaker_unknown":568,
