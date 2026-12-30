@@ -5,10 +5,10 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":84,
- "bytes":37491,
+ "bytes":37517,
  "fields":["key","series_key","name","name_method","folder","speaker_id","sids","members","hours","shape","shape_method","work","lang","lang_method"],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-40098767337-1089494940317.jsonl","rows":84,"key_min":40098767337,"key_max":1089494940317,"bytes":37491,"sha256":"0ae4ef9337caa5213d971186f191ec2ef102818825ea3613f44f3c4f743e590b"}
+  {"file":"ids-40098767337-1089494940317.jsonl","rows":84,"key_min":40098767337,"key_max":1089494940317,"bytes":37517,"sha256":"04ddf2ad22f1ceea74f7040f6cc07d5a17f1dd7267bd0f8e5fd43625f71666a3"}
  ]
 }

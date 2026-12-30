@@ -114,7 +114,9 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
       build: d.manifest.build,
       subjects: subjects.map((i) => {
         const s = d.subjects[i]!;
-        const short = s.short && (s.short.en || s.short.he) ? { short: [s.short.en, s.short.he] as const } : {};
+        // The app lists every Rebbe's sefarim together, where "Sefer HaMaamarim" alone could be any of four Rebbeim's.
+        const whose = s.facet === 'work' && s.parent !== null && d.subjects[s.parent]?.facet === 'rebbe';
+        const short = !whose && s.short && (s.short.en || s.short.he) ? { short: [s.short.en, s.short.he] as const } : {};
         return { id: s.sid, facet: s.facet, name: [s.label_en, s.label_he] as const, ...short, parent: s.parent === null ? null : (subjectAt.get(s.parent) ?? null), ord: s.ord };
       }),
       speakers: d.speakers.filter((s) => used.has(s.id)).map((s) => ({ id: s.id, name: [s.name_en, s.name_he] as const, role: s.role })),

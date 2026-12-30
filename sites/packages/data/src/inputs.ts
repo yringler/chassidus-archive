@@ -21,7 +21,7 @@ export interface URecordingFacts {
   title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript' | null;
   source_title: string | null;
   facet_fill_method: Record<string, FillMethod> | null;
-  rebbe_method: 'piece_owner' | null;
+  rebbe_method: 'piece_owner' | 'work_author' | null;
   source_rebbe: string[] | null;
   class_kind: ClassKind | null;
   class_kind_method: 'title' | 'hm_event_label' | 'class_parts' | null;

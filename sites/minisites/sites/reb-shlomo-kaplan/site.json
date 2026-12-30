@@ -47,7 +47,7 @@
         {"work": "work:kuntresim", "key": "kuntresim"},
         {"work": "work:hadranim", "key": "hadranim"},
         {"work": "work:toras_menachem", "key": "toras-menachem"},
-        {"work": "work:sefer_hamaamarim", "key": "sefer-hamaamarim", "intro": {"en": "Classes on the maamarim of one year.", "he": "שיעורים במאמרי שנה אחת."}},
+        {"work": "work:sefer_hamaamarim_rebbe", "key": "sefer-hamaamarim", "intro": {"en": "Classes on the maamarim of one year.", "he": "שיעורים במאמרי שנה אחת."}},
         {"work": "more:maamarim", "genre": "genre:maamar", "key": "more-maamarim", "title": {"en": "More maamarim", "he": "מאמרים נוספים"}, "intro": {"en": "Maamarim that are not in the sefarim above, most of them of the Rebbe, with the year each was said.", "he": "מאמרים שאינם בספרים שלמעלה, רובם של הרבי, עם שנת אמירתם."}},
         {"work": "work:siddur_im_dach", "key": "siddur"},
         {"work": "work:tanya/likkutei_amarim", "key": "likkutei-amarim", "group": "section", "intro": {"en": "Classes on Tanya, Likkutei Amarim, by chapter.", "he": "שיעורים בתניא, לקוטי אמרים, לפי פרק."}}

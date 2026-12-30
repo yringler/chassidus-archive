@@ -156,6 +156,8 @@ chabadlibrary has a second maamar of 5675 that opens וידבר אלקים (3601
 
 ## Sefer HaMaamarim by year (pipeline d1-8)
 
+> Since 2026-12-30 each Rebbe's Sefer HaMaamarim is a work of its own, `work:sefer_hamaamarim_<rebbe>` under `rebbe:<rebbe>`, and a year is `sec:sefer_hamaamarim_<rebbe>:<year>` ([authors.md](authors.md)). The Rebbe level below is gone. `pieces.py` still makes the sids of this section, and `authors.py` renames them at the end of `recordings`; the rules and counts here are otherwise as they were.
+
 `work:sefer_hamaamarim` is one work in the data, but in print it is four series of one volume per Hebrew year, one series per Rebbe: the Rebbe Maharash's (in Toras Shmuel, `ספר המאמרים תרכ"ז`), the Rashab's (תרמ"ג–תרע"ט), the Rayatz's (תר"פ–תש"י) and the Rebbe's (תשי"א–). The data mixes all four **[V]**: of the 3,072 recordings tagged with the work, 1,360 carry `rebbe:rebbe`, 1,224 `rebbe:rashab`, 425 `rebbe:rayatz`, 57 `rebbe:maharash`, and 5 two Rebbeim (the Rayatz's `ספר המאמרים פר"ת`, tagged Rashab and Rayatz). Its 206 pieces are Rashab 115, Rayatz 55, the Rebbe 26, Maharash 10. A year alone does not name a volume: 5680 has a ספר המאמרים of the Rashab and one of the Rayatz.
 
 So the sections follow the printed series, a Rebbe level and a year level:

@@ -53,7 +53,7 @@ export const CATEGORIES: { key: string; label: Bilingual; where: unknown }[] = [
   { key: 'daily-tanya', label: { en: 'Daily Tanya', he: 'תניא יומי' }, where: ELSEWHERE.dailyTanya },
   { key: 'rambam', label: { en: 'Rambam', he: 'רמב״ם' }, where: { has: ['work', 'work:rambam*'] } },
   { key: 'mitzvos', label: { en: 'Sefer HaMitzvos', he: 'ספר המצוות' }, where: { has: ['work', 'work:sefer_hamitzvos'] } },
-  { key: 'rebbe', label: { en: "The Rebbe's maamarim and sichos", he: 'מאמרי ושיחות הרבי' }, where: { any: [{ has: ['work', 'work:toras_menachem'] }, { has: ['work', 'work:sefer_hamaamarim_melukat'] }, { has: ['work', 'work:likkutei_sichos'] }, { has: ['work', 'work:sefer_hamaamarim'] }, { has: ['work', 'work:kuntresim*'] }, { has: ['work', 'work:hadranim'] }] } },
+  { key: 'rebbe', label: { en: "The Rebbe's maamarim and sichos", he: 'מאמרי ושיחות הרבי' }, where: { any: [{ has: ['work', 'work:toras_menachem'] }, { has: ['work', 'work:sefer_hamaamarim_melukat'] }, { has: ['work', 'work:likkutei_sichos'] }, { has: ['work', 'work:sefer_hamaamarim_rebbe'] }, { has: ['work', 'work:kuntresim*'] }, { has: ['work', 'work:hadranim'] }] } },
   { key: 'rashab', label: { en: "The Rebbe Rashab's maamarim", he: 'מאמרי הרבי הרש״ב' }, where: { any: [{ has: ['work', 'work:hemshech_samach_vav'] }, { has: ['work', 'work:kuntres_heichaltzu'] }, { has: ['work', 'work:kuntres_umaayan'] }] } },
   { key: 'avos', label: { en: 'Pirkei Avos', he: 'פרקי אבות' }, where: { has: ['work', 'work:pirkei_avos'] } },
   { key: 'stories', label: { en: 'Stories', he: 'סיפורים' }, where: { has: ['genre', 'genre:story'] } },

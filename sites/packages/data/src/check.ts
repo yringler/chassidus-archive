@@ -109,7 +109,7 @@ export const ZichronosSubjectC = obj({
 export const ChasidutFieldsC = obj({
   site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
   category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str), speaker_title: obj({ name: str, method: lit('title_speaker', 'title_speaker_name', 'title_speaker_surname', 'title_name_normalised', 'title_surname_unique', 'title_first_name_alias', 'title_name_hand') }), speaker_name: obj({ name: str, method: lit('title_speaker', 'title_name_grouped') }),
-  subject_methods: rec(lit('transcript', 'item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
+  subject_methods: rec(lit('transcript', 'item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'title_day', 'subject_parent', 'work_parent', 'work_author', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
     'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar', 'piece_section', 'category_genre',
     'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'title_section',
     // 2026-12-21 (../chasidut/scripts/archive_rules.py memory_words, class_on_topics)
@@ -124,7 +124,7 @@ export const YtchassidusFieldsC = obj({
     // 2026-12-22: a person's decision on a name or a video, and an archive speaker's other spelling of his surname
     'title_name_owner', 'video_map', 'title_surname_alias', 'desc_surname_alias')),
   speaker_name: obj({ name: str, method: lit('new_speaker_title_rule', 'new_speaker_playlist') }),
-  subject_methods: rec(lit('playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_chazara', 'yoelchazara_match', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
+  subject_methods: rec(lit('playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_chazara', 'yoelchazara_match', 'title_day', 'subject_parent', 'work_parent', 'work_author', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
     // 2026-12-21, ../ytchassidus/docs/archive-ingest.md "Data gaps the mini-sites found"
     'title_work_alias', 'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'title_topic_class_on', 'ls_title', 'title_mitzva',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
@@ -148,7 +148,7 @@ export const YoelchazaraFieldsC = obj({
 export const DriveFieldsC = obj({
   path: str, video_id: nul(str), status: lit('live', 'removed'), title_method: lit('file_name', 'folder_and_file', 'series_and_file', 'video_title', 'playlist_and_title', 'series_and_title'),
   speaker_method: nul(lit('file_name', 'folder_name', 'video_title', 'playlist_name', 'folder_map', 'from_contained_copy')), speaker_name: nul(str), place: nul(obj({ en: str, he: str })),
-  subject_methods: rec(lit('folder_map', 'title_classifier', 'title_chapter', 'title_mitzva', 'title_parsha_section', 'title_english_day', 'farbrengen_class_year', 'class_day', 'work_parent', 'work_rebbe', 'work_genre', 'piece_section', 'from_contained_copy',
+  subject_methods: rec(lit('folder_map', 'title_classifier', 'title_chapter', 'title_mitzva', 'title_parsha_section', 'title_english_day', 'farbrengen_class_year', 'class_day', 'work_parent', 'work_author', 'work_rebbe', 'work_genre', 'piece_section', 'from_contained_copy',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_new', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section')),
   quality: arr(lit('stub')), playlists: arr(obj({ pn: int, name: str })),
   same_as: nul(obj({ src: str, id: int, method: lit('audio_longer', 'transcript_longer', 'audio_partial', 'audio_unclear', 'audio_longer_other_teacher'), tier: lit('A', 'B'), score: nul(num) })),
@@ -181,7 +181,7 @@ export const RecordingDetailC = obj({
   }, ['source_part_no']),
   round: obj({ key: str, about: str, no: nul(int), ord: int, he: str, en: str, year: nul(int), method: lit('pass', 'series_no', 'taught_year', 'source') }),
   refiled: obj({ method: lit('transcript'), source_piece_sid: nul(str), source_section: nul(str), source_title: nul(str) }, ['source_section']),
-  rebbe_method: lit('piece_owner'),
+  rebbe_method: lit('piece_owner', 'work_author'),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match', 'ytchassidus_match', 'yoelchazara_match', 'drive_match'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int, primary: bool }, ['pos', 'primary'])),
   series_ids: arr(obj({ id: str, method: lit('own', 'class_primary', 'cluster') })), series_pos: int, course: obj({ id: int, method: str }),

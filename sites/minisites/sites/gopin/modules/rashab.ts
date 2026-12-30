@@ -4,9 +4,10 @@
  *                      its maamarim, tracks and hours; below, the Sefer HaMaamarim Melukat maamarim.
  *   `/rashab/:year/`   one year: its maamarim (`piece_sid`), each with the classes in either track
  *                      and a "read the maamar" link where the piece has one (`Piece.ext_url`).
- * params: work: sid (Sefer HaMaamarim), melukat?: sid (listed under its own heading on the index)
+ * params: work: sid (Sefer HaMaamarim), melukat?: sid (listed under its own heading on the index),
+ *   also?: [{work: sid, note: {he,en}}]   other Rebbeim's Sefer HaMaamarim, each under its own heading below it
  */
-import type { RecordingDetail } from '@tlt/data/types';
+import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { INDEX_MIN, secAllButton, sectionIndex, sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
@@ -97,7 +98,11 @@ const mod: ModuleDef = {
       const all = ys.flatMap((y) => y.rows);
       const mel = typeof p['melukat'] === 'string' ? ctx.rows.filter((r) => r.work.includes(p['melukat'] as string)) : [];
       const melBlock = mel.length ? `<section class="gp-loose"><h2>${ctx.subjectHtml(p['melukat'] as string)} <span class="ms-n">${ctx.statsHtml(mel)}</span></h2><p class="gp-note">${bi('Maamarim of the Rebbe from Sefer HaMaamarim Melukat.', 'מאמרי הרבי מתוך ספר המאמרים מלוקט.')}</p>${closedGroups(maamarSecs(ctx, mel))}</section>` : '';
-      return `${pageHead(ctx, ctx.b(page.title), `${ctx.subjectHtml(work)}${SEP}${ctx.statsHtml(all)}`)}<p class="gp-intro">${bi('The Rebbe Rashab\'s maamarim by the year they were said. Each year opens its maamarim, with his classes in Yiddish and in Hebrew.', 'מאמרי הרבי הרש"ב לפי השנה שנאמרו. כל שנה פותחת את מאמריה, עם שיעוריו באידיש ובלשון הקודש.')}</p><ol class="gp-years">${items}</ol>${melBlock}`;
+      const also = ((p['also'] ?? []) as { work: string; note: Bilingual }[]).map((x) => {
+        const rs = ctx.rows.filter((r) => r.work.includes(x.work));
+        return rs.length ? `<section class="gp-loose"><h2>${ctx.subjectHtml(x.work)} <span class="ms-n">${ctx.statsHtml(rs)}</span></h2><p class="gp-note">${ctx.b(x.note)}</p>${closedGroups(maamarSecs(ctx, rs))}</section>` : '';
+      }).join('');
+      return `${pageHead(ctx, ctx.b(page.title), `${ctx.subjectHtml(work)}${SEP}${ctx.statsHtml(all)}`)}<p class="gp-intro">${bi('The Rebbe Rashab\'s maamarim by the year they were said. Each year opens its maamarim, with his classes in Yiddish and in Hebrew.', 'מאמרי הרבי הרש"ב לפי השנה שנאמרו. כל שנה פותחת את מאמריה, עם שיעוריו באידיש ובלשון הקודש.')}</p><ol class="gp-years">${items}</ol>${also}${melBlock}`;
     }
     const i = ys.findIndex((y) => y.key === page.data);
     const y = ys[i] as Year;

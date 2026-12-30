@@ -488,7 +488,10 @@ def apply(ctx, rows):
         for k in ('work', 'also_in', 'also_in_section', 'rebbe'):
             if rel.get(k) and rel[k] not in subj:
                 raise ValueError(f"vocab/work_relations.json: {rel[k]} is not a subject")
-        both = [r for r in rows if rel['work'] in r['work'] and rel['also_in'] in r['work']]
+        # until `authors` runs (next), a row still has the name several Rebbeim's sefarim share (works.json by_rebbe)
+        also = {rel['also_in']} | {f"work:{w['id']}" for w in (ctx.read_json('vocab/works.json') or {}).get('works', [])
+                                   if rel['also_in'][5:] in (w.get('by_rebbe') or {}).values()}
+        both = [r for r in rows if rel['work'] in r['work'] and also & set(r['work'])]
         c['work_relation_rows'] += len(both)
         c['work_relation_other_rebbe'] += sum(1 for r in both if r['rebbe'] and rel['rebbe'] not in r['rebbe'])
 

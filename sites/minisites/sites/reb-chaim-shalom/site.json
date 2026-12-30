@@ -90,7 +90,7 @@
 
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
       "params": {
-        "owners": ["work:tanya/kuntres_acharon", "work:torah_or", "work:likkutei_torah", "work:siddur_im_dach", "work:toras_chaim", "work:or_hatorah", "work:sefer_hamaamarim", "work:sefer_hamaamarim_melukat", "work:toras_menachem", "rebbe:rebbe"],
+        "owners": ["work:tanya/kuntres_acharon", "work:torah_or", "work:likkutei_torah", "work:siddur_im_dach", "work:toras_chaim", "work:or_hatorah", "work:sefer_hamaamarim_maharash", "work:sefer_hamaamarim_rashab", "work:sefer_hamaamarim_rayatz", "work:sefer_hamaamarim_rebbe", "work:sefer_hamaamarim_melukat", "work:toras_menachem", "rebbe:rebbe"],
         "others": "/maamarim/m/:piece/",
         "intro": {"he": "המאמרים שביאר, לפי הספר שבו נדפסו ולפי שנה. כל מאמר הוא שיעור אחד בכמה חלקים. ליד מאמר שלמדו גם אחרים: קישור לכל השיעורים עליו. מאמרים שעוד לא זוהו: בדפי מאמרי הרבי וההמשכים.", "en": "The maamarim he explained, by the sefer they are printed in and by year. Each maamar is one class in several parts. Where others taught one too, a link leads to every class on it. Maamarim not yet identified are on the pages of the Rebbe's maamarim and the hemshechim."}}},
     {"path": "/maamarim/rebbe/", "module": "site:rows", "title": {"he": "מאמרי הרבי, עוד לא מזוהים", "en": "The Rebbe's maamarim, not yet identified"},
