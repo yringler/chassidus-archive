@@ -89,6 +89,17 @@ void main() {
         over.addAll(c.over.values);
         for (final r in text.readings.values.expand((r) => r)) {
           expect(r.line, inInclusiveRange(0, text.lines.length - 1));
+          final length = text.lines[r.line].text.length;
+          expect(r.words, isNotEmpty, reason: c.id);
+          for (final w in r.words) {
+            if (w.start < r.start ||
+                w.end > r.end ||
+                w.from < 0 ||
+                w.from >= w.to ||
+                w.to > length) {
+              fail('${c.id} ${text.lines[r.line].id}: ${w.from}-${w.to}');
+            }
+          }
         }
       }
     }

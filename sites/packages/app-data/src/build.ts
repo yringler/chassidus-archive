@@ -12,12 +12,12 @@ import { gzipSync } from 'node:zlib';
 import { DATA_FILES } from '@tlt/data/types';
 import { SOURCES, sourcesIn } from '@tlt/data/sources';
 import type {
-  AudioIndex, ClassRound, DetailChunk, FollowChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
+  AudioIndex, ClassRound, DetailChunk, FollowChapter, FollowVisit, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
 } from '@tlt/data/types';
 import { hebNum } from '@tlt/ui/lang';
 import { notice } from '@tlt/ui/notes';
 import {
-  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppRound, type AppTextNode,
+  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppRound, type AppStay, type AppTextNode,
 } from './types';
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
@@ -156,6 +156,21 @@ export function notesOf(n: RecordingNotes): AppNotes | null {
 export const lineOf = (l: TextChapter['lines'][number]): AppChapterText['lines'][number] =>
   l.breaks || l.by ? [l.id, l.text, 1] : [l.id, l.verse === undefined ? l.text : `(${hebNum(l.verse)}) ${l.text}`];
 
+/**
+ * A class's stays on a chapter's lines (`visits`, of the site's data), each with the words read in it (`timed`, of the text's own
+ * file: the same stays in the same order). The characters count in the line as `lineOf` has it, with a verse's number in front.
+ */
+export function staysOf(sec: string, visits: FollowChapter['classes'][number]['visits'], timed: readonly FollowVisit[], lines: TextChapter['lines']): AppStay[] {
+  const at = new Map(lines.map((l, i) => [l.p, { i, by: lineOf(l)[1].length - l.text.length }]));
+  if (timed.length !== visits.length) throw new Error(`${sec}: ${visits.length} stays of a class, but ${timed.length} in its text; run build:texts`);
+  return visits.map((v, n) => {
+    const t = timed[n]!;
+    const line = at.get(v.p);
+    if (!line || t.s !== v.s || t.p !== v.p) throw new Error(`${sec}: a class's stay at ${v.s} is not in its text; run build:texts`);
+    return [v.s, v.e, line.i, t.reads.map(([s, e, c0, c1]) => [s, e, c0 + line.by, c1 + line.by] as const)];
+  });
+}
+
 /** The contents of a book: its chapters under the parts, and in the Rambam the halachos, that the data files them under. */
 export function contentsOf(book: string, chapters: readonly FollowChapter[], subjects: readonly Subject[], place: (sec: string) => AppPlace): AppBook {
   const bySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -258,10 +273,12 @@ export function build(data: string, notes: string, texts: string, out: string): 
     const places = new Map<string, AppPlace>();
     for (const c of chapters) {
       const text = json<TextChapter>(join(texts, c.file));
-      const lines = new Map(text.lines.map((l, i) => [l.p, i]));
+      const timed = new Map(text.classes.map((k) => [k.audio_url, k.visits]));
       const classes = c.classes.flatMap((k): AppChapterText['classes'] => {
         const i = at.get(k.o);
-        return i === undefined ? [] : [[i, k.visits.map((v) => [v.s, v.e, lines.get(v.p)!] as const)]];
+        if (i === undefined) return [];
+        const url = catalog.play_bases[catalog.recordings.play_base[i]!]! + catalog.recordings.play[i]!;
+        return [[i, staysOf(c.sec, k.visits, timed.get(url) ?? [], text.lines)]];
       });
       const value: AppChapterText = { lines: text.lines.map(lineOf), classes };
       const bytes = Buffer.byteLength(JSON.stringify(value));
