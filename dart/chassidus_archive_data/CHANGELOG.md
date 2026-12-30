@@ -1,3 +1,10 @@
+## 2.0.0
+
+- Format version 2, which an app downloads: `parseManifest` lists the files,
+  and where each is served. `chassidus_archive_snapshot` is no longer made.
+- `parseChapters` takes the chapters of the contents, which say who reads them.
+- `ArchiveCatalog.build` is now `ArchiveManifest.build`.
+
 ## 1.3.0
 
 - `Reading.words`: which words of the line a class reads when. Reads the files

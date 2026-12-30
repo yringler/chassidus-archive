@@ -9,7 +9,7 @@ import 'library.dart';
 import 'notes.dart';
 
 /// The version of the format this package reads.
-const archiveSchema = 1;
+const archiveSchema = 2;
 
 typedef _Json = Map<String, Object?>;
 
@@ -69,10 +69,8 @@ ArchiveCatalog parseCatalog(Uint8List file) {
     for (final g in rawGroups)
       RecordingGroup(id: g['id']! as String, title: g['t']! as String),
   ];
-  // Files of format 1 made before there were rounds don't have them.
   final rounds = [
-    for (final r
-        in (data['rounds'] as List<Object?>? ?? const []).cast<_Json>())
+    for (final r in list('rounds').cast<_Json>())
       Round(
         id: r['id']! as String,
         name: Bilingual.fromJson(r['name']! as List<Object?>),
@@ -94,7 +92,7 @@ ArchiveCatalog parseCatalog(Uint8List file) {
   final part = column('part');
   final about = column('subjects');
   final group = column('group');
-  final round = r['round'] as List<Object?>?;
+  final round = column('round');
   final playBase = column('play_base');
   final play = column('play');
   final linkBase = column('link_base');
@@ -118,7 +116,7 @@ ArchiveCatalog parseCatalog(Uint8List file) {
           final int g => groups[g],
           _ => null,
         },
-        round: switch (round?[i]) {
+        round: switch (round[i]) {
           final int n => rounds[n],
           _ => null,
         },
@@ -142,7 +140,6 @@ ArchiveCatalog parseCatalog(Uint8List file) {
       (moved[key]! as _Json).cast<String, String>();
 
   return ArchiveCatalog(
-    build: data['build']! as String,
     subjects: subjects,
     speakers: speakers,
     groups: groups,
@@ -232,11 +229,19 @@ Map<String, RecordingNotes> parseNotes(Uint8List file) {
   });
 }
 
-/// A file of chapters, by [BookChapter.id].
+/// A file of chapters, by [BookChapter.id]. Which classes read them is in the
+/// contents: [chapter] gives the chapter of an id, from [parseLibrary]'s books
+/// of the same build.
 Map<String, ChapterText> parseChapters(
   Uint8List file,
+  BookChapter Function(String id) chapter,
 ) => (_unpack(file)! as _Json).map((id, value) {
   final c = value! as _Json;
+  final recordings = chapter(id).recordings;
+  final stays = (c['stays']! as List<Object?>).cast<List<Object?>>();
+  if (stays.length != recordings.length) {
+    throw FormatException('$id is not of the same build as the contents');
+  }
   return MapEntry(
     id,
     ChapterText(
@@ -249,23 +254,22 @@ Map<String, ChapterText> parseChapters(
           ),
       ],
       readings: {
-        for (final k in (c['classes']! as List<Object?>).cast<List<Object?>>())
-          k[0]! as int: [
-            for (final v in (k[1]! as List<Object?>).cast<List<Object?>>())
+        for (final (i, own) in stays.indexed)
+          recordings[i]: [
+            for (final v in own.cast<List<Object?>>())
               Reading(
                 start: _seconds(v[0]),
                 end: _seconds(v[1]),
                 line: v[2]! as int,
                 words: [
-                  if (v.length > 3)
-                    for (final w
-                        in (v[3]! as List<Object?>).cast<List<Object?>>())
-                      WordsRead(
-                        start: _seconds(w[0]),
-                        end: _seconds(w[1]),
-                        from: w[2]! as int,
-                        to: w[3]! as int,
-                      ),
+                  for (final w
+                      in (v[3]! as List<Object?>).cast<List<Object?>>())
+                    WordsRead(
+                      start: _seconds(w[0]),
+                      end: _seconds(w[1]),
+                      from: w[2]! as int,
+                      to: w[3]! as int,
+                    ),
                 ],
               ),
           ],

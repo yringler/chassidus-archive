@@ -6,4 +6,3 @@ environment:
 
 workspace:
   - chassidus_archive_data
-  - chassidus_archive_snapshot
