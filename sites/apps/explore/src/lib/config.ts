@@ -31,6 +31,9 @@ export function collectionsUrl(path: string): string {
 /** The page that gathers what AI made from the classes (docs/ai-notes-ux.md F). */
 export const STUDY_AIDS = { href: collectionsUrl('/study-aids/'), label: { en: 'Study aids (AI)', he: 'עזרי לימוד (AI)' } };
 
+/** How to connect the archive to one's own AI (apps/home `/ai`). */
+export const OWN_AI = `https://${SITE.sites.home.host}/ai`;
+
 /** Absolute URL of another of the four sites' home pages. */
 export function siteUrl(key: keyof SiteConfig['sites']): string {
   return `https://${SITE.sites[key].host}/`;
