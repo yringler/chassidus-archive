@@ -728,6 +728,10 @@ export function renderSupport(m: PageModel, a: Assets): string {
       'Giving doesn’t unlock anything, and everyone gets the same archive.',
       'נתינה אינה פותחת שום תוספת, והארכיון זהה לכולם.',
     )}</p></div>` +
+    `<div class="dl-card"><h2>${t('More from the same person', 'עוד מאותו אדם')}</h2><p>${t(
+      'This archive is one of the projects at <a href="https://torahlearningtools.com/">torahlearningtools.com</a>. One to see next: <a href="https://rabbigoldsteinstories.torahlearningtools.com/">Rabbi Goldstein’s stories</a>, Jewish stories for children, free to listen to.',
+      'הארכיון הזה הוא אחד הפרויקטים שב-<a href="https://torahlearningtools.com/"><bdi dir="ltr">torahlearningtools.com</bdi></a>. כדאי לראות גם את <a href="https://rabbigoldsteinstories.torahlearningtools.com/">הסיפורים של הרב גולדשטיין</a>, סיפורים יהודיים לילדים, להאזנה בחינם.',
+    )}</p></div>` +
     `<div class="dl-card"><h2>${t('Questions?', 'שאלות?')}</h2><p>${t('Write to', 'כתבו אל')} <a href="mailto:${esc(SUPPORT.contact)}"><bdi dir="ltr">${esc(SUPPORT.contact)}</bdi></a>.</p></div>` +
     `</aside></div>${own}</section>`;
   return shell(m, a, 'support', main);
