@@ -690,6 +690,37 @@
     padding: 0.6rem 0.8rem;
     font-size: var(--wa-font-size-s);
   }
+  .give-theirs {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--wa-color-surface-border);
+  }
+  .give-theirs h2 {
+    margin: 0;
+    font-size: var(--wa-font-size-2xl);
+  }
+  .give-theirs p {
+    max-width: 44rem;
+    margin: 0.6rem 0 0;
+    color: var(--wa-color-text-quiet);
+  }
+  .give-theirs ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .give-theirs li {
+    margin: 0;
+  }
+  .give-theirs li > a {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .give-from {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
   .support .dl-prose h3 {
     margin: 1.25rem 0 0;
     font-size: var(--wa-font-size-l);

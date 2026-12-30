@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
+import { supportable } from '@tlt/data/sources';
 import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
 import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
@@ -97,7 +98,14 @@ describe('landing page on the fixture', () => {
       expect(outside).not.toContain(v);
     }
     expect(page).toContain('Not tax-deductible');
-    expect(page).not.toMatch(/donat/i);
+    // What goes to the owner is never called a donation; the sources' own pages, in a section apart, take them.
+    const theirs = /<section class="give-theirs app-promo"[^]*?<\/section>/.exec(page)![0];
+    expect(page.replace(theirs, '')).not.toMatch(/donat/i);
+    for (const v of [SUPPORT.paypal, SUPPORT.cashapp, SUPPORT.zelle]) expect(theirs).not.toContain(v);
+    for (const s of supportable(model.manifest.counts.by_src)) {
+      expect(theirs).toContain(`href="${s.support.url}"`);
+      if (s.support.official) expect(theirs).toContain(`href="${s.support.official.url}"`);
+    }
     for (const p of [html, readFileSync(join(out, 'about.html'), 'utf8'), page]) {
       const inApp = p.replace(/<(a|div)\b[^>]*class="app-promo"[^]*?<\/\1>/g, '');
       expect(p).toContain('href="/support"');

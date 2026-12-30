@@ -3,7 +3,7 @@
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
 import { STUDY_AIDS_NAME, STUDY_AIDS_PATH, STUDY_PARTS } from '@tlt/data/aids';
-import { joinNames, sourceList, sourcesIn, type SourceInfo } from '@tlt/data/sources';
+import { joinNames, sourceList, sourcesIn, supportable, type SourceInfo } from '@tlt/data/sources';
 import type { MiniGroup, RegistryEntry, SiteKey } from '@tlt/data/types';
 import { DOWNLOADER_FILES, DOWNLOADER_MANIFEST, DOWNLOADER_RELEASES, DOWNLOADER_SUMS, fileFor, type DlFile } from './downloader';
 import { esc, num, t, tx, url } from './html';
@@ -649,7 +649,7 @@ export function renderAi(m: PageModel, a: Assets): string {
 
 /**
  * `/support` (support.html): what the project costs and how to help pay for it. The owner is not a 501(c)(3), so the page
- * says "support", never "donate" or "charity", and says plainly that nothing sent is tax-deductible. Google Play and Apple
+ * says "support", never "donate" or "charity" of what goes to him, and says plainly that nothing sent is tax-deductible. Google Play and Apple
  * let only approved nonprofits collect outside their own billing, so inside our own apps every link here and the ways to
  * give are hidden (`app-promo`). No amount is named except the one the owner gave.
  */
@@ -658,6 +658,19 @@ export function renderSupport(m: PageModel, a: Assets): string {
     `<li class="dl-card"><h3 lang="en" dir="ltr">${name}</h3><p>${t(en, he)}</p>${act}</li>`;
   const go = (href: string, en: string, he: string): string => `<a class="dl-get-a" href="${esc(href)}">${t(en, he)}</a>`;
   const cost = (en: string, he: string, enP: string, heP: string): string => `<h3>${t(en, he)}</h3><p>${t(enP, heP)}</p>`;
+  // The sources' own pages, apart from the owner's accounts: that money is theirs. The page that shows the link is genuine follows it.
+  const theirs = supportable(m.manifest.counts.by_src).map((s) => {
+    const o = s.support.official;
+    const shown = o ? ` <span class="give-from">(${t('linked from', 'הקישור מתוך')} <a href="${esc(o.url)}">${tx(o.en, o.he)}</a>)</span>` : '';
+    return `<li><a href="${esc(s.support.url)}">${tx(s.name.en[0]!.toUpperCase() + s.name.en.slice(1), s.name.he)}</a>${shown}</li>`;
+  });
+  const own = theirs.length
+    ? `<section class="give-theirs app-promo" aria-labelledby="sources"><h2 id="sources">${t('Support the people behind the classes', 'תמיכה במי שמאחורי השיעורים')}</h2>` +
+      `<p>${t(
+        'The classes here come from the work of other people, and these take donations on their own pages. What you give there goes to them. None of it comes to this project, and they have no part in running it.',
+        'השיעורים שכאן באים מעמלם של אחרים, ואלה מקבלים תרומות בעמודים שלהם. מה שנותנים שם מגיע אליהם. שום דבר ממנו אינו מגיע לפרויקט הזה, ואין להם חלק בניהולו.',
+      )}</p><ul>${theirs.join('')}</ul></section>`
+    : '';
   const main =
     `<section class="page dl support wrap" aria-labelledby="h-page">` +
     `<p class="kicker">${t('Optional', 'רשות')}</p>` +
@@ -708,15 +721,15 @@ export function renderSupport(m: PageModel, a: Assets): string {
     ) +
     `</div><aside class="dl-aside" aria-label="Good to know">` +
     `<div class="dl-card"><h2>${t('Only for this project', 'רק לפרויקט הזה')}</h2><p>${t(
-      'It doesn’t go to the teachers, or to the sites the recordings come from. To support them, please go to them directly.',
-      'הכסף אינו מגיע למגידי השיעורים או לאתרים שההקלטות באות מהם. כדי לתמוך בהם, פנו אליהם ישירות.',
-    )}</p></div>` +
+      'It doesn’t go to the teachers, or to the sites the recordings come from.',
+      'הכסף אינו מגיע למגידי השיעורים או לאתרים שההקלטות באות מהם.',
+    )}${own ? ` <span class="app-promo">${t('Some of them have <a href="#sources">a page of their own</a>.', 'לכמה מהם יש <a href="#sources">עמוד משלהם</a>.')}</span>` : ''}</p></div>` +
     `<div class="dl-card"><h2>${t('Nothing changes if you don’t', 'גם בלי לתת, הכול אותו דבר')}</h2><p>${t(
       'Giving doesn’t unlock anything, and everyone gets the same archive.',
       'נתינה אינה פותחת שום תוספת, והארכיון זהה לכולם.',
     )}</p></div>` +
     `<div class="dl-card"><h2>${t('Questions?', 'שאלות?')}</h2><p>${t('Write to', 'כתבו אל')} <a href="mailto:${esc(SUPPORT.contact)}"><bdi dir="ltr">${esc(SUPPORT.contact)}</bdi></a>.</p></div>` +
-    `</aside></div></section>`;
+    `</aside></div>${own}</section>`;
   return shell(m, a, 'support', main);
 }
 
