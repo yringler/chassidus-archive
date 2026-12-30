@@ -182,6 +182,7 @@
       {:else if !off && found}
         {tr('Nothing found inside classes.', 'לא נמצא דבר בתוך השיעורים.')}
       {/if}
+      {#if !off && res && classes.length && found?.partial}<span class="quiet">{tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.')}</span>{' '}{/if}
       {#if !off && found?.common.length}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
     </p>
   {/if}

@@ -64,6 +64,20 @@ export interface NotesSearchShard {
   at: number[][];
 }
 
+/**
+ * Words a question is asked with. A search passes over them while it has other words, so "how do I deal with foreign
+ * thoughts" looks for what it is about. English, Hebrew and Yiddish, written as the index writes them.
+ */
+const LITTLE = new Set(searchWords(`
+  a an and any are as at be been but by can could did do does for from get had has have how if in into is it its me my of
+  on or our should so some that the their them then there these they this to up us was we were what when where which who
+  vs whom whose why will with would you your
+  אבל או אז איך אין איפה איזה איזו אל אם אני אנחנו את אתה בין גם האם הוא היא הם זאת זה זו יש כי כל כמו לא לי למה לפי מה מהו
+  מהי מי מן מתי עד על עם של שלי שלנו
+  א אויף און אונטער איז אזוי אין איך ביי דאס דאך די דעם דער האט האבן וואס וואו ווי ווען ווער ווערט ווייל זיינען זיך מיט מען נאר
+  ניט נישט עס פאר פארוואס פון צו צווישן קען קומען
+`));
+
 /** A word in more than this share of the entries is `common`. */
 const COMMON = 0.25;
 /** Below this many entries nothing is common. */
@@ -138,6 +152,9 @@ export function buildNotesSearch(build: string, notes: Iterable<RecordingNotes>)
   return { index: { build, ids, n, first: shards.map((s) => s.words[0]!), common }, shards };
 }
 
+/** Of the places that have only some of the words, those with less than this share of the best one's weight are left out. */
+const NEAR = 0.6;
+
 /** An entry a search found. */
 export interface EntryHit {
   /** Its place in `entriesOf` of its recording. */
@@ -145,6 +162,8 @@ export interface EntryHit {
   kind: EntryKind;
   /** Every word is in the title; else in the title or the texts under it. */
   title: boolean;
+  /** How much of the search it has, when no entry has all of it (`NotesFound.partial`). */
+  score?: number;
 }
 export interface ClassHit {
   id: RecordingId;
@@ -155,6 +174,8 @@ export interface NotesFound {
   /** The words looked for, and those passed over as too common. */
   words: string[];
   common: string[];
+  /** No entry has every word: these have the most, and the rarest, of them. */
+  partial: boolean;
   /** Best first: classes with an entry found by its title, then by how many were found. */
   classes: ClassHit[];
   /** Entries in all of them. */
@@ -214,34 +235,55 @@ export class NotesSearch {
     return out;
   }
 
-  /** Entries that have every word of the text. */
+  /**
+   * Entries that have every word of the text; when there is none, those that have most of it, a rare word counting for
+   * more than a frequent one. Little words (`LITTLE`) are looked for only when there are no others.
+   */
   async find(text: string): Promise<NotesFound> {
     const x = await this.index();
     const skip = new Set(x.common);
     const all = searchWords(text);
-    const words = all.filter((w) => !skip.has(w));
-    const res: NotesFound = { words, common: all.filter((w) => skip.has(w)), classes: [], total: 0, covered: x.ids.length };
+    const known = all.filter((w) => !skip.has(w));
+    const telling = known.filter((w) => !LITTLE.has(w));
+    const words = telling.length ? telling : known;
+    const res: NotesFound = { words, common: all.filter((w) => skip.has(w) && !LITTLE.has(w)), partial: false, classes: [], total: 0, covered: x.ids.length };
     if (!words.length || !x.first.length) return res;
-    const [head, ...rest] = (await Promise.all(words.map((w) => this.#word(x.first, w)))).sort((a, b) => a.size - b.size);
+    const places = (await Promise.all(words.map((w) => this.#word(x.first, w)))).sort((a, b) => a.size - b.size);
+    const [head, ...rest] = places;
     const by = new Map<number, EntryHit[]>();
-    for (const [key, t] of [...head!].sort((a, b) => a[0] - b[0])) {
-      if (!rest.every((m) => m.has(key))) continue;
+    const add = (key: number, title: boolean, score?: number): void => {
       const e = Math.floor(key / 16);
       const r = last(x.base, e);
-      const hit: EntryHit = { i: e - x.base[r]!, kind: ENTRY_KINDS[key % 16]!, title: t && rest.every((m) => m.get(key)) };
-      by.set(r, [...(by.get(r) ?? []), hit]);
+      const hit: EntryHit = { i: e - x.base[r]!, kind: ENTRY_KINDS[key % 16]!, title, ...(score === undefined ? {} : { score }) };
+      const l = by.get(r);
+      if (l) l.push(hit);
+      else by.set(r, [hit]);
       res.total++;
+    };
+    for (const [key, t] of [...head!].sort((a, b) => a[0] - b[0])) if (rest.every((m) => m.has(key))) add(key, t && rest.every((m) => m.get(key)));
+    if (!res.total && rest.length) {
+      res.partial = true;
+      const entries = x.n.reduce((a, b) => a + b, 0);
+      const scores = new Map<number, number>();
+      for (const m of places) {
+        const weight = Math.log(1 + entries / (m.size || 1));
+        for (const [key, t] of m) scores.set(key, (scores.get(key) ?? 0) + weight * (t ? 1.5 : 1));
+      }
+      let best = 0;
+      for (const v of scores.values()) best = Math.max(best, v);
+      for (const [key, v] of [...scores].sort((a, b) => a[0] - b[0])) if (v >= best * NEAR) add(key, places.some((m) => m.get(key)), v);
     }
-    res.classes = [...by].map(([r, hits]) => ({ id: x.ids[r]!, hits: hits.sort((a, b) => Number(b.title) - Number(a.title) || a.i - b.i) }));
+    res.classes = [...by].map(([r, hits]) => ({ id: x.ids[r]!, hits: hits.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(b.title) - Number(a.title) || a.i - b.i) }));
     sortClasses(res.classes);
     return res;
   }
 }
 
-/** Best first, as `NotesFound.classes`; for a list whose hits were narrowed. */
+/** Best first, as `NotesFound.classes`; for a list whose hits were narrowed. With scores, by the best one in the class. */
 export function sortClasses(list: ClassHit[]): ClassHit[] {
+  const score = (c: ClassHit): number => c.hits.reduce((m, h) => Math.max(m, h.score ?? 0), 0);
   const titles = (c: ClassHit): number => c.hits.filter((h) => h.title).length;
-  return list.sort((a, b) => Math.sign(titles(b)) - Math.sign(titles(a)) || titles(b) - titles(a) || b.hits.length - a.hits.length);
+  return list.sort((a, b) => score(b) - score(a) || Math.sign(titles(b)) - Math.sign(titles(a)) || titles(b) - titles(a) || b.hits.length - a.hits.length);
 }
 
 /** The place of the last item that is not after `v`; -1 when every one is. */
