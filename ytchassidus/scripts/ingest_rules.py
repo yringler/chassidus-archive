@@ -31,7 +31,6 @@ Data gaps closed 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites fo
                                      English ('Chelek 14, Nitzavim 2', 'Vol 15 Sicha 1') (`ls_title`)
   en_dibur(title)                    the Hebrew opening words of a maamar an English title names ('Basi Legani',
                                      'Veata Tetzaveh'), from EN_DIBUR (`dibur_title_en`)
-  mitzva_section(title, sections)    the Derech Mitzvosecha mitzva a title names after מצות / מצוה (`title_mitzva`)
   work_alias(title)                  works a title names in words unified's classifier does not know (`title_work_alias`)
   story_words(text)                  memories of a person (זכרונות, Memories) as genre:story (`title_genre_word`)
   chazara_title(title)               a chozer's review of the Rebbe's farbrengen, by the title's own word for itself
@@ -536,34 +535,6 @@ def en_dibur(title):
         if rx.search(title or ''):
             return he
     return ''
-
-
-MITZVA_WORD = re.compile(r'(?<![א-ת])(?:מצות|מצוות|מצוה|מצווה)\s+(?=(.+))')
-MITZVA_STOP = re.compile(r'\s+(?:חלק|פרק|שיעור|הרב|ר\'|שנת|בנושא)(?![א-ת])|\s*[-\u2013,|(]')
-
-
-def mitzva_section(title, dm_sections):
-    """The Derech Mitzvosecha section (one mitzva) a title names after מצות / מצוות / מצוה ('דרך מצוותיך מצות זכירת
-    ומחיית עמלק חלק א' -> the section labelled 'זכירת ומחיית עמלק'): the words up to the class's part, a separator or
-    the teacher, compared by unified's spelling skeleton (norm.label_skel) with each section's label less its 'מצות'
-    (`dm_sections`: {label key: sid}, CR.section_index for the work); the label must open with those words, or they
-    with the label, and only one section may fit. -> sid or None. Method `title_mitzva`."""
-    u = CR.unified()
-    t = u.N.unify_quotes(u.N.strip_marks(title or ''))
-    for m in MITZVA_WORD.finditer(t):
-        phrase = MITZVA_STOP.split(m.group(1))[0]
-        ws = [u.N.label_skel(w) for w in u.N.norm(phrase).split()]
-        if not ws:
-            continue
-        fit = set()
-        for key, sid in dm_sections.items():
-            ks = [u.N.label_skel(w) for w in key.split()]
-            k = min(len(ks), len(ws))
-            if k and ks[:k] == ws[:k] and (k >= 2 or len(ks) == 1 or len(ws) == 1 and len(ks[0]) >= 3):
-                fit.add(sid)
-        if len(fit) == 1:
-            return fit.pop()
-    return None
 
 
 # a work named in words unified's title classifier does not read (2026-12-21, reb-noson.md gap 4): 'ספר של בינונים' is

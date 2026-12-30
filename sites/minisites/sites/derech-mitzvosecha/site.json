@@ -108,6 +108,7 @@
      },
      {
       "href": "/more/",
+      "hide_empty": true,
       "label": {
        "he": "לא על מצוה אחת",
        "en": "Not on one mitzvah"
@@ -213,8 +214,8 @@
      }
     },
     "intro": {
-     "he": "שיעורים על הספר שהנתונים אינם משייכים למצוה אחת, ובהם שיעורים על המאמרים שבסופו.",
-     "en": "Classes on the sefer that the data ties to no single mitzvah, among them classes on the maamarim at its end."
+     "he": "שיעורים על הספר שהנתונים אינם משייכים למצוה אחת.",
+     "en": "Classes on the sefer that the data ties to no single mitzvah."
     }
    },
    "title": {

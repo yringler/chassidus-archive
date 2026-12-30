@@ -418,11 +418,6 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
                 if sid in known:
                     add(sid, how)
         stats['ls_' + ('volume' if vol else 'none')] += 1
-    # Derech Mitzvosecha: the mitzva
-    if 'work:derech_mitzvosecha' in sm and not cur(sm, 'sec:derech_mitzvosecha:'):
-        s = IR.mitzva_section(title, sections.get('derech_mitzvosecha', {}))
-        if s:
-            add(s, 'title_mitzva')
     # a maamar with no work: its Rebbe by its year (unified's rebbe_of_year, the rule unified places pieces by)
     if 'genre:maamar' in sm and not cur(sm, 'work:') and not cur(sm, 'rebbe:'):
         ys = [int(y[5:]) for y in cur(sm, 'year:') if y[5:].isdigit() and int(y[5:]) <= CR.LATE_YEAR]
@@ -712,6 +707,9 @@ def build():
         fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year)
         if n in piece_ov:       # 2026-12-24: what the transcript reads, over what the title names (overrides/pieces.json)
             refiled[n] = CA.refile(n, it['title'], piece_ov[n], sm, known)
+        # Derech Mitzvosecha: the mitzva the title names, where no transcript said
+        if 'work:derech_mitzvosecha' in sm and not any(s.startswith('sec:derech_mitzvosecha:') for s in sm):
+            add(CR.mitzva_of_title(it['title'], sections, works), 'title_mitzva')
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
             p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')

@@ -9,7 +9,7 @@
   "taught_year":[518,614.3],
   "class_day":[437,521.4],
   "work":[443,395.6],
-  "section":[112,95.9],
+  "section":[124,105.6],
   "piece":[259,233.6],
   "subject_any":[727,802.3],
   "series":[535,514.1],
@@ -720,10 +720,10 @@
   },
   "course_method":{
    "event":161,
-   "none":146,
+   "none":145,
    "piece":259,
-   "section":6,
-   "series":192
+   "section":18,
+   "series":181
   },
   "event_method":{
    "none":597,
@@ -754,6 +754,7 @@
   "sec:piece_section":36,
   "sec:title_chapter":17,
   "sec:title_classifier":1,
+  "sec:title_mitzva":12,
   "topic:folder_map":21,
   "topic:from_contained_copy":3,
   "work:folder_map":358,
@@ -777,8 +778,9 @@
   "course_event_new":161,
   "course_piece_existing":35,
   "course_piece_new":224,
-  "course_section_existing":6,
-  "course_series_new":192,
+  "course_section_existing":9,
+  "course_section_new":9,
+  "course_series_new":181,
   "day_after_file":1,
   "filled_cal":10,
   "filled_genre":7,
