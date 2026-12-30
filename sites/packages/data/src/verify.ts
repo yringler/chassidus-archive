@@ -162,6 +162,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (c.first !== details.length || p !== `recordings/detail/${String(c.chunk).padStart(3, '0')}.json`) bad(`${p}: chunk or first out of order`);
     details.push(...c.rows);
   }
+  // Every class has a spoken language, and only a song has none (owner, 2026-12-30). A row without one is in no language's
+  // list on the sites, and in every one in the app. The fix is upstream: transcripts/scripts/settle_open.py.
+  const mute = details.filter((r) => !r.spoken_lang && r.spoken_lang_method !== 'none_niggun' && r.play);
+  if (mute.length) bad(`${mute.length} recordings with audio have no spoken language (${mute.slice(0, 10).map((r) => r.id).join(', ')}): run transcripts/scripts/settle_open.py (transcripts/docs/language.md#settled)`);
   const speakerSlices = expected.filter((x) => x.startsWith('slices/speaker/'));
   const workSlices = expected.filter((x) => x.startsWith('slices/work/'));
   for (const p of speakerSlices) check(C.SpeakerSliceC, read(p), p);

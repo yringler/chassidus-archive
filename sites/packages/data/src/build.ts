@@ -13,6 +13,7 @@ import { buildAids } from './aids';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
+import { linkedNotes } from './linked';
 import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -139,7 +140,7 @@ const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
 };
 /** A copied source's row: its teacher is named by the file or a folder (a video: its title or its playlist's), given by hand for the folder, or by the recording it holds. */
 const DRIVE_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
-  file_name: 'text_name', folder_name: 'text_name', video_title: 'text_name', playlist_name: 'text_name', folder_map: 'override', from_contained_copy: 'source',
+  file_name: 'text_name', folder_name: 'text_name', video_title: 'text_name', playlist_name: 'text_name', folder_map: 'override', from_contained_copy: 'source', source: 'source',
 };
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
@@ -330,6 +331,7 @@ export function build(opts: BuildOptions): BuildResult {
   const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
   const zichronosId = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
   const notes = readNotes(notesDir, zichronosId, warnings);
+  for (const p of inp.drives) for (const [id, n] of linkedNotes(opts.sitesRoot, p, warnings)) notes.set(id, n);
   const byId = new Map(model.details.map((d) => [d.id, d]));
   for (const id of [...notes.keys()]) {
     const d = byId.get(id);
@@ -607,7 +609,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const items = new Map(p.items.rows.map((i) => [i.item_id, i]));
     const sers = new Map(p.series.rows.map((s) => [s.series_key, s.key]));
     for (const arch of [...p.archiveIds.rows].sort((a, b) => a.key - b.key)) {
-      const item = items.get(arch.video_id ? `yt:${arch.video_id}` : `drive:${arch.drive_id}`);
+      const item = items.get(arch.item_id || (arch.video_id ? `yt:${arch.video_id}` : `drive:${arch.drive_id}`));
       if (!item) throw new Error(`${p.src} ${arch.key}: no items row`);
       const known = (xs: string[]): string[] => {
         const out = [...new Set(xs)].filter((x) => SUB.has(x) || CPIECE.has(x));

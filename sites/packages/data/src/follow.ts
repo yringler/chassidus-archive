@@ -20,12 +20,13 @@ const TEXTS = '../texts/data';
 /**
  * The books. `places`: the folder of ../texts/data with the classes' places. `list`: the page that lists the book's texts, on
  * the mini-sites' host, and what a text of it is called there, one and many, in English and Hebrew; a text's page is under it, at
- * its section, or where `page` puts it. Tanya has none: a text page belongs to its chapter's page.
+ * its section, or where `page` puts it. Tanya has none: a text page belongs to its chapter's page. `linked`: folders, from the
+ * repository's root, with the places that a linked source times itself (../linked/README.md), in the same two tables.
  */
 export interface TextList { href: string; one: readonly [string, string]; many: readonly [string, string] }
 const MAAMAR = { one: ['maamar', 'המאמר'], many: ['maamarim', 'מאמרים'] } as const;
-export const BOOKS: Readonly<Record<string, { places: string; list: TextList | null; page?: (section: string) => string }>> = {
-  tanya: { places: 'follow', list: null },
+export const BOOKS: Readonly<Record<string, { places: string; linked?: readonly string[]; list: TextList | null; page?: (section: string) => string }>> = {
+  tanya: { places: 'follow', linked: ['emunas/data/follow'], list: null },
   torah_or: { places: 'follow_torah_or', list: { href: '/likkutei-torah/torah-or/text/', ...MAAMAR } },
   likkutei_torah: { places: 'follow_likkutei_torah', list: { href: '/likkutei-torah/lt/text/', ...MAAMAR } },
   derech_mitzvosecha: { places: 'follow_derech_mitzvosecha', list: { href: '/derech-mitzvosecha/text/', one: ['text', 'הטקסט'], many: ['chapters and maamarim', 'פרקים ומאמרים'] } },
@@ -93,6 +94,13 @@ function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: reado
   return [...paras].map(([sec, count], n) => ({ ...common(sec, n), sids: [`sec:${sec}`], title_he: null, part: null, page: tanyaPage(subjects, by.get(`sec:${sec}`)), paras: count }));
 }
 
+/** The folders with a book's places that are there, given ../texts. */
+export function placeFolders(texts: string, book: string): string[] {
+  const at = BOOKS[book];
+  if (!at) return [];
+  return [join(texts, 'data', at.places), ...(at.linked ?? []).map((f) => join(texts, '..', f)).filter((f) => existsSync(join(f, 'manifest.json')))];
+}
+
 export function buildFollow(sitesRoot: string, details: readonly RecordingDetail[], subjects: readonly Subject[], langs: readonly LangCode[]): FollowChapter[] {
   const texts = join(sitesRoot, TEXTS);
   if (!langs.length || !existsSync(join(texts, 'manifest.json'))) return [];
@@ -102,18 +110,18 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
   return json<{ served: string[] }>(join(sitesRoot, 'config/follow.json')).served.flatMap((book) => {
     const [at, meta] = [BOOKS[book], metas[book]];
     if (!at || !meta) throw new Error(`config/follow.json: there is no book "${book}" in ${TEXTS}`);
-    const root = join(texts, at.places);
-    const man = json<{ files: { classes: Files[]; visits: Files[] } }>(join(root, 'manifest.json'));
+    const tables = placeFolders(join(sitesRoot, '../texts'), book).map((root) => ({ root, files: json<{ files: { classes: Files[]; visits: Files[] } }>(join(root, 'manifest.json')).files }));
+    const all = <T>(name: 'classes' | 'visits'): T[] => tables.flatMap(({ root, files }) => files[name].flatMap((f) => lines<T>(join(root, f.file))));
     const of = new Map<string, RecordingDetail>();
     const does = new Map<string, ClassRow['chapters']>();
-    for (const c of man.files.classes.flatMap((f) => lines<ClassRow>(join(root, f.file)))) {
+    for (const c of all<ClassRow>('classes')) {
       const d = c.status === 'timed' && langs.includes(c.lang) ? byUrl.get(c.audio_url) : undefined;
       if (!d) continue;
       of.set(c.qid, d);
       does.set(c.qid, c.chapters);
     }
     const visits = new Map<string, VisitRow[]>();
-    for (const v of man.files.visits.flatMap((f) => lines<VisitRow>(join(root, f.file)))) {
+    for (const v of all<VisitRow>('visits')) {
       if (!v.sure || !of.has(v.qid)) continue;
       const l = visits.get(v.qid);
       if (l) l.push(v);

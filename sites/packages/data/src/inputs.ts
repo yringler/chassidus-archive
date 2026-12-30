@@ -1116,11 +1116,13 @@ export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_
   | 'spoken_lang' | 'spoken_lang_method' | 'quality' | 'audio_status' | 'audio_bytes' | 'course' | 'course_key' | 'course_method' | 'course_name'> {
   /** The Drive file's id; `''` for a video. */
   drive_id: string;
+  /** A linked source's own id of the class (../linked/README.md); absent in the copied ones. */
+  item_id?: string;
   /** The YouTube video id; `''` for a Drive file. */
   video_id: string;
   title: string;
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
-  speaker_method: '' | 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy';
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title' | 'source' | 'hand';
+  speaker_method: '' | 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | 'source';
   duration_s: number;
   place: string;
   place_he: string;
@@ -1136,7 +1138,7 @@ export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_
  * will be renamed: only this table changes then, so the sites read the address here, never from archive_ids. */
 export interface DriveR2 {
   key: number;
-  kind: 'drive' | 'youtube';
+  kind: 'drive' | 'youtube' | 'linked';
   /** The Drive id or the video id. */
   id: string;
   r2_key: string;
@@ -1467,7 +1469,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     },
     drives: DRIVE_SRCS.map((src): DriveProject => ({
       src,
-      open: json<{ drive_public?: boolean }>(`../${src}/sync.json`).drive_public ?? true,
+      // a linked source has no sync.json: its items link to its own pages
+      open: existsSync(join(sitesRoot, `../${src}/sync.json`)) ? json<{ drive_public?: boolean }>(`../${src}/sync.json`).drive_public ?? true : true,
       items: optDs(`../${src}/data/items`),
       archiveIds: optDs(`../${src}/data/archive_ids`),
       series: optDs(`../${src}/data/series`),

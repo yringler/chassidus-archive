@@ -23,6 +23,8 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [greenwald/](greenwald/README.md) | Reb Nochum Greenwald: classes on a public Google Drive (235 files). Compared by audio and copied |
 | [kaplan/](kaplan/README.md) | Reb Shlomo Kaplan: classes on two Google Drive folders (329 files). Compared by audio and copied |
 | [dalfin/](dalfin/README.md) | Rabbi Chaim Dalfin: the YouTube channel @rabbidalfin2301 (2,759 videos), taken selectively: classes that teach Chassidus. 1,478 videos (672 h) copied to R2 as audio and in the archive as a source of their own (speaker 10052) |
+| [emunas/](emunas/README.md) | The Tanya classes of Harav Moshe Wolfson zt"l from [Emunas](https://library.emunas.com/), the owner's site of his shiurim: 105 classes (80.8 h), linked and not copied, with that site's notes and the places of 48 classes in the text |
+| [linked/](linked/README.md) | Tooling, not an archive: how a source that publishes its own data package is linked into the archive instead of copied, used by emunas/ |
 | [hebrewbooks/](hebrewbooks/README.md) | hebrewbooks.org: the Kehot table of contents (מפתח) of Hemshech Samach-Vav and Ayin-Beis, 154 maamarim with occasion and page, compared with our hand-made hemshech order (one small owner-approved capture; permission request pending) |
 | [drive-sync/](drive-sync/README.md) | Tooling, not an archive: the re-runnable Drive → R2 sync and audio normalizer used by gurari/ and baras/ |
 | [sites/](sites/README.md) | Design for four public websites on Cloudflare Workers over the data above: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, with one shared data layer. Design docs and build plan only; no site code yet |

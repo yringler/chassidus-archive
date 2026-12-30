@@ -158,10 +158,11 @@ export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie
 /**
  * The sources copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`.
  * Six Google Drives, with the YouTube channels of mayonei and heichalmonsey (2026-12-26: a video is a row like a Drive file), and
- * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive).
+ * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive). `emunas` (2026-12-30) is not copied but linked
+ * (`../linked/README.md`): the same row kind, made from the package the source publishes, its audio on the source's own host.
  */
-export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin';
-export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin'];
+export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin' | 'emunas';
+export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas'];
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
@@ -978,9 +979,9 @@ export interface DriveFields {
    * `file_name`; `folder_and_file` / `series_and_file` where the file name alone says nothing ('05'). A video: `video_title`, and
    * `playlist_and_title` / `series_and_title` the same way.
    */
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title' | 'source' | 'hand';
   /** Where the teacher's name was read: the file name or a folder (a video: its title, `video_title`, or its playlist's, `playlist_name`), a folder given by hand (`folder_map`: every one of dalfin's videos), or the recording it holds. */
-  speaker_method: 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | null;
+  speaker_method: 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | 'source' | null;
   /** Who the names give where that is no one speaker of the archive (two teachers, or a name not placed): show the name. */
   speaker_name: string | null;
   /** Where it was taught, where the folders are by place. */
@@ -1304,7 +1305,12 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
   // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
   | 'transcript_he_yi' | 'transcript_read'
-  // owner 2026-12-22: a niggun (genre:niggun and no genre of speech) has no spoken language: spoken_lang null
+  // owner 2026-12-30: every class has a language (../transcripts/data/settled_language.jsonl, transcripts/docs/language.md).
+  // Read in the transcript; then three estimates, for a recording with no usable transcript yet
+  | 'transcript_words' | 'transcript_excerpts'
+  | 'same_recording' | 'audio_and_teacher' | 'teacher_language'
+  // owner 2026-12-22: a niggun has no spoken language: spoken_lang null. By genre:niggun and no genre of speech, or a
+  // farbrengen's track whose title says it is singing
   | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)
@@ -1606,7 +1612,7 @@ export interface TextChapter {
    */
   lines: { id: string; p: number; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }[];
   /** `audio_url`: the file that was timed; the seconds are true of no other copy. Only sure places, only languages open in config/follow.json. */
-  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string; visits: FollowVisit[] }[];
+  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string | null; visits: FollowVisit[] }[];
 }
 export interface TextCredit { source: string; edition: string; copyright: string; license: string }
 
@@ -1758,6 +1764,8 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   | 'built'
   // a copied Drive's series: the folder's name less its teacher, the maamar the whole folder is, or a name given by hand
   | 'drive_folder' | 'piece_label' | 'folder_map'
+  // a linked source's series (../linked/README.md)
+  | 'source'
   // a run of videos whose titles state their place in it ("Maamar Zochor 1934 #5"): its name in fields_map.json `course` (2026-12-27)
   | 'title_map'
   // a copied source's series of videos (2026-12-26): its playlist's title less its teacher
@@ -2477,6 +2485,10 @@ export interface SiteConfig {
   sites: Record<SiteKey, SiteEntry>;
   /** The Worker with the printed texts and the classes' places in them (apps/texts): JSON files that pages load, no pages of its own. */
   texts: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The Worker that searches the class notes by meaning and writes answers (apps/search). Absent: the sites search by words alone. */
+  search?: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The shared sign-in (yringler/torahlearningtools `apps/accounts`): `/sign-in?to=<address>` comes back to the address. */
+  accounts_host?: string;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */

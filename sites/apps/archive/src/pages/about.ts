@@ -137,23 +137,23 @@ function privacy(ctx: Ctx): string {
   return (
     `<h1>${ctx.ui(...S.privacy)}</h1>` +
     h('app', 'The Chassidus Archive app', 'האפליקציה Chassidus Archive') +
-    p('The app doesn’t collect any personal information. It has no accounts, no ads, no analytics and no tracking.', 'האפליקציה אינה אוספת שום מידע אישי. אין בה חשבונות, פרסומות, מדידת שימוש או מעקב.') +
+    p('The app doesn’t collect anything that says who you are. It has no accounts, no ads, no analytics and no tracking.', 'האפליקציה אינה אוספת שום פרט מזהה. אין בה חשבונות, פרסומות, מדידת שימוש או מעקב.') +
     p(
       'What you do in it stays on your device: favorites, what you heard and up to where, your settings, and the classes you downloaded. We never receive it. If your phone backs up its apps, that may be part of your own backup. Deleting the app deletes it from the device.',
       'מה שאתם עושים בה נשאר במכשיר: מועדפים, מה ששמעתם ועד היכן, ההגדרות והשיעורים שהורדתם. המידע אינו מגיע אלינו. אם הטלפון מגבה את האפליקציות שלו, ייתכן שהמידע ייכלל בגיבוי שלכם. מחיקת האפליקציה מוחקת אותו מהמכשיר.',
     ) +
     p(
-      'The catalog, the notes and the seforim are inside the app. It connects to the internet only to play or download a class, and the recording comes from wherever its source keeps it: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, or our own storage. As with any download, that server sees your device’s internet address and which recording was asked for. A link to a class’s page opens in your browser.',
-      'הקטלוג, הסיכומים והספרים נמצאים בתוך האפליקציה. היא מתחברת לאינטרנט רק כדי להשמיע או להוריד שיעור, וההקלטה מגיעה מהמקום שבו המקור שומר אותה: היכל מנחם, אוצר החסידות, זכרונות פון רבי׳ן, או האחסון שלנו. כמו בכל הורדה, השרת רואה את כתובת האינטרנט של המכשיר ואיזו הקלטה התבקשה. קישור לעמוד של שיעור נפתח בדפדפן.',
+      'The catalog, the notes and the seforim are inside the app. It connects to the internet to play or download a class, and for a search inside the classes. The recording comes from wherever its source keeps it: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, or our own storage. As with any download, that server sees your device’s internet address and which recording was asked for. What you type in the search is sent to our server, and through OpenRouter to Google’s language model, to find classes by meaning, with nothing that says who you are; our server keeps the result under those words for a day. A link to a class’s page opens in your browser.',
+      'הקטלוג, הסיכומים והספרים נמצאים בתוך האפליקציה. היא מתחברת לאינטרנט כדי להשמיע או להוריד שיעור, ולחיפוש בתוך השיעורים. ההקלטה מגיעה מהמקום שבו המקור שומר אותה: היכל מנחם, אוצר החסידות, זכרונות פון רבי׳ן, או האחסון שלנו. כמו בכל הורדה, השרת רואה את כתובת האינטרנט של המכשיר ואיזו הקלטה התבקשה. מה שאתם כותבים בחיפוש נשלח לשרת שלנו, ודרך OpenRouter למודל השפה של Google, כדי למצוא שיעורים לפי התוכן, בלי שום פרט מזהה; השרת שלנו שומר את התוצאה תחת אותן מילים ליום אחד. קישור לעמוד של שיעור נפתח בדפדפן.',
     ) +
     h('site', 'This website', 'האתר הזה') +
     p(
-      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. Recordings come from the same places as in the app.',
-      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. To find classes by meaning, the words you search for are sent through OpenRouter to Google’s language model, with nothing that says who you are. If you sign in and ask for an answer with AI, your question is sent to Anthropic, also with nothing that says who you are, and we keep for two months how many answers you had, not what you asked. Recordings come from the same places as in the app.',
+      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. כדי למצוא שיעורים לפי התוכן, המילים שאתם מחפשים נשלחות דרך OpenRouter למודל השפה של Google, בלי שום פרט מזהה. אם התחברתם וביקשתם תשובה של AI, השאלה נשלחת ל־Anthropic, גם היא בלי שום פרט מזהה, ואנו שומרים במשך חודשיים כמה תשובות קיבלתם, ולא מה שאלתם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
     ) +
     h('contact', 'Questions', 'שאלות') +
     `<p>${ctx.ui('Write to', 'כתבו אל')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>` +
-    p('Last changed December 25, 2026.', 'עודכן לאחרונה ב־25 בדצמבר 2026.')
+    p('Last changed December 30, 2026.', 'עודכן לאחרונה ב־30 בדצמבר 2026.')
   );
 }
 

@@ -97,6 +97,7 @@ jobs:
         working-directory: sites
         run: |
           npm ci
+          npm run fetch:linked
           npm run build:data
           npm run fetch:texts
           npm run build:texts
