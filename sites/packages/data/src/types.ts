@@ -2502,6 +2502,11 @@ export interface SiteConfig {
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */
   report_url?: string | null;
+  /**
+   * The page that says what the sites cost and how to help pay; null while it takes no payments, and nothing links to it.
+   * Never shown inside our store apps: Google and Apple let only registered nonprofits take donations there.
+   */
+  support_url?: string | null;
   ui: UiLanguagePolicy;
 }
 
