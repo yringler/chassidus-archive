@@ -143,8 +143,8 @@
  },
  "spoken_lang_audio":{
   "audio_new":6689,
-  "audio_override":169,
-  "audio_same":3594,
+  "audio_override":170,
+  "audio_same":3593,
   "open":1552,
   "settled":100
  },
@@ -228,7 +228,7 @@
   "title_speaker":42
  },
  "speaker_names":{
-  "speakerless_rows":462,
+  "speakerless_rows":443,
   "title_method":{
    "title_first_name_alias":12,
    "title_name_hand":19,
@@ -334,10 +334,10 @@
    {"name":"גופין","why":"several","candidates":[40,121],"rows":1},
    {"name":"גורארי","why":"several","candidates":[33,35,47,68,73,126],"rows":7},
    {"name":"גורביץ","why":"several","candidates":[127,191],"rows":6},
-   {"name":"כהן","why":"several","candidates":[8,219,10073,20008],"rows":1},
+   {"name":"כהן","why":"several","candidates":[8,219,20008],"rows":1},
    {"name":"לאזאר","why":"several","candidates":[143,20023],"rows":2},
    {"name":"לנדא","why":"several","candidates":[80,141,142,192],"rows":1},
-   {"name":"סגל","why":"several","candidates":[167,1702],"rows":1},
+   {"name":"סגל","why":"several","candidates":[167,1702,10080],"rows":1},
    {"name":"פרקש","why":"several","candidates":[34,85,10029],"rows":5},
    {"name":"רסקין","why":"several","candidates":[76,163,164,1759,10037,10042,20016],"rows":3}
   ],
@@ -367,14 +367,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1860,
+  "count":1869,
   "by_method":{
-   "site_category_subcategory":1766,
-   "site_category":89,
+   "site_category_subcategory":1771,
+   "site_category":93,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1854,
+   "upload_order":1863,
    "title_part":4,
    "section_ord":2
   },
@@ -405,11 +405,11 @@
    "none":10967,
    "occasion_upload_day":202,
    "occasion_upload_day_part_split":2,
-   "occasion_year":829,
+   "occasion_year":839,
    "occasion_year_part_split":86,
-   "occasion_year_upload_day":18
+   "occasion_year_upload_day":8
   },
-  "events":648,
+  "events":649,
   "split_keys":15
  },
  "review":{
@@ -425,13 +425,13 @@
   "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_name_ambiguous":36,
-  "speaker_name_match":236,
+  "speaker_name_match":244,
   "speaker_several":51,
   "speaker_title":73,
   "speaker_title_none":27,
   "speaker_title_over_list":17,
   "speaker_title_several":21,
-  "title_work_differs":25
+  "title_work_differs":24
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",

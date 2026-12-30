@@ -35,7 +35,7 @@
   "data/playlist_extra/": "playlist entries that are not channel videos, key xn",
   "data/descriptions/": "watch-page descriptions (donation appeal removed), one row per part, key dn",
   "data/chapters/": "chapters from descriptions, one row per chapter, key cn",
-  "data/new_speakers.json": "teachers not in the archive, local ids",
+  "data/new_speakers/": "teachers the archive did not have, local ids, key new_speaker",
   "data/overlap_items/": "per-video matches and status, key n",
   "data/overlap.json": "overlap totals, estimate, tables",
   "data/overlap_strata.json": "every overlap test with its control",

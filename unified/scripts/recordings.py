@@ -8,7 +8,7 @@ Columns:
   hm_category_ids     HM: the item's categories; otzer: null
   title               otzer attachment title; HM item title
   speaker_id, speaker_method   otzer: the class's speaker (term | override | none); orphans: by presenter
-                      name (presenter); HM: the item's author's speaker (author | override | none)
+                      name (presenter) or by its title (override); HM: the item's author's speaker (author | folder | override | none)
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
   spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
                       `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14), `override`
@@ -212,6 +212,7 @@ def run(ctx):
     media = inp.by_key('oz_media')
     of_class = ctx.state['speakers.of_class']
     of_item = ctx.state['speakers.of_item']
+    of_media = ctx.state['speakers.of_media']
     oz_f = ctx.state['subjects.otzer_facets']
     hm_f = ctx.state['subjects.item_facets']
     cl_of = ctx.state['clusters.of_rid']
@@ -240,6 +241,8 @@ def run(ctx):
         c = xref.oz_class_of(r)
         if c is not None and c in of_class:
             spk, sm = of_class[c]
+        elif of_media.get(oid, (None, 'none'))[1] == 'override':
+            spk, sm = of_media[oid]
         else:
             spk = ctx.state['matches.speaker'].get(oid)
             sm = 'presenter' if spk is not None else 'none'

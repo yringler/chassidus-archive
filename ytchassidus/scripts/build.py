@@ -44,7 +44,7 @@ MAX_MISSING = 300
 ITEM_COLS = ['n', 'video_id', 'title', 'duration_s', 'views', 'likes', 'comments', 'upload_date',
              'upload_date_method', 'upload_ts', 'tab', 'live_status', 'status', 'first_seen', 'last_seen',
              'removed_seen', 'speaker_id', 'speaker_method', 'speakers_named', 'new_speaker', 'new_speaker_method',
-             'playlists', 'meta_seen', 'yt_language', 'caption_langs', 'chapters', 'has_description']
+             'co_speakers', 'co_new_speakers', 'playlists', 'meta_seen', 'yt_language', 'caption_langs', 'chapters', 'has_description']
 DESC_PART = 1700   # characters of description text per row at most (lines stay under 2,000 with escapes)
 
 
@@ -327,6 +327,22 @@ def derive(rows, playlists, variants, desc_text=None, names=None, unified_of=Non
     for r in rows:
         if r['n'] in later and not own_key(r):
             credit(r, later[r['n']], 'title_surname_channel')
+    # last, so a joint video never counts toward a playlist's teacher: several speakers (rules.py 4d)
+    for r in rows:
+        several = [] if r['video_id'] in by_video else rules.several_from_text(r['title'], variants)
+        if several and not own_key(r):
+            kind, val = several[0]
+            r.update({'speaker_id': val, 'speaker_method': 'title_first_of_several'} if kind == 'u' else
+                     {'new_speaker': val, 'new_speaker_method': 'title_first_of_several'})
+        # a speaker TitleSpeakers found had the other names weighed already (the title's subjects)
+        joint = own_key(r) in several and (r['speaker_method'] or r['new_speaker_method']) in ('title_first_of_several',
+                                                                                                'playlist')
+        others = [w for w in several if w != own_key(r)] if joint else []
+        if r['video_id'] in by_video:
+            others = [('n', unified_of[x]) if x in unified_of else ('u', x)
+                      for x in ingest_rules.VIDEO_CO.get(r['video_id'], [])]
+        r['co_speakers'] = [v for k, v in others if k == 'u'] or None
+        r['co_new_speakers'] = [v for k, v in others if k == 'n'] or None
     return verdict
 
 
@@ -354,7 +370,7 @@ def write_all(rows, playlists, extras, verdict, desc, chap, sync, applied):
         new_sp.append({**s, 'items': len(rs), 'hours': hrs(rs),
                        'first_upload': dates[0] if dates else None, 'last_upload': dates[-1] if dates else None})
     if P.own:
-        shards.write_small_json(os.path.join(DATA, 'new_speakers.json'), new_sp)
+        shards.write_shards(os.path.join(DATA, 'new_speakers'), new_sp, 'new_speaker', built_by=BUILT_BY)
 
     # membership lives on items (`playlists`: [playlist_id, position]); a playlist row holds its totals, and the
     # entries that are not channel videos go to playlist_extra/ (one row per such entry)

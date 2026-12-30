@@ -165,7 +165,7 @@ def read_existing(d=LAYOUT_DIR):
 
 
 def person_of(row, item):
-    """The teacher as rules.matches names him: ('n', new_speakers.json id) or ('u', unified id)."""
+    """The teacher as rules.matches names him: ('n', new_speakers id) or ('u', unified id)."""
     if item.get('new_speaker'):
         return 'n', item['new_speaker']
     return ('u', row['unified_speaker_id']) if row['unified_speaker_id'] else None

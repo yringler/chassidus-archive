@@ -40,7 +40,7 @@ export interface URecording {
   hm_category_ids: number[] | null;
   title: string;
   speaker_id: number | null;
-  speaker_method: 'author' | 'term' | 'override' | 'none';
+  speaker_method: 'author' | 'term' | 'override' | 'folder' | 'none';
   lang: string | null;
   spoken_lang: string | null;
   /** How `spoken_lang` is known (data-gaps gap 14); absent in builds before it. */
@@ -707,6 +707,8 @@ export interface CArchiveIds {
   id: number;
   unified_speaker_id: number | null;
   speaker_method: string;
+  /** The other speakers of a joint class (unified ids), in the title's order. */
+  co_speakers: number[];
   /** A name a speaker-less row's title gives (archive_rules.title_speaker; farbrengens only before 2026-12-18), and how it was used: `title_speaker` (no match), `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`, `title_first_name_alias`, `title_name_hand`; absent in older builds. */
   speaker_title?: string;
   speaker_title_method?: string;
@@ -890,7 +892,9 @@ export interface YArchiveIds {
   unified_speaker_method?: string;
   /** items `speaker_method` (or, for a new teacher, `new_speaker_method`): `title_rule` (the title names the teacher) or `playlist` (its playlists agree on one); `''` none. */
   speaker_method: string;
-  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers.json): the name, `''` when none. */
+  /** The other speakers of a joint class (unified ids), in the title's order. */
+  co_speakers: number[];
+  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers/): the name, `''` when none. */
   speaker_title: string;
   speaker_title_method: string;
   speaker_name: string;

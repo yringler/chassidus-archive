@@ -241,9 +241,17 @@ export const NONE_OTHER = 'other';
 /** More recordings with no year than this: `/year/none/` links a page per month instead of listing them (2026-12-26). */
 export const NONE_SPLIT = 200;
 
+/** The same for a named year (2026-12-30: 5783 passed the page-weight limit at 322 recordings). */
+export const YEAR_SPLIT = 300;
+
+/** Is a year's page split into a page per month (`/year/5783/<MM>/`)? */
+export function splitYear(ctx: SiteCtx, y: number | null): boolean {
+  return rowsOf(eventsByYear(ctx).get(y) ?? []).length > (y === null ? NONE_SPLIT : YEAR_SPLIT);
+}
+
 /** Is `/year/none/` split into a page per month (`/year/none/<MM>/`, `/year/none/other/`)? */
 export function splitNone(ctx: SiteCtx): boolean {
-  return rowsOf(eventsByYear(ctx).get(null) ?? []).length > NONE_SPLIT;
+  return splitYear(ctx, null);
 }
 
 /** A farbrengen of one recording: a row in every list, with no page of its own. */

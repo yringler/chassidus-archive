@@ -1,6 +1,7 @@
 {
  "note":"Read by a model from three excerpts of each transcript (2026-12-30); nobody listened. lang null: a song. Used by scripts/settle_open.py.",
  "rows":[
+  {"qid": "yt:8785", "lang": "en", "conf": "medium", "method": "teacher_language", "note": "one of an evening's talks under English titles, the others English"},
   {"qid": "dr:284560997161", "lang": "en", "conf": "medium", "replace": true, "method": "teacher_language", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30"},
   {"qid": "dr:151207395792", "lang": "en", "conf": "medium", "replace": true, "method": "teacher_language", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30"},
   {"qid": "dr:259858985157", "lang": "en", "conf": "medium", "replace": true, "method": "teacher_language", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Japanese), replaced 2026-12-30"},

@@ -223,10 +223,12 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
  * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`; also
  * archive_ids `title_surname_unique`, the surname in another spelling), `title_name_normalised` (the name in another
  * spelling: גולדברג / גאלדבערג), `title_first_name_alias` (through a short form of a first name: צבי / הערשל),
- * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `none` with no speaker. Before
+ * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `title_first_of_several` (a joint class: the
+ * first of the speakers its title names, the others in `co_speakers`; also on ytchassidus rows), `folder` (Heichal Menachem
+ * files it among the Rebbe's own stories; unified `speakers.py`), `none` with no speaker. Before
  * 2026-12-18 every chasidut row read `source`.
  */
-export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand' | 'title_first_of_several' | 'folder';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -715,6 +717,8 @@ export interface RecordingDetail {
   src: Src;
   title: string;
   speaker_id: SpeakerId | null;
+  /** The other speakers of a joint class (a farbrengen of two or more), in the title's order: `speaker_id` is the one named first. From archive_ids `co_speakers` (chasidut, ytchassidus); absent on every other recording. Totals and lists by speaker count a joint class once, under `speaker_id`. */
+  co_speakers?: SpeakerId[];
   /** The Rebbe's own words (`isRebbe` of the speaker); absent on every other recording. Lists by speaker put him first and apart, and `speakers` counts leave him out. */
   rebbe_speaks?: true;
   speaker_method: SpeakerMethod;
