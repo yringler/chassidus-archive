@@ -88,7 +88,7 @@ describe('landing page on the fixture', () => {
   });
 
   it('has a support page that promises no tax deduction, and hides giving and every link to it inside our own apps', async () => {
-    const { html, out } = await build('sites.json');
+    const { html, out, model } = await build('sites.json');
     const page = readFileSync(join(out, 'support.html'), 'utf8');
     const ways = /<section class="app-promo" aria-labelledby="ways">[^]*?<\/section>/.exec(page)![0];
     const outside = page.replace(ways, '');
@@ -104,6 +104,7 @@ describe('landing page on the fixture', () => {
       expect(inApp).not.toContain('href="/support"');
     }
     expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/support</loc>');
+    expect(model.config.support_url).toBe(`https://${model.config.sites.home.host}/support`); // where explore links
   });
 
   it('links the Today strip to the mini-sites that fit, and the archive otherwise', async () => {

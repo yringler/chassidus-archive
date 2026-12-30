@@ -68,9 +68,13 @@ for (const [why, says] of [
     await expect(box.getByText(says)).toBeVisible();
     await expect(box.getByText(/There will be more from \w+ \d+.* at \d+:00/)).toBeVisible();
     await expect(box.getByRole('link', { name: 'How to connect it' })).toHaveAttribute('href', /\/ai$/);
+    // Only a budget that everyone shares is something that support pays for.
+    const help = box.getByRole('link', { name: 'Help pay for more' });
+    if (why === 'day' || why === 'month') await expect(help).toHaveAttribute('href', /\/support$/);
+    else await expect(help).toHaveCount(0);
     await expect(page.locator('li.cls').first()).toBeVisible();
     if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/out-${why}.png` });
-    // The family app opens no AI's site.
+    // The family app opens no AI's site, and asks for no money.
     await page.evaluate(() => document.documentElement.classList.add('tlt-family'));
     await expect(box.getByRole('link')).toHaveCount(0);
   });
