@@ -135,6 +135,45 @@ void main() {
       b.nodes.forEach(visit);
       expect(b.credits, isNotEmpty);
     }
+
+    final byId = {for (final r in catalog.recordings) r.id: r};
+    final guidePacks = {for (final c in chapters.values) ?c.guidesPack};
+    expect(guidePacks, isNotEmpty);
+    final guided = <String>{};
+    for (final pack in guidePacks) {
+      parseGuides(load(guidesFile(pack))).forEach((id, c) {
+        expect(chapters[id]!.guidesPack, pack, reason: id);
+        guided.add(id);
+        expect(c.notice.text, isNotEmpty);
+        expect(c.guides, isNotEmpty);
+        final own = {
+          for (final l in packs[chapters[id]!.pack]![id]!.lines) l.id,
+        };
+        for (final g in c.guides) {
+          for (final k in g.classes) {
+            expect(byId[k.recording]!.speaker!.id, g.speaker, reason: id);
+            if (k.continuesIn case final on?) expect(chapters, contains(on));
+          }
+          for (final p in g.sections.expand((s) => s.passages)) {
+            expect(own.containsAll(p.lines), isTrue, reason: id);
+            for (final x in p.phrases) {
+              expect(own.containsAll(x.lines), isTrue, reason: id);
+            }
+            for (final a in [
+              for (final x in p.phrases) ?x.clip,
+              for (final b in p.blocks) ...b.clips,
+            ]) {
+              expect(byId, contains(a.recording), reason: id);
+              expect(a.end, greaterThanOrEqualTo(a.start), reason: id);
+            }
+          }
+        }
+      });
+    }
+    expect(guided, {
+      for (final c in chapters.values)
+        if (c.guidesPack != null) c.id,
+    });
     expect(ids.length, greaterThan(1500));
     expect(ids.containsAll(over), isTrue);
     expect(opens, reads, reason: 'each class opens at a chapter');

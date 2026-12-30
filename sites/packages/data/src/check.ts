@@ -301,13 +301,13 @@ export const BasiLeganiC = obj({ hemshech: str, cal: str, first_year: int, chapt
 const textPair = arr(nul(str));
 const links = arr(obj({ site: str, url: str }));
 export const GuideC = obj({
-  id: str, site: str, slug: str, speaker_id: int, piece_sid: str, title: textPair, line: textPair, overview: textPair, links,
+  id: str, site: str, slug: str, speaker_id: int, piece_sid: str, by: textPair, title: textPair, line: textPair, overview: textPair, links,
   classes: arr(obj({ id: str, n: int, title: textPair, rough: bool })),
   chapters: arr(obj({
     n: int, sid: str, title: textPair, line: nul(textPair), overview: textPair, links, seconds: num, questions: arr(obj({ q: textPair, section: str })),
     terms: arr(obj({ key: str, term: textPair, gloss: textPair })),
     sections: arr(obj({
-      key: str, on_text: bool, title: textPair, summary: nul(textPair), in_maamar: nul(textPair), opening: nul(str), starts: obj({ id: str, s: num }),
+      key: str, on_text: bool, title: textPair, summary: nul(textPair), in_maamar: nul(textPair), opening: nul(str), starts: nul(obj({ id: str, s: num })),
       blocks: arr(obj({
         key: str, kind: lit('explanation', 'question', 'mashal', 'story', 'practice', 'aside', 'text'), title: nul(textPair), question: nul(textPair), text: nul(textPair), source: nul(textPair),
         audio: arr(obj({ id: str, s: num, e: num, role: lit('main', 'again', 'unclear') })),
@@ -315,7 +315,7 @@ export const GuideC = obj({
       }, ['phrases'])),
     })),
   }, ['sid'])),
-});
+}, ['by']);
 
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,

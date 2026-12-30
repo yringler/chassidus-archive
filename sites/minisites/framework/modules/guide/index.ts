@@ -201,7 +201,7 @@ function section(ctx: SiteCtx, g: Guide, s: GuideSection, o: { live: boolean }):
   const id = (k: string) => (o.live ? ` id="${esc(k)}"` : '');
   const opening = s.opening ? ` <span class="gd-k" lang="he" dir="rtl">(${esc(s.opening)}…)</span>` : '';
   const inside = s.in_maamar ? `<div class="gd-in"><p><span class="gd-k">${w(W.inMaamar)}</span>${words(s.in_maamar)}${opening}</p></div>` : '';
-  return `<details class="gd-sec"${id(s.key)}${o.live ? '' : ' open'}><summary><span><h${h}>${s.on_text ? '' : `<span class="gd-k">${w(W.offText)}</span>`}${words(s.title)}</h${h}><span class="gd-sum">${words(s.summary)}${o.live ? ` <span class="gd-count">${bi(n === 1 ? '1 clip' : `${n} clips`, n === 1 ? 'קטע אחד להאזנה' : `${n} קטעים להאזנה`)}</span>` : ''}</span></span></summary>`
+  return `<details class="gd-sec"${id(s.key)}${o.live ? '' : ' open'}><summary><span><h${h}>${s.on_text ? '' : `<span class="gd-k">${w(W.offText)}</span>`}${words(s.title)}</h${h}><span class="gd-sum">${words(s.summary)}${o.live && n ? ` <span class="gd-count">${bi(n === 1 ? '1 clip' : `${n} clips`, n === 1 ? 'קטע אחד להאזנה' : `${n} קטעים להאזנה`)}</span>` : ''}</span></span></summary>`
     + `<div class="gd-body">${inside}${s.blocks.map((b) => block(ctx, g, b, id(b.key), o.live)).join('')}</div></details>`;
 }
 
@@ -260,13 +260,13 @@ function front(ctx: SiteCtx, g: Guide): string {
 
 function chapter(ctx: SiteCtx, g: Guide, ch: GuideChapter): string {
   const cs = classesOf(g, ch);
-  const sub = [bi(`Chapter ${ch.n} of ${g.chapters.length}`, `פרק ${hebNum(ch.n)} מתוך ${g.chapters.length}`), bi(`${num(Math.round(ch.seconds / 60))} minutes of class`, `${num(Math.round(ch.seconds / 60))} דקות שיעור`)].join(SEP);
+  const sub = [bi(`Chapter ${ch.n} of ${g.chapters.length}`, `פרק ${hebNum(ch.n)} מתוך ${g.chapters.length}`), ...(ch.seconds ? [bi(`${num(Math.round(ch.seconds / 60))} minutes of class`, `${num(Math.round(ch.seconds / 60))} דקות שיעור`)] : [])].join(SEP);
   const at = g.chapters.indexOf(ch);
   const step = (c: GuideChapter | undefined) => (c ? { href: guidePath(g, c.n), label: `${chapterN(c.n)}: ${words(c.title)}` } : null);
   return `${pageHead(ctx, words(ch.title), sub)}${ai(cs.some((c) => c.rough))}<p>${words(ch.overview)}</p>${links(W.readChapter, ch.links)}${chapterLinks(ctx, g, ch)}`
     + (ch.questions.length ? `<h2>${w(W.questions)}</h2><ul class="gd-q">${ch.questions.map((q) => `<li><a href="#${esc(q.section)}">${words(q.q)}</a></li>`).join('')}</ul>` : '')
     + `<div data-ms-print>${ch.sections.map((s) => section(ctx, g, s, { live: true })).join('')}${fold(w(W.terms), ch.terms.length, termList(ch.terms))}</div>`
-    + `<section class="gd-noprint"><h2>${w(W.classesHere)}</h2>${classList(ctx, g, cs)}</section>`
+    + (cs.length ? `<section class="gd-noprint"><h2>${w(W.classesHere)}</h2>${classList(ctx, g, cs)}</section>` : '')
     + prevNext(ctx, step(g.chapters[at - 1]), step(g.chapters[at + 1]));
 }
 

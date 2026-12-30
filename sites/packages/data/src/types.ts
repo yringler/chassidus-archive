@@ -2617,7 +2617,8 @@ export interface GuideSection {
   in_maamar: TextPair | null;
   /** The first printed words the section explains. */
   opening: string | null;
-  starts: { id: RecordingId; s: number };
+  /** Null when no class on it was recorded. */
+  starts: { id: RecordingId; s: number } | null;
   blocks: GuideBlock[];
 }
 
@@ -2647,6 +2648,8 @@ export interface Guide {
   speaker_id: SpeakerId;
   /** The maamar, or the sefer (`work:`), it is on. */
   piece_sid: Sid;
+  /** Whose it is, short: for a link beside another teacher's guide of the same sefer. */
+  by?: TextPair;
   title: TextPair;
   line: TextPair;
   overview: TextPair;
@@ -2654,6 +2657,48 @@ export interface Guide {
   /** `rough`: the transcript of this class is poor. */
   classes: { id: RecordingId; n: number; title: TextPair; rough: boolean }[];
   chapters: GuideChapter[];
+}
+
+// ---------------------------------------------------------------------------
+// line-guides.json: the study guides of a linked source, on the lines of the text (packages/data/src/linked.ts)
+// ---------------------------------------------------------------------------
+
+/** `LineGuide[]`; not in `DATA_FILES`: only the build of the phone app's data reads it. Absent without the linked sources' packages. */
+export const LINE_GUIDES_FILE = 'line-guides.json';
+
+/** The same guide as the `Guide` of this id, as the source has it: which lines of the text (`TextChapter`) each part is on, and when each phrase is said. */
+export interface LineGuide { id: string; speaker_id: SpeakerId; chapters: LineGuideChapter[] }
+export interface LineGuideChapter {
+  /** `FollowChapter.sec`. */
+  sec: string;
+  title: string;
+  overview: string;
+  /** The classes it is made of, in order: from when to when each is on this chapter, and the chapter (`sec`) it reads on into. */
+  classes: { id: RecordingId; s: number; e: number; on: string | null }[];
+  sections: { title: string; summary: string; passages: LinePassage[] }[];
+}
+export interface LineClip { id: RecordingId; s: number; e: number }
+export interface LinePassage {
+  /** Ids of lines of the chapter. */
+  lines: string[];
+  /** The guide has nothing on these lines: no class on them was recorded, or he only read them. */
+  skip?: 'no-recording' | 'read-only';
+  /** The text phrase by phrase. `en`: the teacher's words for it, with `at`, where he says them. */
+  phrases: { he: string; lines: string[]; en?: string; at?: LineClip }[];
+  blocks: LineBlock[];
+}
+export interface LineBlock {
+  kind: 'explanation' | 'mashal' | 'question' | 'keyPoint' | 'avodah' | 'digression' | 'recap' | 'story' | 'aside';
+  title?: string;
+  question?: string;
+  askedBy?: string;
+  /** May hold `*italics*` and `**bold**`. */
+  text: string;
+  audio: LineClip[];
+  /** Goes on in the paragraph of the block before it. */
+  join?: true;
+  /** Said elsewhere in the class, and put here for its subject. */
+  elsewhere?: true;
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 
 import 'bilingual.dart';
 import 'catalog.dart';
+import 'guides.dart';
 import 'library.dart';
 import 'notes.dart';
 
@@ -180,6 +181,7 @@ List<ArchiveBook> parseLibrary(Uint8List file) {
               (o! as List<Object?>)[0]! as int:
                   (o as List<Object?>)[1]! as String,
           },
+          guidesPack: c['guides'] as int?,
         ),
     ],
   );
@@ -277,3 +279,99 @@ Map<String, ChapterText> parseChapters(
     ),
   );
 });
+
+/// A file of study guides, by [BookChapter.id].
+Map<String, ChapterGuides> parseGuides(Uint8List file) =>
+    (_unpack(file)! as _Json).map((id, value) {
+      final c = value! as _Json;
+      return MapEntry(
+        id,
+        ChapterGuides(
+          notice: Bilingual.fromJson(c['notice']! as List<Object?>),
+          guides: [
+            for (final g in (c['guides']! as List<Object?>).cast<_Json>())
+              _guide(g),
+          ],
+        ),
+      );
+    });
+
+ChapterGuide _guide(_Json g) {
+  List<_Json> list(_Json j, String key) =>
+      (j[key]! as List<Object?>).cast<_Json>();
+  List<String> lines(Object? l) => (l! as List<Object?>).cast<String>();
+
+  final classes = (g['classes']! as List<Object?>).cast<List<Object?>>();
+  GuideClip clip(Object? json) {
+    final [of, start, end] = json! as List<Object?>;
+    return GuideClip(
+      recording: classes[of! as int][0]! as String,
+      start: _seconds(start),
+      end: _seconds(end),
+    );
+  }
+
+  GuidePhrase phrase(List<Object?> p) => GuidePhrase(
+    hebrew: p[0]! as String,
+    lines: lines(p[1]),
+    translation: switch (p.elementAtOrNull(2)) {
+      final String t when t.isNotEmpty => t,
+      _ => null,
+    },
+    clip: p.length > 3 ? clip(p[3]) : null,
+  );
+
+  GuideBlock block(_Json b) => GuideBlock(
+    // A kind that came after this version is shown as plain text.
+    kind:
+        GuideBlockKind.values.asNameMap()[b['kind']] ??
+        GuideBlockKind.explanation,
+    title: b['title'] as String?,
+    question: b['question'] as String?,
+    askedBy: b['askedBy'] as String?,
+    text: b['text']! as String,
+    clips: [for (final a in b['audio']! as List<Object?>) clip(a)],
+    joins: b['join'] == true,
+    isElsewhere: b['elsewhere'] == true,
+  );
+
+  return ChapterGuide(
+    speaker: g['speaker']! as int,
+    title: g['title']! as String,
+    overview: g['overview']! as String,
+    classes: [
+      // One with no times is only taken from.
+      for (final c in classes)
+        if (c[1] != null)
+          GuideClass(
+            recording: c[0]! as String,
+            start: _seconds(c[1]),
+            end: _seconds(c[2]),
+            continuesIn: c[3] as String?,
+          ),
+    ],
+    sections: [
+      for (final s in list(g, 'sections'))
+        GuideSection(
+          title: s['title']! as String,
+          summary: s['summary']! as String,
+          passages: [
+            for (final p in list(s, 'passages'))
+              GuidePassage(
+                lines: lines(p['lines']),
+                skip: switch (p['skip']) {
+                  null => null,
+                  'read-only' => GuideSkip.readOnly,
+                  _ => GuideSkip.noRecording,
+                },
+                phrases: [
+                  for (final x in p['phrases'] as List<Object?>? ?? const [])
+                    phrase(x! as List<Object?>),
+                ],
+                blocks: [for (final b in list(p, 'blocks')) block(b)],
+              ),
+          ],
+        ),
+    ],
+  );
+}

@@ -1,5 +1,5 @@
 /**
- * `site:section`: one chapter's classes by teacher, with its text and study guide above them. A recording that a later one
+ * `site:section`: one chapter's classes by teacher, with its text and study guides above them. A recording that a later one
  * replaced is not here; a line leads to it.
  * path: /chapters/:n/
  */

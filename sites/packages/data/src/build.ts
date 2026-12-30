@@ -19,7 +19,7 @@ import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import { linkable } from './sources';
 import {
-  DATA_FILES, SPEAKERS_RETIRED_FILE,
+  DATA_FILES, LINE_GUIDES_FILE, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
   DRIVE_SRCS,
   FACETS,
@@ -48,6 +48,7 @@ import {
   AIDS_FILE,
   GUIDES_FILE,
   type FollowChapter,
+  type LineGuide,
   type BasiLegani,
   type Hemshech,
   type HemshechPlace,
@@ -345,7 +346,16 @@ export function build(opts: BuildOptions): BuildResult {
   }
   if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   const guides = readGuides(join(opts.sitesRoot, '../annotations/data/public/guides'), zichronosId, (id) => byId.has(id), warnings);
-  for (const p of inp.drives) guides.push(...linkedGuides(opts.sitesRoot, p));
+  const lineGuides: LineGuide[] = [];
+  for (const p of inp.drives) {
+    const of = linkedGuides(opts.sitesRoot, p);
+    guides.push(...of.guides);
+    lineGuides.push(...of.lines);
+  }
+  if (lineGuides.length) {
+    files.set(LINE_GUIDES_FILE, lineGuides);
+    inp.fileHashes.push(sha256(JSON.stringify(lineGuides)));
+  }
   if (guides.length) {
     files.set(GUIDES_FILE, guides);
     inp.fileHashes.push(sha256(JSON.stringify(guides)));

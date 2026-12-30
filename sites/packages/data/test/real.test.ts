@@ -40,6 +40,7 @@ function typeOf(path: string): string {
   if (path.startsWith('slices/speaker/')) return 'SpeakerSlice';
   if (path.startsWith('slices/work/')) return 'WorkSlice';
   if (path === 'guides.json') return 'Guide[]';
+  if (path === 'line-guides.json') return 'LineGuide[]';
   if (path === 'aids.json') return 'Aids';
   if (path.startsWith('follow/')) return 'FollowChapter';
   throw new Error(`no type for ${path}`);

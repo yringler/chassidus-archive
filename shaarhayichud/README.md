@@ -1,6 +1,6 @@
 # shaarhayichud/
 
-The classes of [Shaar HaYichud Resources](https://www.shaarhayichudresources.com/), the owner's site on the Mitteler Rebbe's sefer Shaar HaYichud. 399 classes, 142.6 hours, all in English: Rabbi Benyamin Walters on the whole sefer and on the Kuntres Inyana Shel Toras HaChassidus, and Rabbi Yossi Markel's more advanced classes on the sefer. They are **linked, not copied** ([linked/README.md](../linked/README.md)): the catalog, the study guide and the audio stay with their project ([repository](https://github.com/yringler/shaar-hayichud-sections)), and the archive reads the package it publishes, `shaar_hayichud_snapshot` on pub.dev.
+The classes of [Shaar HaYichud Resources](https://www.shaarhayichudresources.com/), the owner's site on the Mitteler Rebbe's sefer Shaar HaYichud. 399 classes, 142.6 hours, all in English: Rabbi Benyamin Walters on the whole sefer and on the Kuntres Inyana Shel Toras HaChassidus, and Rabbi Yossi Markel's more advanced classes on the sefer. They are **linked, not copied** ([linked/README.md](../linked/README.md)): the catalog, the study guides and the audio stay with their project ([repository](https://github.com/yringler/shaar-hayichud-sections)), and the archive reads the package it publishes, `shaar_hayichud_snapshot` on pub.dev.
 
 They have a mini-site, together with the archive's other classes on the sefer: [sites/docs/minisites/shaar-hayichud.md](../sites/docs/minisites/shaar-hayichud.md).
 
