@@ -77,6 +77,7 @@ Rows 20–31 are the speaker sites: every speaker with more than 250 counted hou
 | Pirkei Avos | 207 / 131 h | Seasonal and small; a summer block inside `moadim` |
 | Derech Mitzvosecha | 670 / 496 h, 20 sections | Left out of the first round. Built 2026-12-24 as `derech-mitzvosecha`: [minisites/derech-mitzvosecha.md](minisites/derech-mitzvosecha.md) |
 | Derech Chaim | 259 / 129 h, 17 sections | Built 2026-12-27 as `derech-chaim`, asked for by the owner: [minisites/derech-chaim.md](minisites/derech-chaim.md) |
+| Shaar HaYichud (the Mitteler Rebbe) | 471 / 172 h, 54 sections | Built 2026-12-30 as `shaar-hayichud`, asked for by the owner: [minisites/shaar-hayichud.md](minisites/shaar-hayichud.md) |
 | Likkutei Sichos | 430 / 327 h | Lives inside `parsha` (222 carry a parsha) |
 | The Rebbeim's lineage | `rebbe` facet covers 7 Rebbeim, but 102 / 52 h for the Mitteler Rebbe and 55 / 33 h for the Rebbe Maharash | Too uneven for a site of its own. The lineage is the navigation spine of `sippurim` and a view in `maamarim` |
 | Yechidus | 303 / 76 h | A section of `kol-rabbeinu` |

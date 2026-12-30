@@ -3666,7 +3666,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 11076,
+  "distinct": 11077,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3681,6 +3681,7 @@
   "drive.google.com": 1242,
   "video.chasidut.net": 1400,
   "www.chabad.org": 337,
+  "www.shaarhayichudresources.com": 1,
   "www.youtube.com": 935
  }
 }

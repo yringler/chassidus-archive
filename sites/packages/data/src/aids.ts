@@ -101,12 +101,28 @@ export function buildAids(x: Input): Aids {
   const speaker = new Map(x.speakers.map((s) => [s.id, s]));
   for (const g of x.guides) {
     const t = speaker.get(g.speaker_id);
+    const [en, he] = [t?.name_en ?? t?.name_he ?? 'one teacher', t?.name_he ?? 'מגיד שיעור אחד'];
+    const sefer = subject.get(g.piece_sid)?.facet === 'work';
     const aid: Aid = {
       kind: 'guide', href: `/${g.site}/guides/${g.slug}/`, name: AID_NAME.guide,
-      line: [`The maamar chapter by chapter, from the classes of ${t?.name_en ?? t?.name_he ?? 'one teacher'}`, `המאמר פרק אחר פרק, מתוך השיעורים של ${t?.name_he ?? 'מגיד שיעור אחד'}`],
+      line: [`The ${sefer ? 'sefer' : 'maamar'} chapter by chapter, from the classes of ${en}`, `${sefer ? 'הספר' : 'המאמר'} פרק אחר פרק, מתוך השיעורים של ${he}`],
     };
-    onPiece(g.piece_sid, aid);
-    for (const c of g.classes) add(out.recordings, c.id, aid);
+    if (!sefer) {
+      onPiece(g.piece_sid, aid);
+      for (const c of g.classes) add(out.recordings, c.id, aid);
+      continue;
+    }
+    // A guide on a whole sefer: each of its chapters is what helps with that chapter, and with the classes it is made of.
+    add(out.subjects, g.piece_sid, aid);
+    const had = new Set<RecordingId>();
+    for (const c of g.chapters) {
+      const of: Aid = { ...aid, href: `${aid.href}${c.n}/`, line: [`The chapter phrase by phrase, from the classes of ${en}`, `הפרק משפט אחר משפט, מתוך השיעורים של ${he}`] };
+      if (c.sid) add(out.subjects, c.sid, of);
+      for (const id of new Set(c.sections.flatMap((s) => s.blocks.flatMap((b) => b.audio.map((a) => a.id))))) {
+        if (!had.has(id)) add(out.recordings, id, of);
+        had.add(id);
+      }
+    }
   }
 
   const byKey = new Map(x.subjects.filter((s) => s.facet === 'piece').map((s) => [pieceKey(s.sid), s.sid]));

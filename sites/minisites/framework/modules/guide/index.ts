@@ -8,12 +8,16 @@
  * The guides are the data's (`guides.json`); a site shows those whose `site` it is. Every page opens with the notice.
  * A time plays its clip and stops at the clip's end (`data-ms-end`): what comes after may have been left out on purpose.
  * Where the transcript lost the words the page says so in a fixed sentence and offers the clip.
+ * A guide on a sefer (`piece_sid` is a `work:`) has the sefer's own words phrase by phrase (`text` blocks), and its chapters link to the
+ * site's pages of the same chapters. One of more than `LONG` chapters is not printed whole, and its front doesn't list its meshalim and
+ * classes: they are on its chapters and on the teacher's page.
  * params: none
  */
 import type { Guide, GuideBlock, GuideChapter, GuideClip, GuideSection, GuideTerm, RecordingDetail, TextPair } from '@tlt/data/types';
 import { NOTES_WORDS, notice, type Words } from '@tlt/ui/notes';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
+import { openTexts } from '../follow-text';
 import { clock, hebNum, num } from '../../shared/format';
 
 interface GuidePage { g: Guide; ch?: GuideChapter }
@@ -29,6 +33,10 @@ const W = {
   classesHere: ['The classes this chapter comes from', 'השיעורים שמהם נלקח הפרק'],
   questions: ['Questions this chapter answers', 'שאלות שהפרק עונה עליהן'],
   inMaamar: ['In the maamar', 'במאמר'],
+  text: ['In the text', 'בפנים'],
+  chapterText: ['Read this chapter in the sefer', 'לקריאת הפרק בספר'],
+  chapterClasses: ['All classes on this chapter', 'כל השיעורים על הפרק'],
+  allClasses: ['All his classes on the sefer', 'כל שיעוריו על הספר'],
   offText: ['Away from the text', 'מחוץ לפנים המאמר'],
   mashal: ['Mashal', 'משל'],
   story: ['Story', 'סיפור'],
@@ -59,6 +67,11 @@ function words(t: TextPair | null): string {
   return bi(t[0], t[1]).replace(/\*([^*]+)\*/g, '<i>$1</i>').replaceAll('G-d', '<span class="gd-nb">G-d</span>');
 }
 const plain = (s: string | null): string => (s ?? '').replaceAll('*', '');
+/** For a page's title, in a language the guide may not be written in. */
+const titled = (t: TextPair, k: 0 | 1): string => plain(t[k] ?? t[1 - k] ?? '');
+/** Chapters a guide can have and still be printed whole. */
+const LONG = 12;
+const long = (g: Guide): boolean => g.chapters.length > LONG;
 const chapterN = (n: number): string => bi(`Chapter ${n}`, `פרק ${hebNum(n)}`);
 
 /** The site's guides. */
@@ -88,6 +101,7 @@ export function guideShelf(ctx: SiteCtx, cls: { list: string; card: string; titl
 const CSS = `
 .gd { max-inline-size: 46rem; }
 .gd p { margin-block: 0 var(--wa-space-s); }
+.gd-big .ms-pagehead h1 { font-size: var(--wa-font-size-2xl); }
 .gd-ai { padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-inline-start: 3px solid var(--wa-color-neutral-fill-loud); font-size: var(--wa-font-size-s); }
 .gd :is(.gd-toc, .gd-list, .gd-q) { margin: 0 0 var(--wa-space-m); padding-inline-start: 1.6rem; }
 .gd-toc li { margin-block-end: var(--wa-space-xs); }
@@ -109,6 +123,13 @@ const CSS = `
 .gd-b { margin-block-end: var(--wa-space-m); }
 .gd-b p { margin: 0; line-height: 1.6; }
 .gd-b:is(.gd-mashal, .gd-story) { border-inline-start: 2px solid var(--wa-color-brand-fill-loud); padding-inline-start: var(--wa-space-s); }
+.gd-text { padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-neutral-fill-quiet); border-radius: var(--wa-border-radius-m); }
+.gd-ph { margin: 0; padding: 0; list-style: none; }
+.gd-ph > li { margin: 0; padding-block: var(--wa-space-2xs); }
+.gd-ph > li + li { border-block-start: 1px solid var(--wa-color-surface-border); }
+.gd-ph [lang="he"] { display: block; font-family: var(--wa-font-family-longform); font-size: 1.1em; font-weight: 500; line-height: 1.6; }
+.gd-ph [lang="en"] { display: block; line-height: 1.5; }
+@media (min-width: 48rem) { .gd-ph > li { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--wa-space-m); direction: rtl; } .gd-ph [lang="en"] { direction: ltr; } }
 .gd-aside, .gd .gd-un { color: var(--wa-color-text-quiet); }
 .gd-un { font-style: italic; }
 .gd-clips { font-size: var(--wa-font-size-s); font-style: normal; }
@@ -142,6 +163,9 @@ function ai(rough: boolean, all = false): string {
   return `<p class="gd-ai" role="note"><strong>${w(n.lead)}</strong> ${w(n.full)}${all ? ` ${w(W.unclearNote)}` : ''}</p>`;
 }
 
+/** Whether the guide has a place where the transcript lost the words. */
+const lost = (g: Guide): boolean => g.chapters.some((c) => c.sections.some((s) => s.blocks.some((b) => b.audio.some((a) => a.role === 'unclear'))));
+
 const classN = (n: number): [string, string] => [`Class ${n}`, `שיעור ${hebNum(n)}`];
 
 /** A time that plays its clip; on paper (`live` false) only the words. */
@@ -156,7 +180,14 @@ function clips(ctx: SiteCtx, g: Guide, b: GuideBlock, unclear: boolean, live: bo
   return l.length ? ` <span class="gd-clips">${live ? l.map((a) => clip(ctx, g, a, true)).join(' ') : `(${l.map((a) => clip(ctx, g, a, false)).join(', ')})`}</span>` : '';
 }
 
+/** The sefer's words with the teacher's translation beside each phrase. */
+function phrases(ctx: SiteCtx, g: Guide, b: GuideBlock, id: string, live: boolean): string {
+  const li = (b.phrases ?? []).map((p) => `<li><span lang="he" dir="rtl">${esc(p.he)}</span>${p.tr ? `<span lang="en" dir="ltr">${esc(p.tr).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</span>` : ''}</li>`).join('');
+  return `<div class="gd-b gd-text"${id}><p><span class="gd-k">${w(W.text)}</span>${clips(ctx, g, b, false, live)}</p><ul class="gd-ph">${li}</ul></div>`;
+}
+
 function block(ctx: SiteCtx, g: Guide, b: GuideBlock, id: string, live: boolean): string {
+  if (b.kind === 'text') return phrases(ctx, g, b, id, live);
   const label = LABELLED.has(b.kind) ? `<span class="gd-k">${w(W[b.kind as keyof typeof W])}</span>` : '';
   const head = b.question ?? b.title;
   const top = label || head ? `<p>${label}${head ? `<strong>${words(head)}</strong>` : ''}</p>` : '';
@@ -196,19 +227,35 @@ function classList(ctx: SiteCtx, g: Guide, cs: Guide['classes']): string {
   return ctx.list(classRows(ctx, new Set(n.keys())), { oneSpeaker: true, toolbar: false, x: (r) => classN(n.get(r.id) ?? 0) });
 }
 
+/** The page of the teacher's classes, for a guide with too many to list. */
+function his(ctx: SiteCtx, g: Guide): string {
+  const href = g.speaker_id === null ? null : ctx.href('course', (q) => q['by'] === 'speaker', { speaker: String(g.speaker_id) }) ?? ctx.href('site:teacher', () => true, { speaker: String(g.speaker_id) });
+  return href ? `<p><a href="${esc(href)}">${w(W.allClasses)}</a></p>` : '';
+}
+
+/** A chapter of a sefer on the site itself: its text and its classes. */
+function chapterLinks(ctx: SiteCtx, g: Guide, ch: GuideChapter): string {
+  const sid = ch.sid;
+  if (!sid) return '';
+  const text = openTexts(ctx, g.piece_sid.slice('work:'.length)).find((c) => c.sids.includes(sid))?.page;
+  const all = ctx.href('site:section', () => true, { n: String(ch.n) });
+  const a = [...(text ? [[text, W.chapterText] as const] : []), ...(all ? [[all, W.chapterClasses] as const] : [])];
+  return a.length ? `<p class="gd-noprint">${a.map(([href, x]) => `<a href="${esc(href)}">${w(x)}</a>`).join(SEP)}</p>` : '';
+}
+
 function front(ctx: SiteCtx, g: Guide): string {
   const rows = classRows(ctx, new Set(g.classes.map((c) => c.id)));
-  const toc = g.chapters.map((c) => `<li value="${c.n}"><a href="${esc(guidePath(g, c.n))}">${words(c.title)}</a><span class="gd-sub">${words(c.line)}</span></li>`).join('');
+  const toc = g.chapters.map((c) => `<li value="${c.n}"><a href="${esc(guidePath(g, c.n))}">${words(c.title)}</a>${c.line ? `<span class="gd-sub">${words(c.line)}</span>` : ''}</li>`).join('');
   const kind = (k: GuideBlock['kind']) => g.chapters.flatMap((c) => c.sections.flatMap((s) => s.blocks.filter((b) => b.kind === k && b.title).map((b) => ({ c, b }))));
   const list = (xs: { c: GuideChapter; b: GuideBlock }[]) => `<ul class="gd-list">${xs.map(({ c, b }) => `<li><a href="${esc(guidePath(g, c.n))}#${esc(b.key)}">${words(b.title)}</a> <span class="gd-k">${chapterN(c.n)}</span></li>`).join('')}</ul>`;
   // A term explained in two chapters is listed once, as the first explains it.
   const terms = [...new Map(g.chapters.flatMap((c) => c.terms).reverse().map((t) => [t.key, t])).values()].sort((a, b) => plain(a.term[0]).localeCompare(plain(b.term[0]), 'en'));
   const [st, me] = [kind('story'), kind('mashal')];
   const sub = [bi(`${g.chapters.length} chapters`, `${g.chapters.length} פרקים`), bi(`${g.classes.length} classes`, `${g.classes.length} שיעורים`), `${num(ctx.stats(rows).h)} ${ctx.t('hours')}`].join(SEP);
-  return `${pageHead(ctx, `${w(W.guide)}: ${words(g.title)}`, sub)}${ai(false, true)}<p>${words(g.overview)}</p>`
-    + `${links(W.read, g.links)}<p><a href="${esc(guidePath(g, 'print'))}">${w(W.print)}</a></p><h2>${w(W.chapters)}</h2><ol class="gd-toc">${toc}</ol>`
-    + fold(w(W.stories), st.length, list(st)) + fold(w(W.meshalim), me.length, list(me)) + fold(w(W.terms), terms.length, termList(terms))
-    + fold(w(W.classes), rows.length, classList(ctx, g, g.classes));
+  return `${pageHead(ctx, `${w(W.guide)}: ${words(g.title)}`, sub)}${ai(false, lost(g))}<p>${words(g.overview)}</p>`
+    + `${links(W.read, g.links)}${long(g) ? '' : `<p><a href="${esc(guidePath(g, 'print'))}">${w(W.print)}</a></p>`}<h2>${w(W.chapters)}</h2><ol class="gd-toc">${toc}</ol>`
+    + fold(w(W.stories), st.length, list(st)) + (long(g) ? '' : fold(w(W.meshalim), me.length, list(me))) + fold(w(W.terms), terms.length, termList(terms))
+    + (long(g) ? his(ctx, g) : fold(w(W.classes), rows.length, classList(ctx, g, g.classes)));
 }
 
 function chapter(ctx: SiteCtx, g: Guide, ch: GuideChapter): string {
@@ -216,8 +263,8 @@ function chapter(ctx: SiteCtx, g: Guide, ch: GuideChapter): string {
   const sub = [bi(`Chapter ${ch.n} of ${g.chapters.length}`, `פרק ${hebNum(ch.n)} מתוך ${g.chapters.length}`), bi(`${num(Math.round(ch.seconds / 60))} minutes of class`, `${num(Math.round(ch.seconds / 60))} דקות שיעור`)].join(SEP);
   const at = g.chapters.indexOf(ch);
   const step = (c: GuideChapter | undefined) => (c ? { href: guidePath(g, c.n), label: `${chapterN(c.n)}: ${words(c.title)}` } : null);
-  return `${pageHead(ctx, words(ch.title), sub)}${ai(cs.some((c) => c.rough))}<p>${words(ch.overview)}</p>${links(W.readChapter, ch.links)}`
-    + `<h2>${w(W.questions)}</h2><ul class="gd-q">${ch.questions.map((q) => `<li><a href="#${esc(q.section)}">${words(q.q)}</a></li>`).join('')}</ul>`
+  return `${pageHead(ctx, words(ch.title), sub)}${ai(cs.some((c) => c.rough))}<p>${words(ch.overview)}</p>${links(W.readChapter, ch.links)}${chapterLinks(ctx, g, ch)}`
+    + (ch.questions.length ? `<h2>${w(W.questions)}</h2><ul class="gd-q">${ch.questions.map((q) => `<li><a href="#${esc(q.section)}">${words(q.q)}</a></li>`).join('')}</ul>` : '')
     + `<div data-ms-print>${ch.sections.map((s) => section(ctx, g, s, { live: true })).join('')}${fold(w(W.terms), ch.terms.length, termList(ch.terms))}</div>`
     + `<section class="gd-noprint"><h2>${w(W.classesHere)}</h2>${classList(ctx, g, cs)}</section>`
     + prevNext(ctx, step(g.chapters[at - 1]), step(g.chapters[at + 1]));
@@ -225,7 +272,7 @@ function chapter(ctx: SiteCtx, g: Guide, ch: GuideChapter): string {
 
 function whole(ctx: SiteCtx, g: Guide): string {
   const chapters = g.chapters.map((c) => `<details class="gd-ch" id="ch-${c.n}"><summary><h2>${chapterN(c.n)}: ${words(c.title)}</h2></summary><div class="gd-body"><p>${words(c.overview)}</p>${c.sections.map((s) => section(ctx, g, s, { live: false })).join('')}${c.terms.length ? `<h3>${w(W.terms)}</h3>${termList(c.terms)}` : ''}</div></details>`).join('');
-  return `${pageHead(ctx, words(g.title))}<p class="gd-noprint"><button type="button" class="ms-btn" data-ms-print-go>${w(W.printNow)}</button> ${w(W.printNote)}</p>${ai(false, true)}<p>${words(g.overview)}</p><div data-ms-print>${chapters}</div>`;
+  return `${pageHead(ctx, words(g.title))}<p class="gd-noprint"><button type="button" class="ms-btn" data-ms-print-go>${w(W.printNow)}</button> ${w(W.printNote)}</p>${ai(false, lost(g))}<p>${words(g.overview)}</p><div data-ms-print>${chapters}</div>`;
 }
 
 const guide: ModuleDef = {
@@ -235,11 +282,11 @@ const guide: ModuleDef = {
     if (!route.path.includes(':guide')) return all.length ? [{ path: route.path, vars: {}, title: route.title ?? { en: W.guides[0], he: W.guides[1] } }] : [];
     return all.flatMap((g): PageSpec[] => {
       const path = route.path.replace(':guide', g.slug);
-      if (route.path.endsWith('/print/')) return [{ path, vars: {}, title: { en: `${plain(g.title[0])}: ${W.print[0]}`, he: `${plain(g.title[1])}: ${W.print[1]}` }, crumb: w(W.printNow), data: { g } satisfies GuidePage }];
-      if (!route.path.includes(':chapter')) return [{ path, vars: { guide: g.slug }, title: { en: `${W.guide[0]}: ${plain(g.title[0])}`, he: `${W.guide[1]}: ${plain(g.title[1])}` }, crumb: words(g.title), data: { g } satisfies GuidePage }];
+      if (route.path.endsWith('/print/')) return long(g) ? [] : [{ path, vars: {}, title: { en: `${titled(g.title, 0)}: ${W.print[0]}`, he: `${titled(g.title, 1)}: ${W.print[1]}` }, crumb: w(W.printNow), data: { g } satisfies GuidePage }];
+      if (!route.path.includes(':chapter')) return [{ path, vars: { guide: g.slug }, title: { en: `${W.guide[0]}: ${titled(g.title, 0)}`, he: `${W.guide[1]}: ${titled(g.title, 1)}` }, crumb: words(g.title), data: { g } satisfies GuidePage }];
       return g.chapters.map((ch) => ({
         path: path.replace(':chapter', String(ch.n)), vars: { guide: g.slug, chapter: String(ch.n) }, crumb: chapterN(ch.n), data: { g, ch } satisfies GuidePage,
-        title: { en: `${plain(ch.title[0])} (${plain(g.title[0])}, ${ch.n})`, he: `${plain(ch.title[1])} (${plain(g.title[1])}, ${hebNum(ch.n)})` },
+        title: { en: `${titled(ch.title, 0)} (${titled(g.title, 0)}, ${ch.n})`, he: `${titled(ch.title, 1)} (${titled(g.title, 1)}, ${hebNum(ch.n)})` },
       }));
     });
   },
@@ -248,7 +295,7 @@ const guide: ModuleDef = {
     const body = !d
       ? `${pageHead(ctx, w(W.guides))}<ul class="gd-list">${guides(ctx).map((g) => `<li><a href="${esc(guidePath(g))}"><strong>${words(g.title)}</strong></a> <span class="gd-sum">${words(g.line)}</span></li>`).join('')}</ul>`
       : d.ch ? chapter(ctx, d.g, d.ch) : route.path.endsWith('/print/') ? whole(ctx, d.g) : front(ctx, d.g);
-    return `${style}<div class="gd">${body}</div>`;
+    return `${style}<div class="gd${d?.ch && long(d.g) ? ' gd-big' : ''}">${body}</div>`;
   },
 };
 export default guide;

@@ -44,6 +44,7 @@ export const SOURCES: Readonly<Record<Src, SourceInfo>> = {
   dalfin: { name: { en: 'Rabbi Chaim Dalfin’s YouTube channel', he: 'ערוץ היוטיוב של הרב חיים דלפין' }, kind: 'public', url: 'https://www.youtube.com/@rabbidalfin2301', site: null },
   // the owner's own site of Rabbi Wolfson's shiurim, read from the package it publishes (2026-12-30); its Tanya classes only
   emunas: { name: { en: 'Emunas', he: 'אתר Emunas' }, kind: 'public', url: 'https://library.emunas.com/', site: 'library.emunas.com' },
+  shaarhayichud: { name: { en: 'Shaar HaYichud Resources', he: 'Shaar HaYichud Resources' }, kind: 'public', url: 'https://www.shaarhayichudresources.com/', site: 'www.shaarhayichudresources.com' },
   gurari: { name: { en: 'Rabbi Gurary’s students’ archive', he: 'ארכיון תלמידי הרב גורארי' }, kind: 'students', url: null, site: null },
   baras: { name: { en: 'Rabbi Baras’s students’ archive', he: 'ארכיון תלמידי הרב בארס' }, kind: 'students', url: null, site: null },
   mgourarie: { name: { en: 'Bais Levi Yitzchok of Pomona’s Telegram channel', he: 'ערוץ הטלגרם של בית לוי יצחק בפומונה' }, kind: 'students', url: 'https://t.me/mgourarie', site: null },

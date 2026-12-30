@@ -1,0 +1,16 @@
+{
+ "version":"1",
+ "text":"shaar_hayichud_mitteler",
+ "text_id":"4bcc17298d292bcb",
+ "built_by":"shaarhayichud/scripts/build.py",
+ "files":{
+  "classes":[
+   {"file":"classes-001.jsonl","rows":282}
+  ],
+  "visits":[
+   {"file":"visits-001.jsonl","rows":1868},
+   {"file":"visits-002.jsonl","rows":1840},
+   {"file":"visits-003.jsonl","rows":1560}
+  ]
+ }
+}

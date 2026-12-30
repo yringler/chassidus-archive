@@ -17,6 +17,7 @@
   "data/follow_tehillim/*.jsonl": "as data/follow/, for the classes on Tehillim with Rashi, shown on the reb-chaim-shalom site",
   "data/derech_chaim-*.jsonl": "the introduction and chapters of Derech Chaim, the archive's ids for them, and where each column of the print begins; no text",
   "data/follow_derech_chaim/*.jsonl": "as data/follow/, for the classes on Derech Chaim, shown on the derech-chaim site",
+  "data/shaar_hayichud_mitteler-chapters.jsonl": "the chapters of Shaar HaYichud and the archive's ids for them; no text. Made by ../shaarhayichud/scripts/text.py; the places are in ../shaarhayichud/data/follow/",
   "docs/data-errors.md": "mistakes in unified/data that the matching brought up: how each was fixed (2026-12-22; 35 classes by their transcripts, 2026-12-24), and what is still open",
   "docs/follow.md": "where in the text a class is: method, accuracy, limits, how to rebuild and to open a language",
   "docs/follow-torah-or.md": "the same for Torah Or: cutting it into maamarim, accuracy, what it found in the catalogs",

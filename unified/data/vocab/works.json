@@ -15,7 +15,7 @@
   {"id":"siddur_im_dach","rebbe":"admur_hazaken","he":"סידור עם דא\"ח","en":"Siddur im Dach","aliases":["סדור עם דאח","סידור עם דאח"],"genre":null,"named_sections":true,"parent":null},
   {"id":"maamarei_admur_hazaken","rebbe":"admur_hazaken","he":"מאמרי אדמו\"ר הזקן","en":"Maamarei Admur HaZaken","aliases":["מאמרי אדהז","מאמרי אדמור הזקן"],"genre":"maamar","named_sections":false,"parent":null},
   {"id":"derech_chaim","rebbe":"admur_haemtzai","he":"דרך חיים","en":"Derech Chaim","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true,"section_count":16,"title_sections":{"הקדמה":"הקדמה"},"front_matter":["הקדמה"],"section_labels":{"הקדמה":{"he":"הקדמה","en":"Introduction"}}},
-  {"id":"shaar_hayichud_mitteler","rebbe":"admur_haemtzai","he":"שער היחוד","en":"Shaar HaYichud","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true},
+  {"id":"shaar_hayichud_mitteler","rebbe":"admur_haemtzai","he":"שער היחוד","en":"Shaar HaYichud","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true,"section_count":54},
   {"id":"imrei_bina","rebbe":"admur_haemtzai","he":"אמרי בינה","en":"Imrei Binah","aliases":[],"genre":null,"named_sections":false,"parent":null},
   {"id":"toras_chaim","rebbe":"admur_haemtzai","he":"תורת חיים","en":"Toras Chaim","aliases":[],"genre":null,"named_sections":false,"parent":null},
   {"id":"shaarei_ora","rebbe":"admur_haemtzai","he":"שערי אורה","en":"Shaarei Orah","aliases":[],"genre":null,"named_sections":false,"parent":null},

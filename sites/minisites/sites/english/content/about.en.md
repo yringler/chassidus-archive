@@ -10,7 +10,7 @@ More classes come from the Google Drives of **Reb Yosef Klyne**, **Reb Shlomo Ka
 
 Rabbi Chaim Dalfin's classes, farbrengens and talks come from [his YouTube channel](https://www.youtube.com/@rabbidalfin2301). They play from the archive's own copy, and each links to its video.
 
-The Tanya classes of Harav Moshe Wolfson zt"l come from [Emunas](https://library.emunas.com/), the site of his shiurim. They play from there, and each links to its page.
+The Tanya classes of Harav Moshe Wolfson zt"l come from [Emunas](https://library.emunas.com/), the site of his shiurim. They play from there, and each links to its page. So do the classes of Rabbi Benyamin Walters and Rabbi Yossi Markel from [Shaar HaYichud Resources](https://www.shaarhayichudresources.com/).
 
 ## How the site is arranged
 

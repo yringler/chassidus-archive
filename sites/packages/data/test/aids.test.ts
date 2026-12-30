@@ -57,6 +57,16 @@ describe('aids', () => {
     expect(a.subjects['sec:other:1']?.[0]).toMatchObject({ href: '/derech-mitzvosecha/text/#x-y', line: ['The printed text. AI marks the place as the teacher reads. 2 classes, Hebrew and Yiddish.', expect.anything()] });
   });
 
+  it('links a sefer to its guide, and each chapter and class to the chapter of the guide it is in', () => {
+    const block = (id: string) => ({ blocks: [{ audio: [{ id }] }] });
+    const whole = { ...guide, piece_sid: 'work:other', classes: [{ id: 'r0' }, { id: 'r1' }], chapters: [{ n: 1, sid: 'sec:other:1', sections: [block('r0'), block('r0')] }, { n: 2, sections: [block('r0'), block('r1')] }] } as unknown as Guide;
+    const a = buildAids({ ...base, guides: [whole] });
+    expect(a.subjects['work:other']?.map((x) => x.href)).toEqual(['/a-site/guides/a-guide/']);
+    expect(a.subjects['sec:other:1']?.map((x) => x.href)).toEqual(['/a-site/guides/a-guide/1/']);
+    expect(a.recordings['r0']?.map((x) => x.href)).toEqual(['/a-site/guides/a-guide/1/']);          // the first chapter it is in
+    expect(a.recordings['r1']?.map((x) => x.href)).toEqual(['/a-site/guides/a-guide/2/']);
+  });
+
   it('puts the guide before the comparison, on the maamar by sid and by key, and on their classes', () => {
     const a = buildAids({ ...base, guides: [guide], passages: passages(0, 1, 2, 3, 4, 5) });
     const l = a.subjects['piece:x:1:a'] ?? [];

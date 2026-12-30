@@ -153,7 +153,7 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail, line = ''): { html: 
   const first = pb.sources[0];
   const meta: string[] = [];
   // a linked source plays from its own host, which the audio policy counts with ours (../../../../../linked/README.md)
-  if (first) meta.push(`<span>${srcUi(ctx, r.src === 'emunas' ? r.src : first.src, 'Playing from ', 'מושמע מ')}</span>`);
+  if (first) meta.push(`<span>${srcUi(ctx, r.src === 'emunas' || r.src === 'shaarhayichud' ? r.src : first.src, 'Playing from ', 'מושמע מ')}</span>`);
   if (first && pb.download)
     // Audio is on other hosts, where browsers ignore `download`: a new tab keeps this page (and its player) open.
     meta.push(`<a href="${ctx.esc(first.url)}" download target="_blank" rel="noopener">${ctx.ui(...S.download)}</a>`);

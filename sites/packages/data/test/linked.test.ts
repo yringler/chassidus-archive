@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { placeFolders } from '../src/follow';
 import type { DriveProject } from '../src/inputs';
-import { emunasNotes, linkedNotes } from '../src/linked';
+import { emunasNotes, linkedNotes, shaarGuide, shaarNotes, type ShaarChapter, type ShaarClass } from '../src/linked';
 
 const top = mkdtempSync(join(tmpdir(), 'linked-'));
 afterAll(() => rmSync(top, { recursive: true }));
@@ -53,5 +53,47 @@ describe('notes of a linked source', () => {
     expect(placeFolders(texts, 'tanya')).toEqual([join(texts, 'data/follow')]);
     put('emunas/data/follow/manifest.json', '{}');
     expect(placeFolders(texts, 'tanya')).toEqual([join(texts, 'data/follow'), join(top, 'emunas/data/follow')]);
+  });
+});
+
+describe('the study guide of shaarhayichudresources.com', () => {
+  const clip = (lecture: string, start: number, end: number) => ({ lecture, start, end });
+  const chapter: ShaarChapter = {
+    schemaVersion: 1, chapter: 'chapter_03', title: 'Two levels', overview: 'About *binah*',
+    sections: [{
+      title: 'One', summary: 'First *part*',
+      passages: [{
+        phrases: [{ he: 'א', en: 'a', lecture: 'L1', start: 10, end: 12 }, { he: 'ב', lecture: 'L1', start: 15.04, end: 20 }, { he: 'ג', en: 'c' }],
+        blocks: [
+          { kind: 'keyPoint', text: 'Point', audio: [clip('L1', 20, 30)] },
+          { kind: 'question', question: 'Why?', text: 'Because', audio: [clip('L1', 25, 40)] },
+          { kind: 'story', title: 'Told elsewhere', text: 'Story', audio: [clip('L2', 500, 520)], outOfPlace: 'moved' },
+        ],
+      }],
+    }],
+  };
+  const cls = (id: string, n: number): ShaarClass => ({ id, n, title: `Class ${n}`, duration_s: 600 });
+  const classes = new Map([['L1', cls('d-1', 1)], ['L2', cls('d-2', 2)], ['L3', cls('d-3', 3)]]);
+
+  it('has the words of the sefer as a block with their place, and the chapter as a subject', () => {
+    const g = shaarGuide([chapter], classes, 'work:x', 7);
+    const [c] = g.chapters;
+    expect(g).toMatchObject({ piece_sid: 'work:x', speaker_id: 7 });
+    expect(c).toMatchObject({ n: 3, sid: 'sec:x:3', title: ['Two levels', null], line: null, questions: [{ q: ['Why?', null], section: 's1' }] });
+    expect(c?.sections[0]?.blocks.map((b) => b.kind)).toEqual(['text', 'explanation', 'question', 'story']);
+    expect(c?.sections[0]?.blocks[0]).toMatchObject({ text: null, phrases: [{ he: 'א', tr: 'a' }, { he: 'ב', tr: null }, { he: 'ג', tr: 'c' }], audio: [{ id: 'd-1', s: 10, e: 20 }] });
+    expect(c?.seconds).toBe(50);          // 10–40 in one class, overlaps once, and 20 in the other
+    expect(g.classes.map((x) => x.id)).toEqual(['d-1', 'd-2']);
+  });
+  it('stops at a format it does not know, and at a class that is not here', () => {
+    expect(() => shaarGuide([{ ...chapter, schemaVersion: 2 }], classes, 'work:x', 7)).toThrow(/format 2/);
+    expect(() => shaarGuide([chapter], new Map([['L1', cls('d-1', 1)]]), 'work:x', 7)).toThrow(/L2/);
+  });
+  it('gives its classes notes, plain, and the others their topics; what was moved here from elsewhere is no part of the outline', () => {
+    const n = shaarNotes([chapter], [{ lectureId: 'L3', topics: [{ title: 'A', startSeconds: 0 }, { title: 'B', startSeconds: 60 }] }], classes, '2026-12-30');
+    expect(n.get('d-1')?.outline).toMatchObject([{ s: 10, e: 40, title: ['One', null], gist: ['First part', null] }]);
+    expect(n.get('d-1')?.moments).toMatchObject([{ kind: 'question', s: 25, title: ['Why?', null], answer: ['Because', null] }]);
+    expect(n.has('d-2')).toBe(false);
+    expect(n.get('d-3')?.outline.map((x) => [x.s, x.e, x.title[0]])).toEqual([[0, 60, 'A'], [60, 600, 'B']]);
   });
 });

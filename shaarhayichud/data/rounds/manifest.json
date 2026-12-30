@@ -1,0 +1,14 @@
+{
+ "dataset":"rounds",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":40,
+ "bytes":9168,
+ "fields":["key","qid","round","he","en","no","ord","year","method","run","about"],
+ "built_by":"shaarhayichud/scripts/build.py",
+ "shards":[
+  {"file":"ids-10863123007-1091802547708.jsonl","rows":40,"key_min":10863123007,"key_max":1091802547708,"bytes":9168,"sha256":"b6ab0d37be9f09419b91bcf393b32a94295ecbc758abb46adcb917ea62d81ce6"}
+ ]
+}

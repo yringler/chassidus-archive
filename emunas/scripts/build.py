@@ -16,9 +16,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "linked", "scripts"))
+import follow_tables          # noqa: E402
 import package                # noqa: E402
+import places                 # noqa: E402
 import rows as R              # noqa: E402
-import shards                 # noqa: E402  (rows.py puts it on the path)
 
 PROJECT = "emunas"
 SPEAKER = 184                 # unified: Reb Moshe Wolfson, whom Heichal Menachem has too
@@ -27,8 +28,6 @@ WORK = "tanya/likkutei_amarim"
 SERIES = {"tanya-en": ("Tanya (English)", "en"), "tanya-yi": ("תניא (אידיש)", "yi")}
 PAGE = "https://library.emunas.com/{lang}/shiur/{id}/"
 INTRO = "הקדמת_המלקט"          # the archive's section for the compiler's introduction
-ENOUGH = 5                    # lines of a chapter a class must read before the timings say it is on it
-GAP = 600                     # seconds: later than this, the same line is a new visit (texts/scripts/follow_build.py VISIT)
 LETTERS = {c: n for n, c in enumerate("אבגדהוזחט", 1)} | {c: n * 10 for n, c in enumerate("יכל", 1)}
 
 
@@ -62,16 +61,6 @@ def chapters(perek):
     return out
 
 
-def sections(given, read):
-    """The chapters a class is on, and how that is known. `given`: what the source says; `read`: {chapter: lines read}, {} with no timings.
-    The source's list is a chapter off in places: a chapter it names and the class doesn't read gives way to those it does read."""
-    on = {c for c, n in read.items() if n >= ENOUGH}
-    kept = {c for c in given if c in read}
-    if not read or (kept == set(given) and on <= kept):
-        return sorted(given), "source"
-    return sorted(on | kept), "timings"
-
-
 def sec(chapter):
     return f"{WORK}:{chapter if chapter else INTRO}"
 
@@ -85,40 +74,6 @@ def text_lines():
                 out[r["id"]] = (f"{r['work']}:{r['section']}", r["p"], len(r["text"]))
     with open(os.path.join(ROOT, "texts", "data", "manifest.json"), encoding="utf-8") as fh:
         return out, json.load(fh)["texts"]["tanya"]["text_id"]
-
-
-def visits(readings, lines):
-    """The source's readings of lines as stays on paragraphs: [{s, e, sec, p, reads}]. It times a line, not words, so a reading marks the whole line."""
-    out = []
-    for r in readings:
-        if r["line"] not in lines:
-            raise ValueError(f"line {r['line']} is not in texts/data: move to the text's version with a newer package")
-        at, p, size = lines[r["line"]]
-        v = out[-1] if out else None
-        if not v or (v["sec"], v["p"]) != (at, p) or r["t"] - v["e"] > GAP:
-            v = {"s": r["t"], "e": r["end"], "sec": at, "p": p, "reads": []}
-            out.append(v)
-        v["e"] = max(v["e"], r["end"])
-        v["reads"].append([r["t"], r["end"], 0, size])
-    return out
-
-
-def follow(qid, row, url, stays):
-    """A class and its visits, as in texts/data/follow (texts/data/README.md)."""
-    chapters_ = collections.OrderedDict()
-    for v in stays:
-        c = chapters_.setdefault(v["sec"], {"sec": v["sec"], "role": "turns_to", "paras": set(), "s": v["s"], "read_s": 0})
-        c["paras"].add(v["p"])
-        c["read_s"] += sum(e - s for s, e, _, _ in v["reads"])
-    on = {x.removeprefix("sec:") for x in row["section"]}
-    out = []
-    for c in chapters_.values():
-        ps = c.pop("paras")
-        out.append({"sec": c["sec"], "role": "main" if c["sec"] in on else "turns_to", "paras": len(ps), "p0": min(ps), "p1": max(ps),
-                    "s": c["s"], "read_s": round(c["read_s"])})
-    known = {"qid": qid, "status": "timed", "lang": row["spoken_lang"], "by": "source", "audio_url": url, "audio_sha256": None, "audio_s": row["duration_s"],
-             "first": stays[0]["s"], "read_s": sum(c["read_s"] for c in out), "visits": len(stays), "chapters": out}
-    return known, [{"qid": qid, "s": v["s"], "e": v["e"], "sec": v["sec"], "p": v["p"], "sure": True, "reads": v["reads"]} for v in stays]
 
 
 def build(read=lambda path: package.read(PROJECT, path)):
@@ -142,7 +97,7 @@ def build(read=lambda path: package.read(PROJECT, path)):
             given = chapters(x["perek"]) if x.get("perek") else h.get("chapters")
             if given is None:
                 raise SystemExit(f"{x['id']}: the source gives no chapter; add it to data/chapters_hand.json")
-            on, how = sections(given, collections.Counter(r["chapter"] for r in readings))
+            on, how = places.sections(given, collections.Counter(r["chapter"] for r in readings))
             if how == "source" and not x.get("perek"):
                 how = "hand"
             at = [f"sec:{sec(c)}" for c in on]
@@ -153,9 +108,9 @@ def build(read=lambda path: package.read(PROJECT, path)):
                 "rebbe": ["rebbe:admur_hazaken"], "work": ["work:tanya", f"work:{WORK}"], "section": at, "subject_methods": {**fixed, **{s: how for s in at}},
                 "series_pos": pos, "spoken_lang": lang, "spoken_lang_method": "source", "duration_s": round(x["duration"]),
             })
-            stays = visits(readings, lines)
+            stays = places.visits(readings, lines)
             if stays:
-                c, v = follow(f"dr:{R.key(PROJECT, x['id'])}", classes[-1], x["audioUrl"], stays)
+                c, v = places.follow(f"dr:{R.key(PROJECT, x['id'])}", classes[-1], x["audioUrl"], stays)
                 f_classes.append(c)
                 f_visits += v
     series = [{"series_id": s, "name": n, "lang": lang, "work": f"work:{WORK}", "sids": ["rebbe:admur_hazaken", "work:tanya", f"work:{WORK}"]} for s, (n, lang) in SERIES.items()]
@@ -164,16 +119,8 @@ def build(read=lambda path: package.read(PROJECT, path)):
 
 def main():
     classes, series, f_classes, f_visits, text_id = build()
-    data = os.path.join(HERE, "..", "data")
     R.write(PROJECT, classes, series)
-    out = os.path.join(data, "follow")
-    os.makedirs(out, exist_ok=True)
-    for name, table in (("classes", f_classes), ("visits", f_visits)):
-        with open(os.path.join(out, f"{name}-001.jsonl"), "w", encoding="utf-8", newline="\n") as f:
-            f.writelines(shards.dumps_row(r) + "\n" for r in table)
-    shards.write_small_json(os.path.join(out, "manifest.json"), {
-        "version": "1", "text": "tanya", "text_id": text_id, "built_by": "emunas/scripts/build.py",
-        "files": {n: [{"file": f"{n}-001.jsonl", "rows": len(t)}] for n, t in (("classes", f_classes), ("visits", f_visits))}})
+    follow_tables.write(PROJECT, "tanya", text_id, f_classes, f_visits)
     hours = sum(c["duration_s"] for c in classes) / 3600
     how = collections.Counter(c["subject_methods"][c["section"][0]] for c in classes)
     print(f"{len(classes)} classes, {hours:.1f} hours; chapters from {dict(how)}; {len(f_classes)} classes follow the text, {len(f_visits)} stays")

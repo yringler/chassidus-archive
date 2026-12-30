@@ -337,11 +337,26 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(new Set(rows.map((r) => r.lang))).toEqual(new Set(['en', 'yi']));
   }, 60_000);
 
+  it('2026-12-30: the classes of Shaar HaYichud Resources: two teachers, linked and not copied, the original recordings a round of their own, a chapter for all but the introduction and the addenda', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rows = idx.src.flatMap((s, o) => (s === 'shaarhayichud' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
+    expect(rows.length).toBeGreaterThanOrEqual(399);
+    expect(new Set(rows.map((r) => r.speaker_id))).toEqual(new Set([30032, 30033]));
+    expect(rows.every((r) => r.lang === 'en' && r.play?.url.startsWith('https://media.shaarhayichudresources.com/') && r.link?.url.startsWith('https://www.shaarhayichudresources.com/classes/'))).toBe(true);
+    const sefer = rows.filter((r) => r.work.includes('work:shaar_hayichud_mitteler'));
+    const chapters = (rs: RecordingDetail[]): Set<string> => new Set(rs.flatMap((r) => r.section));
+    expect(chapters(sefer).size).toBe(54);
+    expect(chapters(sefer.filter((r) => r.round?.key === 'original'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
+    expect(chapters(sefer.filter((r) => r.round?.key === 'full'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
+    expect(sefer.filter((r) => !r.section.length).length).toBeLessThanOrEqual(31);
+  }, 60_000);
+
   it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open; 2026-12-26: every video a row that links to YouTube', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
-    // emunas is linked, not copied: its own test is below
-    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) && s !== 'emunas' ? [o] : []));
+    // the linked sources are not copied: their own tests are above
+    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) && s !== 'emunas' && s !== 'shaarhayichud' ? [o] : []));
     const chunks = new Map<string, Map<number, RecordingDetail>>();
     const rowOf = (o: number): RecordingDetail => {
       const p = detailChunkPath(o);
