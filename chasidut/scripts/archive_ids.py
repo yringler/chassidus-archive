@@ -482,7 +482,8 @@ def build():
         # that work (title_section; 2026-12-18, series site data gap 2)
         for w in [x[5:] for x in sorted(sm) if x.startswith('work:')]:
             ts = works.get(w, {}).get('title_sections')
-            if ts and not any(x.startswith(f'sec:{w}:') for x in sm):
+            if ts and not any(x.startswith(f'sec:{w}:') for x in sm) and not (
+                    w == 'derech_mitzvosecha' and 'section' in piece_ov.get(it['key'], {})):       # its transcript says
                 nt = ' ' + U.N.norm(it['title_he']) + ' '
                 for phrase, slug in sorted(ts.items(), key=lambda kv: (-len(kv[0]), kv[0])):
                     if ' ' + U.N.norm(phrase) + ' ' in nt:
