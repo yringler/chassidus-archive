@@ -1,6 +1,7 @@
 """Tests of authors.py: whose sefer a recording is on, for the names several Rebbeim's sefarim share (docs/authors.md),
 and that no committed row still has the shared name.
 Run: python3 -I scripts/test_authors.py"""
+import glob
 import json
 import os
 import sys
@@ -92,8 +93,11 @@ def test_every_split_work_is_a_work_of_its_rebbe():
 def test_committed_rows():
     """Every recording on a shared name has its author; a sefer that is nobody's is no Rebbe's."""
     nobodys = {f'work:{w}' for w in A.shared if not A.works[w].get('rebbe')}
-    left = [r['rid'] for r in shards.read_shards(os.path.join(DATA, 'recordings')) if nobodys & set(r['work'])]
+    left = [r['rid'] for r in shards.read_shards(os.path.join(DATA, 'recordings')) if nobodys & set(r.get('work') or [])]
     assert not left, f'{len(left)} recordings on a sefer with no author, e.g. {left[:5]}: docs/authors.md'
+    for d in sorted(glob.glob(os.path.join(HERE, '..', '..', '*', 'data', 'archive_ids'))):
+        left = [r['key'] for r in shards.read_shards(d) if nobodys & set(r.get('work') or [])]
+        assert not left, f'{os.path.relpath(d, os.path.join(HERE, "..", ".."))}: {len(left)} rows on a sefer with no author, e.g. {left[:5]}: docs/authors.md'
     subjects = {s['sid']: s for s in shards.read_shards(os.path.join(DATA, 'subjects'))}
     for w in WORKS:
         if w.get('rebbe') and not w.get('parent') and f"work:{w['id']}" in subjects:
