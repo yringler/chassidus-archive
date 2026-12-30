@@ -21,9 +21,14 @@ export interface Assets {
   downloadScript: string;
   /** The language switch HTML (from @tlt/ui). */
   langSwitch: string;
+  /** Path of the phone app's icon. */
+  appIcon: string;
   /** Path of the Open Graph image. */
   ogImage: string;
 }
+
+/** The phone app on Google Play (lessons2, `apps/chassidus_archive`). */
+export const APP_URL = 'https://play.google.com/store/apps/details?id=com.torahlearningtools.archive';
 
 type Page = 'home' | 'about' | 'download' | 'notfound';
 
@@ -161,7 +166,21 @@ function searchForm(m: PageModel, id: string): string {
   );
 }
 
-function hero(m: PageModel): string {
+/** The phone app, in the hero: beside the text, or under the heading on a narrow screen. Hidden inside our own apps (build.ts `APP_SNIPPET`). */
+function appCard(a: Assets): string {
+  return (
+    `<aside class="app app-promo" aria-labelledby="h-app">` +
+    `<img src="${esc(a.appIcon)}" width="64" height="64" alt="">` +
+    `<div><h2 id="h-app">${t('Get the Chassidus Archive app', 'אפליקציית Chassidus Archive')}</h2>` +
+    `<p>${t(
+      'Listen with the screen off, download shiurim to hear without a connection, and learn the seforim inside. Free.',
+      'האזנה גם כשהמסך כבוי, הורדת שיעורים להאזנה בלי חיבור, והספרים עצמם בפנים. בחינם.',
+    )}</p></div>` +
+    `<a class="app-get" href="${esc(APP_URL)}">${t('Get it on Google Play', 'להורדה ב-Google Play')}</a></aside>`
+  );
+}
+
+function hero(m: PageModel, a: Assets): string {
   const c = m.counts;
   const from = sourceList(m.manifest.counts.by_src);
   const fromHe = sourceList(m.manifest.counts.by_src, { hePrefix: 'מ' }).he;
@@ -169,6 +188,7 @@ function hero(m: PageModel): string {
   return (
     `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
     `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
+    appCard(a) +
     `<p class="lead">${t(
       `Recorded classes from ${from.en}, gathered into one library you can search, browse and listen to.`,
       `שיעורים מוקלטים ${fromHe}, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.`,
@@ -445,6 +465,7 @@ function footer(m: PageModel): string {
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
     `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +
+    `<a class="app-promo" href="${esc(APP_URL)}">${t('Android app', 'אפליקציה לאנדרואיד')}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
     `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
@@ -472,7 +493,7 @@ export function renderIndex(m: PageModel, a: Assets): string {
     m,
     a,
     'home',
-    hero(m) + todayStrip(m) + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
+    hero(m, a) + todayStrip(m) + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
     `<script>${a.todayScript}</script>`,
   );
 }
