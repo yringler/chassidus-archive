@@ -21,7 +21,7 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 
 ## Answers
 
-`src/answer.ts`: Claude Sonnet 5.6 gets the 12 nearest parts, in both languages, and may say only what they say, with a citation after each claim. It never speaks as the Rebbe or a teacher, gives no rulings and no medical advice, and doesn't rank teachers. The server takes out citations of passages that were not given. The passages are read from the notes that explore serves, so what is taken off the site is not answered from either. In a blind test on the same passages Sonnet did as well as Opus at half the price, about $0.013 an answer; Haiku did not.
+`src/answer.ts`: Claude Sonnet 5.6 gets the 12 nearest parts, in both languages, and may say only what they say, with a citation after each claim. It never speaks as the Rebbe or a teacher, gives no rulings and no medical advice, and doesn't rank teachers. The server takes out citations of passages that were not given. The passages are read from the notes that explore serves, so what is taken off the site is not answered from either. In a blind test on the same passages Sonnet did as well as Opus at half the price, about $0.013 an answer; Haiku did not. On 20 questions in Yiddish two judges preferred Opus 23 times and Sonnet 16, with nearly the same marks for the Yiddish and for use to the asker, so Yiddish goes to Sonnet too.
 
 **Money.** Two limits, one behind the other:
 
