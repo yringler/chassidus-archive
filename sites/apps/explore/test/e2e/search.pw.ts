@@ -23,7 +23,7 @@ test('what is near in meaning comes first, and an answer plays its sources', asy
   const hits = await near(page);
   await worker(page, {
     hits, status: { why: null, signed_in: true, left: { day: 5, month: 30 } },
-    answer: { status: 200, body: { paragraphs: [['Joy comes from what lies deeper than the trouble', 1, ', and it can be worked on', 2, '.'], ['A second thought', 1, '.']], sources: hits.slice(0, 2).map((h, k) => ({ n: k + 1, id: h.id, s: 65 * (k + 1), title: [`Source ${k + 1}`, `מקור ${k + 1}`] })), left: { day: 4, month: 29 } } },
+    answer: { status: 200, body: { paragraphs: [['Joy comes from what lies deeper than the trouble', 1, ', and it can be worked on', 2, '.'], ['A second thought', 1, '.']], sources: hits.slice(0, 2).map((h, k) => ({ n: k + 1, id: h.id, s: 65 * (k + 1), title: [`Source ${k + 1}`, `מקור ${k + 1}`] })), key: 'k1', left: { day: 4, month: 29 } } },
   });
   await page.goto(Q);
   await expect(page.locator('li.cls').first()).toHaveAttribute('data-id', hits[0]!.id);
@@ -35,6 +35,14 @@ test('what is near in meaning comes first, and an answer plays its sources', asy
   const asked = page.waitForRequest((r) => r.resourceType() === 'media');
   await box.getByRole('button', { name: /^Source 2/ }).first().click();
   await asked;
+  const sent: unknown[] = [];
+  await page.route(`${HOST}/v1/reports`, (r) => {
+    if (r.request().method() === 'POST') sent.push(r.request().postDataJSON());
+    return r.fulfill({ json: { ok: true }, headers: cors });
+  });
+  await box.getByRole('button', { name: 'Report this answer' }).click();
+  await expect(box.getByText('Reported. Thank you.')).toBeVisible();
+  expect(sent).toEqual([{ q: expect.stringContaining('happy'), key: 'k1' }]);
   // Another question does not keep the answer to this one.
   await page.getByRole('searchbox').fill('teshuvah');
   await expect(box.getByRole('button', { name: 'Answer with AI' })).toBeVisible();

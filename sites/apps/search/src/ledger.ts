@@ -27,6 +27,8 @@ export type Reserved = { ok: true; use: number; left: Left } | { ok: false; why:
 const DAY = 86_400_000;
 /** How long an answer is kept for the next one who asks the same. */
 const KEEP_ANSWER = 30 * DAY;
+/** How long an answer is kept that somebody reported. */
+const KEEP_REPORT = 90 * DAY;
 /** How long it is kept who asked. */
 const KEEP_USER = 62 * DAY;
 const day = (at: number): string => new Date(at).toISOString().slice(0, 10);
@@ -39,6 +41,7 @@ export class Ledger {
     sql.exec('CREATE TABLE IF NOT EXISTS uses (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, user TEXT, cost INTEGER NOT NULL, settled INTEGER NOT NULL DEFAULT 0)');
     sql.exec('CREATE INDEX IF NOT EXISTS uses_day ON uses (day)');
     sql.exec('CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, at INTEGER NOT NULL, body TEXT NOT NULL)');
+    sql.exec('CREATE TABLE IF NOT EXISTS reports (key TEXT PRIMARY KEY, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL)');
   }
 
   #sum(now: number, user: string | null): { month: number; day: number; userMonth: number; userDay: number } {
@@ -88,14 +91,24 @@ export class Ledger {
     this.#sql.exec('INSERT OR REPLACE INTO answers (key, at, body) VALUES (?, ?, ?)', key, now, body);
   }
 
+  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. False when it is not here. */
+  report(key: string, now: number, question: string): boolean {
+    const body = this.answer(key, now);
+    if (body === null) return false;
+    this.#sql.exec('INSERT OR REPLACE INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', key, now, question, body);
+    this.#sql.exec('DELETE FROM answers WHERE key = ?', key);
+    return true;
+  }
+
   /** People whose account is gone: what they cost stays in the sums, without them. */
   forget(users: readonly string[]): void {
     for (const u of users) this.#sql.exec('UPDATE uses SET user = NULL WHERE user = ?', u);
   }
 
-  /** Once a day: old answers go, and who asked long ago. */
+  /** Once a day: old answers and reports go, and who asked long ago. */
   tidy(now: number): void {
     this.#sql.exec('DELETE FROM answers WHERE at <= ?', now - KEEP_ANSWER);
+    this.#sql.exec('DELETE FROM reports WHERE at <= ?', now - KEEP_REPORT);
     this.#sql.exec('UPDATE uses SET user = NULL WHERE user IS NOT NULL AND day < ?', day(now - KEEP_USER));
   }
 }

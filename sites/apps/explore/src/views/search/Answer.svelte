@@ -9,7 +9,7 @@
   import { tr, ui } from '../../lib/i18n.svelte';
   import { player } from '../../lib/player.svelte';
   import { recordingPage, SITE } from '../../lib/config';
-  import { ask, back, status, type Answer, type Failure, type Status } from './answer';
+  import { ask, back, report, status, type Answer, type Failure, type Status } from './answer';
 
   let { q }: { q: string } = $props();
   const host = SITE.search!.host;
@@ -18,6 +18,7 @@
   let answer = $state.raw<Answer | null>(null);
   let failed = $state<Failure | null>(null);
   let busy = $state(false);
+  let reported = $state<boolean | null>(null);
   let running: AbortController | null = null;
 
   void status(host).then((s) => (now = s));
@@ -28,7 +29,7 @@
     return () => {
       running?.abort();
       running = null;
-      answer = failed = null;
+      answer = failed = reported = null;
       busy = false;
     };
   });
@@ -44,6 +45,12 @@
       answer = r.answer;
       if (now && r.answer.left) now = { ...now, left: r.answer.left };
     } else failed = r.error;
+  }
+
+  async function wrong(key: string): Promise<void> {
+    const of = answer;
+    const ok = await report(host, q, key);
+    if (answer === of) reported = ok;
   }
 
   const signIn = $derived(`https://${SITE.accounts_host}/sign-in?to=${encodeURIComponent(`${location.origin}${location.pathname}?q=${encodeURIComponent(q)}`)}`);
@@ -80,6 +87,13 @@
             </li>
           {/each}
         </ol>
+        {#if reported}
+          <p class="note" role="status">{tr('Reported. Thank you.', 'הדיווח נשלח. תודה.')}</p>
+        {:else if answer.key}
+          {@const key = answer.key}
+          <button class="wrong" onclick={() => wrong(key)}>{tr('Report this answer', 'דיווח על התשובה')}</button>
+          {#if reported === false}<span class="note" role="status">{tr('That didn’t go through. Try again in a moment.', 'הדיווח לא נשלח. נסו שוב בעוד רגע.')}</span>{/if}
+        {/if}
       {:else}
         <p role="status">{tr('Nothing in the classes is close enough to answer this from.', 'אין בשיעורים דבר קרוב דיו כדי לענות על כך.')}</p>
       {/if}
@@ -130,6 +144,18 @@
     box-shadow: none;
     text-decoration: none;
     white-space: normal;
+  }
+  .wrong {
+    width: auto;
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    box-shadow: none;
   }
   .num {
     width: auto;

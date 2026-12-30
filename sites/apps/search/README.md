@@ -6,7 +6,8 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 |---|---|---|
 | `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}]}`, at most 50, best first: at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
-| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
+| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
+| `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
 
 Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again).
 
@@ -31,6 +32,8 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 2. The spend limit of $10 a month on the key's own workspace in the Claude Console, which holds even if the first is wrong.
 
 The same question on the same passages is answered from the ledger for 30 days, and costs nobody anything. Days and months are UTC.
+
+**Reports.** Google Play requires that a reader can report what AI wrote inside an app. A reported answer is given to nobody again, and is kept 90 days with its question, not who reported it: in the Cloudflare dashboard, *Workers → shiurim-search → Logs*, search for `answer reported`; the whole answer is in the table `reports` of the Durable Object (`LedgerObject`, *Data Studio*).
 
 **Who asked** is kept as the account's id for two months, for the limits. The question is not kept; the answer is, under a hash. Neither is sent to Claude with anything about the person. When an account is deleted its id goes within a day (`scheduled`).
 

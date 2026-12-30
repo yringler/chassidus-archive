@@ -80,6 +80,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     release: vi.fn(async () => {}),
     answer: async (k: string) => stored.get(k) ?? null,
     keep: async (k: string, _: number, b: string) => void stored.set(k, b),
+    report: vi.fn(async (k: string) => stored.delete(k)),
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {
@@ -130,7 +131,7 @@ describe('answers', () => {
   it('are written for someone signed in, from the sections found, and paid for', async () => {
     const { ask, books } = setup();
     const r = await ask('How do I find joy?');
-    expect(r.body).toEqual({ paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }], left: { day: 4, month: 29 } });
+    expect(r.body).toEqual({ paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }], key: expect.stringMatching(/^[0-9a-f]{64}$/), left: { day: 4, month: 29 } });
     expect(books.settle).toHaveBeenCalledWith(7, 400);
   });
   it('are not written twice for the same question', async () => {
@@ -139,6 +140,20 @@ describe('answers', () => {
     expect((await ask('how do I  find joy')).body['paragraphs']).toEqual([['Joy breaks walls', 1, '.']]);
     expect(deps.write).toHaveBeenCalledTimes(1);
     expect(books.reserve).toHaveBeenCalledTimes(1);
+  });
+  it('can be reported by someone signed in, and are then written anew', async () => {
+    const { ask, call, books, deps } = setup();
+    const { key } = (await ask('How do I find joy?')).body;
+    const report = (headers: Record<string, string>, body: unknown) => call('/v1/reports', { method: 'POST', headers, body: JSON.stringify(body) });
+    expect((await report({}, { q: 'How do I find joy?', key })).status).toBe(401);
+    expect((await report({ authorization: 'Bearer t' }, { q: 'How do I find joy?' })).status).toBe(400);
+    expect((await call('/v1/reports')).status).toBe(405);
+    expect(books.report).not.toHaveBeenCalled();
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    expect(await report({ authorization: 'Bearer t' }, { q: 'How do I find joy?', key })).toMatchObject({ status: 200, body: { ok: true } });
+    expect(books.report).toHaveBeenCalledWith(key, 0, 'How do I find joy?');
+    await ask('How do I find joy?');
+    expect(deps.write).toHaveBeenCalledTimes(2);
   });
   it('need a sign-in; a cookie counts only from our own pages', async () => {
     const { ask } = setup();

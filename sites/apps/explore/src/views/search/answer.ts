@@ -9,6 +9,8 @@ export interface Answer {
   /** Texts, and numbers of sources. */
   paragraphs: (string | number)[][];
   sources: { n: number; id: string; s: number; title: TextPair }[];
+  /** What to report it by; none when nothing was written. */
+  key?: string;
   left?: Left;
 }
 export type Failure = Refusal | 'signin' | 'short' | 'off' | 'failed';
@@ -34,6 +36,15 @@ export async function ask(host: string, q: string, signal: AbortSignal): Promise
     return { ok: false, error: error && FAILURES.includes(error) ? (error as Failure) : 'failed' };
   } catch {
     return { ok: false, error: 'failed' };
+  }
+}
+
+/** Tells whoever runs the archive that something is wrong with an answer. False when it didn't get there. */
+export async function report(host: string, q: string, key: string): Promise<boolean> {
+  try {
+    return (await fetch(`https://${host}/v1/reports`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, key }) })).ok;
+  } catch {
+    return false;
   }
 }
 
