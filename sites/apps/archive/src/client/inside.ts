@@ -21,7 +21,7 @@ export async function init(root: ParentNode): Promise<void> {
     if (!r.ok) throw new Error(String(r.status));
     return r.json() as Promise<T>;
   };
-  const search = new NotesSearch((f) => file(`search/${f}`));
+  const search = new NotesSearch((f) => file(`search/${f}`), box.dataset['near']);
   // The search page's own script draws the box and the lists; this one stands between names and recordings.
   await import('./search').then((m) => m.page(root));
   const off = root.querySelector<HTMLElement>('[data-ai-off]');

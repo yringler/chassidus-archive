@@ -1,0 +1,28 @@
+// Search by meaning and written answers (README.md). Deployed by the `search` job of .github/workflows/sites.yml, which
+// also makes the index and brings it up to date.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "shiurim-search",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "search.shiurim.torahlearningtools.com", "custom_domain": true }],
+  "vectorize": [{ "binding": "INDEX", "index_name": "shiurim-notes" }],
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "LedgerObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerObject"] }],
+  "ratelimits": [{ "name": "RATE", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } }],
+  // The shared sign-in (yringler/torahlearningtools, apps/accounts). It has to be deployed in the same account first.
+  "services": [{ "binding": "ACCOUNTS", "service": "tlt-accounts", "entrypoint": "Accounts" }],
+  "triggers": { "crons": ["23 7 * * *"] },
+  "vars": {
+    "NOTES_BASE": "https://explore.shiurim.torahlearningtools.com/notes/v1/",
+    // Dollars. The Claude Console workspace of ANTHROPIC_API_KEY has a hard limit of $10 a month above these.
+    "MONTH_USD": "9",
+    "DAY_USD": "1",
+    "USER_DAY": "5",
+    "USER_MONTH": "30"
+  },
+  // Secrets: OPENROUTER_API_KEY (search) and ANTHROPIC_API_KEY (answers). Without the first the sites search by words
+  // alone; without the second they show no answers.
+  "observability": { "enabled": true }
+}
