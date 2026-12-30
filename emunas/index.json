@@ -1,0 +1,26 @@
+{
+ "project": "emunas",
+ "subject": "The Tanya classes of Harav Moshe Wolfson zt\"l, linked from Emunas",
+ "entry_doc": "README.md",
+ "facts": {
+  "site": "https://library.emunas.com/",
+  "package": "emunas_snapshot on pub.dev; version and hash in source.json",
+  "classes": 105,
+  "hours": 80.8,
+  "with_notes": 104,
+  "timed_to_the_text": 48,
+  "speaker": 184,
+  "stable_key": "item_id: Emunas's id of the class; key: hash of emunas:<item_id>",
+  "audio": "media.emunas.com, not copied"
+ },
+ "files": [
+  {"path": "docs/ingest.md", "about": "what is taken, how chapters are decided, coverage, updating"},
+  {"path": "data/archive_ids/", "about": "one row per class: the archive's fields, each with its method"},
+  {"path": "data/items/", "about": "the class's page on Emunas"},
+  {"path": "data/r2/", "about": "where its audio is"},
+  {"path": "data/series/", "about": "the two series"},
+  {"path": "data/follow/", "about": "where in Tanya 48 classes are, second by second"},
+  {"path": "data/chapters_hand.json", "about": "chapters the source leaves empty, by hand, with the reason"},
+  {"path": "scripts/build.py", "about": "makes data/ from the package"}
+ ]
+}

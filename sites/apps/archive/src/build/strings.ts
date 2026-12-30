@@ -86,6 +86,7 @@ export const SRC_NAMES: Record<import('@tlt/data/types').Src | 'r2', readonly [s
   greenwald: ['Reb Nochum Greenwald’s Google Drive', 'ה־Google Drive של ר׳ נחום גרינוואלד'],
   kaplan: ['Reb Shlomo Kaplan’s Google Drive', 'ה־Google Drive של ר׳ שלמה קפלן'],
   dalfin: ['Rabbi Chaim Dalfin’s YouTube channel', 'ערוץ היוטיוב של הרב חיים דלפין'],
+  emunas: ['Emunas', 'אתר Emunas'],
   r2: ['this archive', 'הארכיון'],
 };
 

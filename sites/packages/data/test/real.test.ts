@@ -326,10 +326,22 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(at('y-9if').course).toBeUndefined();
   }, 60_000);
 
+  it('2026-12-30: the Tanya classes of Emunas: each in Likkutei Amarim, on a chapter, by one teacher, linked to its page there, never copied', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rows = idx.src.flatMap((s, o) => (s === 'emunas' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
+    expect(rows.length).toBeGreaterThanOrEqual(105);
+    expect(rows.every((r) => /^d-[0-9a-z]+$/.test(r.id) && r.speaker_id === 184)).toBe(true);
+    expect(rows.every((r) => r.play?.url.startsWith('https://media.emunas.com/'))).toBe(true);
+    expect(rows.every((r) => /^https:\/\/library\.emunas\.com\/(en|yi)\/shiur\/[\w-]+\/$/.test(r.link?.url ?? ''))).toBe(true);
+    expect(new Set(rows.map((r) => r.lang))).toEqual(new Set(['en', 'yi']));
+  }, 60_000);
+
   it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open; 2026-12-26: every video a row that links to YouTube', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
-    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) ? [o] : []));
+    // emunas is linked, not copied: its own test is below
+    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) && s !== 'emunas' ? [o] : []));
     const chunks = new Map<string, Map<number, RecordingDetail>>();
     const rowOf = (o: number): RecordingDetail => {
       const p = detailChunkPath(o);

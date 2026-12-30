@@ -1,0 +1,12 @@
+{
+ "about": "Chapters of Likkutei Amarim for classes whose `perek` the source leaves empty, and a title for the one class it calls only 'E Tanya'. `why`: what each was read from. In all but the last, the printed catalog's chapter number slipped into the middle of the Hebrew title (`catalogTitle`).",
+ "classes": {
+  "en-tanya-en-10": {"chapters": [4], "why": "a stray ד in the title, between classes on 3 and 4; the title is on the garments of thought, speech and deed"},
+  "en-tanya-en-29": {"chapters": [13], "why": "a stray י\"ג in the title"},
+  "en-tanya-en-30": {"chapters": [14], "why": "a stray י\"ד in the title"},
+  "en-tanya-en-37": {"chapters": [18], "why": "a stray י\"ח in the title"},
+  "en-tanya-en-38": {"chapters": [19], "why": "a stray י\"ט in the title"},
+  "en-tanya-en-40": {"chapters": [22], "why": "a stray כ\"ב in the title, which goes on from the class before, on 22"},
+  "en-tanya-en-unc-43": {"chapters": [26], "title": "Sadness During Learning and Business. The Letter \"To Enlighten You with Understanding\"", "why": "the source's own notes on the class: it opens in chapter 26, brings the letter, and returns to the chapter's advice on sadness"}
+ }
+}

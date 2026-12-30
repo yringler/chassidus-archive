@@ -1,0 +1,14 @@
+{
+ "version":"1",
+ "text":"tanya",
+ "text_id":"12331e0aaff4b692",
+ "built_by":"emunas/scripts/build.py",
+ "files":{
+  "classes":[
+   {"file":"classes-001.jsonl","rows":48}
+  ],
+  "visits":[
+   {"file":"visits-001.jsonl","rows":440}
+  ]
+ }
+}
