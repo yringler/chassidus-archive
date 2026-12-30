@@ -3,19 +3,23 @@ YouTube's machine dub (docs/archive-ingest.md "Dubbed tracks").
 
     python ytchassidus/scripts/replace_audio.py --lang eng N=FILE [N=FILE ...]  # check only
     python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE    # copy the old mp3 to DIR, then replace
+    ... --project dalfin                                                              # a video of another channel
 
 The mp3 is made as audio_pass.py makes it and keeps its R2 key, so every address stays. It refuses a file whose own
 language tag is not --lang (the language taught, as ffprobe names it: eng, heb, yid) or whose length is not the video's. Updates data/audio_pass/, data/r2/ and the
-manifest in R2; each upload is read back. Needs ffmpeg, boto3 and the R2 variables of audio_pass.py."""
+manifest in R2; each upload is read back. For another channel the new audio is also compared with every copied
+source and the archive, as audio_pass.py does (the dub's envelope matched nothing), and must be `new`. Needs ffmpeg, boto3 and the R2 variables of audio_pass.py."""
 import argparse
 import json
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio_pass as AP  # noqa: E402
+import yt_project  # noqa: E402
 
 
 def probe(path):
@@ -31,15 +35,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+', metavar='N=FILE')
     ap.add_argument('--lang', required=True)   # no default: a dub into English of a Yiddish class would pass
+    ap.add_argument('--project')
     ap.add_argument('--backup', type=Path)
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
     if a.apply and not a.backup:
         sys.exit('--apply needs --backup')
-    data = Path(__file__).resolve().parents[1] / 'data'
+    P = yt_project.Project(a.project)
+    AP.configure(P)
+    data = Path(P.data)
     rows = {r['n']: r for r in AP.shards.read_shards(str(data / 'audio_pass'))}
     places = {r['key']: r for r in AP.shards.read_shards(str(data / 'r2'))}
-    todo = {}
+    todo, found = {}, {}      # found: audio_match's answers, for a channel other than @chassidus
     for arg in a.files:
         n, f = arg.split('=', 1)
         r, (dur, codec, lang, kbps) = rows[int(n)], probe(f)
@@ -49,10 +56,28 @@ def main():
             sys.exit(f'{n}: the file lasts {dur} s, the video {r["duration_s"]} s')
         todo[int(n)] = (Path(f), f'original track {codec} {kbps}k {Path(f).suffix[1:]}')
         print(n, r['video_id'], f'{dur:.0f} s', lang, '->', places[int(n)]['r2_key'])
+    r2 = AP.r2_client() if a.apply or not P.own else None
+    if not P.own:
+        sys.path.insert(0, str(AP.ROOT / 'drive-sync' / 'scripts'))
+        import match_store
+        with open(Path(P.root) / 'sync.json', encoding='utf-8') as f:
+            matcher = match_store.matcher(json.load(f), r2)
+        for r in AP.shards.read_shards(str(AP.ROOT / 'chasidut' / 'data' / 'r2')):     # the same bytes as the site's, which may be blocked
+            if r['status'] == 'ok' and (k := ('chasidut', r['key'])) in matcher.archive.play:
+                matcher.archive.play[k] = (r['public_url'], r['bytes'], matcher.archive.play[k][2])
+        titles = {r['n']: r['title'] for r in AP.shards.read_shards(str(data / 'items'))}
+        def compare(n):
+            f = todo[n][0]
+            m = matcher.check(f'{P.name}/yt:{rows[n]["video_id"]}', f, titles[n], None, AP.file_hashes(f)[0])
+            print(n, m['verdict'], m['same_as'], m['score'], m.get('error') or '', flush=True)
+            return m
+        with ThreadPoolExecutor(8) as ex:
+            found = dict(zip(todo, ex.map(compare, todo)))
+        if bad := [n for n, m in found.items() if m['verdict'] != 'new']:
+            sys.exit(f'not new, so look at them first: {bad}')
     if not a.apply:
         return
     a.backup.mkdir(parents=True, exist_ok=True)
-    r2 = AP.r2_client()
     man = json.loads(r2.s3.get_object(Bucket=r2.bucket, Key=r2.check(AP.MANIFEST_KEY))['Body'].read())
     for n, (f, fmt) in todo.items():
         r, key = rows[n], places[n]['r2_key']
@@ -77,6 +102,10 @@ def main():
                 assert h['ContentLength'] == size and h['ETag'].strip('"') == md5 and h['Metadata']['sha256'] == sha
         r.update(yt_format=fmt, yt_bytes=f.stat().st_size, yt_sha256=src, bytes=size, sha256=sha, md5=md5, out_duration_s=dur,
                  audio_format=f'mp3 {AP.MP3_KBPS}k mono {AP.MP3_RATE} Hz (libmp3lame) from youtube {fmt}', uploaded_at=AP.now(), updated=AP.now())
+        if n in found:
+            r['match'] = found[n]
+            r2.put_bytes(f'{AP.R2_ROOT}catalog/envelopes/yt/{r["video_id"]}.npy',
+                         matcher.store.path(f'{P.name}/yt:{r["video_id"]}').read_bytes(), 'application/octet-stream', 'no-cache')
         places[n].update(bytes=size, duration_s=dur)
         man['files'][str(n)] = {c: r[c] for c in AP.COLS if c != 'n'}
         print(n, 'replaced', size, md5)
