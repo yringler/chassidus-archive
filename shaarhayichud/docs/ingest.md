@@ -1,6 +1,6 @@
 # How the Shaar HaYichud classes are brought in
 
-2026-12-30, from `shaar_hayichud_snapshot` 1.20261230.1. The method is [linked/README.md](../../linked/README.md).
+2026-12-30, from `shaar_hayichud_snapshot` 1.20261230.2. The method is [linked/README.md](../../linked/README.md).
 
 ## What is taken
 
