@@ -5,6 +5,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 | Worker | Folder (run Wrangler here) | Host, attached as a Custom Domain | Serves | Script |
 |---|---|---|---|---|
 | `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (90,370 files, 2026-12-24) | none |
+| `shiurim-search` | `apps/search/` | `search.shiurim.torahlearningtools.com` | no files: a script, a Vectorize index and a ledger ([../apps/search/README.md](../apps/search/README.md)); its own job, [below](#search) | `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` |
 | `shiurim-explore` | `apps/explore/` | `explore.shiurim.torahlearningtools.com` | `dist/explore/` (153) | none |
 | `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, redirects for removed pages, themed 404s) |
 | `shiurim-home` | `apps/home/` | `shiurim.torahlearningtools.com` | `dist/home/` (57) | none |
@@ -70,6 +71,16 @@ One-time setup:
 3. **Optional approval gate.** The deploy jobs use the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production* (one approval can cover the five jobs).
 
 A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change (each publishes the data's build id in at least one file). The sites deploy at the same time and independently: one that fails leaves the others alone, and the run ends red; rerun its job (*Re-run failed jobs*, within the 3 days the built files are kept) or roll back as below. For a minute one site may link to a page another has not published yet. The texts were deployed before the first page that loads from them; since then a page whose text is newer than what is served says that the text did not load, until the texts' job is done. A newer push to `main` that starts this workflow cancels the older run, even in the middle of its deploy; the newer run then builds everything and deploys what differs from what is live. If the newer run fails its checks, the sites stay as the cancelled one left them until a run passes.
+
+<a id="search"></a>
+### Search by meaning and answers
+
+The job `search` of `sites.yml` makes the index if it is not there, deploys `apps/search`, then brings the index up to the class notes. It runs with the other deploys. Until its secrets are set it does nothing and says so in a warning, and the sites search by words. Before the first run:
+
+1. **The shared sign-in** (`tlt-accounts`, in `yringler/torahlearningtools`) is deployed in the same Cloudflare account. The Worker is bound to it, and Cloudflare refuses the deploy while it isn't there.
+2. **The API token** gets one more permission: *Account → Vectorize → Edit*.
+3. **`OPENROUTER_API_KEY`** (repository secret): a key of its own at openrouter.ai with a monthly limit of **$5**. The first run embeds all 55,932 sections, about $3; after that a month costs cents.
+4. **`ANTHROPIC_API_KEY`** (repository secret): in the Claude Console, a workspace of its own with a monthly spend limit of **$10**, and a key in it. Without this secret, search by meaning works and there are no answers.
 
 <a id="changed"></a>
 ### Which sites are deployed

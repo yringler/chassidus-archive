@@ -15,6 +15,7 @@
     "apps/explore",
     "apps/home",
     "apps/texts",
+    "apps/search",
     "minisites"
   ],
   "scripts": {

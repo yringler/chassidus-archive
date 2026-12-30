@@ -21,6 +21,7 @@
   import { archiveUrl, NOTES_BASE, recordingPage, SITE } from '../../lib/config';
   import { formatCount, formatTime } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
+  import Answer from './Answer.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import { KIND_KEYS, KINDS, FIRST, MOST, ROWS, STEP, entityHref, narrow, type Choice, type Facts, type KindKey } from './model';
 
@@ -40,7 +41,7 @@
   // --- the search ------------------------------------------------------------
   const file = <T,>(name: string): Promise<T> =>
     fetch(`${NOTES_BASE}${name}?b=${data.build ?? ''}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(String(r.status)))));
-  const search = new NotesSearch((f) => file(`search/${f}`));
+  const search = new NotesSearch((f) => file(`search/${f}`), SITE.search && `https://${SITE.search.host}`);
 
   let found = $state.raw<NotesFound | null>(null);
   /** Without an index there is nothing inside classes to search yet. */
@@ -183,12 +184,14 @@
         {tr('Nothing found inside classes.', 'לא נמצא דבר בתוך השיעורים.')}
       {/if}
       {#if !off && res && classes.length && found?.partial}<span class="quiet">{tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.')}</span>{' '}{/if}
-      {#if !off && found?.common.length}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
+      {#if !off && res && classes.length && found?.meaning}<span class="quiet">{tr('Nearest in meaning first. Put it in quotes to search by the words alone.', 'הקרובים בתוכנם תחילה. לחיפוש לפי המילים בלבד, כתבו בתוך מירכאות.')}</span>{' '}{/if}
+      {#if !off && found?.common.length && !found.meaning}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
     </p>
   {/if}
 
   {#if res && found?.total}
     <div data-ai-part>
+    {#if SITE.search && SITE.accounts_host && found.meaning}<Answer {q} />{/if}
     <div class="filters">
       {@render pickOne('kind', tr('Kind', 'סוג'), tr('All kinds', 'כל הסוגים'), by.kind, res.kinds, (k: KindKey) => tr(KINDS[k].label[0], KINDS[k].label[1]))}
       {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), byRebbe(res.speakers), speaker)}
