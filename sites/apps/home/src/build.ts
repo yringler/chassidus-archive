@@ -14,7 +14,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { loadModel, type PageModel } from './model';
-import { renderAbout, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
+import { renderAbout, renderAi, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
 import { cardFamilies, cardFonts } from './card-fonts';
 import { bundleScript, cspHash, fontFiles, langSnippet, langSwitchHtml, pageCss, type FontAsset } from './ui';
 import { STATS_ORIGIN, STATS_SNIPPET } from '@tlt/ui/stats';
@@ -29,6 +29,10 @@ export const PAGE_BUDGET_GZIP = 60 * 1024;
 export const SCHEME_SNIPPET =
   "(function(m,c){function f(){c.toggle('wa-dark',m.matches)}f();m.addEventListener('change',f)})" +
   "(matchMedia('(prefers-color-scheme: dark)'),document.documentElement.classList)";
+
+/** Marks the page when it is open inside one of our own apps, where the offer of the phone app is hidden: a store link doesn't open there. */
+export const APP_SNIPPET =
+  'if("TLTFamily"in window||/TorahLearningTools(Android|Family)\\//.test(navigator.userAgent))document.documentElement.classList.add("in-app")';
 
 export interface BuildOptions {
   data: string;
@@ -89,19 +93,24 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const og = readFileSync(join(HOME_ROOT, 'static/og.jpg'));
   const ogPath = `/assets/og.${hash8(og)}.jpg`;
   write(o.out, ogPath.slice(1), og, files);
+  const icon = readFileSync(join(HOME_ROOT, 'static/app-icon.webp'));
+  const iconPath = `/assets/app-icon.${hash8(icon)}.webp`;
+  write(o.out, iconPath.slice(1), icon, files);
   write(o.out, 'favicon.svg', readFileSync(join(HOME_ROOT, 'static/favicon.svg')), files);
 
   const assets: Assets = {
     css,
-    headScripts: [lang, SCHEME_SNIPPET, STATS_SNIPPET],
+    headScripts: [lang, SCHEME_SNIPPET, APP_SNIPPET, STATS_SNIPPET],
     todayScript,
     downloadScript,
     langSwitch: langSwitchHtml(policy.query_param),
+    appIcon: iconPath,
     ogImage: ogPath,
   };
   const index = renderIndex(model, assets);
   write(o.out, 'index.html', index, files);
   write(o.out, 'about.html', renderAbout(model, assets), files);
+  write(o.out, 'ai.html', renderAi(model, assets), files);
   write(o.out, 'download.html', renderDownload(model, assets), files);
   write(o.out, '404.html', renderNotFound(model, assets), files);
 
@@ -111,7 +120,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const host = model.config.sites.home.host;
   const archive = model.config.sites.archive.host;
   const audio = model.config.audio_host;
-  const scripts = [lang, SCHEME_SNIPPET, STATS_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
+  const scripts = [lang, SCHEME_SNIPPET, APP_SNIPPET, STATS_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
   write(
     o.out,
     '_headers',
@@ -135,7 +144,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
     o.out,
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n<url><loc>https://${host}/download</loc></url>\n</urlset>\n`,
+      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n<url><loc>https://${host}/ai</loc></url>\n<url><loc>https://${host}/download</loc></url>\n</urlset>\n`,
     files,
   );
 

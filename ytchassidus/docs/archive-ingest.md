@@ -188,7 +188,7 @@ Events: 1,751 → 1,748, with `occasion_year_part_split` 17 → 71 rows, because
    - 61 speaker-less rows get the one speaker an English name in their title names (`speaker_method` `text_name_en`, the channel's name rule). Among them are Klyne's c-b7b, c-b8n, c-b8u, c-b8w and c-b9e ('Rabbi Yosef klyan'). A title that also has a Hebrew name, or two people, is left.
    - 'שיעור ב<topic>' gives the topic (`title_topic_class_on`, `archive_rules.class_on_topics`): c-9jt, c-9km, c-9p9 and c-9td are `topic:yud_gimmel_ikkarim` (27 rows over both sources would match: 11 yud_gimmel_ikkarim, 7 halacha, 6 geula_moshiach, 3 achdus_hashem).
 10. **Series names** (`name_method` `playlist_title_less_speaker`, 340; `name_less_speaker`). The playlist title less a run of words that name the series' own teacher (the name rule finds only that teacher, plus titles and honorifics), or a title plus that teacher's surname ('הרב פרקש', 'Rabbi Jacobson'). The cut takes the separator before the name with it, and keeps a year. A title that would still name another teacher keeps its whole name ('היום יום - הרב לייבל אלטיין - הרב יעקב פרץ בלומינג'). `playlist_title` keeps the playlist's own title.
-11. **Derech Mitzvosecha** (`title_mitzva`, `mitzva_section`). The words after 'מצות' / 'מצוות', matched by unified's label skeleton to one mitzva section: 'מצות אחדות ה'' → `sec:derech_mitzvosecha:אחדות_השם`. Left: 'שביעית - שמיטה' and 'הלל' have no section of their own.
+11. **Derech Mitzvosecha** (`title_mitzva`, `mitzva_of_title` in `../../chasidut/scripts/archive_rules.py`, the same for every source since 2026-12-30). The words after 'מצות' / 'מצוות', matched by unified's label skeleton to one mitzva section: 'מצות אחדות ה'' → `sec:derech_mitzvosecha:אחדות_השם`. Else a name from unified's `works.json` `title_sections`. 'שביעית - שמיטה' and 'הלל' read maamarim at the end of the sefer, which have sections since 2026-12-30 (`data/overrides/pieces.json`).
 12. **unified.** `../../unified/scripts/sections.py` labelled the 7 Torah Or / Likkutei Torah sefer sections 'Sefer Sefer Vayikra'; they are now 'Sefer Vayikra'. `cal:sefiras_haomer` and `cal:bein_hametzarim` have no month on purpose: each spans months, and a subject has one parent (`../../unified/data/README.md`).
 
 ### Left for the owner
@@ -332,3 +332,28 @@ Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 
 3. **Six speakers newly over 250 h** (above): do any of them get a mini-site? **Answered** (owner, 2026-12-21): Paltiel, Klyne and Noson Gurary get their own (`paltiel`, `klyne`, `reb-noson`, built); the line is now 300 h, so Charitonov, Slavaticki and Sofer are not considered ([speaker-review](../../sites/docs/minisites/speaker-review.md)).
 4. **The R2 layout:** **Answered** (owner, 2026-12-23): "make it a move". The mp3s are in readable folders under `ytchassidus/audio/`; the staging addresses are gone. [r2-layout.md](r2-layout.md).
 5. **Tier B:** should a `probable_same` with a score near 0.7 be promoted without listening? Spot check sent to the owner 2026-12-21: only one of the 406 unclear pairs scores near 0.7 (n 350, the three windows agree); most are short Hayom Yom clips matching on the voice. The owner also ruled (INGESTING.md §2): parts of one evening in one source are the whole in another when speaker, event, title and summed length agree.
+
+## Dubbed tracks
+
+YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and asked for "the best audio" yt-dlp can hand over any of them.
+
+**The rule** (owner, 2026-12-30): only the original track goes into the archive. If it can't be told which track that is, the video is flagged and nothing is taken. The rule lives in `scripts/yt_track.py`, and every script that downloads YouTube audio has to use it (`audio_pass.py` for every channel, `yoelchazara/scripts/fetch.py`):
+
+- it asks for the track YouTube marks original first, then for the usual formats of a video that has one track;
+- after the download it reads the video's list of tracks. The file is kept if its track is marked original, or if the video has tracks in one language only and nothing names it a dub. Otherwise the file is deleted and the video is `failed` with the reason `no original track: …`; `audio_pass.py` lists those at the end of a run, and tries them again on the next one;
+- `yt_format` in `data/audio_pass/` ends in ` original` where YouTube marked the track.
+
+`scripts/test_yt_track.py` (in the sites workflow) tests the rule, and fails if a row of any channel's `audio_pass` names one of several tracks without that mark, or if a script calls yt-dlp for audio without the rule. What it can't see: a video whose other tracks yt-dlp did not list and whose only listed track carries no name.
+
+**Found so far.** All of them were taken before the rule:
+
+- @chassidus, six: 11359, 11366, 11367, 11369, 11370, 11371. All have the original track since 2026-12-30.
+- @rabbidalfin2301, sixteen, found 2026-12-30: n 2226–2232, 2236, 2237, 2239–2241, 2243, 2244, 2246, 2247. All have the original track since the same day. The language detector heard Indonesian in fifteen and Japanese in one (2228), at 0.98 or more in every window. Their languages had come from that audio (three said `he`); they are `en` now, by the teacher, the titles and YouTube's own tag of the original track, until a transcript says more.
+
+The same detector finds no other: of all recordings it heard, the only others with one foreign language in every window are nigunim and two Yiddish classes.
+
+**To replace one**, on a home connection:
+
+`yt-dlp -f "ba[format_note*=original][abr<=100]/ba[format_note*=original]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
+
+It fails where no track is marked original; don't add a fallback, look at `yt-dlp -F` and ask. Then `python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE`, with the language the class is taught in, and `--project NAME` for another channel (which also compares the new audio with the archive).

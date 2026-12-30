@@ -40,6 +40,12 @@
 "5792":{"section": "sec:tanya/igeres_hakodesh:26", "method": "transcript", "retitle": [["כ\"ה", "כ\"ו"]], "reason": "Reads Igeres Hakodesh 26 (266 seconds of sure reading, paragraphs 4 to 11). The catalog files it under 25, of which nothing is read."},
 "5881":{"piece": "piece:torah_or:0:להבין", "method": "transcript", "reason": "Reads Torah Or toldos/3 (242 seconds of sure reading, paragraphs 11 to 23). The catalog files it under toldos/2, of which nothing is read."},
 "6213":{"section": "sec:tanya/likkutei_amarim:2", "method": "transcript", "retitle": [["פרק ה'", "פרק ב'"]], "reason": "Reads Likkutei Amarim 2 (405 seconds of sure reading, paragraphs 3 to 14). The catalog files it under 5, of which nothing is read."},
-"9077":{"section": "sec:tanya/likkutei_amarim:35", "method": "transcript", "retitle": [["ל\"ו", "ל\"ה"]], "reason": "Reads Likkutei Amarim 35 (346 seconds of sure reading, paragraphs 4 to 13). The catalog files it under 36, of which nothing is read. He says that chapter 35 was finished and goes over it once more."}
+"9077":{"section": "sec:tanya/likkutei_amarim:35", "method": "transcript", "retitle": [["ל\"ו", "ל\"ה"]], "reason": "Reads Likkutei Amarim 35 (346 seconds of sure reading, paragraphs 4 to 13). The catalog files it under 36, of which nothing is read. He says that chapter 35 was finished and goes over it once more."},
+"11913":{"section": "sec:derech_mitzvosecha:השבתת_חמץ_ואכילת_מצה", "method": "transcript", "reason": "Teaches the idea of faith in מצות השבתת חמץ ואכילת מצה, by its title and what is said; too little is read inside to follow."},
+"12674":{"section": "sec:derech_mitzvosecha:ושבתה_הארץ", "method": "transcript", "reason": "Reads כי תבואו גו' ושבתה הארץ, the tenth of the maamarim at the end of the sefer (422 seconds of reading), and not the mitzvah of the seventh year that its title names."},
+"12740":{"section": "sec:derech_mitzvosecha:ושבתה_הארץ", "method": "transcript", "reason": "Reads כי תבואו גו' ושבתה הארץ, the tenth of the maamarim at the end of the sefer (880 seconds of reading), and not the mitzvah of the seventh year that its title names."},
+"12749":{"section": "sec:derech_mitzvosecha:ענין_ההלל", "method": "transcript", "reason": "Reads ענין ההלל, the first of the maamarim at the end of the sefer, as its title says."},
+"12767":{"section": "sec:derech_mitzvosecha:ענין_ההלל", "method": "transcript", "reason": "Reads ענין ההלל and the addition to it, the first two of the maamarim at the end of the sefer, as its title says."},
+"12781":{"section": "sec:derech_mitzvosecha:ענין_ההלל", "method": "transcript", "reason": "Reads ענין ההלל, the first of the maamarim at the end of the sefer, as its title says."}
 }
 }

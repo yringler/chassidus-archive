@@ -1,7 +1,7 @@
 /**
  * Does a site have to be deployed? (docs/deploy.md#changed; the `deploy` jobs of .github/workflows/sites.yml)
  *
- *   npm run deploy:changed -- --site archive|explore|mini|home|texts [--force]
+ *   npm run deploy:changed -- --site archive|explore|mini|home|texts|app [--force]
  *
  * Compares what was built with what is live, never which source files a commit touched: the sites share packages and data.
  *

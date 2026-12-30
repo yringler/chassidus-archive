@@ -19,6 +19,10 @@ Who teaches in a video, from its title alone (docs/speakers.md has the rule, cou
      יארצייט, זיכרונות מ..., קווים לדמותו, לע"נ, ראיון עם, Shloshim, Zicronos of, ...) -> none: the person is the
      subject and the speaker is someone the tables do not know ("סיום השלושים של הרב יואל כהן ע"ה, הרב חייקין").
   4c. A panel (פאנל, Panel) -> none, whoever it names.
+  4d. Two or more speakers ("התוועדות ט\"ו אלול הרב שלמה זרחי - הרב יואל כהן"), which rule 4 leaves with nobody: the
+     first the title names is the video's speaker and the others its co-speakers (several_from_text; build.py
+     `co_speakers`, `co_new_speakers`). The first, because a recording has one speaker and the title's order is the only
+     one the source gives. A mourned person and one the title is about ("על הרב X", "about Rabbi X") are left out.
   5. The person found is either a unified speaker (speaker_from_text -> speaker_id) or a new speaker
      (new_speaker_from_text -> new_speaker); never both.
 
@@ -83,6 +87,20 @@ ALIASES = {
     'מענדל פערלאוו': 72,
     # Reb Aharon David Ganz (unified spells גאנז)
     'אהרן דוד גאנץ': 32,
+    # 2026-12-30, names the channel writes otherwise (docs/speakers.md "Every full name")
+    "יוסף ג'ייקובסון": 23, "י\"י ג'ייקובסון": 23,
+    'דוד דובאב': 71, 'דוד דובוב': 71,                  # Reb Dovid Dubov (דובאוו)
+    'אשר לעמיל כהן': 20008,                            # Rabbi Asher Lemel Cohen
+    'אליהו מטוסוב': 147,                               # Reb Eliyahu Matusof (מאטיסאוו)
+    'מנחם זאב גרינגלאס': 81,                           # Reb Wolf Greenglass: זאב is וואלף
+    'עדין שטיינזלץ': 1578,                             # Rabbi Adin Even-Yisrael (Steinsaltz)
+    'יוסף יצחק פבזנר': 155,                            # Reb Yosef Yitzchok Pevzner (פעווזנער)
+    'לוי"צ רסקין': 10037,                              # Rabbi Levi Yitzchak Raskin
+    'פינחס קארף': 41,                                  # Reb Pinye Korf
+    'לייבל אלטייו': 9, 'זלמן גופיו': 40, 'שלמה שטערברג': 24, 'יקותיאל פרק שנת': 34,        # a letter mistyped or lost
+    'זלמן לבקובסקי': 20017,
+    'הכהן זרחי': 86,                                   # 'ר' שלמה הכהן זרחי'
+    'מצאנז זוועהיל': 160, 'אדמו"ר מטשערנאוויץ': 195,   # the two rebbes HM has
 }
 
 
@@ -129,6 +147,11 @@ ALIASES_EN = {
     'nissen mangel': 53,
     # Reb Manis Friedman
     'monis friedman': 64,
+    # 2026-12-30 (docs/speakers.md "Every full name")
+    'shabtai slavitsky': 45, 'shulem m rubaskin': 194, 'shemul lew': 10014, 'nacmen yosef twersky': 57,
+    'rabbi palteil': 42, 'michoel a seligson': 98,
+    # video.chasidut.net's English titles (chasidut/scripts/archive_ids.py reads this table)
+    'leima willhelm': 13, 'aaron dovid ganz': 32, 'r shmuel shorr': 61, 'akiva wegner': 29,
 }
 
 def _n(i, name, *variants, en=(), note=None, maybe_unified=None):
@@ -222,6 +245,199 @@ NEW_SPEAKERS = [
     _n(76, 'משה קוטרלסקי'),
     _n(77, None, en=['Shais Taub']),
     _n(78, 'ישראל שמוטקין'),
+    # 2026-12-30 (owner: "a ton of those have a speaker in the title name"): the teachers and guests the titles name in full
+    # whom the table did not have, down to one video each; docs/speakers.md "Every full name". In the channel's order.
+    _n(79, 'יצחק ערד'),
+    _n(80, 'שלמה סגל', note='not unified 167 (Yosef) or 1702 (Sholom Dovid) Segal'),
+    _n(81, None, en=['Yisroel Altein']),
+    _n(82, 'שמואל בוטמן', en=['Shmuel Butman']),
+    _n(83, 'יוסף יצחק גרונר', 'יוסי גרונר', en=['Yosef Yitzchok Groner', 'Yosef Yitzchak Groner', 'Yosef Yizchok Groner', 'Yossi Groner'],
+       note='the channel writes him Yosef Yitzchok and Yossi'),
+    _n(84, None, en=['Sholom Ber Lipsker', 'Sholom Ber Lipskar', 'Shulem Ber Lipsker']),
+    _n(85, 'נחום אברהם יעקובוביץ', 'נחום יעקובוביץ'),
+    _n(86, 'מנחם ברוד', note='not new 60 (Eliezer Brod)'),
+    _n(87, 'שמואל מנחם שניאורסון', 'שמואל שניארסון'),
+    _n(88, 'שמואל קטן'),
+    _n(89, 'אליהו שוויכה', note='not new 17 (Yakov Shvicha)'),
+    _n(90, None, en=['Yosef Lew']),
+    _n(91, 'מענדל כהן', en=['Mendel Cohen', 'Mendel Choen']),
+    _n(92, None, en=['Yehuda Teichtel', 'Yehuda Tiechtel']),
+    _n(93, None, en=['Reuven Wolf']),
+    _n(94, 'ניסן דובאוו', en=['Nissan Dovid Dubov', 'Nissan David Dubov']),
+    _n(95, None, en=['Noam Wagner', 'Noem Wagner']),
+    _n(96, 'זלמן ירוסלבסקי', 'שניאור זלמן ירוסלבסקי', 'זלמן ירולבסקי'),
+    _n(97, None, en=['Sholom Ber Avtzon', 'Shalom Dovber Avtzon', 'Shulem Ber Avzen'], note='not unified 88 (Gershon), 91 (Yonah) or new 9 (Shmuel) Avtzon'),
+    _n(98, 'מרדכי ליפסקר'),
+    _n(99, None, en=['Yisroel Goldstein']),
+    _n(100, None, en=['Yosef Yitzchak Schwei']),
+    _n(101, 'הלל זלצמן'),
+    _n(102, 'חיים זקס'),
+    _n(103, 'אלישיב הכהן קפלון', 'אלישיב קפלון'),
+    _n(104, 'מנחם והבה'),
+    _n(105, 'יהושע בלאזנשטיין'),
+    _n(106, 'יונה יעקובוביץ'),
+    _n(107, 'יוסף שמואל גרליצקי', 'יוסף גרליצקי', 'יוסף גערליצקי', note='with and without his second name'),
+    _n(108, None, en=['Sholom Ber Leviten', 'Shulem Ber Leviten']),
+    _n(109, 'מאיר הארליג', 'מאיר הרליג', en=['Meir Harlig']),
+    _n(110, None, en=['Shimon Hecht']),
+    _n(111, 'שאול וילהעלם', 'שאול וילהלם'),
+    _n(112, 'שאול אלתר'),
+    _n(113, None, en=['Yitzchok Hanoka']),
+    _n(114, 'שלום דוכמאן'),
+    _n(115, 'יוסף קעסלער'),
+    _n(116, 'פנחס חיים גרינוואלד', note='not new 33 (Nochum Greenwald)'),
+    _n(117, None, en=['Yitzi Lowenthal']),
+    _n(118, 'עמרם מלכא'),
+    _n(119, None, en=['Yossi Friedman']),
+    _n(120, 'לוי יצחק סופר'),
+    _n(121, 'מנחם מענדל גורביץ'),
+    _n(122, 'אליהו נתן סילברבערג'),
+    _n(123, 'פנחס אבוחצירא'),
+    _n(124, 'בן ציון טווערסקי'),
+    _n(125, 'חיים אהרן חזן', 'חיים חזן', en=['Chaim Chazan'], note='with and without his second name'),
+    _n(126, 'ברוך מאסקאוויטש'),
+    _n(127, 'שלום פאלאק'),
+    _n(128, 'יוסף רויזענפעלד'),
+    _n(129, 'מנחם מענדל אשכנזי', note='beside Meir (3) and Mordechai Shmuel (46) Ashkenazi'),
+    _n(130, None, en=['Yussie Zakutinsky']),
+    _n(131, 'חיים דוד סגל'),
+    _n(132, 'דוד פורסט'),
+    _n(133, 'יוסף יצחק הבלין', note='not unified 130 (Moshe Havlin)'),
+    _n(134, 'משה יצחק פורסט'),
+    _n(135, 'מנחם מרדכי קעניג'),
+    _n(136, 'יצחק גולדשמיד', note='not new 75 (Yakov Goldschmid)'),
+    _n(137, 'יהונתן רייניץ'),
+    _n(138, 'הלל אניקסטר'),
+    _n(139, 'שמואל מישולובין'),
+    _n(140, 'אליעזר זאקליקובסקי', en=['Leizer Zaklikovsky']),
+    _n(141, None, en=['Ben Tzion Krasnianski']),
+    _n(142, 'פנחס וואלעך'),
+    _n(143, 'בנימין ברייער'),
+    _n(144, None, en=['Moshe Bogomilsky']),
+    _n(145, None, en=['Shmaya Shmotkin']),
+    _n(146, 'יהושע רבינוביץ'),
+    _n(147, 'יעקב גולדברג'),
+    _n(148, None, en=['Yaakov Zirkind']),
+    _n(149, 'מנחם מענדל פעלער', en=['Menachem Mendel Feller'], note='not unified 115 (Moshe Feller)'),
+    _n(150, None, en=['Menachem Mendel Azimov']),
+    _n(151, None, en=['Shlomo Bistritzky']),
+    _n(152, None, en=['Yehoshua Hecht', 'Yeshuah Hecht']),
+    _n(153, 'ליפא קורצוויל'),
+    _n(154, 'יהודה צדקה'),
+    _n(155, 'יצחק פלקסר'),
+    _n(156, 'דובער אליעזרוב'),
+    _n(157, 'אליהו שמרלר'),
+    _n(158, 'דוד יוסף'),
+    _n(159, None, en=['Yossi Spalter']),
+    _n(160, None, en=['Yisrael Kesselman']),
+    _n(161, None, en=['Fitchke Itkin']),
+    _n(162, 'דניאל אלתר', 'דניאל אלטר', 'דניאל חיים אלטר', 'חיים דניאל אלטר', note='head of Yeshivas Pnei Menachem; the channel turns his two first names around'),
+    _n(163, 'אברהם בן שמעון'),
+    _n(164, None, en=['Dovber Pinson', 'Dov Ber Pinson']),
+    _n(165, 'ישראל מאיר לאו'),
+    _n(166, None, en=['Nochem Pinson']),
+    _n(167, 'שלמה משה עמאר'),
+    _n(168, 'יצחק מאיר סגל'),
+    _n(169, None, en=['Benjy Stock']),
+    _n(170, 'אהרן דלפין', 'אהרן דאלפין', 'אהרן הלל דלפין', note='not new 52 (Chaim Dalfin)'),
+    _n(171, 'מאיר אליהו טייטלבוים'),
+    _n(172, 'מאיר דייטש', note='not unified 58 (Chaim Shalom Deitch)'),
+    _n(173, 'נחמן דוד וילהלם', note='not new 40 (Nachman Yosef Wilhelm)'),
+    _n(174, None, en=['Chaim Shmuel Friedman']),
+    _n(175, 'חיים הלל רסקין'),
+    _n(176, 'יעקב מנדלסון'),
+    _n(177, 'ישעי דוד קנאלל'),
+    _n(178, 'מאיר מאזוז'),
+    _n(179, 'אליקים וואלף'),
+    _n(180, 'דוד בייטש'),
+    _n(181, 'מרדכי גורליק', note='beside Zalman (68) and Yerachmiel Gorelik'),
+    _n(182, 'חיים הבר', note='not unified 11 (Shmuel Heber)'),
+    _n(183, 'אלחנן משה נחמנסון'),
+    _n(184, 'נפתלי הערץ פבזנר'),
+    _n(185, 'זאב הלפרין'),
+    _n(186, 'בנימין זילברשטרוים'),
+    _n(187, 'יוסף אלפרוביץ'),
+    _n(188, 'נפתלי לוונטל'),
+    _n(189, 'שלמה יהודה בארי', 'הינוקא'),
+    _n(190, 'אברהם יצחק וולפסאן'),
+    _n(191, 'יוסף יצחק קמינצקי'),
+    _n(192, 'חיים משה ברגשטיין'),
+    _n(193, 'שלום בער בוטמן', note='beside Shmuel (82) and Yosef Yitzchok (25) Butman'),
+    _n(194, 'מרדכי מענטליק'),
+    _n(195, None, en=['Fievish Vogel']),
+    _n(196, 'זלמן גוראריה'),
+    _n(197, 'ישכר שלמה טייכטל', 'שלמה טייכטל', note='with and without his first name'),
+    _n(198, 'שלום בער גורקאוו', en=['Sholom Ber Gurkov', 'Sholom Ber Gurkovs']),
+    _n(199, 'ישראל נח וואגעל', en=['Yisroel Noach Vogel', 'Yisrael Noach Vogel', 'Yisroel Vogel']),
+    _n(200, 'יוסף צבי צירקוס'),
+    _n(201, 'מענדל יוזביץ'),
+    _n(202, 'יוסף זילברשטיין'),
+    _n(203, None, en=['Tuvia Kasimov']),
+    _n(204, 'יצחק דוד גרוסמן'),
+    _n(205, 'לוי יעקובסון', en=['Levi Jacobson']),
+    _n(206, 'מרדכי אליהו'),
+    _n(207, 'אליהו וולף', 'אלי וולף'),
+    _n(208, 'אברהם מרדכי אלתר', 'אברהם מרדכי אלטר'),
+    _n(209, 'משה גרוזמן'),
+    _n(210, 'אפרים יאלעס'),
+    _n(211, 'רפאל דובאוו'),
+    _n(212, 'פסח שמערלינג'),
+    _n(213, None, en=['Oshi Deren'], note='not unified 109 (Yisroel Deren)'),
+    _n(214, 'טוביה בלוי'),
+    _n(215, 'מנחם מענדל איידלמאן'),
+    _n(216, 'יוסף רייצס'),
+    _n(217, 'אהרן שפירא'),
+    _n(218, 'זושא גורליק'),
+    _n(219, 'בן ציון קארף'),
+    _n(220, None, en=['Elimelech Muskal']),
+    _n(221, 'אברהם אלטיין'),
+    _n(222, 'קלמן בר'),
+    _n(223, 'שלום בער אדרי'),
+    _n(224, 'שמואל קפלן'),
+    _n(225, 'ידידיה איינהארן'),
+    _n(226, 'מענדל פוטאש'),
+    _n(227, 'חיים לוי גאלדשטיין'),
+    _n(228, 'מרדכי שטערנברג'),
+    _n(229, 'יוסף יצחק בוקיעט'),
+    _n(230, 'אברהם אזדאבא'),
+    _n(231, 'ישראל אלפנביין'),
+    _n(232, 'שלום בער כהן', 'שלום בער הכהן'),
+    _n(233, 'שמחה יצחק זאיאנץ'),
+    _n(234, 'אליהו זילברשטיין'),
+    _n(235, 'ישראל סגל'),
+    _n(236, 'חיים מאיר הגר'),
+    _n(237, 'יואב אקריש'),
+    _n(238, 'יעקב מאיר שטערן'),
+    _n(239, None, en=['Chay Amar']),
+    _n(240, None, en=['Herschel Zolty']),
+    _n(241, 'יחיאל מיכל שטיינמץ'),
+    _n(242, None, en=['Eli Mansour']),
+    _n(243, None, en=['Leibel Wulliger']),
+    _n(244, 'איסר שפינגר'),
+    _n(245, 'ברוך בועז יורקוביץ'),
+    _n(246, 'יוסף יצחק כץ'),
+    _n(247, 'שלום בער גורארי'),
+    _n(248, 'חיים פרוס'),
+    _n(249, 'ברוך לבנוני'),
+    _n(250, 'אליהו אלחרר'),
+    _n(251, None, en=['Levi Shemtov']),
+    _n(252, None, en=['Yossi Gerlig']),
+    _n(253, 'יצחק אקסלרוד'),
+    _n(254, None, en=['Hershel Krinsky']),
+    _n(255, 'לוי גרינבערג'),
+    _n(256, 'לוי וויינבערג'),
+    _n(257, 'מרדכי שיין'),
+    _n(258, None, en=['Asi Spiegel']),
+    _n(259, 'אלקנה שמוטקין'),
+    _n(260, 'גדליה כץ'),
+    # rebbes the titles name by their office (`_n` name_he with the title: unified puts no הרב before it)
+    _n(261, 'אדמו"ר מבישטנא', en=['Bishtener Rebbe'], note='5783-5787, five farbrengens'),
+    _n(262, 'אדמו"ר מקאסוב', en=['Kossover Rebbe']),
+    _n(263, 'אדמו"ר מלעלוב', en=['Lelover Rebbe'], note='Boro Park, 5785'),
+    _n(264, 'אדמו"ר מרחמסטריווקא', en=['Rachmastrivka Rebbe'], note='Crown Heights, 5786'),
+    _n(265, 'אדמו"ר מאמשינאוו', en=['Amshinover Rebbe'], note='of the United States, 5787'),
+    _n(266, 'גרשון מענדל גרליק', note='not new 63 (Levi Garelik)'),
+    _n(267, 'שלום דובער לבקובסקי', note='not unified 20017 (Shneur Zalman Labkowsky)'),
 ]
 
 DECEASED = ('עה', 'זל', 'זצל', 'נע', 'obm', 'ah', 'zl', 'ztl')
@@ -310,6 +526,29 @@ def person_from_text(text, variants):
     return None, persons
 
 
+# a name after one of these words is what a title is about, not one of its speakers (rule 4d); in norm / enorm form
+ABOUT = {norm(w).strip() for w in ('של', 'על', 'אודות', 'לדמותו', 'נשמת', 'לענ', 'מאחרי')} | {'about', 'of', 'on', 'nishmas', 'for'}
+TITLES_HE = {norm(w).strip() for w in ('הרב', "ר'", 'רבי', 'הרהח', 'הגהח', 'הרהג', 'הרהת')}
+
+
+def several_from_text(text, variants):
+    """[person, ...] in the title's order when it names two or more speakers (rule 4d), else []. Left out: a mourned
+    person (rule 4) and one the title is about (ABOUT). A panel gives none (rule 4c): its titles rarely name everybody."""
+    texts, ms = matches(text, variants)
+    if PANEL.search(text or ''):
+        return []
+    out = []
+    for sc, b, e, who in sorted(ms, key=lambda m: (m[0] != 'he', m[1])):
+        after, before = texts[sc][e:].split(), texts[sc][:b].split()
+        while before and (before[-1] in TITLES_HE or before[-1] in EN_TITLES):
+            before.pop()
+        if after[:1] and after[0] in DECEASED or before and before[-1] in ABOUT:
+            continue
+        if who not in out:
+            out.append(who)
+    return out if len(out) > 1 else []
+
+
 def speaker_from_text(text, variants):
     """(unified speaker_id or None, sorted unified speaker ids named)."""
     p, persons = person_from_text(text, variants)
@@ -323,7 +562,7 @@ def new_speaker_from_text(text, variants):
 
 
 def new_speakers_table():
-    """NEW_SPEAKERS as rows for data/new_speakers.json (counts are added by build.py)."""
+    """NEW_SPEAKERS as rows for data/new_speakers (counts are added by build.py)."""
     return [{'new_speaker': s['id'], 'name_he': s['name_he'], 'name_en': s['en'][0] if s['en'] else None,
              'variants_he': s['variants'] or None,
              'variants_en': s['en'] or None, 'maybe_unified': s['maybe_unified'], 'note': s['note']}

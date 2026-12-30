@@ -158,10 +158,12 @@ export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie
 /**
  * The sources copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`.
  * Six Google Drives, with the YouTube channels of mayonei and heichalmonsey (2026-12-26: a video is a row like a Drive file), and
- * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive).
+ * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive). `emunas` (2026-12-30) is not copied but linked
+ * (`../linked/README.md`): the same row kind, made from the package the source publishes, its audio on the source's own host. So is
+ * `shaarhayichud` (2026-12-30, shaarhayichudresources.com).
  */
-export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin';
-export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin'];
+export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin' | 'emunas' | 'shaarhayichud';
+export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud'];
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
@@ -221,10 +223,12 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
  * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`; also
  * archive_ids `title_surname_unique`, the surname in another spelling), `title_name_normalised` (the name in another
  * spelling: גולדברג / גאלדבערג), `title_first_name_alias` (through a short form of a first name: צבי / הערשל),
- * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `none` with no speaker. Before
+ * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `title_first_of_several` (a joint class: the
+ * first of the speakers its title names, the others in `co_speakers`; also on ytchassidus rows), `folder` (Heichal Menachem
+ * files it among the Rebbe's own stories; unified `speakers.py`), `none` with no speaker. Before
  * 2026-12-18 every chasidut row read `source`.
  */
-export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand' | 'title_first_of_several' | 'folder';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -713,6 +717,8 @@ export interface RecordingDetail {
   src: Src;
   title: string;
   speaker_id: SpeakerId | null;
+  /** The other speakers of a joint class (a farbrengen of two or more), in the title's order: `speaker_id` is the one named first. From archive_ids `co_speakers` (chasidut, ytchassidus); absent on every other recording. Totals and lists by speaker count a joint class once, under `speaker_id`. */
+  co_speakers?: SpeakerId[];
   /** The Rebbe's own words (`isRebbe` of the speaker); absent on every other recording. Lists by speaker put him first and apart, and `speakers` counts leave him out. */
   rebbe_speaks?: true;
   speaker_method: SpeakerMethod;
@@ -800,8 +806,9 @@ export interface RecordingDetail {
    * `transcript`). ../unified/data/overrides/pieces.json and sections_refiled.json; refiled.json in ../chasidut/data and
    * ../ytchassidus/data. */
   refiled?: { method: 'transcript'; source_piece_sid: Sid | null; source_section?: Sid | null; source_title: string | null };
-  /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
-  rebbe_method?: 'piece_owner';
+  /** `piece_owner`: `rebbe` was cut to its piece's owner (the row named two Rebbeim). `work_author`: the source gave no
+   * Rebbe, or another for a sefer of these years, and `rebbe` is whose sefer it is (../unified/docs/authors.md). */
+  rebbe_method?: 'piece_owner' | 'work_author';
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -977,9 +984,9 @@ export interface DriveFields {
    * `file_name`; `folder_and_file` / `series_and_file` where the file name alone says nothing ('05'). A video: `video_title`, and
    * `playlist_and_title` / `series_and_title` the same way.
    */
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title' | 'source' | 'hand';
   /** Where the teacher's name was read: the file name or a folder (a video: its title, `video_title`, or its playlist's, `playlist_name`), a folder given by hand (`folder_map`: every one of dalfin's videos), or the recording it holds. */
-  speaker_method: 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | null;
+  speaker_method: 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | 'source' | null;
   /** Who the names give where that is no one speaker of the archive (two teachers, or a name not placed): show the name. */
   speaker_name: string | null;
   /** Where it was taught, where the folders are by place. */
@@ -1303,7 +1310,12 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
   // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
   | 'transcript_he_yi' | 'transcript_read'
-  // owner 2026-12-22: a niggun (genre:niggun and no genre of speech) has no spoken language: spoken_lang null
+  // owner 2026-12-30: every class has a language (../transcripts/data/settled_language.jsonl, transcripts/docs/language.md).
+  // Read in the transcript; then three estimates, for a recording with no usable transcript yet
+  | 'transcript_words' | 'transcript_excerpts'
+  | 'same_recording' | 'audio_and_teacher' | 'teacher_language'
+  // owner 2026-12-22: a niggun has no spoken language: spoken_lang null. By genre:niggun and no genre of speech, or a
+  // farbrengen's track whose title says it is singing
   | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)
@@ -1462,9 +1474,9 @@ export interface Subject {
   cal_kind?: CalKind;
   /**
    * Works only: another work that prints the same maamarim (unified `vocab/work_relations.json`, relation
-   * `same_maamarim`): `sid` the other work, `section` where in it (its series of `rebbe`). Neither work is a part of
+   * `same_maamarim`): `sid` the other work, `section` where in it (null: all of it). Neither work is a part of
    * the other (no `parent` joins them), so a site may show this work beside or under `sid`, never as a part of it.
-   * Sefer HaMaamarim Melukat → Sefer HaMaamarim (`sec:sefer_hamaamarim:rebbe`). Added in the upstream-gaps round (row 22).
+   * Sefer HaMaamarim Melukat → the Rebbe's Sefer HaMaamarim (`work:sefer_hamaamarim_rebbe`). Added in the upstream-gaps round (row 22).
    */
   also_in?: { sid: Sid; relation: 'same_maamarim'; section: Sid | null };
 }
@@ -1605,7 +1617,7 @@ export interface TextChapter {
    */
   lines: { id: string; p: number; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }[];
   /** `audio_url`: the file that was timed; the seconds are true of no other copy. Only sure places, only languages open in config/follow.json. */
-  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string; visits: FollowVisit[] }[];
+  classes: { qid: string; lang: LangCode; audio_url: string; audio_sha256: string | null; visits: FollowVisit[] }[];
 }
 export interface TextCredit { source: string; edition: string; copyright: string; license: string }
 
@@ -1757,6 +1769,8 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   | 'built'
   // a copied Drive's series: the folder's name less its teacher, the maamar the whole folder is, or a name given by hand
   | 'drive_folder' | 'piece_label' | 'folder_map'
+  // a linked source's series (../linked/README.md)
+  | 'source'
   // a run of videos whose titles state their place in it ("Maamar Zochor 1934 #5"): its name in fields_map.json `course` (2026-12-27)
   | 'title_map'
   // a copied source's series of videos (2026-12-26): its playlist's title less its teacher
@@ -2476,10 +2490,23 @@ export interface SiteConfig {
   sites: Record<SiteKey, SiteEntry>;
   /** The Worker with the printed texts and the classes' places in them (apps/texts): JSON files that pages load, no pages of its own. */
   texts: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The Worker with the data the phone app downloads (packages/app-data). */
+  app_data: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The Worker that searches the class notes by meaning and writes answers (apps/search). Absent: the sites search by words alone. */
+  search?: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The shared sign-in (yringler/torahlearningtools `apps/accounts`): `/sign-in?to=<address>` comes back to the address. */
+  accounts_host?: string;
+  /** Where the MCP server is (apps/search, `/mcp`), which the home page tells people to connect. */
+  mcp_host: string;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */
   report_url?: string | null;
+  /**
+   * The page that says what the sites cost and how to help pay; null while it takes no payments, and nothing links to it.
+   * Never shown inside our store apps: Google and Apple let only registered nonprofits take donations there.
+   */
+  support_url?: string | null;
   ui: UiLanguagePolicy;
 }
 
@@ -2573,13 +2600,16 @@ export interface GuideClip { id: RecordingId; s: number; e: number; role: 'main'
 
 export interface GuideBlock {
   key: string;
-  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside';
+  /** `text`: the text itself with the teacher's translation, in `phrases`; its `text` is null. */
+  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside' | 'text';
   title: TextPair | null;
   question: TextPair | null;
   /** Null when the whole thought is lost: then a clip has the role `unclear`. May hold `*italics*`. */
   text: TextPair | null;
   source: TextPair | null;
   audio: GuideClip[];
+  /** Of a `text`: its phrases in order, each with the words he puts it in; null where he reads it and goes on. */
+  phrases?: { he: string; tr: string | null }[];
 }
 
 export interface GuideSection {
@@ -2592,7 +2622,8 @@ export interface GuideSection {
   in_maamar: TextPair | null;
   /** The first printed words the section explains. */
   opening: string | null;
-  starts: { id: RecordingId; s: number };
+  /** Null when no class on it was recorded. */
+  starts: { id: RecordingId; s: number } | null;
   blocks: GuideBlock[];
 }
 
@@ -2600,8 +2631,11 @@ export interface GuideTerm { key: string; term: TextPair; gloss: TextPair }
 
 export interface GuideChapter {
   n: number;
+  /** Of a guide on a sefer: the chapter's subject. */
+  sid?: Sid;
   title: TextPair;
-  line: TextPair;
+  /** Null where the title says it all. */
+  line: TextPair | null;
   overview: TextPair;
   links: { site: string; url: string }[];
   /** Class time spent on this chapter. */
@@ -2617,7 +2651,10 @@ export interface Guide {
   site: string;
   slug: string;
   speaker_id: SpeakerId;
+  /** The maamar, or the sefer (`work:`), it is on. */
   piece_sid: Sid;
+  /** Whose it is, short: for a link beside another teacher's guide of the same sefer. */
+  by?: TextPair;
   title: TextPair;
   line: TextPair;
   overview: TextPair;
@@ -2625,6 +2662,48 @@ export interface Guide {
   /** `rough`: the transcript of this class is poor. */
   classes: { id: RecordingId; n: number; title: TextPair; rough: boolean }[];
   chapters: GuideChapter[];
+}
+
+// ---------------------------------------------------------------------------
+// line-guides.json: the study guides of a linked source, on the lines of the text (packages/data/src/linked.ts)
+// ---------------------------------------------------------------------------
+
+/** `LineGuide[]`; not in `DATA_FILES`: only the build of the phone app's data reads it. Absent without the linked sources' packages. */
+export const LINE_GUIDES_FILE = 'line-guides.json';
+
+/** The same guide as the `Guide` of this id, as the source has it: which lines of the text (`TextChapter`) each part is on, and when each phrase is said. */
+export interface LineGuide { id: string; speaker_id: SpeakerId; chapters: LineGuideChapter[] }
+export interface LineGuideChapter {
+  /** `FollowChapter.sec`. */
+  sec: string;
+  title: string;
+  overview: string;
+  /** The classes it is made of, in order: from when to when each is on this chapter, and the chapter (`sec`) it reads on into. */
+  classes: { id: RecordingId; s: number; e: number; on: string | null }[];
+  sections: { title: string; summary: string; passages: LinePassage[] }[];
+}
+export interface LineClip { id: RecordingId; s: number; e: number }
+export interface LinePassage {
+  /** Ids of lines of the chapter. */
+  lines: string[];
+  /** The guide has nothing on these lines: no class on them was recorded, or he only read them. */
+  skip?: 'no-recording' | 'read-only';
+  /** The text phrase by phrase. `en`: the teacher's words for it, with `at`, where he says them. */
+  phrases: { he: string; lines: string[]; en?: string; at?: LineClip }[];
+  blocks: LineBlock[];
+}
+export interface LineBlock {
+  kind: 'explanation' | 'mashal' | 'question' | 'keyPoint' | 'avodah' | 'digression' | 'recap' | 'story' | 'aside';
+  title?: string;
+  question?: string;
+  askedBy?: string;
+  /** May hold `*italics*` and `**bold**`. */
+  text: string;
+  audio: LineClip[];
+  /** Goes on in the paragraph of the block before it. */
+  join?: true;
+  /** Said elsewhere in the class, and put here for its subject. */
+  elsewhere?: true;
 }
 
 // ---------------------------------------------------------------------------

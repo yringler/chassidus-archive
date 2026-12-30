@@ -51,6 +51,7 @@ function about(ctx: Ctx, model: Model): string {
       'העמודים פועלים גם בלי JavaScript. השמע מושמע בעמוד, וכל הקלטה מקשרת גם לעמודה באתר המקור, חוץ מההקלטות מאוצר החסידות.',
     )}</p>` +
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
+    `<p>${ctx.ui('You can also search the classes from inside the AI you use, such as Claude or ChatGPT:', 'אפשר גם לחפש בשיעורים מתוך ה-AI שאתם משתמשים בו, כמו Claude או ChatGPT:')} <a href="https://${ctx.esc(model.site.sites.home.host)}/ai">${ctx.ui('how to connect it', 'איך מחברים')}</a>.</p>` +
     `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
     aiSetting(ctx) +
     `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li><li><a href="/about/privacy">${ctx.ui(...S.privacy)}</a></li></ul>`
@@ -131,29 +132,39 @@ const CONTACT = 'admin@torahlearningtools.com';
  * About link here, so the address stays, and the app's part changes with what the app does and with its answers in Play Console
  * (`store/play-answers.md` there).
  */
-function privacy(ctx: Ctx): string {
+function privacy(ctx: Ctx, model: Model): string {
+  const home = model.site.sites.home.host;
   const p = (en: string, he: string): string => `<p>${ctx.ui(en, he)}</p>`;
   const h = (id: string, en: string, he: string): string => `<h2 id="${id}">${ctx.ui(en, he)}</h2>`;
   return (
     `<h1>${ctx.ui(...S.privacy)}</h1>` +
     h('app', 'The Chassidus Archive app', 'האפליקציה Chassidus Archive') +
-    p('The app doesn’t collect any personal information. It has no accounts, no ads, no analytics and no tracking.', 'האפליקציה אינה אוספת שום מידע אישי. אין בה חשבונות, פרסומות, מדידת שימוש או מעקב.') +
+    p('Unless you sign in, the app doesn’t collect anything that says who you are. It has no ads, no analytics and no tracking.', 'אם לא נכנסתם לחשבון, האפליקציה אינה אוספת שום פרט מזהה. אין בה פרסומות, מדידת שימוש או מעקב.') +
     p(
-      'What you do in it stays on your device: favorites, what you heard and up to where, your settings, and the classes you downloaded. We never receive it. If your phone backs up its apps, that may be part of your own backup. Deleting the app deletes it from the device.',
-      'מה שאתם עושים בה נשאר במכשיר: מועדפים, מה ששמעתם ועד היכן, ההגדרות והשיעורים שהורדתם. המידע אינו מגיע אלינו. אם הטלפון מגבה את האפליקציות שלו, ייתכן שהמידע ייכלל בגיבוי שלכם. מחיקת האפליקציה מוחקת אותו מהמכשיר.',
+      'Without signing in, what you do in it stays on your device: goals, favorites, what you heard and up to where, your settings, and the classes you downloaded. We never receive it. If your phone backs up its apps, that may be part of your own backup. Deleting the app deletes it from the device.',
+      'בלי כניסה לחשבון, מה שאתם עושים בה נשאר במכשיר: יעדים, מועדפים, מה ששמעתם ועד היכן, ההגדרות והשיעורים שהורדתם. המידע אינו מגיע אלינו. אם הטלפון מגבה את האפליקציות שלו, ייתכן שהמידע ייכלל בגיבוי שלכם. מחיקת האפליקציה מוחקת אותו מהמכשיר.',
     ) +
     p(
-      'The catalog, the notes and the seforim are inside the app. It connects to the internet only to play or download a class, and the recording comes from wherever its source keeps it: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, or our own storage. As with any download, that server sees your device’s internet address and which recording was asked for. A link to a class’s page opens in your browser.',
-      'הקטלוג, הסיכומים והספרים נמצאים בתוך האפליקציה. היא מתחברת לאינטרנט רק כדי להשמיע או להוריד שיעור, וההקלטה מגיעה מהמקום שבו המקור שומר אותה: היכל מנחם, אוצר החסידות, זכרונות פון רבי׳ן, או האחסון שלנו. כמו בכל הורדה, השרת רואה את כתובת האינטרנט של המכשיר ואיזו הקלטה התבקשה. קישור לעמוד של שיעור נפתח בדפדפן.',
+      'Signing in is optional. If you do, we keep your email address, and your goals, what you marked done, your favorites, what you played lately, your place in each class and your listening settings, only to show them on your other devices. Downloads stay on the device. Signing out removes the account’s data from the device. You can delete the account, and everything in it, in the app (Account, Delete account) or at <a href="https://accounts.torahlearningtools.com/delete">accounts.torahlearningtools.com/delete</a>. More about it: <a href="https://torahlearningtools.com/privacy#account">the Torah Learning Tools account</a>.',
+      'הכניסה לחשבון היא רשות. אם נכנסתם, אנו שומרים את כתובת האימייל שלכם, ואת היעדים, מה שסימנתם כגמור, המועדפים, מה ששמעתם לאחרונה, המקום בכל שיעור והגדרות ההאזנה, רק כדי להציג אותם במכשירים האחרים שלכם. ההורדות נשארות במכשיר. יציאה מהחשבון מסירה את נתוני החשבון מהמכשיר. אפשר למחוק את החשבון וכל מה שבו באפליקציה (חשבון, מחיקת החשבון) או בכתובת <a href="https://accounts.torahlearningtools.com/delete">accounts.torahlearningtools.com/delete</a>. פרטים נוספים: <a href="https://torahlearningtools.com/privacy#account">חשבון Torah Learning Tools</a>.',
+    ) +
+    p(
+      'When you first open the app it downloads the catalog, the notes and the seforim from our own server and keeps them on the device, and later it downloads what is new in them. It also connects to the internet to play or download a class, and for a search inside the classes. The recording comes from wherever its source keeps it: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe, or our own storage. As with any download, that server sees your device’s internet address and which recording was asked for. What you type in the search is sent to our server, and through OpenRouter to Google’s language model, to find classes by meaning, with nothing that says who you are; our server keeps the result under those words for a day. If you sign in and ask for an answer with AI, your question is sent to Anthropic’s Claude, also with nothing that says who you are, and we keep for two months how many answers you had, not what you asked. If you report an answer, we keep it and its question for three months, without your name. A link to a class’s page opens in your browser.',
+      'בפתיחה הראשונה האפליקציה מורידה את הקטלוג, הסיכומים והספרים מהשרת שלנו ושומרת אותם במכשיר, ובהמשך היא מורידה את מה שהתחדש בהם. היא מתחברת לאינטרנט גם כדי להשמיע או להוריד שיעור, ולחיפוש בתוך השיעורים. ההקלטה מגיעה מהמקום שבו המקור שומר אותה: היכל מנחם, אוצר החסידות, זכרונות פון רבי׳ן, או האחסון שלנו. כמו בכל הורדה, השרת רואה את כתובת האינטרנט של המכשיר ואיזו הקלטה התבקשה. מה שאתם כותבים בחיפוש נשלח לשרת שלנו, ודרך OpenRouter למודל השפה של Google, כדי למצוא שיעורים לפי התוכן, בלי שום פרט מזהה; השרת שלנו שומר את התוצאה תחת אותן מילים ליום אחד. אם נכנסתם לחשבון וביקשתם תשובה של AI, השאלה נשלחת ל־Claude של Anthropic, גם היא בלי שום פרט מזהה, ואנו שומרים במשך חודשיים כמה תשובות קיבלתם, ולא מה שאלתם. אם דיווחתם על תשובה, אנו שומרים אותה ואת השאלה שלה במשך שלושה חודשים, בלי שמכם. קישור לעמוד של שיעור נפתח בדפדפן.',
     ) +
     h('site', 'This website', 'האתר הזה') +
     p(
-      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. Recordings come from the same places as in the app.',
-      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. To find classes by meaning, the words you search for are sent through OpenRouter to Google’s language model, with nothing that says who you are. If you sign in and ask for an answer with AI, your question is sent to Anthropic, also with nothing that says who you are, and we keep for two months how many answers you had, not what you asked. If you report an answer, we keep it and its question for three months, without your name. Recordings come from the same places as in the app.',
+      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. כדי למצוא שיעורים לפי התוכן, המילים שאתם מחפשים נשלחות דרך OpenRouter למודל השפה של Google, בלי שום פרט מזהה. אם התחברתם וביקשתם תשובה של AI, השאלה נשלחת ל־Anthropic, גם היא בלי שום פרט מזהה, ואנו שומרים במשך חודשיים כמה תשובות קיבלתם, ולא מה שאלתם. אם דיווחתם על תשובה, אנו שומרים אותה ואת השאלה שלה במשך שלושה חודשים, בלי שמכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+    ) +
+    h('ai', 'The archive in your own AI', 'הארכיון בתוך ה-AI שלכם') +
+    p(
+      `If you connect the archive to an AI such as Claude or ChatGPT (<a href="https://${ctx.esc(home)}/ai">how</a>), that AI sends our server the words it searches for and the classes and texts it opens. It doesn’t tell us who you are, and you don’t sign in here. To find classes by meaning, the words of a search are sent through OpenRouter to Google’s language model, and our server keeps the result under those words for a day. What you write to the AI, and what it answers, is between you and its maker, under its own privacy policy.`,
+      `אם חיברתם את הארכיון ל-AI כמו Claude או ChatGPT (<a href="https://${ctx.esc(home)}/ai">איך</a>), אותו AI שולח לשרת שלנו את המילים שהוא מחפש ואת השיעורים והטקסטים שהוא פותח. הוא אינו מוסר לנו מי אתם, ואין כאן התחברות. כדי למצוא שיעורים לפי התוכן, מילות החיפוש נשלחות דרך OpenRouter למודל השפה של Google, והשרת שלנו שומר את התוצאה תחת אותן מילים ליום אחד. מה שאתם כותבים ל-AI, ומה שהוא עונה, הוא ביניכם לבין החברה שמפעילה אותו, לפי מדיניות הפרטיות שלה.`,
     ) +
     h('contact', 'Questions', 'שאלות') +
     `<p>${ctx.ui('Write to', 'כתבו אל')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>` +
-    p('Last changed December 25, 2026.', 'עודכן לאחרונה ב־25 בדצמבר 2026.')
+    p('Last changed December 30, 2026.', 'עודכן לאחרונה ב־30 בדצמבר 2026.')
   );
 }
 

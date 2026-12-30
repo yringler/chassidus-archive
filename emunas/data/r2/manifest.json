@@ -1,0 +1,14 @@
+{
+ "dataset":"r2",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":105,
+ "bytes":25049,
+ "fields":["key","kind","id","r2_key","public_url","bytes","mime"],
+ "built_by":"emunas/scripts/build.py",
+ "shards":[
+  {"file":"ids-9751024125-1082698431797.jsonl","rows":105,"key_min":9751024125,"key_max":1082698431797,"bytes":25049,"sha256":"3e43343c82d1079f136ea46c47584f4a4acc7b01b7f2dfcaf19ad3869664f68a"}
+ ]
+}

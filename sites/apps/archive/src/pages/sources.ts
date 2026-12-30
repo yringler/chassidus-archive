@@ -3,7 +3,7 @@
  *
  * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
  * counts of chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn's chazaras, the copied Google Drives (with the channels of
- * two of them) and Rabbi Chaim Dalfin's channel, whose catalogues have no tree here; then the students' archives, whose trees are
+ * two of them), Rabbi Chaim Dalfin's channel, Emunas and Shaar HaYichud Resources, whose catalogues have no tree here; then the students' archives, whose trees are
  * `/teachers/<name>`. Every source with rows has a section here (owner, 2026-12-26: "All sources should be on sources").
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
@@ -172,8 +172,10 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const chasidut = listed('chasidut');
   const youtube = listed('ytchassidus');
   const chazaras = listed('yoelchazara');
-  const drives = DRIVE_SRCS.filter((s) => s !== 'dalfin').map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
+  const drives = DRIVE_SRCS.filter((s) => s !== 'dalfin' && s !== 'emunas' && s !== 'shaarhayichud').map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const dalfin = listed('dalfin');
+  const emunas = listed('emunas');
+  const shaar = listed('shaarhayichud');
   const students = (['gurari', 'baras', 'mgourarie'] as const).map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
@@ -245,6 +247,26 @@ function index(model: Model, ctx: Ctx, path: string): string {
             'השיעורים של הרב חיים דלפין, שהועתקו מ<a href="https://www.youtube.com/@rabbidalfin2301" rel="noopener external">ערוץ היוטיוב שלו</a>: תניא, דרך מצוותיך, מאמרים, התוועדויות ועוד. כל שיעור מתויק כאן לפי הספר והסדרה, כפי שהם רשומים ברשימת ההשמעה ובכותרת, ומקשר לסרטון ביוטיוב.',
           )}</p>` +
             `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=dalfin'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(dalfin)}</span></li></ul>`,
+        )
+      : '') +
+    (shaar
+      ? section(
+          ctx.ui(...SRC_NAMES.shaarhayichud),
+          `<p>${ctx.ui(
+            'Classes in English on Shaar HaYichud, the Mitteler Rebbe’s sefer on hisbonenus, by Rabbi Benyamin Walters and Rabbi Yossi Markel, from <a href="https://www.shaarhayichudresources.com/" rel="noopener external">Shaar HaYichud Resources</a>. They play from there, and each links to its page. The sefer has <a href="' + ctx.esc(`https://${model.site.sites.mini.host}/shaar-hayichud/`) + '">a collection of its own</a>, with the text and a study guide.',
+            'שיעורים באנגלית על שער היחוד, ספרו של אדמו״ר האמצעי על ההתבוננות, מאת הרב בנימין וואלטערס והרב יוסי מרקל, מ<a href="https://www.shaarhayichudresources.com/" rel="noopener external">Shaar HaYichud Resources</a>. הם מושמעים משם, וכל שיעור מקשר לעמודו. לספר יש <a href="' + ctx.esc(`https://${model.site.sites.mini.host}/shaar-hayichud/`) + '">אוסף משלו</a>, עם הטקסט ומדריך לימוד.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=shaarhayichud'))}">${ctx.ui('Every class from Shaar HaYichud Resources, in Explore', 'כל השיעורים מ־Shaar HaYichud Resources, בסייר')}</a> <span class="count">${ctx.count(shaar)}</span></li></ul>`,
+        )
+      : '') +
+    (emunas
+      ? section(
+          ctx.ui(...SRC_NAMES.emunas),
+          `<p>${ctx.ui(
+            'The classes on Tanya of Harav Moshe Wolfson zt"l, in English and in Yiddish, from <a href="https://library.emunas.com/" rel="noopener external">Emunas</a>, the site of his shiurim. They play from there, with that site’s notes on each class, and each links to its page, which has more. His shiurim on other subjects are only on Emunas.',
+            'שיעורי התניא של הגה"צ רבי משה וולפסון זצ"ל, באנגלית וביידיש, מ<a href="https://library.emunas.com/" rel="noopener external">Emunas</a>, האתר של שיעוריו. הם מושמעים משם, עם הסיכומים שהאתר הכין לכל שיעור, וכל שיעור מקשר לעמודו, ובו עוד. שיעוריו בנושאים אחרים נמצאים רק באתר Emunas.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=emunas'))}">${ctx.ui('Every class from Emunas, in Explore', 'כל השיעורים מאתר Emunas, בסייר')}</a> <span class="count">${ctx.count(emunas)}</span></li></ul>`,
         )
       : '') +
     (students.length

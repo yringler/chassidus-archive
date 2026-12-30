@@ -8,7 +8,7 @@ Columns:
   hm_category_ids     HM: the item's categories; otzer: null
   title               otzer attachment title; HM item title
   speaker_id, speaker_method   otzer: the class's speaker (term | override | none); orphans: by presenter
-                      name (presenter); HM: the item's author's speaker (author | override | none)
+                      name (presenter) or by its title (override); HM: the item's author's speaker (author | folder | override | none)
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
   spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
                       `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14), `override`
@@ -81,6 +81,7 @@ import hm_category_facts as hcf
 import ids
 import norm
 import pieces as pieces_mod
+import authors
 import class_titles
 import courses
 import dates
@@ -211,6 +212,7 @@ def run(ctx):
     media = inp.by_key('oz_media')
     of_class = ctx.state['speakers.of_class']
     of_item = ctx.state['speakers.of_item']
+    of_media = ctx.state['speakers.of_media']
     oz_f = ctx.state['subjects.otzer_facets']
     hm_f = ctx.state['subjects.item_facets']
     cl_of = ctx.state['clusters.of_rid']
@@ -239,6 +241,8 @@ def run(ctx):
         c = xref.oz_class_of(r)
         if c is not None and c in of_class:
             spk, sm = of_class[c]
+        elif of_media.get(oid, (None, 'none'))[1] == 'override':
+            spk, sm = of_media[oid]
         else:
             spk = ctx.state['matches.speaker'].get(oid)
             sm = 'presenter' if spk is not None else 'none'
@@ -360,8 +364,12 @@ def run(ctx):
     ty_rows = tanya_portions(ctx, rows)
 
     # ---- data gaps 3, 9, 13, 15, 16, 17 (team 3): per-recording facts, each with its method (rec_facts.py)
-    ctx.emit('recording_facts', rec_facts.apply(ctx, rows), 'rid')
+    facts = rec_facts.apply(ctx, rows)
     # ---- end team 3
+    # 2026-12-30: whose Sefer HaMaamarim, Sefer HaSichos and kuntresim (authors.py): the Rebbe's own work on every row,
+    # before classes, courses and series spans read it
+    authors.apply(ctx, rows, facts)
+    ctx.emit('recording_facts', facts, 'rid')
     # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
     # (series_order.positions), courses (courses.py).
     # After team 3's rec_facts: classes order otzer parts by its corrected part_no. Begin block. ----

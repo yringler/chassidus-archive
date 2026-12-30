@@ -2,7 +2,7 @@
 
     python3 -I ytchassidus/scripts/overlap.py      (from the monorepo root, after build.py; about 30 s)
 
-Reads ytchassidus/data/items (+ data/new_speakers.json) and the committed data of every source with per-item durations:
+Reads ytchassidus/data/items (+ data/new_speakers) and the committed data of every source with per-item durations:
   otzer, hm   unified/data/recordings (src, duration_s, speaker_id, rid, title) + unified/data/recording_dates
   chasidut    chasidut/data/items (duration_s, unified_speaker_id, key, title_he, added) + chasidut/data/overlap_items
               (which chasidut items otzer/HM hold) + chasidut/data/hm_pass (calibration)
@@ -257,7 +257,7 @@ def direction(lo, hi, cand):
 
 def yspk(y):
     """The video's speaker: a unified speaker id, 'new:<k>' for a teacher the archive has no speaker for
-    (items.new_speaker, data/new_speakers.json), or None."""
+    (items.new_speaker, data/new_speakers), or None."""
     if y['speaker_id'] is not None:
         return y['speaker_id']
     return f"new:{y['new_speaker']}" if y.get('new_speaker') is not None else None
@@ -277,9 +277,8 @@ def run():
     P = load_sources()
     idx = {src: {c['id']: c for c in P[src]} for src in SOURCES}
     names = {r['speaker_id']: r['name_en'] for r in rd('unified/data/speakers')}
-    nsp = os.path.join(PROJ, 'data', 'new_speakers.json')
-    if os.path.exists(nsp):
-        for r in json.load(open(nsp, encoding='utf-8')):
+    if os.path.isdir(os.path.join(PROJ, 'data', 'new_speakers')):
+        for r in rd('ytchassidus/data/new_speakers'):
             names[f"new:{r['new_speaker']}"] = (r['name_en'] or r['name_he']) + ' (not in the archive)'
     ch_status = {r['key']: r for r in rd('chasidut/data/overlap_items')}
     by_n = {y['n']: y for y in yt}

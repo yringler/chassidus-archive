@@ -18,7 +18,7 @@ Speakers over 250 counted hours are considered for their own site (AGENTS.md "Sp
 |---|---|---|
 | All | `speaker(77)` canonical | 503 rec / 282 h (pipeline d1-13; 591 raw); HM 298, otzer 205 (572 / 319 h before the tier-A pairing) |
 | Samach-Vav | `has(work,"work:hemshech_samach_vav")` | 176 rec / 91 h (219 / 114 h before the pairing); 10 of the 42 maamarim of `hemshechim.json` (nos. 1, 7, 8, 11, 12, 13, 14, 19, 26, 33) |
-| Sefer HaMaamarim 5665 | `has(section,"sec:sefer_hamaamarim:rashab:5665")` | **[V]** 73 rec / 50 h; 4 maamarim |
+| Sefer HaMaamarim 5665 | `has(section,"sec:sefer_hamaamarim_rashab:5665")` | **[V]** 73 rec / 50 h; 4 maamarim |
 | The Rebbe's maamarim | `has(work,"work:sefer_hamaamarim_melukat")`, not the two above | **[V]** 204 rec / 109 h; 19 maamarim + 5 rows with no piece |
 | Tanya | `has(work,"work:tanya")`, not the above | **[V]** 55 rec / 33 h; Shaar HaYichud in 3 series (HM 686: 20, HM 687: 15, otzer 1005724: 15), Igeres HaTeshuva ch. 1 (HM 655: 2, otzer 1012862: 3) |
 | More | none of the above | **[V]** 21 rec / 14 h: 13 farbrengen parts in 5 events (`hm_event.label`), Derech Mitzvosecha 2, Torah Or 2, 4 short talks (HM class "שיעורים מיוחדים") |

@@ -115,13 +115,13 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const guides = read<Guide[]>(GUIDES_FILE);
     check(C.arr(C.GuideC), guides, GUIDES_FILE);
     for (const g of guides) {
-      if (!pieces.some((p) => p.sid === g.piece_sid)) bad(`${GUIDES_FILE}: ${g.id}: no piece ${g.piece_sid}`);
+      if (!pieces.some((p) => p.sid === g.piece_sid) && !subjects.some((s) => s.facet === 'work' && s.sid === g.piece_sid)) bad(`${GUIDES_FILE}: ${g.id}: no piece or work ${g.piece_sid}`);
       const mine = new Set(g.classes.map((c) => c.id));
       for (const c of g.chapters) {
         const keys = new Set(c.sections.map((s) => s.key));
         for (const q of c.questions) if (!keys.has(q.section)) bad(`${GUIDES_FILE}: ${g.id} ${c.n}: no section ${q.section}`);
         for (const b of c.sections.flatMap((s) => s.blocks)) {
-          if (!b.text && !b.audio.some((a) => a.role === 'unclear')) bad(`${GUIDES_FILE}: ${b.key} has neither text nor an unclear clip`);
+          if (!b.text && !b.phrases?.length && !b.audio.some((a) => a.role === 'unclear')) bad(`${GUIDES_FILE}: ${b.key} has neither text nor an unclear clip`);
           for (const a of b.audio) if (!mine.has(a.id) || a.e <= a.s) bad(`${GUIDES_FILE}: ${b.key}: clip ${a.id} ${a.s}-${a.e}`);
         }
       }
@@ -162,6 +162,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (c.first !== details.length || p !== `recordings/detail/${String(c.chunk).padStart(3, '0')}.json`) bad(`${p}: chunk or first out of order`);
     details.push(...c.rows);
   }
+  // Every class has a spoken language, and only a song has none (owner, 2026-12-30). A row without one is in no language's
+  // list on the sites, and in every one in the app. The fix is upstream: transcripts/scripts/settle_open.py.
+  const mute = details.filter((r) => !r.spoken_lang && r.spoken_lang_method !== 'none_niggun' && r.play);
+  if (mute.length) bad(`${mute.length} recordings with audio have no spoken language (${mute.slice(0, 10).map((r) => r.id).join(', ')}): run transcripts/scripts/settle_open.py (transcripts/docs/language.md#settled)`);
   const speakerSlices = expected.filter((x) => x.startsWith('slices/speaker/'));
   const workSlices = expected.filter((x) => x.startsWith('slices/work/'));
   for (const p of speakerSlices) check(C.SpeakerSliceC, read(p), p);

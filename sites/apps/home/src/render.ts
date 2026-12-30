@@ -1,5 +1,5 @@
 /**
- * The landing page's templates: `/` (index.html), `/about` (about.html), `/download` (download.html) and the 404.
+ * The landing page's templates: `/` (index.html), `/about` (about.html), `/ai` (ai.html), `/download` (download.html) and the 404.
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
 import { STUDY_AIDS_NAME, STUDY_AIDS_PATH, STUDY_PARTS } from '@tlt/data/aids';
@@ -21,11 +21,16 @@ export interface Assets {
   downloadScript: string;
   /** The language switch HTML (from @tlt/ui). */
   langSwitch: string;
+  /** Path of the phone app's icon. */
+  appIcon: string;
   /** Path of the Open Graph image. */
   ogImage: string;
 }
 
-type Page = 'home' | 'about' | 'download' | 'notfound';
+/** The phone app on Google Play (lessons2, `apps/chassidus_archive`). */
+export const APP_URL = 'https://play.google.com/store/apps/details?id=com.torahlearningtools.archive';
+
+type Page = 'home' | 'about' | 'ai' | 'download' | 'notfound';
 
 const GROUPS: Record<MiniGroup, [string, string]> = {
   daily: ['Every day', 'לימוד יומי'],
@@ -85,12 +90,14 @@ const WHEEL =
 function head(m: PageModel, a: Assets, page: Page): string {
   const home = host(m, 'home');
   const name = m.config.sites.home.name;
-  const path = page === 'about' ? '/about' : page === 'download' ? '/download' : '/';
+  const path = page === 'about' ? '/about' : page === 'ai' ? '/ai' : page === 'download' ? '/download' : '/';
   const canonical = url(home, path);
   const title =
     page === 'about'
       ? `About · ${name.en}`
-      : page === 'download'
+      : page === 'ai'
+        ? `Search the classes with your own AI · ${name.en}`
+        : page === 'download'
         ? `Chassidus Shiurim Downloader · ${name.en}`
         : page === 'notfound'
           ? `Page not found · ${name.en}`
@@ -98,7 +105,9 @@ function head(m: PageModel, a: Assets, page: Page): string {
   const desc =
     page === 'download'
       ? 'A free program for Windows, Mac and Linux: find shiurim in the Chassidus archive by sefer, speaker, series or search, tick the ones you want and download them to your computer as MP3s.'
-      : `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
+      : page === 'ai'
+        ? 'Connect the Chassidus Shiurim Archive to Claude, ChatGPT or another AI. It searches inside the classes, opens their notes and links you to the minute. Free, with no account here.'
+        : `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
   const og = url(home, a.ogImage);
   const ld = {
     '@context': 'https://schema.org',
@@ -161,7 +170,21 @@ function searchForm(m: PageModel, id: string): string {
   );
 }
 
-function hero(m: PageModel): string {
+/** The phone app, in the hero: beside the text, or under the heading on a narrow screen. Hidden inside our own apps (build.ts `APP_SNIPPET`). */
+function appCard(a: Assets): string {
+  return (
+    `<aside class="app app-promo" aria-labelledby="h-app">` +
+    `<img src="${esc(a.appIcon)}" width="64" height="64" alt="">` +
+    `<div><h2 id="h-app">${t('Get the Chassidus Archive app', 'אפליקציית Chassidus Archive')}</h2>` +
+    `<p>${t(
+      'Listen with the screen off, download shiurim to hear without a connection, and learn the seforim inside. Free.',
+      'האזנה גם כשהמסך כבוי, הורדת שיעורים להאזנה בלי חיבור, והספרים עצמם בפנים. בחינם.',
+    )}</p></div>` +
+    `<a class="app-get" href="${esc(APP_URL)}">${t('Get it on Google Play', 'להורדה ב-Google Play')}</a></aside>`
+  );
+}
+
+function hero(m: PageModel, a: Assets): string {
   const c = m.counts;
   const from = sourceList(m.manifest.counts.by_src);
   const fromHe = sourceList(m.manifest.counts.by_src, { hePrefix: 'מ' }).he;
@@ -169,6 +192,7 @@ function hero(m: PageModel): string {
   return (
     `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
     `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
+    appCard(a) +
     `<p class="lead">${t(
       `Recorded classes from ${from.en}, gathered into one library you can search, browse and listen to.`,
       `שיעורים מוקלטים ${fromHe}, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.`,
@@ -239,6 +263,22 @@ function studyAids(m: PageModel): string {
     `<div><h2 id="h-aids"><a href="${esc(page)}">${t(...STUDY_AIDS_NAME)}${icon('arrow', 'fwd')}</a></h2>` +
     `<p>${t('Made by AI from the recordings, to make a class easier to follow. The spoken shiur is the authority.', 'נעשו בבינה מלאכותית מתוך ההקלטות, כדי להקל על ההאזנה. הקובע הוא השיעור עצמו.')}</p></div>` +
     `<ul>${m.study.parts.map((p) => `<li><a href="${esc(`${page}#${p}`)}">${t(STUDY_PARTS[p][0], STUDY_PARTS[p][1])}</a></li>`).join('')}</ul>` +
+    `</div></section>`
+  );
+}
+
+const AI_NAME = ['Search with your own AI', 'חיפוש עם ה-AI שלכם'] as const;
+
+/** The archive inside the AI a visitor already uses (`/ai`). Hidden inside our own apps, where the AI's site doesn't open. */
+function ownAi(): string {
+  return (
+    `<section class="aids own-ai app-promo wrap" aria-labelledby="h-own-ai"><div class="aids-in">` +
+    `<div><h2 id="h-own-ai"><a href="/ai">${t(...AI_NAME)}${icon('arrow', 'fwd')}</a></h2>` +
+    `<p>${t(
+      'Connect the archive to Claude or ChatGPT, and it can look inside the classes for you and link you to the minute.',
+      'מחברים את הארכיון ל-Claude או ל-ChatGPT, והוא מחפש בשבילכם בתוך השיעורים ומקשר לדקה המדויקת.',
+    )}</p></div>` +
+    `<ul><li><a href="/ai#claude">Claude</a></li><li><a href="/ai#chatgpt">ChatGPT</a></li><li><a href="/ai#other">${t('Another AI', 'AI אחר')}</a></li><li><a href="/ai#ask">${t('What to ask', 'מה לשאול')}</a></li></ul>` +
     `</div></section>`
   );
 }
@@ -445,6 +485,8 @@ function footer(m: PageModel): string {
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
     `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +
+    `<a class="app-promo" href="/ai">${t(...AI_NAME)}</a>` +
+    `<a class="app-promo" href="${esc(APP_URL)}">${t('Android app', 'אפליקציה לאנדרואיד')}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
     `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
@@ -472,7 +514,7 @@ export function renderIndex(m: PageModel, a: Assets): string {
     m,
     a,
     'home',
-    hero(m) + todayStrip(m) + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
+    hero(m, a) + todayStrip(m) + ownAi() + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
     `<script>${a.todayScript}</script>`,
   );
 }
@@ -491,12 +533,96 @@ export function renderAbout(m: PageModel, a: Assets): string {
       `This page is the front door. <a href="${esc(url(arch))}">The Archive</a> gives every recording its own page; <a href="${esc(url(host(m, 'explore')))}">Explore</a> shows the same recordings as a map; <a href="${esc(url(host(m, 'mini')))}">Collections</a> are small sites built around one way of learning. The interface is in English or Hebrew on all four, and the choice carries from one to the next.`,
       `זה שער הכניסה. <a href="${esc(url(arch))}">הארכיון</a> נותן לכל הקלטה עמוד משלה; <a href="${esc(url(host(m, 'explore')))}">הסייר</a> מציג את אותן ההקלטות כמפה; <a href="${esc(url(host(m, 'mini')))}">האוספים</a> הם אתרים קטנים שכל אחד בנוי סביב דרך לימוד אחת. הממשק באנגלית או בעברית בכל הארבעה, והבחירה עוברת מאתר לאתר.`,
     )}</p></div>` +
+    `<div class="app-promo"><h2>${t(...AI_NAME)}</h2><p>${t(
+      'You can connect the archive to Claude, ChatGPT or another AI that takes connectors. It then searches the classes, opens their notes and reads the seforim here while it answers you, and links each class it used. It runs on your own account with that AI; here it is free and needs no account. <a href="/ai">How to connect it</a>.',
+      'אפשר לחבר את הארכיון ל-Claude, ל-ChatGPT או ל-AI אחר שמקבל מחברים. בזמן שהוא עונה לכם הוא מחפש בשיעורים, פותח את הסיכומים שלהם וקורא כאן בספרים, ומקשר לכל שיעור שהשתמש בו. הוא פועל בחשבון שלכם אצל אותו AI; כאן זה בחינם ובלי חשבון. <a href="/ai">איך מחברים</a>.',
+    )}</p></div>` +
     `<div><h2>${t('Open data', 'נתונים פתוחים')}</h2><p>${t(
       `The catalog behind the sites is published as JSON, starting from <a href="${esc(url(arch, '/data/v1/manifest.json'))}">manifest.json</a>. Data build <code>${esc(m.build)}</code>.`,
       `הקטלוג שמאחורי האתרים מתפרסם כ-JSON, החל מ-<a href="${esc(url(arch, '/data/v1/manifest.json'))}">manifest.json</a>. גרסת נתונים <code>${esc(m.build)}</code>.`,
     )}</p></div>` +
     `</div></section>`;
   return shell(m, a, 'about', main);
+}
+
+/**
+ * `/ai` (ai.html): how to connect the archive's MCP server (apps/search, README.md#mcp) to an AI, step by step. The names of
+ * buttons are those of the AIs' own help pages on 2026-12-30; when they move, this page moves with them.
+ */
+export function renderAi(m: PageModel, a: Assets): string {
+  const address = `<code class="ai-url" dir="ltr">${esc(url(m.config.mcp_host, '/mcp'))}</code>`;
+  const n = m.study.notes;
+  const step = (en: string, he: string): string => `<li>${t(en, he)}</li>`;
+  const ask = (en: string, he: string): string => `<li>${t(`“${en}”`, `״${he}״`)}</li>`;
+  const main =
+    `<section class="page dl ai wrap" aria-labelledby="h-page">` +
+    `<p class="kicker">${t('For Claude, ChatGPT and others', 'ל-Claude, ל-ChatGPT ולאחרים')}</p>` +
+    `<h1 id="h-page">${t('Search the classes with your own AI', 'חיפוש בשיעורים עם ה-AI שלכם')}</h1>` +
+    `<p class="lead">${t(
+      'Connect the archive once, and the AI you already use can look inside the classes while it answers you. It gives you links that open a class at the minute it speaks about your question.',
+      'מחברים את הארכיון פעם אחת, וה-AI שאתם כבר משתמשים בו יכול לחפש בתוך השיעורים בזמן שהוא עונה לכם. הוא נותן קישורים שפותחים את השיעור בדקה שבה מדברים על השאלה שלכם.',
+    )}</p>` +
+    `<div class="ai-address"><h2 id="address">${t('The address to connect', 'הכתובת לחיבור')}</h2><p>${address}</p>` +
+    `<p>${t('It is free, and you don’t sign in to anything here.', 'זה בחינם, ואין צורך להתחבר כאן לחשבון.')}</p></div>` +
+    `<nav class="dl-toc" aria-label="On this page"><a href="#claude">Claude</a><a href="#chatgpt">ChatGPT</a>` +
+    `<a href="#other">${t('Another AI', 'AI אחר')}</a><a href="#ask">${t('What to ask', 'מה לשאול')}</a><a href="#know">${t('Good to know', 'כדאי לדעת')}</a></nav>` +
+    `<div class="dl-body"><div class="dl-prose">` +
+    `<h2 id="claude">Claude</h2><ol class="dl-steps">` +
+    step(
+      `On a computer, open <a href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, the ${OS('Connectors')} page.`,
+      `במחשב, פותחים את <a href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</a>, עמוד ${OS('Connectors')}.`,
+    ) +
+    step(`Click ${OS('+ Add')}, then ${OS('Add custom connector')}.`, `לוחצים ${OS('+ Add')} ואז ${OS('Add custom connector')}.`) +
+    step(`Paste the address above and click ${OS('Continue')}.`, `מדביקים את הכתובת שלמעלה ולוחצים ${OS('Continue')}.`) +
+    step(`If it asks how to sign in, choose ${OS('No sign-in')}. Click ${OS('Add')}.`, `אם נשאלים איך להתחבר, בוחרים ${OS('No sign-in')}. לוחצים ${OS('Add')}.`) +
+    step(
+      `In a chat, click the ${OS('+')} at the bottom, then ${OS('Connectors')}, and check that the archive is on.`,
+      `בשיחה, לוחצים על ${OS('+')} שלמטה, אחר כך ${OS('Connectors')}, ובודקים שהארכיון מופעל.`,
+    ) +
+    `</ol><p>${t(
+      'It works on every plan. A free account can have one connector of this kind. After that it is in the Claude app on your phone too. In a Team or Enterprise account an owner adds it first, in the organization’s settings.',
+      'זה פועל בכל המסלולים. בחשבון חינמי אפשר להוסיף מחבר אחד כזה. אחר כך הוא נמצא גם באפליקציה של Claude בטלפון. בחשבון Team או Enterprise בעל החשבון מוסיף אותו קודם, בהגדרות הארגון.',
+    )}</p>` +
+    `<h2 id="chatgpt">ChatGPT</h2><ol class="dl-steps">` +
+    step(
+      `On a computer, open <a href="https://chatgpt.com/">chatgpt.com</a> and go to ${OS('Plugins')}. Click the plus button, then ${OS('Add custom MCP server')}.`,
+      `במחשב, פותחים את <a href="https://chatgpt.com/">chatgpt.com</a> ועוברים אל ${OS('Plugins')}. לוחצים על כפתור הפלוס ואז ${OS('Add custom MCP server')}.`,
+    ) +
+    step('Give it a name, such as “Chassidus archive”, and paste the address above.', 'נותנים לו שם, למשל ״Chassidus archive״, ומדביקים את הכתובת שלמעלה.') +
+    step(
+      `Under ${OS('Authentication')} choose ${OS('No authentication')}. ChatGPT warns about every server that is added by hand; read it, and accept if you agree.`,
+      `תחת ${OS('Authentication')} בוחרים ${OS('No authentication')}. ChatGPT מזהיר על כל שרת שמוסיפים ביד; קוראים, ומאשרים אם מסכימים.`,
+    ) +
+    step(`Click ${OS('Create as a plugin')} and install it from your own plugins.`, `לוחצים ${OS('Create as a plugin')} ומתקינים אותו מתוך התוספים שלכם.`) +
+    step(`In a chat, type ${OS('@')} and pick it.`, `בשיחה, כותבים ${OS('@')} ובוחרים אותו.`) +
+    `</ol><p>${t(
+      `Don’t see it? Turn on ${OS('Developer mode')} in ${OS('Settings → Security and login')}. Not every ChatGPT account has this, and in a workspace the administrator decides.`,
+      `לא רואים את זה? מפעילים ${OS('Developer mode')} תחת ${OS('Settings → Security and login')}. לא בכל חשבון ChatGPT זה קיים, ובחשבון של ארגון המנהל מחליט.`,
+    )}</p>` +
+    `<h2 id="other">${t('Another AI', 'AI אחר')}</h2><p>${t(
+      'Any AI program that takes a remote MCP server can use it. Give it the address above, with no sign-in. The transport is “streamable HTTP”.',
+      'כל תוכנת AI שמקבלת שרת MCP מרוחק יכולה להשתמש בו. נותנים לה את הכתובת שלמעלה, בלי התחברות. סוג התעבורה הוא ״streamable HTTP״.',
+    )}</p>` +
+    `<h2 id="ask">${t('What to ask', 'מה לשאול')}</h2><p>${t('Ask as you would ask a friend who knows the archive. If it answers without looking, tell it to search the archive.', 'שואלים כמו ששואלים חבר שמכיר את הארכיון. אם הוא עונה בלי לחפש, אומרים לו לחפש בארכיון.')}</p><ul class="ai-ask">` +
+    ask('Why do foreign thoughts come during davening? Find me classes that explain it.', 'למה באות מחשבות זרות באמצע התפילה? מצא לי שיעורים שמסבירים את זה.') +
+    ask('I’m learning Tanya chapter 32. Which classes in English teach it, and where do they reach the third paragraph?', 'אני לומד תניא פרק לב. אילו שיעורים בעברית מלמדים אותו, ואיפה הם מגיעים לפסקה השלישית?') +
+    ask('Make me a list of three classes on bitachon to hear this week, with what each one covers.', 'תכין לי רשימה של שלושה שיעורים על ביטחון לשמוע השבוע, ומה יש בכל אחד.') +
+    ask('Open the notes on this class and tell me which part to hear if I have ten minutes.', 'פתח את הסיכום של השיעור הזה ותגיד לי איזה חלק לשמוע אם יש לי עשר דקות.') +
+    `</ul></div><aside class="dl-aside" id="know" aria-label="Good to know">` +
+    `<div class="dl-card"><h2>${t('Listen to the class', 'שומעים את השיעור')}</h2><p>${t(
+      'The notes it reads were written by AI from the recordings, and your AI then puts them in its own words. Both can be mistaken. The spoken shiur is the authority, so open the link. For a halachic question ask a rav.',
+      'הסיכומים שהוא קורא נכתבו בבינה מלאכותית מתוך ההקלטות, וה-AI שלכם מנסח אותם שוב במילים שלו. בשניהם ייתכנו טעויות. הקובע הוא השיעור עצמו, לכן פתחו את הקישור. בשאלה הלכתית שואלים רב.',
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('What it can find', 'מה הוא יכול למצוא')}</h2><p>${t(
+      `It can look up every recording by speaker, sefer, date and title${n ? `. Inside the class it can look only where there are notes, ${num(n)} recordings so far, and more are added` : ', and look inside those that have notes'}. It can also read Tanya, Torah Or, Likkutei Torah and more of the seforim.`,
+      `הוא יכול לאתר כל הקלטה לפי מגיד שיעור, ספר, תאריך וכותרת${n ? `. בתוך השיעור הוא מחפש רק היכן שיש סיכום, ${num(n)} הקלטות עד כה, ונוספים עוד` : ', ולחפש בתוך אלה שיש להן סיכום'}. הוא יכול גם לקרוא בתניא, בתורה אור, בלקוטי תורה ובספרים נוספים.`,
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('Your privacy', 'הפרטיות שלכם')}</h2><p>${t(
+      `Your AI sends us the words it searches for and what it opens, and nothing about who you are. Your chat stays between you and that AI, under its own terms. It can only read here; it can’t change anything. <a href="${esc(url(host(m, 'archive'), '/about/privacy#ai'))}">More on privacy</a>.`,
+      `ה-AI שלכם שולח אלינו את המילים שהוא מחפש ומה הוא פותח, ולא שום פרט על מי שאתם. השיחה נשארת ביניכם לבינו, לפי התנאים שלו. הוא יכול רק לקרוא כאן, ולא לשנות דבר. <a href="${esc(url(host(m, 'archive'), '/about/privacy#ai'))}">עוד על פרטיות</a>.`,
+    )}</p></div>` +
+    `</aside></div></section>`;
+  return shell(m, a, 'ai', main);
 }
 
 export function renderNotFound(m: PageModel, a: Assets): string {

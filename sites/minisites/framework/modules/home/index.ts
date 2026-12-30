@@ -1,7 +1,7 @@
 /**
  * home: hero, "continue listening", doors, featured shelves, a teachers strip.
  * params:
- *   doors?:   [{ href: "/likkutei-amarim/", label: {he,en}, sub?: {he,en}, where?: expr }]  (count from `where`)
+ *   doors?:   [{ href: "/likkutei-amarim/", label: {he,en}, sub?: {he,en}, where?: expr, hide_empty?: true }]  (count from `where`; hide_empty: no door while it selects nothing)
  *   shelves?: [{ title: {he,en}, where?: expr, sort?: "ordinal"|"recent"|"duration", limit?: 8, href?: "/…/" }]
  *   people?:  number of teachers in the strip (0 = none; default 0)
  *   continue?: false to drop the "continue listening" block
@@ -11,7 +11,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../shared/format';
 import { bool, apart, numParam, type Params } from '../util';
 
-interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown }
+interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; hide_empty?: boolean }
 interface ShelfP { title: Bilingual; where?: unknown; sort?: string; limit?: number; href?: string }
 
 function sortRows(rows: RecordingDetail[], sort: string | undefined): RecordingDetail[] {
@@ -37,6 +37,7 @@ const home: ModuleDef = {
     if (doors.length) {
       const cells = doors.map((d) => {
         const rows = ctx.filter(ctx.rows, d.where);
+        if (d.hide_empty && !rows.length) return '';
         const stats = d.where !== undefined && rows.length ? `<span class="ms-door-n">${ctx.statsHtml(rows)}</span>` : '';
         const sub = d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : '';
         return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${sub}${stats}</a></li>`;

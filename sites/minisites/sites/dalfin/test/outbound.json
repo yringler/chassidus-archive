@@ -532,7 +532,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1564,
+  "distinct": 1567,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/d-1082d6us",
    "https://archive.shiurim.torahlearningtools.com/r/d-109je009",
@@ -543,6 +543,6 @@
  },
  "source_links": {
   "www.rabbidalfin.com": 1,
-  "www.youtube.com": 1566
+  "www.youtube.com": 1569
  }
 }

@@ -18,7 +18,8 @@ One batch (`--batches N` of them, default 1, so the owner can commit and push be
      of n (oldest first; --sample: the sample's videos only, --only: given n), until the batch's estimated disk use
      (duration x EST_YT_KBPS / 8) reaches --budget-gb. A video already compared and only waiting for
      its upload is re-downloaded but not compared again.
-  1. download, one video at a time, YT_GAP_S s apart at least: yt-dlp -f YT_FORMAT (opus format 250 first) into
+  1. download, one video at a time, YT_GAP_S s apart at least: yt-dlp -f yt_track.FORMAT (the original
+     track, opus format 250 first; a file that may be YouTube's dub is deleted and the video `failed`) into
      DIR/batch-<k>/ (`--js-runtimes node` only if node is installed; no other client, no proxy;
      `--cookies-from-browser firefox` only with a throwaway account, owner decision 2026-12-19, runbook).
      A bot check or HTTP 429 stops downloading at once (the batch goes on with what it has; the run then ends);
@@ -76,6 +77,7 @@ sys.path.insert(0, str(HERE))
 import shards  # noqa: E402
 import audio_check as AC  # noqa: E402
 import yt_project  # noqa: E402
+import yt_track  # noqa: E402
 
 PROJ, ROOT = AC.PROJ, AC.ROOT
 BUCKET = 'chassidus'
@@ -84,7 +86,6 @@ STAGING = R2_ROOT + 'staging/'
 MANIFEST_KEY = R2_ROOT + 'catalog/manifest.json'
 PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'
 CHANNEL = 'https://www.youtube.com/@chassidus'
-YT_FORMAT = '250/bestaudio[acodec=opus][abr<=100]/bestaudio[acodec=opus]/bestaudio'   # opus ~70 kbit/s first: plenty for a 64 kbps mono mp3, half of 251's size
 EST_YT_KBPS = 85                               # format 250 is ~70 kbit/s (VBR); budget with a margin
 OUTPUT = 'mp3'                                 # owner, 2026-12-18; 'original' = upload the downloaded stream as is
 MP3_KBPS, MP3_RATE = 64, 44100
@@ -473,14 +474,15 @@ def save_meta(vid, meta, via='yt-dlp watch page, during the audio pass'):
 
 
 def yt_download(vid, outdir, ffmpeg, url=None, cookies_from=None):
-    """Full audio of one video -> (path, info). Raises BotCheck, RuntimeError('gone: ...'), RuntimeError."""
+    """Full audio of one video -> (path, info). Raises BotCheck, RuntimeError('gone: ...'),
+    yt_track.NoOriginal (the file may be a dub: deleted), RuntimeError."""
     outdir.mkdir(parents=True, exist_ok=True)
     for old in outdir.glob(f'{vid}.*'):
         old.unlink()
-    cmd = ytdlp_cmd() + ['-f', YT_FORMAT, '--no-playlist', '--no-progress', '--no-warnings', '--no-mtime',
+    cmd = ytdlp_cmd() + ['-f', yt_track.FORMAT, '--no-playlist', '--no-progress', '--no-warnings', '--no-mtime',
                          '--sleep-requests', '1', '--ffmpeg-location', ffmpeg, '-o', str(outdir / f'{vid}.%(ext)s'),
                          '--print', 'after_move:%(format_id)s\t%(acodec)s\t%(abr)s\t%(ext)s\t%(upload_date)s\t%(filepath)s',
-                         '--print', META_PRINT]
+                         '--print', META_PRINT, '--print', yt_track.PRINT]
     if shutil.which('node'):
         cmd += ['--js-runtimes', 'node']
     if cookies_from:   # owner, 2026-12-19: a throwaway account signed into that browser (runbook)
@@ -497,7 +499,7 @@ def yt_download(vid, outdir, ffmpeg, url=None, cookies_from=None):
         if any(m.lower() in low for m in GONE_MARKERS):
             raise RuntimeError('gone: ' + last_error(msg))
         raise RuntimeError(f'yt-dlp exit {r.returncode}: ' + last_error(msg))
-    line = [x for x in (r.stdout or '').splitlines() if x.count('\t') >= 5 and not x.startswith('META\t')]
+    line = [x for x in (r.stdout or '').splitlines() if x.count('\t') >= 5 and not x.startswith(('META\t', 'TRACK\t'))]
     if not line:
         raise RuntimeError('yt-dlp printed no file')
     fid, acodec, abr, ext, up, fp = line[-1].split('\t', 5)
@@ -505,11 +507,16 @@ def yt_download(vid, outdir, ffmpeg, url=None, cookies_from=None):
     if not p.exists() or p.parent.resolve() != outdir.resolve():
         raise RuntimeError(f'downloaded file not found where expected: {p.name}')
     try:
+        track = yt_track.track(r.stdout)
+    except yt_track.NoOriginal:
+        p.unlink()
+        raise
+    try:
         abr = round(float(abr))
     except ValueError:
         abr = None
     up = f'{up[:4]}-{up[4:6]}-{up[6:8]}' if len(up) == 8 and up.isdigit() else None
-    return p, {'format_id': fid, 'acodec': acodec, 'abr': abr, 'ext': ext, 'upload_date': up,
+    return p, {'format_id': fid, 'acodec': acodec, 'abr': abr, 'ext': ext, 'upload_date': up, 'track': track,
                'meta': parse_meta(r.stdout)}
 
 
@@ -774,7 +781,7 @@ def run(a, client=None, downloader=None, matcher=None):
                     err = 'yt-dlp timed out'
                 except RuntimeError as e:
                     err = str(e)
-                    if err.startswith('gone:'):
+                    if err.startswith('gone:') or isinstance(e, yt_track.NoOriginal):
                         break
                 say(f'  n {n}: attempt {attempt + 1} failed: {err}')
             if bot:
@@ -789,12 +796,13 @@ def run(a, client=None, downloader=None, matcher=None):
                     r.update(state='gone' if gone else 'failed', error=(err or '')[:200], batch=batch_no,
                              updated=now())
                     log['gone' if gone else 'failed'] += 1
-                    fails = 0 if gone else fails + 1
+                    fails = 0 if gone or (err or '').startswith('no original track') else fails + 1
                 else:
                     sha, _ = file_hashes(path)
                     sz = path.stat().st_size
                     r.update(state='downloaded', batch=batch_no, yt_bytes=sz, yt_sha256=sha, error=None,
-                             yt_format=f"{info['format_id']} {info['acodec']} {info['abr']}k {info['ext']}",
+                             yt_format=f"{info['format_id']} {info['acodec']} {info['abr']}k {info['ext']}"
+                                       + (' original' if info.get('track') == 'original' else ''),
                              yt_upload_date=info['upload_date'] or r['yt_upload_date'], updated=now())
                     files[n] = path
                     log['downloaded'] += 1
@@ -1007,6 +1015,11 @@ def run(a, client=None, downloader=None, matcher=None):
         logs.append(run_log)
         AC.save_json(RUN_LOG, logs, indent=1)
         say(json.dumps({k: run_log[k] for k in ('started', 'ended', 'stopped')}))
+        dubs = [r for r in state.values() if (r['error'] or '').startswith('no original track')]
+        if dubs:
+            say(f'\nNOT TAKEN, the original audio could not be told from a dub ({len(dubs)}): docs/archive-ingest.md "Dubbed tracks"')
+            for r in dubs:
+                say(f'  n {r["n"]} https://www.youtube.com/watch?v={r["video_id"]} {r["error"]}')
     if TARGET is None:
         AC.build()
 

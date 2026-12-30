@@ -5,11 +5,12 @@ import 'package:archive/archive.dart';
 
 import 'bilingual.dart';
 import 'catalog.dart';
+import 'guides.dart';
 import 'library.dart';
 import 'notes.dart';
 
 /// The version of the format this package reads.
-const archiveSchema = 1;
+const archiveSchema = 2;
 
 typedef _Json = Map<String, Object?>;
 
@@ -69,10 +70,8 @@ ArchiveCatalog parseCatalog(Uint8List file) {
     for (final g in rawGroups)
       RecordingGroup(id: g['id']! as String, title: g['t']! as String),
   ];
-  // Files of format 1 made before there were rounds don't have them.
   final rounds = [
-    for (final r
-        in (data['rounds'] as List<Object?>? ?? const []).cast<_Json>())
+    for (final r in list('rounds').cast<_Json>())
       Round(
         id: r['id']! as String,
         name: Bilingual.fromJson(r['name']! as List<Object?>),
@@ -94,7 +93,7 @@ ArchiveCatalog parseCatalog(Uint8List file) {
   final part = column('part');
   final about = column('subjects');
   final group = column('group');
-  final round = r['round'] as List<Object?>?;
+  final round = column('round');
   final playBase = column('play_base');
   final play = column('play');
   final linkBase = column('link_base');
@@ -118,7 +117,7 @@ ArchiveCatalog parseCatalog(Uint8List file) {
           final int g => groups[g],
           _ => null,
         },
-        round: switch (round?[i]) {
+        round: switch (round[i]) {
           final int n => rounds[n],
           _ => null,
         },
@@ -142,7 +141,6 @@ ArchiveCatalog parseCatalog(Uint8List file) {
       (moved[key]! as _Json).cast<String, String>();
 
   return ArchiveCatalog(
-    build: data['build']! as String,
     subjects: subjects,
     speakers: speakers,
     groups: groups,
@@ -183,6 +181,7 @@ List<ArchiveBook> parseLibrary(Uint8List file) {
               (o! as List<Object?>)[0]! as int:
                   (o as List<Object?>)[1]! as String,
           },
+          guidesPack: c['guides'] as int?,
         ),
     ],
   );
@@ -232,11 +231,19 @@ Map<String, RecordingNotes> parseNotes(Uint8List file) {
   });
 }
 
-/// A file of chapters, by [BookChapter.id].
+/// A file of chapters, by [BookChapter.id]. Which classes read them is in the
+/// contents: [chapter] gives the chapter of an id, from [parseLibrary]'s books
+/// of the same build.
 Map<String, ChapterText> parseChapters(
   Uint8List file,
+  BookChapter Function(String id) chapter,
 ) => (_unpack(file)! as _Json).map((id, value) {
   final c = value! as _Json;
+  final recordings = chapter(id).recordings;
+  final stays = (c['stays']! as List<Object?>).cast<List<Object?>>();
+  if (stays.length != recordings.length) {
+    throw FormatException('$id is not of the same build as the contents');
+  }
   return MapEntry(
     id,
     ChapterText(
@@ -249,16 +256,122 @@ Map<String, ChapterText> parseChapters(
           ),
       ],
       readings: {
-        for (final k in (c['classes']! as List<Object?>).cast<List<Object?>>())
-          k[0]! as int: [
-            for (final v in (k[1]! as List<Object?>).cast<List<Object?>>())
+        for (final (i, own) in stays.indexed)
+          recordings[i]: [
+            for (final v in own.cast<List<Object?>>())
               Reading(
                 start: _seconds(v[0]),
                 end: _seconds(v[1]),
                 line: v[2]! as int,
+                words: [
+                  for (final w
+                      in (v[3]! as List<Object?>).cast<List<Object?>>())
+                    WordsRead(
+                      start: _seconds(w[0]),
+                      end: _seconds(w[1]),
+                      from: w[2]! as int,
+                      to: w[3]! as int,
+                    ),
+                ],
               ),
           ],
       },
     ),
   );
 });
+
+/// A file of study guides, by [BookChapter.id].
+Map<String, ChapterGuides> parseGuides(Uint8List file) =>
+    (_unpack(file)! as _Json).map((id, value) {
+      final c = value! as _Json;
+      return MapEntry(
+        id,
+        ChapterGuides(
+          notice: Bilingual.fromJson(c['notice']! as List<Object?>),
+          guides: [
+            for (final g in (c['guides']! as List<Object?>).cast<_Json>())
+              _guide(g),
+          ],
+        ),
+      );
+    });
+
+ChapterGuide _guide(_Json g) {
+  List<_Json> list(_Json j, String key) =>
+      (j[key]! as List<Object?>).cast<_Json>();
+  List<String> lines(Object? l) => (l! as List<Object?>).cast<String>();
+
+  final classes = (g['classes']! as List<Object?>).cast<List<Object?>>();
+  GuideClip clip(Object? json) {
+    final [of, start, end] = json! as List<Object?>;
+    return GuideClip(
+      recording: classes[of! as int][0]! as String,
+      start: _seconds(start),
+      end: _seconds(end),
+    );
+  }
+
+  GuidePhrase phrase(List<Object?> p) => GuidePhrase(
+    hebrew: p[0]! as String,
+    lines: lines(p[1]),
+    translation: switch (p.elementAtOrNull(2)) {
+      final String t when t.isNotEmpty => t,
+      _ => null,
+    },
+    clip: p.length > 3 ? clip(p[3]) : null,
+  );
+
+  GuideBlock block(_Json b) => GuideBlock(
+    // A kind that came after this version is shown as plain text.
+    kind:
+        GuideBlockKind.values.asNameMap()[b['kind']] ??
+        GuideBlockKind.explanation,
+    title: b['title'] as String?,
+    question: b['question'] as String?,
+    askedBy: b['askedBy'] as String?,
+    text: b['text']! as String,
+    clips: [for (final a in b['audio']! as List<Object?>) clip(a)],
+    joins: b['join'] == true,
+    isElsewhere: b['elsewhere'] == true,
+  );
+
+  return ChapterGuide(
+    speaker: g['speaker']! as int,
+    title: g['title']! as String,
+    overview: g['overview']! as String,
+    classes: [
+      // One with no times is only taken from.
+      for (final c in classes)
+        if (c[1] != null)
+          GuideClass(
+            recording: c[0]! as String,
+            start: _seconds(c[1]),
+            end: _seconds(c[2]),
+            continuesIn: c[3] as String?,
+          ),
+    ],
+    sections: [
+      for (final s in list(g, 'sections'))
+        GuideSection(
+          title: s['title']! as String,
+          summary: s['summary']! as String,
+          passages: [
+            for (final p in list(s, 'passages'))
+              GuidePassage(
+                lines: lines(p['lines']),
+                skip: switch (p['skip']) {
+                  null => null,
+                  'read-only' => GuideSkip.readOnly,
+                  _ => GuideSkip.noRecording,
+                },
+                phrases: [
+                  for (final x in p['phrases'] as List<Object?>? ?? const [])
+                    phrase(x! as List<Object?>),
+                ],
+                blocks: [for (final b in list(p, 'blocks')) block(b)],
+              ),
+          ],
+        ),
+    ],
+  );
+}

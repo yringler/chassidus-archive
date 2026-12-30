@@ -20,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(PROJ), 'ytchassidus', 'scripts'))
+import yt_track  # noqa: E402
 RAW = os.path.join(PROJ, 'raw')
 SITE = 'https://otzar-reb-yoel.vercel.app/'
 REPO = 'https://raw.githubusercontent.com/aba-tordoz/OTZAR-REB-YOEL/HEAD/'
@@ -252,13 +254,18 @@ def download(t):
         if src == 'youtube':
             pace()
             tmp = dst + '.yt'
-            p = subprocess.run(['yt-dlp', '--ignore-config', '--no-playlist', '-f', 'ba', '--sleep-requests', '1', '-o', tmp, '--force-overwrites',
+            p = subprocess.run(['yt-dlp', '--ignore-config', '--no-playlist', '-f', yt_track.FORMAT, '--print', yt_track.PRINT, '--sleep-requests', '1', '-o', tmp, '--force-overwrites',
                                 '--print', 'after_move:%(ext)s|%(abr)s|%(acodec)s|%(upload_date)s|%(duration)s|%(title)s', '--', url],
                                capture_output=True, text=True, encoding='utf8', errors='replace')
             if p.returncode or not os.path.exists(tmp):
                 raise RuntimeError(p.stderr.strip()[-400:])
+            try:
+                e['track'] = yt_track.track(p.stdout)
+            except yt_track.NoOriginal:      # may be YouTube's dub: not kept, the error is in audio.jsonl
+                os.remove(tmp)
+                raise
             os.replace(tmp, dst)
-            e['yt'] = p.stdout.strip().split('|', 5)
+            e['yt'] = next(x for x in p.stdout.splitlines() if x and not x.startswith('TRACK\t')).split('|', 5)
             body = open(dst, 'rb').read()
             e.update(bytes=len(body), sha256=hashlib.sha256(body).hexdigest(), md5=hashlib.md5(body).hexdigest())
         else:

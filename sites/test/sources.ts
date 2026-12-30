@@ -39,6 +39,8 @@ const NAMED: Record<Src, { en: RegExp; he: RegExp }> = {
   greenwald: { en: /Greenwald/, he: /גרינוואלד/ },
   kaplan: { en: /Kaplan/, he: /קפלן/ },
   dalfin: { en: /Dalfin/, he: /דלפין/ },
+  emunas: { en: /Emunas/, he: /Emunas/ },
+  shaarhayichud: { en: /Shaar HaYichud Resources/, he: /Shaar HaYichud Resources/ },
   zichronos: { en: /Zichronos/i, he: /זכרונות|zichronos/ },
   gurari: { en: /Gurar|Gourar/, he: /גורארי/ },
   baras: { en: /Baras/, he: /בארס|בראס/ },

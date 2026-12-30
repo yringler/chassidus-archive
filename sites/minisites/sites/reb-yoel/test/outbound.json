@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 609
+   "pages": 607
   },
   {
    "href": "/kol-rabbeinu/",
@@ -1538,7 +1538,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 609
+   "pages": 607
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -1547,12 +1547,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 609
+   "pages": 607
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5310,
+  "distinct": 5311,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1567,6 +1567,6 @@
   "otzar-reb-yoel.vercel.app": 11,
   "podcasters.spotify.com": 140,
   "video.chasidut.net": 470,
-  "www.youtube.com": 168
+  "www.youtube.com": 169
  }
 }

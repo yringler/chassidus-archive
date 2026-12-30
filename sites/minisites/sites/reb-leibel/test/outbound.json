@@ -9,7 +9,7 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 158
+   "pages": 161
   },
   {
    "href": "/hemshechim/",
@@ -210,7 +210,7 @@
   {
    "href": "/maamarim/m/11c4c86a9c/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rashab/"
    ],
    "pages": 1
   },
@@ -266,7 +266,7 @@
   {
    "href": "/maamarim/m/4084b2a371/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rayatz/"
    ],
    "pages": 1
   },
@@ -280,7 +280,7 @@
   {
    "href": "/maamarim/m/42152a835f/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rashab/"
    ],
    "pages": 1
   },
@@ -378,7 +378,7 @@
   {
    "href": "/maamarim/m/84e3be9f40/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rayatz/"
    ],
    "pages": 1
   },
@@ -386,13 +386,6 @@
    "href": "/maamarim/m/859d125eff/",
    "from": [
     "/reb-leibel/sefarim/likkutei-torah/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/954f3caf57/",
-   "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
    ],
    "pages": 1
   },
@@ -434,7 +427,7 @@
   {
    "href": "/maamarim/m/a02bce52d8/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rashab/"
    ],
    "pages": 1
   },
@@ -448,7 +441,7 @@
   {
    "href": "/maamarim/m/b333c6a43c/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rashab/"
    ],
    "pages": 1
   },
@@ -497,7 +490,7 @@
   {
    "href": "/maamarim/m/d2808e9060/",
    "from": [
-    "/reb-leibel/sefarim/sefer-hamaamarim/"
+    "/reb-leibel/sefarim/sefer-hamaamarim-rayatz/"
    ],
    "pages": 1
   },
@@ -564,7 +557,7 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 158
+   "pages": 161
   },
   {
    "href": "/yomi/d/01-03/#card-hayomyom",
@@ -2897,12 +2890,12 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 158
+   "pages": 161
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1608,
+  "distinct": 1622,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",
@@ -2915,6 +2908,6 @@
   "chassidus-content.com": 626,
   "drive.google.com": 7,
   "video.chasidut.net": 17,
-  "www.youtube.com": 864
+  "www.youtube.com": 878
  }
 }

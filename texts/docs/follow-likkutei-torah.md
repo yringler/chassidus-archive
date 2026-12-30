@@ -135,9 +135,8 @@ Where the catalog gave no mitzvah, the title agrees with the transcript. ספי�
 | `rid:1801` | שורש מצות התפלה, part 13 | 108 words of נדרים in 19 minutes, but parts 12 and 14 read chapters 19 and 20 of שורש מצות התפלה |
 | `rid:6564`, `6565` | אחדות ה', parts 1 and 2 | 105 and 124 words of האמנת אלקות, chapters 1 and 2, in long classes. Parts 3 to 5 read אחדות ה', so these are probably its introduction |
 | `yt:12232` | Derech Mitzvosecha | too little is read to say |
-| `cn:13965` | Derech Mitzvosecha | 41 words of a maamar on Pesach; its title is a maamar of 5706, בשעה שעלה משה למרום |
-| `yt:12749`, `12767`, `12781` | no mitzvah | they read the maamarim on Hallel at the end of the sefer (1 and 2), which have no id here |
-| `yt:12674`, `12740` | no mitzvah | they read כי תבואו גו' ושבתה הארץ (maamarim, 10), which has no id here. The titles say מצות שביעית |
+
+**Settled 2026-12-30:** the maamarim on Hallel (`yt:12749`, `12767`, `12781`) and כי תבואו גו' ושבתה הארץ (`yt:12674`, `12740`) have sections, `sec:derech_mitzvosecha:ענין_ההלל` and `:ושבתה_הארץ`. `cn:13965` is part 2 of `cn:13934`, on the Rebbe Rayatz's maamar of 5706, and no longer under this sefer.
 
 ## Rebuild
 

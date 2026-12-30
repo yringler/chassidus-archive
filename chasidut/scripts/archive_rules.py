@@ -94,8 +94,18 @@ def unified():
     u.D = _load('dates')
     u.v = u.S.Vocab(_VocabCtx())
     u.c = u.S.Classifier(u.v, [])
+    A = _load('authors')
+    u.A, u.refile_methods = A.Authors(list(u.v.works.values()), list(u.v.rebbes.values())), A.refile_methods
     _CACHE['u'] = u
     return u
+
+
+def file_under_author(sm):
+    """Sefer HaMaamarim, Sefer HaSichos and the kuntresim under the Rebbe whose they are, on one row's {sid: method}
+    (unified/scripts/authors.py). The maamar's Rebbe is its sid's owner."""
+    u = unified()
+    own = {s.split(':')[1] for s in sm if s.startswith('piece:')}
+    return u.refile_methods(sm, u.A, own.pop() if len(own) == 1 else None)
 
 
 # ---------------------------------------------------------------- subjects from the site's taxonomy
@@ -126,6 +136,49 @@ def section_index(subject_rows):
                 if lab:
                     d.setdefault(_sec_label_key(u.N, lab), r['sid'])
     return out
+
+
+MITZVA_WORD = re.compile(r'(?<![א-ת])(?:מצות|מצוות|מצוה|מצווה)\s+(?=(.+))')
+MITZVA_STOP = re.compile(r'\s+(?:חלק|פרק|שיעור|הרב|ר\'|שנת|בנושא)(?![א-ת])|\s*[-\u2013,|(]')
+
+
+def mitzva_section(title, dm_sections):
+    """The Derech Mitzvosecha section (one mitzva) a title names after מצות / מצוות / מצוה ('דרך מצוותיך מצות זכירת
+    ומחיית עמלק חלק א' -> the section labelled 'זכירת ומחיית עמלק'): the words up to the class's part, a separator or
+    the teacher, compared by unified's spelling skeleton (norm.label_skel) with each section's label less its 'מצות'
+    (`dm_sections`: {label key: sid}, section_index for the work); the label must open with those words, or they
+    with the label, and only one section may fit. -> sid or None. Method `title_mitzva`."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or ''))
+    for m in MITZVA_WORD.finditer(t):
+        phrase = MITZVA_STOP.split(m.group(1))[0]
+        ws = [u.N.label_skel(w) for w in u.N.norm(phrase).split()]
+        if not ws:
+            continue
+        fit = set()
+        for key, sid in dm_sections.items():
+            ks = [u.N.label_skel(w) for w in key.split()]
+            k = min(len(ks), len(ws))
+            if k and ks[:k] == ws[:k] and (k >= 2 or len(ks) == 1 or len(ws) == 1 and len(ks[0]) >= 3):
+                fit.add(sid)
+        if len(fit) == 1:
+            return fit.pop()
+    return None
+
+
+def mitzva_of_title(title, sections, works):
+    """The Derech Mitzvosecha section a title names, or None: by the word מצות (mitzva_section), else by one of the names
+    unified's works.json `title_sections` lists for the work, which also has the English spellings ('Derech Mitzvosecha
+    Ner Chanuka #6'). Names of two mitzvos: None, for a person to decide. `sections`: section_index; `works`: works.json by
+    id. Method `title_mitzva`, in every source."""
+    w = 'derech_mitzvosecha'
+    s = mitzva_section(title, sections.get(w, {}))
+    if s:
+        return s
+    N = unified().N
+    t = ' ' + N.norm(title or '') + ' '
+    fit = {slug for name, slug in (works[w].get('title_sections') or {}).items() if ' ' + N.norm(name) + ' ' in t}
+    return f'sec:{w}:{fit.pop()}' if len(fit) == 1 else None
 
 
 def subcategory_sids(name, cat, known, sections, piece_alias=None):
@@ -780,6 +833,7 @@ NAME_HAND = {
                           "of him); his one item here, c-7mf, is HM 3565"),
     'נפתלי צבי ווייס': (1557, "2026-12-21: the @chassidus channel's teacher צבי ווייס / נפתלי צבי ווייס is merged into 1557 "
                               "הערשל ווייס (unified/scripts/source_speakers.py); his halacha classes, as the site's 'צבי ווייס'"),
+    'מנדל פרלוב': (72, "Yehuda, 2026-12-30: R' Mendel Perlow (פערלאוו); one talk, c-8od"),
 }
 
 
@@ -852,11 +906,26 @@ def first_names_agree(a, b, alias=False):
     return first_names_fit(a, b, alias) is not None
 
 
+GUEST_MAX = 4       # videos
+
+
+def guest_speakers(speakers, channel_teachers):
+    """The speaker ids SpeakerNames takes for guests: source teachers (unified `method` source_teacher) known only from
+    the teachers' Drives, or from at most GUEST_MAX videos of the @chassidus channel (`channel_teachers`, the rows of
+    ytchassidus/data/new_speakers). Without this every guest added to the archive takes bare surnames away from the
+    teacher they always meant (2026-12-30: 47 rows here)."""
+    few = {f"ytchassidus:{r['new_speaker']}" for r in channel_teachers if (r['items'] or 0) <= GUEST_MAX}
+    return {s['speaker_id'] for s in speakers if s.get('method') == 'source_teacher' and s.get('source_ids')
+            and all(x in few or x.startswith('drives:') for x in s['source_ids'])}
+
+
 class SpeakerNames:
     """Match a name from a title to one of unified's speakers (`speakers` rows: speaker_id, name_he, is_person).
     `corpus`: every name the texts give (title_speaker over all titles and descriptions), so that a bare surname
     matches only when no text gives that surname with another first name ('גרונר' with 'לייבל גרונר' and 'מנחם
     מנדל גרונר' about: none).
+    `guests` (guest_speakers): speakers another source names once or twice. A surname alone never means one of them
+    (`why` 'guest'), and a teacher of the archive keeps his: 'הרב דייטש' stays R' Chaim Shalom's though a Meir Deitsch once spoke elsewhere.
 
     match(name) -> (speaker_id or None, method, candidates, why):
       title_name_hand         NAME_HAND
@@ -871,7 +940,8 @@ class SpeakerNames:
     surname is a speaker's, the first name another: candidates), 'surname_elsewhere' (a bare surname the texts also
     give with another first name), 'none'."""
 
-    def __init__(self, speakers, corpus=()):
+    def __init__(self, speakers, corpus=(), guests=()):
+        self.guests = set(guests)
         self.exact, self.by_sur = [], collections.defaultdict(list)
         for s in speakers:
             if s.get('speaker_id') is None or not s.get('name_he') or s.get('is_person') is False:
@@ -918,12 +988,16 @@ class SpeakerNames:
         f = [name_fold(w) for w in q]
         cands = self.by_sur.get(f[-1], [])
         sids = sorted({s for s, _ in cands})
+        sids = [s for s in sids if s not in self.guests] or sids
         exact = sorted({s for s, ws in self.exact if ws[-len(q):] == q})
         if len(q) >= 2 and len(exact) == 1:
             return exact[0], 'title_speaker_name', [], ''
         if len(q) == 1:
+            exact = [s for s in exact if s in sids]
             if len(sids) != 1:
                 return None, '', sids, 'several' if sids else 'none'
+            if sids[0] in self.guests:
+                return None, '', sids, 'guest'
             if self._elsewhere(f[-1], sids[0]):
                 return None, '', sids, 'surname_elsewhere'
             return sids[0], 'title_speaker_surname' if exact == sids else 'title_surname_unique', [], ''

@@ -1,7 +1,7 @@
 /** What the phone app gets of the archive. Everything here is invented. */
-import type { FollowChapter, RecordingNotes, Subject } from '@tlt/data/types';
+import type { FollowChapter, FollowVisit, LineGuideChapter, RecordingNotes, Subject, TextChapter } from '@tlt/data/types';
 import { describe, expect, it } from 'vitest';
-import { catalogOf, contentsOf, lineOf, notesOf, type Inputs } from '../src/build';
+import { catalogOf, closes, contentsOf, guideOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
 
 const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
   ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
@@ -91,6 +91,24 @@ describe('notes', () => {
   });
 });
 
+describe('the stays of a class on a line', () => {
+  const lines: TextChapter['lines'] = [{ id: 'a', p: 1, text: 'אבג דהו', verse: 12 }, { id: 'b', p: 2, text: 'זחט' }];
+  const timed: FollowVisit[] = [{ s: 5, e: 9, p: 2, reads: [[5, 9, 0, 3]] }, { s: 10, e: 40, p: 1, reads: [[10, 12, 0, 3], [30, 40, 4, 7]] }];
+  const visits = timed.map(({ s, e, p }) => ({ s, e, p }));
+
+  it('say which characters are read when, counting the verse number in front', () => {
+    const stays = staysOf('x:1', visits, timed, lines);
+    expect(stays).toEqual([[5, 9, 1, [[5, 9, 0, 3]]], [10, 40, 0, [[10, 12, 5, 8], [30, 40, 9, 12]]]]);
+    const [, , line, reads] = stays[1]!;
+    expect(reads.map(([, , a, b]) => lineOf(lines[line]!)[1].slice(a, b))).toEqual(['אבג', 'דהו']);
+  });
+
+  it('must be the same in the text as on the sites', () => {
+    expect(() => staysOf('x:1', visits, timed.slice(1), lines)).toThrow('build:texts');
+    expect(() => staysOf('x:1', visits, [timed[1]!, timed[0]!], lines)).toThrow('build:texts');
+  });
+});
+
 describe('the contents of a book', () => {
   const edition = { edition: { en: 'E', he: 'ה' }, copyright: 'C', license: 'L' };
   const chapter = (c: Partial<FollowChapter>): FollowChapter => ({ title_he: null, part: null, ...edition, ...c }) as FollowChapter;
@@ -128,5 +146,57 @@ describe('the contents of a book', () => {
     ];
     const [one] = contentsOf('t', [chapter({ sec: 't:1/23', sids: ['sec:t:23'], part: { en: 'Book I', he: 'ספר ראשון' } })], list, place).nodes;
     expect(one).toMatchObject({ name: ['Book I', 'ספר ראשון'], nodes: [], chapters: [{ sec: 't:1/23', n: 23 }] });
+  });
+});
+
+describe('a study guide of a chapter', () => {
+  const chapter: LineGuideChapter = {
+    sec: 'x:1', title: 'T', overview: 'O', classes: [{ id: 'a', s: 0, e: 60, on: 'x:2' }],
+    sections: [{ title: 'S', summary: 's', passages: [
+      { lines: ['l1'], phrases: [{ he: 'א', lines: ['l1'], en: 'a', at: { id: 'a', s: 1, e: 2 } }, { he: 'ב', lines: ['l1'], at: { id: 'a', s: 3, e: 4 } }, { he: 'ג', lines: [] }],
+        blocks: [{ kind: 'story', text: 'told', audio: [{ id: 'f', s: 5, e: 9 }], elsewhere: true }] },
+      { lines: ['l2'], skip: 'no-recording', phrases: [], blocks: [] },
+    ] }],
+  };
+  const all = new Set(['l1', 'l2']);
+
+  it('names each class once, and last those it only takes from', () => {
+    const g = guideOf(7, chapter, all, () => true);
+    expect(g.classes).toEqual([['a', 0, 60, 'x:2'], ['f', null, null, null]]);
+    expect(g.sections[0]?.passages).toEqual([
+      { lines: ['l1'], phrases: [['א', ['l1'], 'a', [0, 1, 2]], ['ב', ['l1'], '', [0, 3, 4]], ['ג', []]], blocks: [{ kind: 'story', text: 'told', audio: [[1, 5, 9]], elsewhere: true }] },
+      { lines: ['l2'], skip: 'no-recording', blocks: [] },
+    ]);
+  });
+  it('must be on lines of the chapter, and of classes the app has', () => {
+    expect(() => guideOf(7, chapter, new Set(['l1']), () => true)).toThrow(/l2/);
+    expect(() => guideOf(7, chapter, all, (id) => id === 'a')).toThrow(/class f/);
+  });
+});
+
+describe('where a file ends', () => {
+  const cut = { min: 5, max: 40, every: 8 };
+  const filesOf = (ids: readonly string[]): string[] => {
+    const files: string[] = [];
+    let open: string[] = [];
+    for (const id of ids) {
+      open.push(id);
+      if (!closes(id, open.length, cut)) continue;
+      files.push(open.join());
+      open = [];
+    }
+    return [...files, open.join()];
+  };
+
+  it('stays where it was when a class is added before it', () => {
+    const ids = Array.from({ length: 2000 }, (_, i) => `r${i}`);
+    const before = filesOf(ids);
+    const after = filesOf([...ids.slice(0, 700), 'new', ...ids.slice(700)]);
+    expect(before.length).toBeGreaterThan(100);
+    expect(after.filter((f) => !before.includes(f)).length).toBeLessThan(4);
+  });
+
+  it('is never far', () => {
+    expect(Math.max(...filesOf(Array.from({ length: 2000 }, (_, i) => `x${i}`)).map((f) => f.split(',').length))).toBeLessThanOrEqual(40);
   });
 });

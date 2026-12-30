@@ -23,7 +23,7 @@ const BUDGET: Record<string, number> = {
   'sections.ts': 0.6 * KB, // open the group a link points at, "Expand all"
   'seek.ts': 0.3 * KB, // a part's time link plays the page's player from there (zichronos installments)
   'live.ts': 0.8 * KB, // marks the part of a class being heard (docs/transcript-features.md)
-  'inside.ts': 6 * KB, // moments inside classes, on /search only (with search.ts, which it stands in)
+  'inside.ts': 7 * KB, // moments inside classes, on /search only (with search.ts, which it stands in); 6 before partial matches and the search by meaning
   'ai.ts': 1.6 * KB, // the "AI notes" setting, on every page (docs/ai-notes-ux.md)
   'wa.ts': 48 * KB, // stack.md: "about 41 KB for the first component" (the drawer is 43 KB)
 };

@@ -1,5 +1,5 @@
 {
- "note": "The mitzvos that have classes, in the order of the printed sefer, from texts/data/derech_mitzvosecha-maamarim.jsonl (sids). מצות אהבה is last: the sefer has it among its supplements (הוספות). אחרי ה' אלוקיכם is a maamar in the sefer's second part.",
+ "note": "The mitzvos that have classes, in the order of the printed sefer, from texts/data/derech_mitzvosecha-maamarim.jsonl (sids). מצות אהבה is last: the sefer has it among its supplements (הוספות). ענין ההלל, כי תבואו ושבתה הארץ and אחרי ה' אלוקיכם are maamarim in the sefer's second part.",
  "order": [
   "sec:derech_mitzvosecha:פרי_ורבי",
   "sec:derech_mitzvosecha:מילה",
@@ -20,7 +20,10 @@
   "sec:derech_mitzvosecha:מחיית_עמלק",
   "sec:derech_mitzvosecha:תגלחת_המצורע",
   "sec:derech_mitzvosecha:מינוי_מלך",
+  "sec:derech_mitzvosecha:ברכת_כהנים",
   "sec:derech_mitzvosecha:שורש_מצות_התפלה",
+  "sec:derech_mitzvosecha:ענין_ההלל",
+  "sec:derech_mitzvosecha:ושבתה_הארץ",
   "piece:derech_mitzvosecha:0:אחרי_ה_אלוקיכם",
   "sec:derech_mitzvosecha:אהבה"
  ]

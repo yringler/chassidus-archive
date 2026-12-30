@@ -9,7 +9,7 @@
     "/paltiel/404.html",
     "/paltiel/about/"
    ],
-   "pages": 115
+   "pages": 116
   },
   {
    "href": "/study-aids/",
@@ -18,7 +18,7 @@
     "/paltiel/404.html",
     "/paltiel/about/"
    ],
-   "pages": 115
+   "pages": 116
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -27,12 +27,12 @@
     "/paltiel/404.html",
     "/paltiel/about/"
    ],
-   "pages": 115
+   "pages": 116
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 734,
+  "distinct": 736,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1008523",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -46,6 +46,6 @@
   "chassidus.com": 1,
   "video.chasidut.net": 12,
   "www.insidechassidus.org": 1,
-  "www.youtube.com": 716
+  "www.youtube.com": 718
  }
 }

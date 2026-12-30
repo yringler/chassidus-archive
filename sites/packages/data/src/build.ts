@@ -13,12 +13,13 @@ import { buildAids } from './aids';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
+import { linkedGuides, linkedNotes } from './linked';
 import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
 import { linkable } from './sources';
 import {
-  DATA_FILES, SPEAKERS_RETIRED_FILE,
+  DATA_FILES, LINE_GUIDES_FILE, SPEAKERS_RETIRED_FILE,
   DETAIL_CHUNK_SIZE,
   DRIVE_SRCS,
   FACETS,
@@ -47,6 +48,7 @@ import {
   AIDS_FILE,
   GUIDES_FILE,
   type FollowChapter,
+  type LineGuide,
   type BasiLegani,
   type Hemshech,
   type HemshechPlace,
@@ -121,7 +123,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', ...DRIVE_SRCS];
 /** Bumped when the output changes and its inputs don't, so `manifest.build` changes with it and browsers drop the data they keep. */
-const PIPELINE_VERSION = 'd1-22';
+const PIPELINE_VERSION = 'd1-23';
 /** video.chasidut.net item pages (`RecordingDetail.link` of a chasidut row): the site serves plain http only. */
 export const CHASIDUT_PAGE = 'http://video.chasidut.net/';
 /** A @chassidus YouTube video's page (`RecordingDetail.link` of a ytchassidus row, with the video id). */
@@ -129,7 +131,7 @@ export const YOUTUBE_WATCH = 'https://www.youtube.com/watch?v=';
 /** A ytchassidus row's RecordingDetail.speaker_method from its archive_ids `speaker_method`: the title names the
  * speaker (`text_name`), or the channel's own playlist does (`source`). */
 const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
-  title_rule: 'text_name', playlist: 'source',
+  title_rule: 'text_name', playlist: 'source', title_first_of_several: 'title_first_of_several',
   // 2026-12-22: a spelling of an archive speaker (ytchassidus/scripts/ingest_rules.py TitleSpeakers), in the title or (`desc_`) the description
   // a person's decision (`title_name_owner`, `video_map`) or another spelling of his surname (`*_surname_alias`)
   title_name_owner: 'text_name', video_map: 'override', title_surname_alias: 'title_surname_unique', desc_surname_alias: 'title_surname_unique',
@@ -139,7 +141,7 @@ const YT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
 };
 /** A copied source's row: its teacher is named by the file or a folder (a video: its title or its playlist's), given by hand for the folder, or by the recording it holds. */
 const DRIVE_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
-  file_name: 'text_name', folder_name: 'text_name', video_title: 'text_name', playlist_name: 'text_name', folder_map: 'override', from_contained_copy: 'source',
+  file_name: 'text_name', folder_name: 'text_name', video_title: 'text_name', playlist_name: 'text_name', folder_map: 'override', from_contained_copy: 'source', source: 'source',
 };
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
@@ -176,6 +178,8 @@ const CHASIDUT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
   title_first_name_alias: 'title_first_name_alias', title_name_hand: 'title_name_hand',
   // an English name in the title, by the channel's name rule (../chasidut/scripts/archive_ids.py, 2026-12-21)
   text_name_en: 'text_name',
+  // the same rule on Hebrew titles, and a joint class (2026-12-30)
+  text_name_channel: 'text_name', title_first_of_several: 'title_first_of_several',
 };
 const chasidutSpeakerMethod = (a: { unified_speaker_id: number | null; speaker_method: string }): SpeakerMethod =>
   (a.unified_speaker_id === null ? undefined : CHASIDUT_SPEAKER_METHOD[a.speaker_method]) ?? 'none';
@@ -330,6 +334,7 @@ export function build(opts: BuildOptions): BuildResult {
   const notesDir = opts.annotations ?? join(opts.sitesRoot, '../annotations/data/public');
   const zichronosId = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
   const notes = readNotes(notesDir, zichronosId, warnings);
+  for (const p of inp.drives) for (const [id, n] of linkedNotes(opts.sitesRoot, p, warnings)) notes.set(id, n);
   const byId = new Map(model.details.map((d) => [d.id, d]));
   for (const id of [...notes.keys()]) {
     const d = byId.get(id);
@@ -341,6 +346,16 @@ export function build(opts: BuildOptions): BuildResult {
   }
   if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   const guides = readGuides(join(opts.sitesRoot, '../annotations/data/public/guides'), zichronosId, (id) => byId.has(id), warnings);
+  const lineGuides: LineGuide[] = [];
+  for (const p of inp.drives) {
+    const of = linkedGuides(opts.sitesRoot, p);
+    guides.push(...of.guides);
+    lineGuides.push(...of.lines);
+  }
+  if (lineGuides.length) {
+    files.set(LINE_GUIDES_FILE, lineGuides);
+    inp.fileHashes.push(sha256(JSON.stringify(lineGuides)));
+  }
   if (guides.length) {
     files.set(GUIDES_FILE, guides);
     inp.fileHashes.push(sha256(JSON.stringify(guides)));
@@ -607,7 +622,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const items = new Map(p.items.rows.map((i) => [i.item_id, i]));
     const sers = new Map(p.series.rows.map((s) => [s.series_key, s.key]));
     for (const arch of [...p.archiveIds.rows].sort((a, b) => a.key - b.key)) {
-      const item = items.get(arch.video_id ? `yt:${arch.video_id}` : `drive:${arch.drive_id}`);
+      const item = items.get(arch.item_id || (arch.video_id ? `yt:${arch.video_id}` : `drive:${arch.drive_id}`));
       if (!item) throw new Error(`${p.src} ${arch.key}: no items row`);
       const known = (xs: string[]): string[] => {
         const out = [...new Set(xs)].filter((x) => SUB.has(x) || CPIECE.has(x));
@@ -660,7 +675,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return src === 'rid' ? key : `${QID[src]}${b36(Number(key))}`;
   };
   const NAMES = new Map(inp.classNames.rows.map((n) => [idOf(n.qid), n]));
-  const ROUNDS = new Map(inp.classRounds.rows.map((n) => [idOf(n.qid), n]));
+  // a linked source says itself which round a class is from (../linked/README.md)
+  const ROUNDS = new Map([...inp.classRounds.rows, ...inp.drives.flatMap((p) => p.rounds.rows)].map((n) => [idOf(n.qid), n]));
   const named = new Map<string, ClassName>();
   for (const x of rows) {
     const n = NAMES.get(x.id);
@@ -942,8 +958,6 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const m = /:(\d+)$/.exec(s);
     if (row.facet === 'section' && m) return [0, Number(m[1]), ''];
-    // d1-8: a work's per-Rebbe section (`sec:sefer_hamaamarim:rashab`) sorts in the Rebbeim's order (vocab rebbes)
-    if (row.facet === 'section' && REBBE_ORDER.has(s.slice(s.lastIndexOf(':') + 1))) return [0, REBBE_ORDER.get(s.slice(s.lastIndexOf(':') + 1)) ?? 999, ''];
     return [1, 0, normalize(row.label_he ?? row.label_en ?? s)];
   };
   const siblings = new Map<string, Sid[]>();
@@ -1386,7 +1400,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
     return {
-      id: x.id, o: x.o, src: r.src, title: r.title, speaker_id: r.speaker_id, ...(r.speaker_id !== null && REBBE_IDS.has(r.speaker_id) ? { rebbe_speaks: true as const } : {}), speaker_method: r.speaker_method,
+      id: x.id, o: x.o, src: r.src, title: r.title, speaker_id: r.speaker_id, ...((co) => (co.length ? { co_speakers: co } : {}))((x.c ?? x.y)?.arch.co_speakers ?? []), ...(r.speaker_id !== null && REBBE_IDS.has(r.speaker_id) ? { rebbe_speaks: true as const } : {}), speaker_method: r.speaker_method,
       lang: r.lang, spoken_lang: r.spoken_lang, spoken_lang_method: (r.spoken_lang_method ?? null) as SpokenLangMethod | null, l: x.l, duration_s: r.duration_s, part_no: r.part_no,
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},

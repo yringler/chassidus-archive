@@ -5,11 +5,11 @@ import type { SiteConfig } from '@tlt/data/types';
 
 export const ROOT = resolve(import.meta.dirname, '..');
 export const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
-/** The sites, and the Worker with the texts, which has files to deploy but no pages. */
-export type Site = keyof SiteConfig['sites'] | 'texts';
-export const WORKERS: Record<Site, { worker: string; host: string; aliases: string[] }> = { ...SITE.sites, texts: SITE.texts };
+/** The sites, and the Workers with the texts and with the phone app's data, which have files to deploy but no pages. */
+export type Site = keyof SiteConfig['sites'] | 'texts' | 'app';
+export const WORKERS: Record<Site, { worker: string; host: string; aliases: string[] }> = { ...SITE.sites, texts: SITE.texts, app: SITE.app_data };
 /** The folder Wrangler runs in, per site. The built files are in `dist/<site>`. */
-export const APPS: Record<Site, string> = { archive: 'apps/archive', explore: 'apps/explore', home: 'apps/home', mini: 'minisites', texts: 'apps/texts' };
+export const APPS: Record<Site, string> = { archive: 'apps/archive', explore: 'apps/explore', home: 'apps/home', mini: 'minisites', texts: 'apps/texts', app: 'packages/app-data' };
 
 export function siteArg(value: string | undefined): Site {
   if (value === undefined || !Object.hasOwn(APPS, value)) throw new Error(`the site must be one of ${Object.keys(APPS).join(', ')}, not ${value}`);

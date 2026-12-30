@@ -903,7 +903,7 @@ export function speakerTarget(model: Model, id: SpeakerId | null | undefined, s:
   if (!sp) return null;
   const cat = catalog(model, sp.id);
   const n = sliceCount(cat, s.i);
-  if (n >= SLICE_MIN && n < cat.rows.length) return slicePath(sp, s);
+  if (isSlice(cat, s.i)) return slicePath(sp, s);
   return n > 0 && n === cat.rows.length ? sp.path : null;
 }
 
@@ -1054,8 +1054,8 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   const index = bySp ? '' : spec.index ? spec.index(block) : gridIndex(ctx, model, block);
   const note = plan.outline
     ? `<p class="note">${ctx.ui(
-        `Too many recordings for one list: pick a part or a speaker below. Each speaker opens only his recordings on this.${plan.rest.length ? ` Speakers with fewer than ${SLICE_MIN} are listed below.` : ''}`,
-        `יותר מדי הקלטות לרשימה אחת: בחרו חלק או מגיד שיעור למטה. כל מגיד שיעור פותח רק את הקלטותיו בזה.${plan.rest.length ? ` מגידי שיעור עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
+        `Too many recordings for one list: pick a part or a speaker below. Each speaker opens only his recordings on this.${plan.rest.length ? ` Speakers with fewer than ${sliceMin(model, s.i)} are listed below.` : ''}`,
+        `יותר מדי הקלטות לרשימה אחת: בחרו חלק או מגיד שיעור למטה. כל מגיד שיעור פותח רק את הקלטותיו בזה.${plan.rest.length ? ` מגידי שיעור עם פחות מ־${sliceMin(model, s.i)} מופיעים למטה.` : ''}`,
       )}</p>`
     : '';
   const listHead = plan.outline ? ctx.ui('Other recordings', 'הקלטות נוספות') : (spec.listHead ?? ctx.ui('Recordings', 'הקלטות'));
@@ -1217,6 +1217,8 @@ export const SLICE_FACETS: ReadonlySet<Facet> = new Set<Facet>([
 export interface Catalog {
   rows: readonly Ordinal[];
   by: ReadonlyMap<SubjectIndex, readonly Ordinal[]>;
+  /** From how many recordings the speaker has a page on the subject (`sliceMin`). */
+  min: (i: SubjectIndex) => number;
 }
 
 const catalogs = new WeakMap<Model, Map<SpeakerId | null, Catalog>>();
@@ -1240,16 +1242,50 @@ export function catalog(model: Model, id: SpeakerId | null): Catalog {
         l.push(o);
       }
   }
-  m.set(id, (c = { rows, by }));
+  m.set(id, (c = { rows, by, min: (i) => sliceMin(model, i) }));
   return c;
 }
 
 /** How many of the speaker's recordings are on the subject. */
 export const sliceCount = (cat: Catalog, i: SubjectIndex): number => cat.by.get(i)?.length ?? 0;
-/** Does the pair have a page? At least `SLICE_MIN` recordings, and not the speaker's whole catalog (that is the speaker page). */
+const mins = new WeakMap<Model, Map<SubjectIndex, number>>();
+/** The least a slice may hold where `SLICE_MIN` would leave a subject's page a list of more than two pages. */
+const SLICE_FLOOR = 5;
+
+/**
+ * From how many recordings a speaker has a page on this subject: `SLICE_MIN`, but fewer where the subject's own page
+ * would then list over `LIST_MAX` recordings of speakers without one (no list runs past two pages): the largest number,
+ * down to `SLICE_FLOOR`, that brings it under. Farbrengens (2026-12-30): 190 more speakers were read off the titles, most with a few each.
+ */
+export function sliceMin(model: Model, i: SubjectIndex): number {
+  let m = mins.get(model);
+  if (!m) mins.set(model, (m = new Map()));
+  const known = m.get(i);
+  if (known !== undefined) return known;
+  const s = model.subjects[i]!;
+  const by = new Map<SpeakerId, number>();
+  let min = SLICE_MIN;
+  const list = SLICE_FACETS.has(s.facet) ? canonical(model, model.bySubject(i)) : [];
+  if (list.length > LIST_MAX) {
+    const stories = STORY_FACETS.has(s.facet);
+    let none = 0;
+    for (const o of list) {
+      if (stories && model.index.src[o] === 'zichronos') continue;
+      const sp = model.index.sp[o];
+      if (sp === null || sp === undefined) none++;
+      else by.set(sp, (by.get(sp) ?? 0) + 1);
+    }
+    const left = (k: number) => [...by].reduce((t, [sp, n]) => t + (n < k && n < catalog(model, sp).rows.length ? n : 0), none < SLICE_MIN ? none : 0);
+    while (min > SLICE_FLOOR && left(min) > LIST_MAX) min--;
+  }
+  m.set(i, min);
+  return min;
+}
+
+/** Does the pair have a page? At least `SLICE_MIN` recordings (`sliceMin`), and not the speaker's whole catalog (that is the speaker page). */
 export const isSlice = (cat: Catalog, i: SubjectIndex): boolean => {
   const n = sliceCount(cat, i);
-  return n >= SLICE_MIN && n < cat.rows.length;
+  return n >= cat.min(i) && n < cat.rows.length;
 };
 /** `/speakers/58-reb-chaim-shalom-deitch/seforim/w/tanya`. */
 export const slicePath = (sp: Speaker, s: Subject): string => `${sp.path}${s.path}`;

@@ -114,6 +114,18 @@
    "license": "All rights reserved",
    "copyright": "© Kehot Publication Society",
    "package": "seforim-offline@0.4.0"
+  },
+  "shaar_hayichud_mitteler": {
+   "committed": false,
+   "rows": 2737,
+   "text_id": "4bcc17298d292bcb",
+   "maamarim": "shaar_hayichud_mitteler-chapters.jsonl",
+   "source": "Sefaria",
+   "version": "Neirot, 2023",
+   "version_he": "נרות, 2023",
+   "license": "license not stated",
+   "copyright": "neirot.com",
+   "package": "shaar_hayichud_snapshot@1.20261230.2"
   }
  }
 }
