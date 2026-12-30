@@ -84,7 +84,8 @@ STAGING = R2_ROOT + 'staging/'
 MANIFEST_KEY = R2_ROOT + 'catalog/manifest.json'
 PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'
 CHANNEL = 'https://www.youtube.com/@chassidus'
-YT_FORMAT = '250/bestaudio[acodec=opus][abr<=100]/bestaudio[acodec=opus]/bestaudio'   # opus ~70 kbit/s first: plenty for a 64 kbps mono mp3, half of 251's size
+# A video YouTube dubs has no plain 250 but 250-0, 250-1 ... one per language: take the one marked original (docs/archive-ingest.md)
+YT_FORMAT = '250/bestaudio[format_note*=original][acodec=opus][abr<=100]/bestaudio[format_note*=original]/bestaudio[acodec=opus][abr<=100]/bestaudio[acodec=opus]/bestaudio'   # opus ~70 kbit/s first: plenty for a 64 kbps mono mp3, half of 251's size
 EST_YT_KBPS = 85                               # format 250 is ~70 kbit/s (VBR); budget with a margin
 OUTPUT = 'mp3'                                 # owner, 2026-12-18; 'original' = upload the downloaded stream as is
 MP3_KBPS, MP3_RATE = 64, 44100

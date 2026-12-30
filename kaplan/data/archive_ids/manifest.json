@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":198,
- "bytes":311311,
+ "bytes":311345,
  "fields":[
   "key","drive_id","video_id","title","title_method","unified_speaker_id","speaker_method","speaker_name","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods","place",
   "place_he","place_method","playlists","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","spoken_lang_catalog","spoken_lang_catalog_method","spoken_lang_held",
@@ -14,6 +14,6 @@
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
   {"file":"ids-11816099820-921134816703.jsonl","rows":166,"key_min":11816099820,"key_max":921134816703,"bytes":261066,"sha256":"0d56d4ee3078a9c74fef297161bd43d6ff7ce054c8b7cd10a3a1dd5b1095bbaa"},
-  {"file":"ids-928029353731-1074248970125.jsonl","rows":32,"key_min":928029353731,"key_max":1074248970125,"bytes":50245,"sha256":"0324bd3354056de02d1d5cad4716a98d65fd6cc8b14e1c7f82b325865bbf64d8"}
+  {"file":"ids-928029353731-1074248970125.jsonl","rows":32,"key_min":928029353731,"key_max":1074248970125,"bytes":50279,"sha256":"b3b77c17e61d271c55bfbffa0f1d8a3faf597a4efec0878cbf6c6799caed0187"}
  ]
 }
