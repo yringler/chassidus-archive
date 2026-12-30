@@ -1304,7 +1304,12 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
   // a held row settled by full transcripts (../transcripts/data/held_language.jsonl, carried in data/lang/)
   | 'transcript_he_yi' | 'transcript_read'
-  // owner 2026-12-22: a niggun (genre:niggun and no genre of speech) has no spoken language: spoken_lang null
+  // owner 2026-12-30: every class has a language (../transcripts/data/settled_language.jsonl, transcripts/docs/language.md).
+  // Read in the transcript; then three estimates, for a recording with no usable transcript yet
+  | 'transcript_words' | 'transcript_excerpts'
+  | 'same_recording' | 'audio_and_teacher' | 'teacher_language'
+  // owner 2026-12-22: a niggun has no spoken language: spoken_lang null. By genre:niggun and no genre of speech, or a
+  // farbrengen's track whose title says it is singing
   | 'none_niggun'
   // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
   // ../zichronos/data/recordings `lang_method`)

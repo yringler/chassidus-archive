@@ -332,3 +332,13 @@ Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 
 3. **Six speakers newly over 250 h** (above): do any of them get a mini-site? **Answered** (owner, 2026-12-21): Paltiel, Klyne and Noson Gurary get their own (`paltiel`, `klyne`, `reb-noson`, built); the line is now 300 h, so Charitonov, Slavaticki and Sofer are not considered ([speaker-review](../../sites/docs/minisites/speaker-review.md)).
 4. **The R2 layout:** **Answered** (owner, 2026-12-23): "make it a move". The mp3s are in readable folders under `ytchassidus/audio/`; the staging addresses are gone. [r2-layout.md](r2-layout.md).
 5. **Tier B:** should a `probable_same` with a score near 0.7 be promoted without listening? Spot check sent to the owner 2026-12-21: only one of the 406 unclear pairs scores near 0.7 (n 350, the three windows agree); most are short Hayom Yom clips matching on the voice. The owner also ruled (INGESTING.md §2): parts of one evening in one source are the whole in another when speaker, event, title and summed length agree.
+
+## Dubbed tracks
+
+YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and the audio pass took a dubbed one for six videos: 11359, 11366, 11367, 11369, 11370, 11371 (found 2026-12-30: `data/audio_pass/` `yt_format` with a suffix, beside an `yt_language` that is not the teacher's). `audio_pass.py` now asks for the track marked original first.
+
+Replaced with the original track, downloaded by the owner (2026-12-30, `scripts/replace_audio.py`, same R2 keys): 11367, 11369, 11370, 11371. **Still dubbed: 11359 and 11366.** To fetch one:
+
+`yt-dlp -f "ba[format_note*=original]/ba[language^=en]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
+
+then `python ytchassidus/scripts/replace_audio.py --backup DIR --apply N=FILE`.
