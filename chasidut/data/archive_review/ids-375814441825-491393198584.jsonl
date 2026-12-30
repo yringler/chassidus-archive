@@ -149,6 +149,7 @@
 {"key":461871933836,"kind":"probable_same","item_key":5769,"detail":"size_otzer_A but the archive recording is speaker 36, this item 58: not clustered","rids":[1010996]}
 {"key":462343981524,"kind":"no_subject","item_key":4970,"detail":"האופן הראוי להוכיח לזולתו","rids":[]}
 {"key":463059267102,"kind":"event_audio","item_key":12674,"detail":"2 item(s) of 33:cal:05-10:5779 = hm 13480,13481,13482,13483: 16005 s against this side's 15888 s (+117 s, 0.7%); joins 13482; audio same","rids":[13480,13481,13482,13483]}
+{"key":463623878246,"kind":"speaker_name_match","item_key":11245,"detail":"מנדל פרלוב -> speaker 72 (title_name_hand)","rids":[]}
 {"key":464739431415,"kind":"speaker_name_match","item_key":14214,"detail":"English name in the title -> speaker 60 (text_name_en)","rids":[]}
 {"key":466542608035,"kind":"speaker_name_ambiguous","item_key":5646,"detail":"גורביץ: several 127,191","rids":[]}
 {"key":467038938300,"kind":"no_subject","item_key":15449,"detail":"גנזים באנגלית - 32","rids":[]}
@@ -197,4 +198,3 @@
 {"key":489633038904,"kind":"speaker_list_differs","item_key":9036,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":490443417996,"kind":"speaker_list_differs","item_key":11772,"detail":"site list says deutch; text names speaker 167","rids":[]}
 {"key":491393198584,"kind":"probable_same","item_key":228,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1005092]}
-{"key":492344608925,"kind":"no_subject","item_key":15460,"detail":"770 - מחלקות הספריה","rids":[]}

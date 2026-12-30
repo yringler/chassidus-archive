@@ -83,7 +83,6 @@
   "desc_name_normalised":104,
   "desc_speaker_name":337,
   "desc_surname_alias":3,
-  "new_speaker":5,
   "none":183,
   "playlist":199,
   "title_first_name_alias":4,
@@ -92,7 +91,7 @@
   "title_name_hand":12,
   "title_name_normalised":27,
   "title_name_owner":25,
-  "title_rule":11668,
+  "title_rule":11673,
   "title_speaker_name":12,
   "title_surname_channel":21,
   "video_map":21
@@ -100,10 +99,9 @@
  "unified_speaker_method":{
   "items":9480,
   "name_rule":737,
-  "new_speaker_held":5,
   "none":183,
   "source_teacher":2313,
-  "source_teacher_merged":74
+  "source_teacher_merged":79
  },
  "subject_method":{
   "none":1202,
@@ -220,8 +218,8 @@
   "yi":6740
  },
  "spoken_lang_audio":{
-  "audio_new":2732,
-  "audio_override":264,
+  "audio_new":2729,
+  "audio_override":267,
   "audio_same":5805,
   "niggun":10,
   "open":3916,
@@ -364,8 +362,8 @@
  },
  "course":{
   "method":{
-   "event":2094,
-   "none":7316,
+   "event":2096,
+   "none":7314,
    "pass":194,
    "piece":1303,
    "section":187,
@@ -376,10 +374,10 @@
   },
   "join":{
    "existing":1086,
-   "new":4390,
-   "none":7316
+   "new":4392,
+   "none":7314
   },
-  "courses":2632
+  "courses":2633
  },
  "names":{
   "":1,
@@ -399,7 +397,7 @@
    "occasion_year_part_split":71,
    "occasion_year_upload_day":40
   },
-  "events":1768
+  "events":1767
  },
  "review":{
   "class_audio":88,
@@ -422,7 +420,7 @@
   "total":{
    "rows":9312,
    "hours":7247.0,
-   "speaker":[9184,7068.1],
+   "speaker":[9189,7080.1],
    "speaker_or_name":[9189,7080.1],
    "lang":[9302,7242.0],
    "taught":[8781,6901.9],
@@ -433,7 +431,7 @@
    "cal":[4717,4195.4],
    "series":[8161,6625.4],
    "part":[2195,1745.9],
-   "course":[3611,4848.3],
+   "course":[3613,4858.6],
    "event":[1486,3199.0],
    "pass":[133,130.3]
   },
@@ -798,6 +796,24 @@
     "event":[0,0.0],
     "pass":[0,0.0]
    },
+   "12":{
+    "rows":301,
+    "hours":98.1,
+    "speaker":[301,98.1],
+    "speaker_or_name":[301,98.1],
+    "lang":[301,98.1],
+    "taught":[297,97.6],
+    "subject":[267,95.1],
+    "work":[25,20.9],
+    "section_parsha_piece":[188,32.9],
+    "genre":[82,78.8],
+    "cal":[45,29.3],
+    "series":[292,96.2],
+    "part":[62,35.3],
+    "course":[75,56.9],
+    "event":[18,22.3],
+    "pass":[0,0.0]
+   },
    "10002":{
     "rows":439,
     "hours":98.0,
@@ -814,24 +830,6 @@
     "part":[2,1.8],
     "course":[9,15.6],
     "event":[7,13.8],
-    "pass":[0,0.0]
-   },
-   "12":{
-    "rows":298,
-    "hours":96.4,
-    "speaker":[298,96.4],
-    "speaker_or_name":[298,96.4],
-    "lang":[298,96.4],
-    "taught":[294,95.9],
-    "subject":[264,93.4],
-    "work":[22,19.3],
-    "section_parsha_piece":[186,31.4],
-    "genre":[79,77.1],
-    "cal":[45,29.3],
-    "series":[289,94.5],
-    "part":[62,35.3],
-    "course":[75,56.9],
-    "event":[18,22.3],
     "pass":[0,0.0]
    },
    "73":{
@@ -890,20 +888,20 @@
    }
   },
   "other_speakers":{
-   "rows":2804,
-   "hours":2408.3,
-   "speaker":[2799,2396.2],
-   "speaker_or_name":[2804,2408.3],
-   "lang":[2799,2405.0],
-   "taught":[2596,2305.1],
-   "subject":[2578,2289.4],
-   "work":[999,413.5],
-   "section_parsha_piece":[433,366.6],
-   "genre":[1729,1809.1],
+   "rows":2801,
+   "hours":2406.6,
+   "speaker":[2801,2406.6],
+   "speaker_or_name":[2801,2406.6],
+   "lang":[2796,2403.3],
+   "taught":[2593,2303.5],
+   "subject":[2575,2287.8],
+   "work":[996,411.9],
+   "section_parsha_piece":[431,365.1],
+   "genre":[1726,1807.4],
    "cal":[1602,1628.1],
-   "series":[2311,2182.9],
+   "series":[2308,2181.2],
    "part":[292,252.6],
-   "course":[1066,1674.2],
+   "course":[1068,1684.6],
    "event":[677,1381.6],
    "pass":[45,42.5]
   }

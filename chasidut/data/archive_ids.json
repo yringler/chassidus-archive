@@ -224,16 +224,16 @@
  },
  "piece_other_section_dropped":45,
  "speaker_name":{
-  "none":12062,
-  "title_speaker":42
+  "none":12063,
+  "title_speaker":41
  },
  "speaker_names":{
-  "speakerless_rows":443,
+  "speakerless_rows":442,
   "title_method":{
    "title_first_name_alias":12,
-   "title_name_hand":19,
+   "title_name_hand":20,
    "title_name_normalised":54,
-   "title_speaker":42,
+   "title_speaker":41,
    "title_speaker_name":116,
    "title_speaker_surname":40,
    "title_surname_unique":18
@@ -252,6 +252,7 @@
    {"name":"אברהם ברוך פעווזנער","speaker_id":55,"method":"title_name_hand","rows":1},
    {"name":"דיישט","speaker_id":58,"method":"title_name_hand","rows":3},
    {"name":"שלמה קלפן","speaker_id":59,"method":"title_name_hand","rows":1},
+   {"name":"מנדל פרלוב","speaker_id":72,"method":"title_name_hand","rows":1},
    {"name":"נדל ווכטר","speaker_id":82,"method":"title_name_hand","rows":1},
    {"name":"זלמן פרקש","speaker_id":85,"method":"title_name_hand","rows":1},
    {"name":"נפתלי צבי ווייס","speaker_id":1557,"method":"title_name_hand","rows":1},
@@ -367,14 +368,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1869,
+  "count":1868,
   "by_method":{
-   "site_category_subcategory":1771,
+   "site_category_subcategory":1770,
    "site_category":93,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1863,
+   "upload_order":1862,
    "title_part":4,
    "section_ord":2
   },
@@ -425,9 +426,9 @@
   "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_name_ambiguous":36,
-  "speaker_name_match":244,
+  "speaker_name_match":245,
   "speaker_several":51,
-  "speaker_title":73,
+  "speaker_title":72,
   "speaker_title_none":27,
   "speaker_title_over_list":17,
   "speaker_title_several":21,
