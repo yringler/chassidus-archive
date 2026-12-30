@@ -2496,6 +2496,8 @@ export interface SiteConfig {
   search?: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
   /** The shared sign-in (yringler/torahlearningtools `apps/accounts`): `/sign-in?to=<address>` comes back to the address. */
   accounts_host?: string;
+  /** Where the MCP server is (apps/search, `/mcp`), which the home page tells people to connect. */
+  mcp_host: string;
   /** The owner's R2 bucket host serving gurari and baras audio. */
   audio_host: string;
   /** Where "Something wrong?" on a machine-made text goes, `{id}` = the recording; null: the link is left out. */

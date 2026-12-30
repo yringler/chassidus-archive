@@ -74,6 +74,19 @@ describe('landing page on the fixture', () => {
     expect(html.indexOf(card)).toBeLessThan(html.indexOf('role="search"'));
   });
 
+  it('offers the connector for one’s own AI after the app, with a page that says how, and hides it inside our own apps', async () => {
+    const { html, out } = await build('sites.json');
+    const band = /<section class="aids own-ai app-promo[^]*?<\/section>/.exec(html)![0];
+    expect(html.indexOf(band)).toBeGreaterThan(html.indexOf('class="app app-promo"'));
+    const page = readFileSync(join(out, 'ai.html'), 'utf8');
+    for (const [, id] of band.matchAll(/href="\/ai#([a-z]+)"/g)) expect(page).toContain(`id="${id}"`);
+    const search = readFileSync(join(SITES_ROOT, 'apps/search/wrangler.jsonc'), 'utf8');
+    const [, host] = /<code class="ai-url" dir="ltr">https:\/\/([^/]+)\/mcp<\/code>/.exec(page)!;
+    expect(search).toContain(`"pattern": "${host}"`);
+    expect(search).toContain('"MCP_GUIDE": "https://shiurim.torahlearningtools.com/ai"');
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/ai</loc>');
+  });
+
   it('links the Today strip to the mini-sites that fit, and the archive otherwise', async () => {
     const { html } = await build('sites.json');
     const mini = 'https://collections.shiurim.torahlearningtools.com';
@@ -90,7 +103,7 @@ describe('landing page on the fixture', () => {
     const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
     const inline = (page: string) => [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => cspHash(m[1]!));
     // Every inline script of every page is allowed by hash, and nothing else is.
-    const hashes = new Set(['index.html', 'about.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
+    const hashes = new Set(['index.html', 'about.html', 'ai.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
     expect(inline(html).length).toBe(5); // language, colour scheme, inside our apps, page views, today
     for (const h of hashes) expect(csp).toContain(h);
     expect((csp.match(/'sha256-/g) ?? []).length).toBe(hashes.size);

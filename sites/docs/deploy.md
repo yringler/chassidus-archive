@@ -83,6 +83,8 @@ The job `search` of `sites.yml` makes the index if it is not there, deploys `app
 3. **`OPENROUTER_API_KEY`** (repository secret): a key of its own at openrouter.ai with a monthly limit of **$5**. The first run embeds all 55,932 sections, about $3; after that a month costs cents.
 4. **`ANTHROPIC_API_KEY`** (repository secret): in the Claude Console, a workspace of its own with a monthly spend limit of **$10**, and a key in it. Without this secret, search by meaning works and there are no answers.
 
+The Worker has a second address, `mcp.shiurim.torahlearningtools.com`, for the MCP server that people connect to their own AI ([../apps/search/README.md](../apps/search/README.md#mcp)). Wrangler makes it at the deploy, like the others. After the first deploy: open it in a browser (it leads to `/ai` on the home site), then add it to Claude as that page says and ask something.
+
 <a id="changed"></a>
 ### Which sites are deployed
 

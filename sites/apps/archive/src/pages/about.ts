@@ -51,6 +51,7 @@ function about(ctx: Ctx, model: Model): string {
       'העמודים פועלים גם בלי JavaScript. השמע מושמע בעמוד, וכל הקלטה מקשרת גם לעמודה באתר המקור, חוץ מההקלטות מאוצר החסידות.',
     )}</p>` +
     `<p>${ctx.ui('For charts, filters and a listening queue, see', 'לתרשימים, מסננים ותור האזנה, ראו')} <a href="${ctx.esc(ctx.explore('/'))}">${ctx.ui(ctx.esc(ex.name.en), ctx.esc(ex.name.he))}</a>.</p>` +
+    `<p>${ctx.ui('You can also search the classes from inside the AI you use, such as Claude or ChatGPT:', 'אפשר גם לחפש בשיעורים מתוך ה-AI שאתם משתמשים בו, כמו Claude או ChatGPT:')} <a href="https://${ctx.esc(model.site.sites.home.host)}/ai">${ctx.ui('how to connect it', 'איך מחברים')}</a>.</p>` +
     `<h2 id="ai-notes">${ctx.ui(...NOTES_WORDS.aboutHead)}</h2><p><strong>${ctx.ui(...ai.lead)}</strong> ${ctx.ui(...ai.full)}</p>` +
     aiSetting(ctx) +
     `<ul><li><a href="/about/data">${ctx.ui(...S.data)}</a></li><li><a href="/about/credits">${ctx.ui(...S.credits)}</a></li><li><a href="/about/privacy">${ctx.ui(...S.privacy)}</a></li></ul>`
@@ -131,7 +132,8 @@ const CONTACT = 'admin@torahlearningtools.com';
  * About link here, so the address stays, and the app's part changes with what the app does and with its answers in Play Console
  * (`store/play-answers.md` there).
  */
-function privacy(ctx: Ctx): string {
+function privacy(ctx: Ctx, model: Model): string {
+  const home = model.site.sites.home.host;
   const p = (en: string, he: string): string => `<p>${ctx.ui(en, he)}</p>`;
   const h = (id: string, en: string, he: string): string => `<h2 id="${id}">${ctx.ui(en, he)}</h2>`;
   return (
@@ -154,6 +156,11 @@ function privacy(ctx: Ctx): string {
     p(
       'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. To find classes by meaning, the words you search for are sent through OpenRouter to Google’s language model, with nothing that says who you are. If you sign in and ask for an answer with AI, your question is sent to Anthropic, also with nothing that says who you are, and we keep for two months how many answers you had, not what you asked. If you report an answer, we keep it and its question for three months, without your name. Recordings come from the same places as in the app.',
       'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. כדי למצוא שיעורים לפי התוכן, המילים שאתם מחפשים נשלחות דרך OpenRouter למודל השפה של Google, בלי שום פרט מזהה. אם התחברתם וביקשתם תשובה של AI, השאלה נשלחת ל־Anthropic, גם היא בלי שום פרט מזהה, ואנו שומרים במשך חודשיים כמה תשובות קיבלתם, ולא מה שאלתם. אם דיווחתם על תשובה, אנו שומרים אותה ואת השאלה שלה במשך שלושה חודשים, בלי שמכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+    ) +
+    h('ai', 'The archive in your own AI', 'הארכיון בתוך ה-AI שלכם') +
+    p(
+      `If you connect the archive to an AI such as Claude or ChatGPT (<a href="https://${ctx.esc(home)}/ai">how</a>), that AI sends our server the words it searches for and the classes and texts it opens. It doesn’t tell us who you are, and you don’t sign in here. To find classes by meaning, the words of a search are sent through OpenRouter to Google’s language model, and our server keeps the result under those words for a day. What you write to the AI, and what it answers, is between you and its maker, under its own privacy policy.`,
+      `אם חיברתם את הארכיון ל-AI כמו Claude או ChatGPT (<a href="https://${ctx.esc(home)}/ai">איך</a>), אותו AI שולח לשרת שלנו את המילים שהוא מחפש ואת השיעורים והטקסטים שהוא פותח. הוא אינו מוסר לנו מי אתם, ואין כאן התחברות. כדי למצוא שיעורים לפי התוכן, מילות החיפוש נשלחות דרך OpenRouter למודל השפה של Google, והשרת שלנו שומר את התוצאה תחת אותן מילים ליום אחד. מה שאתם כותבים ל-AI, ומה שהוא עונה, הוא ביניכם לבין החברה שמפעילה אותו, לפי מדיניות הפרטיות שלה.`,
     ) +
     h('contact', 'Questions', 'שאלות') +
     `<p>${ctx.ui('Write to', 'כתבו אל')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>` +

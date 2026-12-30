@@ -14,7 +14,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { loadModel, type PageModel } from './model';
-import { renderAbout, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
+import { renderAbout, renderAi, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
 import { cardFamilies, cardFonts } from './card-fonts';
 import { bundleScript, cspHash, fontFiles, langSnippet, langSwitchHtml, pageCss, type FontAsset } from './ui';
 import { STATS_ORIGIN, STATS_SNIPPET } from '@tlt/ui/stats';
@@ -110,6 +110,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const index = renderIndex(model, assets);
   write(o.out, 'index.html', index, files);
   write(o.out, 'about.html', renderAbout(model, assets), files);
+  write(o.out, 'ai.html', renderAi(model, assets), files);
   write(o.out, 'download.html', renderDownload(model, assets), files);
   write(o.out, '404.html', renderNotFound(model, assets), files);
 
@@ -143,7 +144,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
     o.out,
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n<url><loc>https://${host}/download</loc></url>\n</urlset>\n`,
+      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n<url><loc>https://${host}/ai</loc></url>\n<url><loc>https://${host}/download</loc></url>\n</urlset>\n`,
     files,
   );
 

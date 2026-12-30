@@ -81,6 +81,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     answer: async (k: string) => stored.get(k) ?? null,
     keep: async (k: string, _: number, b: string) => void stored.set(k, b),
     report: vi.fn(async (k: string) => stored.delete(k)),
+    take: vi.fn(async () => true),
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {
@@ -89,12 +90,16 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     write: vi.fn(async (): Promise<Written> => over.written ?? { ok: true, text: 'Joy breaks walls [1].', usage: { input_tokens: 100, output_tokens: 20 }, end: 'end_turn' }),
     file: vi.fn(async () => new Response(JSON.stringify(n))),
     cache: { get: async (k: string) => cached.get(k)?.clone(), put: async (k: string, r: Response) => void cached.set(k, r) },
+    finder: async () => { throw new Error('not here'); },
+    texts: async () => { throw new Error('not here'); },
+    taught: async () => [],
     waitUntil: () => {},
     now: () => 0,
   } satisfies Deps;
   const env: Env = {
     INDEX: { query: async () => ({ matches: (over.matches ?? [{ id: id!, score: 0.8 }]).map((m) => ({ ...m, metadata })) }) },
     RATE: { limit: async () => ({ success: true }) },
+    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', MCP_GUIDE: 'https://x/ai',
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u' } : null },
     NOTES_BASE: 'https://x/notes/', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
     ...over.env,

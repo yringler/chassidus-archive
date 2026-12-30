@@ -313,6 +313,9 @@ jobs:
           done
       - run: npm run build:home   # reads dist/mini/sites.json
       - run: npx playwright install --with-deps chromium
+      - run: npm run catalog --workspace @tlt/search   # what the MCP server looks things up in, from the whole data
+      - run: npx wrangler deploy --dry-run   # the search Worker with everything it is given can be put together
+        working-directory: sites/apps/search
       - run: npm test
       - run: npm run test:checks   # the checks' own tests, and what decides whether a site is deployed
       - run: npm run check:links    # cross-site links (archive, explore, home, collections)
@@ -428,7 +431,7 @@ jobs:
         env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
         run: npx wrangler deploy --message "${{ github.sha }}"
 
-  # Search by meaning and answers (sites/apps/search): the index, the Worker, then what is new in the class notes
+  # Search by meaning, answers and the MCP server (sites/apps/search): the index, the Worker, then what is new in the class notes
   # (sites/docs/deploy.md#search). The sites do without it, so while its secrets are not set it only warns.
   search:
     name: deploy search
@@ -465,6 +468,8 @@ jobs:
       - run: npm run sync --workspace @tlt/search -- --make-index
         if: env.READY == 'true'
         env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+      - run: npm run catalog --workspace @tlt/search
+        if: env.READY == 'true'
       - name: Deploy
         if: env.READY == 'true'
         working-directory: sites/apps/search
