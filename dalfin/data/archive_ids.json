@@ -9,7 +9,7 @@
   "taught_year":[81,48.8],
   "class_day":[69,44.0],
   "work":[628,334.9],
-  "section":[313,166.7],
+  "section":[387,206.7],
   "piece":[203,114.0],
   "subject_any":[1536,676.0],
   "series":[1018,499.6],
@@ -60,9 +60,10 @@
   },
   "course_method":{
    "event":74,
-   "none":447,
+   "none":446,
    "piece":203,
-   "series":815
+   "section":74,
+   "series":742
   },
   "event_method":{
    "none":1465,
@@ -82,6 +83,7 @@
   "sec:folder_map":15,
   "sec:piece_section":145,
   "sec:title_chapter":153,
+  "sec:title_mitzva":74,
   "topic:folder_map":470,
   "work:folder_map":616,
   "work:title_classifier":23,
@@ -94,7 +96,8 @@
  "stats":{
   "course_event_new":74,
   "course_piece_new":203,
-  "course_series_new":815,
+  "course_section_new":74,
+  "course_series_new":742,
   "day_by_upload":71,
   "langaudio_audio_new":1436,
   "langaudio_niggun":70,

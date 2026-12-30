@@ -256,6 +256,17 @@ Map<String, ChapterText> parseChapters(
                 start: _seconds(v[0]),
                 end: _seconds(v[1]),
                 line: v[2]! as int,
+                words: [
+                  if (v.length > 3)
+                    for (final w
+                        in (v[3]! as List<Object?>).cast<List<Object?>>())
+                      WordsRead(
+                        start: _seconds(w[0]),
+                        end: _seconds(w[1]),
+                        from: w[2]! as int,
+                        to: w[3]! as int,
+                      ),
+                ],
               ),
           ],
       },

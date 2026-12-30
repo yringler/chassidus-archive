@@ -3,7 +3,7 @@ description: >-
   Dart models and parser for the Chassidus Shiurim Archive: its catalog of
   classes, the AI-generated notes on them, and the sefarim they teach with the
   times each class reads them.
-version: 1.2.0
+version: 1.3.0
 repository: https://github.com/yringler/chassidus-archive/tree/main/dart/chassidus_archive_data
 topics:
   - judaism

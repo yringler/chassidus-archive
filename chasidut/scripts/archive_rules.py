@@ -128,6 +128,49 @@ def section_index(subject_rows):
     return out
 
 
+MITZVA_WORD = re.compile(r'(?<![א-ת])(?:מצות|מצוות|מצוה|מצווה)\s+(?=(.+))')
+MITZVA_STOP = re.compile(r'\s+(?:חלק|פרק|שיעור|הרב|ר\'|שנת|בנושא)(?![א-ת])|\s*[-\u2013,|(]')
+
+
+def mitzva_section(title, dm_sections):
+    """The Derech Mitzvosecha section (one mitzva) a title names after מצות / מצוות / מצוה ('דרך מצוותיך מצות זכירת
+    ומחיית עמלק חלק א' -> the section labelled 'זכירת ומחיית עמלק'): the words up to the class's part, a separator or
+    the teacher, compared by unified's spelling skeleton (norm.label_skel) with each section's label less its 'מצות'
+    (`dm_sections`: {label key: sid}, section_index for the work); the label must open with those words, or they
+    with the label, and only one section may fit. -> sid or None. Method `title_mitzva`."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or ''))
+    for m in MITZVA_WORD.finditer(t):
+        phrase = MITZVA_STOP.split(m.group(1))[0]
+        ws = [u.N.label_skel(w) for w in u.N.norm(phrase).split()]
+        if not ws:
+            continue
+        fit = set()
+        for key, sid in dm_sections.items():
+            ks = [u.N.label_skel(w) for w in key.split()]
+            k = min(len(ks), len(ws))
+            if k and ks[:k] == ws[:k] and (k >= 2 or len(ks) == 1 or len(ws) == 1 and len(ks[0]) >= 3):
+                fit.add(sid)
+        if len(fit) == 1:
+            return fit.pop()
+    return None
+
+
+def mitzva_of_title(title, sections, works):
+    """The Derech Mitzvosecha section a title names, or None: by the word מצות (mitzva_section), else by one of the names
+    unified's works.json `title_sections` lists for the work, which also has the English spellings ('Derech Mitzvosecha
+    Ner Chanuka #6'). Names of two mitzvos: None, for a person to decide. `sections`: section_index; `works`: works.json by
+    id. Method `title_mitzva`, in every source."""
+    w = 'derech_mitzvosecha'
+    s = mitzva_section(title, sections.get(w, {}))
+    if s:
+        return s
+    N = unified().N
+    t = ' ' + N.norm(title or '') + ' '
+    fit = {slug for name, slug in (works[w].get('title_sections') or {}).items() if ' ' + N.norm(name) + ' ' in t}
+    return f'sec:{w}:{fit.pop()}' if len(fit) == 1 else None
+
+
 def subcategory_sids(name, cat, known, sections, piece_alias=None):
     """Sids a subcategory name gives under its category entry `cat` (archive_map.json): a numbered chapter or siman
     of the category's work, a section of the work with that label or parsha, a parsha (`parsha_facet`), a day,

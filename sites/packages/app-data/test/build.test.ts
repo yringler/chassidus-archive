@@ -1,7 +1,7 @@
 /** What the phone app gets of the archive. Everything here is invented. */
-import type { FollowChapter, RecordingNotes, Subject } from '@tlt/data/types';
+import type { FollowChapter, FollowVisit, RecordingNotes, Subject, TextChapter } from '@tlt/data/types';
 import { describe, expect, it } from 'vitest';
-import { catalogOf, contentsOf, lineOf, notesOf, type Inputs } from '../src/build';
+import { catalogOf, contentsOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
 
 const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
   ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
@@ -88,6 +88,24 @@ describe('notes', () => {
 
   it('is null when nothing is left to read', () => {
     expect(notesOf(notes({}))).toBeNull();
+  });
+});
+
+describe('the stays of a class on a line', () => {
+  const lines: TextChapter['lines'] = [{ id: 'a', p: 1, text: 'אבג דהו', verse: 12 }, { id: 'b', p: 2, text: 'זחט' }];
+  const timed: FollowVisit[] = [{ s: 5, e: 9, p: 2, reads: [[5, 9, 0, 3]] }, { s: 10, e: 40, p: 1, reads: [[10, 12, 0, 3], [30, 40, 4, 7]] }];
+  const visits = timed.map(({ s, e, p }) => ({ s, e, p }));
+
+  it('say which characters are read when, counting the verse number in front', () => {
+    const stays = staysOf('x:1', visits, timed, lines);
+    expect(stays).toEqual([[5, 9, 1, [[5, 9, 0, 3]]], [10, 40, 0, [[10, 12, 5, 8], [30, 40, 9, 12]]]]);
+    const [, , line, reads] = stays[1]!;
+    expect(reads.map(([, , a, b]) => lineOf(lines[line]!)[1].slice(a, b))).toEqual(['אבג', 'דהו']);
+  });
+
+  it('must be the same in the text as on the sites', () => {
+    expect(() => staysOf('x:1', visits, timed.slice(1), lines)).toThrow('build:texts');
+    expect(() => staysOf('x:1', visits, [timed[1]!, timed[0]!], lines)).toThrow('build:texts');
   });
 });
 

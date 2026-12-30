@@ -13,7 +13,7 @@
 | `src/ui.ts` | the one file that imports `@tlt/ui`: composes the style sheet from U1's tokens, shared and home layers plus the Web Awesome themes, palettes and hues the cards need |
 | `src/landing.css` | the page's own layer (`@layer tlt`) |
 | `src/client/today.ts` | the Today script (inlined, ~1 KB) |
-| `static/` | `favicon.svg`, `og.jpg` (made by `npm run og -w @tlt/home`) |
+| `static/` | `favicon.svg`, `app-icon.webp` (the phone app's icon, from lessons2 `apps/chassidus_archive`), `og.jpg` (made by `npm run og -w @tlt/home`) |
 | `scripts/check.ts` | the acceptance run in Chromium: screenshots, JavaScript off, console/CSP errors, Lighthouse |
 | `test/` | Vitest on the fixture: the three registries, manifest numbers, the size budget, CSP hashes, registry checks; `download.test.ts` (the page, platform detection, the manifest parser) and `downloader-manifest.test.ts` (the release check and upload plan) |
 

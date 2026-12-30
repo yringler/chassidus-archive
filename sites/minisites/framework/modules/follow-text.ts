@@ -36,7 +36,17 @@ export function routeVars(ctx: SiteCtx, route: Pick<RouteConfig, 'path'>, page: 
   return vars;
 }
 
+/**
+ * The shiur a class is of: its teacher, and which of the times he taught this (`ClassRound`); the teacher alone when he taught it once.
+ * The app names them the same way (apps/chassidus_archive in lessons2). With no teacher known, a series is one, or else the class by itself.
+ */
+export function shiurId(r: Pick<RecordingDetail, 'id' | 'speaker_id' | 'round' | 'series_id'>): string {
+  if (r.speaker_id === null) return `x.${r.series_id ?? r.id}`;
+  return r.round ? `sp.${r.speaker_id}.r.${r.round.key}` : `sp.${r.speaker_id}`;
+}
+
 function label(ctx: SiteCtx, r: RecordingDetail): [string, string] | null {
+  if (r.round) return [r.round.en, r.round.he];
   if (r.pass) return [String(r.pass.year), String(r.pass.year)];
   const s = r.series_id === null ? undefined : ctx.model.series.get(r.series_id);
   return s ? [s.name || s.label, s.name || s.label] : null;
@@ -60,7 +70,7 @@ function shard(ctx: SiteCtx, c: FollowChapter, name: NameOf): FollowShard {
   };
   const classes = c.classes.map((k): FollowRow => {
     const r = ctx.model.rows[k.o] as RecordingDetail;
-    return { r: ctx.rowData(r), x: label(ctx, r), a: k.away.map(([s, sec]) => [s, index(sec, k.o)]), w: k.role, on: k.on === undefined ? null : index(k.on, k.o), t: k.stays };
+    return { r: ctx.rowData(r), h: shiurId(r), x: label(ctx, r), n: r.part_no, ...(ctx.isRebbe(r.speaker_id) ? { rb: true as const } : {}), a: k.away.map(([s, sec]) => [s, index(sec, k.o)]), w: k.role, on: k.on === undefined ? null : index(k.on, k.o), t: k.stays };
   });
   return { classes, chapters };
 }
@@ -70,13 +80,15 @@ export function followBox(ctx: SiteCtx, c: FollowChapter & { page: string }, nam
   const url = ctx.shard(`text-${c.page.slice(ctx.base.length).split('/').filter((x) => x && x !== 'text').join('-')}`, shard(ctx, c, name));
   const text = `https://${ctx.model.site.texts.host}${c.file}`;
   const all = c.verses ? verseLines(c.verses, c.paras) : Array.from({ length: c.paras }, (_, i) => ({ p: i + 1 }));
+  const shiurim = new Set(c.classes.map((k) => shiurId(ctx.model.rows[k.o] as RecordingDetail))).size;
   const credit = c.scan ? FOLLOW.creditScan : FOLLOW.credit;
   const nums = c.verses ? c.verses.map((p, i) => `<a href="#p${p}">${i + 1}</a>`).join('') : all.map(({ p }) => `<a href="#p${p}">${p}</a>`).join('');
   // The paragraphs' places, for the links to them, until the text is there.
   const places = all.map((x, i) => `<div class="tn-p" id="p${x.p}"><span class="tn-pn"><span>${marginOf(x, all[i - 1])}</span></span></div>`).join('');
   return `<div class="tn-follow" data-ms-follow="${esc(url)}" data-ms-text="${esc(text)}">
 <link rel="preload" as="fetch" crossorigin href="${esc(text)}">
-<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn" data-f-choose>${word('choose')} <span class="ms-n">${c.classes.length}</span></button><p class="tn-where" data-f-where hidden></p></div>
+<div class="tn-class"><p data-f-class></p><button type="button" class="ms-btn tn-change" data-f-choose>${word('choose')} <span class="ms-n">${shiurim}</span></button><button type="button" class="ms-btn tn-start" data-f-start hidden></button>
+<div class="tn-parts" role="group" data-f-parts ${aria('parts')} hidden></div><p class="tn-where" data-f-part hidden></p><p class="tn-where" data-f-where hidden></p></div>
 <p class="tn-notice" role="note"><strong>${word('noticeLead')}</strong> ${word('notice')}</p>
 <div class="tn-textbar"><button type="button" class="ms-btn" data-f-points aria-pressed="true" hidden>${word('points')}</button><button type="button" class="ms-btn" data-f-size ${aria('size')}>א<small>א</small></button></div>
 <nav class="tn-nums" data-sec-index data-grid data-f-goto ${aria(c.verses ? 'goToVerse' : 'goTo')}>${nums}</nav>
