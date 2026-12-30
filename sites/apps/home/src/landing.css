@@ -615,6 +615,44 @@
     text-decoration: none;
   }
 
+  /* `/ai`: the address to connect, to be taken with one click. */
+  .ai-address {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--wa-color-brand-border-normal);
+    border-radius: var(--wa-border-radius-l);
+    background: var(--wa-color-surface-raised);
+  }
+  .ai-address h2 {
+    margin: 0;
+    font-size: var(--wa-font-size-l);
+  }
+  .ai-address p {
+    margin: 0.6rem 0 0;
+    color: var(--wa-color-text-quiet);
+  }
+  .ai-url {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-radius: var(--wa-border-radius-m);
+    background: var(--wa-color-surface-lowered);
+    color: var(--wa-color-text-normal);
+    font-size: var(--wa-font-size-m);
+    text-align: left;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .ai-ask {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.4rem;
+  }
+  .ai .dl-aside {
+    scroll-margin-top: 1rem;
+  }
+
   /* The two site cards ----------------------------------------------------- */
   .ways {
     display: grid;

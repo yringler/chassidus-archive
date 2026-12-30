@@ -5,6 +5,7 @@
  * - `GET /v1/answers` whether an answer can be written now, and for someone signed in how many are left.
  * - `POST /v1/answers` `{q}`, signed in: an answer from the nearest sections.
  * - `POST /v1/reports` `{q, key}`, signed in: something is wrong with the answer of that key.
+ * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
  */
@@ -13,7 +14,9 @@ import { normalize } from '@tlt/data/normalize';
 import type { RecordingNotes, TextPair } from '@tlt/data/types';
 import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
 import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
+import type { Finder, Taught, Texts } from './catalog';
 import type { Left, Limits, Refusal, Reserved } from './ledger';
+import { serveMcp } from './mcp';
 
 export interface Env {
   INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
@@ -22,7 +25,15 @@ export interface Env {
   ACCOUNTS: {
     whoIs(by: { authorization: string } | { cookie: string }): Promise<{ id: string } | null>;
   };
+  /** For the MCP server: an AI's requests come from its maker's addresses, many readers' from one. */
+  MCP_RATE: Env['RATE'];
+  /** Searches by meaning that everyone's AIs together can have in a day, so that they can't use up what the sites search with. */
+  MCP_SEARCHES_DAY: string;
   NOTES_BASE: string;
+  /** The texts' Worker (apps/texts). */
+  TEXTS_BASE: string;
+  /** What is told about the MCP server to someone who opens its address in a browser. */
+  MCP_GUIDE: string;
   MONTH_USD: string;
   DAY_USD: string;
   USER_DAY: string;
@@ -39,6 +50,7 @@ export interface Books {
   answer(key: string, now: number): Promise<string | null>;
   keep(key: string, now: number, body: string): Promise<void>;
   report(key: string, now: number, question: string): Promise<boolean>;
+  take(what: string, now: number, most: number): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
 export type Written =
@@ -49,6 +61,10 @@ export interface Deps {
   embed(text: string): Promise<number[]>;
   write(system: string, user: string): Promise<Written>;
   file(url: string): Promise<Response>;
+  /** The Worker's own files (catalog.ts). */
+  finder(): Promise<Finder>;
+  texts(): Promise<Texts>;
+  taught(file: string): Promise<Taught>;
   cache: { get(key: string): Promise<Response | undefined>; put(key: string, r: Response): Promise<void> };
   waitUntil(p: Promise<unknown>): void;
   now(): number;
@@ -88,6 +104,7 @@ const tidy = (q: string): string => q.normalize('NFC').replace(/\s+/g, ' ').trim
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
+  if (url.pathname === '/mcp') return mcp(req, env, deps);
   if (url.pathname === '/v1/search') return search(req, url, env, deps);
   if (url.pathname === '/v1/answers') return answers(req, env, deps, false);
   if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
@@ -112,19 +129,52 @@ async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<N
   });
 }
 
+/** Where a search is kept, whichever way it was asked. */
+const placeOf = (q: string): string => `https://search.shiurim.torahlearningtools.com/v1/search?q=${encodeURIComponent(q)}`;
+const found = (hits: Near[]): Response =>
+  json({ hits }, 200, { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600, s-maxage=86400' });
+
+async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id' };
+  if (req.method === 'OPTIONS')
+    return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': req.headers.get('access-control-request-headers') ?? 'content-type', 'access-control-max-age': '86400' } });
+  // Someone who opened the address to see what it is.
+  if (req.method === 'GET' && req.headers.get('accept')?.includes('text/html')) return Response.redirect(env.MCP_GUIDE, 302);
+  if (!(await env.MCP_RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success) return json({ error: 'slow_down' }, 429, { ...cors, 'retry-after': '60' });
+  const near = async (text: string): Promise<Near[] | null> => {
+    const q = tidy(text).toLowerCase();
+    if (q.length < 2 || !env.OPENROUTER_API_KEY) return null;
+    try {
+      const had = await deps.cache.get(placeOf(q));
+      if (had) return ((await had.json()) as { hits: Near[] }).hits;
+      if (!(await deps.books.take('mcp', deps.now(), whole(env.MCP_SEARCHES_DAY)))) return null;
+      const hits = await nearest(q, FOUND, env, deps);
+      deps.waitUntil(deps.cache.put(placeOf(q), found(hits)));
+      return hits;
+    } catch (e) {
+      // The search goes on by words.
+      console.error('mcp search', e);
+      return null;
+    }
+  };
+  const r = await serveMcp(req, { near, file: deps.file, finder: deps.finder, texts: deps.texts, taught: deps.taught, notesBase: env.NOTES_BASE, textsBase: env.TEXTS_BASE });
+  const headers = new Headers(r.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(r.body, { status: r.status, headers });
+}
+
 async function search(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
   const open = { 'access-control-allow-origin': '*' };
   if (req.method !== 'GET') return json({ error: 'method' }, 405, open);
   const q = tidy(url.searchParams.get('q') ?? '').toLowerCase();
   if (q.length < 2) return json({ hits: [] }, 200, open);
   if (!env.OPENROUTER_API_KEY) return json({ error: 'off' }, 503, open);
-  const key = `${url.origin}/v1/search?q=${encodeURIComponent(q)}`;
-  const had = await deps.cache.get(key);
+  const had = await deps.cache.get(placeOf(q));
   if (had) return had;
   if (!(await allowed(req, env))) return json({ error: 'slow_down' }, 429, open);
   try {
-    const r = json({ hits: await nearest(q, FOUND, env, deps) }, 200, { ...open, 'cache-control': 'public, max-age=3600, s-maxage=86400' });
-    deps.waitUntil(deps.cache.put(key, r.clone()));
+    const r = found(await nearest(q, FOUND, env, deps));
+    deps.waitUntil(deps.cache.put(placeOf(q), r.clone()));
     return r;
   } catch (e) {
     console.error('search', e);

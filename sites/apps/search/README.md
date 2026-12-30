@@ -1,4 +1,4 @@
-# Search by meaning, and answers
+# Search by meaning, answers, and the MCP server
 
 The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` (`search` in `config/site.json`). It finds the parts of classes nearest to a question in meaning, whatever language either is in, and for people who signed in it writes an answer from them. The sites' search is in the browser ([../../docs/transcript-features.md](../../docs/transcript-features.md#search)) and goes on by words when this Worker is not there.
 
@@ -8,6 +8,7 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
 | `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
 | `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
+| `POST https://mcp.shiurim.torahlearningtools.com/mcp` | everyone's own AI | [The MCP server](#mcp) |
 
 Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again).
 
@@ -39,9 +40,31 @@ The same question on the same passages is answered from the ledger for 30 days, 
 
 A cookie counts only when the page that sends it is on `torahlearningtools.com`. The app sends `Authorization: Bearer`.
 
+<a id="mcp"></a>
+## The archive in a reader's own AI
+
+`src/mcp.ts`: an [MCP](https://modelcontextprotocol.io) server, which a person connects to Claude, ChatGPT or another AI. That AI searches and reads here while it answers, on the person's own plan, so an answer costs us nothing but the lookups. It only reads, what it reads is on the sites already, and nobody signs in. The page that tells people how is `/ai` on the home site (`renderAi` in `apps/home`), and the address opened in a browser leads there.
+
+| Tool | What |
+|---|---|
+| `search` | parts of classes, by meaning and words together (`blend`, as on the sites), each with its link at the second; then chapters and classes whose names have every word |
+| `fetch` | by an id: the notes of a class (`c-as`, `c-as@744`), or a page of a sefer's text with the classes on it (`text:tanya/likkutei_amarim:4`) |
+| `find_classes` | the catalog, by speaker, sefer, chapter, parsha, date or title; also recordings with no notes |
+| `list_texts` | the seforim and their chapters |
+
+- **`search` and `fetch` keep their names and shapes** (`query`; `id`; `results` of `id`, `title`, `url`; `id`, `title`, `text`, `url`, `metadata`): ChatGPT's research works only with a server that has these two.
+- **What an AI is told** is `INSTRUCTIONS`: link every class, the notes are AI's and can be mistaken, never speak as the Rebbe, no rulings, no ranking. We can't make it obey, so the facts it needs for that are in the results too. The Rebbe's recordings are listed and counted apart from the teachers'.
+- **Money.** A search costs an embedding, at most $0.00006. All AIs together have `MCP_SEARCHES_DAY` new ones a day, counted in the ledger (`take`), so at most about $2.80 of the $5 a month on the key. Past that, or when the model does not answer, the search is by words and goes on. The same words within a day cost nothing.
+- **The rate** is 600 requests a minute from an address, and not 60 as for the sites: the requests come from the AI's maker, many people from one address.
+- **Texts.** Only those whose license lets others use them (`mayPass`), with their edition and license. Derech Chaim (all rights reserved) and Shaar HaYichud (no license stated) are left out and stay on our own pages.
+- **Its files** are in `dist/search/`, written by `npm run catalog` from the data build before each deploy: the catalog, the list of texts, and for each text where every class comes to each paragraph. The catalog takes about 45 MB of the 128 MB a Worker has.
+- **Two versions of the protocol.** The SDK answers clients of 2026-07-28 and of the ones before it, without sessions.
+
 ## Run and deploy
 
 ```sh
+npm run catalog --workspace @tlt/search   # after build:data; then, in this folder:
+npx wrangler dev                          # the MCP server at /mcp; Vectorize is not there, so it searches by words
 npx vitest run --project @tlt/search
 npm run sync --workspace @tlt/search -- --dry-run   # what would be indexed; asks nobody
 ```

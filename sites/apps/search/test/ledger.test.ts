@@ -89,4 +89,11 @@ describe('ledger', () => {
     l.tidy(T + 31 * DAY);
     expect(l.answer('k', T)).toBeNull();
   });
+
+  it('lets so many of a thing through in a day, for everyone together', () => {
+    expect([1, 2, 3].map(() => l.take('mcp', T, 2))).toEqual([true, true, false]);
+    expect(l.take('other', T, 2)).toBe(true);
+    expect(l.take('mcp', T + DAY, 2)).toBe(true);
+    expect(l.take('mcp', T, 0)).toBe(false);
+  });
 });

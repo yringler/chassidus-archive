@@ -5,14 +5,19 @@
   "type": "module",
   "description": "Search inside classes by meaning, and answers written from what it finds (Worker shiurim-search)",
   "scripts": {
+    "catalog": "tsx src/build-catalog.ts",
     "sync": "tsx src/sync.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
-    "@tlt/data": "0.0.0"
+    "@modelcontextprotocol/server": "2.6.0",
+    "@tlt/data": "0.0.0",
+    "@tlt/data-client": "0.0.0",
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261227.1",
+    "@modelcontextprotocol/client": "2.6.0",
     "wrangler": "4.173.0"
   }
 }
