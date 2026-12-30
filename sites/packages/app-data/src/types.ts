@@ -4,7 +4,7 @@
  * `.gz` assets and drops the ending. A breaking change raises `APP_SCHEMA`, which is the packages' major version. A
  * recording is named by its number in the catalog, which holds only within one build; what a device saves are the ids.
  */
-import type { ClassRound, Facet, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
+import type { ClassRound, Facet, FollowRead, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
 
 export const APP_SCHEMA = 1;
 
@@ -92,6 +92,12 @@ export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; 
 export interface AppChapterText {
   /** `[permanent id, text]`, and a 1 after them on a line set smaller: a note (הגהה) in the text, or a comment of Rashi's after its verse. A verse has its number in front, `(יב)`. */
   lines: (readonly [id: string, text: string, note?: 1])[];
-  /** A recording, and its stays: from which second to which, on which line (from 0). */
-  classes: (readonly [recording: number, visits: (readonly [s: number, e: number, line: number])[]])[];
+  /** A recording, and its stays. */
+  classes: (readonly [recording: number, visits: AppStay[]])[];
 }
+/**
+ * From which second to which a class is on which line (from 0), and what it reads of it then: from second to second, the
+ * characters of the line's text from the first up to the second. What is between two readings is explanation, or anything else.
+ * `reads` is absent from files made before 2026-12-30.
+ */
+export type AppStay = readonly [s: number, e: number, line: number, reads: FollowRead[]];

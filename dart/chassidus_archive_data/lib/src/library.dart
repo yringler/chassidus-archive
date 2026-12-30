@@ -105,11 +105,38 @@ final class TextLine {
 
 /// A stay of a class on a line. Lines are matched to the class by computer.
 final class Reading {
-  const Reading({required this.start, required this.end, required this.line});
+  const Reading({
+    required this.start,
+    required this.end,
+    required this.line,
+    this.words = const [],
+  });
 
   final Duration start;
   final Duration end;
 
   /// The line's place in [ChapterText.lines].
   final int line;
+
+  /// What of the line it reads when, in the order it is read. Between two of
+  /// them the class explains, or anything else. Empty in files made before
+  /// 2026-12-30.
+  final List<WordsRead> words;
+}
+
+/// Words of a line, and when a class reads them.
+final class WordsRead {
+  const WordsRead({
+    required this.start,
+    required this.end,
+    required this.from,
+    required this.to,
+  });
+
+  final Duration start;
+  final Duration end;
+
+  /// They are `text.substring(from, to)` of the line's [TextLine.text].
+  final int from;
+  final int to;
 }

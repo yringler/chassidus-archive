@@ -30,6 +30,10 @@ export const SCHEME_SNIPPET =
   "(function(m,c){function f(){c.toggle('wa-dark',m.matches)}f();m.addEventListener('change',f)})" +
   "(matchMedia('(prefers-color-scheme: dark)'),document.documentElement.classList)";
 
+/** Marks the page when it is open inside one of our own apps, where the offer of the phone app is hidden: a store link doesn't open there. */
+export const APP_SNIPPET =
+  'if("TLTFamily"in window||/TorahLearningTools(Android|Family)\\//.test(navigator.userAgent))document.documentElement.classList.add("in-app")';
+
 export interface BuildOptions {
   data: string;
   registry: string;
@@ -89,14 +93,18 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const og = readFileSync(join(HOME_ROOT, 'static/og.jpg'));
   const ogPath = `/assets/og.${hash8(og)}.jpg`;
   write(o.out, ogPath.slice(1), og, files);
+  const icon = readFileSync(join(HOME_ROOT, 'static/app-icon.webp'));
+  const iconPath = `/assets/app-icon.${hash8(icon)}.webp`;
+  write(o.out, iconPath.slice(1), icon, files);
   write(o.out, 'favicon.svg', readFileSync(join(HOME_ROOT, 'static/favicon.svg')), files);
 
   const assets: Assets = {
     css,
-    headScripts: [lang, SCHEME_SNIPPET, STATS_SNIPPET],
+    headScripts: [lang, SCHEME_SNIPPET, APP_SNIPPET, STATS_SNIPPET],
     todayScript,
     downloadScript,
     langSwitch: langSwitchHtml(policy.query_param),
+    appIcon: iconPath,
     ogImage: ogPath,
   };
   const index = renderIndex(model, assets);
@@ -111,7 +119,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const host = model.config.sites.home.host;
   const archive = model.config.sites.archive.host;
   const audio = model.config.audio_host;
-  const scripts = [lang, SCHEME_SNIPPET, STATS_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
+  const scripts = [lang, SCHEME_SNIPPET, APP_SNIPPET, STATS_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
   write(
     o.out,
     '_headers',
