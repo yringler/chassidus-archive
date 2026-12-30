@@ -148,12 +148,12 @@ function privacy(ctx: Ctx): string {
     ) +
     h('site', 'This website', 'האתר הזה') +
     p(
-      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. Recordings come from the same places as in the app.',
-      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
+      'We count page views, without cookies and without anything that says who you are. Your listening places and settings are kept in your own browser. To find classes by meaning, the words you search for are sent through OpenRouter to Google’s language model, with nothing that says who you are. If you sign in and ask for an answer with AI, your question is sent to Anthropic, also with nothing that says who you are, and we keep for two months how many answers you had, not what you asked. Recordings come from the same places as in the app.',
+      'אנו סופרים צפיות בעמודים, בלי עוגיות ובלי שום פרט מזהה. מקומות ההאזנה וההגדרות נשמרים בדפדפן שלכם. כדי למצוא שיעורים לפי התוכן, המילים שאתם מחפשים נשלחות דרך OpenRouter למודל השפה של Google, בלי שום פרט מזהה. אם התחברתם וביקשתם תשובה של AI, השאלה נשלחת ל־Anthropic, גם היא בלי שום פרט מזהה, ואנו שומרים במשך חודשיים כמה תשובות קיבלתם, ולא מה שאלתם. ההקלטות מגיעות מאותם מקומות כמו באפליקציה.',
     ) +
     h('contact', 'Questions', 'שאלות') +
     `<p>${ctx.ui('Write to', 'כתבו אל')} <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>` +
-    p('Last changed December 25, 2026.', 'עודכן לאחרונה ב־25 בדצמבר 2026.')
+    p('Last changed December 30, 2026.', 'עודכן לאחרונה ב־30 בדצמבר 2026.')
   );
 }
 

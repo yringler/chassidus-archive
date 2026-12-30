@@ -1,0 +1,179 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { RecordingNotes } from '@tlt/data/types';
+import { cite, cost, mostCost, type Passage } from '../src/answer';
+import { handle, type Books, type Deps, type Env, type Written } from '../src/app';
+import { cut, DIMS, parseVectorId, sectionText, vectorId } from '../src/embed';
+import { doubt, plan, sections } from '../src/sync';
+
+const notes = (id: string, over: Partial<RecordingNotes> = {}): RecordingNotes => ({
+  id, lang: 'he', langs: ['en', 'he'], map: false, rough: false, made: '2026-12-01', sessions: [0], title: ['T', null], line: null, summary: null,
+  questions: [{ s: 5, q: ['Why?', null] }],
+  outline: [
+    { s: 10, e: 60, kind: 'x', title: ['Joy', 'שמחה'], gist: ['Joy breaks walls.', 'שמחה פורצת גדר.'] },
+    { s: 60, e: 90, kind: 'x', title: ['Times only', null], gist: null },
+  ] as unknown as RecordingNotes['outline'],
+  moments: [], ...over,
+});
+const passage = (n: number): Passage => ({ id: `r${n}`, i: 1, s: n * 10, title: [`T${n}`, null], text: `text ${n}` });
+
+describe('sections', () => {
+  const n = notes('yt:5');
+  const want = sections([n]);
+  const [id, text] = [...want][0]!;
+
+  it('are the parts that have a text, in both languages, numbered as the word search numbers them', () => {
+    expect(want.size).toBe(1);
+    expect(text).toBe('Joy. Joy breaks walls.\nשמחה. שמחה פורצת גדר.');
+    expect(parseVectorId(id)).toEqual({ id: 'yt:5', i: 1 });
+    expect(sectionText({ kind: 'ask', s: 0, title: ['a', null], gist: ['b', null], more: [] })).toBeNull();
+  });
+
+  it('get another id when the text changes, so the old one goes', () => {
+    const other = vectorId('yt:5', 1, text + '!');
+    expect(plan(want, new Set([id]))).toEqual({ add: [], drop: [] });
+    expect(plan(want, new Set([other]))).toEqual({ add: [id], drop: [other] });
+  });
+
+  it('that went missing do not empty the index', () => {
+    expect(doubt(new Map(), new Set())).toMatch(/no notes/);
+    expect(doubt(want, new Set(['a', 'b', 'c']))).toMatch(/1 sections and the index 3/);
+    expect(doubt(want, new Set())).toBeNull();
+  });
+
+  it('are cut to the length of the index', () => {
+    const v = cut(Array.from({ length: 3072 }, (_, k) => k % 7));
+    expect(v.length).toBe(DIMS);
+    expect(Math.hypot(...v)).toBeCloseTo(1);
+    expect(() => cut([1, 2])).toThrow();
+  });
+});
+
+describe('cite', () => {
+  const ps = [1, 2, 3, 4].map(passage);
+  it('numbers the sources by where they first stand', () => {
+    const a = cite('**One** [3]. Two [3, 1].\n\nThree.\n', ps);
+    expect(a.paragraphs).toEqual([['One', 1, '. Two', 1, 2, '.'], ['Three.']]);
+    expect(a.sources.map((s) => [s.n, s.id, s.s])).toEqual([[1, 'r3', 30], [2, 'r1', 10]]);
+  });
+  it('takes out numbers that were not given', () => {
+    expect(cite('A [9]. B [0]. C [2-99999].', ps)).toMatchObject({ paragraphs: [['A. B. C', 1, 2, 3, '.']] });
+  });
+});
+
+it('books more than an answer costs', () => {
+  expect(mostCost(9000)).toBeGreaterThan(cost({ input_tokens: 9000, output_tokens: 2500 }));
+  expect(cost({ input_tokens: 4000, output_tokens: 500 })).toBe(13_000);
+});
+
+function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; matches?: { id: string; score: number }[] } = {}) {
+  const n = notes('r1');
+  const [id] = [...sections([n]).keys()];
+  const kept = new Map<string, string>();
+  const books = {
+    status: vi.fn(async () => ({ why: null, left: { day: 5, month: 30 } })),
+    reserve: vi.fn(async () => (over.refuse ? { ok: false as const, why: over.refuse } : { ok: true as const, use: 7, left: { day: 4, month: 29 } })),
+    settle: vi.fn(async () => {}),
+    release: vi.fn(async () => {}),
+    answer: async (k: string) => kept.get(k) ?? null,
+    keep: async (k: string, _: number, b: string) => void kept.set(k, b),
+  } satisfies Books;
+  const cached = new Map<string, Response>();
+  const deps = {
+    books,
+    embed: vi.fn(async () => [1]),
+    write: vi.fn(async (): Promise<Written> => over.written ?? { ok: true, text: 'Joy breaks walls [1].', usage: { input_tokens: 100, output_tokens: 20 }, end: 'end_turn' }),
+    file: vi.fn(async () => new Response(JSON.stringify(n))),
+    cache: { get: async (k: string) => cached.get(k)?.clone(), put: async (k: string, r: Response) => void cached.set(k, r) },
+    waitUntil: () => {},
+    now: () => 0,
+  } satisfies Deps;
+  const env: Env = {
+    INDEX: { query: async () => ({ matches: over.matches ?? [{ id: id!, score: 0.8 }] }) },
+    RATE: { limit: async () => ({ success: true }) },
+    ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u' } : null },
+    NOTES_BASE: 'https://x/notes/', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
+    ...over.env,
+  };
+  const call = async (path: string, init: RequestInit = {}) => {
+    const r = await handle(new Request(`https://s${path}`, init), env, deps);
+    return { status: r.status, headers: r.headers, body: (await r.json().catch(() => null)) as Record<string, unknown> };
+  };
+  const ask = (q: string, headers: Record<string, string> = { authorization: 'Bearer t' }) => call('/v1/answers', { method: 'POST', headers, body: JSON.stringify({ q }) });
+  return { deps, books, call, ask, id: id! };
+}
+
+describe('GET /v1/search', () => {
+  it('gives each near section once, and nothing that is far', async () => {
+    const id = [...sections([notes('r1')]).keys()][0]!;
+    const { call } = setup({ matches: [{ id, score: 0.8 }, { id: 'r1:1:00000000', score: 0.79 }, { id: 'r2:0:00000000', score: 0.5 }] });
+    expect((await call('/v1/search?q=joy')).body).toEqual({ hits: [{ id: 'r1', i: 1, score: 0.8 }] });
+  });
+  it('asks for the same words once', async () => {
+    const { call, deps } = setup();
+    await call('/v1/search?q=Joy%20%20now');
+    expect((await call('/v1/search?q=joy%20now')).status).toBe(200);
+    expect(deps.embed).toHaveBeenCalledTimes(1);
+  });
+  it('says so when it can not search', async () => {
+    expect((await setup({ env: { OPENROUTER_API_KEY: '' } }).call('/v1/search?q=joy')).status).toBe(503);
+    const { call, deps } = setup();
+    deps.embed.mockRejectedValueOnce(new Error('down'));
+    expect((await call('/v1/search?q=joy')).status).toBe(503);
+  });
+});
+
+describe('answers', () => {
+  it('are written for someone signed in, from the sections found, and paid for', async () => {
+    const { ask, books } = setup();
+    const r = await ask('How do I find joy?');
+    expect(r.body).toEqual({ paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }], left: { day: 4, month: 29 } });
+    expect(books.settle).toHaveBeenCalledWith(7, 400);
+  });
+  it('are not written twice for the same question', async () => {
+    const { ask, books, deps } = setup();
+    await ask('How do I find joy?');
+    expect((await ask('how do I  find joy')).body['paragraphs']).toEqual([['Joy breaks walls', 1, '.']]);
+    expect(deps.write).toHaveBeenCalledTimes(1);
+    expect(books.reserve).toHaveBeenCalledTimes(1);
+  });
+  it('need a sign-in; a cookie counts only from our own pages', async () => {
+    const { ask } = setup();
+    expect((await ask('joy?', {})).status).toBe(401);
+    expect((await ask('joy?', { cookie: 's=1', origin: 'https://evil.com' })).status).toBe(401);
+    expect((await ask('joy?', { cookie: 's=1', origin: 'https://torahlearningtools.com.evil.com' })).status).toBe(401);
+    const ok = await ask('joy?', { cookie: 's=1', origin: 'https://explore.shiurim.torahlearningtools.com' });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('access-control-allow-origin')).toBe('https://explore.shiurim.torahlearningtools.com');
+  });
+  it('stop at the limits before the model is called', async () => {
+    const { ask, deps } = setup({ refuse: 'month' });
+    expect(await ask('joy?')).toMatchObject({ status: 429, body: { error: 'month' } });
+    expect(deps.write).not.toHaveBeenCalled();
+  });
+  it('cost nothing when nothing is near', async () => {
+    const { ask, books } = setup({ matches: [] });
+    expect((await ask('football?')).body).toEqual({ paragraphs: [], sources: [] });
+    expect(books.reserve).not.toHaveBeenCalled();
+  });
+  it('that fail are given back only when nothing was charged', async () => {
+    const no = setup({ written: { ok: false, unspent: true, limit: true, why: 'usage limits' } });
+    expect((await no.ask('joy?')).body).toEqual({ error: 'month' });
+    expect(no.books.release).toHaveBeenCalledWith(7);
+    const cutOff = setup({ written: { ok: false, unspent: false, limit: false, why: 'timeout' } });
+    expect((await cutOff.ask('joy?')).status).toBe(503);
+    expect(cutOff.books.release).not.toHaveBeenCalled();
+  });
+  it('that were cut short or declined are paid for and not shown', async () => {
+    const { ask, books } = setup({ written: { ok: true, text: 'Joy is', usage: { input_tokens: 1, output_tokens: 1 }, end: 'max_tokens' } });
+    expect((await ask('joy?')).body).toEqual({ error: 'failed' });
+    expect(books.settle).toHaveBeenCalled();
+  });
+  it('are off without a key or without the sign-in', async () => {
+    expect((await setup({ env: { ANTHROPIC_API_KEY: '' } }).ask('joy?')).status).toBe(503);
+    expect((await setup({ env: { ACCOUNTS: { whoIs: async () => { throw new Error('down'); } } } }).ask('joy?')).status).toBe(503);
+  });
+  it('tell whether there are any now', async () => {
+    expect((await setup().call('/v1/answers')).body).toEqual({ why: null, signed_in: false });
+    expect((await setup().call('/v1/answers', { headers: { authorization: 'Bearer t' } })).body).toEqual({ why: null, signed_in: true, left: { day: 5, month: 30 } });
+  });
+});

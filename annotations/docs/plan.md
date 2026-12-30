@@ -33,7 +33,9 @@ Saving, sharing and printing a moment needs no model and can come with the first
 
 **The Rebbe's own farbrengens** (5,842 recordings, 2,382 h **[V]**) are a separate track: a map of each tape (a sicha begins, a niggun, a maamar begins) with links to the published text. No summaries of his words from a machine transcript.
 
-**Not doing:** an answer bot; anything in the voice of the Rebbe or a teacher; halachic or medical answers; synthetic voices; raw transcripts on pages; quizzes; a machine ranking of teachers; a statement that two teachers disagree; "the Rebbe on X" pages made from retellings; a separate page for every moment (the archive uses 54,474 of 100,000 allowed files **[V]**).
+**Not doing:** anything in the voice of the Rebbe or a teacher; halachic or medical answers; synthetic voices; raw transcripts on pages; quizzes; a machine ranking of teachers; a statement that two teachers disagree; "the Rebbe on X" pages made from retellings; a separate page for every moment (the archive uses 54,474 of 100,000 allowed files **[V]**).
+
+**Answers to questions** were on that list until the owner asked for them (2026-12-28; the build approved 2026-12-30): written from the published notes only, each claim linked to its place in a class, for people who signed in, up to $10 a month. The rest of the list holds for them too ([../../sites/apps/search/README.md](../../sites/apps/search/README.md)).
 
 ## 3. What the pilot showed
 
