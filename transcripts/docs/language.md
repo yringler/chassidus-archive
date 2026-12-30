@@ -163,8 +163,8 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 | Song | `none_niggun` | 184 | a farbrengen's track, not of the Rebbe, whose title says it is singing (ניגון, ריקודים, ברכת המזון); one by its transcript |
 | Words | `transcript_words` | 376 | the full transcript: the Hebrew model is sure of itself and writes everyday Hebrew words only when it hears Hebrew. On 488 recordings settled another way: 234 of 270 Hebrew ones found and 36 left open; none of 218 Yiddish ones called Hebrew; 2 called English |
 | Copy | `same_recording` | 41 | the recording it is a copy of |
-| **Estimate** | `audio_and_teacher` | 324 | the detectors' votes, weighed against the language of the rest of its series, else of the teacher's other recordings |
-| **Estimate** | `teacher_language` | 117 | the series or teacher alone |
+| **Estimate** | `audio_and_teacher` | 310 | the detectors' votes, weighed against the language of the rest of its series, else of the teacher's other recordings |
+| **Estimate** | `teacher_language` | 133 | the series or teacher alone |
 
 **The last two are guesses, and marked as such.** `settle_open.py --check` against 1,276 recordings that full transcripts settled: with votes, 93% right (`conf` `medium` about 98%, `low` about 81%); the teacher alone, 94%. They are for a recording with no transcript that can be read, and only there. Any reading replaces them, `data/lang/` does not carry them, and the transcription queue still counts those recordings as open. After new transcripts, run `settle_open.py`, then `build.py --verdicts`, then the builds in [apply.md](apply.md) (or `apply_committed.py`).
 
@@ -172,7 +172,7 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 
 **He does teach in Yiddish**: about 700 of his classes are Yiddish by their own titles or their transcripts.
 
-**Dubbed files.** Six videos had YouTube's machine dub in place of the teacher: `yt:11359` (Indonesian), `yt:11366` (Ukrainian), `yt:11367` and `yt:11370` (Malayalam), `yt:11369` (Japanese), `yt:11371` (Indonesian). They are filed `en`, the language taught. All have the original track since 2026-12-30; their transcripts were made from the dub and have to be made again ([../../ytchassidus/docs/archive-ingest.md](../../ytchassidus/docs/archive-ingest.md#dubbed-tracks)).
+**Dubbed files.** Six videos had YouTube's machine dub in place of the teacher: `yt:11359` (Indonesian), `yt:11366` (Ukrainian), `yt:11367` and `yt:11370` (Malayalam), `yt:11369` (Japanese), `yt:11371` (Indonesian). They are filed `en`, the language taught. All have the original track since 2026-12-30; their transcripts were made from the dub and have to be made again. Sixteen of Rabbi Dalfin's were dubs too (15 Indonesian, `dr:259858985157` Japanese), replaced the same day; the detectors' answers for them in `data/lang/` are of the dub, so `settled_hand.json` files them `en` ([../../ytchassidus/docs/archive-ingest.md](../../ytchassidus/docs/archive-ingest.md#dubbed-tracks)).
 
 **The check.** `sites/packages/data/src/verify.ts` fails the sites' build when a recording that can be played has neither a language nor `none_niggun`, so a new source cannot bring the gap back. Left open, none of them playable: `rid:17890` (a test entry), `cn:1000035`, `cn:1000050`, `cn:1000055`, `cn:1000060` (audio lost).
 

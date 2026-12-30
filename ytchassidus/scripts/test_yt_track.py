@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import yt_track as T  # noqa: E402
 
 # Dubs still in the archive, to be replaced (../docs/archive-ingest.md "Dubbed tracks"). Only take away from this list.
-TO_REPLACE = {('dalfin', n) for n in (2226, 2227, 2228, 2229, 2230, 2231, 2232, 2236, 2237, 2239, 2240, 2241, 2243, 2244, 2246, 2247)}
+TO_REPLACE = set()      # {('dalfin', 2226), ...}
 
 
 def fmt(fid, lang=None, note='low', pref=-1, acodec='opus', vcodec='none'):
