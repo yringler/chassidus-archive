@@ -19,6 +19,7 @@ import collections
 import datetime
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,7 +46,7 @@ METHOD_RANK = ['transcript', 'yoelchazara_match', 'playlist_map', 'playlist_rule
                'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'ls_playlist', 'title_mitzva', 'hemshech_work', 'hemshech',
                'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
                'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'dibur_words_year', 'piece_section',
-               'work_parsha_section', 'sefer_year_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre',
+               'work_parsha_section', 'sefer_year_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_author', 'work_rebbe', 'work_genre',
                'farbrengen_class_year']
 SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourarie')
 LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
@@ -308,6 +309,11 @@ def hemshech_of(placer, title, year):
     return None
 
 
+# Sefer HaMaamarim, by the shared name or as one Rebbe's (unified/scripts/authors.py), and a year of it
+SEFER_HAMAAMARIM = re.compile(r'work:sefer_hamaamarim(_(?!melukat)[a-z]+)?')
+YEAR_VOLUME = re.compile(r'sec:sefer_hamaamarim_([a-z]+):(\d{4})')
+
+
 def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year):
     """The rules of 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites found"), in place on `sm`, after the
     playlists, the title classifier and the genre words, for the facets they left empty. Each sid records its method."""
@@ -331,7 +337,9 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
         add('work:hadranim', 'title_hadran')
     # Sefer HaMaamarim: the sefer's year where the title says it and the row has none; a maamar of a hemshech is the
     # hemshech's, not the year's sefer ('החודש תרס"ו ד"ה החודש הזה לכם': Hemshech Samach-Vav); else the sefer of its year
-    if 'work:sefer_hamaamarim' in sm and not cur(sm, 'sec:sefer_hamaamarim:'):
+    shm = [s for s in cur(sm, 'work:') if SEFER_HAMAAMARIM.fullmatch(s)]     # the shared name, or one Rebbe's
+    if shm and not any(SEFER_HAMAAMARIM.fullmatch('work:' + s.split(':')[1]) for s in cur(sm, 'sec:')):
+        y = None
         if not cur(sm, 'year:'):
             y = IR.sefer_year(title) or next((y for pn in pns for y in [IR.sefer_year(pl_info[pn]['title'])] if y), None)
             if y:
@@ -341,16 +349,18 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
             hw = hemshech_of(placer, title, int(ys[0]))
             # the sefer of the row's own Rebbe, where it has one (Adar 5680 is the Rebbe Rashab's, the known 5680 is not)
             of = [s[6:] for s in cur(sm, 'rebbe:')]
-            secs = [s for s in known if s.startswith('sec:sefer_hamaamarim:') and s.endswith(f':{ys[0]}')
-                    and (not of or s.split(':')[2] in of)]
+            secs = [s for s in known if (m := YEAR_VOLUME.fullmatch(s)) and m[2] == ys[0] and (not of or m[1] in of)]
             if hw:
-                del sm['work:sefer_hamaamarim']
+                for s in shm:
+                    del sm[s]
                 add(hw, 'hemshech_work')
                 stats['hemshech_work'] += 1
             elif len(secs) == 1:
                 add(secs[0], 'sefer_year_section')
             elif U.v.rebbe_of_year(int(ys[0])) and not cur(sm, 'rebbe:'):
                 add(f'rebbe:{U.v.rebbe_of_year(int(ys[0]))}', 'maamar_year_rebbe')
+        elif not ys and y and U.v.rebbe_of_year(int(y)) and not cur(sm, 'rebbe:'):    # a year unified has no subject for
+            add(f'rebbe:{U.v.rebbe_of_year(int(y))}', 'maamar_year_rebbe')
     # the parsha: named after 'Parshas' anywhere; named alone in a playlist the map marks title_parsha (Parsha Insights)
     if not cur(sm, 'parsha:'):
         flagged = any(pl_info[pn]['title_parsha'] for pn in pns)
@@ -671,7 +681,7 @@ def build():
             add(ty[0], 'title_year_over_playlist')
             stats['year_over_playlist'] += 1
         tw = {x[5:] for x in tsids if x.startswith('work:')}
-        if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/') for a in tw for b in own_works):
+        if own_works and tw and not any(U.A.same(a, b) for a in tw for b in own_works):
             review.append(('title_work_differs', n, f'title names {",".join(sorted(tw))}; its playlist says '
                            f'{",".join(sorted(own_works))}', []))
         win = IR.title_work_wins(own_works, tw, it['title'])
@@ -722,6 +732,7 @@ def build():
                 else:
                     add(p, 'subject_parent')
                 p = parent_sid.get(p)
+        CR.file_under_author(sm)
         for s in [x for x in sm if x.startswith('work:')]:
             p = works.get(s[5:], {}).get('parent')
             while p:

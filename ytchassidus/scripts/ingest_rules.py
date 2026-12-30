@@ -748,7 +748,9 @@ STEM_GAP_DAYS = 120
 # sefarim of separate sichos and maamarim: a run of numbered classes on one is the course, and the rest are one course
 # only in the teacher's own playlist (the channel's general 'לקוטי שיחות' playlist holds every teacher's)
 ANTHOLOGIES = {f'work:{w}' for w in ('likkutei_sichos', 'sefer_hasichos', 'torah_or', 'likkutei_torah', 'or_hatorah',
-                                     'sefer_hamaamarim', 'sefer_hamaamarim_melukat', 'toras_menachem')}
+                                     'sefer_hamaamarim', 'sefer_hamaamarim_melukat', 'toras_menachem',
+                                     'sefer_hasichos_rayatz', 'sefer_hamaamarim_maharash', 'sefer_hamaamarim_rashab',
+                                     'sefer_hamaamarim_rayatz', 'sefer_hamaamarim_rebbe')}
 DAILY_WORKS = ('work:hayom_yom',)      # a daily class by date is no course: its days are its order
 
 

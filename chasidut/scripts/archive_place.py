@@ -204,7 +204,7 @@ class Placer:
                 owner = 'rayatz'    # 'ספר המאמרים תשא' filed under the Rebbe on the site: before 5711 a year's
                 #                     Sefer HaMaamarim is the Rebbe Rayatz's
             cands, wider = self.by_owner[(owner, year)], []
-            ysec = f'sec:sefer_hamaamarim:{owner}:{year}'
+            ysec = f'sec:sefer_hamaamarim_{owner}:{year}'
             parent = ysec if ysec in self.known else f'rebbe:{owner}'
         self.want = title_ordinal(title)
         mint = None

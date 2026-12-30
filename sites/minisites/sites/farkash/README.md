@@ -29,7 +29,7 @@ recordings, 669 h; 138 pages (data build `ecb833bca9a7d81a`).
 ## Modules
 
 `modules/doors.ts` puts each recording behind one door (`genre`, `work`, `series_id`, `year`, `Series.shape`; first
-match wins); a route names its rows by `door`. `modules/lib.ts` holds the shared rules, all on fields: a book is a `sec:sefer_hamaamarim:*`
+match wins); a route names its rows by `door`. `modules/lib.ts` holds the shared rules, all on fields: a book is a `sec:sefer_hamaamarim_<rebbe>:*`
 section (or the Melukat work); a maamar is a `piece_sid` (label from `pieces.json`); parts are in
 `units[].ord` order, labelled by `part_no`; the place in the year is the earliest `parsha` (its
 chumash, subjects' `ord`), else the earliest `cal` day (a named day's month from its parent subject,

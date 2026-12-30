@@ -14,22 +14,22 @@
  },
  "map":{
   "categories":29,
-  "subcategories_hand":216,
-  "items_hand":45,
+  "subcategories_hand":217,
+  "items_hand":47,
   "subcategories_by_method":{
-   "none":9,
-   "subcategory_map":216,
+   "none":8,
+   "subcategory_map":217,
    "subcategory_rule":472
   }
  },
  "subject_method":{
   "category_genre":13,
   "category_map":1059,
-  "item_map":45,
+  "item_map":47,
   "none":482,
   "subcategory_map":4080,
   "subcategory_rule":5959,
-  "title_classifier":138,
+  "title_classifier":136,
   "title_genre_word":5,
   "title_topic_class_on":2,
   "transcript":321
@@ -46,10 +46,10 @@
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":54,
+  "item_map":56,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5204,
+  "subcategory_map":5211,
   "subcategory_rule":6272,
   "subject_parent":9474,
   "title_classifier":1586,
@@ -63,7 +63,7 @@
   "work_rebbe":766
  },
  "facet_rows":{
-  "rebbe":7222,
+  "rebbe":7231,
   "work":7672,
   "section":6619,
   "parsha":1066,
@@ -397,7 +397,7 @@
   "passes":74,
   "works":{
    "held":9,
-   "not_held":31
+   "not_held":33
   }
  },
  "event":{

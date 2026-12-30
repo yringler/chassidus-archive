@@ -81,6 +81,7 @@ import hm_category_facts as hcf
 import ids
 import norm
 import pieces as pieces_mod
+import authors
 import class_titles
 import courses
 import dates
@@ -360,8 +361,12 @@ def run(ctx):
     ty_rows = tanya_portions(ctx, rows)
 
     # ---- data gaps 3, 9, 13, 15, 16, 17 (team 3): per-recording facts, each with its method (rec_facts.py)
-    ctx.emit('recording_facts', rec_facts.apply(ctx, rows), 'rid')
+    facts = rec_facts.apply(ctx, rows)
     # ---- end team 3
+    # 2026-12-30: whose Sefer HaMaamarim, Sefer HaSichos and kuntresim (authors.py): the Rebbe's own work on every row,
+    # before classes, courses and series spans read it
+    authors.apply(ctx, rows, facts)
+    ctx.emit('recording_facts', facts, 'rid')
     # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
     # (series_order.positions), courses (courses.py).
     # After team 3's rec_facts: classes order otzer parts by its corrected part_no. Begin block. ----
