@@ -13,17 +13,18 @@
  * It never says that he is "explaining": all that is known is that he is not reading.
  *
  * The status line stands on the player, in one strip with the AI notes' line (`slot="state"` of <ms-player>).
- * `?with=<id>` chooses a class. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
+ * What a reader chooses is a shiur, one teacher's one time through the text, whose classes here are its parts (`Shiur`). Choosing one starts
+ * nothing, but takes the place of a class that is playing. It is kept for the other chapters. `?with=<id>` chooses a class, and its shiur. With `&t=<second>` (the link from another host) it is also ready in the player, paused there.
  */
 import type { FollowRead, TextChapter } from '@tlt/data/types';
-import { FOLLOW, joinPlaces, lineName, marginOf, placeAt, printed, queueOf, startIn, whereIn, type FollowClass, type FollowKey, type FollowShard, type Place } from '../shared/follow';
+import { coverOf, FOLLOW, joinPlaces, lineName, marginOf, partNames, placeAt, printed, queueOf, shiurHere, shiurimOf, startIn, startOf, WHOLE, whereIn, type FollowClass, type FollowKey, type FollowShard, type Place, type Shiur } from '../shared/follow';
 import { clock } from '../shared/format';
 import { timeFromUrl } from '@tlt/ui/player';
 import { uiLang } from './i18n';
 import { wasPlaying } from './notes';
 import type { MsPlayer } from './player';
 import { teacher } from './prefs';
-import { liteOf, ns } from './store';
+import { liteOf, ns, recent, store } from './store';
 
 const POINTS = /[\u0591-\u05bd\u05bf-\u05c7]/g;
 
@@ -74,11 +75,14 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   let size = Number(pref.get('textsize') ?? 1) || 0;
   let data: { classes: FollowClass[]; chapters: FollowShard['chapters'] } = { classes: [], chapters: [] };
   let loaded = false;
+  let all: Shiur[] = [];
+  /** By paragraph: what it counts as when saying how much of the text a shiur reads. */
+  const units = new Map<number, number>();
+  let shiur: Shiur | undefined;
+  /** The part of the shiur that was picked, or is in the player. */
   let sel: FollowClass | undefined;
   let following = true;
   let shown = '';
-  /** The class waits in the player and has not been started here. */
-  let held = false;
   let marked = 0;
   let panel: HTMLElement | null = null;
   let auto = 0;
@@ -132,6 +136,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       return;
     }
     if (!loaded) return;
+    startLabel();
     const cur = player.currentId;
     const c = data.classes.find((x) => x.r.id === cur);
     let line = '';
@@ -139,7 +144,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     let again: number | null = null;
     let key = '';
     let place: Place | null = null;
-    if (c && c === sel) {
+    if (c && c.h === shiur?.id) {
       place = placeAt(c, player.core.time);
       if (place.k === 'here') {
         const old = place.how === 'old' ? ` · ${L('ago', String(Math.floor(place.ago / 60)))}` : '';
@@ -188,7 +193,7 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     }
     const lost = !following && marked > 0;
     if (back.hidden === lost) back.hidden = !lost;
-    void awake(!!c && c === sel && following && player.core.state === 'playing');
+    void awake(!!c && c.h === shiur?.id && following && player.core.state === 'playing');
   }
 
   /** The screen stays on while a class plays and the page follows it. */
@@ -210,15 +215,26 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   // --- choosing and playing ---------------------------------------------------------
 
   const queue = (c: FollowClass): FollowClass[] => queueOf(data.classes, c);
+  const partsOf = (s: Shiur): FollowClass[] => [...s.parts, ...s.over];
+  const head = (s: Shiur): FollowClass => (s.parts[0] ?? s.over[0]) as FollowClass;
+  /** The class in the player, when it is of the chosen shiur. */
+  const loadedOf = (s: Shiur | undefined): FollowClass | undefined => s && partsOf(s).find((c) => c.r.id === player.currentId);
 
-  /** Plays a class picked with no paragraph: from where it comes to this chapter, or on when it is playing here. */
+  /** Where a class was left, when that is not in another chapter; else 0. */
+  function left(c: FollowClass): number {
+    const s = player.currentId === c.r.id ? player.core.time : store.position(c.r.id);
+    return s > 0 && placeAt(c, s).k !== 'away' ? s : 0;
+  }
+  const next = (s: Shiur): { c: FollowClass; from: number } | undefined => startOf(s.parts.length ? s.parts : s.over, left, (c) => store.isDone(c.r.id), recent().map((x) => x.id));
+
+  /** Plays a class picked with no paragraph: from where it was left in this chapter, else from where it comes to it. */
   function pickClass(c: FollowClass): void {
-    const here = player.currentId === c.r.id && placeAt(c, player.core.time).k === 'here';
-    play(c, here ? undefined : (startIn(whereIn(c)) ?? undefined));
+    play(c, left(c) ? undefined : (startIn(whereIn(c)) ?? undefined));
   }
 
   function play(c: FollowClass, at?: number): void {
     choose(c);
+    remember();
     following = true;
     shown = '';
     if (player.currentId === c.r.id) {
@@ -228,26 +244,63 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
       const q = queue(c);
       player.playQueue(q.map((x) => liteOf(x.r)), q.indexOf(c), at === undefined ? {} : { start: at });
     }
+    label();
     tick();
     scroll(true);
   }
 
-  function choose(c: FollowClass | undefined): void {
+  function choose(c: FollowClass): void {
     if (c === sel) return;
     sel = c;
-    clear();
+    const s = all.find((x) => x.id === c.h);
+    if (s !== shiur) clear();
+    shiur = s;
     shown = '';
     const u = new URL(location.href);
-    if (c) u.searchParams.set('with', c.r.id);
-    else u.searchParams.delete('with');
+    u.searchParams.set('with', c.r.id);
     u.searchParams.delete('t');
     history.replaceState(history.state, '', u);
     label();
   }
 
-  const range = (c: FollowClass): string => {
+  /** The reader chose this shiur: the other chapters open on it. */
+  function remember(): void {
+    if (shiur) pref.set('shiur', JSON.stringify({ h: shiur.id, sp: head(shiur).r.sp }));
+  }
+  function remembered(): { h: string; sp: number | null } | null {
+    try {
+      const x = JSON.parse(pref.get('shiur') ?? 'null') as { h?: unknown; sp?: unknown } | null;
+      if (typeof x?.h === 'string') return { h: x.h, sp: typeof x.sp === 'number' ? x.sp : null };
+    } catch {
+      /* not ours */
+    }
+    const mine = Number(teacher.get());
+    return mine ? { h: `sp.${mine}`, sp: mine } : null;
+  }
+
+  /** Chooses a shiur. Where another is playing this one takes over, at the paragraph being read if it reads it. */
+  function pickShiur(s: Shiur): void {
+    const now = player.on ? data.classes.find((c) => c.r.id === player.currentId) : undefined;
+    if (now && now.h !== s.id) {
+      const place = placeAt(now, player.core.time);
+      const p = place.k === 'here' ? place.p : 0;
+      for (const c of partsOf(s)) {
+        const v = c.v.find((x) => x[2] === p);
+        if (v) {
+          play(c, v[0]);
+          return;
+        }
+      }
+    }
+    const c = loadedOf(s) ?? next(s)?.c ?? head(s);
+    choose(c);
+    remember();
+    tick();
+  }
+
+  const range = (cs: readonly FollowClass[]): string => {
     const verses = paras.get(1)?.line.verse !== undefined;
-    const ps = c.v.map((v) => (verses ? (paras.get(v[2])?.line.verse ?? 1) : v[2]));
+    const ps = cs.flatMap((c) => c.v.map((v) => (verses ? (paras.get(v[2])?.line.verse ?? 1) : v[2])));
     const [a, b] = [Math.min(...ps), Math.max(...ps)];
     return a === b ? `${L(verses ? 'verse' : 'paragraph')} ${a}` : `${L(verses ? 'verses' : 'paragraphs')} \u2066${a}–${b}\u2069`;
   };
@@ -265,43 +318,89 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     return [before, a, after];
   }
 
-  /** The words that depend on the class and the interface language. */
+  /** What a part is called among the parts of its shiur; empty when it is the only one. One of another chapter is called by that. */
+  function partName(s: Shiur, c: FollowClass): string {
+    const i = s.parts.indexOf(c);
+    if (i >= 0) return s.parts.length > 1 ? L('part', String(partNames(s)[i])) : '';
+    const ch = c.on === null ? undefined : data.chapters[c.on];
+    return ch ? pick(ch.l, false) : c.r.t;
+  }
+
+  /** The teacher's others here are told apart by their years; one who has a single shiur here needs only his name. */
+  const alone = (s: Shiur): boolean => head(s).r.sp !== null && all.filter((x) => head(x).r.sp === head(s).r.sp).length === 1;
+  const roundOf = (s: Shiur): string => (head(s).x ? pick(head(s).x as [string, string], false) : '');
+
+  /** Start, or Continue: the shiur's one button. It goes away while a part plays, when the player has the controls. */
+  function startLabel(): void {
+    const b = $<HTMLButtonElement>('[data-f-start]');
+    const from = player.on && loadedOf(shiur) ? undefined : start();
+    b.hidden = !from;
+    if (!shiur || !from) return;
+    const n = shiur.parts.indexOf(from.c);
+    const text = from.from > 0 ? L('goOn', ltr(clock(from.from))) : n > 0 ? L('startPart', String(partNames(shiur)[n])) : L('startShiur');
+    if (b.textContent !== text) b.textContent = text;
+  }
+  /** Where that button starts: in the class that waits in the player, if it is of this shiur. */
+  function start(): { c: FollowClass; from: number } | undefined {
+    const c = loadedOf(shiur);
+    return c ? { c, from: left(c) } : shiur && next(shiur);
+  }
+
+  /** The words that depend on the shiur and the interface language. */
   function label(): void {
     if (!loaded) return;
     back.textContent = L('back');
     const line = $('[data-f-class]');
     line.replaceChildren();
-    const n = el('span', 'ms-n', String(data.classes.length));
-    $('[data-f-choose]').replaceChildren(sel ? L('change') : L('choose'), ' ', n);
-    if (sel) {
-      const c = sel;
-      const name = el('strong', '', who(c));
+    $('[data-f-choose]').replaceChildren(shiur ? L('change') : L('choose'), ' ', el('span', 'ms-n', String(all.length)));
+    const row = $('[data-f-parts]');
+    const about = $('[data-f-part]');
+    row.replaceChildren();
+    const parts = shiur ? partsOf(shiur) : [];
+    row.hidden = parts.length < 2;
+    if (shiur) {
+      const s = shiur;
+      const name = el('strong', '', who(head(s)));
       name.dir = 'auto';
-      const title = el('bdi', '', c.r.t);
-      line.append(name, ' · ', title, ' · ', el('span', '', range(c)), ' ');
-      if (held) line.append(button(L('playFrom', `\u2066${clock(player.core.time)}\u2069`), () => play(c)));
-      else if (player.currentId !== c.r.id) line.append(button(`${L('playFrom', `\u2066${clock(c.v[0]?.[0])}\u2069`)}`, () => play(c, c.v[0]?.[0])));
+      line.append(name);
+      const round = alone(s) ? '' : roundOf(s);
+      if (round) line.append(' ', el('small', '', round));
+      if (parts.length > 1) for (const c of parts) {
+        const i = s.parts.indexOf(c);
+        const b = button(i < 0 ? partName(s, c) : String(partNames(s)[i]), () => pickClass(c), 'tn-part');
+        b.title = [partName(s, c), clock(c.r.d), range([c])].filter(Boolean).join(' · ');
+        b.setAttribute('aria-label', b.title);
+        if (c === sel) b.setAttribute('aria-current', 'true');
+        row.append(b);
+      }
     }
-    const about = $('[data-f-where]');
+    startLabel();
+    about.hidden = !sel;
+    if (sel && shiur) {
+      const more = [partName(shiur, sel), '', clock(sel.r.d), range([sel])];
+      about.replaceChildren();
+      const title = el('bdi', '', sel.r.t);
+      more.forEach((m, i) => (i === 1 || m) && about.append(about.childNodes.length ? ' · ' : '', i === 1 ? title : el('span', '', m)));
+    }
+    const note = $('[data-f-where]');
     const said = sel ? where(sel, true) : null;
-    about.hidden = !said;
-    about.replaceChildren(...(said ?? []));
+    note.hidden = !said;
+    note.replaceChildren(...(said ?? []));
     if (said && sel && startIn(whereIn(sel)) !== null) {
       const c = sel;
-      about.append(' ', button(L('start'), () => play(c, 0), 'tn-back'));
+      note.append(' ', button(L('start'), () => play(c, 0), 'tn-back'));
     }
-    const read = new Map<number, number>();
-    for (const v of sel?.v ?? []) read.set(v[2], (read.get(v[2]) ?? 0) + 1);
+    const read = new Set(parts.flatMap((c) => c.v.map((v) => v[2])));
     for (const [p, x] of paras) {
-      const n = read.get(p) ?? 0;
-      x.e.classList.toggle('is-read', n > 0);
-      x.e.classList.toggle('is-unread', !!sel && !n);
-      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${nameOf(p)}${sel ? `, ${L(n ? 'read' : 'notRead')}` : ''}`);
+      const has = read.has(p);
+      x.e.classList.toggle('is-read', has);
+      x.e.classList.toggle('is-unread', !!shiur && !has);
+      x.e.querySelector('.tn-pn')?.setAttribute('aria-label', `${nameOf(p)}${shiur ? `, ${L(has ? 'read' : 'notRead')}` : ''}`);
     }
     // A verse's number stands for its comments too: the links are to verses only.
     const links = [...box.querySelectorAll<HTMLAnchorElement>('.tn-nums a')].map((a) => ({ a, p: Number(a.hash.slice(2)) }));
-    const reads = [...read.keys()];
-    links.forEach(({ a, p }, i) => a.classList.toggle('is-read', reads.some((r) => r >= p && r < (links[i + 1]?.p ?? Infinity))));
+    const at = [...read];
+    links.forEach(({ a, p }, i) => a.classList.toggle('is-read', at.some((r) => r >= p && r < (links[i + 1]?.p ?? Infinity))));
   }
 
   // --- the panel under a paragraph ----------------------------------------------------
@@ -312,6 +411,8 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     panel = null;
   }
 
+  const reads = (s: Shiur, p: number): boolean => partsOf(s).some((c) => c.v.some((v) => v[2] === p));
+
   function openPanel(p: number): void {
     const x = paras.get(p) as { e: HTMLElement };
     const same = panel?.previousElementSibling === x.e;
@@ -320,13 +421,14 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     panel = el('div', 'tn-panel');
     panel.dir = uiLang() === 'he' ? 'rtl' : 'ltr';
     panel.lang = uiLang();
-    if (sel) {
-      const c = sel;
-      const mine = c.v.filter((v) => v[2] === p);
-      if (mine.length) for (const v of mine) panel.append(button(L('playFrom', `\u2066${clock(v[0])}\u2069`), () => play(c, v[0])));
-      else panel.append(el('span', '', L('notRead')));
+    if (shiur) {
+      const s = shiur;
+      const mine = partsOf(s).flatMap((c) => c.v.filter((v) => v[2] === p).map((v) => [c, v[0]] as const));
+      const several = new Set(mine.map(([c]) => c)).size > 1;
+      for (const [c, at] of mine) panel.append(button(`${L('playFrom', ltr(clock(at)))}${several ? ` · ${partName(s, c)}` : ''}`, () => play(c, at)));
+      if (!mine.length) panel.append(el('span', '', L('notRead')));
     }
-    const n = data.classes.filter((c) => c.v.some((v) => v[2] === p)).length;
+    const n = all.filter((s) => s !== shiur && reads(s, p)).length;
     if (n) panel.append(button(`${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} (${n})`, () => openSheet(p)));
     panel.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -338,60 +440,82 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     panel.querySelector('button')?.focus({ preventScroll: true });
   }
 
-  // --- the list of classes ---------------------------------------------------------------
+  // --- the list of shiurim ---------------------------------------------------------------
 
+  const LANG = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'אידיש'], en: ['English', 'אנגלית'] } as const;
+
+  /** The shiurim, under their teachers. `p`: only those that read that paragraph, and one that is picked plays from there. */
   function openSheet(p?: number, lang = ''): void {
-    const all = data.classes.filter((c) => p === undefined || c.v.some((v) => v[2] === p));
-    const by = new Map<number | null, FollowClass[]>();
-    for (const c of all) if (!lang || c.r.l === lang) by.set(c.r.sp, [...(by.get(c.r.sp) ?? []), c]);
-    const mine = Number(teacher.get());
-    const cover = (l: FollowClass[]): number => new Set(l.filter((c) => c.w === 'main').flatMap((c) => c.v.map((v) => v[2]))).size;
-    const groups = [...by].sort(([a, x], [b, y]) => Number(b === mine) - Number(a === mine) || cover(y) - cover(x) || y.length - x.length);
-    const head = el('div', 'tn-sheet-h');
-    head.append(el('h2', '', p === undefined ? L('choose') : `${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} · ${nameOf(p)}`), button(L('close'), () => sheet.close()));
-    const langs = [...new Set(all.map((c) => c.r.l))].filter((l) => l !== null);
+    const here = all.filter((s) => p === undefined || reads(s, p));
+    const langs = [...new Set(here.flatMap((s) => partsOf(s).map((c) => c.r.l)))].filter((l) => l !== null);
+    const top = el('div', 'tn-sheet-h');
+    top.append(el('h2', '', p === undefined ? L('choose') : `${L(paras.get(p)?.line.verse === undefined ? 'others' : 'othersVerse')} · ${nameOf(p)}`), button(L('close'), () => sheet.close()));
     if (langs.length > 1) {
-      const name = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'אידיש'], en: ['English', 'אנגלית'] } as const;
       const chips = el('div', 'tn-chips');
       for (const l of ['', ...langs] as const) {
-        const b = button(l ? pick(name[l], false) : L('allLangs'), () => openSheet(p, l));
+        const b = button(l ? pick(LANG[l], false) : L('allLangs'), () => openSheet(p, l));
         b.setAttribute('aria-pressed', String(l === lang));
         chips.append(b);
       }
-      head.append(chips);
+      top.append(chips);
     }
-    sheet.replaceChildren(head);
-    for (const [, l] of groups) {
-      const d = el('details');
-      const s = el('summary', '', who(l[0] as FollowClass));
-      s.append(' ', el('span', 'ms-n', String(l.length)));
-      d.append(s);
-      const kinds = [l.filter((c) => c.w === 'main'), l.filter((c) => c.w !== 'main')] as const;
-      for (const [k, list] of kinds.entries()) {
-        if (!list.length) continue;
-        if (k) d.append(el('h3', 'tn-else', L('elsewhere')));
-        const ul = el('ul');
-        for (const c of list) ul.append(item(c));
-        d.append(ul);
-      }
-      d.open = groups.length === 1 || l.includes(sel as FollowClass);
-      sheet.append(d);
+    sheet.replaceChildren(top);
+    const listed = here.filter((s) => !lang || partsOf(s).some((c) => c.r.l === lang));
+    groups(listed.filter((s) => s.parts.length));
+    const over = listed.filter((s) => !s.parts.length);
+    if (over.length) {
+      sheet.append(el('h3', 'tn-else', L('elsewhere')));
+      groups(over);
     }
     if (!sheet.open) sheet.showModal();
 
-    function item(c: FollowClass): HTMLElement {
-      const first = p === undefined ? undefined : c.v.find((v) => v[2] === p)?.[0];
+    /** The Rebbe first, then the teacher in front, then by how much of the text they read; classes with no name last. */
+    function groups(list: Shiur[]): void {
+      const by = new Map<number | null, Shiur[]>();
+      for (const s of list) by.set(head(s).r.sp, [...(by.get(head(s).r.sp) ?? []), s]);
+      const mine = shiur ? head(shiur).r.sp : null;
+      const cover = (l: Shiur[]): number => Math.max(...l.map((s) => coverOf(s, units)));
+      const rank = (sp: number | null, l: Shiur[]): number => (head(l[0] as Shiur).rb ? 0 : sp === null ? 3 : sp === mine ? 1 : 2);
+      const sorted = [...by].sort(([a, x], [b, y]) => rank(a, x) - rank(b, y) || cover(y) - cover(x) || y.length - x.length);
+      for (const [sp, l] of sorted) {
+        const rebbe = head(l[0] as Shiur).rb ? ' is-apart' : '';
+        if (l.length === 1 && sp !== null) {
+          const ul = el('ul', `tn-one${rebbe}`);
+          ul.append(item(l[0] as Shiur, who(head(l[0] as Shiur))));
+          sheet.append(ul);
+          continue;
+        }
+        const d = el('details', rebbe.trim());
+        const sum = el('summary', '', who(head(l[0] as Shiur)));
+        sum.append(' ', el('span', 'ms-n', String(l.length)));
+        const ul = el('ul');
+        for (const s of l) ul.append(item(s, roundOf(s) || head(s).r.t));
+        d.append(sum, ul);
+        d.open = sorted.length === 1 || (!!shiur && l.includes(shiur));
+        sheet.append(d);
+      }
+    }
+
+    function item(s: Shiur, name: string): HTMLElement {
+      const cs = s.parts.length ? s.parts : s.over;
+      const first = p === undefined ? undefined : partsOf(s).flatMap((c) => c.v.filter((v) => v[2] === p).map((v) => [c, v[0]] as const))[0];
       const b = button('', () => {
         sheet.close();
-        if (first === undefined) pickClass(c);
-        else play(c, first);
+        if (first) play(...first);
+        else pickShiur(s);
       }, 'tn-pick');
-      const title = el('bdi', '', c.r.t);
-      const more = [c.x ? pick(c.x, false) : '', clock(c.r.d), first === undefined ? (where(c, false) ?? []).join('') : '', first === undefined ? range(c) : L('playFrom', `\u2066${clock(first)}\u2069`)].filter(Boolean);
+      const n = cs.length;
+      const more = first ? [partName(s, first[0]), L('playFrom', ltr(clock(first[1])))] : [
+        n === 2 ? L('twoParts') : n > 1 ? L('nParts', String(n)) : '',
+        clock(cs.reduce((x, c) => x + (c.r.d ?? 0), 0) || null),
+        s.parts.length ? '' : (where(cs[0] as FollowClass, false) ?? []).join(''),
+        s.parts.length && coverOf(s, units) < WHOLE ? `${L('notWhole')} (${range(cs)})` : '',
+      ];
+      if (langs.length > 1) more.push([...new Set(cs.map((c) => c.r.l))].flatMap((l) => (l ? [pick(LANG[l], false)] : [])).join(', '));
       const meta = el('small');
-      more.forEach((m, i) => meta.append(i ? ' · ' : '', el('bdi', '', m)));
-      b.append(title, meta);
-      if (c === sel) b.setAttribute('aria-current', 'true');
+      more.filter(Boolean).forEach((m, i) => meta.append(i ? ' · ' : '', el('bdi', '', m)));
+      b.append(el('bdi', '', name), meta);
+      if (s === shiur) b.setAttribute('aria-current', 'true');
       const li = el('li');
       li.append(b);
       return li;
@@ -419,6 +543,10 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   };
 
   $('[data-f-choose]').addEventListener('click', () => loaded && openSheet(), on);
+  $('[data-f-start]').addEventListener('click', () => {
+    const at = start();
+    if (at) pickClass(at.c);
+  }, on);
   $('[data-f-points]').addEventListener('click', () => {
     points = !points;
     pref.set('points', points ? '1' : '0');
@@ -455,18 +583,11 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   }, { passive: true, ...on });
   addEventListener('scroll', letGo, { passive: true, ...on });
   player.core.addEventListener('time', tick, on);
-  player.core.addEventListener('state', () => {
-    if (held && player.on) {
-      held = false;
-      label();
-    }
-    tick();
-  }, on);
-  player.core.addEventListener('time', () => held && label(), on);
+  player.core.addEventListener('state', tick, on);
   player.addEventListener('ms-track', () => {
-    // The queue went on to another class of this chapter: the page goes with it.
-    const c = data.classes.find((x) => x.r.id === player.currentId);
-    if (c && sel) choose(c);
+    // The queue went on to the next part: the page goes with it. A shiur chosen meanwhile stays.
+    const c = loadedOf(shiur);
+    if (c) choose(c);
     label();
     tick();
   }, on);
@@ -513,6 +634,9 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
     const [text, shard] = await Promise.all([get<TextChapter>(box.dataset['msText']), get<FollowShard>(box.dataset['msFollow'])]);
     write(text.lines);
     data = { classes: joinPlaces(shard.classes, text), chapters: shard.chapters };
+    all = shiurimOf(data.classes);
+    // A verse counts once, with its comments.
+    for (const x of text.lines) units.set(x.p, x.verse ?? x.p);
     loaded = true;
   }
 
@@ -539,11 +663,12 @@ export async function initFollow(box: HTMLElement, player: MsPlayer): Promise<vo
   look();
   const want = new URL(location.href).searchParams.get('with') ?? player.currentId;
   const at = timeFromUrl();
-  choose(data.classes.find((c) => c.r.id === want));
+  const chosen = data.classes.find((c) => c.r.id === want);
+  if (chosen) choose(chosen);
+  else shiur = shiurHere(all, units, remembered());
   if (sel?.r.p && at !== null && !player.on && player.currentId !== sel.r.id) {
     // From another host or collection: at that second, and playing on if it was playing there and the browser allows it.
     const q = queue(sel);
-    held = true;
     player.playQueue(q.map((x) => liteOf(x.r)), q.indexOf(sel), { start: at, autoplay: wasPlaying(sel.r.id) });
   }
   label();
