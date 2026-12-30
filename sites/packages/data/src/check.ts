@@ -50,13 +50,13 @@ const union = (...cs: Check[]): Check => (v, at, e) => {
   fail(e, at, 'one of the union members', v);
 };
 
-const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas');
+const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud');
 const audioSrc = lit('r2', 'hm', 'otzer', 'zichronos');
 const mode = lit('play', 'link', 'hide');
 const lang = lit('he', 'yi', 'en');
 const facet = lit(...FACETS);
 const bilingual = obj({ he: str, en: str });
-const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int, mgourarie: int, chasidut: int, ytchassidus: int, yoelchazara: int, mayonei: int, heichalmonsey: int, alperowitz: int, klyne: int, greenwald: int, kaplan: int, dalfin: int, emunas: int }, ['zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas']);
+const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int, mgourarie: int, chasidut: int, ytchassidus: int, yoelchazara: int, mayonei: int, heichalmonsey: int, alperowitz: int, klyne: int, greenwald: int, kaplan: int, dalfin: int, emunas: int, shaarhayichud: int }, ['zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud']);
 const totals = obj({ recordings: int, hours: num, speakers: int });
 
 export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
@@ -304,16 +304,17 @@ export const GuideC = obj({
   id: str, site: str, slug: str, speaker_id: int, piece_sid: str, title: textPair, line: textPair, overview: textPair, links,
   classes: arr(obj({ id: str, n: int, title: textPair, rough: bool })),
   chapters: arr(obj({
-    n: int, title: textPair, line: textPair, overview: textPair, links, seconds: num, questions: arr(obj({ q: textPair, section: str })),
+    n: int, sid: str, title: textPair, line: nul(textPair), overview: textPair, links, seconds: num, questions: arr(obj({ q: textPair, section: str })),
     terms: arr(obj({ key: str, term: textPair, gloss: textPair })),
     sections: arr(obj({
       key: str, on_text: bool, title: textPair, summary: nul(textPair), in_maamar: nul(textPair), opening: nul(str), starts: obj({ id: str, s: num }),
       blocks: arr(obj({
-        key: str, kind: lit('explanation', 'question', 'mashal', 'story', 'practice', 'aside'), title: nul(textPair), question: nul(textPair), text: nul(textPair), source: nul(textPair),
+        key: str, kind: lit('explanation', 'question', 'mashal', 'story', 'practice', 'aside', 'text'), title: nul(textPair), question: nul(textPair), text: nul(textPair), source: nul(textPair),
         audio: arr(obj({ id: str, s: num, e: num, role: lit('main', 'again', 'unclear') })),
-      })),
+        phrases: arr(obj({ he: str, tr: nul(str) })),
+      }, ['phrases'])),
     })),
-  })),
+  }, ['sid'])),
 });
 
 export const HemshechC = obj({

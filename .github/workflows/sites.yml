@@ -6,9 +6,9 @@ name: sites
 on:
   push:
     branches: [main]
-    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   pull_request:
-    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
   workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
     inputs:
       force:
@@ -109,9 +109,13 @@ jobs:
         working-directory: .
         run: |
           python3 -I linked/scripts/test_package.py
+          python3 -I linked/scripts/test_places.py
           python3 -I emunas/scripts/test_build.py
           python3 -I emunas/scripts/build.py
-          git diff --exit-code -- emunas/data
+          python3 -I shaarhayichud/scripts/test_build.py
+          python3 -I shaarhayichud/scripts/text.py
+          python3 -I shaarhayichud/scripts/build.py
+          git diff --exit-code -- emunas/data shaarhayichud/data texts/data
       - run: npm run build:data
       - run: npm run verify
       - uses: actions/upload-artifact@v4

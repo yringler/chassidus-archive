@@ -1,6 +1,6 @@
 # linked/
 
-How a source that already publishes its own data is brought into the archive. Tooling, not an archive: each linked source has a folder of its own ([emunas/](../emunas/README.md)).
+How a source that already publishes its own data is brought into the archive. Tooling, not an archive: each linked source has a folder of its own ([emunas/](../emunas/README.md), [shaarhayichud/](../shaarhayichud/README.md)).
 
 ## Copied and linked
 
@@ -24,7 +24,10 @@ python3 -I linked/scripts/package.py fetch              # every linked source's 
 python3 -I linked/scripts/package.py latest emunas      # is there a newer version?
 python3 -I linked/scripts/package.py pin emunas         # take it: writes source.json and fetches
 python3 -I emunas/scripts/build.py                      # the committed rows, again
+python3 -I shaarhayichud/scripts/text.py                # a sefer whose text comes from the source itself
+python3 -I shaarhayichud/scripts/build.py
 python3 -I linked/scripts/test_package.py
+python3 -I linked/scripts/test_places.py
 ```
 
 Without the packages the sites still build, without these notes, and the build says so.
@@ -35,6 +38,8 @@ Without the packages the sites still build, without these notes, and the build s
 |---|---|
 | `scripts/package.py` | fetches a package, checks its hash and unpacks its `data/` only. Nothing in a package is run |
 | `scripts/rows.py` | the columns every table needs, the ids, and the checks on them |
+| `scripts/places.py`, `scripts/follow_tables.py` | a source's timings as chapters read and stays on paragraphs; the tables of `follow/` |
+| `scripts/test_places.py` | tests of those |
 | `scripts/test_package.py` | tests of both, with no network |
 | `../sites/packages/data/src/linked.ts` | a source's notes as the archive's own |
 
@@ -42,6 +47,6 @@ Without the packages the sites still build, without these notes, and the build s
 
 1. `<source>/source.json`: the package, its version and hash (`package.py pin` writes those two).
 2. `<source>/scripts/build.py`: which classes are taken and what each is. It reads the package, never the web. The id of a class is made from the source's own permanent id (`rows.key`), and recording addresses are made from it, so it must never change.
-3. In the sites, the source's name in `DRIVE_SRCS` (`packages/data/src/types.ts`) and wherever the compiler then stops, its audio host in `audio.ts`, its notes in `linked.ts`, and its places in `BOOKS` (`follow.ts`) when it has them.
+3. In the sites, the source's name in `DRIVE_SRCS` (`packages/data/src/types.ts`) and wherever the compiler then stops, its audio host in `audio.ts`, its notes in `linked.ts`, its study guides there too (`linkedGuides`), and its places in `BOOKS` (`follow.ts`) when it has them. A teacher's second time through a chapter goes in `<source>/data/rounds/`, with the columns of `unified/data/class_rounds`.
 4. [INGESTING.md](../INGESTING.md), "Every place that names the sources".
 5. Its rows in `.github/workflows/`: `sites.yml` checks that the committed rows are what the package gives.

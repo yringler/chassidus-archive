@@ -83,7 +83,7 @@
           {"href": "/maamarim/more/", "label": {"he": "המשכים וספרים, עוד לא מזוהים", "en": "Hemshechim and sefarim, not yet identified"}, "sub": {"he": "לפי הקטגוריה בחסידות.נט", "en": "As chasidut.net files them"}},
           {"href": "/tefila/", "label": {"he": "עבודת התפילה", "en": "Avodas HaTefila"}, "sub": {"he": "דרך בין הספרים", "en": "A path across the sefarim"}}
         ]}},
-    {"path": "/sefarim/:key/", "module": "site:sefarim", "params": {"own": {"work:derech_chaim": {"href": "/derech-chaim/chapters/", "label": {"he": "לפי פרק, עם הטקסט בפנים", "en": "By chapter, with the text to follow"}}}}},
+    {"path": "/sefarim/:key/", "module": "site:sefarim", "params": {"own": {"work:derech_chaim": {"href": "/derech-chaim/chapters/", "label": {"he": "לפי פרק, עם הטקסט בפנים", "en": "By chapter, with the text to follow"}}, "work:shaar_hayichud_mitteler": {"href": "/shaar-hayichud/chapters/", "label": {"he": "לפי פרק, עם הטקסט בפנים", "en": "By chapter, with the text to follow"}}}}},
     {"path": "/sefarim/:key/:n/", "module": "site:sefarim"},
 
     {"path": "/courses/:course/", "module": "site:course", "params": {"min_rows": 5}},

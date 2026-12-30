@@ -1,0 +1,14 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":4,
+ "bytes":1403,
+ "fields":["key","series_key","name","name_method","folder","speaker_id","sids","members","hours","shape","shape_method","work","lang","lang_method"],
+ "built_by":"shaarhayichud/scripts/build.py",
+ "shards":[
+  {"file":"ids-542272674786-1078304840426.jsonl","rows":4,"key_min":542272674786,"key_max":1078304840426,"bytes":1403,"sha256":"0b05971b926b4e66dc35f7599dbef74d64a4999e5d1241f7b84ea78e5cac1c57"}
+ ]
+}

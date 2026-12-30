@@ -111,4 +111,5 @@ export const SRC: Record<Src, { en: string; he: string }> = {
   kaplan: { en: 'Reb Shlomo Kaplan’s Drive', he: 'הדרייב של ר׳ שלמה קפלן' },
   dalfin: { en: 'Rabbi Chaim Dalfin’s YouTube channel', he: 'ערוץ היוטיוב של הרב חיים דלפין' },
   emunas: { en: 'Emunas', he: 'אתר Emunas' },
+  shaarhayichud: { en: 'Shaar HaYichud Resources', he: 'Shaar HaYichud Resources' },
 };

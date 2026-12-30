@@ -159,10 +159,11 @@ export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie
  * The sources copied as they are (2026-12-25): one source per project folder, one row kind (`RecordingDetail.drive`), ids `d-<key in base 36>`.
  * Six Google Drives, with the YouTube channels of mayonei and heichalmonsey (2026-12-26: a video is a row like a Drive file), and
  * `dalfin` (Rabbi Chaim Dalfin's YouTube channel, 2026-12-26: videos only, no Drive). `emunas` (2026-12-30) is not copied but linked
- * (`../linked/README.md`): the same row kind, made from the package the source publishes, its audio on the source's own host.
+ * (`../linked/README.md`): the same row kind, made from the package the source publishes, its audio on the source's own host. So is
+ * `shaarhayichud` (2026-12-30, shaarhayichudresources.com).
  */
-export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin' | 'emunas';
-export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas'];
+export type DriveSrc = 'mayonei' | 'heichalmonsey' | 'alperowitz' | 'klyne' | 'greenwald' | 'kaplan' | 'dalfin' | 'emunas' | 'shaarhayichud';
+export const DRIVE_SRCS: readonly DriveSrc[] = ['mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud'];
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
@@ -2585,13 +2586,16 @@ export interface GuideClip { id: RecordingId; s: number; e: number; role: 'main'
 
 export interface GuideBlock {
   key: string;
-  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside';
+  /** `text`: the text itself with the teacher's translation, in `phrases`; its `text` is null. */
+  kind: 'explanation' | 'question' | 'mashal' | 'story' | 'practice' | 'aside' | 'text';
   title: TextPair | null;
   question: TextPair | null;
   /** Null when the whole thought is lost: then a clip has the role `unclear`. May hold `*italics*`. */
   text: TextPair | null;
   source: TextPair | null;
   audio: GuideClip[];
+  /** Of a `text`: its phrases in order, each with the words he puts it in; null where he reads it and goes on. */
+  phrases?: { he: string; tr: string | null }[];
 }
 
 export interface GuideSection {
@@ -2612,8 +2616,11 @@ export interface GuideTerm { key: string; term: TextPair; gloss: TextPair }
 
 export interface GuideChapter {
   n: number;
+  /** Of a guide on a sefer: the chapter's subject. */
+  sid?: Sid;
   title: TextPair;
-  line: TextPair;
+  /** Null where the title says it all. */
+  line: TextPair | null;
   overview: TextPair;
   links: { site: string; url: string }[];
   /** Class time spent on this chapter. */
@@ -2629,6 +2636,7 @@ export interface Guide {
   site: string;
   slug: string;
   speaker_id: SpeakerId;
+  /** The maamar, or the sefer (`work:`), it is on. */
   piece_sid: Sid;
   title: TextPair;
   line: TextPair;

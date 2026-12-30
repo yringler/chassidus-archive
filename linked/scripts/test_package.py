@@ -7,6 +7,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import package        # noqa: E402
@@ -68,6 +69,13 @@ class Fetch(unittest.TestCase):
         package.fetch("src")
         self.assertIsNone(package.read("src", "v1/old.json"))
         self.assertEqual(package.read("src", "v1/new.json"), 2)
+
+    def test_a_new_pin_keeps_the_rest_of_the_file(self):
+        self.pin(archive({"data/v1/a.json": b"1"}))
+        before = package.pinned("src")
+        with unittest.mock.patch.object(package, "versions", lambda p: ({"2.0.0": "ab" * 32}, "2.0.0")), unittest.mock.patch.object(package, "fetch"):
+            package.main(["pin", "src"])
+        self.assertEqual(package.pinned("src"), {**before, "version": "2.0.0", "sha256": "ab" * 32})
 
 
 class Rows(unittest.TestCase):

@@ -115,13 +115,13 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const guides = read<Guide[]>(GUIDES_FILE);
     check(C.arr(C.GuideC), guides, GUIDES_FILE);
     for (const g of guides) {
-      if (!pieces.some((p) => p.sid === g.piece_sid)) bad(`${GUIDES_FILE}: ${g.id}: no piece ${g.piece_sid}`);
+      if (!pieces.some((p) => p.sid === g.piece_sid) && !subjects.some((s) => s.facet === 'work' && s.sid === g.piece_sid)) bad(`${GUIDES_FILE}: ${g.id}: no piece or work ${g.piece_sid}`);
       const mine = new Set(g.classes.map((c) => c.id));
       for (const c of g.chapters) {
         const keys = new Set(c.sections.map((s) => s.key));
         for (const q of c.questions) if (!keys.has(q.section)) bad(`${GUIDES_FILE}: ${g.id} ${c.n}: no section ${q.section}`);
         for (const b of c.sections.flatMap((s) => s.blocks)) {
-          if (!b.text && !b.audio.some((a) => a.role === 'unclear')) bad(`${GUIDES_FILE}: ${b.key} has neither text nor an unclear clip`);
+          if (!b.text && !b.phrases?.length && !b.audio.some((a) => a.role === 'unclear')) bad(`${GUIDES_FILE}: ${b.key} has neither text nor an unclear clip`);
           for (const a of b.audio) if (!mine.has(a.id) || a.e <= a.s) bad(`${GUIDES_FILE}: ${b.key}: clip ${a.id} ${a.s}-${a.e}`);
         }
       }
