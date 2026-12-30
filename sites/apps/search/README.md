@@ -16,6 +16,8 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 
 `src/sync.ts` keeps the index `shiurim-notes` the same as the notes, after each deploy. A vector's id is `<recording>:<entry>:<hash of its second and text>`, so the ids say what is new and what is gone and there is no other state. It stops when more than half would disappear (`--force`).
 
+**The notes grow a batch at a time**, and search does not wait for them. A sync embeds only the sections the index lacks: with a tenth of the classes held back and then added, 5,712 of 55,932 sections were new and none of the others was asked for again. Results reach the site at the next deploy, because a push to the private repository starts none ([runbook](../../../annotations/docs/runbook.md#publish)). About $3 buys the sections of 4,300 hours. If the key's monthly limit is reached, the sync fails and goes on from there next time, and until the month ends searches go by words, so raise the limit before a very large batch. A class with no notes yet is found by its title and names.
+
 <a id="cutoff"></a>
 **The cutoff**, a likeness of 0.64. Something is always nearest, also to a question about football. The best find of eight questions that have nothing to do with the archive was at 0.52 to 0.66, and of 48 that do at 0.68 or more for nine in ten (the median 0.81). A real question below the line still gets its search by words.
 
