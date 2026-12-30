@@ -13,7 +13,7 @@
  "accounts_host": "accounts.torahlearningtools.com",
  "audio_host": "chassidus.torahlearningtools.com",
  "report_url": null,
- "support_url": null,
+ "support_url": "https://shiurim.torahlearningtools.com/support",
  "ui": {
   "default": "en",
   "available": ["en", "he"],
