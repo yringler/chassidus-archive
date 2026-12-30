@@ -34,12 +34,12 @@ describe('sources', () => {
     expect(linkable(null)).toBeNull();
   });
   it('gives a payment page only over https, and says where a form on another company’s site is linked from', () => {
-    expect(supportable(counts).map((s) => s.src)).toEqual(['hm', 'ytchassidus', 'dalfin']);
-    expect(supportable({ hm: 0, dalfin: 1 }).map((s) => s.src)).toEqual(['dalfin']);
-    for (const { src, support } of supportable(counts)) {
-      expect(support.url, src).toMatch(/^https:/);
-      expect(linkable(support.url), src).toBe(support.url);
-      if (/cardknox/.test(support.url)) expect(support.official?.url, src).toMatch(/^https:/);
+    expect(supportable(counts).map((s) => s.src)).toEqual(['hm', 'ytchassidus', 'dalfin', null]);
+    expect(supportable({ hm: 0, dalfin: 1 }).map((s) => s.src)).toEqual(['dalfin', null]);
+    for (const { src, name, support } of supportable(counts)) {
+      expect(support.url, name.en).toMatch(/^https:/);
+      expect(linkable(support.url), name.en).toBe(support.url);
+      if (/cardknox/.test(support.url)) expect(support.official?.url, src ?? name.en).toMatch(/^https:/);
     }
   });
 });

@@ -92,9 +92,20 @@ export function sourcesIn(bySrc: Partial<SrcCounts>, kind?: SourceInfo['kind']):
     });
 }
 
-/** The sources with rows in this build that take support on a page of their own, in `SOURCES` order. */
-export function supportable(bySrc: Partial<SrcCounts>): { src: Src; name: Bi; support: SourceSupport }[] {
-  return sourcesIn(bySrc).flatMap(({ src, name, support }) => (support ? [{ src, name, support }] : []));
+/**
+ * Teachers shown with the sources that take support, though their site is not a source: the recordings of their classes
+ * came from others. Rabbi Paltiel: owner, 2026-12-30 ("We don't pull from his site per se, but we use his material").
+ */
+export const SUPPORT_SPEAKERS: readonly { speaker: number; name: Bi; support: SourceSupport }[] = [
+  { speaker: 42, name: { en: 'Rabbi Yossi Paltiel (Inside Chassidus)', he: 'הרב יוסף יצחק פלטיאל (Inside Chassidus)' }, support: { url: 'https://www.insidechassidus.org/donations' } },
+];
+
+/** Whom a listener can support: the sources with rows in this build that have a page for it, in `SOURCES` order, then `SUPPORT_SPEAKERS` (`src` null). */
+export function supportable(bySrc: Partial<SrcCounts>): { src: Src | null; name: Bi; support: SourceSupport }[] {
+  return [
+    ...sourcesIn(bySrc).flatMap(({ src, name, support }) => (support ? [{ src, name, support }] : [])),
+    ...SUPPORT_SPEAKERS.map(({ name, support }) => ({ src: null, name, support })),
+  ];
 }
 
 /** "a, b and c" / "a, b וc"; `hePrefix` goes before every Hebrew item ("מ": "מa, מb ומc"). */
