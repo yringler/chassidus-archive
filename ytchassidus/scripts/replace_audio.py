@@ -1,11 +1,11 @@
 """Replace the audio of single videos, in place, with files downloaded by hand: for a video whose copy turned out to be
 YouTube's machine dub (docs/archive-ingest.md "Dubbed tracks").
 
-    python ytchassidus/scripts/replace_audio.py N=FILE [N=FILE ...]            # check only
-    python ytchassidus/scripts/replace_audio.py --backup DIR --apply N=FILE    # copy the old mp3 to DIR, then replace
+    python ytchassidus/scripts/replace_audio.py --lang eng N=FILE [N=FILE ...]  # check only
+    python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE    # copy the old mp3 to DIR, then replace
 
 The mp3 is made as audio_pass.py makes it and keeps its R2 key, so every address stays. It refuses a file whose own
-language tag is not --lang (default eng) or whose length is not the video's. Updates data/audio_pass/, data/r2/ and the
+language tag is not --lang (the language taught, as ffprobe names it: eng, heb, yid) or whose length is not the video's. Updates data/audio_pass/, data/r2/ and the
 manifest in R2; each upload is read back. Needs ffmpeg, boto3 and the R2 variables of audio_pass.py."""
 import argparse
 import json
@@ -30,7 +30,7 @@ def probe(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+', metavar='N=FILE')
-    ap.add_argument('--lang', default='eng')
+    ap.add_argument('--lang', required=True)   # no default: a dub into English of a Yiddish class would pass
     ap.add_argument('--backup', type=Path)
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()

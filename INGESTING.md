@@ -45,6 +45,7 @@ The owner's first question about any source. Answer it in items **and hours**, b
   - **no video;**
   - if an item's mp3 is missing but its video is alive, **make an mp3 from the video's audio** and mark it as derived (`method`);
   - **YouTube sources** (owner, 2026-12-18): there is no mp3, so R2 gets an mp3 derived from the video's audio stream, **mono 64 kbps** (`method` `derived_from_youtube_audio`), under the source's own root (`ytchassidus/`); copies the audio confirms as already in R2 (chasidut.net items) are not uploaded again;
+  - **never YouTube's machine dub** (owner, 2026-12-30): YouTube adds dubs in other languages to some videos, and yt-dlp's "best audio" can be one. Every script that downloads YouTube audio, and every command written in a doc, takes the original track or flags the video: use `ytchassidus/scripts/yt_track.py` ([the rule](ytchassidus/docs/archive-ingest.md#dubbed-tracks));
   - copy everything live, including items already matched elsewhere: the matches are not 100% right, and the extra is small.
 - Hash every file and check it after upload. Make the copy resumable, with a manifest in R2 as well as locally, so a fresh clone can resume.
 - Credentials live in an env file outside the repository (drive-sync's `r2.env` pattern). Never commit them, print them, or put them on a command line.

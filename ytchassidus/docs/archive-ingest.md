@@ -335,10 +335,25 @@ Canonical rows: 9,454 → 9,315 (7,381.6 → 7,251.1 h); the archive's headline 
 
 ## Dubbed tracks
 
-YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and the audio pass took a dubbed one for six videos: 11359, 11366, 11367, 11369, 11370, 11371 (found 2026-12-30: `data/audio_pass/` `yt_format` with a suffix, beside an `yt_language` that is not the teacher's). `audio_pass.py` now asks for the track marked original first.
+YouTube adds machine-dubbed audio to some videos. Such a video has no plain format `250` but one per language (`250-4`, `250-10` …), and asked for "the best audio" yt-dlp can hand over any of them.
 
-Replaced with the original track, downloaded by the owner (2026-12-30, `scripts/replace_audio.py`, same R2 keys): all six. To fetch another:
+**The rule** (owner, 2026-12-30): only the original track goes into the archive. If it can't be told which track that is, the video is flagged and nothing is taken. The rule lives in `scripts/yt_track.py`, and every script that downloads YouTube audio has to use it (`audio_pass.py` for every channel, `yoelchazara/scripts/fetch.py`):
 
-`yt-dlp -f "ba[format_note*=original]/ba[language^=en]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
+- it asks for the track YouTube marks original first, then for the usual formats of a video that has one track;
+- after the download it reads the video's list of tracks. The file is kept if its track is marked original, or if the video has tracks in one language only and nothing names it a dub. Otherwise the file is deleted and the video is `failed` with the reason `no original track: …`; `audio_pass.py` lists those at the end of a run, and tries them again on the next one;
+- `yt_format` in `data/audio_pass/` ends in ` original` where YouTube marked the track.
 
-then `python ytchassidus/scripts/replace_audio.py --backup DIR --apply N=FILE`.
+`scripts/test_yt_track.py` (in the sites workflow) tests the rule, and fails if a row of any channel's `audio_pass` names one of several tracks without that mark, or if a script calls yt-dlp for audio without the rule. What it can't see: a video whose other tracks yt-dlp did not list and whose only listed track carries no name.
+
+**Found so far.** All of them were taken before the rule:
+
+- @chassidus, six: 11359, 11366, 11367, 11369, 11370, 11371. All have the original track since 2026-12-30.
+- @rabbidalfin2301, sixteen, found 2026-12-30: n 2226–2232, 2236, 2237, 2239–2241, 2243, 2244, 2246, 2247. **Still the dub.** The language detector heard Indonesian in fifteen and Japanese in one (2228), at 0.98 or more in every window. Their languages in the archive came from that audio, so check them again once it is replaced (661693725949, 1007831317264 and 200830764934 say `he`).
+
+The same detector finds no other: of all recordings it heard, the only others with one foreign language in every window are nigunim and two Yiddish classes.
+
+**To replace one**, on a home connection:
+
+`yt-dlp -f "ba[format_note*=original][abr<=100]/ba[format_note*=original]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
+
+It fails where no track is marked original; don't add a fallback, look at `yt-dlp -F` and ask. Then `python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE`, with the language the class is taught in (@chassidus only for now).
