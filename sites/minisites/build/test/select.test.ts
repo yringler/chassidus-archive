@@ -32,7 +32,7 @@ describe('select DSL', () => {
     expect(select(rows, { extra_sources: ['gurari'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'gurari']);
   });
   it('ytchassidus is a default source (2026-12-21); its copies stay out; a pin leaves it out', () => {
-    expect(DEFAULT_SOURCES).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin']);
+    expect(DEFAULT_SOURCES).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas']);
     const row = (src: string, canonical = true) => ({ src, canonical }) as never;
     const rows = [row('hm'), row('otzer'), row('chasidut'), row('ytchassidus'), row('ytchassidus', false), row('yoelchazara'), row('yoelchazara', false), row('gurari')];
     expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara']);

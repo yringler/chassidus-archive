@@ -5,7 +5,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | Part | What |
 |---|---|
 | [data/](data/README.md) | `tanya-*.jsonl`: all of Tanya, one row for each paragraph, keyed by the archive's own section ids |
-| `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md) |
+| `data/follow/` | where in Tanya each class is, second by second, from the transcripts: [docs/follow.md](docs/follow.md). Classes that a linked source timed itself are in that source's folder: [../emunas/data/README.md](../emunas/data/README.md) |
 | `data/torah_or-*.jsonl`, `data/follow_torah_or/` | Torah Or: where each maamar and page begins, and where its classes are. The text itself is not kept here (owner, 2026-12-24). The likkutei-torah site shows it: [docs/follow-torah-or.md](docs/follow-torah-or.md) |
 | `data/likkutei_torah-*.jsonl`, `data/derech_mitzvosecha-*.jsonl`, `data/follow_likkutei_torah/`, `data/follow_derech_mitzvosecha/` | the same for Likkutei Torah and Derech Mitzvosecha, also without their text: [docs/follow-likkutei-torah.md](docs/follow-likkutei-torah.md) |
 | `data/rambam-chapters-*.jsonl`, `data/follow_rambam/` | the same for the Rambam's Mishneh Torah, chapter by chapter, for the Yiddish and English classes: [docs/follow-rambam.md](docs/follow-rambam.md) |

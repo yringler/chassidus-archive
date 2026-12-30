@@ -110,6 +110,7 @@ export const STRINGS = {
   srcGreenwald: ['Reb Nochum Greenwald’s Drive', 'הדרייב של ר׳ נחום גרינוואלד'],
   srcKaplan: ['Reb Shlomo Kaplan’s Drive', 'הדרייב של ר׳ שלמה קפלן'],
   srcDalfin: ['Rabbi Chaim Dalfin’s YouTube channel', 'ערוץ היוטיוב של הרב חיים דלפין'],
+  srcEmunas: ['Emunas', 'אתר Emunas'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

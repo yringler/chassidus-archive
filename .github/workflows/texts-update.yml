@@ -43,19 +43,23 @@ jobs:
             pids=
             python3 texts/scripts/follow_build.py write --book $book --cache "$RUNNER_TEMP/cache" --held | tee -a "$RUNNER_TEMP/report.txt"
           done
+      - name: Put the linked sources' places into the new text   # their rows name its lines and its id (linked/README.md)
+        run: |
+          python3 -I linked/scripts/package.py fetch
+          python3 -I emunas/scripts/build.py | tee -a "$RUNNER_TEMP/report.txt"
       - run: |
           python3 texts/scripts/test_carry.py
           python3 texts/scripts/test_maamarim.py
       - name: Open a pull request
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          if [ -z "$(git status --porcelain texts)" ]; then echo "Nothing new."; exit 0; fi
+          if [ -z "$(git status --porcelain texts emunas/data)" ]; then echo "Nothing new."; exit 0; fi
           version=$(python3 -c "import json; print(json.load(open('texts/source.json'))['version'])")
           branch="texts/seforim-offline-$version-$GITHUB_RUN_ID"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add texts/data texts/source.json
+          git add texts/data texts/source.json emunas/data
           git commit -m "texts: seforim-offline $version"
           git push origin "$branch"
           { echo 'Made by `.github/workflows/texts-update.yml`. What a held reading is: `texts/docs/package.md`.'; echo; echo '```'; head -c 60000 "$RUNNER_TEMP/report.txt"; echo '```'; } > "$RUNNER_TEMP/body.md"
