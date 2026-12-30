@@ -453,7 +453,7 @@
 {"qid": "dr:84091364036", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:212"}
 {"qid": "dr:85324687310", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:997 yi:1651"}
 {"qid": "dr:88132461084", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:30"}
-{"qid": "dr:89138847949", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:89138847949", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:89185952409", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:89190269011", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:5"}
 {"qid": "dr:94306176743", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
@@ -466,7 +466,7 @@
 {"qid": "dr:132303575149", "spoken_lang": "yi", "method": "transcript_excerpts", "conf": "medium", "note": "the Hebrew model's text shows Yiddish words; it is unsure throughout"}
 {"qid": "dr:133722761560", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:2 yi:30"}
 {"qid": "dr:136274298133", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:69"}
-{"qid": "dr:151207395792", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:151207395792", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:151712103753", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:14"}
 {"qid": "dr:152158958273", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series en:8"}
 {"qid": "dr:158327785355", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "series he:2 yi:13"}
@@ -480,6 +480,7 @@
 {"qid": "dr:186169709210", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:52 yi:1"}
 {"qid": "dr:186546551086", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:286 yi:42"}
 {"qid": "dr:198667556335", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:69"}
+{"qid": "dr:200830764934", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:202302533278", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:31"}
 {"qid": "dr:204187505088", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:1 yi:33"}
 {"qid": "dr:211884552488", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
@@ -494,15 +495,15 @@
 {"qid": "dr:252542277057", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:762 yi:6209 en:3"}
 {"qid": "dr:253151151158", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:7"}
 {"qid": "dr:253378166706", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
-{"qid": "dr:259858985157", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:259858985157", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Japanese), replaced 2026-12-30", "replace": true}
 {"qid": "dr:262856476654", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:76 yi:2"}
 {"qid": "dr:262869785583", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:265175855635", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:52 yi:1"}
 {"qid": "dr:266598980159", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:275832271535", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:10"}
 {"qid": "dr:281099424937", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:1 yi:24"}
-{"qid": "dr:282503362190", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series he:1 en:24"}
-{"qid": "dr:284560997161", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series he:1 en:24"}
+{"qid": "dr:282503362190", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
+{"qid": "dr:284560997161", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:286289853394", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series he:2 yi:30"}
 {"qid": "dr:292382155310", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:297287186592", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:7"}
@@ -552,12 +553,12 @@
 {"qid": "dr:504926572539", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher yi:31 en:12"}
 {"qid": "dr:505744839145", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8617 yi:851 en:5"}
 {"qid": "dr:514566532682", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:7 yi:2"}
-{"qid": "dr:516974123501", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:516974123501", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:519709722320", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series he:2 yi:30"}
 {"qid": "dr:522990031206", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:533275799567", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series en:8"}
 {"qid": "dr:539154948244", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "teacher"}
-{"qid": "dr:541744362380", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:541744362380", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:542956164931", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:14"}
 {"qid": "dr:543291358463", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:545606182735", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:77"}
@@ -579,7 +580,7 @@
 {"qid": "dr:614993409965", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:762 yi:6209 en:3"}
 {"qid": "dr:615101838610", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:9"}
 {"qid": "dr:617275738966", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:2 yi:30"}
-{"qid": "dr:620561176864", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:620561176864", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:622179278279", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:77 yi:1"}
 {"qid": "dr:622850547686", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:4"}
 {"qid": "dr:625261046863", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series he:2 yi:30"}
@@ -594,12 +595,13 @@
 {"qid": "dr:658036179064", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "teacher"}
 {"qid": "dr:658536415024", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:10"}
 {"qid": "dr:658705431238", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:661693725949", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:665567608100", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:52 yi:1"}
 {"qid": "dr:668722971483", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:5"}
 {"qid": "dr:672794555740", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:676808097555", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:11"}
 {"qid": "dr:679771708557", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:4"}
-{"qid": "dr:686400692778", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:8 yi:115 en:1338"}
+{"qid": "dr:686400692778", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:689958875617", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:3 yi:168 en:13"}
 {"qid": "dr:697329344572", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:699503126288", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series en:8"}
@@ -625,7 +627,7 @@
 {"qid": "dr:782140977376", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:218 yi:55"}
 {"qid": "dr:783208021776", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:784052483466", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:2 yi:30"}
-{"qid": "dr:792297261294", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:792297261294", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:792503073487", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:797049024629", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
 {"qid": "dr:803017444017", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:2 yi:30"}
@@ -647,7 +649,7 @@
 {"qid": "dr:884157944058", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:15"}
 {"qid": "dr:886723041828", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series he:2 yi:30"}
 {"qid": "dr:887105227838", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:11"}
-{"qid": "dr:892118372294", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:892118372294", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:899289963745", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:9"}
 {"qid": "dr:901506163541", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:52 yi:1"}
 {"qid": "dr:903217659165", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:9"}
@@ -666,11 +668,11 @@
 {"qid": "dr:991690656754", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:52 yi:1"}
 {"qid": "dr:997334180420", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "series en:10"}
 {"qid": "dr:997685157069", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8617 yi:851 en:5"}
-{"qid": "dr:1007831317264", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:1007831317264", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:1021230961855", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:4"}
 {"qid": "dr:1026505891450", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:997 yi:1651"}
 {"qid": "dr:1026700202642", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:8 yi:115 en:1338"}
-{"qid": "dr:1028651861266", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:1028651861266", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:1032720991016", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:212"}
 {"qid": "dr:1039666504517", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:1043328925621", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:997 yi:1651"}
@@ -688,7 +690,7 @@
 {"qid": "dr:1090224595544", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:12"}
 {"qid": "dr:1092295733272", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:3"}
 {"qid": "dr:1093101617309", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:77 yi:1"}
-{"qid": "dr:1093601161027", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:24"}
+{"qid": "dr:1093601161027", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:1097885486669", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:9"}
 {"qid": "rid:2155", "spoken_lang": "yi", "method": "teacher_language", "conf": "low", "note": "series yi:5"}
 {"qid": "rid:4087", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series he:6 yi:1"}
