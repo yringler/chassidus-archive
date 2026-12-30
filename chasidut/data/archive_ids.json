@@ -125,28 +125,34 @@
  },
  "spoken_lang_method_final":{
   "archive_match":811,
+  "audio_and_teacher":23,
   "audio_check":79,
-  "audio_lid":8504,
-  "audio_lid_v3":175,
+  "audio_lid":8502,
+  "audio_lid_v3":174,
   "audio_tiebreak":1312,
-  "none":436,
+  "none":4,
+  "same_recording":2,
   "series_majority":57,
   "speaker_majority":15,
+  "teacher_language":4,
   "text_language_word":586,
+  "transcript_excerpts":74,
   "transcript_he_yi":63,
-  "transcript_read":66
+  "transcript_read":66,
+  "transcript_words":332
  },
  "spoken_lang_audio":{
-  "audio_new":6357,
+  "audio_new":6689,
   "audio_override":169,
   "audio_same":3594,
-  "open":1984
+  "open":1552,
+  "settled":100
  },
  "spoken_lang":{
-  "en":146,
-  "he":8907,
-  "none":436,
-  "yi":2615
+  "en":143,
+  "he":9337,
+  "none":4,
+  "yi":2620
  },
  "same_as":{
   "audio_hm":{

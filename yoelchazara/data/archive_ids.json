@@ -245,8 +245,7 @@
   "archive_match":464,
   "source_language":114,
   "source_language_copy":92,
-  "owner_default":37,
-  "none":12
+  "owner_default":49
  },
  "names_the_audio_checked":{
   "agree":312,
@@ -338,8 +337,8 @@
     "speech_h":233.3
    },
    "spoken_lang":{
-    "rows":415,
-    "hours":315.0,
+    "rows":427,
+    "hours":321.6,
     "speech_h":233.3
    },
    "taught_year":{
