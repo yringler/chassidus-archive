@@ -209,6 +209,15 @@ void main() {
               1,
               [
                 [0.5, 3, 1],
+                [
+                  4,
+                  9,
+                  0,
+                  [
+                    [4, 5.5, 0, 1],
+                    [8, 9, 0, 1],
+                  ],
+                ],
               ],
             ],
           ],
@@ -216,6 +225,15 @@ void main() {
       }),
     )['x:1']!;
     expect([for (final l in text.lines) l.isNote], [false, true]);
-    expect(text.readings[1]!.single.line, 1);
+    final [before, reading] = text.readings[1]!;
+    expect(before.line, 1);
+    expect(before.words, isEmpty, reason: 'a file from before there were any');
+    expect(
+      [for (final w in reading.words) (w.start, w.end, w.from, w.to)],
+      [
+        (const Duration(seconds: 4), const Duration(milliseconds: 5500), 0, 1),
+        (const Duration(seconds: 8), const Duration(seconds: 9), 0, 1),
+      ],
+    );
   });
 }
