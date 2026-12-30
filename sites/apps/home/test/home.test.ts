@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
 import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
-import { cardAttrs, isSafeCssValue, renderIndex, type Assets } from '../src/render';
+import { cardAttrs, isSafeCssValue, renderIndex, SUPPORT, type Assets } from '../src/render';
 import { cspHash } from '../src/ui';
 
 const FIX = join(SITES_ROOT, 'packages/data/fixtures');
@@ -87,6 +87,25 @@ describe('landing page on the fixture', () => {
     expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/ai</loc>');
   });
 
+  it('has a support page that promises no tax deduction, and hides giving and every link to it inside our own apps', async () => {
+    const { html, out } = await build('sites.json');
+    const page = readFileSync(join(out, 'support.html'), 'utf8');
+    const ways = /<section class="app-promo" aria-labelledby="ways">[^]*?<\/section>/.exec(page)![0];
+    const outside = page.replace(ways, '');
+    for (const v of [SUPPORT.paypal, SUPPORT.cashapp, SUPPORT.zelle]) {
+      expect(ways).toContain(v);
+      expect(outside).not.toContain(v);
+    }
+    expect(page).toContain('Not tax-deductible');
+    expect(page).not.toMatch(/donat/i);
+    for (const p of [html, readFileSync(join(out, 'about.html'), 'utf8'), page]) {
+      const inApp = p.replace(/<(a|div)\b[^>]*class="app-promo"[^]*?<\/\1>/g, '');
+      expect(p).toContain('href="/support"');
+      expect(inApp).not.toContain('href="/support"');
+    }
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/support</loc>');
+  });
+
   it('links the Today strip to the mini-sites that fit, and the archive otherwise', async () => {
     const { html } = await build('sites.json');
     const mini = 'https://collections.shiurim.torahlearningtools.com';
@@ -103,7 +122,7 @@ describe('landing page on the fixture', () => {
     const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
     const inline = (page: string) => [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => cspHash(m[1]!));
     // Every inline script of every page is allowed by hash, and nothing else is.
-    const hashes = new Set(['index.html', 'about.html', 'ai.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
+    const hashes = new Set(['index.html', 'about.html', 'ai.html', 'download.html', 'support.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
     expect(inline(html).length).toBe(5); // language, colour scheme, inside our apps, page views, today
     for (const h of hashes) expect(csp).toContain(h);
     expect((csp.match(/'sha256-/g) ?? []).length).toBe(hashes.size);

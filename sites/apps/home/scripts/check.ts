@@ -172,7 +172,7 @@ async function main(): Promise<void> {
     if (!r.h1 || !r.search || r.ways !== 2 || r.cells.length < 2) failures.push(`no-JS: content missing ${JSON.stringify(r)}`);
     if (r.visibleRotate.length && r.visibleRotate.join() !== 'otherwise') failures.push(`no-JS: calendar slot shows ${r.visibleRotate.join()}`);
     await page.screenshot({ path: join(SHOTS, 'nojs-desktop.png'), fullPage: true });
-    for (const p of ['/about', '/ai', '/download', '/missing-page']) {
+    for (const p of ['/about', '/ai', '/download', '/support', '/missing-page']) {
       await page.goto(origin + p);
       await page.screenshot({ path: join(SHOTS, `nojs${p.replace(/\//g, '-')}.png`), fullPage: true });
     }

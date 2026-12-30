@@ -1,5 +1,5 @@
 /**
- * The landing page's templates: `/` (index.html), `/about` (about.html), `/ai` (ai.html), `/download` (download.html) and the 404.
+ * The landing page's templates: `/` (index.html), `/about` (about.html), `/ai` (ai.html), `/download` (download.html), `/support` (support.html) and the 404.
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
 import { STUDY_AIDS_NAME, STUDY_AIDS_PATH, STUDY_PARTS } from '@tlt/data/aids';
@@ -30,7 +30,18 @@ export interface Assets {
 /** The phone app on Google Play (lessons2, `apps/chassidus_archive`). */
 export const APP_URL = 'https://play.google.com/store/apps/details?id=com.torahlearningtools.archive';
 
-type Page = 'home' | 'about' | 'ai' | 'download' | 'notfound';
+/**
+ * Where support is sent: the owner's own accounts, the same as on rabbigoldsteinstories.torahlearningtools.com/support/
+ * (`SUPPORT` in that repository's packages/config/src/sites.ts). Zelle has no link, only the address.
+ */
+export const SUPPORT = {
+  paypal: 'https://www.paypal.com/paypalme/yehudaringler',
+  cashapp: 'https://cash.app/$YehudaRingler',
+  zelle: 'torahlearningtools@gmail.com',
+  contact: 'admin@torahlearningtools.com',
+} as const;
+
+type Page = 'home' | 'about' | 'ai' | 'download' | 'support' | 'notfound';
 
 const GROUPS: Record<MiniGroup, [string, string]> = {
   daily: ['Every day', 'לימוד יומי'],
@@ -90,7 +101,7 @@ const WHEEL =
 function head(m: PageModel, a: Assets, page: Page): string {
   const home = host(m, 'home');
   const name = m.config.sites.home.name;
-  const path = page === 'about' ? '/about' : page === 'ai' ? '/ai' : page === 'download' ? '/download' : '/';
+  const path = page === 'about' ? '/about' : page === 'ai' ? '/ai' : page === 'download' ? '/download' : page === 'support' ? '/support' : '/';
   const canonical = url(home, path);
   const title =
     page === 'about'
@@ -99,6 +110,8 @@ function head(m: PageModel, a: Assets, page: Page): string {
         ? `Search the classes with your own AI · ${name.en}`
         : page === 'download'
         ? `Chassidus Shiurim Downloader · ${name.en}`
+        : page === 'support'
+        ? `Support the archive · ${name.en}`
         : page === 'notfound'
           ? `Page not found · ${name.en}`
           : `${name.en} · ${name.he}`;
@@ -107,6 +120,8 @@ function head(m: PageModel, a: Assets, page: Page): string {
       ? 'A free program for Windows, Mac and Linux: find shiurim in the Chassidus archive by sefer, speaker, series or search, tick the ones you want and download them to your computer as MP3s.'
       : page === 'ai'
         ? 'Connect the Chassidus Shiurim Archive to Claude, ChatGPT or another AI. It searches inside the classes, opens their notes and links you to the minute. Free, with no account here.'
+        : page === 'support'
+        ? 'What it costs to keep the Chassidus Shiurim Archive running, and how to help pay for it if you would like to.'
         : `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
   const og = url(home, a.ogImage);
   const ld = {
@@ -266,6 +281,8 @@ function studyAids(m: PageModel): string {
     `</div></section>`
   );
 }
+
+const SUPPORT_NAME = ['Support the archive', 'תמיכה בארכיון'] as const;
 
 const AI_NAME = ['Search with your own AI', 'חיפוש עם ה-AI שלכם'] as const;
 
@@ -487,6 +504,7 @@ function footer(m: PageModel): string {
     `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +
     `<a class="app-promo" href="/ai">${t(...AI_NAME)}</a>` +
     `<a class="app-promo" href="${esc(APP_URL)}">${t('Android app', 'אפליקציה לאנדרואיד')}</a>` +
+    `<a class="app-promo" href="/support">${t(...SUPPORT_NAME)}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
     `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
@@ -536,6 +554,10 @@ export function renderAbout(m: PageModel, a: Assets): string {
     `<div class="app-promo"><h2>${t(...AI_NAME)}</h2><p>${t(
       'You can connect the archive to Claude, ChatGPT or another AI that takes connectors. It then searches the classes, opens their notes and reads the seforim here while it answers you, and links each class it used. It runs on your own account with that AI; here it is free and needs no account. <a href="/ai">How to connect it</a>.',
       'אפשר לחבר את הארכיון ל-Claude, ל-ChatGPT או ל-AI אחר שמקבל מחברים. בזמן שהוא עונה לכם הוא מחפש בשיעורים, פותח את הסיכומים שלהם וקורא כאן בספרים, ומקשר לכל שיעור שהשתמש בו. הוא פועל בחשבון שלכם אצל אותו AI; כאן זה בחינם ובלי חשבון. <a href="/ai">איך מחברים</a>.',
+    )}</p></div>` +
+    `<div class="app-promo"><h2>${t(...SUPPORT_NAME)}</h2><p>${t(
+      'One person builds and pays for this project. <a href="/support">What it costs, and how to help</a>.',
+      'אדם אחד בונה את הפרויקט ומשלם עליו. <a href="/support">כמה זה עולה, ואיך אפשר לעזור</a>.',
     )}</p></div>` +
     `<div><h2>${t('Open data', 'נתונים פתוחים')}</h2><p>${t(
       `The catalog behind the sites is published as JSON, starting from <a href="${esc(url(arch, '/data/v1/manifest.json'))}">manifest.json</a>. Data build <code>${esc(m.build)}</code>.`,
@@ -623,6 +645,79 @@ export function renderAi(m: PageModel, a: Assets): string {
     )}</p></div>` +
     `</aside></div></section>`;
   return shell(m, a, 'ai', main);
+}
+
+/**
+ * `/support` (support.html): what the project costs and how to help pay for it. The owner is not a 501(c)(3), so the page
+ * says "support", never "donate" or "charity", and says plainly that nothing sent is tax-deductible. Google Play and Apple
+ * let only approved nonprofits collect outside their own billing, so inside our own apps every link here and the ways to
+ * give are hidden (`app-promo`). No amount is named except the one the owner gave.
+ */
+export function renderSupport(m: PageModel, a: Assets): string {
+  const way = (name: string, en: string, he: string, act: string): string =>
+    `<li class="dl-card"><h3 lang="en" dir="ltr">${name}</h3><p>${t(en, he)}</p>${act}</li>`;
+  const go = (href: string, en: string, he: string): string => `<a class="dl-get-a" href="${esc(href)}">${t(en, he)}</a>`;
+  const cost = (en: string, he: string, enP: string, heP: string): string => `<h3>${t(en, he)}</h3><p>${t(enP, heP)}</p>`;
+  const main =
+    `<section class="page dl support wrap" aria-labelledby="h-page">` +
+    `<p class="kicker">${t('Optional', 'רשות')}</p>` +
+    `<h1 id="h-page">${t(...SUPPORT_NAME)}</h1>` +
+    `<p class="lead">${t(
+      'You can listen to every shiur here without paying. One person builds the sites and the app and pays the bills. If you’d like to help with them, any amount is welcome.',
+      'אפשר להאזין כאן לכל השיעורים בלי לשלם. אדם אחד בונה את האתרים ואת האפליקציה ומשלם את החשבונות. מי שרוצה לעזור בהם, כל סכום יתקבל בברכה.',
+    )}</p>` +
+    `<section class="app-promo" aria-labelledby="ways"><h2 id="ways" class="vh">${t('Ways to give', 'איך נותנים')}</h2><ul class="give">` +
+    way('PayPal', 'With a card or a PayPal balance.', 'בכרטיס או מיתרת PayPal.', go(SUPPORT.paypal, 'Open PayPal', 'לפתיחת PayPal')) +
+    way('Cash App', 'From the Cash App on your phone.', 'מאפליקציית Cash App בטלפון.', go(SUPPORT.cashapp, 'Open Cash App', 'לפתיחת Cash App')) +
+    way('Zelle', 'From your bank’s app. Send to this address:', 'מהאפליקציה של הבנק. שולחים לכתובת הזו:', `<code class="ai-url" dir="ltr">${esc(SUPPORT.zelle)}</code>`) +
+    `</ul><p class="give-note"><strong>${t('Not tax-deductible.', 'לא מוכר לצורכי מס.')}</strong> ${t(
+      'This is a personal project, not a registered charity or nonprofit. What you send goes to Yehuda Ringler, who runs it, and you can’t deduct it from your taxes.',
+      'זה פרויקט פרטי, ולא עמותה או מוסד צדקה רשום. מה ששולחים מגיע ליהודה רינגלר, שמנהל אותו, ואינו מזכה בניכוי או בזיכוי ממס.',
+    )}</p></section>` +
+    `<div class="dl-body"><div class="dl-prose">` +
+    `<h2>${t('What it pays for', 'על מה משלמים')}</h2>` +
+    cost(
+      'Web hosting',
+      'אחסון האתרים',
+      'The sites run on Cloudflare, for $5 a month.',
+      'האתרים פועלים על Cloudflare, ב-5 דולר לחודש.',
+    ) +
+    cost(
+      'Media hosting',
+      'אחסון ההקלטות',
+      'Some of the recordings are kept on our own storage, and the bill grows with every collection that is added.',
+      'חלק מההקלטות שמורות באחסון שלנו, והחשבון גדל עם כל אוסף שנוסף.',
+    ) +
+    cost(
+      'Building it',
+      'הפיתוח',
+      'The sites and the app are built with Claude, an AI that writes code. That is a monthly subscription.',
+      'האתרים והאפליקציה נבנים בעזרת Claude, בינה מלאכותית שכותבת קוד, במנוי חודשי.',
+    ) +
+    cost(
+      'AI for the classes',
+      'AI לשיעורים',
+      'Transcribing recordings, searching them by meaning and answering questions are paid for by use. The answers have a fixed budget. When it is used up, search goes on without them until the budget renews.',
+      'תמלול ההקלטות, חיפוש לפי משמעות ומענה על שאלות עולים לפי השימוש. לתשובות יש תקציב קבוע. כשהוא נגמר, החיפוש ממשיך בלעדיהן עד שהתקציב מתחדש.',
+    ) +
+    cost(
+      'Maintenance',
+      'תחזוקה',
+      'Keeping the sites and the app working: updates, repairs and the smaller bills that come with them.',
+      'כדי שהאתרים והאפליקציה ימשיכו לפעול: עדכונים, תיקונים והחשבונות הקטנים שבאים איתם.',
+    ) +
+    `</div><aside class="dl-aside" aria-label="Good to know">` +
+    `<div class="dl-card"><h2>${t('Only for this project', 'רק לפרויקט הזה')}</h2><p>${t(
+      'It doesn’t go to the teachers, or to the sites the recordings come from. To support them, please go to them directly.',
+      'הכסף אינו מגיע למגידי השיעורים או לאתרים שההקלטות באות מהם. כדי לתמוך בהם, פנו אליהם ישירות.',
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('Nothing changes if you don’t', 'גם בלי לתת, הכול אותו דבר')}</h2><p>${t(
+      'Giving doesn’t unlock anything, and everyone gets the same archive.',
+      'נתינה אינה פותחת שום תוספת, והארכיון זהה לכולם.',
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('Questions?', 'שאלות?')}</h2><p>${t('Write to', 'כתבו אל')} <a href="mailto:${esc(SUPPORT.contact)}"><bdi dir="ltr">${esc(SUPPORT.contact)}</bdi></a>.</p></div>` +
+    `</aside></div></section>`;
+  return shell(m, a, 'support', main);
 }
 
 export function renderNotFound(m: PageModel, a: Assets): string {
