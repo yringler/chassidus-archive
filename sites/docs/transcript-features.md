@@ -55,7 +55,8 @@ Rules behind the table:
 `/search` in explore finds the questions, the outline's parts and the moments that stand alone, and plays each from its second. The archive's search page shows the three best, with a link to the rest, counted the same way.
 
 - **The index** is made by the data build from the published notes only, so nothing that is held can be found: `packages/data/src/notes-search.ts`, files in `dist/notes/v1/search/`. The words are in alphabetical shards of about 200 KB (70 KB sent), so a search loads one or two for each word. Explore hosts it for both sites.
-- **What matches:** every word of the search, in one entry, in either language, whole or as the start of a longer word (from four letters). A Hebrew word is also found with one or two letters joined in front. A word in over a quarter of the entries is passed over, and the page says so.
+- **What matches:** every word of the search, in one entry, in either language, whole or as the start of a longer word (from four letters). A Hebrew word is also found with one or two letters joined in front. A word in over a quarter of the entries is passed over, and the page says so. The little words a question is asked with ("how", "what", "איך", "וואס") are passed over silently when there are other words.
+- **When no entry has every word** (2026-12-30): the entries that have the most of the search, a rare word counting for more than a frequent one and a title for more than a text, and the page says that none has all the words. Before that, 30 of 48 natural questions found nothing.
 - **What is an entry:** a moment that makes no sense outside its class lends its words to the part around it. A recording that is a copy of another, or a piece of it, is found under the other.
 - **Order:** found by title, then by the texts under it, then by how many. Never by teacher.
 - **Long lists:** the best 100 classes, then all of them by teacher, then by series.

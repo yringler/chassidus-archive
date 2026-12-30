@@ -35,12 +35,24 @@ describe('search inside classes', () => {
     const ids = async (q: string) => (await search.find(q)).classes.map((c) => [c.id, c.hits.map((h) => h.i)]);
     expect(await ids('oil olives')).toEqual([['lamp', [3]]]);
     expect(await ids('jug broken')).toEqual([['lamp', [3]]]);
-    expect(await ids('oil window')).toEqual([]);
+    expect(await ids('what is the oil')).toEqual(await ids('oil'));      // little words are passed over
+    expect(await ids('window xylophone')).toEqual([['short', [0]]]);
     expect((await search.find('lamp')).total).toBe(3);                    // "lamps" too
     expect((await search.find('lamp')).classes.find((c) => c.id === 'lamp')!.hits).toEqual([{ i: 0, kind: 'ask', title: true }, { i: 3, kind: 'part', title: false }]);
     expect(await ids('שמן')).toEqual([]);                                  // "השמן" only: the bare word stands nowhere
     expect(await ids('פתילה')).toEqual([['lamp', [2]], ['short', [0]]]);   // "הפתילה" too
     expect((await search.find('a')).words).toEqual([]);
+  });
+
+  it('gives what has the most of the words when nothing has them all, a rare word first', async () => {
+    const { search } = open([lamp, short]);
+    const r = await search.find('lamp jug window');
+    expect(r.partial).toBe(true);
+    expect(r.classes.map((c) => c.id)).toEqual(['short']);                 // the others have too little of it
+    expect((await search.find('oil window')).classes.map((c) => c.id).sort()).toEqual(['lamp', 'short']);
+    expect(r.total).toBe(r.classes.reduce((a, c) => a + c.hits.length, 0));
+    expect((await search.find('oil olives')).partial).toBe(false);
+    expect((await search.find('xylophone zebra'))).toMatchObject({ classes: [], total: 0 });
   });
 
   it('gives the same as reading every entry, over many shards, and passes over common words', async () => {
