@@ -68,6 +68,20 @@ describe('ledger', () => {
     expect(l.status(T, L, 'a', ONE)).toEqual({ why: 'month', left: { day: 5, month: 30 } });
   });
 
+  it('gives a reported answer to nobody else, and keeps it 90 days to be read', () => {
+    const db = sql();
+    l = new Ledger(db);
+    l.keep('k', T, 'body');
+    expect(l.report('other', T, 'q')).toBe(false);
+    expect(l.report('k', T, 'q')).toBe(true);
+    expect(l.answer('k', T)).toBeNull();
+    const kept = () => [...db.exec('SELECT question, body FROM reports')].map((r) => ({ ...r }));
+    l.tidy(T + 89 * DAY);
+    expect(kept()).toEqual([{ question: 'q', body: 'body' }]);
+    l.tidy(T + 90 * DAY);
+    expect(kept()).toEqual([]);
+  });
+
   it('keeps an answer 30 days', () => {
     l.keep('k', T, 'x');
     expect(l.answer('k', T + 29 * DAY)).toBe('x');

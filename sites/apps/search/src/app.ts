@@ -4,6 +4,7 @@
  * - `GET /v1/search?q=` open to all: the sections nearest to the question in meaning, best first.
  * - `GET /v1/answers` whether an answer can be written now, and for someone signed in how many are left.
  * - `POST /v1/answers` `{q}`, signed in: an answer from the nearest sections.
+ * - `POST /v1/reports` `{q, key}`, signed in: something is wrong with the answer of that key.
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
  */
@@ -37,6 +38,7 @@ export interface Books {
   release(use: number): Promise<void>;
   answer(key: string, now: number): Promise<string | null>;
   keep(key: string, now: number, body: string): Promise<void>;
+  report(key: string, now: number, question: string): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
 export type Written =
@@ -87,7 +89,8 @@ const tidy = (q: string): string => q.normalize('NFC').replace(/\s+/g, ' ').trim
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
   if (url.pathname === '/v1/search') return search(req, url, env, deps);
-  if (url.pathname === '/v1/answers') return answers(req, env, deps);
+  if (url.pathname === '/v1/answers') return answers(req, env, deps, false);
+  if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
   return json({ error: 'not_found' }, 404);
 }
 
@@ -129,7 +132,16 @@ async function search(req: Request, url: URL, env: Env, deps: Deps): Promise<Res
   }
 }
 
-async function answers(req: Request, env: Env, deps: Deps): Promise<Response> {
+/** Null when nobody is signed in. Throws when the sign-in can't say. */
+async function whoAsks(req: Request, ours: boolean, env: Env): Promise<string | null> {
+  const authorization = req.headers.get('authorization');
+  const cookie = req.headers.get('cookie');
+  // The browser sends the cookie whoever asks, so a cookie counts only from a page of ours.
+  const by = authorization ? { authorization } : cookie && ours ? { cookie } : null;
+  return by ? (await env.ACCOUNTS.whoIs(by))?.id ?? null : null;
+}
+
+async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
   const origin = req.headers.get('origin');
   const ours = origin !== null && ORIGIN.test(origin);
   const cors: Record<string, string> = ours
@@ -138,16 +150,12 @@ async function answers(req: Request, env: Env, deps: Deps): Promise<Response> {
   const no = (error: AnswerError | 'method', status: number): Response => json({ error }, status, cors);
   if (req.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
-  if (req.method !== 'GET' && req.method !== 'POST') return no('method', 405);
+  if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
   if (!env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
 
   let user: string | null;
   try {
-    const authorization = req.headers.get('authorization');
-    const cookie = req.headers.get('cookie');
-    // The browser sends the cookie whoever asks, so a cookie counts only from a page of ours.
-    const by = authorization ? { authorization } : cookie && ours ? { cookie } : null;
-    user = by ? (await env.ACCOUNTS.whoIs(by))?.id ?? null : null;
+    user = await whoAsks(req, ours, env);
   } catch (e) {
     console.error('accounts', e);
     return no('off', 503);
@@ -160,10 +168,16 @@ async function answers(req: Request, env: Env, deps: Deps): Promise<Response> {
       return json({ why, signed_in: user !== null, ...(user === null ? {} : { left }) }, 200, cors);
     }
     if (user === null) return no('signin', 401);
-    const body = (await req.json().catch(() => null)) as { q?: unknown } | null;
+    const body = (await req.json().catch(() => null)) as { q?: unknown; key?: unknown } | null;
     const q = typeof body?.q === 'string' ? tidy(body.q) : '';
     if (q.length < 3) return no('short', 400);
     if (!(await allowed(req, env))) return no('failed', 429);
+    if (report) {
+      if (typeof body?.key !== 'string') return no('short', 400);
+      // In the log for whoever runs this to see; nothing says who reported it.
+      if (await deps.books.report(body.key, deps.now(), q)) console.warn('answer reported', q);
+      return json({ ok: true }, 200, cors);
+    }
     // Goes on when the visitor leaves, so that what was spent is written down.
     const work = answer(q, user, limits, env, deps);
     deps.waitUntil(work.catch(() => {}));
@@ -175,7 +189,8 @@ async function answers(req: Request, env: Env, deps: Deps): Promise<Response> {
   }
 }
 
-type Told = Answer & { left?: Left };
+/** `key` names a written answer, to report it by. */
+type Told = Answer & { key?: string; left?: Left };
 
 async function answer(q: string, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
   const passages = await passagesFor(await nearest(q.toLowerCase(), PASSAGES, env, deps), env, deps);
@@ -183,7 +198,7 @@ async function answer(q: string, user: string, limits: Limits, env: Env, deps: D
   const text = prompt(q, passages);
   const key = await sha256(JSON.stringify([WRITER, SYSTEM, normalize(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), passages.map((p) => [p.id, p.i, p.text])]));
   const had = await deps.books.answer(key, deps.now());
-  if (had) return JSON.parse(had) as Answer;
+  if (had) return { ...(JSON.parse(had) as Answer), key };
 
   const r = await deps.books.reserve(deps.now(), limits, user, mostCost(text.length));
   if (!r.ok) return { error: r.why, status: 429 };
@@ -198,7 +213,7 @@ async function answer(q: string, user: string, limits: Limits, env: Env, deps: D
   if (w.end !== 'end_turn' || !w.text.trim()) return { error: 'failed', status: 503 };
   const out = cite(w.text, passages);
   await deps.books.keep(key, deps.now(), JSON.stringify(out));
-  return { ...out, left: r.left };
+  return { ...out, key, left: r.left };
 }
 
 /** The texts of the sections, from the notes that explore serves: what is taken off the site is not answered from either. */
