@@ -20,6 +20,10 @@ String notesFile(int pack) => 'notes/$pack.json';
 /// (`BookChapter.pack`). Parse it with `parseChapters`.
 String textsFile(int pack) => 'texts/$pack.json';
 
+/// The path of a file of study guides, by the number a chapter has for it
+/// (`BookChapter.guidesPack`). Parse it with `parseGuides`.
+String guidesFile(int pack) => 'guides/$pack.json';
+
 /// The address, under the server's, of the manifest of the data that this
 /// package reads.
 const manifestAddress = 'v$archiveSchema/manifest.json';

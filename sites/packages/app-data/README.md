@@ -10,7 +10,7 @@ Everything the app shows but the audio: the catalog, the class notes, and the se
 [src/types.ts](src/types.ts) has the shapes, and [`chassidus_archive_data`](../../../dart/README.md) reads them.
 
 - `catalog.json` (2.9 MB) and `contents.json`: enough for the app to open.
-- `texts/<n>.json` and `notes/<n>.json`: about 310 files of 100 KB. The app gets the rest of them while it is in use, and one that is asked for before then first. A browser can take each when it is needed.
+- `texts/<n>.json`, `notes/<n>.json` and `guides/<n>.json`: about 330 files of 100 KB. The guides are Shaar HaYichud's, one of each teacher ([linked](../../../shaarhayichud/README.md)); those of other sefarim the app makes from the notes. The app gets the rest of them while it is in use, and one that is asked for before then first. A browser can take each when it is needed.
 
 ## Small updates
 

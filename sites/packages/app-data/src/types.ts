@@ -4,7 +4,7 @@
  * files are served in. A recording is named by its number in the catalog, which holds only within one build, so only the
  * catalog and the contents, which change with every build anyway, may name one that way; what a device saves are the ids.
  */
-import type { ClassRound, Facet, FollowRead, LangCode, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
+import type { ClassRound, Facet, FollowRead, LangCode, LineBlock, LinePassage, Sid, SpeakerId, Speaker, TextPair, UiLang } from '@tlt/data/types';
 
 export const APP_SCHEMA = 2;
 
@@ -78,6 +78,27 @@ export interface AppBook {
   credits: { edition: TextPair; copyright: string; license: string }[];
 }
 export interface AppTextNode { id: string; name: TextPair; nodes: AppTextNode[]; chapters: AppTextChapter[] }
+/** `guides/<n>.json`: by `sec`, the study guides of a chapter, one of each teacher. Written by AI; `notice` goes above them. */
+export interface AppGuides { notice: TextPair; guides: AppGuide[] }
+/** In English, whatever the reader's language. */
+export interface AppGuide {
+  speaker: SpeakerId;
+  title: string;
+  overview: string;
+  /** The classes it is made of, in order, by recording id: from when to when each is on this chapter, and the `sec` it reads on into. Those it only takes something from come last, with no times. */
+  classes: (readonly [id: string, s: number | null, e: number | null, on: string | null])[];
+  sections: { title: string; summary: string; passages: AppPassage[] }[];
+}
+/** A stretch of one of `classes`, by its number there. */
+export type AppClip = readonly [of: number, s: number, e: number];
+/** `lines`: ids of lines of the chapter's text. */
+export interface AppPassage {
+  lines: string[];
+  skip?: LinePassage['skip'];
+  /** The text phrase by phrase, with the lines each is on, the teacher's words for it and where he says them. */
+  phrases?: (readonly [he: string, lines: string[], en?: string, at?: AppClip])[];
+  blocks: (Omit<LineBlock, 'audio'> & { audio: AppClip[] })[];
+}
 /** Where a chapter's text is, `texts/<pack>.json`, and the recordings that read from it. */
 export interface AppPlace {
   pack: number;
@@ -86,6 +107,8 @@ export interface AppPlace {
   opens: number[];
   /** Of `classes`, those that are on the chapter before or after this one (its `sec`) and only go on into this, or finish it first. Absent when none are. */
   over?: (readonly [recording: number, sec: string])[];
+  /** The file that has its study guides, `guides/<n>.json`. Absent when it has none. */
+  guides?: number;
 }
 /** `n`: its number, when it has no name of its own. */
 export interface AppTextChapter extends AppPlace { sec: string; name: TextPair; n: number | null }

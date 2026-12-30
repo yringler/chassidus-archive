@@ -11,14 +11,13 @@
 | On the Essence of Chassidus | Rabbi Walters | 102 | Kuntres Inyana Shel Toras HaChassidus |
 | Shaar HaYichud (Advanced) | Rabbi Markel | 37 | the sefer |
 
-From each class: title, chapter, order, language, length, the address of its audio and of its page. From the package at build time: Rabbi Walters's study guide of the 54 chapters, as pages of the mini-site and as the notes of the classes it is made of, and the lists of topics of the other classes, as their outline.
+From each class: title, chapter, order, language, length, the address of its audio and of its page. From the package at build time: the study guides of the 54 chapters, one of each teacher, as pages of the mini-site, beside the text in the phone app and as the notes of the classes they are made of, and the lists of topics of the other classes, as their outline.
 
 The owner decided (2026-12-30) that the original recordings of chapters 1, 2 and 10 stand under "More", in a section "Original Series". In the data they are the round `original` (`data/rounds/`), and each site leaves them out of a chapter by that field.
 
 ## What is not
 
 - **Series 75**, the unedited copies of chapters 1 to 10, which the source hides, and **73**, the unedited copies of 102.
-- **Rabbi Markel's study guide.** The source keeps it off its public pages, and the package doesn't have it.
 - **The transcripts.** They are not in the package.
 - **An overlap check.** The owner owns both (2026-12-28).
 

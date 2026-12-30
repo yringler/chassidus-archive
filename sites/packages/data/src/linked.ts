@@ -7,15 +7,16 @@
  * - its write-up, key points, insights, takeaways and list of sources: the archive's page has no place for them, and each class
  *   links to its page there.
  *
- * shaarhayichudresources.com (`../shaarhayichud/`) has no notes of a class but study guides of the chapters and lists of topics. Its
- * study guide becomes a `Guide`, and the parts of it that a class is in become that class's notes: the guide's section is a part of the
- * outline, and its questions, stories and meshalim are moments. A class no guide is made of has the topics as its outline, titles only.
+ * shaarhayichudresources.com (`../shaarhayichud/`) has no notes of a class but study guides of the chapters, one of each teacher, and
+ * lists of topics. A study guide becomes a `Guide`, and the parts of it that a class is in become that class's notes: the guide's section
+ * is a part of the outline, and its questions, stories and meshalim are moments. A class no guide is made of has the topics as its
+ * outline, titles only. The phone app shows a guide beside the text, so it gets it on the text's lines as well (`LineGuide`).
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import type { DriveProject } from './inputs';
-import type { Guide, GuideBlock, GuideChapter, GuideClip, NoteMoment, NoteSection, RecordingId, RecordingNotes, SectionKind, TextPair } from './types';
+import type { Guide, GuideBlock, GuideChapter, GuideClip, LineBlock, LineClip, LineGuide, LineGuideChapter, LinePassage, NoteMoment, NoteSection, RecordingId, RecordingNotes, SectionKind, TextPair } from './types';
 
 type Texts = { en?: string; he?: string };
 type Kind = 'intro' | 'main' | 'story' | 'tangent' | 'closing';
@@ -59,15 +60,17 @@ export function emunasNotes(id: string, lang: RecordingNotes['lang'], made: stri
 /** A study guide's chapter on shaarhayichudresources.com (its `data/schema/v1/study-guide.schema.json`), as far as it is read here. */
 interface ShaarClip { lecture: string; start: number; end: number }
 type ShaarKind = 'explanation' | 'mashal' | 'question' | 'keyPoint' | 'avodah' | 'digression' | 'recap' | 'story' | 'aside';
-interface ShaarBlock { kind: ShaarKind; title?: string; question?: string; text: string; audio: ShaarClip[]; outOfPlace?: string }
-interface ShaarPhrase { he: string; en?: string; lecture?: string; start?: number; end?: number }
+interface ShaarBlock { kind: ShaarKind; title?: string; question?: string; askedBy?: string; text: string; audio: ShaarClip[]; outOfPlace?: string; join?: boolean }
+interface ShaarPhrase { he: string; en?: string; lecture?: string; start?: number; end?: number; lines?: string[] }
 export interface ShaarChapter {
   schemaVersion: number;
   chapter: string;
   title: string;
   overview: string;
-  sections: { title: string; summary: string; passages: { phrases?: ShaarPhrase[]; blocks: ShaarBlock[] }[] }[];
+  sections: { title: string; summary: string; passages: { lines?: string[]; skip?: { reason: NonNullable<LinePassage['skip']> }; phrases?: ShaarPhrase[]; blocks: ShaarBlock[] }[] }[];
 }
+/** A teacher in its `study/index.json`: the classes each chapter is made of, with their part on it. */
+export interface ShaarSeries { id: string; chapters: { chapter: string; path: string; lectures: { id: string; start: number; end: number; continuesIn?: string }[] }[] }
 interface ShaarOutline { lectureId: string; topics: { title: string; startSeconds: number }[] }
 /** What a class of the source is here: its site id, its place in the series, its name and its length. */
 export interface ShaarClass { id: RecordingId; n: number; title: string; duration_s: number }
@@ -92,8 +95,27 @@ function readAt(phrases: readonly ShaarPhrase[]): ShaarClip[] {
   return [...at.values()];
 }
 
-/** The study guide on the whole sefer. `classes`: by the source's id of a class. */
-export function shaarGuide(chapters: readonly ShaarChapter[], classes: ReadonlyMap<string, ShaarClass>, work: string, speaker: number): Guide {
+/** What a guide is called here, by the source's id of it. The addresses are made of `slug`. */
+interface GuideNames { slug: string; by: TextPair; title: TextPair; line: TextPair }
+const GUIDES: Readonly<Record<string, GuideNames>> = {
+  walters: {
+    slug: 'walters', by: ['Rabbi Walters', 'הרב וואלטערס'], title: ['Shaar HaYichud with Rabbi Walters', 'שער היחוד עם הרב וואלטערס'],
+    line: ['Every chapter phrase by phrase, from the classes of Rabbi Benyamin Walters. In English.', 'כל פרק משפט אחר משפט, מתוך השיעורים של הרב בנימין וואלטערס. באנגלית.'],
+  },
+  'markel-advanced': {
+    slug: 'markel', by: ['Rabbi Markel', 'הרב מרקל'], title: ['Shaar HaYichud with Rabbi Markel', 'שער היחוד עם הרב מרקל'],
+    line: ['Every chapter phrase by phrase, from the more advanced classes of Rabbi Yossi Markel. In English.', 'כל פרק משפט אחר משפט, מתוך השיעורים המתקדמים יותר של הרב יוסי מרקל. באנגלית.'],
+  },
+};
+function namesOf(id: string): GuideNames {
+  const names = GUIDES[id];
+  if (!names) throw new Error(`the study guide "${id}" is new: give it a name and an address in GUIDES (packages/data/src/linked.ts)`);
+  return names;
+}
+const guideId = (id: string): string => `shaarhayichud-${namesOf(id).slug}`;
+
+/** One teacher's study guide on the whole sefer. `source`: the source's id of it; `classes`: by the source's id of a class. */
+export function shaarGuide(source: string, chapters: readonly ShaarChapter[], classes: ReadonlyMap<string, ShaarClass>, work: string, speaker: number): Guide {
   const used = new Set<string>();
   const clips = (xs: readonly ShaarClip[]): GuideClip[] => xs.filter((a) => a.end > a.start).map((a) => {
     const c = classes.get(a.lecture);
@@ -115,8 +137,7 @@ export function shaarGuide(chapters: readonly ShaarChapter[], classes: ReadonlyM
         }))];
       });
       const first = blocks.flatMap((b) => b.audio)[0];
-      if (!first) throw new Error(`${c.chapter}: a section with nothing to hear`);
-      return { key, on_text: true, title: en(s.title), summary: en(s.summary), in_maamar: null, opening: null, starts: { id: first.id, s: first.s }, blocks };
+      return { key, on_text: true, title: en(s.title), summary: en(s.summary), in_maamar: null, opening: null, starts: first ? { id: first.id, s: first.s } : null, blocks };
     });
     const heard = new Map<RecordingId, [number, number][]>();
     for (const a of sections.flatMap((s) => s.blocks.flatMap((b) => b.audio))) heard.set(a.id, [...(heard.get(a.id) ?? []), [a.s, a.e]]);
@@ -126,12 +147,40 @@ export function shaarGuide(chapters: readonly ShaarChapter[], classes: ReadonlyM
     };
   });
   return {
-    id: 'shaarhayichud-walters', site: 'shaar-hayichud', slug: 'walters', speaker_id: speaker, piece_sid: work,
-    title: ['Shaar HaYichud', 'שער היחוד'],
-    line: ['Every chapter phrase by phrase, from the classes of Rabbi Benyamin Walters. In English.', 'כל פרק משפט אחר משפט, מתוך השיעורים של הרב בנימין וואלטערס. באנגלית.'],
+    id: guideId(source), site: 'shaar-hayichud', speaker_id: speaker, piece_sid: work, ...namesOf(source),
     overview: ['Each chapter’s words with his translation, and under them what he explains, his meshalim, the questions he was asked and the stories he told. Each opens the class at its place.',
       'לשון כל פרק עם תרגומו, ותחתיו ביאוריו, המשלים, השאלות שנשאל והסיפורים שסיפר. כל אחד פותח את השיעור במקומו. המדריך כתוב באנגלית.'],
     links: [], classes: [...used].map((l) => classes.get(l) as ShaarClass).sort((a, b) => a.n - b.n).map((c) => ({ id: c.id, n: c.n, title: en(c.title), rough: false })), chapters: out,
+  };
+}
+
+/** The same guide on the lines of the text. */
+export function shaarLines(series: ShaarSeries, chapters: readonly ShaarChapter[], classes: ReadonlyMap<string, ShaarClass>, work: string, speaker: number): LineGuide {
+  const secOf = (chapter: string): string => `${work.slice('work:'.length)}:${Number(chapter.slice('chapter_'.length))}`;
+  const idOf = (lecture: string): RecordingId => {
+    const c = classes.get(lecture);
+    if (!c) throw new Error(`the study guide has ${lecture}, which is not one of the classes`);
+    return c.id;
+  };
+  const clip = (a: ShaarClip): LineClip => ({ id: idOf(a.lecture), s: tenth(a.start), e: tenth(a.end) });
+  const block = (b: ShaarBlock): LineBlock => ({
+    kind: b.kind, ...(b.title ? { title: b.title } : {}), ...(b.question ? { question: b.question } : {}), ...(b.askedBy ? { askedBy: b.askedBy } : {}), text: b.text,
+    audio: b.audio.map(clip), ...(b.join ? { join: true as const } : {}), ...(b.outOfPlace ? { elsewhere: true as const } : {}),
+  });
+  const phrase = (p: ShaarPhrase): LinePassage['phrases'][number] => ({
+    he: p.he, lines: p.lines ?? [], ...(p.en ? { en: p.en } : {}),
+    ...(p.lecture !== undefined && p.start !== undefined && p.end !== undefined ? { at: clip({ lecture: p.lecture, start: p.start, end: p.end }) } : {}),
+  });
+  return {
+    id: guideId(series.id), speaker_id: speaker,
+    chapters: chapters.map((c): LineGuideChapter => ({
+      sec: secOf(c.chapter), title: c.title, overview: c.overview,
+      classes: (series.chapters.find((x) => x.chapter === c.chapter)?.lectures ?? []).map((l) => ({ id: idOf(l.id), s: tenth(l.start), e: tenth(l.end), on: l.continuesIn ? secOf(l.continuesIn) : null })),
+      sections: c.sections.map((s) => ({
+        title: s.title, summary: s.summary,
+        passages: s.passages.map((p): LinePassage => ({ lines: p.lines ?? [], ...(p.skip ? { skip: p.skip.reason } : {}), phrases: (p.phrases ?? []).map(phrase), blocks: p.blocks.map(block) })),
+      })),
+    })),
   };
 }
 
@@ -148,7 +197,7 @@ function covered(xs: [number, number][]): number {
 /** The notes show their words plainly: the guide's `*italics*` go. */
 const plain = (t: string): TextPair => en(t.replaceAll('*', ''));
 
-/** The notes of the classes the study guide is made of, by the source's id, then those of the others from their topics. */
+/** The notes of the classes the study guides are made of, by the source's id, then those of the others from their topics. */
 export function shaarNotes(chapters: readonly ShaarChapter[], outlines: readonly ShaarOutline[], classes: ReadonlyMap<string, ShaarClass>, made: string): Map<RecordingId, RecordingNotes> {
   const out = new Map<RecordingId, RecordingNotes>();
   const parts = new Map<string, NoteSection[]>();
@@ -192,25 +241,28 @@ function packageOf(sitesRoot: string, src: string): { data: string; made: string
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 const siteId = (key: number): RecordingId => `d-${key.toString(36)}`;
 
-/** The chapters of the one study guide that is taken: Rabbi Walters's, which the source has public. */
-const GUIDE = 'study/walters';
-function shaar(data: string, p: DriveProject): { chapters: ShaarChapter[]; classes: Map<string, ShaarClass>; speaker: number; work: string } {
-  const at = join(data, GUIDE);
-  const chapters = readdirSync(at).filter((f) => /^chapter_\d+\.json$/.test(f)).sort().map((f) => json<ShaarChapter>(join(at, f)));
+/** The study guides the source lists, each with whose it is: the teacher of its classes. */
+interface ShaarGuides { classes: Map<string, ShaarClass>; guides: { series: ShaarSeries; chapters: ShaarChapter[]; speaker: number; work: string }[] }
+function shaar(data: string, p: DriveProject): ShaarGuides {
   const classes = new Map(p.archiveIds.rows.map((a) => [a.item_id as string, { id: siteId(a.key), n: a.series_pos ?? 0, title: a.title, duration_s: a.duration_s ?? 0 }]));
-  const lecture = chapters[0]?.sections.flatMap((s) => s.passages.flatMap((q) => q.blocks.flatMap((b) => b.audio)))[0]?.lecture;
-  const one = p.archiveIds.rows.find((a) => a.item_id === lecture);
-  const work = one?.work[0];
-  if (!one || !work || one.unified_speaker_id === null) throw new Error(`${p.src}: whose study guide it is could not be told`);
-  return { chapters, classes, speaker: one.unified_speaker_id, work };
+  const guides = json<{ series: ShaarSeries[] }>(join(data, 'study/index.json')).series.map((series) => {
+    const one = p.archiveIds.rows.find((a) => a.item_id === series.chapters[0]?.lectures[0]?.id);
+    const work = one?.work[0];
+    if (!one || !work || one.unified_speaker_id === null) throw new Error(`${p.src}: whose study guide ${series.id} is could not be told`);
+    return { series, chapters: series.chapters.map((c) => json<ShaarChapter>(join(data, c.path))), speaker: one.unified_speaker_id, work };
+  });
+  return { classes, guides };
 }
 
-/** The study guides a linked source publishes. */
-export function linkedGuides(sitesRoot: string, p: DriveProject): Guide[] {
+/** The study guides a linked source publishes, and the same on the lines of the text. */
+export function linkedGuides(sitesRoot: string, p: DriveProject): { guides: Guide[]; lines: LineGuide[] } {
   const from = p.src === 'shaarhayichud' && p.archiveIds.rows.length ? packageOf(sitesRoot, p.src) : null;
-  if (!from) return [];
-  const { chapters, classes, speaker, work } = shaar(from.data, p);
-  return [shaarGuide(chapters, classes, work, speaker)];
+  if (!from) return { guides: [], lines: [] };
+  const { classes, guides } = shaar(from.data, p);
+  return {
+    guides: guides.map((g) => shaarGuide(g.series.id, g.chapters, classes, g.work, g.speaker)),
+    lines: guides.map((g) => shaarLines(g.series, g.chapters, classes, g.work, g.speaker)),
+  };
 }
 
 /** The notes of every class of a linked source, by site id; none (and a warning) when its package was not fetched. */
@@ -223,8 +275,8 @@ export function linkedNotes(sitesRoot: string, p: DriveProject, warnings: string
     return out;
   }
   if (p.src === 'shaarhayichud') {
-    const { chapters, classes } = shaar(from.data, p);
-    return shaarNotes(chapters, json<{ outlines: ShaarOutline[] }>(join(from.data, 'outlines.json')).outlines, classes, from.made);
+    const { classes, guides } = shaar(from.data, p);
+    return shaarNotes(guides.flatMap((g) => g.chapters), json<{ outlines: ShaarOutline[] }>(join(from.data, 'outlines.json')).outlines, classes, from.made);
   }
   for (const a of p.archiveIds.rows) {
     const f = join(from.data, 'notes', `${a.item_id}.json.gzip`);
