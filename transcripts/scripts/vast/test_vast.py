@@ -207,6 +207,25 @@ class BulkQueue(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.B.named("yt")
 
+    def test_new(self):
+        """The run `new`: only what has no transcript by its own language's model, and only the models asked for."""
+        have, applied = {}, {}
+        for f in self.B.sources.jsonl("transcripts/data/files/*/*.jsonl"):
+            if not f["partial"] and f["uploaded"]:
+                have.setdefault(f["qid"], set()).add(f["lang"])
+        for r in self.B.sources.jsonl("transcripts/data/lang/*.jsonl"):
+            applied[r["qid"]] = r.get("applied_lang")
+        with redirect_stdout(io.StringIO()):
+            new, some = self.B.named("new"), self.B.named("new", ("he", "en"))
+        self.assertEqual(len({r["qid"] for r in new}), len(new))
+        for r in new:
+            self.assertFalse(set(r["models"]) & have.get(r["qid"], set()))
+            if applied.get(r["qid"]):
+                self.assertEqual(r["models"], [applied[r["qid"]]])
+        got = {r["qid"] for r in new}
+        self.assertEqual([r["qid"] for r in self.rows if r["qid"] not in have and r["qid"] not in got], [])
+        self.assertEqual({r["qid"] for r in some}, {r["qid"] for r in new if r["models"] != ["yi"]})
+
     def test_yk_is_published_and_adopted(self):
         """A yk recording's way after the queue: the kept file, its R2 key, the manifest row, adopt's test of that row."""
         import raw_reader

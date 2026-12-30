@@ -4,7 +4,16 @@ For the owner (first part) and for the cloud session that carries the run (secon
 
 **What happens.** Rented computers with GPUs (Vast.ai) transcribe the archive's recordings. A small program, the *controller*, runs in the cloud session: it rents them, gives them work, checks each transcript, puts it in the public storage (R2) and gives the computers back. Everything it needs to know is kept in R2, so the session can fall asleep, crash or be replaced at any moment. The computers go on by themselves for up to 6 hours and end by themselves; the next start collects what they did.
 
-**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known. **Third run, `yk`:** R' Yoel Kahn's chazaras (`yoelchazara/`, added after `r1` began): 189 recordings, 167 hours, 41 of them heard by both the Hebrew and the Yiddish model, well under $1 **[E]**. It starts after `hm` has ended: one controller holds the runs at a time.
+**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known. **Third run, `yk`:** R' Yoel Kahn's chazaras (`yoelchazara/`, added after `r1` began): 189 recordings, 167 hours, 41 of them heard by both the Hebrew and the Yiddish model, well under $1 **[E]**. It starts after `hm` has ended: one controller holds the runs at a time. (The owner decided on 2026-12-23 not to start `yk`: the Yiddish model's text is not good enough to use.)
+
+**Any time after, `new`:** whatever has no transcript by its own language's model: sources added since, files an earlier run set aside, and recordings whose language was corrected after they were transcribed. `python3 -P transcripts/scripts/vast/bulk_queue.py missing` counts it by source. Add `--langs he,en` to that, and to the first `go`, to leave Yiddish out. On 2026-12-30:
+
+| | Recordings | Hours to transcribe | Cost at $0.84–0.88 per 1,000 h (what `r1` and `hm` cost) |
+|---|---|---|---|
+| everything | 5,412 | 4,858 | $4.10–4.30 |
+| Hebrew, English and the 225 with no known language | 3,204 | 2,746 | $2.30–2.45 |
+
+Of the 5,412, 4,853 are from the seven copied Drives and channels, 189 are `yk`, and 427 (any source) have only a transcript in another language. A recording with no known language is heard by both models, so its hours count twice.
 
 ## For the owner
 
@@ -73,7 +82,7 @@ python3 transcripts/scripts/vast/cloud.py stop       # end the run now
 python3 transcripts/scripts/vast/cloud.py cleanup    # after the end
 ```
 
-Add `--run hm` to each for the second run, `--run yk` for the third; without it they mean `r1`. In step 4, put the run's name where it says `r1`.
+Add `--run hm` to each for the second run, `--run yk` for the third, `--run new` for what is still missing; without it they mean `r1`. In step 4, put the run's name where it says `r1`.
 
 ### Limits you never pass
 
