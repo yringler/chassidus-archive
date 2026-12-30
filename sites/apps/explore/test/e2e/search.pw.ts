@@ -55,12 +55,25 @@ test('signed out: a way to sign in that comes back to the search', async ({ page
   expect(new URL(new URL(href!).searchParams.get('to')!).searchParams.get('q')).toContain('happy');
 });
 
-test('used up: says until when, and the search goes on', async ({ page }) => {
-  await worker(page, { hits: await near(page), status: { why: 'month', signed_in: true, left: { day: 5, month: 30 } } });
-  await page.goto(Q);
-  await expect(page.getByText(/They are back on \w+ 1\./)).toBeVisible();
-  await expect(page.locator('li.cls').first()).toBeVisible();
-});
+for (const [why, says] of [
+  ['day', /^Today’s AI answers are used up.*everyone together/],
+  ['month', /^This month’s AI answers are used up.*everyone together/],
+  ['user_day', /^You have used all your AI answers for today/],
+  ['user_month', /^You have used all your AI answers for this month/],
+] as const)
+  test(`used up (${why}): says why and until when, points to one's own AI, and the search goes on`, async ({ page }) => {
+    await worker(page, { hits: await near(page), status: { why, signed_in: true, left: { day: 0, month: 0 } } });
+    await page.goto(Q);
+    const box = page.getByTestId('answer');
+    await expect(box.getByText(says)).toBeVisible();
+    await expect(box.getByText(/There will be more from \w+ \d+.* at \d+:00/)).toBeVisible();
+    await expect(box.getByRole('link', { name: 'How to connect it' })).toHaveAttribute('href', /\/ai$/);
+    await expect(page.locator('li.cls').first()).toBeVisible();
+    if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/out-${why}.png` });
+    // The family app opens no AI's site.
+    await page.evaluate(() => document.documentElement.classList.add('tlt-family'));
+    await expect(box.getByRole('link')).toHaveCount(0);
+  });
 
 test('without the Worker the search is by words, with no answers and no error', async ({ page }) => {
   await worker(page, { hits: null });

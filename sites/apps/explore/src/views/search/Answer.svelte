@@ -8,7 +8,7 @@
   import { formatTime } from '../../lib/format';
   import { tr, ui } from '../../lib/i18n.svelte';
   import { player } from '../../lib/player.svelte';
-  import { recordingPage, SITE } from '../../lib/config';
+  import { OWN_AI, recordingPage, SITE } from '../../lib/config';
   import { ask, back, report, status, type Answer, type Failure, type Status } from './answer';
 
   let { q }: { q: string } = $props();
@@ -58,7 +58,8 @@
     const why = failed ?? now?.why;
     return why === 'month' || why === 'day' || why === 'user_month' || why === 'user_day' ? why : null;
   });
-  const when = $derived(out ? back(out, new Date()).toLocaleString(ui.lang === 'he' ? 'he' : 'en', { month: 'long', day: 'numeric' }) : '');
+  // With the hour: the Worker's day ends at midnight UTC, which is the evening of the same day in America.
+  const when = $derived(out ? back(out, new Date()).toLocaleString(ui.lang === 'he' ? 'he' : 'en', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
   const signedOut = $derived(failed === 'signin' || now?.signed_in === false);
   const source = (n: number) => answer?.sources[n - 1];
   function play(n: number): void {
@@ -98,10 +99,17 @@
         <p role="status">{tr('Nothing in the classes is close enough to answer this from.', 'אין בשיעורים דבר קרוב דיו כדי לענות על כך.')}</p>
       {/if}
     {:else if out}
-      <p class="note" role="status">
-        {#if out === 'month' || out === 'day'}{tr(`AI answers are used up for now. They are back on ${when}. Search works as always.`, `תשובות ה-AI נוצלו לעת עתה. הן יחזרו ב־${when}. החיפוש פועל כרגיל.`)}
-        {:else}{tr(`You have used your AI answers for now. You get more on ${when}. Search works as always.`, `ניצלתם את תשובות ה-AI שלכם לעת עתה. תקבלו עוד ב־${when}. החיפוש פועל כרגיל.`)}{/if}
-      </p>
+      <div class="out" role="status">
+        <p>
+          {#if out === 'day'}{tr('Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.', 'תשובות ה-AI של היום נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב יומי קטן לכולם יחד.')}
+          {:else if out === 'month'}{tr('This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.', 'תשובות ה-AI של החודש נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב חודשי קטן לכולם יחד.')}
+          {:else if out === 'user_day'}{tr('You have used all your AI answers for today.', 'ניצלתם את כל תשובות ה-AI שלכם להיום.')}
+          {:else}{tr('You have used all your AI answers for this month.', 'ניצלתם את כל תשובות ה-AI שלכם לחודש זה.')}{/if}
+          {tr(`There will be more from ${when}. Until then, search works as always.`, `תשובות נוספות יהיו החל מ־${when}. בינתיים החיפוש פועל כרגיל.`)}
+        </p>
+        <p class="own-ai">{tr('You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.', 'אפשר גם לשאול ב-AI שלכם, כמו Claude או ChatGPT, והוא יחפש בשבילכם בתוך השיעורים.')} <a href={OWN_AI}>{tr('How to connect it', 'איך מחברים')}</a></p>
+        {#if SITE.support_url && (out === 'day' || out === 'month')}<p class="support"><a href={SITE.support_url}>{tr('Help pay for more', 'עזרו לממן עוד')}</a></p>{/if}
+      </div>
     {:else if signedOut}
       <a class="go" href={signIn}>{tr('Sign in for an answer with AI', 'להתחבר כדי לקבל תשובה של AI')}</a>
     {:else}
@@ -125,6 +133,18 @@
   .note {
     color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-s);
+  }
+  .out {
+    display: grid;
+    gap: var(--wa-space-xs);
+    padding: var(--wa-space-m);
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-m);
+  }
+  /* In the family app the AI's site doesn't open, and its store allows no request for money. */
+  :global(html.tlt-family) .own-ai,
+  :global(html.tlt-family) .support {
+    display: none;
   }
   .text {
     margin-block: var(--wa-space-s);
