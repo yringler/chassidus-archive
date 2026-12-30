@@ -30,7 +30,8 @@ def series_key(project, series_id):
 
 
 def write(project, classes, series, data=None):
-    """`classes`: [{class_id, url, page, ...columns}], `series`: [{series_id, name, work, lang, sids}]. `series` of a class names its series_id."""
+    """`classes`: [{class_id, url, page, ...columns}], `series`: [{series_id, name, work, lang, sids}]. `series` of a class names its series_id;
+    None for a class by itself."""
     by = f"{project}/scripts/build.py"
     data = data or os.path.join(ROOT, project, "data")
     named = {s["series_id"]: s for s in series}
@@ -43,12 +44,15 @@ def write(project, classes, series, data=None):
             raise ValueError(f"{class_id}: no column {sorted(unknown)}")
         if not url.startswith("https://") or not c["title"] or not c["duration_s"]:
             raise ValueError(f"{class_id}: needs an https address, a title and a length")
-        s, k, sk = named[sid], key(project, class_id), series_key(project, sid)
-        members.setdefault(sid, []).append(c["duration_s"])
-        archive.append({**BLANK, **c, "key": k, "item_id": class_id, "series_key": sk, "series_method": "source",
-                        "course": ids.hash_key(f"course|{c['unified_speaker_id']}|s:{sk}"), "course_key": f"s:{sk}", "course_method": "series", "course_name": s["name"]})
+        k, of_series = key(project, class_id), {}
+        if sid is not None:
+            s, sk = named[sid], series_key(project, sid)
+            members.setdefault(sid, []).append(c["duration_s"])
+            of_series = {"series_key": sk, "series_method": "source", "course": ids.hash_key(f"course|{c['unified_speaker_id']}|s:{sk}"),
+                         "course_key": f"s:{sk}", "course_method": "series", "course_name": s["name"]}
+        archive.append({**BLANK, **c, "key": k, "item_id": class_id, **of_series})
         items.append({"key": k, "item_id": class_id, "kind": "class", "path": None, "status": "live", "url": page})
-        r2.append({"key": k, "kind": "linked", "id": class_id, "r2_key": "", "public_url": url, "bytes": None, "mime": "audio/mpeg"})
+        r2.append({"key": k, "kind": "linked", "id": class_id, "r2_key": "", "public_url": url, "bytes": None, "mime": archive[-1]["audio_mime"]})
     if len({r["key"] for r in archive}) != len(archive):
         raise ValueError("two classes have one key")
     speakers = {c["series"]: c["unified_speaker_id"] for c in classes}

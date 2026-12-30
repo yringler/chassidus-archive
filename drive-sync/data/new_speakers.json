@@ -29,5 +29,7 @@
  {"new_speaker": 28, "name_he": "מאיר שלמה קפלן", "name_en": null, "source": "heichalmonsey", "note": "farbrengens, 5776 and 5779"},
  {"new_speaker": 29, "name_he": "יוסף יצחק כצמן", "name_en": null, "source": "heichalmonsey", "note": "a farbrengen, 2 Nisan 5780"},
  {"new_speaker": 30, "name_he": "בצלאל טובי' וועטנשטיין", "name_en": null, "source": "heichalmonsey", "note": "a talk at the melave malka of 5780"},
- {"new_speaker": 31, "name_he": "משה דוב בלייער", "name_en": null, "source": "heichalmonsey", "note": "a talk at the siyum haRambam of 5786"}
+ {"new_speaker": 31, "name_he": "משה דוב בלייער", "name_en": null, "source": "heichalmonsey", "note": "a talk at the siyum haRambam of 5786"},
+ {"new_speaker": 32, "name_he": "בנימין וואלטערס", "name_en": "Rabbi Benyamin Walters", "source": "shaarhayichud", "note": "Shaar HaYichud, the whole sefer, and other classes, in English; the source has the name in English only, and the Hebrew spelling is ours"},
+ {"new_speaker": 33, "name_he": "יוסי מרקל", "name_en": "Rabbi Yossi Markel", "source": "shaarhayichud", "note": "Shaar HaYichud, an advanced class, in English; the source has the name in English only, and the Hebrew spelling is ours"}
 ]

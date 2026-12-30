@@ -18,14 +18,14 @@ import type { FollowChapter, FollowRole, LangCode, RecordingDetail, Sid, Subject
 const TEXTS = '../texts/data';
 
 /**
- * The books. `places`: the folder of ../texts/data with the classes' places. `list`: the page that lists the book's texts, on
+ * The books. `places`: the folder of ../texts/data with the classes' places, null when a linked source has them all. `list`: the page that lists the book's texts, on
  * the mini-sites' host, and what a text of it is called there, one and many, in English and Hebrew; a text's page is under it, at
  * its section, or where `page` puts it. Tanya has none: a text page belongs to its chapter's page. `linked`: folders, from the
  * repository's root, with the places that a linked source times itself (../linked/README.md), in the same two tables.
  */
 export interface TextList { href: string; one: readonly [string, string]; many: readonly [string, string] }
 const MAAMAR = { one: ['maamar', 'המאמר'], many: ['maamarim', 'מאמרים'] } as const;
-export const BOOKS: Readonly<Record<string, { places: string; linked?: readonly string[]; list: TextList | null; page?: (section: string) => string }>> = {
+export const BOOKS: Readonly<Record<string, { places: string | null; linked?: readonly string[]; list: TextList | null; page?: (section: string) => string }>> = {
   tanya: { places: 'follow', linked: ['emunas/data/follow'], list: null },
   torah_or: { places: 'follow_torah_or', list: { href: '/likkutei-torah/torah-or/text/', ...MAAMAR } },
   likkutei_torah: { places: 'follow_likkutei_torah', list: { href: '/likkutei-torah/lt/text/', ...MAAMAR } },
@@ -36,6 +36,7 @@ export const BOOKS: Readonly<Record<string, { places: string; linked?: readonly 
   derech_chaim: { places: 'follow_derech_chaim', list: { href: '/derech-chaim/chapters/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/derech-chaim/chapters/${section}/text/` },
   // On the site of the one teacher who taught nearly all of it: there is no site of Tehillim itself.
   tehillim: { places: 'follow_tehillim', list: { href: '/reb-chaim-shalom/tehillim/text/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/reb-chaim-shalom/tehillim/${section}/text/` },
+  shaar_hayichud_mitteler: { places: null, linked: ['shaarhayichud/data/follow'], list: { href: '/shaar-hayichud/chapters/', one: ['chapter', 'הפרק'], many: ['chapters', 'פרקים'] }, page: (section) => `/shaar-hayichud/chapters/${section}/text/` },
 };
 
 interface Files { file: string; rows: number }
@@ -98,7 +99,7 @@ function chaptersOf(texts: string, book: string, meta: TextMeta, subjects: reado
 export function placeFolders(texts: string, book: string): string[] {
   const at = BOOKS[book];
   if (!at) return [];
-  return [join(texts, 'data', at.places), ...(at.linked ?? []).map((f) => join(texts, '..', f)).filter((f) => existsSync(join(f, 'manifest.json')))];
+  return [...(at.places ? [join(texts, 'data', at.places)] : []), ...(at.linked ?? []).map((f) => join(texts, '..', f)).filter((f) => existsSync(join(f, 'manifest.json')))];
 }
 
 export function buildFollow(sitesRoot: string, details: readonly RecordingDetail[], subjects: readonly Subject[], langs: readonly LangCode[]): FollowChapter[] {
@@ -134,7 +135,7 @@ export function buildFollow(sitesRoot: string, details: readonly RecordingDetail
       const own = does.get(qid) as ClassRow['chapters'];
       for (const sec of new Set(vs.map((v) => v.sec))) {
         const role = own.find((c) => c.sec === sec)?.role;
-        if (!role) throw new Error(`${at.places}: ${qid} has a place in ${sec} that its row does not list`);
+        if (!role) throw new Error(`${book}: ${qid} has a place in ${sec} that its row does not list`);
         if (role === 'turns_to') continue;
         // Of several chapters a class is on, the one beside this comes first, then the one it reads longest.
         const n = bySec.get(sec)?.n ?? 0;

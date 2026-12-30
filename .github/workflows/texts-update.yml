@@ -47,6 +47,7 @@ jobs:
         run: |
           python3 -I linked/scripts/package.py fetch
           python3 -I emunas/scripts/build.py | tee -a "$RUNNER_TEMP/report.txt"
+          python3 -I shaarhayichud/scripts/text.py   # its text is its own; this puts it back in the manifest
       - run: |
           python3 texts/scripts/test_carry.py
           python3 texts/scripts/test_maamarim.py

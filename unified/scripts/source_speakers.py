@@ -8,7 +8,8 @@ speakers, along with Baras". The teachers come from four tables, each with the s
     baras         baras/sync.json `speaker`                      Rabbi Baras (local id 1)
     ytchassidus   ytchassidus/data/new_speakers.json `new_speaker`  the channel's teachers (ytchassidus/docs/speakers.md)
     chasidut      chasidut/data/new_speakers.json `new_speaker`     names video.chasidut.net's titles give (hand-made)
-    drives        drive-sync/data/new_speakers.json `new_speaker`   names the copied Drives' files give (hand-made)
+    drives        drive-sync/data/new_speakers.json `new_speaker`   names the copied Drives' files, and the linked
+                                                                    sources' catalogs, give (hand-made)
 
 Rule, for each teacher:
 1. **Screen.** Its Hebrew name and spellings against every otzer/HM speaker and every other source teacher with the
@@ -180,7 +181,7 @@ def teachers(baras_sync, yt_rows, ch_rows, dr_rows=None):
     for source, rows in (('chasidut', ch_rows), ('drives', dr_rows)):
         for r in rows or []:
             out.append(dict(source=source, local=r['new_speaker'], name_he=r['name_he'], names_he=[r['name_he']],
-                            name_en=None, names_en=[], note=r.get('note') or ''))
+                            name_en=r.get('name_en'), names_en=[r['name_en']] if r.get('name_en') else [], note=r.get('note') or ''))
     return out
 
 

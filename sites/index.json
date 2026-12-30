@@ -198,6 +198,10 @@
       "about": "mini-site spec: derech-chaim — דרך חיים, by chapter with its text, and by the year it was taught"
     },
     {
+      "path": "docs/minisites/shaar-hayichud.md",
+      "about": "mini-site spec: shaar-hayichud — שער היחוד, by chapter with its text and a study guide, and by teacher"
+    },
+    {
       "path": "docs/minisites/english.md",
       "about": "mini-site spec: english — Chassidus in English: start here, this time of year, farbrengens, teachers, books, topics"
     },

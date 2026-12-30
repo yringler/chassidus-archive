@@ -1,0 +1,28 @@
+{
+ "project": "shaarhayichud",
+ "subject": "Classes on the Mitteler Rebbe's Shaar HaYichud, linked from shaarhayichudresources.com",
+ "entry_doc": "README.md",
+ "facts": {
+  "site": "https://www.shaarhayichudresources.com/",
+  "package": "shaar_hayichud_snapshot on pub.dev; version and hash in source.json",
+  "classes": 399,
+  "hours": 142.6,
+  "with_notes": 328,
+  "timed_to_the_text": 282,
+  "speakers": [30032, 30033],
+  "stable_key": "item_id: the source's id of the class; key: hash of shaarhayichud:<item_id>",
+  "audio": "media.shaarhayichudresources.com, not copied",
+  "mini_site": "sites/minisites/sites/shaar-hayichud/"
+ },
+ "files": [
+  {"path": "docs/ingest.md", "about": "what is taken, how titles and chapters are decided, coverage, updating"},
+  {"path": "data/archive_ids/", "about": "one row per class: the archive's fields, each with its method"},
+  {"path": "data/items/", "about": "the class's place on the source's site"},
+  {"path": "data/r2/", "about": "where its audio is"},
+  {"path": "data/series/", "about": "the four series"},
+  {"path": "data/rounds/", "about": "which of Rabbi Walters's two recordings of chapters 1, 2 and 10 a class is from"},
+  {"path": "data/follow/", "about": "where in the text 282 classes are, second by second"},
+  {"path": "scripts/build.py", "about": "makes data/ from the package"},
+  {"path": "scripts/text.py", "about": "makes the text of the sefer from the package"}
+ ]
+}

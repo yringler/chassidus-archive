@@ -134,9 +134,9 @@
   "playlist_map":1838,
   "playlist_rule":11010,
   "sefer_year_section":28,
-  "subject_parent":3379,
+  "subject_parent":3392,
   "title_chazara":5,
-  "title_classifier":4506,
+  "title_classifier":4507,
   "title_day":2895,
   "title_day_window":324,
   "title_genre_word":790,
@@ -150,17 +150,17 @@
   "title_work_over_playlist":26,
   "title_year_over_playlist":23,
   "transcript":47,
-  "work_author":71,
   "work_genre":2977,
   "work_parent":147,
   "work_parsha_section":335,
-  "work_rebbe":2347,
-  "yoelchazara_match":6
+  "work_rebbe":2346,
+  "yoelchazara_match":6,
+  "work_author":71
  },
  "facet_rows":{
   "rebbe":5223,
   "work":5035,
-  "section":2295,
+  "section":2296,
   "parsha":2246,
   "cal":6036,
   "year":3376,
@@ -347,30 +347,30 @@
  },
  "pass":{
   "method":{
-   "date_in_pass":8,
-   "none":12589,
-   "section_restart_upload":195
+   "date_in_pass":7,
+   "none":12598,
+   "section_restart_upload":187
   },
-  "passes":6
+  "passes":5
  },
  "course":{
   "method":{
    "event":1889,
-   "none":7525,
-   "pass":203,
+   "none":7529,
+   "pass":194,
    "piece":1302,
    "section":187,
    "series_section":57,
    "series_work":642,
-   "stem":881,
+   "stem":886,
    "work_year":106
   },
   "join":{
    "existing":1084,
-   "new":4183,
-   "none":7525
+   "new":4179,
+   "none":7529
   },
-  "courses":2419
+  "courses":2420
  },
  "names":{
   "":1,
@@ -404,7 +404,7 @@
   "same_speaker_differs":1,
   "speaker_name_unmatched":377,
   "speaker_several":110,
-  "title_work_differs":41
+  "title_work_differs":40
  },
  "coverage_new_recordings":{
   "fields":["rows","hours","speaker","speaker_or_name","lang","taught","subject","work","section_parsha_piece","genre","cal","series","part","course","event","pass"],
@@ -423,9 +423,9 @@
    "cal":[4718,4195.6],
    "series":[8162,6625.7],
    "part":[2195,1745.9],
-   "course":[3415,4457.1],
+   "course":[3411,4454.0],
    "event":[1487,3199.3],
-   "pass":[142,136.3]
+   "pass":[133,130.3]
   },
   "by_speaker":{
    "none":{
@@ -478,9 +478,9 @@
     "cal":[93,176.7],
     "series":[309,300.6],
     "part":[218,125.7],
-    "course":[297,293.5],
+    "course":[293,290.4],
     "event":[56,150.2],
-    "pass":[9,6.0]
+    "pass":[0,0.0]
    },
    "85":{
     "rows":640,

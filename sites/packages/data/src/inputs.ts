@@ -1159,6 +1159,8 @@ export interface DriveProject {
   pieces: Dataset<CPiece>;
   hemshechMaamarim: Dataset<{ key: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
   r2: Dataset<DriveR2>;
+  /** Of a linked source that has a teacher twice on one chapter: which time a class is from. No rows in the others. */
+  rounds: Dataset<UClassRound>;
   /** The channel's playlists, their titles as the channel has them; no rows for a source with no channel. */
   playlists: Dataset<{ pn: number; title: string }>;
   /** Series that were joined into another (`series_retired.json`, from `fields_map.json`); empty when there are none. */
@@ -1477,6 +1479,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       pieces: optDs(`../${src}/data/pieces`),
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
       r2: optDs(`../${src}/data/r2`),
+      rounds: optDs(`../${src}/data/rounds`),
       playlists: optDs(`../${src}/data/youtube/playlists`),
       seriesRetired: existsSync(join(sitesRoot, `../${src}/data/series_retired.json`))
         ? json<{ retired: DriveSeriesRetired[] }>(`../${src}/data/series_retired.json`).retired : [],

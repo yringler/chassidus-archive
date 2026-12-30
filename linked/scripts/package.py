@@ -115,9 +115,9 @@ def main(argv):
         want = argv[2] if len(argv) == 3 else new
         if want not in have or not re.fullmatch(r"[0-9a-f]{64}", have[want]):
             raise SystemExit(f"{project}: there is no version {want}")
+        text = json.dumps({**pinned(project), "version": want, "sha256": have[want]}, ensure_ascii=False, indent=1)          # before the file is opened, which empties it
         with open(os.path.join(ROOT, project, "source.json"), "w", encoding="utf-8") as f:
-            json.dump({**pinned(project), "version": want, "sha256": have[want]}, f, ensure_ascii=False, indent=1)
-            f.write("\n")
+            f.write(text + "\n")
         fetch(project)
     else:
         raise SystemExit(__doc__)

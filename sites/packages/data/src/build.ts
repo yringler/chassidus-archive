@@ -13,7 +13,7 @@ import { buildAids } from './aids';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
-import { linkedNotes } from './linked';
+import { linkedGuides, linkedNotes } from './linked';
 import { readNotes, readPassages, writeNotes } from './notes';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -343,6 +343,7 @@ export function build(opts: BuildOptions): BuildResult {
   }
   if (notes.size) inp.fileHashes.push(sha256(JSON.stringify([...notes])));
   const guides = readGuides(join(opts.sitesRoot, '../annotations/data/public/guides'), zichronosId, (id) => byId.has(id), warnings);
+  for (const p of inp.drives) guides.push(...linkedGuides(opts.sitesRoot, p));
   if (guides.length) {
     files.set(GUIDES_FILE, guides);
     inp.fileHashes.push(sha256(JSON.stringify(guides)));
@@ -662,7 +663,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return src === 'rid' ? key : `${QID[src]}${b36(Number(key))}`;
   };
   const NAMES = new Map(inp.classNames.rows.map((n) => [idOf(n.qid), n]));
-  const ROUNDS = new Map(inp.classRounds.rows.map((n) => [idOf(n.qid), n]));
+  // a linked source says itself which round a class is from (../linked/README.md)
+  const ROUNDS = new Map([...inp.classRounds.rows, ...inp.drives.flatMap((p) => p.rounds.rows)].map((n) => [idOf(n.qid), n]));
   const named = new Map<string, ClassName>();
   for (const x of rows) {
     const n = NAMES.get(x.id);

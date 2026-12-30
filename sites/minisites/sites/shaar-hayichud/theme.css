@@ -1,0 +1,95 @@
+/* shaar-hayichud: the printed column of the sefarim sites (docs/minisites/shaar-hayichud.md), with deep teal type for the links and a
+   copper accent for the play button; cool paper in place of cream. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.0625;
+  --wa-font-weight-heading: 700;
+  --wa-line-height-normal: 1.7;
+  --wa-border-radius-scale: 0.5;
+  --wa-space-scale: 1.1;
+  --ms-accent: #b9773a;
+  --ms-ink: #1d2433;
+  --ms-play-bg: var(--ms-accent);
+  --ms-play-fg: #1d2433;
+  --ms-column: 60rem;
+  --ms-cell: 6rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f3f6f5;
+  --wa-color-surface-raised: #fdfffe;
+  --wa-color-surface-lowered: #e2eae8;
+  --wa-color-surface-border: #c7d5d1;
+  --wa-color-text-normal: #1d2433;
+  --wa-color-text-quiet: #5d6475;
+  --wa-color-text-link: #0b6b62;
+  --wa-shadow-s: 0 1px 0 #c7d5d1;
+  --wa-shadow-m: 0 2px 10px rgb(25 55 50 / 0.10);
+  --ms-rule: #9dbab4;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #121917;
+  --wa-color-surface-raised: #1a2421;
+  --wa-color-surface-lowered: #0c1210;
+  --wa-color-surface-border: #2b3a36;
+  --wa-color-text-normal: #ece6d8;
+  --wa-color-text-quiet: #a59f90;
+  --wa-color-text-link: #8fd3c8;
+  --wa-shadow-s: 0 1px 0 #2b3a36;
+  --wa-shadow-m: 0 2px 12px rgb(0 0 0 / 0.35);
+  --ms-accent: #d69a5e;
+  --ms-rule: #3f5f58;
+}
+
+/* The page: a printed column. Chapter, teacher and prose pages are narrower still. */
+main[data-module="section"], main[data-module="course"], main[data-module="prose"] { --ms-column: 44rem; }
+.ms-header { border-block-end: 1px solid var(--ms-rule); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; letter-spacing: 0.01em; }
+.ms-pagehead { text-align: center; padding-block: var(--wa-space-m) var(--wa-space-s); border-block-end: 1px double var(--ms-rule); margin-block-end: var(--wa-space-l); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); margin-block: 0 0.2em; line-height: 1.2; }
+.ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
+
+/* Doors and teacher cards: a copper edge, like the spine of a sefer. */
+.ms-door, .ms-person > a, .ms-person > span { border-inline-start: 3px solid var(--ms-accent); }
+.ms-door-t { font-size: var(--wa-font-size-xl); }
+
+/* Rows: the copper play button; the current recording marked in copper. */
+.ms-row.is-current { background: color-mix(in srgb, var(--ms-accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--ms-accent); }
+.ms-group { box-shadow: var(--wa-shadow-s); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.ms-ticks li.on { background: var(--ms-accent); }
+.ms-prose { margin-inline: auto; }
+ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
+.ms-toc-fronthead, .ms-toc-sub h2 { font-size: var(--wa-font-size-m); color: var(--wa-color-text-quiet); text-align: center; margin-block: 0 var(--wa-space-xs); font-family: var(--wa-font-family-body); font-weight: 500; letter-spacing: 0.04em; }
+/* Web Awesome's native li margin (1.125em) squeezes the framework's grids; reset until the
+   framework does (REQUESTS.md). */
+:is(.ms-ticks, .ms-tags, .ms-toc-grid, .ms-toc-front, .ms-list, .ms-people, .ms-doors ul, .ms-month-grid, .ms-legend, .ms-strip ul, .ms-index, .ms-cards) > li { margin-inline-start: 0; }
+.ms-hero { text-align: center; padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 1px double var(--ms-rule); }
+.ms-hero h1 { font-size: var(--wa-font-size-4xl); margin-block: 0 0.15em; }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-longform); font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); }
+.ms-today-link { text-align: center; margin-block: var(--wa-space-m) 0; }
+.ms-today-link .ms-btn { background: transparent; color: var(--wa-color-text-link); border: 1px solid var(--ms-accent); }
+.ms-doors ul { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+:root[dir="rtl"] .ms-today-link [aria-hidden="true"] { display: inline-block; transform: scaleX(-1); }
+/* Closed groups side by side: the summary at body size, so a teacher's name and count fit one line
+   (check:heights); the page's index in smaller type. */
+.ms-secs-grid > .ms-group:not([open]) > summary { font-size: var(--wa-font-size-m); }
+@media (min-width: 64rem) {
+  main[data-module="site:section"] .ms-secs { font-size: var(--wa-font-size-s); }
+  main[data-module="site:section"] .ms-pagehead { padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-xs); }
+}
+
+/* A line for each chapter or teacher (site:toc, site:teachers): its name and counts, and beside them its text. */
+.sh-chapters { list-style: none; margin: 0 auto; padding: 0; max-inline-size: 44rem; }
+.sh-chapters > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem; margin: 0; border-block-end: 1px solid var(--wa-color-surface-border); }
+.sh-ch { flex: 1 1 12rem; display: grid; align-content: center; min-block-size: 3.25rem; padding-block: .35rem; color: inherit; text-decoration: none; }
+.sh-ch-n { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); line-height: 1.3; }
+.sh-ch:hover .sh-ch-n, .sh-ch:focus-visible .sh-ch-n { color: var(--wa-color-text-link); text-decoration: underline; }
+.sh-ch-m, .sh-ch-s { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.sh-follow { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: var(--wa-font-size-s); }
+.sh-note { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); text-align: center; max-inline-size: 40rem; margin-inline: auto; }
+/* 54 chapters: two columns where there is room. A name and its two links share a line. */
+.sh-two .sh-ch { flex-basis: 9rem; }
+/* Down, then across. */
+@media (min-width: 56rem) { .sh-two { max-inline-size: none; columns: 2; column-gap: 3rem; } .sh-two > li { break-inside: avoid; } }
