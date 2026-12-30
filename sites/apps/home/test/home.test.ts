@@ -69,6 +69,7 @@ describe('landing page on the fixture', () => {
     const { html, out } = await build('sites.json');
     const card = /<aside class="app app-promo"[^]*?<\/aside>/.exec(html)![0];
     expect(card).toContain('href="https://play.google.com/store/apps/details?id=com.torahlearningtools.archive"');
+    expect(card).toContain('href="https://app.shiurim.torahlearningtools.com/"');
     expect(readFileSync(join(out, /src="\/([^"]+)"/.exec(card)![1]!)).length).toBeGreaterThan(0);
     expect(html.indexOf(card)).toBeGreaterThan(html.indexOf('<h1'));
     expect(html.indexOf(card)).toBeLessThan(html.indexOf('role="search"'));
