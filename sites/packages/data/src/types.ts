@@ -2485,6 +2485,8 @@ export interface SiteConfig {
   sites: Record<SiteKey, SiteEntry>;
   /** The Worker with the printed texts and the classes' places in them (apps/texts): JSON files that pages load, no pages of its own. */
   texts: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
+  /** The Worker with the data the phone app downloads (packages/app-data). */
+  app_data: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
   /** The Worker that searches the class notes by meaning and writes answers (apps/search). Absent: the sites search by words alone. */
   search?: Pick<SiteEntry, 'worker' | 'host' | 'aliases'>;
   /** The shared sign-in (yringler/torahlearningtools `apps/accounts`): `/sign-in?to=<address>` comes back to the address. */

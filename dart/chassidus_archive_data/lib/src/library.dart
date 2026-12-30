@@ -119,8 +119,7 @@ final class Reading {
   final int line;
 
   /// What of the line it reads when, in the order it is read. Between two of
-  /// them the class explains, or anything else. Empty in files made before
-  /// 2026-12-30.
+  /// them the class explains, or anything else.
   final List<WordsRead> words;
 }
 

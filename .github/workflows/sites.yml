@@ -1,14 +1,15 @@
 # Build and test the four sites and the Worker with the texts (sites/docs/stack.md#ci), then deploy them to Cloudflare on a
-# push to main or a manual run of main (sites/docs/deploy.md). Needs the repository secrets
+# push to main or a manual run of main (sites/docs/deploy.md). A push to staging deploys the phone app's data alone, to a
+# host of its own (sites/packages/app-data/README.md). Needs the repository secrets
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and ANNOTATIONS_DEPLOY_KEY for the class notes.
 name: sites
 
 on:
   push:
-    branches: [main]
-    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    branches: [main, staging]
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', 'dart/chassidus_archive_data/**', '.github/workflows/sites.yml']
   pull_request:
-    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', '.github/workflows/sites.yml']
+    paths: ['sites/**', '*/data/**', 'texts/source.json', 'texts/scripts/**', '*/source.json', 'linked/**', 'emunas/scripts/**', 'shaarhayichud/scripts/**', 'annotations/config/**', 'annotations/scripts/**', 'dart/chassidus_archive_data/**', '.github/workflows/sites.yml']
   workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
     inputs:
       force:
@@ -221,8 +222,70 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # What the phone app downloads (sites/packages/app-data/README.md), read whole with the parser the app uses.
+  app-data:
+    needs: [notes, data, texts]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-texts
+          path: sites/dist/texts
+      - run: npm run build:app-data
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: dart
+      - run: dart test
+        if: needs.notes.outputs.made == 'true'   # it looks for the notes too
+        working-directory: dart/chassidus_archive_data
+        env:
+          APP_DATA: ${{ github.workspace }}/sites/dist/app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-app
+          path: sites/dist/app
+          if-no-files-found: error
+          retention-days: 3
+
+  # For the previews of the phone app: a Worker and a host of its own, so that nothing an installed app reads is touched.
+  app-data-staging:
+    name: deploy app data to staging
+    needs: [notes, app-data]
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'push' && needs.notes.outputs.made == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: app-data-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-app
+          path: sites/dist/app
+      - name: Deploy
+        working-directory: sites/packages/app-data
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: npx wrangler deploy --env staging --message "${{ github.sha }}"
+
   home-and-test:
-    needs: [build, archive, texts]
+    needs: [build, archive, texts, app-data]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -275,7 +338,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  # Deploy: the five Workers, each host a Workers Custom Domain from config/site.json (owner
+  # Deploy: the six Workers, each host a Workers Custom Domain from config/site.json (owner
   # decision 7). Runs on a push to main and on a manual run of main. One job per site, so that one
   # site's failure does not stop the others; the run still ends red. Each job takes the files that
   # were built and tested above, and deploys them only when they differ from what is live
@@ -323,6 +386,7 @@ jobs:
           - { site: mini, app: minisites }
           - { site: home, app: apps/home, generated_config: true }
           - { site: texts, app: apps/texts }
+          - { site: app, app: packages/app-data }
     concurrency:
       group: sites-deploy-${{ matrix.site }}
       cancel-in-progress: false

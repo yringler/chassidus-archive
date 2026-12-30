@@ -2,19 +2,34 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:test/test.dart';
 
-/// Every file of a built snapshot, read with the parser an app uses. Runs
-/// after the data is built (../../README.md), so that a version whose parts
-/// don't fit is never published.
+/// Every file that was built, read with the parser an app uses: data whose
+/// parts don't fit is never deployed. `APP_DATA` names the folder
+/// (../../README.md); without it there is nothing to read.
 void main() {
-  Uint8List load(String asset) => File(
-    asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
+  final folder = Platform.environment['APP_DATA'];
+  if (folder == null) {
+    test('the built data', () {}, skip: 'APP_DATA is not set');
+    return;
+  }
+  final root = Directory(folder).absolute.uri;
+  final manifest = parseManifest(
+    File.fromUri(root.resolve(manifestAddress)).readAsStringSync(),
+  );
+  Uint8List load(String path) => File.fromUri(
+    root.resolve(fileAddress(manifest.files[path]!)),
   ).readAsBytesSync();
 
-  final catalog = parseCatalog(load(catalogAsset));
-  final books = parseLibrary(load(contentsAsset));
+  test('every file is there, whole, and small enough to serve', () {
+    for (final f in manifest.files.values) {
+      expect(load(f.path).length, f.bytes, reason: f.path);
+      expect(f.bytes, lessThan(5000000), reason: f.path);
+    }
+  });
+
+  final catalog = parseCatalog(load(catalogFile));
+  final books = parseLibrary(load(contentsFile));
 
   test('the catalog has its classes, each with an id and audio of its own', () {
     expect(catalog.recordings.length, greaterThan(50000));
@@ -57,7 +72,7 @@ void main() {
     }
     expect(byPack, isNotEmpty);
     byPack.forEach((pack, ids) {
-      final notes = parseNotes(load(notesAsset(pack)));
+      final notes = parseNotes(load(notesFile(pack)));
       expect(notes.keys.toSet(), ids.toSet());
       expect(notes.values.every((n) => n.notice.text.isNotEmpty), isTrue);
     });
@@ -70,12 +85,24 @@ void main() {
     final opens = <int>{};
     final over = <String>{};
     final packs = <int, Map<String, ChapterText>>{};
+    final chapters = <String, BookChapter>{};
+    void find(BookNode node) {
+      node.nodes.forEach(find);
+      for (final c in node.chapters) {
+        chapters[c.id] = c;
+      }
+    }
+
+    for (final b in books) {
+      b.nodes.forEach(find);
+    }
     void visit(BookNode node) {
       node.nodes.forEach(visit);
       for (final c in node.chapters) {
         expect(ids.add(c.id), isTrue, reason: c.id);
         final text = (packs[c.pack] ??= parseChapters(
-          load(textsAsset(c.pack)),
+          load(textsFile(c.pack)),
+          (id) => chapters[id]!,
         ))[c.id]!;
         expect(text.lines, isNotEmpty, reason: c.id);
         for (final l in text.lines) {

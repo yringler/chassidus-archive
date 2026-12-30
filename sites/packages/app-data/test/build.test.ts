@@ -1,7 +1,7 @@
 /** What the phone app gets of the archive. Everything here is invented. */
 import type { FollowChapter, FollowVisit, RecordingNotes, Subject, TextChapter } from '@tlt/data/types';
 import { describe, expect, it } from 'vitest';
-import { catalogOf, contentsOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
+import { catalogOf, closes, contentsOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
 
 const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
   ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
@@ -146,5 +146,32 @@ describe('the contents of a book', () => {
     ];
     const [one] = contentsOf('t', [chapter({ sec: 't:1/23', sids: ['sec:t:23'], part: { en: 'Book I', he: 'ספר ראשון' } })], list, place).nodes;
     expect(one).toMatchObject({ name: ['Book I', 'ספר ראשון'], nodes: [], chapters: [{ sec: 't:1/23', n: 23 }] });
+  });
+});
+
+describe('where a file ends', () => {
+  const cut = { min: 5, max: 40, every: 8 };
+  const filesOf = (ids: readonly string[]): string[] => {
+    const files: string[] = [];
+    let open: string[] = [];
+    for (const id of ids) {
+      open.push(id);
+      if (!closes(id, open.length, cut)) continue;
+      files.push(open.join());
+      open = [];
+    }
+    return [...files, open.join()];
+  };
+
+  it('stays where it was when a class is added before it', () => {
+    const ids = Array.from({ length: 2000 }, (_, i) => `r${i}`);
+    const before = filesOf(ids);
+    const after = filesOf([...ids.slice(0, 700), 'new', ...ids.slice(700)]);
+    expect(before.length).toBeGreaterThan(100);
+    expect(after.filter((f) => !before.includes(f)).length).toBeLessThan(4);
+  });
+
+  it('is never far', () => {
+    expect(Math.max(...filesOf(Array.from({ length: 2000 }, (_, i) => `x${i}`)).map((f) => f.split(',').length))).toBeLessThanOrEqual(40);
   });
 });

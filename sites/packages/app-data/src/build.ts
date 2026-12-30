@@ -1,12 +1,12 @@
 /**
- * Writes the data of the Dart package `chassidus_archive_snapshot` (../../../../dart/README.md): everything the phone
- * app shows but the audio. It only carries fields through: what is missing here is missing from the data.
+ * Writes the data that the phone app downloads (../README.md): everything it shows but the audio. It only carries fields
+ * through: what is missing here is missing from the data.
  *
  *   npm run build:app-data     after build:data, fetch:texts and build:texts
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { DATA_FILES } from '@tlt/data/types';
@@ -21,11 +21,22 @@ import {
 } from './types';
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
+const sha256 = (b: string | Buffer): string => createHash('sha256').update(b).digest('hex');
 
-/** Classes in one file of notes: small enough to open in a moment, large enough to compress well. */
-const NOTES_PACK = 32;
-/** Bytes of text and places in one file, before compression. A chapter is never cut. */
-const TEXT_PACK = 600_000;
+/**
+ * Where one file ends and the next begins. A file is closed after an id whose hash says so, one in `every`, once it holds
+ * `min`; and at `max` whatever its ids are. So a class or a chapter that is added, taken out or grows changes the file it is
+ * in and seldom more than the next one: with a fixed count in each, all the files after it would change, and every phone
+ * would download them again.
+ */
+export interface Cut { min: number; max: number; every: number }
+export const closes = (id: string, size: number, cut: Cut): boolean =>
+  size >= cut.max || (size >= cut.min && parseInt(sha256(id).slice(0, 8), 16) % cut.every === 0);
+
+/** Classes in a file of notes: small enough to open in a moment, large enough to compress well. */
+const NOTES_CUT: Cut = { min: 12, max: 64, every: 20 };
+/** Bytes of text and places in a file, before compression. A chapter is never cut. */
+const TEXT_CUT: Cut = { min: 300_000, max: 900_000, every: 4 };
 
 /**
  * Uploads that are no class: Heichal Menachem's site has three sample sound files (`sample-15s.mp3`, `sample-9s.mp3`,
@@ -111,7 +122,6 @@ export function catalogOf(d: Inputs): { catalog: AppCatalog; at: Map<number, num
     at,
     catalog: {
       schema: APP_SCHEMA,
-      build: d.manifest.build,
       subjects: subjects.map((i) => {
         const s = d.subjects[i]!;
         const short = s.short && (s.short.en || s.short.he) ? { short: [s.short.en, s.short.he] as const } : {};
@@ -205,6 +215,20 @@ export function contentsOf(book: string, chapters: readonly FollowChapter[], sub
   };
 }
 
+/** Where a file is served, under the version's folder. Named by its content, so an address never gives something else. */
+const fileAt = (sum: string): string => `files/${sum}.json.gz`;
+
+/** The app asks for the manifest each time it starts, and may keep any other file for good. */
+const HEADERS = `/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+/v${APP_SCHEMA}/manifest.json
+  Cache-Control: no-cache
+/v${APP_SCHEMA}/files/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
 export function build(data: string, notes: string, texts: string, out: string): AppManifest {
   const v1 = <T>(file: string): T => json<T>(join(data, file));
   const rounds = new Map<number, ClassRound>();
@@ -219,13 +243,15 @@ export function build(data: string, notes: string, texts: string, out: string): 
   }
   const { catalog, at } = catalogOf(d);
 
+  const root = join(out, `v${APP_SCHEMA}`);
   rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(root, 'files'), { recursive: true });
   const files: AppManifest['files'] = [];
   const write = (path: string, value: unknown): void => {
     const body = gzipSync(JSON.stringify(value), { level: 9 });
-    mkdirSync(dirname(join(out, path)), { recursive: true });
-    writeFileSync(join(out, path), body);
-    files.push({ path, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') });
+    const sum = sha256(body);
+    writeFileSync(join(root, fileAt(sum)), body);
+    files.push({ path, bytes: body.length, sha256: sum });
   };
 
   // The notes, in the catalog's order: a series' classes are often neighbours there.
@@ -234,7 +260,7 @@ export function build(data: string, notes: string, texts: string, out: string): 
   let noted = 0;
   const closeNotes = (): void => {
     if (Object.keys(pack).length === 0) return;
-    write(`notes/${packs++}.json.gzip`, pack);
+    write(`notes/${packs++}.json`, pack);
     pack = {};
   };
   catalog.recordings.id.forEach((id, i) => {
@@ -244,7 +270,7 @@ export function build(data: string, notes: string, texts: string, out: string): 
     catalog.recordings.notes[i] = packs;
     pack[id] = n;
     noted++;
-    if (Object.keys(pack).length === NOTES_PACK) closeNotes();
+    if (closes(id, Object.keys(pack).length, NOTES_CUT)) closeNotes();
   });
   closeNotes();
 
@@ -264,7 +290,7 @@ export function build(data: string, notes: string, texts: string, out: string): 
   let size = 0;
   const closeText = (): void => {
     if (size === 0) return;
-    write(`texts/${textPacks++}.json.gzip`, open);
+    write(`texts/${textPacks++}.json`, open);
     open = {};
     size = 0;
   };
@@ -274,43 +300,44 @@ export function build(data: string, notes: string, texts: string, out: string): 
     for (const c of chapters) {
       const text = json<TextChapter>(join(texts, c.file));
       const timed = new Map(text.classes.map((k) => [k.audio_url, k.visits]));
-      const classes = c.classes.flatMap((k): AppChapterText['classes'] => {
+      const here = c.classes.flatMap((k) => {
         const i = at.get(k.o);
-        if (i === undefined) return [];
-        const url = catalog.play_bases[catalog.recordings.play_base[i]!]! + catalog.recordings.play[i]!;
-        return [[i, staysOf(c.sec, k.visits, timed.get(url) ?? [], text.lines)]];
+        return i === undefined ? [] : [{ i, visits: k.visits }];
       });
-      const value: AppChapterText = { lines: text.lines.map(lineOf), classes };
-      const bytes = Buffer.byteLength(JSON.stringify(value));
-      if (size > 0 && size + bytes > TEXT_PACK) closeText();
+      const stays = here.map(({ i, visits }) => {
+        const url = catalog.play_bases[catalog.recordings.play_base[i]!]! + catalog.recordings.play[i]!;
+        return staysOf(c.sec, visits, timed.get(url) ?? [], text.lines);
+      });
+      const value: AppChapterText = { lines: text.lines.map(lineOf), stays };
       open[c.sec] = value;
-      size += bytes;
+      size += Buffer.byteLength(JSON.stringify(value));
       const over = c.classes.flatMap((k) => (k.role === 'runs_on' && k.on && at.has(k.o) ? [[at.get(k.o)!, k.on] as const] : []));
       places.set(c.sec, {
-        pack: textPacks, classes: classes.map(([i]) => i),
+        pack: textPacks, classes: here.map(({ i }) => i),
         opens: c.classes.flatMap((k) => (at.has(k.o) && firstOf(k) === start.get(k.o) ? [at.get(k.o)!] : [])),
         ...(over.length ? { over } : {}),
       });
+      if (closes(c.sec, size, TEXT_CUT)) closeText();
     }
     contents.books.push(contentsOf(book, chapters, d.subjects, (sec) => places.get(sec)!));
   }
   closeText();
 
-  write('contents.json.gzip', contents);
-  write('catalog.json.gzip', catalog);
+  write('contents.json', contents);
+  write('catalog.json', catalog);
   files.sort((a, b) => (a.path < b.path ? -1 : 1));
   const manifest: AppManifest = {
-    schema: APP_SCHEMA, build: catalog.build, files,
+    schema: APP_SCHEMA, build: sha256(files.map((f) => `${f.path} ${f.sha256}`).join('\n')).slice(0, 16), files,
     counts: { recordings: catalog.recordings.id.length, notes: noted, chapters: contents.books.reduce((n, b) => n + (byBook.get(b.id)?.length ?? 0), 0) },
   };
-  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest));
+  writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest));
+  writeFileSync(join(out, '_headers'), HEADERS);
   return manifest;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dist = resolve(import.meta.dirname, '../../../dist');
-  const out = resolve(dist, '../../dart/chassidus_archive_snapshot/data/v1');
-  const m = build(join(dist, 'data/v1'), join(dist, 'notes/v1'), join(dist, 'texts'), out);
+  const m = build(join(dist, 'data/v1'), join(dist, 'notes/v1'), join(dist, 'texts'), join(dist, 'app'));
   const mb = m.files.reduce((n, f) => n + f.bytes, 0) / 1e6;
   console.log(`${m.counts.recordings} recordings, ${m.counts.notes} with notes, ${m.counts.chapters} chapters: ${m.files.length} files, ${mb.toFixed(1)} MB`);
 }

@@ -3,12 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The data the phone app bundles, written into the Dart package chassidus_archive_snapshot (../../../dart)",
+  "description": "The data the phone app downloads (Worker shiurim-app-data)",
   "scripts": {
     "build": "tsx src/build.ts"
   },
   "dependencies": {
     "@tlt/data": "0.0.0",
     "@tlt/ui": "0.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.0"
   }
 }
