@@ -123,7 +123,7 @@ Rule: `scripts/source_speakers.py` (tests `scripts/test_source_speakers.py`), ca
 | `baras` | `../baras/sync.json` `speaker` | 1 (Rabbi Baras) |
 | `ytchassidus` | `../ytchassidus/data/new_speakers/` (`new_speaker`, built by `ytchassidus/scripts/build.py` from `rules.NEW_SPEAKERS`) | 78 at the first run, 267 since 2026-12-30 (below) |
 | `chasidut` | `../chasidut/data/new_speakers.json` (hand-made, 2026-12-21: the full names in chasidut's `speaker_name` that are not one of the channel's 78) | 23 |
-| `drives` | `../drive-sync/data/new_speakers.json` (hand-made, 2026-12-25 to 2026-12-30: the teachers the copied Drives and channels and the linked sources name whom the archive did not have) | 33, of whom 4 are held and 1 is merged (29 יוסף יצחק כצמן, the channel's יוסף כצמאן, 10002) |
+| `drives` | `../drive-sync/data/new_speakers.json` (hand-made, 2026-12-25 to 2026-12-30: the teachers the copied Drives and channels and the linked sources name whom the archive did not have) | 33, of whom 3 are held and 2 are merged (28 מאיר שלמה קפלן, 59; 29 יוסף יצחק כצמן, the channel's יוסף כצמאן, 10002) |
 
 **Ids [V]:** a new range, `ids.speaker_id_source(source, n)`: Baras 9,000 + 1 = **9001** (the id the sites already used, so his URL `/speakers/9001-rabbi-baras` does not move), the channel 10,000 + `new_speaker` (10001–10078, to 10267 since 2026-12-30), chasidut 20,000 + `new_speaker` (20001–20023), the Drives 30,000 + `new_speaker` (30001–30033). Otzer-only ids (term id + 1,000) now assert they stay below 9,000.
 
@@ -148,15 +148,12 @@ Rule: `scripts/source_speakers.py` (tests `scripts/test_source_speakers.py`), ca
 | 50 יצחק אייזיק לנדא (9) | 142 Reb Chaim Yitzchok Isaac Landau | weak (142's name less its first first name); 142's HM items are the 19 Kislev 5782 melave malka and the channel has his 5782 melave malka before 19 Kislev; chasidut gives 2 of the 3 copies 142. (ytchassidus/docs/speakers.md had noted "not 142" without evidence.) |
 | 67 יוסף יצחק נעמינאוו (2) | 151 Reb Yosef Yitzchok Nemenov | strong (one vowel letter); the channel's נעמאנאוו already matched 151 |
 
-**Held for review [V]** (no row; the source keeps showing the name; `data/source_speakers_held.json`). To settle one, change its `DECISIONS` entry to `merge` (with the speaker id) or `new`, and rebuild:
+**Held for review [V]** (no row; the source keeps showing the name; `data/source_speakers_held.json`). To settle one, change its `DECISIONS` entry to `merge` (with the speaker id) or `new`, and rebuild. Four were settled by Yehuda on 2026-12-30, each the same man: ytchassidus 32 → 120, ytchassidus 72 → 12, chasidut 11 → 72, drives 28 → 59.
 
 | Teacher | Candidates | Why it is unclear |
 |---|---|---|
-| ytchassidus 32 יוסף יצחק גולדברג (2 farbrengens, Monsey) | 120 | 120's name with one more first name; nothing ties them |
-| ytchassidus 72 יהודה לייב שפירא (3 videos) | 12 Reb Leibel Schapiro | ליבל is a short form of יהודה לייב; the channel calls 12 "לייבל" on 300+ videos |
 | chasidut 3 יעקב גולדשמיט (1 item) | 10075 Rabbi Yakov Goldschmid | ט for ד |
 | chasidut 6 גדליה אוברלנד (1) | 10015 Rabbi Gedalia Oberlander | the surname cut short; almost certainly him |
-| chasidut 11 מנדל פרלוב (1) | 72 Reb Mendel Perlow | ב for וו |
 | chasidut 21 יהודה לייב פויזנער (1) | 158 Reb Leibel Posner | לייבל is a short form of יהודה לייב |
 | chasidut 22 יעקב אייזיק לנדא (1) | 80, 142 | shares a first name with each |
 
@@ -174,7 +171,7 @@ Transliterated names: 10003 Meir Ashkenazi; 10004 Zalman Leib Markowitz; 10005 N
 **Audit after the first run [V]:** 294 speakers (207 otzer/HM + 87); `name_en` null 0; no two speakers share a `name_he`, a `name_en` or a slug (`verify.py` `check_speakers` now checks all three, and that every source teacher sits in one row under the id rule).
 
 **Where the sources point at them [V].**
-- ytchassidus (`scripts/archive_ids.py`): a video whose new teacher has a unified row takes it, `unified_speaker_method` `source_teacher` (2,060 videos) or `source_teacher_merged` (74); `speaker_method` keeps how the teacher was found (`title_rule`, `playlist`). 5 videos stay name-only (held teachers 32 and 72). Series keys keep the channel's teacher number (`n<id>`), so no series moved.
+- ytchassidus (`scripts/archive_ids.py`): a video whose new teacher has a unified row takes it, `unified_speaker_method` `source_teacher` (2,060 videos) or `source_teacher_merged` (74); `speaker_method` keeps how the teacher was found (`title_rule`, `playlist`). The 5 videos of teachers 32 and 72, held at first, have a speaker since 2026-12-30. Series keys keep the channel's teacher number (`n<id>`), so no series moved.
 - chasidut (`scripts/archive_ids.py`): its matcher reads unified's speakers, so the rebuild gave 97 items a speaker with its usual methods (`title_speaker_name` and the rest), and one hand entry (`NAME_HAND` 'נפתלי צבי ווייס' → 1557, as the merge above) one more; no item changed from one speaker to another. 42 items keep a name only (surnames alone such as גורארי, פרקש; the held names).
 - The sites' data build (`sites/packages/data`) no longer makes Baras's row: it reads 9001 from unified (`source_ids` `baras:1`) and keeps the slug in `../baras/sync.json`, so his path stays `/speakers/9001-rabbi-baras`.
 

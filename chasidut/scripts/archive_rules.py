@@ -833,6 +833,7 @@ NAME_HAND = {
                           "of him); his one item here, c-7mf, is HM 3565"),
     'נפתלי צבי ווייס': (1557, "2026-12-21: the @chassidus channel's teacher צבי ווייס / נפתלי צבי ווייס is merged into 1557 "
                               "הערשל ווייס (unified/scripts/source_speakers.py); his halacha classes, as the site's 'צבי ווייס'"),
+    'מנדל פרלוב': (72, "Yehuda, 2026-12-30: R' Mendel Perlow (פערלאוו); one talk, c-8od"),
 }
 
 

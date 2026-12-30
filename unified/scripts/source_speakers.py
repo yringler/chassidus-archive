@@ -66,9 +66,7 @@ DECISIONS = {
     ('ytchassidus', 30): ('new', None, "שלמה חיים פלדמן is not HM's ר' שלום פעלדמאן (114): שלמה is not שלום (the pair "
                           "rule's weak hit is the shared consonant skeleton), and 114 is mourned (ע\"ה) in a 5770 title "
                           "on the channel while 30 speaks there in 5782-5785"),
-    ('ytchassidus', 32): ('review', [120], "יוסף יצחק גולדברג (2 farbrengens 5784 and 5787, Tiferes Dovid, Monsey): "
-                          "the same surname as 120 ר' יצחק גאלדבערג with one more first name (weak). Not the same "
-                          "titles as 120's; nothing says whether he is 120"),
+    ('ytchassidus', 32): ('merge', 120, "יוסף יצחק גולדברג (2 farbrengens 5784 and 5787, Monsey) is 120 ר' יצחק גאלדבערג with one more first name. Confirmed the same man by Yehuda, 2026-12-30"),
     ('ytchassidus', 34): ('merge', 118, "אהרן גינסבורג / גינזבורג is HM's ר' אהרן גינסבערג (strong); the channel's one "
                           "English title for him, 'Rabbi Aron Ginsberg', already matched 118, and chasidut credits the "
                           "3 chasidut copies to 118"),
@@ -83,16 +81,13 @@ DECISIONS = {
                           "2 of the 3 chasidut copies to 142"),
     ('ytchassidus', 67): ('merge', 151, "יוסף יצחק נעמינאוו is HM's ר' יוסף יצחק נעמענאוו (strong: one vowel letter); "
                           "the channel's 'הרב יוסף יצחק נעמאנאוו' already matched 151"),
-    ('ytchassidus', 72): ('review', [12], "יהודה לייב שפירא (3 videos, 5780-5781: Likkutei Sichos, the Rogatchover) "
-                          "may be 12 ר' ליבל שפירא (ליבל is a short form of יהודה לייב), whom the channel always calls "
-                          "'הרב לייבל שפירא' (300+ videos: farbrengens, memories). Nothing ties the two"),
+    ('ytchassidus', 72): ('merge', 12, "יהודה לייב שפירא (3 videos, 5780-5781) is 12 ר' ליבל שפירא (ליבל is a short form of יהודה לייב). Confirmed the same man by Yehuda, 2026-12-30"),
     ('chasidut', 3): ('review', [10075], "יעקב גולדשמיט may be the channel's יעקב גולדשמיד (new teacher 75): the same "
                       "first name, the surname spelt with ט for ד. One Likkutei Sichos class"),
     ('chasidut', 6): ('review', [10015], "גדליה אוברלנד is almost certainly the channel's גדליה אובערלנדער (new "
                       "teacher 15, halacha; the surname cut short): a halacha class like his. Left for the owner "
                       "because the spelling is not one of his"),
-    ('chasidut', 11): ('review', [72], "מנדל פרלוב may be HM's ר' מענדל פערלאוו (72): the same first name, the "
-                       "surname spelt with ב for וו. One talk"),
+    ('chasidut', 11): ('merge', 72, "מנדל פרלוב is HM's ר' מענדל פערלאוו (72), the surname spelt with ב for וו. Confirmed the same man by Yehuda, 2026-12-30"),
     ('chasidut', 21): ('review', [158], "יהודה לייב פויזנער may be HM's ר' לייבל פוזנער (158; ליבל is a short form of "
                        "יהודה לייב). One account of 10 Shevat 5710"),
     ('chasidut', 22): ('review', [80, 142], "יעקב אייזיק לנדא: the surname of HM's 80 ר' יעקב לנדא and 142 ר' חיים "
@@ -109,8 +104,7 @@ DECISIONS = {
                      "(10002): the channel's own titles also write him יוסף יצחק כאצמן, the same full name"),
     ('ytchassidus', 2): ('new', None, "יוסף כצמאן keeps the row he has: the hit is the Drive's יוסף יצחק כצמן (drives 29), "
                          "merged into it above"),
-    ('drives', 28): ('review', [59], "מאיר שלמה קפלן (two farbrengens, 5776 and 5779, Monsey) may be HM's ר' שלמה קפלן (59) "
-                     "with a first name more. Nothing else ties the two"),
+    ('drives', 28): ('merge', 59, "מאיר שלמה קפלן (two farbrengens, 5776 and 5779, Monsey) is HM's ר' שלמה קפלן (59). Confirmed the same man by Yehuda, 2026-12-30"),
     # 2026-12-30, the full names of the channel's titles (ytchassidus/docs/speakers.md "Every full name")
     ('ytchassidus', 40): ('new', None, "נחמן יוסף וילהלם and נחמן דוד וילהלם (new teacher 173) share a first name and the "
                           "surname; each is named in full"),
