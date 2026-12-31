@@ -1,21 +1,25 @@
 <!--
   "Share" under a visitor's own answer (docs/transcript-features.md#shared). A link is for anybody who has it, so making
   one is confirmed first, with the question in full: it may say more about somebody than they mean to tell. The link is
-  passed on by a second tap: a browser lets a page open its sharing only right after one.
+  passed on by a second tap: a browser lets a page open its sharing only right after one. With `row` it is a button in the
+  list of recent questions, and taking down is left to the answer itself.
 -->
 <svelte:options css="injected" />
 <script lang="ts">
   import { SITE } from '../../lib/config';
   import { tr } from '../../lib/i18n.svelte';
+  import Icon from '../../lib/Icon.svelte';
   import { share, unshare } from './answer';
 
-  let { id, q, link, onlink }: {
+  let { id, q, link, row = false, onlink }: {
     id: number;
     q: string;
     /** Of its public page; null while there is none. */
     link: string | null;
+    row?: boolean;
     onlink: (id: number, link: string | null) => void;
   } = $props();
+  const title = $props.id();
   const host = SITE.search!.host;
 
   let dialog = $state<HTMLDialogElement | null>(null);
@@ -71,16 +75,16 @@
   }
 </script>
 
-<div class="share" data-testid="share">
-  <button class="go" onclick={() => open(link ? 'pass' : 'make')}>{tr('Share', 'שיתוף')}</button>
-  {#if link}
+<div class={['share', row && 'row']} data-testid={row ? 'share-row' : 'share'}>
+  <button class="go" onclick={() => open(link ? 'pass' : 'make')} aria-label={row ? tr(`Share the answer to: ${q}`, `שיתוף התשובה על: ${q}`) : undefined}><Icon name="share" /> {#if !row}{tr('Share this answer', 'שיתוף התשובה')}{/if}</button>
+  {#if link && !row}
     <span class="note">{tr('Public: anyone with the link can see it.', 'ציבורי: כל מי שיש לו הקישור יכול לראות.')}</span>
     <button class="plain" onclick={() => open('down')}>{tr('Take down', 'הסרה')}</button>
   {/if}
-  <dialog bind:this={dialog} aria-labelledby="sx-share" onclick={(e) => e.target === dialog && dialog?.close()}>
+  <dialog bind:this={dialog} aria-labelledby={title} onclick={(e) => e.target === dialog && dialog?.close()}>
     <div class="in">
       {#if step === 'make'}
-        <h2 id="sx-share">{tr('Make this answer public?', 'לפרסם את התשובה?')}</h2>
+        <h2 id={title}>{tr('Make this answer public?', 'לפרסם את התשובה?')}</h2>
         <p class="q"><bdi dir="auto">{q}</bdi></p>
         <p>{tr('Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.', 'כל מי שיש לו הקישור יראה את השאלה, את התשובה ואת השיעורים שלה, בלי שמכם. היא תישאר עד שתסירו אותה.')}</p>
         <p class="note">{tr('If the question says something private, don’t share it.', 'אם יש בשאלה משהו פרטי, אל תשתפו אותה.')}</p>
@@ -90,7 +94,7 @@
           <button class="yes" onclick={make} aria-disabled={busy}>{tr('Create link', 'יצירת קישור')}</button>
         </div>
       {:else if step === 'pass'}
-        <h2 id="sx-share">{tr('Your link is ready', 'הקישור מוכן')}</h2>
+        <h2 id={title}>{tr('Your link is ready', 'הקישור מוכן')}</h2>
         <input readonly value={link ?? ''} dir="ltr" aria-label={tr('The link', 'הקישור')} onfocus={(e) => e.currentTarget.select()} />
         <p class="note" role="status">{copied ? tr('Copied.', 'הועתק.') : ''}</p>
         <div class="do">
@@ -99,7 +103,7 @@
           {#if native}<button class="yes" onclick={pass}>{tr('Share', 'שיתוף')}</button>{/if}
         </div>
       {:else}
-        <h2 id="sx-share">{tr('Take down this answer?', 'להסיר את התשובה?')}</h2>
+        <h2 id={title}>{tr('Take down this answer?', 'להסיר את התשובה?')}</h2>
         <p>{tr('The link will stop working for everyone you sent it to. Your own copy stays for 30 days from when you asked.', 'הקישור יפסיק לפעול אצל כל מי שקיבל אותו. העותק שלכם יישאר עד 30 יום מיום השאלה.')}</p>
         {#if failed}<p role="alert">{tr('Not taken down. Try again in a moment.', 'ההסרה לא הצליחה. נסו שוב בעוד רגע.')}</p>{/if}
         <div class="do">
@@ -118,6 +122,9 @@
     align-items: center;
     gap: var(--wa-space-2xs) var(--wa-space-s);
     margin-block: var(--wa-space-s);
+  }
+  .row {
+    margin: 0;
   }
   p {
     margin: 0;
@@ -140,8 +147,21 @@
     box-shadow: none;
   }
   .go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wa-space-xs);
     font-size: var(--wa-font-size-m);
-    color: var(--wa-color-text-link);
+    color: var(--wa-color-brand-on-quiet);
+    background: var(--wa-color-brand-fill-quiet);
+    border-color: transparent;
+  }
+  .row .go {
+    min-width: 2.75rem;
+    padding: 0 var(--wa-space-xs);
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    background: none;
   }
   .plain {
     padding: 0;
