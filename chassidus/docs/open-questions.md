@@ -14,4 +14,4 @@ What the 2026-12-09 audit and the full crawl of 2026-12-09/10 could not determin
 | Firebase project config | Not found in the bundle | Inspect the mobile app or search the bundle further |
 | Mobile-only endpoints (push notifications etc.) | Unknown | Inspect the iOS/Android app traffic |
 | Server-side rate limits at higher rates | None seen at ≤2.5 requests per second | Deliberately not tested |
-| Can existing items change after publishing? | Likely (titles, categories) | Diff two snapshots across `cache-version` changes |
+| Can existing items change after publishing? | Yes, seldom. 2026-12-31, 3 weeks after the crawl: of 250 random old items none had changed or gone; of 200 random categories one had gained a child; HM had respelled 15 teachers' Hebrew names | Each update sweeps a slice of the old items ([resync.md](resync.md)); its counts are in `data/sync_state.json` `found` |

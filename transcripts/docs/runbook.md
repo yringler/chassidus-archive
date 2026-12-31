@@ -26,7 +26,7 @@ python -P transcripts/scripts/test_rules.py
 - **Hosts.** Never put the same host on both lanes at once (the per-host rates are per session): HM (`media.heichalapp.com`, 2/s) and otzer (`us-east-1.linodeobjects.com`, 3/s) on one lane, R2 (`chassidus.torahlearningtools.com`, 10/s) and zichronos (1.5/s) on the other. The kernel's stop guard backs off on 403/429/5xx and drops a host after the sixth strike in a row.
 - **Deadline.** `--hours` stops the kernel from starting rows after that time; `kernels push -t` is set half an hour later. Keep it under 11.5 h.
 - **Logs.** `raw/out/<run>/chassidus-asr-<lane>.log` (JSON lines of stdout/stderr) and `raw/out/<run>/out/<run>.summary.json` (rows done, errors, HTTP requests and bytes, GPU seconds per model, versions, model revisions). `raw/kaggle/runs.jsonl` is the history of every push and collect.
-- **Quota.** The API does not report it. Read it on kaggle.com → Settings → Quotas; record each week's figure in the table below. GPU time counts by session wall clock, T4 ×2 as one GPU.
+- **Quota.** `kaggle_full.py quota` prints it (CLI 2.2.5). It is also on kaggle.com → Settings → Quotas. Record each week's figure in the table below. GPU time counts by session wall clock, T4 ×2 as one GPU.
 
 ## Where it stands (2026-12-22)
 
@@ -43,7 +43,7 @@ python -P transcripts/scripts/test_rules.py
 | 1 language | `lid-g04` | gpu | 8,679: the 8,563 HM rows with a language and lid-g03's 116 errors | 3.34 h | done: 8,508 read; 101 HTTP 404 (all 404 in `media_head`: queues now skip them, `queue_build.live`); 71 not decoded (26 of lid-g03's 27 again) |
 | 1 language retry | `lid-c01` | cpu | the 70 decode failures, multi-range off, turbo + large-v3 on CPU (no GPU quota); 15 are MP4 files named .mp3, now decoded from a file and read whole (kernel `decode`, `_whole`) | 2.27 h CPU (8,182 s, 4 CPUs) | done: 70 of 70 read, 0 errors (MP4s included); 42 are niggunim (no language by rule); the 28 talks labelled en 19, he 6, yi 3 |
 | 2 openings | later | gpu | `queue_build.py open --run open-g01` | | only with quota left after pass 1 |
-| 3 full | — | — | not on Kaggle (owner 2026-12-21): see below | | |
+| 3 full | — | — | not on Kaggle (owner 2026-12-21): see below. A resync's few new classes are (owner 2026-12-30): [kaggle-full.md](kaggle-full.md) | | |
 
 **GPU quota used this week**: 26.7 hours (15.3 to `lid-g02`, `lid-g03` 8.07, `lid-g04` 3.34; the sum of the sessions' `elapsed_s`, which is what Kaggle counts). Pass 1 on Kaggle is done; the CPU-lane retry uses no GPU quota.
 

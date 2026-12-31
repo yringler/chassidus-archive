@@ -273,6 +273,15 @@
       "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-09 captures, for comparing a recapture"
     },
     {
+      "path": "docs/resync.md",
+      "about": "Runbook of the incremental update: commands, checks, stop conditions, what it misses",
+      "keywords": ["update", "incremental", "resync", "new classes", "removed"]
+    },
+    {
+      "path": "scripts/update.py",
+      "about": "The incremental update: fetch and merge (fetch_catalog.py update, build_catalog.py update); tests in test_update.py"
+    },
+    {
       "path": "scripts/audit/README.md",
       "about": "Audit scripts (Playwright capture, ID sampling, search check)"
     },
@@ -291,7 +300,7 @@
       "path": "data/catalog/items/",
       "manifest": "data/catalog/items/manifest.json",
       "format": "jsonl",
-      "rows": 27059,
+      "rows": 27150,
       "key": "id",
       "about": "one row per item: title, author, duration, file path/name, audio URL, categories (+positions), topics, link, flags"
     },
@@ -299,7 +308,7 @@
       "path": "data/catalog/categories/",
       "manifest": "data/catalog/categories/manifest.json",
       "format": "jsonl",
-      "rows": 14567,
+      "rows": 14578,
       "key": "id",
       "about": "one row per category: parent, root, language, depth, path, counts, items found, reachability"
     },
@@ -320,10 +329,18 @@
       "about": "one row per topic: titles en/he/yi, item count"
     },
     {
+      "path": "data/catalog/item_history/",
+      "manifest": "data/catalog/item_history/manifest.json",
+      "format": "jsonl",
+      "rows": 92,
+      "key": "id",
+      "about": "one row per item an update added, changed or found gone: first_seen, changed_seen, changed_fields, removed_seen"
+    },
+    {
       "path": "data/hosting/media_head/",
       "manifest": "data/hosting/media_head/manifest.json",
       "format": "jsonl",
-      "rows": 26178,
+      "rows": 26231,
       "key": "id",
       "about": "HEAD of every audio file: status, content_length, etag, md5, last_modified"
     },

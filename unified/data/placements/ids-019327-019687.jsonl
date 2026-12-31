@@ -126,9 +126,9 @@
 {"rid":19585,"class_uid":29153,"class_ord":38,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":734782310670,"course_method":"cluster"}
 {"rid":19586,"class_uid":29154,"class_ord":23,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":19587,"class_uid":56077,"class_ord":2,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":788564440227,"course_method":"cluster"}
-{"rid":19588,"class_uid":56077,"class_ord":110,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":59615648338,"course_method":"cluster"}
-{"rid":19589,"class_uid":56077,"class_ord":204,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":780949732673,"course_method":"cluster"}
-{"rid":19590,"class_uid":56077,"class_ord":264,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":19588,"class_uid":56077,"class_ord":114,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":59615648338,"course_method":"cluster"}
+{"rid":19589,"class_uid":56077,"class_ord":211,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":780949732673,"course_method":"cluster"}
+{"rid":19590,"class_uid":56077,"class_ord":273,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":19591,"class_uid":29154,"class_ord":4,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":172604565755,"course_method":"cluster"}
 {"rid":19592,"class_uid":29153,"class_ord":31,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":169749692481,"course_method":"cluster"}
 {"rid":19593,"class_uid":29153,"class_ord":20,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":1064999878661,"course_method":"cluster"}
@@ -159,8 +159,8 @@
 {"rid":19634,"class_uid":29149,"class_ord":161,"class_method":"hm_only","series_pos":54,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":20218285245,"course_method":"piece"}
 {"rid":19640,"class_uid":29149,"class_ord":162,"class_method":"hm_only","series_pos":2,"series_ids":[391490009],"series_ids_method":{"391490009":"own"},"course_id":1053794167635,"course_method":"work_year"}
 {"rid":19646,"class_uid":29149,"class_ord":131,"class_method":"hm_only","series_pos":36,"series_ids":[391490078],"series_ids_method":{"391490078":"own"},"course_id":296866055071,"course_method":"series"}
-{"rid":19647,"class_uid":56077,"class_ord":306,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":361835113071,"course_method":"piece"}
-{"rid":19648,"class_uid":56077,"class_ord":308,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":19647,"class_uid":56077,"class_ord":317,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":361835113071,"course_method":"piece"}
+{"rid":19648,"class_uid":56077,"class_ord":319,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":19649,"class_uid":29149,"class_ord":1,"class_method":"hm_only","series_pos":55,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":209280856404,"course_method":"piece"}
 {"rid":19652,"class_uid":56077,"class_ord":3,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":400679115538,"course_method":"unit"}
 {"rid":19653,"class_uid":56082,"class_ord":85,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":97315734472,"course_method":"unit"}

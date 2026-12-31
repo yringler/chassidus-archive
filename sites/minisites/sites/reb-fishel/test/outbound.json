@@ -9,7 +9,7 @@
     "/reb-fishel/404.html",
     "/reb-fishel/about/"
    ],
-   "pages": 92
+   "pages": 94
   },
   {
    "href": "/maamarim/m/27a90e0672/",
@@ -27,13 +27,6 @@
   },
   {
    "href": "/maamarim/m/330d59b9df/",
-   "from": [
-    "/reb-fishel/maamarim/63231/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/330d59b9df/passages/",
    "from": [
     "/reb-fishel/maamarim/63231/"
    ],
@@ -119,27 +112,18 @@
    "pages": 2
   },
   {
-   "href": "/study-aids/",
-   "from": [
-    "/reb-fishel/",
-    "/reb-fishel/404.html",
-    "/reb-fishel/about/"
-   ],
-   "pages": 92
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/reb-fishel/",
     "/reb-fishel/404.html",
     "/reb-fishel/about/"
    ],
-   "pages": 92
+   "pages": 94
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 606,
+  "distinct": 622,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11713",
    "https://archive.shiurim.torahlearningtools.com/r/11714",
@@ -149,7 +133,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 541,
+  "chassidus-content.com": 557,
   "video.chasidut.net": 13,
   "www.youtube.com": 52
  }

@@ -11,8 +11,8 @@
  * `/<slug>/today` redirect, or when it goes to one of the hosts in `config/site.json`. Every
  * recording row's Details link to the archive's `/r/<id>` is summarised under `archive_rows`,
  * and links to other hosts (source sites, the R2 audio host) are counted per host under
- * `source_links`. Pages made from the class notes (`data-from-notes`), study guides (GUIDE) and links to guides are left out:
- * neither is in git, and a build may have none. So are the classes of a source that is read online at each build (`../linked/README.md`),
+ * `source_links`. Pages made from the class notes (`data-from-notes`), study guides (GUIDE), and links to guides and to other pages from the notes (FROM_NOTES) are left out:
+ * none of it is in git, and a build may have none. So are the classes of a source that is read online at each build (`../linked/README.md`),
  * their links to the archive and to its hosts: they change without a commit here. `npm run check:links` (test/cross-site.ts) resolves every listed href.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,6 +25,8 @@ const SITES = join(ROOT, 'minisites/sites');
 const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
 /** An address of the study guides (annotations/docs/guides.md, "Publishing"). */
 const GUIDE = /^\/[^/]+\/guides\//;
+/** The page that gathers the study aids, a maamar's passages side by side, the stories told inside classes: a build without the class notes has none. */
+const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\/|\/stories\/told$/;
 const known = new Set(Object.values(SITE.sites).flatMap((s) => [s.host, ...s.aliases]));
 /** The sources read online, by their hosts; their classes, by address. */
 const ONLINE: Partial<Record<Src, RegExp>> = { emunas: /(^|\.)emunas\.com$/ };
@@ -82,7 +84,7 @@ function outbound(slug: string): Outbound {
         const path = href.split(/[?#]/)[0]!;
         leaves = !path.startsWith('/_shared/') && (!path.startsWith(own) || /^\/[^/]+\/today\/?$/.test(path));
       }
-      if (!leaves || GUIDE.test(href)) continue;
+      if (!leaves || GUIDE.test(href) || FROM_NOTES.test(href)) continue;
       const s = links.get(href) ?? new Set<string>();
       s.add(from);
       links.set(href, s);

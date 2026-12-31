@@ -237,6 +237,15 @@ describe('inlineHtml', () => {
     for (const r of rows) expect(html).toContain(r.id);
     expect(groups(rows)).toBe(4); // the group itself, the series of five, the singles, the rest
   });
+  it('a dozen headings of one row each: neighbours share one heading, no row lost', () => {
+    const chunk = (key: string | null, rows: RecordingDetail[]) => ({ group: { key, label: `L${key}`, count: rows.length }, rows, start: 0, cont: false });
+    const cs = [chunk('a', many(1, {})), chunk('b', many(3, {})), ...Array.from({ length: 11 }, (_, i) => chunk(String(i), many(1, {})))];
+    const html = inlineHtml(ctx, cs);
+    expect(html.match(/<summary/g)).toHaveLength(3);
+    expect(html).toContain('L0 – L10');
+    for (const c of cs) for (const r of c.rows) expect(html).toContain(r.id);
+    expect(inlineHtml(ctx, cs.slice(0, 9)).match(/<summary/g)).toHaveLength(9);
+  });
   it('fewer keep a group each', () => {
     expect(groups([...ids.slice(0, 7).flatMap((id) => many(1, { series_id: id })), ...many(40, {})])).toBe(9);
   });
@@ -251,6 +260,12 @@ describe('groupInPlace', () => {
     const none = many(1, {});
     const gs = groupInPlace(ctx, [...y41, ...none, ...y42, ...y40], [level(ctx, 'year')]);
     expect(gs?.map((g) => [g.key, g.rows.length])).toEqual([['5740', 2], ['5741', 4], ['5742', 4], [null, 1]]);
+  });
+
+  it('merges a dozen ordered groups of one row each into runs, and keeps them when they hold more', () => {
+    const years = (n: number) => Array.from({ length: 13 }, (_, i) => many(i < 2 ? 4 : n, { year: [`year:${5740 + i}`] })).flat();
+    expect(groupInPlace(ctx, years(1), [level(ctx, 'year')])?.map((g) => g.rows.length)).toEqual([10, 9]);
+    expect(groupInPlace(ctx, years(2), [level(ctx, 'year')])).toHaveLength(13);
   });
 
   it('still puts small groups of an unordered level in the trailing group', () => {

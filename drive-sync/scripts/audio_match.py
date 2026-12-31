@@ -376,6 +376,9 @@ class Archive:
         self.default, self.ffmpeg = default_teacher, ffmpeg
         self.variants = rules.speaker_variants(AC.rd("unified/data/speakers"))
         self.play = AC.playable_index()
+        for r in AC.rd("chasidut/data/r2"):     # its site is plain HTTP, closed to a cloud session: listen to our own copy
+            if r["status"] == "ok" and r["duration_s"] and ("chasidut", r["key"]) in self.play:
+                self.play[("chasidut", r["key"])] = (r["public_url"], r["bytes"], r["duration_s"])
         self.rows = []
         for src, L in overlap.load_sources().items():
             self.rows += [(src, c["id"], c["dur"], c["spk"], c["tok"]) for c in L if (src, c["id"]) in self.play]

@@ -24,6 +24,14 @@ def test_chains():
     assert r["dr:7"][0] == "longer" and r["dr:8"] == ("copy", "dr:7")
 
 
+def test_added():
+    """--add: earlier rows stay, a file compared again gets its new row, and a copy of an earlier copy names what stays."""
+    old = [{"key": 1, "file": "p/drive:a", "outcome": "copy", "same_as": "hm:5"}, {"key": 2, "file": "p/drive:b", "outcome": "open", "same_as": "hm:6"}]
+    new = [{"key": 2, "file": "p/drive:b", "outcome": "different", "same_as": "hm:6"}, {"key": 3, "file": "p/drive:c", "outcome": "copy", "same_as": "p/drive:a"}]
+    got = {r["key"]: (r["outcome"], r["same_as"]) for r in S.merged(old, new)}
+    assert got == {1: ("copy", "hm:5"), 2: ("different", "hm:6"), 3: ("copy", "hm:5")}
+
+
 def test_fields():
     row = {"key": 1, "match_verdict": "unclear", "same_as": "hm:12"}
     assert F.same_as(row, {}) == ("hm", 12, "B", "audio_unclear", False)

@@ -45,7 +45,7 @@ About 29.5k requests, of which about 12% are 404. Items carry only direct `categ
 
 ## Incremental sync
 
-Poll `GET $J/cache-version`. When `timestamp` changes (apparently daily around 10:00 UTC), re-fetch `home-content`, the weekly and holiday lists, and probe item IDs above the last known maximum. Existing items can change too (titles, categories), so a periodic full refresh is still needed for full accuracy.
+Built 2026-12-31: `fetch_catalog.py update` and `build_catalog.py update`, runbook in [resync.md](resync.md). It reads the item ids above the highest one held, the recent ones again, a slice of the older ones, and the categories they touch. `cache-version` changes every day (around 10:00 UTC) whether or not there is a new class, so it is no signal.
 
 ## Building outputs
 

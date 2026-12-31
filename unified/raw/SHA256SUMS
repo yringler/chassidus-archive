@@ -6,12 +6,12 @@ e82a174df1d4251a83ac556c637d422bcd695a8f8f526046731b3a2aaf0a33da     3645  chaba
 d06fbecc1d217ba5c19586629d46f18fa43c8e9fde7579aab129ad36d7dea3a0     1237  chabadlibrary/data/openings/manifest.json
 806cb92571a6242ac90c9dd13d60441a916b6786bb0ad2a5d7b2724936df70d0     5821  chabadorg/data/nodes/manifest.json
 7f18b8bd9d2623db106271e1f7555af2427e7cf4b7c3a0638e9e2cd680cb9886     2638  chasidut/data/new_speakers.json
-1324ab0f0b01d34f26bf73aa592eb211db9b4e74dd0203c2c93da7ba03454f77      500  chassidus/data/catalog/authors/manifest.json
-20374ed0a79947493fa1e9996bca4878f663455b364414943554df44c918b05b    12847  chassidus/data/catalog/categories/manifest.json
-c970fac38018100b78232128823f93cbedc3939ed68e88fe7c8e3bebd63c029a    23736  chassidus/data/catalog/items/manifest.json
-9c8705c224de6ac889b4331e791e747bab7be77c6f5ac14703d5faead50ee3ec     1077  chassidus/data/catalog/topics/manifest.json
-6d470820726d269dbfa3bbd7941b8ce35ff2268c5170215c98c8f0a609b0216c    22558  chassidus/data/hosting/media_head/manifest.json
-e463f2bcc72c817edce092d36da5f420280c9e837904ce5c9cb00c317680a17c     2111  chassidus/data/site/curated.json
+392660c6acb88e12a67e9848cb4545621f467f9a855692a625caa85e54be2bf2      529  chassidus/data/catalog/authors/manifest.json
+85bfe162c7fb5c1afa5318686c8a627f08e62932a50d35ab1bd795a24698bf5f    12876  chassidus/data/catalog/categories/manifest.json
+52c4d596d84a51594f2e137fc4e748e5662adfed8761dbf7c637b19d2cc23816    23766  chassidus/data/catalog/items/manifest.json
+735355e2d997b3acf501bb4102c1b7d1d2d8e5420ee89e352c562a0cc0c334f4     1106  chassidus/data/catalog/topics/manifest.json
+b44f6605907fb76dbd01a2d3b3b4c0a2c39f33206f0c73996f08ed55952acf23    22756  chassidus/data/hosting/media_head/manifest.json
+251a12e855a91acf0150fba27a14faafce96aee960850d7974f78a0e36f4c207     2111  chassidus/data/site/curated.json
 de181585dd2b60307313ab3e697cc7399da98519e4c976f1d17f81c770a8ca66     5206  drive-sync/data/new_speakers.json
 9cedbac0a88d78bf2ddd73d11b2137ca380b18bbbe1e0322b20642deab65be1d    89836  hebrewbooks/data/hemshech_toc.json
 02e11f039f66e010262dde853604de76a9e11178f01f5449221609b3d6745dff    11847  hebrewbooks/data/vocab_crosswalk.json
@@ -22,5 +22,5 @@ fe4b71c702189bf94c879aeee5fb95a9ac4c0052f8b7fc69e744911deca0c99a     6273  otzer
 9ff37e7c9ab47905951837455f34e1e5b4b8463ce6f5bee15fd2e9220562d016     3209  otzer/data/catalog/shiurim/manifest.json
 3ebd9083bde9c3a8a7528f8b0d62e8f08041f114b7727b6fe7fc20ef0ed0927b      746  otzer/data/taxonomy/term_counts/manifest.json
 223bcd0a21a9a0e17545aeff42af0230a86f56c2f7b7d202d24441d654408621    90442  otzer/data/taxonomy/terms.json
-a1f99c491e84cc61c672640b25f25bb83cc2a4216319575720db420469bccd98    35343  transcripts/data/lang/manifest.json
+b3381c82d5495f42d709d57d26ed3ab704600e1bdb326baf2d19b98e854c9c50    35343  transcripts/data/lang/manifest.json
 d84b85876443825e165149abcd71f6e02d291d46ef5f20366d86e889a7f0291e      680  ytchassidus/data/new_speakers/manifest.json
