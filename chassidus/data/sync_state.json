@@ -1,11 +1,18 @@
 {
  "project":"chassidus",
  "site":"https://chassidus.com (catalog: https://json.heichalapp.com)",
- "last_capture":"2026-12-09T23:32:15Z",
- "resync":"full recapture only: fetch_catalog.py C0, C1, C2, C3, C4, cv (about 49,000 requests; the 2026-12-09 crawl ran 16:43-23:32 UTC) with C5 (26,178 HEADs) alongside, then build_catalog.py --verify; raw/README.md. An incremental design (poll cache-version, probe ids above the highest) is in docs/enumeration.md, not built",
- "written_by":"chassidus/scripts/build_catalog.py (record_capture in scripts/shards.py); captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "last_capture":"2026-12-31T02:49:18Z",
+ "resync":"incremental: fetch_catalog.py update, then build_catalog.py update, then unified/ (docs/resync.md). Full recapture (about 49,000 requests, 7 hours): fetch_catalog.py C0, C1, C2, C3, C4, cv with C5 alongside, then build_catalog.py --verify (raw/README.md)",
+ "written_by":"chassidus/scripts/build_catalog.py and update.py (record_capture in scripts/shards.py); captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "update":{
+  "about":"where the sweep of older items and categories goes on (scripts/update.py)",
+  "swept_items_to":1019,
+  "swept_categories_to":1365,
+  "scanned_to":49512
+ },
  "captures":[
   {"captured":"2026-12-09","kind":"partial","what":"the audit: endpoint samples and probes (samples/, probes/), before the full crawl","source":"raw/README.md"},
-  {"captured":"2026-12-09T23:32:15Z","kind":"full","what":"C0-C4: the curated snapshot, every item id, the category tree and the authors (JSON CDN); C5: a HEAD of every audio file","source":"data/site/curated.json captured_at['cache-version@end'] (the cv phase, after C0-C4)"}
+  {"captured":"2026-12-09T23:32:15Z","kind":"full","what":"C0-C4: the curated snapshot, every item id, the category tree and the authors (JSON CDN); C5: a HEAD of every audio file","source":"data/site/curated.json captured_at['cache-version@end'] (the cv phase, after C0-C4)"},
+  {"captured":"2026-12-31T02:49:18Z","kind":"update","what":"update: new item ids, the recent ones again, a sweep of older items and categories, the authors, audio HEADs","source":"work/update/run.json `started` (the ids were read up to the highest from then on)","found":{"new":91,"changed":1,"removed":0,"back":0,"audio_changed":0,"new_categories":11,"changed_categories":0,"gone_categories":0,"new_authors":0,"new_topics":0},"requests":{"json":2711,"media":1055},"seconds":1889}
  ]
 }

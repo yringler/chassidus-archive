@@ -5,7 +5,7 @@
 {"id":1003,"title_en":"Tu BeAv","title_he":"טו באב","title_yi":"טו באב","item_count":23}
 {"id":1004,"title_en":"Tu BeShevat","title_he":"טו בשבט","title_yi":"טו בשבט","item_count":12}
 {"id":1005,"title_en":"Yud Kislev","title_he":"י כסלו","title_yi":"י כסלו","item_count":10}
-{"id":1006,"title_en":"Yud Shevat","title_he":"י שבט","title_yi":"י שבט","item_count":169}
+{"id":1006,"title_en":"Yud Shevat","title_he":"י שבט","title_yi":"י שבט","item_count":210}
 {"id":1007,"title_en":"Yud Alef Nisan","title_he":"יא ניסן","title_yi":"יא ניסן","item_count":66}
 {"id":1008,"title_en":"Yud Bais Tamuz","title_he":"יב תמוז","title_yi":"יב תמוז","item_count":116}
 {"id":1009,"title_en":"Yud Gimel Tishray","title_he":"יג תשרי","title_yi":"יג תשרי","item_count":4}
@@ -15,14 +15,14 @@
 {"id":1013,"title_en":"Yom Kipur","title_he":"יום כיפור","title_yi":"יום כיפור","item_count":60}
 {"id":1014,"title_en":"Chaf Av","title_he":"כ אב","title_yi":"כ אב","item_count":24}
 {"id":1015,"title_en":"Chaf Cheshvan","title_he":"כ חשון","title_yi":"כ חשון","item_count":26}
-{"id":1016,"title_en":"Chaf Daled Teves","title_he":"כד טבת","title_yi":"כד טבת","item_count":102}
+{"id":1016,"title_en":"Chaf Daled Teves","title_he":"כד טבת","title_yi":"כד טבת","item_count":104}
 {"id":1018,"title_en":"Lag B'Omer","title_he":"לג בעומר","title_yi":"לג בעומר","item_count":71}
 {"id":1019,"title_en":"Av","title_he":"אב","title_yi":"אב","item_count":4}
 {"id":1020,"title_en":"Nital","title_he":"ניטל","title_yi":"ניטל","item_count":1}
 {"id":1021,"title_en":"Nisan","title_he":"ניסן","title_yi":"ניסן","item_count":11}
 {"id":1022,"title_en":"Succos","title_he":"סוכות","title_yi":"סוכות","item_count":309}
 {"id":1023,"title_en":"Sivan","title_he":"סיון","title_yi":"סיון","item_count":4}
-{"id":1024,"title_en":"Asara BeTeves","title_he":"עשרה בטבת","title_yi":"עשרה בטבת","item_count":15}
+{"id":1024,"title_en":"Asara BeTeves","title_he":"עשרה בטבת","title_yi":"עשרה בטבת","item_count":16}
 {"id":1025,"title_en":"Aseres Yemei Teshuva","title_he":"עשרת ימי תשובה","title_yi":"עשרת ימי תשובה","item_count":45}
 {"id":1026,"title_en":"Parshas Hachodesh","title_he":"פרשת החודש","title_yi":"פרשת החודש","item_count":45}
 {"id":1027,"title_en":"Purim","title_he":"פורים","title_yi":"פורים","item_count":210}
@@ -101,7 +101,7 @@
 {"id":1107,"title_en":null,"title_he":"ט' אדר","title_yi":"ט' אדר","item_count":1}
 {"id":1108,"title_en":null,"title_he":"י\"ד כסלו","title_yi":"י\"ד כסלו","item_count":2}
 {"id":1109,"title_en":null,"title_he":"ויחי","title_yi":"ויחי","item_count":3}
-{"id":1110,"title_en":null,"title_he":"י' שבט","title_yi":"י' שבט","item_count":112}
+{"id":1110,"title_en":null,"title_he":"י' שבט","title_yi":"י' שבט","item_count":113}
 {"id":1111,"title_en":null,"title_he":"יא' ניסן","title_yi":"יא' ניסן","item_count":2}
 {"id":1112,"title_en":null,"title_he":"כ' אב","title_yi":"כ' אב","item_count":27}
 {"id":1113,"title_en":null,"title_he":"פנחס","title_yi":"פנחס","item_count":7}
@@ -118,7 +118,7 @@
 {"id":1124,"title_en":null,"title_he":"ג' תמוז","title_yi":"ג' תמוז","item_count":34}
 {"id":1125,"title_en":null,"title_he":"שקלים","title_yi":"שקלים","item_count":4}
 {"id":1126,"title_en":null,"title_he":"ט'/י' כסלו","title_yi":"ט'/י' כסלו","item_count":30}
-{"id":1127,"title_en":null,"title_he":"כ\"ד טבת","title_yi":"כ\"ד טבת","item_count":7}
+{"id":1127,"title_en":null,"title_he":"כ\"ד טבת","title_yi":"כ\"ד טבת","item_count":9}
 {"id":1128,"title_en":null,"title_he":"ו' תשרי ","title_yi":"ו' תשרי ","item_count":18}
 {"id":1129,"title_en":null,"title_he":"ט\"ו בשבט","title_yi":"ט\"ו בשבט","item_count":17}
 {"id":1130,"title_en":null,"title_he":"שמחת תרה","title_yi":"שמחת תרה","item_count":2}
