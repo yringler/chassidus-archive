@@ -21,7 +21,7 @@
   ],
   // The shared sign-in (yringler/torahlearningtools, apps/accounts). It has to be deployed in the same account first.
   "services": [{ "binding": "ACCOUNTS", "service": "tlt-accounts", "entrypoint": "Accounts" }],
-  "triggers": { "crons": ["23 7 * * *"] },
+  "triggers": { "crons": ["23 * * * *"] },
   "vars": {
     "NOTES_BASE": "https://explore.shiurim.torahlearningtools.com/notes/v1/",
     "TEXTS_BASE": "https://texts.shiurim.torahlearningtools.com",

@@ -6,7 +6,9 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 |---|---|---|
 | `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}]}`, at most 50, best first: at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
-| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
+| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, id?, at?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
+| `GET /v1/saved` | signed in | `{saved: [{id, key, at, q, reported, paragraphs, sources}]}`: what this person asked in the last 30 days, the last first. Empty when nobody is signed in |
+| `DELETE /v1/saved?id=` or `?all=1` | signed in | deletes one of them, or all |
 | `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
 | `POST https://mcp.shiurim.torahlearningtools.com/mcp` | everyone's own AI | [The MCP server](#mcp) |
 
@@ -37,11 +39,14 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 1. `src/ledger.ts`, one Durable Object for everybody: $9 a month and $1 a day in all, 5 answers a day and 30 a month for a person (`vars` in `wrangler.jsonc`). The most an answer can cost is booked *before* the model is called and corrected afterwards, so questions that come at once can't pass the limit together. When it is not known how a call ended, the whole booking stays.
 2. The spend limit of $10 a month on the key's own workspace in the Claude Console, which holds even if the first is wrong.
 
-The same question on the same passages is answered from the ledger for 30 days, and costs nobody anything. Days and months are UTC.
+The same question on the same passages is answered from the ledger, and costs nobody anything. Its 30 days start again each time somebody is given it (the owner, 2026-12-31), so what people keep asking stays. The model and the instructions are part of what it is known by, so after a change of either everything is written anew. Days and months are UTC.
 
-**Reports.** Google Play requires that a reader can report what AI wrote inside an app. A reported answer is given to nobody again. It is emailed at once to `admin@torahlearningtools.com` with its question, its sources and how to switch the answers off (through `tlt-accounts`, `tellUs`; at most 20 a day), and is kept 90 days with its question, not who reported it: in the Cloudflare dashboard, *Workers → shiurim-search → Logs*, search for `answer reported`; the whole answer is in the table `reports` of the Durable Object (`LedgerObject`, *Data Studio*).
+<a id="saved"></a>
+**What a person asked** (the owner, 2026-12-31: a list to come back to, that can be deleted; 30 days are enough). Every answer is saved for whoever asked, with their question, 30 days from when they asked: a copy of their own (`saved` in the ledger), so that a change of the model, a report by somebody else or the end of the shared answer doesn't take it from them. The same question asked again replaces it. Opening one is free, and goes on while the answers are switched off, as does deleting. Explore and the app list them under the empty search box.
 
-**Who asked** is kept as the account's id for two months, for the limits. The question is not kept; the answer is, under a hash. Neither is sent to Claude with anything about the person. When an account is deleted its id goes within a day (`scheduled`).
+**Reports.** Google Play requires that a reader can report what AI wrote inside an app. A reported answer is given to nobody again; those who had it already keep their copy, and whoever reported it sees it marked and can ask again. It is emailed at once to `admin@torahlearningtools.com` with its question, its sources and how to switch the answers off (through `tlt-accounts`, `tellUs`; at most 20 a day), and is kept 90 days with its question, not who reported it: in the Cloudflare dashboard, *Workers → shiurim-search → Logs*, search for `answer reported`; the whole answer is in the table `reports` of the Durable Object (`LedgerObject`, *Data Studio*).
+
+**Who asked** is kept as the account's id for two months, for the limits. The question and the answer are kept with that id for 30 days, or until the person deletes them; the shared answer is under a hash, with neither the question nor who asked. Nothing about the person is sent to Claude. When an account is deleted, its id and what it saved go within an hour or so (`scheduled`).
 
 A cookie counts only when the page that sends it is on `torahlearningtools.com`. The app sends `Authorization: Bearer`.
 

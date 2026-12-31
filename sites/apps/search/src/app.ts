@@ -5,6 +5,7 @@
  * - `GET /v1/answers` whether an answer can be written now, and for someone signed in how many are left.
  * - `POST /v1/answers` `{q}`, signed in: an answer from the nearest sections.
  * - `POST /v1/reports` `{q, key}`, signed in: something is wrong with the answer of that key.
+ * - `/v1/saved` signed in: this person's own answers of the last 30 days, and deleting them.
  * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
@@ -15,7 +16,7 @@ import type { RecordingNotes, TextPair } from '@tlt/data/types';
 import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
 import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
-import type { Left, Limits, Refusal, Reserved } from './ledger';
+import type { Left, Limits, Refusal, Reserved, Saved } from './ledger';
 import { notesOf, serveMcp } from './mcp';
 
 export interface Env {
@@ -53,7 +54,10 @@ export interface Books {
   release(use: number): Promise<void>;
   answer(key: string, now: number): Promise<string | null>;
   keep(key: string, now: number, body: string): Promise<void>;
-  report(key: string, now: number, question: string): Promise<string | null>;
+  report(key: string, now: number, question: string, user: string): Promise<string | null>;
+  save(user: string, same: string, key: string, now: number, question: string, body: string): Promise<number>;
+  saved(user: string, now: number): Promise<Saved[]>;
+  drop(user: string, id: number | null): Promise<void>;
   take(what: string, now: number, most: number): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
@@ -106,12 +110,16 @@ const ORDINARY = mostCost(10_000);
 /** The question as it is looked up: one form for texts that differ in spaces and capitals only. */
 const tidy = (q: string): string => q.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, MOST_CHARS);
 
+/** One form for all the ways to write the same question: without capitals, points and signs. */
+const same = (q: string): string => normalize(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
   if (url.pathname === '/mcp') return mcp(req, env, deps);
   if (url.pathname === '/v1/search') return search(req, url, env, deps);
   if (url.pathname === '/v1/answers') return answers(req, env, deps, false);
   if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
+  if (url.pathname === '/v1/saved') return saved(req, url, env, deps);
   return json({ error: 'not_found' }, 404);
 }
 
@@ -200,15 +208,45 @@ async function whoAsks(req: Request, ours: boolean, env: Env): Promise<{ id: str
 /** The accounts that alone have answers while they are tried out (`ANSWERS`). */
 const triers = (e: Env): string[] => (e.ANSWERS ?? '').toLowerCase().split(',').map((x) => x.trim()).filter((x) => x.includes('@'));
 
-async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
+/** Whether a page of ours asks, and what lets it read the reply. */
+function from(req: Request): { ours: boolean; cors: Record<string, string> } {
   const origin = req.headers.get('origin');
-  const ours = origin !== null && ORIGIN.test(origin);
-  const cors: Record<string, string> = ours
-    ? { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', vary: 'Origin' }
-    : { vary: 'Origin' };
+  return origin !== null && ORIGIN.test(origin)
+    ? { ours: true, cors: { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', vary: 'Origin' } }
+    : { ours: false, cors: { vary: 'Origin' } };
+}
+const preflight = (cors: Record<string, string>, methods: string): Response =>
+  new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': methods, 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
+
+/**
+ * A person's own answers: GET all of them, whole, so that opening one asks nothing more; DELETE `?id=` one, or
+ * `?all=1`. It goes on while answers are switched off: what is theirs they can still read and delete.
+ */
+async function saved(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
+  const { ours, cors } = from(req);
+  if (req.method === 'OPTIONS') return preflight(cors, 'GET, DELETE');
+  if (req.method !== 'GET' && req.method !== 'DELETE') return json({ error: 'method' }, 405, cors);
+  try {
+    const who = await whoAsks(req, ours, env);
+    if (req.method === 'GET') {
+      const list = who ? await deps.books.saved(who.id, deps.now()) : [];
+      return json({ saved: list.map(({ id, key, at, question, body, reported }) => ({ ...(JSON.parse(body) as Answer), id, key, at, q: question, reported })) }, 200, cors);
+    }
+    if (!who) return json({ error: 'signin' }, 401, cors);
+    const id = url.searchParams.get('id');
+    if (id === null ? url.searchParams.get('all') !== '1' : !/^\d{1,15}$/.test(id)) return json({ error: 'short' }, 400, cors);
+    await deps.books.drop(who.id, id === null ? null : Number(id));
+    return json({ ok: true }, 200, cors);
+  } catch (e) {
+    console.error('saved', e);
+    return json({ error: 'failed' }, 503, cors);
+  }
+}
+
+async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
+  const { ours, cors } = from(req);
   const no = (error: AnswerError | 'method', status: number): Response => json({ error }, status, cors);
-  if (req.method === 'OPTIONS')
-    return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
+  if (req.method === 'OPTIONS') return preflight(cors, 'GET, POST');
   if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
   const open = env.ANSWERS === 'on';
   const trying = open ? [] : triers(env);
@@ -238,7 +276,7 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
     if (report) {
       if (typeof body?.key !== 'string') return no('short', 400);
       // In the log for whoever runs this to see; nothing says who reported it.
-      const told = await deps.books.report(body.key, deps.now(), q);
+      const told = await deps.books.report(body.key, deps.now(), q, user);
       if (told !== null) {
         console.warn('answer reported', q);
         deps.waitUntil(tell(q, JSON.parse(told) as Answer, env, deps).catch((e: unknown) => console.error('report email', e)));
@@ -265,7 +303,7 @@ async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
   await env.ACCOUNTS.tellUs({
     subject: `AI answer reported: ${q}`,
     text: [
-      `Somebody reported an AI answer in the archive. It is not shown to anyone again.`,
+      `Somebody reported an AI answer in the archive. It is not given to anyone again; people who had it before can still see it among their own questions, for 30 days at most.`,
       `Question: ${q}`,
       ...a.paragraphs.map((p) => p.map((x) => (typeof x === 'number' ? ` [${x}]` : x)).join('')),
       ...a.sources.map((s) => `[${s.n}] ${s.title.filter(Boolean).join(' / ')} (recording ${s.id}, at ${Math.floor(s.s / 60)}:${String(Math.floor(s.s % 60)).padStart(2, '0')})`),
@@ -274,16 +312,20 @@ async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
   });
 }
 
-/** `key` names a written answer, to report it by. */
-type Told = Answer & { key?: string; left?: Left };
+/** `key` names a written answer, to report it by; `id` is the asker's own copy of it, saved at `at`. */
+type Told = Answer & { key?: string; id?: number; at?: number; left?: Left };
 
 async function answer(q: string, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
   const passages = await passagesFor(await nearest(q.toLowerCase(), PASSAGES, env, deps), env, deps);
   if (!passages.length) return { paragraphs: [], sources: [] };
   const text = prompt(q, passages);
-  const key = await sha256(JSON.stringify([WRITER, SYSTEM, normalize(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), passages.map((p) => [p.id, p.i, p.text])]));
+  const key = await sha256(JSON.stringify([WRITER, SYSTEM, same(q), passages.map((p) => [p.id, p.i, p.text])]));
   const had = await deps.books.answer(key, deps.now());
-  if (had) return { ...(JSON.parse(had) as Answer), key };
+  const own = async (body: string): Promise<{ id: number; at: number }> => {
+    const at = deps.now();
+    return { id: await deps.books.save(user, same(q), key, at, q, body), at };
+  };
+  if (had) return { ...(JSON.parse(had) as Answer), key, ...(await own(had)) };
 
   const r = await deps.books.reserve(deps.now(), limits, user, mostCost(text.length));
   if (!r.ok) return { error: r.why, status: 429 };
@@ -297,8 +339,9 @@ async function answer(q: string, user: string, limits: Limits, env: Env, deps: D
   // Cut short, declined or empty: half an answer is not shown.
   if (w.end !== 'end_turn' || !w.text.trim()) return { error: 'failed', status: 503 };
   const out = cite(w.text, passages);
-  await deps.books.keep(key, deps.now(), JSON.stringify(out));
-  return { ...out, key, left: r.left };
+  const body = JSON.stringify(out);
+  await deps.books.keep(key, deps.now(), body);
+  return { ...out, key, ...(await own(body)), left: r.left };
 }
 
 /** The texts of the sections, from the notes that explore serves: what is taken off the site is not answered from either. */
