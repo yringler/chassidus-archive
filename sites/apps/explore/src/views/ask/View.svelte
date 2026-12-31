@@ -79,7 +79,8 @@
       <Answer bind:this={answer} bind:written {q} page saved={mine} focus={opened !== null && opened === mine?.id}
         onask={() => { if (q !== given) router.updateQuery({ q }, { replace: false }); }}
         onsaved={(x) => (saved = withSaved(x, saved))}
-        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true } : x)))} />
+        onlink={(id, link) => (saved = saved.map((x) => (x.id === id ? { ...x, link } : x)))}
+        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true, link: null } : x)))} />
       {#if written}
         <p><a class="again" href="/ask" onclick={() => (opened = null)}>{tr('Ask another question', 'לשאול שאלה נוספת')}</a></p>
       {:else}

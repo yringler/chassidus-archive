@@ -15,6 +15,8 @@ export interface Answer {
   /** The visitor's own copy, when it was saved, and when that was. */
   id?: number;
   at?: number;
+  /** Of its public page, when the visitor made one. */
+  link?: string | null;
   left?: Left;
 }
 /** An answer the visitor had before. The Worker keeps it 30 days from when they asked. */
@@ -74,6 +76,44 @@ export async function savedList(host: string): Promise<Saved[]> {
 export async function drop(host: string, id: number | null): Promise<boolean> {
   try {
     return (await fetch(`https://${host}/v1/saved?${id === null ? 'all=1' : `id=${id}`}`, { method: 'DELETE', credentials: 'include' })).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Makes one of the visitor's answers public: the link to it. Null when that failed. */
+export async function share(host: string, id: number): Promise<string | null> {
+  try {
+    const r = await fetch(`https://${host}/v1/shared`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
+    return r.ok ? ((await r.json()) as { link: string }).link : null;
+  } catch {
+    return null;
+  }
+}
+
+/** False when it is not certain that it was taken down. */
+export async function unshare(host: string, id: number): Promise<boolean> {
+  try {
+    return (await fetch(`https://${host}/v1/shared?id=${id}`, { method: 'DELETE', credentials: 'include' })).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** What a public page shows. */
+export type SharedAnswer = Pick<Answer, 'paragraphs' | 'sources'> & { q: string; at: number };
+
+/** Null when there is no such answer, or not any more. Throws when that can't be said. */
+export async function sharedAnswer(host: string, slug: string): Promise<SharedAnswer | null> {
+  const r = await fetch(`https://${host}/v1/shared?slug=${encodeURIComponent(slug)}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(String(r.status));
+  return (await r.json()) as SharedAnswer;
+}
+
+export async function reportShared(host: string, slug: string): Promise<boolean> {
+  try {
+    return (await fetch(`https://${host}/v1/reports`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug }) })).ok;
   } catch {
     return false;
   }
