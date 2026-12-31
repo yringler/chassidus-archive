@@ -107,7 +107,7 @@ const home: ModuleDef = {
     // A sefer with one shorter course is no group of its own: three or more of them share one, before "other".
     const lone = [...sworks].filter(([w, cs]) => w !== null && cs.length === 1);
     const gather = lone.length >= 3;
-    const ssecs: Sec[] = [...sworks].filter((x) => !gather || !lone.includes(x)).sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length).map(([w, cs]) => {
+    const ssecs: Sec[] = [...sworks].filter(([w]) => !gather || !lone.some(([k]) => k === w)).sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length).map(([w, cs]) => {
       const href = w ? seferHref(ctx, w) : null;
       return {
         id: secId('s-', w ? w.replace(/^work:/, '') : 'other'), label: w ? ctx.subjectHtml(w) : ctx.t('other'), count: cs.length,

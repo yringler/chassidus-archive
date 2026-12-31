@@ -519,13 +519,36 @@ const SINGLES_MIN = 8;
 /** The folded group's id in place of a series id. */
 const SINGLES = '~one';
 
+/** A dozen headings or more that nearly all hold one class say nothing: neighbours of one class each share one ("Se'if 1 – Se'if 20"). */
+function joinLone(chunks: Chunk<InlineHead>[]): Chunk<InlineHead>[] {
+  const lone = (c: Chunk<InlineHead>) => c.group.key !== null && c.group.count === 1;
+  if (chunks.length < 12 || chunks.filter(lone).length < 0.8 * chunks.length) return chunks;
+  const out: Chunk<InlineHead>[] = [];
+  let run: Chunk<InlineHead>[] = [];
+  const flush = () => {
+    const [a, z] = [run[0], run[run.length - 1]];
+    if (a && z) out.push(run.length === 1 ? a : { ...a, group: { ...a.group, label: `${a.group.label} – ${z.group.label}`, count: run.length }, rows: run.flatMap((c) => c.rows) });
+    run = [];
+  };
+  for (const c of chunks) {
+    if (lone(c)) run.push(c);
+    else {
+      flush();
+      out.push(c);
+    }
+  }
+  flush();
+  return out;
+}
+
 /**
  * Inline rows under their headings; rows of two or more series get series subheadings. The page's
  * only group, when long (over TRIGGER_ROWS), is closed into parts: its series as closed groups
  * (series of one row here share one group, "One recording each", when there are SINGLES_MIN or
  * more: a closed group per row is only noise), or runs of 20 when it is one series.
  */
-export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
+export function inlineHtml(ctx: SiteCtx, given: Chunk<InlineHead>[]): string {
+  const chunks = joinLone(given);
   return chunks
     .map((c) => {
       const all = bySeries(c.rows, ctx);

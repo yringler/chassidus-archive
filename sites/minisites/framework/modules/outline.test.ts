@@ -237,6 +237,15 @@ describe('inlineHtml', () => {
     for (const r of rows) expect(html).toContain(r.id);
     expect(groups(rows)).toBe(4); // the group itself, the series of five, the singles, the rest
   });
+  it('a dozen headings of one row each: neighbours share one heading, no row lost', () => {
+    const chunk = (key: string | null, rows: RecordingDetail[]) => ({ group: { key, label: `L${key}`, count: rows.length }, rows, start: 0, cont: false });
+    const cs = [chunk('a', many(1, {})), chunk('b', many(3, {})), ...Array.from({ length: 11 }, (_, i) => chunk(String(i), many(1, {})))];
+    const html = inlineHtml(ctx, cs);
+    expect(html.match(/<summary/g)).toHaveLength(3);
+    expect(html).toContain('L0 – L10');
+    for (const c of cs) for (const r of c.rows) expect(html).toContain(r.id);
+    expect(inlineHtml(ctx, cs.slice(0, 9)).match(/<summary/g)).toHaveLength(9);
+  });
   it('fewer keep a group each', () => {
     expect(groups([...ids.slice(0, 7).flatMap((id) => many(1, { series_id: id })), ...many(40, {})])).toBe(9);
   });
