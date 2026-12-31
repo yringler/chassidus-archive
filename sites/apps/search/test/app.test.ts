@@ -101,7 +101,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     RATE: { limit: async () => ({ success: true }) },
     MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', MCP_GUIDE: 'https://x/ai',
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u' } : null },
-    NOTES_BASE: 'https://x/notes/', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
+    NOTES_BASE: 'https://x/notes/', ANSWERS: 'on', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
     ...over.env,
   };
   const call = async (path: string, init: RequestInit = {}) => {
@@ -194,6 +194,13 @@ describe('answers', () => {
   });
   it('are off without a key or without the sign-in', async () => {
     expect((await setup({ env: { ANTHROPIC_API_KEY: '' } }).ask('joy?')).status).toBe(503);
+    for (const ANSWERS of ['off', '', 'true']) {
+      const { ask, call, deps } = setup({ env: { ANSWERS } });
+      expect((await ask('joy?')).status).toBe(503);
+      expect((await call('/v1/answers')).status).toBe(503);
+      expect(deps.write).not.toHaveBeenCalled();
+      expect((await call('/v1/search?q=joy')).status).toBe(200);
+    }
     expect((await setup({ env: { ACCOUNTS: { whoIs: async () => { throw new Error('down'); } } } }).ask('joy?')).status).toBe(503);
   });
   it('tell whether there are any now', async () => {
