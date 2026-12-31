@@ -61,6 +61,7 @@ function setup(over: Partial<Env> = {}) {
     file: vi.fn(async (u: string) => (files.has(u) ? Response.json(files.get(u)) : new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }))),
     finder: vi.fn(async () => new Finder(catalog)),
     texts: async () => texts,
+    luach: async () => ({ from: '1969-12-01', days: Array.from({ length: 60 }, () => ({ cal: 'cal:04-01', parsha: ['parsha:shemos'] })), names: { 'parsha:shemos': ['Shemos', 'שמות'] }, about: {} }),
     taught: async (f: string) => taught.get(f)!,
     cache: { get: async (k: string) => cached.get(k)?.clone(), put: async (k: string, r: Response) => void cached.set(k, r) },
     waitUntil: () => {},
@@ -244,4 +245,12 @@ describe('/mcp', () => {
     // A list of names says nothing that needs it.
     expect((await call('fetch', { id: 'b' })).body['metadata']).not.toHaveProperty('about_these_sources');
   });
+});
+
+it('search takes "this week’s parsha" by its name, and says so', async () => {
+  const s = await connect();
+  const { body } = await s.call('search', { query: "joy in this week's parsha" });
+  expect(body).toMatchObject({ searched_for: 'joy in Parshas Shemos', taken_as: 'Parshas Shemos' });
+  expect(s.deps.embed).toHaveBeenCalledWith('joy in parshas shemos');
+  expect((await s.call('search', { query: 'joy' })).body).not.toHaveProperty('searched_for');
 });

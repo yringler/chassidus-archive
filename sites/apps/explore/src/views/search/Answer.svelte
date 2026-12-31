@@ -36,6 +36,8 @@
   let known = $state(false);
   let fresh = $state.raw<Answer | null>(null);
   const answer = $derived<Answer | null>(fresh ?? saved);
+  /** The question that this is the answer to. */
+  const asked = $derived(answer?.q ?? q);
   let failed = $state<Failure | null>(null);
   let busy = $state(false);
   let reported = $state<boolean | null>(null);
@@ -83,17 +85,17 @@
         fresh = r.answer;
         reported = null;
       }
-      if (key && id !== undefined && at !== undefined) onsaved({ ...r.answer, key, id, at, q, reported: false });
+      if (key && id !== undefined && at !== undefined) onsaved({ ...r.answer, key, id, at, q: r.answer.q ?? q, reported: false });
       if (now && r.answer.left) now = { ...now, left: r.answer.left };
     } else failed = r.error;
   }
 
   async function wrong(key: string): Promise<void> {
-    const asked = q;
+    const now = q;
     const had = !!answer?.link;
-    const ok = await report(host, q, key);
+    const ok = await report(host, asked, key);
     if (ok) onreported(key);
-    if (q !== asked) return;
+    if (q !== now) return;
     reported = ok;
     wasPublic = ok && had;
   }
@@ -136,7 +138,8 @@
         <p class="note from" tabindex="-1" bind:this={from}>{saved.link ? tr(`Your saved answer from ${day(saved.at)}. Kept while it’s public.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר כל עוד היא ציבורית.`) : tr(`Your saved answer from ${day(saved.at)}. Kept until ${day(until(saved.at))}.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר עד ${day(until(saved.at))}.`)}</p>
       {/if}
       <!-- Over the words: under them, or under the classes, nobody saw it. -->
-      {#if answer.paragraphs.length && !told && answer.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}
+      {#if answer.paragraphs.length && !told && answer.id !== undefined}<Share id={answer.id} q={asked} link={answer.link ?? null} onlink={linked} />{/if}
+      {#if page && asked !== q}<p class="note" data-testid="meant">{tr('Answered for:', 'התשובה היא על:')} <bdi dir="auto">{asked}</bdi></p>{/if}
       {#if answer.paragraphs.length}
         <p class="note" role="note">{tr('Written by AI from the AI notes on the classes below. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.', 'נכתב בידי AI לפי סיכומי ה-AI של השיעורים שלמטה. צפויות טעויות: לחצו על מספר כדי לשמוע את השיעור עצמו. בשאלה למעשה, שאלו רב.')}</p>
         <div role="status"><Cited paragraphs={answer.paragraphs} sources={answer.sources} /></div>
@@ -149,7 +152,7 @@
           {#if failed}<p class="note" role="status">{tr('No answer came. Try again in a moment.', 'לא התקבלה תשובה. נסו שוב בעוד רגע.')}</p>{/if}
         {:else if answer.key}
           {@const key = answer.key}
-          <p class="note">{tr('Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to', 'משהו לא נכון, או שלא אמור להיות כאן? דווחו ונבדוק, או כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('AI answer')}&body=${encodeURIComponent(`${q}\n\n`)}`} dir="ltr">{CONTACT}</a>.</p>
+          <p class="note">{tr('Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to', 'משהו לא נכון, או שלא אמור להיות כאן? דווחו ונבדוק, או כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('AI answer')}&body=${encodeURIComponent(`${asked}\n\n`)}`} dir="ltr">{CONTACT}</a>.</p>
           <button class="wrong" onclick={() => wrong(key)}>{tr('Report this answer', 'דיווח על התשובה')}</button>
           {#if told === false}<span class="note" role="status">{tr('That didn’t go through. Try again in a moment.', 'הדיווח לא נשלח. נסו שוב בעוד רגע.')}</span>{/if}
         {/if}

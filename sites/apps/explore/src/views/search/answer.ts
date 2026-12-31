@@ -18,6 +18,8 @@ export interface Answer {
   /** Of its public page, when the visitor made one. */
   link?: string | null;
   left?: Left;
+  /** The question as the Worker took it, when it depended on the day: "this week's parsha" is saved and shared by its name. */
+  q?: string;
 }
 /** An answer the visitor had before. The Worker keeps it 30 days from when they asked. */
 export interface Saved extends Answer {

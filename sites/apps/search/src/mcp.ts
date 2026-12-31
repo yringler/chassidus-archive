@@ -12,11 +12,14 @@ import { normalize, queryWords } from '@tlt/data/normalize';
 import type { RecordingId, RecordingNotes, TextChapter, TextPair } from '@tlt/data/types';
 import * as z from 'zod';
 import type { Near } from './app';
+import type { Meant } from './when';
 import type { Finder, Taught, TextAt, Texts } from './catalog';
 
 export interface McpDeps {
   /** By meaning, best first. Null when that can't be had now: the search is by words then. */
-  near(q: string): Promise<Near[] | null>;
+  near(q: string, meant: Meant | null): Promise<Near[] | null>;
+  /** What it means by "this week's parsha" and the like. */
+  meant(q: string): Promise<Meant | null>;
   file(url: string): Promise<Response>;
   finder(): Promise<Finder>;
   texts(): Promise<Texts>;
@@ -100,13 +103,13 @@ export async function notesOf(id: RecordingId, d: Pick<McpDeps, 'file' | 'notesB
 }
 
 /** Parts of classes, by meaning and by words together as the sites' own search has them. */
-async function moments(query: string, most: number, d: McpDeps): Promise<{ id: RecordingId; e: NoteEntry }[]> {
+async function moments(query: string, meant: Meant | null, most: number, d: McpDeps): Promise<{ id: RecordingId; e: NoteEntry }[]> {
   const words = new NotesSearch(async <T>(f: string): Promise<T> => {
     const r = await d.file(`${d.notesBase}search/${f}`);
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return (await r.json()) as T;
   });
-  const [found, near, x] = await Promise.all([words.find(query), d.near(query), words.index()]);
+  const [found, near, x] = await Promise.all([words.find(query), d.near(query, meant), words.index()]);
   const both = near ? blend(found, near, new Map(x.ids.map((id, k) => [id, x.n[k]!]))) : found;
   // Without meaning, places that have only some of the words are still better than nothing.
   const flat = both.classes.flatMap((c) => c.hits.map((h) => ({ id: c.id, ...h })));
@@ -136,9 +139,11 @@ function textsNamed(t: Texts, query: string): { b: Texts['books'][number]; x: Te
 const listed = ({ b, x }: { b: Texts['books'][number]; x: TextAt }) => ({ id: `text:${x.sec}`, title: titleOfText(b, x), url: textUrl(x), classes: x.classes });
 const titleOfText = (b: Texts['books'][number], x: TextAt): string => `${b.name[0] ?? b.name[1]}: ${names(x.name) || x.sec}`;
 
-async function search(query: string, limit: number, d: McpDeps): Promise<CallToolResult> {
+async function search(asked: string, limit: number, d: McpDeps): Promise<CallToolResult> {
+  const meant = await d.meant(asked);
+  const query = meant?.q ?? asked;
   const l = langOf(query);
-  const [f, t, inside] = await Promise.all([d.finder(), d.texts(), moments(query, limit, d).catch((e: unknown) => (console.error('mcp moments', e), null))]);
+  const [f, t, inside] = await Promise.all([d.finder(), d.texts(), moments(query, meant, limit, d).catch((e: unknown) => (console.error('mcp moments', e), null))]);
   const parts = (inside ?? []).map(({ id, e }) => {
     const row = f.at(id);
     const a = row === undefined ? null : about(f, row);
@@ -151,6 +156,7 @@ async function search(query: string, limit: number, d: McpDeps): Promise<CallToo
   const classes = named.partial ? [] : named.rows.slice(0, 5).map((row) => ({ ...about(f, row), kind: 'class' }));
   const texts = textsNamed(t, query).slice(0, 3).map((x) => ({ ...listed(x), kind: 'text of a sefer' }));
   return give({
+    ...(meant ? { searched_for: query, taken_as: `${meant.name[l] ?? meant.name[0]}${meant.israel === null ? '' : ', as read outside Israel'}` } : {}),
     results: [...parts, ...texts, ...classes],
     ...(parts.length ? { about_these_sources: FAIRLY } : {}),
     ...(inside ? {} : { note: 'The search inside classes did not answer. These are found by name only; try again in a minute.' }),
@@ -271,7 +277,7 @@ function server(d: McpDeps): McpServer {
     });
   s.registerTool('search', {
     title: 'Search the classes',
-    description: 'Search inside recorded classes on Chassidus by meaning: finds the parts that speak about a question or an idea, each with a link that plays from there. Also names classes and chapters of seforim whose names have every word. Ask in English, Hebrew or Yiddish, in a phrase or a question. To list a speaker’s classes or the classes on a chapter use find_classes. The results are notes on parts of classes, so give them in context: a harsh line about a group of people, by itself, is not what the class teaches.',
+    description: 'Search inside recorded classes on Chassidus by meaning: finds the parts that speak about a question or an idea, each with a link that plays from there. Also names classes and chapters of seforim whose names have every word. Ask in English, Hebrew or Yiddish, in a phrase or a question. To list a speaker’s classes or the classes on a chapter use find_classes. "This week’s parsha", "the upcoming Yom Tov" and the like are taken as of today, and for the parsha as it is read outside Israel; for any other time or place name the parsha or the day. The results are notes on parts of classes, so give them in context: a harsh line about a group of people, by itself, is not what the class teaches.',
     inputSchema: z.object({ query: query.describe('A question or an idea, such as "how can a person be happy when things are hard"'), limit: z.number().int().min(1).max(20).default(10).describe('The most parts of classes to give') }),
     annotations: { title: 'Search the classes', ...READS },
   }, ({ query, limit }) => safe('search', search(query, limit, d)));
