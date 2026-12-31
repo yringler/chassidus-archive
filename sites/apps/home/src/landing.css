@@ -563,6 +563,73 @@
     margin: 0;
   }
 
+  /* "Ask the classes", under the hero's search box ------------------------- */
+  .ask {
+    margin-block: 0 clamp(1.25rem, 3vw, 1.75rem) !important;
+  }
+  .ask-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem 2.5rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
+    border-radius: 1.25rem;
+    background: var(--wa-color-brand-fill-quiet);
+  }
+  .ask h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    line-height: 1.15;
+  }
+  .ask p {
+    margin: 0.5rem 0 0;
+  }
+  .ask .ask-note {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  .ask-go {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+  }
+  .ask a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 1.1rem;
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-pill);
+    background: var(--wa-color-surface-raised);
+    color: var(--wa-color-text-link);
+    text-decoration: none;
+  }
+  .ask a:hover {
+    text-decoration: underline;
+  }
+  .ask .ask-main {
+    border-color: transparent;
+    background: var(--wa-color-brand-fill-loud);
+    color: var(--wa-color-brand-on-loud);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .ask ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ask li {
+    margin: 0;
+  }
+  .ask li + li {
+    margin-top: 0.6rem;
+  }
+  @media (max-width: 48rem) {
+    .ask-in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* The study aids: one strip, between today and the two site cards ---------- */
   .aids {
     margin-top: clamp(1.25rem, 3vw, 2rem) !important;

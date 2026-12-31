@@ -55,6 +55,7 @@ test.describe('phone (390x844)', () => {
       ['Speakers', '/speakers'],
       ['Timeline', '/timeline'],
       ['Stories', '/stories'],
+      ['Ask', '/ask'],
       ['Today', '/'],
     ] as const) {
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
@@ -110,7 +111,7 @@ test.describe('desktop (1280x800)', () => {
   test('the full row is unchanged: links and tools inline, no menu button, about 86 px', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('header nav')).toBeVisible();
-    await expect(page.locator('header nav a')).toHaveCount(7);
+    await expect(page.locator('header nav a')).toHaveCount(8);
     await expect(page.getByTestId('lang')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
     await expect(page.locator('#xp-menu')).toBeHidden(); // the closed sheet is not drawn below the row

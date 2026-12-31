@@ -1,5 +1,5 @@
 <!--
-  "Your recent questions", under the empty search box: what this visitor asked the AI in the last 30 days
+  "Your recent questions", under the empty box of /search and of /ask: what this visitor asked the AI in the last 30 days
   (docs/transcript-features.md#answers). A question opens its answer by being searched again. Nothing is shown of it to
   whoever has none.
 -->
@@ -12,8 +12,10 @@
   import Icon from '../../lib/Icon.svelte';
   import { drop, type Saved } from './answer';
 
-  let { list, all = $bindable(), opened, ongone, onempty, onopen }: {
+  let { list, to = '/search', all = $bindable(), opened, ongone, onempty, onopen }: {
     list: readonly Saved[];
+    /** The page a question opens on. */
+    to?: '/search' | '/ask';
     /** Whether all of them are shown; kept outside, so that Back comes to the list as it was. */
     all: boolean;
     /** The one that was opened, to come back to. */
@@ -78,7 +80,7 @@
       <ol bind:this={rows}>
         {#each shown as x (x.id)}
           <li>
-            <a href={`/search?q=${encodeURIComponent(x.q)}`} onclick={() => onopen(x.id)}><span class="q"><bdi dir="auto">{x.q}</bdi></span><span class="quiet">{day(x.at)}</span></a>
+            <a href={`${to}?q=${encodeURIComponent(x.q)}`} onclick={() => onopen(x.id)}><span class="q"><bdi dir="auto">{x.q}</bdi></span><span class="quiet">{day(x.at)}</span></a>
             <button onclick={() => confirm(x)} aria-label={tr(`Delete the question: ${x.q}`, `מחיקת השאלה: ${x.q}`)}><Icon name="trash" /></button>
           </li>
         {/each}

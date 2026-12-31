@@ -76,6 +76,19 @@ describe('landing page on the fixture', () => {
     expect(html.indexOf(card)).toBeLessThan(html.indexOf('role="search"'));
   });
 
+  it('has one way to ask the classes, under the search box, whose questions are filled in on explore', async () => {
+    const { html } = await build('sites.json');
+    const band = /<section class="ask [^]*?<\/section>/.exec(html)![0];
+    expect(html.indexOf(band)).toBeGreaterThan(html.indexOf('role="search"'));
+    expect(html.indexOf(band)).toBeLessThan(html.indexOf('id="today"'));
+    expect(band).not.toContain('<input');
+    expect(band).toContain('written by AI');
+    const to = [...band.matchAll(/href="([^"]+)"/g)].map((x) => new URL(x[1]!));
+    expect(to).toHaveLength(5);
+    for (const u of to) expect(u.origin + u.pathname).toBe('https://explore.shiurim.torahlearningtools.com/ask');
+    expect(to.filter((u) => u.searchParams.get('q'))).toHaveLength(4);
+  });
+
   it('offers the connector for one’s own AI after the app, with a page that says how, and hides it inside our own apps', async () => {
     const { html, out } = await build('sites.json');
     const band = /<section class="aids own-ai app-promo[^]*?<\/section>/.exec(html)![0];

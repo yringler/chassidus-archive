@@ -36,8 +36,8 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 
 **Money.** Two limits, one behind the other:
 
-1. `src/ledger.ts`, one Durable Object for everybody: $9 a month and $1 a day in all, 5 answers a day and 30 a month for a person (`vars` in `wrangler.jsonc`). The most an answer can cost is booked *before* the model is called and corrected afterwards, so questions that come at once can't pass the limit together. When it is not known how a call ended, the whole booking stays.
-2. The spend limit of $10 a month on the key's own workspace in the Claude Console, which holds even if the first is wrong.
+1. `src/ledger.ts`, one Durable Object for everybody: $20 a month (the owner, 2026-12-31; $9 before) and $1 a day in all, 5 answers a day and 30 a month for a person (`vars` in `wrangler.jsonc`). The most an answer can cost is booked *before* the model is called and corrected afterwards, so questions that come at once can't pass the limit together. When it is not known how a call ended, the whole booking stays.
+2. The spend limit on the key's own workspace in the Claude Console, which holds even if the first is wrong. It has to be above the first ($22 for $20), or it ends the month early: it was $10 while the first was $9.
 
 The same question on the same passages is answered from the ledger, and costs nobody anything. Its 30 days start again each time somebody is given it (the owner, 2026-12-31), so what people keep asking stays. The model and the instructions are part of what it is known by, so after a change of either everything is written anew. Days and months are UTC.
 
