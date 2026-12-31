@@ -9,7 +9,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1232
+   "pages": 1236
   },
   {
    "href": "/derech-mitzvosecha/text/maamarim/16/",
@@ -3652,12 +3652,12 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1232
+   "pages": 1236
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 11080,
+  "distinct": 11084,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3670,8 +3670,9 @@
   "chabadlibrary.org": 88,
   "chassidus-content.com": 3729,
   "drive.google.com": 1246,
-  "video.chasidut.net": 1400,
+  "video.chasidut.net": 1403,
   "www.chabad.org": 337,
+  "www.shaarhayichudresources.com": 1,
   "www.youtube.com": 935
  }
 }

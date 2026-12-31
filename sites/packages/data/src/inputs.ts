@@ -21,7 +21,7 @@ export interface URecordingFacts {
   title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | 'transcript' | null;
   source_title: string | null;
   facet_fill_method: Record<string, FillMethod> | null;
-  rebbe_method: 'piece_owner' | null;
+  rebbe_method: 'piece_owner' | 'work_author' | null;
   source_rebbe: string[] | null;
   class_kind: ClassKind | null;
   class_kind_method: 'title' | 'hm_event_label' | 'class_parts' | null;
@@ -40,7 +40,7 @@ export interface URecording {
   hm_category_ids: number[] | null;
   title: string;
   speaker_id: number | null;
-  speaker_method: 'author' | 'term' | 'override' | 'none';
+  speaker_method: 'author' | 'term' | 'override' | 'folder' | 'none';
   lang: string | null;
   spoken_lang: string | null;
   /** How `spoken_lang` is known (data-gaps gap 14); absent in builds before it. */
@@ -707,6 +707,8 @@ export interface CArchiveIds {
   id: number;
   unified_speaker_id: number | null;
   speaker_method: string;
+  /** The other speakers of a joint class (unified ids), in the title's order. */
+  co_speakers: number[];
   /** A name a speaker-less row's title gives (archive_rules.title_speaker; farbrengens only before 2026-12-18), and how it was used: `title_speaker` (no match), `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`, `title_first_name_alias`, `title_name_hand`; absent in older builds. */
   speaker_title?: string;
   speaker_title_method?: string;
@@ -890,7 +892,9 @@ export interface YArchiveIds {
   unified_speaker_method?: string;
   /** items `speaker_method` (or, for a new teacher, `new_speaker_method`): `title_rule` (the title names the teacher) or `playlist` (its playlists agree on one); `''` none. */
   speaker_method: string;
-  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers.json): the name, `''` when none. */
+  /** The other speakers of a joint class (unified ids), in the title's order. */
+  co_speakers: number[];
+  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers/): the name, `''` when none. */
   speaker_title: string;
   speaker_title_method: string;
   speaker_name: string;
@@ -1116,11 +1120,13 @@ export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_
   | 'spoken_lang' | 'spoken_lang_method' | 'quality' | 'audio_status' | 'audio_bytes' | 'course' | 'course_key' | 'course_method' | 'course_name'> {
   /** The Drive file's id; `''` for a video. */
   drive_id: string;
+  /** A linked source's own id of the class (../linked/README.md); absent in the copied ones. */
+  item_id?: string;
   /** The YouTube video id; `''` for a Drive file. */
   video_id: string;
   title: string;
-  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title';
-  speaker_method: '' | 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy';
+  title_method: 'file_name' | 'folder_and_file' | 'series_and_file' | 'video_title' | 'playlist_and_title' | 'series_and_title' | 'source' | 'hand';
+  speaker_method: '' | 'file_name' | 'folder_name' | 'video_title' | 'playlist_name' | 'folder_map' | 'from_contained_copy' | 'source';
   duration_s: number;
   place: string;
   place_he: string;
@@ -1136,7 +1142,7 @@ export interface DArchiveIds extends Pick<YArchiveIds, 'key' | 'unified_speaker_
  * will be renamed: only this table changes then, so the sites read the address here, never from archive_ids. */
 export interface DriveR2 {
   key: number;
-  kind: 'drive' | 'youtube';
+  kind: 'drive' | 'youtube' | 'linked';
   /** The Drive id or the video id. */
   id: string;
   r2_key: string;
@@ -1157,6 +1163,8 @@ export interface DriveProject {
   pieces: Dataset<CPiece>;
   hemshechMaamarim: Dataset<{ key: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
   r2: Dataset<DriveR2>;
+  /** Of a linked source that has a teacher twice on one chapter: which time a class is from. No rows in the others. */
+  rounds: Dataset<UClassRound>;
   /** The channel's playlists, their titles as the channel has them; no rows for a source with no channel. */
   playlists: Dataset<{ pn: number; title: string }>;
   /** Series that were joined into another (`series_retired.json`, from `fields_map.json`); empty when there are none. */
@@ -1467,13 +1475,15 @@ export function loadInputs(sitesRoot: string): Inputs {
     },
     drives: DRIVE_SRCS.map((src): DriveProject => ({
       src,
-      open: json<{ drive_public?: boolean }>(`../${src}/sync.json`).drive_public ?? true,
+      // a linked source has no sync.json: its items link to its own pages
+      open: existsSync(join(sitesRoot, `../${src}/sync.json`)) ? json<{ drive_public?: boolean }>(`../${src}/sync.json`).drive_public ?? true : true,
       items: optDs(`../${src}/data/items`),
       archiveIds: optDs(`../${src}/data/archive_ids`),
       series: optDs(`../${src}/data/series`),
       pieces: optDs(`../${src}/data/pieces`),
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
       r2: optDs(`../${src}/data/r2`),
+      rounds: optDs(`../${src}/data/rounds`),
       playlists: optDs(`../${src}/data/youtube/playlists`),
       seriesRetired: existsSync(join(sitesRoot, `../${src}/data/series_retired.json`))
         ? json<{ retired: DriveSeriesRetired[] }>(`../${src}/data/series_retired.json`).retired : [],

@@ -9,9 +9,8 @@ Uint8List pack(Object? value) => Uint8List.fromList(
   const GZipEncoder().encodeBytes(utf8.encode(jsonEncode(value))),
 );
 
-Map<String, Object?> catalog({int schema = 1}) => {
+Map<String, Object?> catalog({int schema = 2}) => {
   'schema': schema,
-  'build': 'b1',
   'subjects': [
     {
       'id': 'sec:x:1',
@@ -108,20 +107,34 @@ void main() {
     ], everyElement(isNull));
   });
 
-  test('the round a class is from, in files that have rounds', () {
+  test('the round a class is from', () {
     final [first, second] = parseCatalog(pack(catalog())).recordings;
     expect(first.round!.id, '5780-5781');
     expect(first.round!.about, first.subjects.single);
     expect(first.round!.order, 1);
     expect(second.round, isNull);
-
-    final before = catalog()..remove('rounds');
-    (before['recordings']! as Map<String, Object?>).remove('round');
-    expect(parseCatalog(pack(before)).recordings.first.round, isNull);
   });
 
   test('a format it does not know is refused', () {
-    expect(() => parseCatalog(pack(catalog(schema: 2))), throwsFormatException);
+    expect(() => parseCatalog(pack(catalog(schema: 1))), throwsFormatException);
+  });
+
+  test('the manifest says where each file is served', () {
+    final file = {'path': 'catalog.json', 'bytes': 7, 'sha256': 'ab'};
+    final m = parseManifest(
+      jsonEncode({
+        'schema': 2,
+        'build': 'b',
+        'files': [file],
+      }),
+    );
+    expect(m.files[catalogFile]!.bytes, 7);
+    expect(fileAddress(m.files[catalogFile]!), 'v2/files/ab.json.gz');
+    expect(
+      () => parseManifest('{"schema": 3, "build": "b", "files": []}'),
+      throwsFormatException,
+    );
+    expect(() => parseManifest('<html>'), throwsFormatException);
   });
 
   test('notes', () {
@@ -197,25 +210,138 @@ void main() {
     ];
     expect(read().nodes.single.chapters.single.over, {1: 'x:2'});
 
+    expect(read().nodes.single.chapters.single.guidesPack, isNull);
+    chapter['guides'] = 3;
+    expect(read().nodes.single.chapters.single.guidesPack, 3);
+
+    BookChapter only(String _) => book.nodes.single.chapters.single;
+    Uint8List file(List<Object?> stays) => pack({
+      'x:1': {
+        'lines': [
+          ['aaaa', 'א'],
+          ['bbbb', 'ב', 1],
+        ],
+        'stays': stays,
+      },
+    });
     final text = parseChapters(
+      file([
+        [
+          [0.5, 3, 1, <Object?>[]],
+          [
+            4,
+            9,
+            0,
+            [
+              [4, 5.5, 0, 1],
+              [8, 9, 0, 1],
+            ],
+          ],
+        ],
+      ]),
+      only,
+    )['x:1']!;
+    expect([for (final l in text.lines) l.isNote], [false, true]);
+    final [before, reading] = text.readings[1]!;
+    expect(before.line, 1);
+    expect(before.words, isEmpty);
+    expect(
+      [for (final w in reading.words) (w.start, w.end, w.from, w.to)],
+      [
+        (const Duration(seconds: 4), const Duration(milliseconds: 5500), 0, 1),
+        (const Duration(seconds: 8), const Duration(seconds: 9), 0, 1),
+      ],
+    );
+    // The contents of one build and the text of another.
+    expect(() => parseChapters(file([]), only), throwsFormatException);
+  });
+
+  test('the study guides of a chapter', () {
+    final guides = parseGuides(
       pack({
         'x:1': {
-          'lines': [
-            ['aaaa', 'א'],
-            ['bbbb', 'ב', 1],
-          ],
-          'classes': [
-            [
-              1,
-              [
-                [0.5, 3, 1],
+          'notice': ['Written by AI', 'נכתב בבינה מלאכותית'],
+          'guides': [
+            {
+              'speaker': 87,
+              'title': 'One',
+              'overview': 'About',
+              'classes': [
+                ['5', 1.5, 90, 'x:2'],
+                ['g-1', null, null, null],
               ],
-            ],
+              'sections': [
+                {
+                  'title': 'S',
+                  'summary': 'Sum',
+                  'passages': [
+                    {
+                      'lines': ['aaaa'],
+                      'phrases': [
+                        [
+                          'א',
+                          ['aaaa'],
+                          'a',
+                          [0, 2, 3.5],
+                        ],
+                        [
+                          'ב',
+                          ['aaaa'],
+                          '',
+                          [0, 4, 5],
+                        ],
+                        ['ג', <String>[]],
+                      ],
+                      'blocks': [
+                        {
+                          'kind': 'question',
+                          'question': 'Why?',
+                          'askedBy': 'student',
+                          'text': 'So',
+                          'audio': [
+                            [1, 7, 8],
+                          ],
+                          'elsewhere': true,
+                        },
+                        {
+                          'kind': 'later',
+                          'text': 'New',
+                          'audio': <Object?>[],
+                          'join': true,
+                        },
+                      ],
+                    },
+                    {
+                      'lines': ['bbbb'],
+                      'skip': 'read-only',
+                      'blocks': <Object?>[],
+                    },
+                  ],
+                },
+              ],
+            },
           ],
         },
       }),
     )['x:1']!;
-    expect([for (final l in text.lines) l.isNote], [false, true]);
-    expect(text.readings[1]!.single.line, 1);
+    expect(guides.notice.en, 'Written by AI');
+    final guide = guides.guides.single;
+    final only = guide.classes.single;
+    expect((only.recording, only.continuesIn), ('5', 'x:2'));
+    expect(only.start, const Duration(milliseconds: 1500));
+
+    final [first, second] = guide.sections.single.passages;
+    expect([for (final p in first.phrases) p.translation], ['a', null, null]);
+    expect(
+      [for (final p in first.phrases) p.clip?.recording],
+      ['5', '5', null],
+    );
+    final [asked, later] = first.blocks;
+    expect((asked.kind, asked.askedBy), (GuideBlockKind.question, 'student'));
+    expect((asked.isElsewhere, asked.joins), (true, false));
+    expect(asked.clips.single.recording, 'g-1');
+    expect(later.kind, GuideBlockKind.explanation);
+    expect(later.joins, isTrue);
+    expect((first.skip, second.skip), (null, GuideSkip.readOnly));
   });
 }

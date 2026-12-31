@@ -40,6 +40,7 @@ function typeOf(path: string): string {
   if (path.startsWith('slices/speaker/')) return 'SpeakerSlice';
   if (path.startsWith('slices/work/')) return 'WorkSlice';
   if (path === 'guides.json') return 'Guide[]';
+  if (path === 'line-guides.json') return 'LineGuide[]';
   if (path === 'aids.json') return 'Aids';
   if (path.startsWith('follow/')) return 'FollowChapter';
   throw new Error(`no type for ${path}`);
@@ -326,10 +327,37 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(at('y-9if').course).toBeUndefined();
   }, 60_000);
 
+  it('2026-12-30: the Tanya classes of Emunas: each in Likkutei Amarim, on a chapter, by one teacher, linked to its page there, never copied', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rows = idx.src.flatMap((s, o) => (s === 'emunas' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
+    expect(rows.length).toBeGreaterThanOrEqual(105);
+    expect(rows.every((r) => /^d-[0-9a-z]+$/.test(r.id) && r.speaker_id === 184)).toBe(true);
+    expect(rows.every((r) => r.play?.url.startsWith('https://media.emunas.com/'))).toBe(true);
+    expect(rows.every((r) => /^https:\/\/library\.emunas\.com\/(en|yi)\/shiur\/[\w-]+\/$/.test(r.link?.url ?? ''))).toBe(true);
+    expect(new Set(rows.map((r) => r.lang))).toEqual(new Set(['en', 'yi']));
+  }, 60_000);
+
+  it('2026-12-30: the classes of Shaar HaYichud Resources: two teachers, linked and not copied, the original recordings a round of their own, a chapter for all but the introduction and the addenda', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rows = idx.src.flatMap((s, o) => (s === 'shaarhayichud' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
+    expect(rows.length).toBeGreaterThanOrEqual(399);
+    expect(new Set(rows.map((r) => r.speaker_id))).toEqual(new Set([30032, 30033]));
+    expect(rows.every((r) => r.lang === 'en' && r.play?.url.startsWith('https://media.shaarhayichudresources.com/') && r.link?.url.startsWith('https://www.shaarhayichudresources.com/classes/'))).toBe(true);
+    const sefer = rows.filter((r) => r.work.includes('work:shaar_hayichud_mitteler'));
+    const chapters = (rs: RecordingDetail[]): Set<string> => new Set(rs.flatMap((r) => r.section));
+    expect(chapters(sefer).size).toBe(54);
+    expect(chapters(sefer.filter((r) => r.round?.key === 'original'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
+    expect(chapters(sefer.filter((r) => r.round?.key === 'full'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
+    expect(sefer.filter((r) => !r.section.length).length).toBeLessThanOrEqual(31);
+  }, 60_000);
+
   it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open; 2026-12-26: every video a row that links to YouTube', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
-    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) ? [o] : []));
+    // the linked sources are not copied: their own tests are above
+    const os = idx.src.flatMap((s, o) => (DRIVE.has(s) && s !== 'emunas' && s !== 'shaarhayichud' ? [o] : []));
     const chunks = new Map<string, Map<number, RecordingDetail>>();
     const rowOf = (o: number): RecordingDetail => {
       const p = detailChunkPath(o);

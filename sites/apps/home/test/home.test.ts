@@ -3,10 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
+import { supportable } from '@tlt/data/sources';
 import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
 import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
-import { cardAttrs, isSafeCssValue, renderIndex, type Assets } from '../src/render';
+import { cardAttrs, isSafeCssValue, renderIndex, SUPPORT, type Assets } from '../src/render';
 import { cspHash } from '../src/ui';
 
 const FIX = join(SITES_ROOT, 'packages/data/fixtures');
@@ -53,7 +54,7 @@ describe('landing page on the fixture', () => {
     expect(indexGzip).toBeLessThan(PAGE_BUDGET_GZIP);
     expect(html).not.toMatch(/<link rel="stylesheet"|<script src=/);
     // fontawesome.com appears only in the licence comment inside Web Awesome's inline data: SVGs
-    expect(html).not.toMatch(/https?:\/\/(?!(?:[\w.-]*torahlearningtools\.com|chassidus\.com|zichronos\.app|video\.chasidut\.net|www\.youtube\.com\/@chassidus|schema\.org|www\.w3\.org|fontawesome\.com)\b)/);
+    expect(html).not.toMatch(/https?:\/\/(?!(?:[\w.-]*torahlearningtools\.com|chassidus\.com|zichronos\.app|video\.chasidut\.net|www\.youtube\.com\/@chassidus|play\.google\.com\/store\/apps\/details\?id=com\.torahlearningtools\.archive|schema\.org|www\.w3\.org|fontawesome\.com)\b)/);
   });
 
   it('carries its content without JavaScript', async () => {
@@ -63,6 +64,55 @@ describe('landing page on the fixture', () => {
       expect(noScript).toContain(s);
     }
     expect(noScript).toMatch(/data-k="date" href="https:\/\/archive\.shiurim\.torahlearningtools\.com\/calendar"/);
+  });
+
+  it('offers the phone app in the hero, where our own apps can hide it', async () => {
+    const { html, out } = await build('sites.json');
+    const card = /<aside class="app app-promo"[^]*?<\/aside>/.exec(html)![0];
+    expect(card).toContain('href="https://play.google.com/store/apps/details?id=com.torahlearningtools.archive"');
+    expect(readFileSync(join(out, /src="\/([^"]+)"/.exec(card)![1]!)).length).toBeGreaterThan(0);
+    expect(html.indexOf(card)).toBeGreaterThan(html.indexOf('<h1'));
+    expect(html.indexOf(card)).toBeLessThan(html.indexOf('role="search"'));
+  });
+
+  it('offers the connector for one’s own AI after the app, with a page that says how, and hides it inside our own apps', async () => {
+    const { html, out } = await build('sites.json');
+    const band = /<section class="aids own-ai app-promo[^]*?<\/section>/.exec(html)![0];
+    expect(html.indexOf(band)).toBeGreaterThan(html.indexOf('class="app app-promo"'));
+    const page = readFileSync(join(out, 'ai.html'), 'utf8');
+    for (const [, id] of band.matchAll(/href="\/ai#([a-z]+)"/g)) expect(page).toContain(`id="${id}"`);
+    const search = readFileSync(join(SITES_ROOT, 'apps/search/wrangler.jsonc'), 'utf8');
+    const [, host] = /<code class="ai-url" dir="ltr">https:\/\/([^/]+)\/mcp<\/code>/.exec(page)!;
+    expect(search).toContain(`"pattern": "${host}"`);
+    expect(search).toContain('"MCP_GUIDE": "https://shiurim.torahlearningtools.com/ai"');
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/ai</loc>');
+  });
+
+  it('has a support page that promises no tax deduction, and hides giving and every link to it inside our own apps', async () => {
+    const { html, out, model } = await build('sites.json');
+    const page = readFileSync(join(out, 'support.html'), 'utf8');
+    const ways = /<section class="app-promo" aria-labelledby="ways">[^]*?<\/section>/.exec(page)![0];
+    const outside = page.replace(ways, '');
+    for (const v of [SUPPORT.paypal, SUPPORT.cashapp, SUPPORT.zelle]) {
+      expect(ways).toContain(v);
+      expect(outside).not.toContain(v);
+    }
+    expect(page).toContain('Not tax-deductible');
+    // What goes to the owner is never called a donation; the sources' own pages, in a section apart, take them.
+    const theirs = /<section class="give-theirs app-promo"[^]*?<\/section>/.exec(page)![0];
+    expect(page.replace(theirs, '')).not.toMatch(/donat/i);
+    for (const v of [SUPPORT.paypal, SUPPORT.cashapp, SUPPORT.zelle]) expect(theirs).not.toContain(v);
+    for (const s of supportable(model.manifest.counts.by_src)) {
+      expect(theirs).toContain(`href="${s.support.url}"`);
+      if (s.support.official) expect(theirs).toContain(`href="${s.support.official.url}"`);
+    }
+    for (const p of [html, readFileSync(join(out, 'about.html'), 'utf8'), page]) {
+      const inApp = p.replace(/<(a|div)\b[^>]*class="app-promo"[^]*?<\/\1>/g, '');
+      expect(p).toContain('href="/support"');
+      expect(inApp).not.toContain('href="/support"');
+    }
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('/support</loc>');
+    expect(model.config.support_url).toBe(`https://${model.config.sites.home.host}/support`); // where explore links
   });
 
   it('links the Today strip to the mini-sites that fit, and the archive otherwise', async () => {
@@ -81,8 +131,8 @@ describe('landing page on the fixture', () => {
     const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
     const inline = (page: string) => [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => cspHash(m[1]!));
     // Every inline script of every page is allowed by hash, and nothing else is.
-    const hashes = new Set(['index.html', 'about.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
-    expect(inline(html).length).toBe(4); // language, colour scheme, page views, today
+    const hashes = new Set(['index.html', 'about.html', 'ai.html', 'download.html', 'support.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
+    expect(inline(html).length).toBe(5); // language, colour scheme, inside our apps, page views, today
     for (const h of hashes) expect(csp).toContain(h);
     expect((csp.match(/'sha256-/g) ?? []).length).toBe(hashes.size);
     const dec = JSON.parse(readFileSync(join(out, 'data/today/2026-12.json'), 'utf8'));
@@ -198,7 +248,7 @@ describe('registry checks', () => {
 });
 
 describe('the study aids strip', () => {
-  const assets: Assets = { css: '', headScripts: [], todayScript: '', downloadScript: '', langSwitch: '', ogImage: '/og.png' };
+  const assets: Assets = { css: '', headScripts: [], todayScript: '', downloadScript: '', langSwitch: '', appIcon: '/app-icon.webp', ogImage: '/og.png' };
   it('stands between today and the two sites, with a link to each part there is', async () => {
     const { model } = await build('sites.json');
     const html = renderIndex({ ...model, study: { notes: 1234, parts: ['guides', 'text'] } }, assets);

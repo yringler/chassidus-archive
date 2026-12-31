@@ -3,7 +3,7 @@
  *
  * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
  * counts of chasidut.net, the @chassidus YouTube channel, Reb Yoel Kahn's chazaras, the copied Google Drives (with the channels of
- * two of them) and Rabbi Chaim Dalfin's channel, whose catalogues have no tree here; then the students' archives, whose trees are
+ * two of them), Rabbi Chaim Dalfin's channel, Emunas and Shaar HaYichud Resources, whose catalogues have no tree here; then the students' archives, whose trees are
  * `/teachers/<name>`. Every source with rows has a section here (owner, 2026-12-26: "All sources should be on sources").
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
@@ -13,6 +13,7 @@
  *   instead. Speaker and language terms get no page (`otzerTermHasPage`).
  */
 import { DRIVE_SRCS, type HmCategory, type Ordinal, type OtzerTerm, type Src } from '@tlt/data/types';
+import { SOURCES, SUPPORT_SPEAKERS, type SourceSupport } from '@tlt/data/sources';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
 import { type Sec, sectionIndex, secs } from './a2/secs';
@@ -159,6 +160,19 @@ const TAXONOMY: Record<OtzerTerm['taxonomy'], readonly [string, string]> = {
   oz_lang: ['Languages', 'שפות'],
 };
 
+/** "Support this source": its own payment page and, for a form elsewhere, the page that links to it. Empty for a source without one. */
+function supportLine(ctx: Ctx, support: SourceSupport | undefined, label = ctx.ui('Support this source:', 'לתמיכה במקור זה:')): string {
+  if (!support) return '';
+  const { url, official } = support;
+  const a = (href: string, text: string) => `<a href="${ctx.esc(href)}" rel="noopener external">${text}</a>`;
+  const shown = `<bdi dir="ltr">${ctx.esc(url.replace(/^https:\/\/(www\.)?/, ''))}</bdi>`;
+  return (
+    `<p class="src-support app-hide">${label} ${a(url, shown)}` +
+    (official ? ` (${ctx.ui('linked from', 'הקישור מתוך')} ${a(official.url, ctx.ui(ctx.esc(official.en), ctx.esc(official.he)))})` : '') +
+    `</p>`
+  );
+}
+
 function index(model: Model, ctx: Ctx, path: string): string {
   const { hmTotal, otzer } = maps(model);
   const hm = model.hmChildren(null).map((id) => model.hmCategory(id)!);
@@ -172,15 +186,17 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const chasidut = listed('chasidut');
   const youtube = listed('ytchassidus');
   const chazaras = listed('yoelchazara');
-  const drives = DRIVE_SRCS.filter((s) => s !== 'dalfin').map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
+  const drives = DRIVE_SRCS.filter((s) => s !== 'dalfin' && s !== 'emunas' && s !== 'shaarhayichud').map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const dalfin = listed('dalfin');
+  const emunas = listed('emunas');
+  const shaar = listed('shaarhayichud');
   const students = (['gurari', 'baras', 'mgourarie'] as const).map((s) => [s, listed(s)] as const).filter(([, n]) => n > 0);
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
     section(
       ctx.ui('Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'),
-      `<ul>${hm.map((c) => `<li>${ctx.link(c)} <span class="count">${ctx.count(hmTotal.get(c.id) ?? 0)}</span></li>`).join('')}</ul>`,
+      `<ul>${hm.map((c) => `<li>${ctx.link(c)} <span class="count">${ctx.count(hmTotal.get(c.id) ?? 0)}</span></li>`).join('')}</ul>` + supportLine(ctx, SOURCES.hm.support),
     ) +
     (['oz_litwork', 'oz_topic'] as const)
       .map((tx) => {
@@ -214,7 +230,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
             'Shiurim and farbrengens of many teachers, uploaded to the <a href="https://www.youtube.com/@chassidus" rel="noopener external">@chassidus channel</a> since 2013. Its recordings are filed here under their speakers, seforim and series, and each links to its video on YouTube. A video that is the same recording as one from another source is listed with that recording and not counted here.',
             'שיעורים והתוועדויות של מגידי שיעור רבים, שהועלו ל<a href="https://www.youtube.com/@chassidus" rel="noopener external">ערוץ \u200e@chassidus</a> מאז 2013. ההקלטות מתויקות כאן לפי מגיד השיעור, הספר והסדרה, וכל אחת מקשרת לסרטון ביוטיוב. סרטון שהוא אותה הקלטה כמו הקלטה ממקור אחר רשום עם אותה הקלטה ואינו נספר כאן.',
           )}</p>` +
-            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=ytchassidus'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(youtube)}</span></li></ul>`,
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=ytchassidus'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(youtube)}</span></li></ul>` + supportLine(ctx, SOURCES.ytchassidus.support),
         )
       : '') +
     (chazaras
@@ -244,7 +260,37 @@ function index(model: Model, ctx: Ctx, path: string): string {
             'Rabbi Chaim Dalfin’s own classes, copied from <a href="https://www.youtube.com/@rabbidalfin2301" rel="noopener external">his YouTube channel</a>: Tanya, Derech Mitzvosecha, maamarim, farbrengens and more. Each is filed here under its sefer and series, as its playlist and title give them, and links to its video on YouTube.',
             'השיעורים של הרב חיים דלפין, שהועתקו מ<a href="https://www.youtube.com/@rabbidalfin2301" rel="noopener external">ערוץ היוטיוב שלו</a>: תניא, דרך מצוותיך, מאמרים, התוועדויות ועוד. כל שיעור מתויק כאן לפי הספר והסדרה, כפי שהם רשומים ברשימת ההשמעה ובכותרת, ומקשר לסרטון ביוטיוב.',
           )}</p>` +
-            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=dalfin'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(dalfin)}</span></li></ul>`,
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=dalfin'))}">${ctx.ui('Every recording from the channel, in Explore', 'כל ההקלטות מהערוץ, בסייר')}</a> <span class="count">${ctx.count(dalfin)}</span></li></ul>` + supportLine(ctx, SOURCES.dalfin.support),
+        )
+      : '') +
+    SUPPORT_SPEAKERS.map(({ speaker, name, support }) => {
+      const sp = model.speaker(speaker);
+      return sp
+        ? `<div class="app-hide">${section(
+            ctx.ui(ctx.esc(name.en), ctx.esc(name.he)),
+            `<p>${ctx.ui('The recordings of his classes here come from the other sources on this page, not from his own site.', 'ההקלטות של שיעוריו כאן באות מהמקורות האחרים שבדף זה, ולא מהאתר שלו.')} ${ctx.link(sp, ctx.ui('All his classes', 'כל שיעוריו'))}</p>` +
+              supportLine(ctx, support, ctx.ui('Support his work:', 'לתמיכה בפעילותו:')),
+          )}</div>`
+        : '';
+    }).join('') +
+    (shaar
+      ? section(
+          ctx.ui(...SRC_NAMES.shaarhayichud),
+          `<p>${ctx.ui(
+            'Classes in English on Shaar HaYichud, the Mitteler Rebbe’s sefer on hisbonenus, by Rabbi Benyamin Walters and Rabbi Yossi Markel, from <a href="https://www.shaarhayichudresources.com/" rel="noopener external">Shaar HaYichud Resources</a>. They play from there, and each links to its page. The sefer has <a href="' + ctx.esc(`https://${model.site.sites.mini.host}/shaar-hayichud/`) + '">a collection of its own</a>, with the text and a study guide.',
+            'שיעורים באנגלית על שער היחוד, ספרו של אדמו״ר האמצעי על ההתבוננות, מאת הרב בנימין וואלטערס והרב יוסי מרקל, מ<a href="https://www.shaarhayichudresources.com/" rel="noopener external">Shaar HaYichud Resources</a>. הם מושמעים משם, וכל שיעור מקשר לעמודו. לספר יש <a href="' + ctx.esc(`https://${model.site.sites.mini.host}/shaar-hayichud/`) + '">אוסף משלו</a>, עם הטקסט ומדריך לימוד.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=shaarhayichud'))}">${ctx.ui('Every class from Shaar HaYichud Resources, in Explore', 'כל השיעורים מ־Shaar HaYichud Resources, בסייר')}</a> <span class="count">${ctx.count(shaar)}</span></li></ul>`,
+        )
+      : '') +
+    (emunas
+      ? section(
+          ctx.ui(...SRC_NAMES.emunas),
+          `<p>${ctx.ui(
+            'The classes on Tanya of Harav Moshe Wolfson zt"l, in English and in Yiddish, from <a href="https://library.emunas.com/" rel="noopener external">Emunas</a>, the site of his shiurim. They play from there, with that site’s notes on each class, and each links to its page, which has more. His shiurim on other subjects are only on Emunas.',
+            'שיעורי התניא של הגה"צ רבי משה וולפסון זצ"ל, באנגלית וביידיש, מ<a href="https://library.emunas.com/" rel="noopener external">Emunas</a>, האתר של שיעוריו. הם מושמעים משם, עם הסיכומים שהאתר הכין לכל שיעור, וכל שיעור מקשר לעמודו, ובו עוד. שיעוריו בנושאים אחרים נמצאים רק באתר Emunas.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=emunas'))}">${ctx.ui('Every class from Emunas, in Explore', 'כל השיעורים מאתר Emunas, בסייר')}</a> <span class="count">${ctx.count(emunas)}</span></li></ul>`,
         )
       : '') +
     (students.length

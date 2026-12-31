@@ -31,6 +31,9 @@ function count(dir: string): { files: number; big: string[] } {
   return { files, big };
 }
 
+/** What is in a built folder that has no pages. */
+const INDEX: Partial<Record<Site, string>> = { texts: 'index.json', app: 'v2/manifest.json' };
+
 const bad: string[] = [];
 for (const k of checked) {
   const app = APPS[k];
@@ -48,7 +51,7 @@ for (const k of checked) {
   }
   const assets = resolve(dirname(f), w.assets.directory);
   if (assets !== join(ROOT, 'dist', k)) bad.push(`${app}: assets.directory ${w.assets.directory} is not dist/${k}`);
-  if (!existsSync(join(assets, k === 'texts' ? 'index.json' : 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
+  if (!existsSync(join(assets, INDEX[k] ?? 'index.html'))) { bad.push(`${app}: ${assets} is not built`); continue; }
   const c = count(assets);
   if (c.files >= 100_000) bad.push(`${app}: ${c.files} files, over the Workers Paid limit`);
   else if (c.files > 95_000) console.warn(`WARNING ${app}: ${c.files} files, ${100_000 - c.files} under the Workers Paid limit of 100,000`);
@@ -59,4 +62,4 @@ if (bad.length) {
   for (const b of bad) console.error(`FAIL ${b}`);
   process.exit(1);
 }
-console.log(`deploy config: ${only > 0 ? `the Worker of ${checked[0]} matches` : 'the five Workers match'} config/site.json`);
+console.log(`deploy config: ${only > 0 ? `the Worker of ${checked[0]} matches` : 'the Workers match'} config/site.json`);

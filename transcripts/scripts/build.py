@@ -100,6 +100,22 @@ def checked_verdicts():
                 for r in map(json.loads, f) if r["verdict"] in ("yi", "mix")}
 
 
+def settled_verdicts():
+    """{qid: verdict} settle_open.py read from a transcript (data/settled_language.jsonl). Its estimates are not here: they
+    are no reading of the recording, and lang_apply.py takes them only where nothing else speaks."""
+    p = lang_apply.SETTLED_FILE
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as f:
+        return {r["qid"]: {"spoken_lang": r["spoken_lang"], "spoken_lang_method": r["method"], "spoken_lang_conf": r["conf"]}
+                for r in map(json.loads, f) if r["method"] in lang_apply.SETTLED - lang_apply.ESTIMATES}
+
+
+def verdicts_all():
+    """Both models' full transcripts over a read of one, over the rules for what was left."""
+    return {**settled_verdicts(), **checked_verdicts(), **held_verdicts()}
+
+
 def transcript_cols(v):
     """The transcript's verdict on a row (null where none was made, or it left the language open)."""
     ok = bool(v and v.get("spoken_lang"))
@@ -145,7 +161,7 @@ def unread_rows(rows, by, verdicts):
 
 def lang_rows(recs, by, lanes):
     rows = []
-    verdicts = {**checked_verdicts(), **held_verdicts()}     # both models' full transcripts over a read of one
+    verdicts = verdicts_all()
     for q, r in recs.items():
         if not r.get("lid") or q not in by:
             continue
@@ -303,7 +319,7 @@ def write_lang(rows):
 def apply_verdicts():
     """`build.py --verdicts`: put the committed verdicts on the committed data/lang/, without the kernel outputs."""
     rows = shards.read_shards(os.path.join(DATA, "lang"))
-    by, verdicts = sources.by_qid(), {**checked_verdicts(), **held_verdicts()}
+    by, verdicts = sources.by_qid(), verdicts_all()
     n = 0
     for r in rows:
         v = verdicts.get(r["qid"])

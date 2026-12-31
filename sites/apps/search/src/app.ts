@@ -1,0 +1,325 @@
+/**
+ * The Worker's addresses (README.md):
+ *
+ * - `GET /v1/search?q=` open to all: the sections nearest to the question in meaning, best first.
+ * - `GET /v1/answers` whether an answer can be written now, and for someone signed in how many are left.
+ * - `POST /v1/answers` `{q}`, signed in: an answer from the nearest sections.
+ * - `POST /v1/reports` `{q, key}`, signed in: something is wrong with the answer of that key.
+ * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
+ *
+ * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
+ */
+import { entriesOf } from '@tlt/data/notes-search';
+import { normalize } from '@tlt/data/normalize';
+import type { RecordingNotes, TextPair } from '@tlt/data/types';
+import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
+import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
+import type { Finder, Taught, Texts } from './catalog';
+import type { Left, Limits, Refusal, Reserved } from './ledger';
+import { serveMcp } from './mcp';
+
+export interface Env {
+  INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
+  RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
+  /** The shared sign-in: null when nobody is signed in. */
+  ACCOUNTS: {
+    whoIs(by: { authorization: string } | { cookie: string }): Promise<{ id: string; email: string } | null>;
+    /** An email to whoever runs the sites. */
+    tellUs(message: { subject: string; text: string }): Promise<void>;
+  };
+  /** For the MCP server: an AI's requests come from its maker's addresses, many readers' from one. */
+  MCP_RATE: Env['RATE'];
+  /** Searches by meaning that everyone's AIs together can have in a day, so that they can't use up what the sites search with. */
+  MCP_SEARCHES_DAY: string;
+  NOTES_BASE: string;
+  /** The texts' Worker (apps/texts). */
+  TEXTS_BASE: string;
+  /** What is told about the MCP server to someone who opens its address in a browser. */
+  MCP_GUIDE: string;
+  /** `on`: whoever signs in can have answers. Email addresses, with commas between: those accounts only, to try them. Anything else: nobody. Search does not depend on it. */
+  ANSWERS?: string;
+  MONTH_USD: string;
+  DAY_USD: string;
+  USER_DAY: string;
+  USER_MONTH: string;
+  OPENROUTER_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
+}
+/** The ledger, as the Worker reaches it. */
+export interface Books {
+  status(now: number, limits: Limits, user: string | null, most: number): Promise<{ why: Refusal | null; left: Left }>;
+  reserve(now: number, limits: Limits, user: string, most: number): Promise<Reserved>;
+  settle(use: number, cost: number): Promise<void>;
+  release(use: number): Promise<void>;
+  answer(key: string, now: number): Promise<string | null>;
+  keep(key: string, now: number, body: string): Promise<void>;
+  report(key: string, now: number, question: string): Promise<string | null>;
+  take(what: string, now: number, most: number): Promise<boolean>;
+}
+/** What came of asking the model. `unspent`: it is certain that nothing was charged. */
+export type Written =
+  | { ok: true; text: string; usage: Usage; end: string | null }
+  | { ok: false; unspent: boolean; limit: boolean; why: string };
+export interface Deps {
+  books: Books;
+  embed(text: string): Promise<number[]>;
+  write(system: string, user: string): Promise<Written>;
+  file(url: string): Promise<Response>;
+  /** The Worker's own files (catalog.ts). */
+  finder(): Promise<Finder>;
+  texts(): Promise<Texts>;
+  taught(file: string): Promise<Taught>;
+  cache: { get(key: string): Promise<Response | undefined>; put(key: string, r: Response): Promise<void> };
+  waitUntil(p: Promise<unknown>): void;
+  now(): number;
+}
+
+export interface Near {
+  id: string;
+  /** Its place in `entriesOf` of its recording. */
+  i: number;
+  /** Where it starts, and its title. */
+  s: number;
+  title: TextPair;
+  score: number;
+}
+export type AnswerError = 'signin' | 'short' | 'off' | 'failed' | Refusal;
+
+const MOST_CHARS = 300;
+/** The most Vectorize gives with what is kept beside a vector. */
+const FOUND = 50;
+const ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)*torahlearningtools\.com$/;
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+
+const usd = (s: string): number => {
+  const n = Number(s);
+  // A limit that can't be read is no money, not no limit.
+  return Number.isFinite(n) && n > 0 ? n * 1_000_000 : 0;
+};
+const whole = (s: string): number => (/^\d+$/.test(s) ? Number(s) : 0);
+export const limitsOf = (e: Env): Limits => ({ month: usd(e.MONTH_USD), day: usd(e.DAY_USD), userDay: whole(e.USER_DAY), userMonth: whole(e.USER_MONTH) });
+/** What an ordinary answer books, to tell beforehand whether there is money for one. */
+const ORDINARY = mostCost(10_000);
+
+/** The question as it is looked up: one form for texts that differ in spaces and capitals only. */
+const tidy = (q: string): string => q.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, MOST_CHARS);
+
+export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(req.url);
+  if (url.pathname === '/mcp') return mcp(req, env, deps);
+  if (url.pathname === '/v1/search') return search(req, url, env, deps);
+  if (url.pathname === '/v1/answers') return answers(req, env, deps, false);
+  if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
+  return json({ error: 'not_found' }, 404);
+}
+
+async function allowed(req: Request, env: Env): Promise<boolean> {
+  return (await env.RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success;
+}
+
+async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<Near[]> {
+  const { matches } = await env.INDEX.query(await deps.embed(q), { topK, returnValues: false, returnMetadata: 'all' });
+  // For the moment between a section's new text going in and the old one coming out, it is there twice.
+  const seen = new Set<string>();
+  return matches.flatMap((m) => {
+    const at = parseVectorId(m.id);
+    const key = at && `${at.id}:${at.i}`;
+    const k = m.metadata as Kept | undefined;
+    if (!at || !key || !k || m.score < NEAR || seen.has(key)) return [];
+    seen.add(key);
+    return [{ ...at, s: k.s, title: titleOf(k), score: Math.round(m.score * 1e4) / 1e4 }];
+  });
+}
+
+/** Where a search is kept, whichever way it was asked. */
+const placeOf = (q: string): string => `https://search.shiurim.torahlearningtools.com/v1/search?q=${encodeURIComponent(q)}`;
+const found = (hits: Near[]): Response =>
+  json({ hits }, 200, { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600, s-maxage=86400' });
+
+async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id' };
+  if (req.method === 'OPTIONS')
+    return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': req.headers.get('access-control-request-headers') ?? 'content-type', 'access-control-max-age': '86400' } });
+  // Someone who opened the address to see what it is.
+  if (req.method === 'GET' && req.headers.get('accept')?.includes('text/html')) return Response.redirect(env.MCP_GUIDE, 302);
+  if (!(await env.MCP_RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success) return json({ error: 'slow_down' }, 429, { ...cors, 'retry-after': '60' });
+  const near = async (text: string): Promise<Near[] | null> => {
+    const q = tidy(text).toLowerCase();
+    if (q.length < 2 || !env.OPENROUTER_API_KEY) return null;
+    try {
+      const had = await deps.cache.get(placeOf(q));
+      if (had) return ((await had.json()) as { hits: Near[] }).hits;
+      if (!(await deps.books.take('mcp', deps.now(), whole(env.MCP_SEARCHES_DAY)))) return null;
+      const hits = await nearest(q, FOUND, env, deps);
+      deps.waitUntil(deps.cache.put(placeOf(q), found(hits)));
+      return hits;
+    } catch (e) {
+      // The search goes on by words.
+      console.error('mcp search', e);
+      return null;
+    }
+  };
+  const r = await serveMcp(req, { near, file: deps.file, finder: deps.finder, texts: deps.texts, taught: deps.taught, notesBase: env.NOTES_BASE, textsBase: env.TEXTS_BASE });
+  const headers = new Headers(r.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(r.body, { status: r.status, headers });
+}
+
+async function search(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
+  const open = { 'access-control-allow-origin': '*' };
+  if (req.method !== 'GET') return json({ error: 'method' }, 405, open);
+  const q = tidy(url.searchParams.get('q') ?? '').toLowerCase();
+  if (q.length < 2) return json({ hits: [] }, 200, open);
+  if (!env.OPENROUTER_API_KEY) return json({ error: 'off' }, 503, open);
+  const had = await deps.cache.get(placeOf(q));
+  if (had) return had;
+  if (!(await allowed(req, env))) return json({ error: 'slow_down' }, 429, open);
+  try {
+    const r = found(await nearest(q, FOUND, env, deps));
+    deps.waitUntil(deps.cache.put(placeOf(q), r.clone()));
+    return r;
+  } catch (e) {
+    console.error('search', e);
+    return json({ error: 'failed' }, 503, open);
+  }
+}
+
+/** Null when nobody is signed in. Throws when the sign-in can't say. */
+async function whoAsks(req: Request, ours: boolean, env: Env): Promise<{ id: string; email: string } | null> {
+  const authorization = req.headers.get('authorization');
+  const cookie = req.headers.get('cookie');
+  // The browser sends the cookie whoever asks, so a cookie counts only from a page of ours.
+  const by = authorization ? { authorization } : cookie && ours ? { cookie } : null;
+  return by ? env.ACCOUNTS.whoIs(by) : null;
+}
+
+/** The accounts that alone have answers while they are tried out (`ANSWERS`). */
+const triers = (e: Env): string[] => (e.ANSWERS ?? '').toLowerCase().split(',').map((x) => x.trim()).filter((x) => x.includes('@'));
+
+async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
+  const origin = req.headers.get('origin');
+  const ours = origin !== null && ORIGIN.test(origin);
+  const cors: Record<string, string> = ours
+    ? { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', vary: 'Origin' }
+    : { vary: 'Origin' };
+  const no = (error: AnswerError | 'method', status: number): Response => json({ error }, status, cors);
+  if (req.method === 'OPTIONS')
+    return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
+  if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
+  const open = env.ANSWERS === 'on';
+  const trying = open ? [] : triers(env);
+  if ((!open && !trying.length) || !env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
+
+  let user: string | null;
+  try {
+    const who = await whoAsks(req, ours, env);
+    if (!open && !(who && trying.includes(who.email.toLowerCase()))) return no('off', 503);
+    user = who?.id ?? null;
+  } catch (e) {
+    console.error('accounts', e);
+    return no('off', 503);
+  }
+  const limits = limitsOf(env);
+
+  try {
+    if (req.method === 'GET') {
+      const { why, left } = await deps.books.status(deps.now(), limits, user, ORDINARY);
+      return json({ why, signed_in: user !== null, ...(user === null ? {} : { left }) }, 200, cors);
+    }
+    if (user === null) return no('signin', 401);
+    const body = (await req.json().catch(() => null)) as { q?: unknown; key?: unknown } | null;
+    const q = typeof body?.q === 'string' ? tidy(body.q) : '';
+    if (q.length < 3) return no('short', 400);
+    if (!(await allowed(req, env))) return no('failed', 429);
+    if (report) {
+      if (typeof body?.key !== 'string') return no('short', 400);
+      // In the log for whoever runs this to see; nothing says who reported it.
+      const told = await deps.books.report(body.key, deps.now(), q);
+      if (told !== null) {
+        console.warn('answer reported', q);
+        deps.waitUntil(tell(q, JSON.parse(told) as Answer, env, deps).catch((e: unknown) => console.error('report email', e)));
+      }
+      return json({ ok: true }, 200, cors);
+    }
+    // Goes on when the visitor leaves, so that what was spent is written down.
+    const work = answer(q, user, limits, env, deps);
+    deps.waitUntil(work.catch(() => {}));
+    const r = await work;
+    return 'error' in r ? no(r.error, r.status) : json(r, 200, cors);
+  } catch (e) {
+    console.error('answer', e);
+    return no('failed', 503);
+  }
+}
+
+/** Reports that are emailed in a day; the rest are only kept. The emails come out of the same quota as the sign-in codes. */
+const EMAILS_DAY = 20;
+
+/** A reported answer, emailed at once with how to switch the answers off. It doesn't say who reported it. */
+async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
+  if (!(await deps.books.take('report_email', deps.now(), EMAILS_DAY))) return;
+  await env.ACCOUNTS.tellUs({
+    subject: `AI answer reported: ${q}`,
+    text: [
+      `Somebody reported an AI answer in the archive. It is not shown to anyone again.`,
+      `Question: ${q}`,
+      ...a.paragraphs.map((p) => p.map((x) => (typeof x === 'number' ? ` [${x}]` : x)).join('')),
+      ...a.sources.map((s) => `[${s.n}] ${s.title.filter(Boolean).join(' / ')} (recording ${s.id}, at ${Math.floor(s.s / 60)}:${String(Math.floor(s.s % 60)).padStart(2, '0')})`),
+      'To switch all AI answers off: in the Cloudflare dashboard, Workers, shiurim-search, Settings, Variables, set ANSWERS to off. Search goes on without them.',
+    ].join('\n\n'),
+  });
+}
+
+/** `key` names a written answer, to report it by. */
+type Told = Answer & { key?: string; left?: Left };
+
+async function answer(q: string, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
+  const passages = await passagesFor(await nearest(q.toLowerCase(), PASSAGES, env, deps), env, deps);
+  if (!passages.length) return { paragraphs: [], sources: [] };
+  const text = prompt(q, passages);
+  const key = await sha256(JSON.stringify([WRITER, SYSTEM, normalize(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), passages.map((p) => [p.id, p.i, p.text])]));
+  const had = await deps.books.answer(key, deps.now());
+  if (had) return { ...(JSON.parse(had) as Answer), key };
+
+  const r = await deps.books.reserve(deps.now(), limits, user, mostCost(text.length));
+  if (!r.ok) return { error: r.why, status: 429 };
+  const w = await deps.write(SYSTEM, text);
+  if (!w.ok) {
+    console.error('claude', w.why);
+    if (w.unspent) await deps.books.release(r.use);
+    return w.limit ? { error: 'month', status: 429 } : { error: 'failed', status: 503 };
+  }
+  await deps.books.settle(r.use, cost(w.usage));
+  // Cut short, declined or empty: half an answer is not shown.
+  if (w.end !== 'end_turn' || !w.text.trim()) return { error: 'failed', status: 503 };
+  const out = cite(w.text, passages);
+  await deps.books.keep(key, deps.now(), JSON.stringify(out));
+  return { ...out, key, left: r.left };
+}
+
+/** The texts of the sections, from the notes that explore serves: what is taken off the site is not answered from either. */
+async function passagesFor(near: readonly Near[], env: Env, deps: Deps): Promise<Passage[]> {
+  const files = new Map<string, Promise<RecordingNotes | null>>();
+  for (const { id } of near)
+    if (!files.has(id))
+      files.set(id, deps.file(`${env.NOTES_BASE}${encodeURIComponent(id)}.json`).then((r) => {
+        if (r.ok) return r.json() as Promise<RecordingNotes>;
+        if (r.status === 404) return null;
+        throw new Error(`notes of ${id}: ${r.status}`);
+      }));
+  const out: Passage[] = [];
+  for (const { id, i } of near) {
+    const n = await files.get(id)!;
+    const e = n && entriesOf(n)[i];
+    const text = e && sectionText(e);
+    if (text) out.push({ id, i, s: e.s, title: e.title, text });
+  }
+  return out;
+}
+
+async function sha256(s: string): Promise<string> {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}

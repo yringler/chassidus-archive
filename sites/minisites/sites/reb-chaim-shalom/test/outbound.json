@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1058
+   "pages": 1075
   },
   {
    "href": "/derech-chaim/chapters/",
@@ -1452,18 +1452,25 @@
    "pages": 2
   },
   {
+   "href": "/shaar-hayichud/chapters/",
+   "from": [
+    "/reb-chaim-shalom/sefarim/shaar-hayichud-mitteler/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/reb-chaim-shalom/",
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1058
+   "pages": 1075
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8750,
+  "distinct": 8764,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002211",
    "https://archive.shiurim.torahlearningtools.com/r/1002212",
@@ -1477,6 +1484,6 @@
   "drive.google.com": 126,
   "texts.shiurim.torahlearningtools.com": 149,
   "video.chasidut.net": 6683,
-  "www.youtube.com": 392
+  "www.youtube.com": 406
  }
 }

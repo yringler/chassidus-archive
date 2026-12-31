@@ -62,7 +62,7 @@ export interface Chrome {
   alternates?: { href: string; type: string; title: Bilingual }[];
 }
 
-export const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos', mgourarie: 'srcMgourarie', chasidut: 'srcChasidut', ytchassidus: 'srcYtchassidus', yoelchazara: 'srcYoelchazara', mayonei: 'srcMayonei', heichalmonsey: 'srcHeichalmonsey', alperowitz: 'srcAlperowitz', klyne: 'srcKlyne', greenwald: 'srcGreenwald', kaplan: 'srcKaplan', dalfin: 'srcDalfin' };
+export const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos', mgourarie: 'srcMgourarie', chasidut: 'srcChasidut', ytchassidus: 'srcYtchassidus', yoelchazara: 'srcYoelchazara', mayonei: 'srcMayonei', heichalmonsey: 'srcHeichalmonsey', alperowitz: 'srcAlperowitz', klyne: 'srcKlyne', greenwald: 'srcGreenwald', kaplan: 'srcKaplan', dalfin: 'srcDalfin', emunas: 'srcEmunas', shaarhayichud: 'srcShaarhayichud' };
 
 /**
  * site.json `footer_links`: a line of outbound links at the top of the footer, on every page. Each opens in

@@ -9,6 +9,6 @@
  "fields":["key","sid","label_he","owner","year","section","parent_sid","method","items","chabadorg_aid"],
  "built_by":"drive-sync/scripts/source_fields.py",
  "shards":[
-  {"file":"ids-1297290505-1082104069230.jsonl","rows":39,"key_min":1297290505,"key_max":1082104069230,"bytes":9600,"sha256":"6b0e3d0dea7cef3ff2f9c50f18156cb2b469f39a32cbf4fd930df94c031b6188"}
+  {"file":"ids-1297290505-1082104069230.jsonl","rows":39,"key_min":1297290505,"key_max":1082104069230,"bytes":9600,"sha256":"91eee9f67f652510bda5ba51fe4e6dc3a2d41a0fab993cc136236089f66e8b4a"}
  ]
 }

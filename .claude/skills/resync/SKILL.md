@@ -63,7 +63,7 @@ Commit per project, push.
 
 ## Lane `wrap`
 
-1. `python3 -I unified/scripts/class_names.py`.
+1. Every playable recording needs a spoken language (the sites' `verify` fails without): `python -P transcripts/scripts/settle_open.py`, then `python -P transcripts/scripts/build.py --verdicts`, then the build of each project it settled rows for (a copied Drive: `source_fields.py P`; unified, chasidut, ytchassidus: `python -P transcripts/scripts/apply_committed.py`). Then `python3 -I unified/scripts/class_names.py`.
 2. `python3 resync/scripts/resync.py tracks --apply`: moves sources between tracks by what they published. Put each move, with its numbers, in the pull request.
 3. Update the counts in each touched project's `README.md` and `docs/survey.md`, and its row in INGESTING.md "Scrape points by source".
 4. In `sites/`: `npm ci`, `npm run build:data`, `npm run build:mini`, then `npm run outbound:mini`: new classes change the committed `outbound.json` lists, and CI fails while they are stale. Commit them.

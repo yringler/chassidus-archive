@@ -20,3 +20,7 @@ export const STATS_SNIPPET =
   `s.src="${STATS_ORIGIN}/tracker.js";` +
   's.setAttribute("data-site-id",h);document.head.appendChild(s)}' +
   'if(document.readyState==="complete")load();else addEventListener("load",load)})();';
+
+/** Marks the page (`in-app` on `<html>`) inside one of our own apps, before first paint: hide there what an app store restricts. */
+export const IN_APP_SNIPPET =
+  'if("TLTFamily"in window||/TorahLearningTools(Android|Family)\\//.test(navigator.userAgent))document.documentElement.classList.add("in-app")';

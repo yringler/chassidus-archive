@@ -5,11 +5,11 @@
   "recordings":232,
   "hours":267.0,
   "speaker":[232,267.0],
-  "spoken_lang":[230,264.8],
+  "spoken_lang":[232,267.0],
   "taught_year":[2,2.7],
   "class_day":[0,0.0],
   "work":[134,145.5],
-  "section":[72,81.9],
+  "section":[83,92.7],
   "piece":[0,0.0],
   "subject_any":[229,263.1],
   "series":[232,267.0],
@@ -23,7 +23,7 @@
   "10033":{
    "recordings":232,
    "hours":267.0,
-   "spoken_lang":[230,264.8],
+   "spoken_lang":[232,267.0],
    "taught_year":[2,2.7],
    "work":[134,145.5],
    "piece":[0,0.0],
@@ -46,7 +46,8 @@
    "audio_lid":190,
    "audio_lid_v3":3,
    "audio_tiebreak":37,
-   "none":2
+   "transcript_excerpts":1,
+   "transcript_words":1
   },
   "part_no_method":{
    "none":38,
@@ -58,8 +59,8 @@
    "none":232
   },
   "course_method":{
-   "section":3,
-   "series":229
+   "section":14,
+   "series":218
   },
   "event_method":{
    "none":232
@@ -70,7 +71,7 @@
   "genre:folder_map":41,
   "rebbe:folder_map":41,
   "rebbe:work_rebbe":92,
-  "sec:folder_map":3,
+  "sec:folder_map":14,
   "sec:title_chapter":71,
   "topic:folder_map":84,
   "work:folder_map":133,
@@ -79,10 +80,9 @@
  },
  "names_without_a_speaker":{},
  "stats":{
-  "course_section_new":3,
-  "course_series_new":229,
-  "langaudio_audio_new":230,
-  "langaudio_open":2,
+  "course_section_new":14,
+  "course_series_new":218,
+  "langaudio_audio_new":232,
   "maamar_not_placed":41,
   "series":6
  }

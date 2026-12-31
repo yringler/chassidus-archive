@@ -7,8 +7,13 @@
   "mini": {"worker": "shiurim-collections", "host": "collections.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "אוספים", "en": "Collections"}}
  },
  "texts": {"worker": "shiurim-texts", "host": "texts.shiurim.torahlearningtools.com", "aliases": []},
+ "search": {"worker": "shiurim-search", "host": "search.shiurim.torahlearningtools.com", "aliases": []},
+ "app_data": {"worker": "shiurim-app-data", "host": "app-data.shiurim.torahlearningtools.com", "aliases": []},
+ "mcp_host": "mcp.shiurim.torahlearningtools.com",
+ "accounts_host": "accounts.torahlearningtools.com",
  "audio_host": "chassidus.torahlearningtools.com",
  "report_url": null,
+ "support_url": "https://shiurim.torahlearningtools.com/support",
  "ui": {
   "default": "en",
   "available": ["en", "he"],

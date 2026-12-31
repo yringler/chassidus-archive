@@ -4,7 +4,7 @@ reading any text.
 
     python3 -I ytchassidus/scripts/archive_ids.py
 
-Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers.json and
+Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers and
 archive_map.json, overrides/pieces.json (hand-made); unified/data/subjects, pieces, recordings, clusters and vocab/works.json; chasidut's
 archive_ids (the items a skipped copy is the same as) and its rules (ingest_rules.CR, read-only). Writes nothing outside
 data/.
@@ -19,6 +19,7 @@ import collections
 import datetime
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,13 +46,13 @@ METHOD_RANK = ['transcript', 'yoelchazara_match', 'playlist_map', 'playlist_rule
                'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'ls_playlist', 'title_mitzva', 'hemshech_work', 'hemshech',
                'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
                'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'dibur_words_year', 'piece_section',
-               'work_parsha_section', 'sefer_year_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre',
+               'work_parsha_section', 'sefer_year_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_author', 'work_rebbe', 'work_genre',
                'farbrengen_class_year']
 SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourarie')
 LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
 SERIES_MAX = 400            # AGENTS.md: no list past 2 pages of 200; a larger playlist-speaker series is split by upload year
 
-COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'speaker_method', 'speaker_title',
+COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'speaker_method', 'co_speakers', 'speaker_title',
         'speaker_title_method', 'speaker_name', 'new_speaker'] + FACETS + [
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
@@ -198,7 +199,8 @@ def event_parts(rows, review, stats, chasidut, audio):
     copied = {r['same_as_id'] for r in rows if r['same_as_tier'] == 'A' and r['same_as_src'] == 'chasidut'}
     copies = {}
     for r in rows:
-        if 'genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and 'stub' not in r['quality']:
+        if 'genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and 'stub' not in r['quality'] \
+                and not r['co_speakers']:       # a joint evening is not the first speaker's own (HM and otzer give one each)
             keys = pairing.event_keys(r['unified_speaker_id'], r['cal'], r['taught_year'])
             if keys:
                 copies[r['key']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
@@ -206,7 +208,7 @@ def event_parts(rows, review, stats, chasidut, audio):
                for src in ('hm', 'otzer')}
     sources['chasidut'] = {}
     for k, c in chasidut.items():
-        if ('genre:farbrengen' in c['genre'] and (c['same_as_tier'] != 'A' or c['main_method']) and c['duration_s'] and k not in copied
+        if ('genre:farbrengen' in c['genre'] and not c['co_speakers'] and (c['same_as_tier'] != 'A' or c['main_method']) and c['duration_s'] and k not in copied
                 and not set(c['quality']) & set(CA.WEAK)):
             keys = pairing.event_keys(c['unified_speaker_id'], c['cal'], c['taught_year'])
             if keys:
@@ -308,6 +310,11 @@ def hemshech_of(placer, title, year):
     return None
 
 
+# Sefer HaMaamarim, by the shared name or as one Rebbe's (unified/scripts/authors.py), and a year of it
+SEFER_HAMAAMARIM = re.compile(r'work:sefer_hamaamarim(_(?!melukat)[a-z]+)?')
+YEAR_VOLUME = re.compile(r'sec:sefer_hamaamarim_([a-z]+):(\d{4})')
+
+
 def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year):
     """The rules of 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites found"), in place on `sm`, after the
     playlists, the title classifier and the genre words, for the facets they left empty. Each sid records its method."""
@@ -331,7 +338,9 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
         add('work:hadranim', 'title_hadran')
     # Sefer HaMaamarim: the sefer's year where the title says it and the row has none; a maamar of a hemshech is the
     # hemshech's, not the year's sefer ('החודש תרס"ו ד"ה החודש הזה לכם': Hemshech Samach-Vav); else the sefer of its year
-    if 'work:sefer_hamaamarim' in sm and not cur(sm, 'sec:sefer_hamaamarim:'):
+    shm = [s for s in cur(sm, 'work:') if SEFER_HAMAAMARIM.fullmatch(s)]     # the shared name, or one Rebbe's
+    if shm and not any(SEFER_HAMAAMARIM.fullmatch('work:' + s.split(':')[1]) for s in cur(sm, 'sec:')):
+        y = None
         if not cur(sm, 'year:'):
             y = IR.sefer_year(title) or next((y for pn in pns for y in [IR.sefer_year(pl_info[pn]['title'])] if y), None)
             if y:
@@ -341,16 +350,18 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
             hw = hemshech_of(placer, title, int(ys[0]))
             # the sefer of the row's own Rebbe, where it has one (Adar 5680 is the Rebbe Rashab's, the known 5680 is not)
             of = [s[6:] for s in cur(sm, 'rebbe:')]
-            secs = [s for s in known if s.startswith('sec:sefer_hamaamarim:') and s.endswith(f':{ys[0]}')
-                    and (not of or s.split(':')[2] in of)]
+            secs = [s for s in known if (m := YEAR_VOLUME.fullmatch(s)) and m[2] == ys[0] and (not of or m[1] in of)]
             if hw:
-                del sm['work:sefer_hamaamarim']
+                for s in shm:
+                    del sm[s]
                 add(hw, 'hemshech_work')
                 stats['hemshech_work'] += 1
             elif len(secs) == 1:
                 add(secs[0], 'sefer_year_section')
             elif U.v.rebbe_of_year(int(ys[0])) and not cur(sm, 'rebbe:'):
                 add(f'rebbe:{U.v.rebbe_of_year(int(ys[0]))}', 'maamar_year_rebbe')
+        elif not ys and y and U.v.rebbe_of_year(int(y)) and not cur(sm, 'rebbe:'):    # a year unified has no subject for
+            add(f'rebbe:{U.v.rebbe_of_year(int(y))}', 'maamar_year_rebbe')
     # the parsha: named after 'Parshas' anywhere; named alone in a playlist the map marks title_parsha (Parsha Insights)
     if not cur(sm, 'parsha:'):
         flagged = any(pl_info[pn]['title_parsha'] for pn in pns)
@@ -418,11 +429,6 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk,
                 if sid in known:
                     add(sid, how)
         stats['ls_' + ('volume' if vol else 'none')] += 1
-    # Derech Mitzvosecha: the mitzva
-    if 'work:derech_mitzvosecha' in sm and not cur(sm, 'sec:derech_mitzvosecha:'):
-        s = IR.mitzva_section(title, sections.get('derech_mitzvosecha', {}))
-        if s:
-            add(s, 'title_mitzva')
     # a maamar with no work: its Rebbe by its year (unified's rebbe_of_year, the rule unified places pieces by)
     if 'genre:maamar' in sm and not cur(sm, 'work:') and not cur(sm, 'rebbe:'):
         ys = [int(y[5:]) for y in cur(sm, 'year:') if y[5:].isdigit() and int(y[5:]) <= CR.LATE_YEAR]
@@ -521,7 +527,7 @@ def build():
         desc[d['n']].append(d['text'])
     audio = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'audio_pass'))}
     overlap = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
-    new_spk = {s['new_speaker']: s for s in read_json(os.path.join(DATA, 'new_speakers.json'))}
+    new_spk = {s['new_speaker']: s for s in shards.read_shards(os.path.join(DATA, 'new_speakers'))}
     # the channel's new teachers in unified (2026-12-21, unified/scripts/source_speakers.py): a row of their own
     # (`source_teacher`) or merged into an existing speaker (`source_teacher_merged`); held ones are not listed
     new_unified = {}
@@ -644,6 +650,8 @@ def build():
                 review.append((f'speaker_name_{"ambiguous" if why == "several_speakers" else "unmatched"}', f'{n}|{name}', name, []))
         if it.get('speakers_named'):
             review.append(('speaker_several', n, 'the title names speakers ' + ','.join(map(str, it['speakers_named'])), []))
+        # a joint title's other speakers (rules.py 4d), as unified ids; a teacher unified holds for review is left out
+        co = list(it.get('co_speakers') or []) + [new_unified[x][0] for x in it.get('co_new_speakers') or [] if x in new_unified]
         # series keys stay on the channel's own teacher number, so they do not move when unified adds the teacher
         spk_key = str(it['speaker_id']) if it['speaker_id'] is not None else (f'n{it["new_speaker"]}' if ns else '0')
 
@@ -676,7 +684,7 @@ def build():
             add(ty[0], 'title_year_over_playlist')
             stats['year_over_playlist'] += 1
         tw = {x[5:] for x in tsids if x.startswith('work:')}
-        if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/') for a in tw for b in own_works):
+        if own_works and tw and not any(U.A.same(a, b) for a in tw for b in own_works):
             review.append(('title_work_differs', n, f'title names {",".join(sorted(tw))}; its playlist says '
                            f'{",".join(sorted(own_works))}', []))
         win = IR.title_work_wins(own_works, tw, it['title'])
@@ -712,6 +720,9 @@ def build():
         fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year)
         if n in piece_ov:       # 2026-12-24: what the transcript reads, over what the title names (overrides/pieces.json)
             refiled[n] = CA.refile(n, it['title'], piece_ov[n], sm, known)
+        # Derech Mitzvosecha: the mitzva the title names, where no transcript said
+        if 'work:derech_mitzvosecha' in sm and not any(s.startswith('sec:derech_mitzvosecha:') for s in sm):
+            add(CR.mitzva_of_title(it['title'], sections, works), 'title_mitzva')
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
             p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')
@@ -724,6 +735,7 @@ def build():
                 else:
                     add(p, 'subject_parent')
                 p = parent_sid.get(p)
+        CR.file_under_author(sm)
         for s in [x for x in sm if x.startswith('work:')]:
             p = works.get(s[5:], {}).get('parent')
             while p:
@@ -844,7 +856,7 @@ def build():
             hems.append({'n': n, **hp})
         rows.append({
             'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'unified_speaker_method': spk_umethod,
-            'speaker_method': spk_method,
+            'speaker_method': spk_method, 'co_speakers': co,
             'speaker_title': stitle, 'speaker_title_method': stitle_method, 'speaker_name': stitle,
             'new_speaker': it['new_speaker'], **fac, 'subject_methods': sm, 'subject_method': smethod,
             'playlist_pn': pick[0] if pick else None, 'series_key': skey,

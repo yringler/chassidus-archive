@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 242
+   "pages": 244
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -179,7 +179,7 @@
     "/gopin/moadim/01-07/",
     "/gopin/moadim/01-10/"
    ],
-   "pages": 61
+   "pages": 62
   },
   {
    "href": "/tanya/",
@@ -580,12 +580,12 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 242
+   "pages": 244
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2317,
+  "distinct": 2328,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1001791",
    "https://archive.shiurim.torahlearningtools.com/r/1001792",
@@ -596,9 +596,9 @@
  },
  "source_links": {
   "chassidus-content.com": 307,
-  "drive.google.com": 1054,
-  "video.chasidut.net": 259,
+  "drive.google.com": 1061,
+  "video.chasidut.net": 260,
   "www.chabad.org": 4,
-  "www.youtube.com": 107
+  "www.youtube.com": 110
  }
 }

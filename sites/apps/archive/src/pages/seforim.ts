@@ -2,6 +2,8 @@
  * `/seforim` and the rebbe, work, section and piece pages under it (concept-static.md#seforim). A2.
  *
  * - `/seforim`: the rebbes in order with their works (parts nested), then works with no rebbe.
+ * - `/seforim/<rebbe>/no-sefer`: his recordings that are on no sefer of his (`noSefer`), by year of the text; over two
+ *   pages, the years, each a page of its own (`/no-sefer/<year>`). With it, his count is what his sefarim and this link hold.
  * - `/seforim/<rebbe>`: works, speakers, every maamar and sicha (by year of the text over 60), recordings by work.
  * - `/seforim/w/<work>`: parts, sections as a numbered grid (Tanya chapters 1–53) or a list,
  *   pieces, speakers, series, then the recordings by speaker, 200 a page.
@@ -15,11 +17,23 @@ import { S } from '../build/strings';
 import { esc } from '../build/html';
 import {
   byFacet,
+  bySpeaker,
   cellLabel,
   grid,
   isNumbered,
   liveChildren,
+  gridIndex,
+  groupedBlock,
+  lede,
+  LIST_MAX,
+  nRecordings,
+  type Grouping,
   type Paged,
+  pagedRoutes,
+  pagedWhy,
+  pageNote,
+  pager,
+  pageTitle,
   renderSubject,
   section,
   siblingNav,
@@ -30,6 +44,9 @@ import {
   groupSeries,
   seriesTree,
   rebbeKey,
+  sortGrouped,
+  subjectPlan,
+  yearOf,
 } from './a2/list';
 import { folds, yearGrid } from './a2/secs';
 import { portionsBlock } from './a2/tanya';
@@ -74,26 +91,129 @@ function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): strin
   return yearGrid(ctx, cells, { decadeHref: (d) => `#pd-${d}`, label: 'Years' }) + folds(ctx, blocks, { budget: 0 });
 }
 
-type Data = Paged<SubjectIndex> | null;
+/** `/seforim/<rebbe>/no-sefer`: `year` null for the whole of it, 0 for "Year not listed". */
+interface NoSefer {
+  rebbe: SubjectIndex;
+  year: number | null;
+}
+type Data = Paged<SubjectIndex> | Paged<NoSefer> | null;
+
+const NO_SEFER = ['Not tied to a sefer', 'ללא ספר'] as const;
+const YEAR_NOT_LISTED = ['Year not listed', 'שנה לא צוינה'] as const;
+const noSeferPath = (r: Subject): string => `${r.path}/no-sefer`;
+
+const loose = new WeakMap<Subject, readonly Ordinal[]>();
+/** A rebbe's recordings that are on no work of his: a maamar whose sefer the data does not give, a chazara, a niggun. */
+function noSefer(model: Model, r: Subject): readonly Ordinal[] {
+  let l = loose.get(r);
+  if (!l) {
+    const his = (o: Ordinal) => model.index.f[o]!.some((i) => model.subjects[i]!.facet === 'work' && model.ancestors(i).some((a) => a.i === r.i));
+    loose.set(r, (l = subjectPlan(model, r).list.filter((o) => !his(o))));
+  }
+  return l;
+}
+const textYear = (model: Model, o: Ordinal): number => {
+  for (const i of model.index.f[o]!) {
+    const y = yearOf(model.subjects[i]);
+    if (y !== null) return y;
+  }
+  return 0;
+};
+function noSeferYears(model: Model, r: Subject): Map<number, Ordinal[]> {
+  const by = new Map<number, Ordinal[]>();
+  for (const o of noSefer(model, r)) {
+    const y = textYear(model, o);
+    by.set(y, [...(by.get(y) ?? []), o]);
+  }
+  return new Map([...by].sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9)));
+}
+
+function noSeferRoutes(model: Model): Route<Paged<NoSefer>>[] {
+  return liveChildren(model, null, 'rebbe').flatMap((r) => {
+    const n = noSefer(model, r).length;
+    if (!n) return [];
+    const all = { rebbe: r.i, year: null };
+    if (n <= LIST_MAX) return pagedRoutes(noSeferPath(r), all, n);
+    return [
+      ...pagedRoutes(noSeferPath(r), all, 1),
+      ...[...noSeferYears(model, r)].flatMap(([y, os]) => pagedRoutes(`${noSeferPath(r)}/${y || 'none'}`, { rebbe: r.i, year: y }, os.length)),
+    ];
+  });
+}
+
+function noSeferPage(model: Model, ctx: Ctx, route: Route<Paged<NoSefer>>): string {
+  const { item, page, pages } = route.data;
+  const r = model.subjects[item.rebbe]!;
+  const years = noSeferYears(model, r);
+  const yearLabel = (y: number): string => {
+    const s = y ? model.subject(`year:${y}`) : undefined;
+    return s ? ctx.label(s) : ctx.ui(...YEAR_NOT_LISTED);
+  };
+  const list = item.year === null ? noSefer(model, r) : years.get(item.year)!;
+  const outline = item.year === null && list.length > LIST_MAX;
+  const base = item.year === null ? noSeferPath(r) : `${noSeferPath(r)}/${item.year || 'none'}`;
+  let body: string;
+  if (outline) {
+    const cells = new Map([...years].filter(([y]) => y).map(([y, os]) => [y, { n: os.length, href: `${base}/${y}`, text: yearLabel(y) }]));
+    const none = years.get(0);
+    body =
+      `<p class="note">${ctx.ui('Too many recordings for one list: pick the year the text was said.', 'יותר מדי הקלטות לרשימה אחת: בחרו את השנה שבה נאמר הטקסט.')}</p>` +
+      yearGrid(ctx, cells, { label: 'Years' }) +
+      (none ? `<ul class="chips grid"><li><a class="chip" href="${base}/none">${ctx.ui(...YEAR_NOT_LISTED)} <span class="count">${ctx.count(none.length)}</span></a></li></ul>` : '');
+  } else {
+    const g: Grouping = item.year === null ? { ...byFacet(ctx, model, 'year', ctx.ui(...YEAR_NOT_LISTED), (x) => yearOf(x) ?? 1e9), ordered: true } : bySpeaker(ctx, model, r);
+    const all = sortGrouped(model, list, g);
+    const block = groupedBlock(ctx, model, all, g, { base, page });
+    body = (pages > 1 ? pagedWhy(ctx) : '') + gridIndex(ctx, model, block) + block.html + pager(ctx, base, page, pages);
+  }
+  const en = `${r.label_en ?? r.sid}: not tied to a sefer`;
+  const head = `${ctx.label(r)}: ${ctx.ui(...NO_SEFER)}${item.year === null ? '' : `, ${yearLabel(item.year)}`}`;
+  const self = { label: ctx.ui(...NO_SEFER), name: NO_SEFER[0] };
+  return ctx.layout({
+    title: pageTitle(item.year === null ? en : `${en}, ${item.year || 'year not listed'}`, page),
+    path: route.path,
+    main:
+      `<h1>${head}${pageNote(ctx, page, pages)}</h1>` +
+      lede(ctx, [nRecordings(ctx, list.length)]) +
+      `<p class="intro">${ctx.ui('Classes on his maamarim and sichos for which no sefer is given.', 'שיעורים על מאמריו ושיחותיו שלא צוין להם ספר.')}</p>` +
+      body,
+    crumbs: [
+      ...ctx.crumbs(r).slice(0, -1),
+      { label: ctx.label(r), name: r.label_en ?? r.sid, href: r.path },
+      ...(item.year === null ? [self] : [{ ...self, href: noSeferPath(r) }, { label: yearLabel(item.year), name: item.year ? String(item.year) : YEAR_NOT_LISTED[0] }]),
+    ],
+    description: `${en}: ${list.length} recordings`,
+    explore: `/browse?rebbe=${encodeURIComponent(r.slug)}`,
+    bodyClass: 'page-subject page-no-sefer',
+  });
+}
 
 /** A section's cell in a list of its siblings: the data's short label when it has one (`Subject.short`: a Melukat
  * volume without the work's name, a Sefer HaMaamarim year `תרנ"ט`), else the usual cell. */
 const shortCell = (ctx: Ctx) => (s: Subject): string =>
   s.short && s.n == null ? ctx.pick(s.short.he ?? s.label_he, s.short.en ?? s.label_en) || cellLabel(ctx, s) : cellLabel(ctx, s);
 
-/** Works as a nested list (parts under their work) with counts. */
-function workTree(ctx: Ctx, model: Model, works: readonly Subject[]): string {
-  if (!works.length) return '';
+/** Works as a nested list (parts under their work) with counts; `rest`: a last item. A work under its rebbe goes by its
+ * short label where it has one (`Subject.short`: "Sefer HaMaamarim", without his name again). */
+function workTree(ctx: Ctx, model: Model, works: readonly Subject[], rest = ''): string {
+  if (!works.length && !rest) return '';
   return (
     `<ul class="works">` +
     works
       .map((w) => {
         const parts = liveChildren(model, w.i, 'work');
-        return `<li>${ctx.link(w)} <span class="count">${ctx.count(tot(w))}</span>${workTree(ctx, model, parts)}</li>`;
+        return `<li>${ctx.link(w, w.short ? ctx.pick(w.short.he ?? w.label_he, w.short.en ?? w.label_en) : undefined)} <span class="count">${ctx.count(tot(w))}</span>${workTree(ctx, model, parts)}</li>`;
       })
       .join('') +
+    rest +
     `</ul>`
   );
+}
+
+/** A rebbe's works, then his recordings on none of them. */
+function rebbeWorks(ctx: Ctx, model: Model, r: Subject): string {
+  const n = noSefer(model, r).length;
+  return workTree(ctx, model, liveChildren(model, r.i, 'work'), n ? `<li><a href="${noSeferPath(r)}">${ctx.ui(...NO_SEFER)}</a> <span class="count">${ctx.count(n)}</span></li>` : '');
 }
 
 /** Every series on the work (or its parts), grouped by speaker: a speaker with several series gets them under one line. */
@@ -119,11 +239,11 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const loose = liveChildren(model, null, 'work');
   const main =
     `<h1>${ctx.ui(...S.seforim)}</h1>` +
-    `<p class="intro">${ctx.ui('By rebbe, then work, part, section and maamar or sicha.', 'לפי רבי, ספר, חלק, פרק ומאמר או שיחה.')}</p>` +
+    `<p class="intro">${ctx.ui('By rebbe, then work, part, section and maamar or sicha. A class on a text printed in two sefarim is counted in both.', 'לפי רבי, ספר, חלק, פרק ומאמר או שיחה. שיעור על טקסט שנדפס בשני ספרים נמנה בשניהם.')}</p>` +
     folds(
       ctx,
       [
-        ...rebbes.map((r) => ({ head: ctx.link(r), n: r.canonical, body: workTree(ctx, model, liveChildren(model, r.i, 'work')) })),
+        ...rebbes.map((r) => ({ head: ctx.link(r), n: tot(r), body: rebbeWorks(ctx, model, r) })),
         { head: ctx.ui('Other works', 'ספרים נוספים'), n: null, body: workTree(ctx, model, loose) },
       ],
       { level: 2, budget: 30 },
@@ -146,7 +266,7 @@ function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
   const top = folds(
     ctx,
     [
-      { head: ctx.ui('Works', 'ספרים'), n: works.length, body: workTree(ctx, model, works) },
+      { head: ctx.ui('Works', 'ספרים'), n: works.length, body: rebbeWorks(ctx, model, s) },
       { head: ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), n: pieces.length, body: piecesByYear(ctx, model, pieces) },
     ],
     { level: 2, budget: 60 },
@@ -215,9 +335,10 @@ function piecePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
 }
 
 export default definePage<Data>({
-  routes: (model) => [{ path: '/seforim', data: null }, ...subjectRoutes(model, subjectsWithPages(model, ['rebbe', 'work', 'section', 'piece']))],
+  routes: (model) => [{ path: '/seforim', data: null }, ...subjectRoutes(model, subjectsWithPages(model, ['rebbe', 'work', 'section', 'piece'])), ...noSeferRoutes(model)],
   render: (route, model, ctx) => {
     if (!route.data) return index(model, ctx, route.path);
+    if (typeof route.data.item === 'object') return noSeferPage(model, ctx, route as Route<Paged<NoSefer>>);
     const r = route as Route<Paged<SubjectIndex>>;
     const f = model.subjects[r.data.item]!.facet;
     if (f === 'rebbe') return rebbePage(model, ctx, r);

@@ -1,0 +1,15 @@
+{
+ "dataset":"items",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":399,
+ "bytes":106095,
+ "fields":["key","item_id","kind","path","status","url"],
+ "built_by":"shaarhayichud/scripts/build.py",
+ "shards":[
+  {"file":"ids-2523807799-579452887445.jsonl","rows":200,"key_min":2523807799,"key_max":579452887445,"bytes":52918,"sha256":"f5b5e61f3343e564062b8dbfb5e565d3eef1454076203de6b07db4cea33148bb"},
+  {"file":"ids-579691546181-1098464842959.jsonl","rows":199,"key_min":579691546181,"key_max":1098464842959,"bytes":53177,"sha256":"0de8fc5f360c9c48e77a9379cb2e1521367d511a2318904e58ce4f0affc3ebd9"}
+ ]
+}

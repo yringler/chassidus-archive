@@ -94,8 +94,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' ${ui.hash} ${statsCspHash()} ${STATS_ORIGIN}`,
   "worker-src 'self'",
-  // The collections' index of Tanya classes that can be followed in the text (src/lib/ai.svelte.ts).
-  `connect-src 'self' https://${site.sites.mini.host} ${STATS_ORIGIN}`,
+  // The collections' index of Tanya classes that can be followed in the text (src/lib/ai.svelte.ts), and the search by meaning.
+  `connect-src 'self' https://${site.sites.mini.host}${site.search ? ` https://${site.search.host}` : ''} ${STATS_ORIGIN}`,
   "font-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",

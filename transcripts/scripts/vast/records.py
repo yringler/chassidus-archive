@@ -33,12 +33,15 @@ SHORT = {"float16": "fp16", "int8_float16": "int8fp16", "int8": "int8"}
 
 def settings_id(cfg):
     """Everything that can change the text, in a file name: fp16-beam5-b16-vad2-words-repair.
-    vad2: since 2026-12-22 evening, hum is filtered out first and low-speech files are heard past the speech finder."""
+    vad2: since 2026-12-22 evening, hum is filtered out first and low-speech files are heard past the speech finder.
+    take2: heard again, because the audio at the address was replaced. A published file is never written over, so the second
+    one needs a name of its own; whoever reads the transcripts takes the newest."""
     s = [SHORT.get(cfg["compute"], cfg["compute"]), f"beam{cfg['beam']}", f"b{cfg['batch']}", "vad2" if cfg["vad"] else "novad"]
     s += ["ts"] if cfg.get("ts") else []
     s += ["words"] if cfg.get("align") else []
     s += ["repair"] if cfg.get("repair") else []
     s += [f"first{int(cfg['limit_s'])}s"] if cfg.get("limit_s") else []
+    s += [f"take{int(cfg['take'])}"] if cfg.get("take") else []
     return "-".join(s)
 
 

@@ -14,22 +14,22 @@
  },
  "map":{
   "categories":29,
-  "subcategories_hand":216,
-  "items_hand":41,
+  "subcategories_hand":217,
+  "items_hand":47,
   "subcategories_by_method":{
-   "none":9,
-   "subcategory_map":216,
+   "none":8,
+   "subcategory_map":217,
    "subcategory_rule":472
   }
  },
  "subject_method":{
   "category_genre":13,
   "category_map":1059,
-  "item_map":41,
+  "item_map":47,
   "none":482,
-  "subcategory_map":4084,
+  "subcategory_map":4080,
   "subcategory_rule":5959,
-  "title_classifier":138,
+  "title_classifier":136,
   "title_genre_word":5,
   "title_topic_class_on":2,
   "transcript":321
@@ -39,19 +39,19 @@
   "category_map":10629,
   "dibur_subcategory":98,
   "dibur_title":613,
-  "dibur_title_new":262,
+  "dibur_title_new":263,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "farbrengen_class_year":992,
   "hemshech":76,
   "hemshech_maamar":90,
-  "item_map":47,
+  "item_map":56,
   "ls_title":383,
   "piece_section":82,
-  "subcategory_map":5208,
+  "subcategory_map":5211,
   "subcategory_rule":6272,
-  "subject_parent":9467,
+  "subject_parent":9474,
   "title_classifier":1586,
   "title_day":791,
   "title_genre_word":6,
@@ -60,19 +60,19 @@
   "transcript":322,
   "work_genre":1597,
   "work_parent":65,
-  "work_rebbe":768
+  "work_rebbe":766
  },
  "facet_rows":{
-  "rebbe":7222,
-  "work":7670,
-  "section":6616,
+  "rebbe":7231,
+  "work":7672,
+  "section":6619,
   "parsha":1066,
   "cal":3072,
   "year":1616,
   "genre":4286,
   "topics":2652,
   "persons":40,
-  "piece":1934
+  "piece":1938
  },
  "unknown_sids_dropped":{
   "sec:derech_chaim:21":3,
@@ -125,28 +125,34 @@
  },
  "spoken_lang_method_final":{
   "archive_match":811,
+  "audio_and_teacher":23,
   "audio_check":79,
-  "audio_lid":8504,
-  "audio_lid_v3":175,
+  "audio_lid":8502,
+  "audio_lid_v3":174,
   "audio_tiebreak":1312,
-  "none":436,
+  "none":4,
+  "same_recording":2,
   "series_majority":57,
   "speaker_majority":15,
+  "teacher_language":4,
   "text_language_word":586,
+  "transcript_excerpts":74,
   "transcript_he_yi":63,
-  "transcript_read":66
+  "transcript_read":66,
+  "transcript_words":332
  },
  "spoken_lang_audio":{
-  "audio_new":6357,
-  "audio_override":169,
-  "audio_same":3594,
-  "open":1984
+  "audio_new":6689,
+  "audio_override":170,
+  "audio_same":3593,
+  "open":1552,
+  "settled":100
  },
  "spoken_lang":{
-  "en":146,
-  "he":8907,
-  "none":436,
-  "yi":2615
+  "en":143,
+  "he":9337,
+  "none":4,
+  "yi":2620
  },
  "same_as":{
   "audio_hm":{
@@ -199,14 +205,14 @@
  "piece_method":{
   "dibur_subcategory":98,
   "dibur_title":613,
-  "dibur_title_new":262,
+  "dibur_title_new":263,
   "dibur_title_other_section":45,
   "dibur_title_speaker":4,
   "dibur_title_variant":40,
   "hemshech":76,
-  "item_map":9,
+  "item_map":12,
   "ls_title":175,
-  "none":10170,
+  "none":10166,
   "subcategory_map":299,
   "subcategory_rule":267,
   "transcript":46
@@ -218,16 +224,16 @@
  },
  "piece_other_section_dropped":45,
  "speaker_name":{
-  "none":12062,
-  "title_speaker":42
+  "none":12063,
+  "title_speaker":41
  },
  "speaker_names":{
-  "speakerless_rows":462,
+  "speakerless_rows":442,
   "title_method":{
    "title_first_name_alias":12,
-   "title_name_hand":19,
+   "title_name_hand":20,
    "title_name_normalised":54,
-   "title_speaker":42,
+   "title_speaker":41,
    "title_speaker_name":116,
    "title_speaker_surname":40,
    "title_surname_unique":18
@@ -246,6 +252,7 @@
    {"name":"אברהם ברוך פעווזנער","speaker_id":55,"method":"title_name_hand","rows":1},
    {"name":"דיישט","speaker_id":58,"method":"title_name_hand","rows":3},
    {"name":"שלמה קלפן","speaker_id":59,"method":"title_name_hand","rows":1},
+   {"name":"מנדל פרלוב","speaker_id":72,"method":"title_name_hand","rows":1},
    {"name":"נדל ווכטר","speaker_id":82,"method":"title_name_hand","rows":1},
    {"name":"זלמן פרקש","speaker_id":85,"method":"title_name_hand","rows":1},
    {"name":"נפתלי צבי ווייס","speaker_id":1557,"method":"title_name_hand","rows":1},
@@ -328,10 +335,10 @@
    {"name":"גופין","why":"several","candidates":[40,121],"rows":1},
    {"name":"גורארי","why":"several","candidates":[33,35,47,68,73,126],"rows":7},
    {"name":"גורביץ","why":"several","candidates":[127,191],"rows":6},
-   {"name":"כהן","why":"several","candidates":[8,219,10073,20008],"rows":1},
+   {"name":"כהן","why":"several","candidates":[8,219,20008],"rows":1},
    {"name":"לאזאר","why":"several","candidates":[143,20023],"rows":2},
    {"name":"לנדא","why":"several","candidates":[80,141,142,192],"rows":1},
-   {"name":"סגל","why":"several","candidates":[167,1702],"rows":1},
+   {"name":"סגל","why":"several","candidates":[167,1702,10080],"rows":1},
    {"name":"פרקש","why":"several","candidates":[34,85,10029],"rows":5},
    {"name":"רסקין","why":"several","candidates":[76,163,164,1759,10037,10042,20016],"rows":3}
   ],
@@ -361,14 +368,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1860,
+  "count":1868,
   "by_method":{
-   "site_category_subcategory":1766,
-   "site_category":89,
+   "site_category_subcategory":1770,
+   "site_category":93,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1854,
+   "upload_order":1862,
    "title_part":4,
    "section_ord":2
   },
@@ -391,7 +398,7 @@
   "passes":74,
   "works":{
    "held":9,
-   "not_held":31
+   "not_held":33
   }
  },
  "event":{
@@ -399,11 +406,11 @@
    "none":10967,
    "occasion_upload_day":202,
    "occasion_upload_day_part_split":2,
-   "occasion_year":829,
+   "occasion_year":839,
    "occasion_year_part_split":86,
-   "occasion_year_upload_day":18
+   "occasion_year_upload_day":8
   },
-  "events":648,
+  "events":649,
   "split_keys":15
  },
  "review":{
@@ -419,13 +426,13 @@
   "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_name_ambiguous":36,
-  "speaker_name_match":236,
+  "speaker_name_match":245,
   "speaker_several":51,
-  "speaker_title":73,
+  "speaker_title":72,
   "speaker_title_none":27,
   "speaker_title_over_list":17,
   "speaker_title_several":21,
-  "title_work_differs":26
+  "title_work_differs":24
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",

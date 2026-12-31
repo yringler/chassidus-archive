@@ -311,6 +311,18 @@ export function ownSites(ctx: Ctx, sp: Speaker): string {
   return `<div class="own-sites"><span>${li.length > 1 ? ctx.ui('His own sites:', 'האתרים שלו:') : ctx.ui('His own site:', 'האתר שלו:')}</span><ul>${li.join('')}</ul></div>`;
 }
 
+/** Joint classes where another speaker is named first: listed here, counted there (`RecordingDetail.co_speakers`). */
+function jointBlock(model: Model, ctx: Ctx, id: SpeakerId): string {
+  const rows = model.rows.filter((r) => r.canonical && r.co_speakers?.includes(id));
+  if (!rows.length) return '';
+  const head = `<h2 id="joint">${ctx.ui('Together with other speakers', 'יחד עם מגידי שיעור אחרים')}</h2> <span class="count">${ctx.count(rows.length)}</span>`;
+  const body =
+    `<p class="note">${ctx.ui('Each is counted under the speaker its title names first.', 'כל אחד נספר אצל מגיד השיעור שנזכר ראשון בכותרת.')}</p>` +
+    `<ol class="recs">${rows.map((r) => ctx.recordingRow(r)).join('')}</ol>`;
+  // Over 8 the block starts closed: it is beside the point of the page, and the page is long enough.
+  return rows.length > 8 ? `<details class="fold"><summary>${head}</summary>${body}</details>` : `<section>${head}${body}</section>`;
+}
+
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
   const id = route.data.id;
   const sp = model.speaker(id)!;
@@ -381,7 +393,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     (sp.role === 'rebbe' ? collections : '') +
     section(isRebbe(sp) ? ctx.ui('By subject', 'לפי נושא') : ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(model, ctx, id)) +
-    list;
+    list +
+    jointBlock(model, ctx, id);
   const nm = sp.name_en ?? sp.name_he ?? `#${sp.id}`;
   return ctx.layout({
     title: nm,

@@ -107,9 +107,10 @@ def check_recordings():
     # owner 2026-12-22: a niggun has no spoken language (transcripts/scripts/lang_apply.py is_niggun); a talk among
     # the niggunim is a lecture (genre:drasha), so it keeps one
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'transcripts', 'scripts'))
-    from lang_apply import NIGGUN_METHOD, OWNER, is_niggun
+    from lang_apply import NIGGUN_METHOD, OWNER, is_niggun, settled
+    named = {i for i, s in settled('rid').items() if s[1] == NIGGUN_METHOD}    # songs with no genre:niggun (rule 6)
     for r in rec:
-        song = is_niggun(r['genre'])
+        song = is_niggun(r['genre']) or r['rid'] in named
         if song and r['spoken_lang_method'] not in OWNER | {NIGGUN_METHOD}:
             errs.append(f"recordings: rid {r['rid']} is a niggun with spoken_lang_method {r['spoken_lang_method']}")
         if r['spoken_lang_method'] == NIGGUN_METHOD and (not song or r['spoken_lang'] is not None):

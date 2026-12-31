@@ -4,7 +4,7 @@ Derech Mitzvosecha, the Tzemach Tzedek's sefer on the reasons for the mitzvos. O
 
 ## What is here
 
-Every class in the archive on the sefer. The mitzvos stand in the order of the printed sefer, and only those that have classes are listed. Classes that the data ties to no single mitzvah have [a page of their own](/derech-mitzvosecha/more/), among them classes on the maamarim at the end of the sefer.
+Every class in the archive on the sefer. The mitzvos stand in the order of the printed sefer, and only those that have classes are listed. Classes on the maamarim at the end of the sefer come after the mitzvos.
 
 The counts on each page are computed when the site is built, from the archive's catalog.
 

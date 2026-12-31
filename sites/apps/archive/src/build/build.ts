@@ -12,7 +12,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { STATS_SNIPPET } from '@tlt/ui/stats';
+import { IN_APP_SNIPPET, STATS_SNIPPET } from '@tlt/ui/stats';
 import type { PageModule, Route, Model } from './contract';
 import { ROUTE_PATH } from './contract';
 import { createCtx } from './ctx';
@@ -123,8 +123,9 @@ export async function buildArchive(args: Args): Promise<void> {
   put('favicon.svg', FAVICON);
   // The language snippet as a tiny render-blocking classic script (immutable, cached): no flash
   // of the wrong direction, and 0.5 KB less in every page than inlining it. The page-view snippet
-  // (@tlt/ui/stats) rides along: it only adds the stats tracker after the page has loaded.
-  put('lang.js', ui.snippet + ';\n' + STATS_SNIPPET + '\n');
+  // (@tlt/ui/stats) rides along: it only adds the stats tracker after the page has loaded. So does the mark of
+  // our own apps, where page.css hides `.app-hide`.
+  put('lang.js', ui.snippet + ';\n' + IN_APP_SNIPPET + ';\n' + STATS_SNIPPET + '\n');
   // A3's client scripts, through its documented entry (src/client/build.ts: buildClient).
   const clientBuild = join(APP, 'src/client/build.ts');
   if (existsSync(clientBuild)) {

@@ -15,6 +15,7 @@
     "apps/explore",
     "apps/home",
     "apps/texts",
+    "apps/search",
     "minisites"
   ],
   "scripts": {
@@ -26,7 +27,8 @@
     "build:home": "npm run build --workspace @tlt/home --",
     "build:texts": "npm run build --workspace @tlt/texts --",
     "build:app-data": "npm run build --workspace @tlt/app-data --",
-    "fetch:texts": "python3 -I ../texts/scripts/fetch.py && python3 -I ../texts/scripts/build_maamarim.py",
+    "fetch:linked": "python3 -I ../linked/scripts/package.py fetch",
+    "fetch:texts": "python3 -I ../texts/scripts/fetch.py && python3 -I ../texts/scripts/build_maamarim.py && python3 -I ../shaarhayichud/scripts/text.py",
     "build": "npm run build:data && npm run verify && npm run build:mini && npm run build:archive && npm run build:explore && npm run build:home && npm run fetch:texts && npm run build:texts",
     "check:links": "tsx test/cross-site.ts",
     "check:mini": "tsx minisites/test/collection.ts",

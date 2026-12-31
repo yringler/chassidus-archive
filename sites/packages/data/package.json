@@ -10,6 +10,7 @@
     "./aids": "./src/aids.ts",
     "./follow": "./src/follow.ts",
     "./sources": "./src/sources.ts",
+    "./normalize": "./src/normalize.ts",
     "./notes-search": "./src/notes-search.ts",
     "./fixtures/*": "./fixtures/*"
   },

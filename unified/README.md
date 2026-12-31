@@ -10,6 +10,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | What was found (Yoel Kahn Tanya series, the 3 s offset, duplication, ID3 credits) | [docs/findings.md](docs/findings.md) |
 | The rules, thresholds, measured counts, fixes after the independent check and sample results | [docs/method.md](docs/method.md) |
 | How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
+| Whose sefer: Sefer HaMaamarim, Sefer HaSichos and the kuntresim, one work for each Rebbe | [docs/authors.md](docs/authors.md) |
 | Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null; Sefer HaMaamarim year sections (d1-8); the owner's deferred to-dos | [docs/maamarim.md](docs/maamarim.md) |
 | The external maamar lists (chabad.org, chabadlibrary, the hebrewbooks מפתח) linked to the pieces: methods, counts, the transliteration rule, right and doubtful matches | [docs/external-sources.md](docs/external-sources.md) |
 | Speaker records: English names (`name_en_method`, from the otzer files' ID3 tags), the Reb Chaim Wolosow merge (217/218), the audit of duplicate and missing names, why there is no biography (data-gaps gap 18); source teachers: Rabbi Baras and the teachers the @chassidus channel and video.chasidut.net name, as speakers (2026-12-21); HM file names that name another speaker, the attribution decisions on them and the flag matcher's file-name name table (2026-12-18) | [docs/speakers.md](docs/speakers.md) |

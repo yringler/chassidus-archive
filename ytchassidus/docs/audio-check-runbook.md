@@ -118,6 +118,8 @@ py ytchassidus\scripts\audio_check.py run --audio D:\yt-audio --budget-gb 50 --b
 
 After 5 failed downloads in a row (`--max-fail`) the script also stops downloading. A video YouTube no longer serves (removed, private, age-restricted) is recorded as `gone` and not tried again.
 
+**Dubs.** A run ends with a list headed "NOT TAKEN" when YouTube offered several language tracks and none was marked original. Nothing of those was kept. What to do: [archive-ingest.md](archive-ingest.md#dubbed-tracks).
+
 ## What the run writes
 
 | Where | What | Committed |

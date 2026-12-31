@@ -11,14 +11,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BOOKS, textFile } from '@tlt/data/follow';
+import { BOOKS, placeFolders, textFile } from '@tlt/data/follow';
 import type { FollowRead, LangCode, TextChapter, TextCredit } from '@tlt/data/types';
 import type { TextBook, TextIndex } from './types';
 
 interface Files { file: string }
 interface TextRow { work: string; section: string; p: number; id: string; text: string; breaks?: number[]; verse?: number; by?: 'rashi' }
 interface TextMeta { files?: Files[]; maamarim?: string | string[]; text_id: string; package: string; source: string; version: string; copyright: string; license: string }
-interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string; chapters: { sec: string; role: string }[] }
+interface ClassRow { qid: string; status: string; lang: LangCode; audio_url: string; audio_sha256: string | null; chapters: { sec: string; role: string }[] }
 interface VisitRow { qid: string; s: number; e: number; sec: string; p: number; sure: boolean; reads: FollowRead[] }
 interface Maamar { work: string; section: string; title_he: string; edition?: { title: string; copyright: string; license: string } }
 
@@ -32,16 +32,15 @@ export function textId(rows: readonly Pick<TextRow, 'work' | 'section' | 'p' | '
 }
 
 export function buildBook(texts: string, book: string, langs: readonly LangCode[]): { meta: Omit<TextBook, 'chapters'>; chapters: TextChapter[] } {
-  const folder = BOOKS[book]?.places;
   const meta = json<{ texts: Record<string, TextMeta> }>(join(texts, 'data/manifest.json')).texts[book];
-  if (!folder || !meta) throw new Error(`no book "${book}"`);
+  if (!BOOKS[book] || !meta) throw new Error(`no book "${book}"`);
   const kept = join(texts, `work/${book}.jsonl`);
   if (!meta.files && !existsSync(kept)) throw new Error(`${book}: its text is not in the repository; run texts/scripts/fetch.py and build_maamarim.py`);
   const rows = meta.files ? meta.files.flatMap((f) => lines<TextRow>(join(texts, 'data', f.file))) : lines<TextRow>(kept);
-  const at = join(texts, 'data', folder);
-  const places = json<{ text_id: string; files: { classes: Files[]; visits: Files[] } }>(join(at, 'manifest.json'));
   const id = textId(rows);
-  if (id !== places.text_id) throw new Error(`${book}: the text is ${id}, but the places are in ${places.text_id}; run texts/scripts/update.py`);
+  const tables = placeFolders(texts, book).map((at) => ({ at, ...json<{ text_id: string; built_by?: string; files: { classes: Files[]; visits: Files[] } }>(join(at, 'manifest.json')) }));
+  for (const t of tables) if (id !== t.text_id) throw new Error(`${book}: the text is ${id}, but the places in ${t.at} are in ${t.text_id}; run ${t.built_by ?? 'texts/scripts/update.py'}`);
+  const all = <T>(name: 'classes' | 'visits'): T[] => tables.flatMap(({ at, files }) => files[name].flatMap((f) => lines<T>(join(at, f.file))));
 
   const maamarim = new Map([meta.maamarim ?? []].flat().flatMap((f) => lines<Maamar>(join(texts, 'data', f))).map((m) => [`${m.work}:${m.section}`, m]));
   const credit: TextCredit = { source: meta.source, edition: meta.version, copyright: meta.copyright, license: meta.license };
@@ -57,9 +56,9 @@ export function buildBook(texts: string, book: string, langs: readonly LangCode[
     c.lines.push({ id: line, p, text, ...(breaks ? { breaks } : {}), ...(verse ? { verse } : {}), ...(by ? { by } : {}) });
   }
 
-  const open = new Map(places.files.classes.flatMap((f) => lines<ClassRow>(join(at, f.file)))
+  const open = new Map(all<ClassRow>('classes')
     .filter((c) => c.status === 'timed' && langs.includes(c.lang)).map((c) => [c.qid, c]));
-  for (const v of places.files.visits.flatMap((f) => lines<VisitRow>(join(at, f.file)))) {
+  for (const v of all<VisitRow>('visits')) {
     const c = open.get(v.qid);
     // A class that only refers to a chapter is not one on it (../../../texts/docs/follow-roles.md).
     if (!v.sure || !c || c.chapters.find((x) => x.sec === v.sec)?.role === 'turns_to') continue;

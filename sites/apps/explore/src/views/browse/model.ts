@@ -80,6 +80,8 @@ export const SRCS: Record<Src, [string, string]> & Record<string, [string, strin
   greenwald: ['Reb Nochum Greenwald’s Drive', 'הדרייב של ר׳ נחום גרינוואלד'],
   kaplan: ['Reb Shlomo Kaplan’s Drive', 'הדרייב של ר׳ שלמה קפלן'],
   dalfin: ['Rabbi Chaim Dalfin’s YouTube channel', 'ערוץ היוטיוב של הרב חיים דלפין'],
+  emunas: ['Emunas', 'אתר Emunas'],
+  shaarhayichud: ['Shaar HaYichud Resources', 'Shaar HaYichud Resources'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

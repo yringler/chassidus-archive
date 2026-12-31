@@ -3,7 +3,7 @@
  *
  * The site is a course catalogue, so most of it is one question: where does a row sit in a
  * year of learning? Every answer here reads fields, never a title:
- * - a Sefer HaMaamarim "book" is a `section` sid (`sec:sefer_hamaamarim:<rebbe>:<year>`, its
+ * - a Sefer HaMaamarim "book" is a `section` sid (`sec:sefer_hamaamarim_<rebbe>:<year>`, its
  *   URL key `ctx.sectionKey`: 5679) or, for the three volumes of Melukat, the work
  *   `work:sefer_hamaamarim_melukat` (key `melukat`);
  * - a maamar is a `piece_sid` (label and year from `pieces.json`); parts are ordered by
@@ -30,7 +30,8 @@ export const params = (route: RouteConfig): Params => (route.params ?? {}) as Pa
 export const SEP = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 
 export const MELUKAT_WORK = 'work:sefer_hamaamarim_melukat';
-const SECTION_PREFIX = 'sec:sefer_hamaamarim:';
+/** A year of one Rebbe's Sefer HaMaamarim (each Rebbe's is a work of its own). */
+const YEAR_SECTION = /^sec:sefer_hamaamarim_(?:maharash|rashab|rayatz|rebbe):/;
 const MELUKAT_PREFIX = 'sec:sefer_hamaamarim_melukat:';
 
 /** A course's name in the data (`courses.json` `name`), or null. */
@@ -88,7 +89,7 @@ export function books(ctx: SiteCtx, where: unknown, rebbes: string[] = []): Book
       for (const s of secs) {
         let key: string;
         let sid: string;
-        if (s.startsWith(SECTION_PREFIX)) {
+        if (YEAR_SECTION.test(s)) {
           key = ctx.sectionKey(s);
           sid = s;
         } else if (s.startsWith(MELUKAT_PREFIX)) {

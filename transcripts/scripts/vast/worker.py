@@ -156,13 +156,20 @@ def is_loop(text):
 
 def decode(path, limit_s=None):
     """Any audio file -> mono 16 kHz float32. Our own loop over PyAV: faster-whisper 1.2.1's decode_audio does not
-    run on PyAV 19, and this one skips damaged packets instead of failing the file."""
+    run on PyAV 19, and this one skips damaged packets instead of failing the file. A file whose sample rate or channels
+    change on the way (8 files of run r1) gets a new resampler at each change: PyAV's refuses a frame unlike its first."""
     import av
     import numpy as np
-    out, n = [], 0
+    out, n, shape = [], 0, None
+
+    def keep(xs):
+        nonlocal n
+        for x in xs:
+            out.append(x.to_ndarray().reshape(-1))
+            n += len(out[-1])
     with av.open(path) as c:
         st = c.streams.audio[0]
-        rs = av.AudioResampler(format="flt", layout="mono", rate=16000)
+        rs = None
         for pk in c.demux(st):
             try:
                 frames = pk.decode()
@@ -170,9 +177,12 @@ def decode(path, limit_s=None):
                 continue
             for fr in frames:
                 fr.pts = None
-                for x in rs.resample(fr):
-                    out.append(x.to_ndarray().reshape(-1))
-                    n += len(out[-1])
+                now = (fr.sample_rate, fr.layout.name, fr.format.name)
+                if now != shape:
+                    if rs:
+                        keep(rs.resample(None))      # what the old one still holds
+                    rs, shape = av.AudioResampler(format="flt", layout="mono", rate=16000), now
+                keep(rs.resample(fr))
             if limit_s and n >= limit_s * 16000:
                 break
     a = np.concatenate(out).astype(np.float32) if out else np.zeros(0, np.float32)

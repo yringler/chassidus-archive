@@ -1,0 +1,55 @@
+{
+ "site": "shaar-hayichud",
+ "note": "Links leaving /shaar-hayichud/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/shaar-hayichud/",
+    "/shaar-hayichud/404.html",
+    "/shaar-hayichud/about/"
+   ],
+   "pages": 119
+  },
+  {
+   "href": "/derech-chaim/",
+   "from": [
+    "/shaar-hayichud/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/",
+   "from": [
+    "/shaar-hayichud/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/shaar-hayichud/",
+    "/shaar-hayichud/404.html",
+    "/shaar-hayichud/about/"
+   ],
+   "pages": 119
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 459,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1010519",
+   "https://archive.shiurim.torahlearningtools.com/r/1010520",
+   "https://archive.shiurim.torahlearningtools.com/r/1010521",
+   "https://archive.shiurim.torahlearningtools.com/r/1010522",
+   "https://archive.shiurim.torahlearningtools.com/r/1010523"
+  ]
+ },
+ "source_links": {
+  "texts.shiurim.torahlearningtools.com": 54,
+  "video.chasidut.net": 37,
+  "www.sefaria.org": 1,
+  "www.shaarhayichudresources.com": 388
+ }
+}

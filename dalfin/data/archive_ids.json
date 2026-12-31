@@ -5,11 +5,11 @@
   "recordings":1539,
   "hours":676.8,
   "speaker":[1539,676.8],
-  "spoken_lang":[1436,655.8],
+  "spoken_lang":[1468,669.4],
   "taught_year":[81,48.8],
   "class_day":[69,44.0],
   "work":[628,334.9],
-  "section":[313,166.7],
+  "section":[387,206.7],
   "piece":[203,114.0],
   "subject_any":[1536,676.0],
   "series":[1018,499.6],
@@ -23,7 +23,7 @@
   "10052":{
    "recordings":1539,
    "hours":676.8,
-   "spoken_lang":[1436,655.8],
+   "spoken_lang":[1468,669.4],
    "taught_year":[81,48.8],
    "work":[628,334.9],
    "piece":[203,114.0],
@@ -43,11 +43,13 @@
    "video_title":10
   },
   "spoken_lang_method":{
+   "audio_and_teacher":4,
    "audio_lid":1419,
    "audio_lid_v3":1,
-   "audio_tiebreak":16,
-   "none":33,
-   "none_niggun":70
+   "audio_tiebreak":14,
+   "none_niggun":71,
+   "teacher_language":16,
+   "transcript_words":14
   },
   "part_no_method":{
    "none":787,
@@ -60,9 +62,10 @@
   },
   "course_method":{
    "event":74,
-   "none":447,
+   "none":446,
    "piece":203,
-   "series":815
+   "section":74,
+   "series":742
   },
   "event_method":{
    "none":1465,
@@ -78,10 +81,12 @@
   "piece:dibur_title":153,
   "piece:dibur_title_new":50,
   "rebbe:folder_map":371,
-  "rebbe:work_rebbe":478,
+  "rebbe:work_author":35,
+  "rebbe:work_rebbe":443,
   "sec:folder_map":15,
   "sec:piece_section":145,
   "sec:title_chapter":153,
+  "sec:title_mitzva":74,
   "topic:folder_map":470,
   "work:folder_map":616,
   "work:title_classifier":23,
@@ -94,11 +99,12 @@
  "stats":{
   "course_event_new":74,
   "course_piece_new":203,
-  "course_series_new":815,
+  "course_section_new":74,
+  "course_series_new":742,
   "day_by_upload":71,
-  "langaudio_audio_new":1436,
-  "langaudio_niggun":70,
-  "langaudio_open":33,
+  "langaudio_audio_new":1448,
+  "langaudio_niggun":71,
+  "langaudio_settled":20,
   "maamar_not_placed":174,
   "piece_dibur_title":153,
   "piece_dibur_title_new":50,

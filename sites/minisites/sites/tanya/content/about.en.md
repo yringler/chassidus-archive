@@ -21,6 +21,7 @@ Reb Chaim Shalom Deitch taught the whole Tanya once a year, from 5769 to 5782. E
 - The **@chassidus YouTube channel**, with Tanya classes by many teachers. Its audio plays from our own copy too.
 - **Reb Moshe Eliyohu Gourarie**'s and **Rabbi Baras**'s own recordings, hosted on our storage. Where a Gourarie recording is the same file as a Heichal Menachem item, it is listed once and plays from our copy.
 - **Rabbi Chaim Dalfin’s YouTube channel**, with his classes through Tanya, among them Igeres HaKodesh, Kuntres Acharon and Igeres HaTeshuvah. Its audio plays from our own copy, and each class links to its video.
+- **[Emunas](https://library.emunas.com/)**, the site of the shiurim of Harav Moshe Wolfson zt"l, with his classes on Likkutei Amarim in English and in Yiddish. They play from there, and each links to its page, which has more on the class.
 
 More classes come from the Google Drives of **Mayonei Yisroel**, **Heichal Menachem of Monsey**, **Reb Zushe Alperovitz**, **Reb Yosef Klyne** and **Reb Nochum Greenwald**, and from the YouTube channels of Mayonei Yisroel and Heichal Menachem of Monsey. They play from the archive's own copy, and each links to its file on the Drive or its video on YouTube.
 

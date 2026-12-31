@@ -21,7 +21,7 @@ export async function init(root: ParentNode): Promise<void> {
     if (!r.ok) throw new Error(String(r.status));
     return r.json() as Promise<T>;
   };
-  const search = new NotesSearch((f) => file(`search/${f}`));
+  const search = new NotesSearch((f) => file(`search/${f}`), box.dataset['near']);
   // The search page's own script draws the box and the lists; this one stands between names and recordings.
   await import('./search').then((m) => m.page(root));
   const off = root.querySelector<HTMLElement>('[data-ai-off]');
@@ -55,6 +55,7 @@ export async function init(root: ParentNode): Promise<void> {
     box.replaceChildren(
       h('h2', null, tr('Inside classes', 'בתוך השיעורים')),
       h('p', { class: 'cn-by' }, w(notice().short), ' ', h('a', { href: '/about#ai-notes' }, w(W.about)), ' · ', h('button', { type: 'button', class: 'cn-go', 'data-tlt-ai-go': 'off' }, w(SETTING_WORDS.turnOff))),
+      ...(found.partial ? [h('p', null, tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.'))] : []),
       h('ul', { class: 'recs' }, ...best.filter((x) => x !== null)),
       h('p', null, h('a', { href: `${new URL('/search', base).href}?q=${encodeURIComponent(q)}` },
         tr(`All ${found.total.toLocaleString()} moments in ${found.classes.length.toLocaleString()} classes, in Explore`, `כל ${found.total.toLocaleString()} הקטעים ב־${found.classes.length.toLocaleString()} שיעורים, בסייר`))),

@@ -57,6 +57,7 @@ final class BookChapter {
     required this.recordings,
     required this.opens,
     this.over = const {},
+    this.guidesPack,
   });
 
   /// Permanent, and unique among all the books' chapters.
@@ -79,6 +80,9 @@ final class BookChapter {
   /// Of [recordings], those that are on another chapter (by its [id]), the one
   /// before or after this: they go on into this one, or finish it first.
   final Map<int, String> over;
+
+  /// The file its study guides are in, or null when it has none.
+  final int? guidesPack;
 }
 
 /// A chapter's words, and when each class reads them.
@@ -105,11 +109,37 @@ final class TextLine {
 
 /// A stay of a class on a line. Lines are matched to the class by computer.
 final class Reading {
-  const Reading({required this.start, required this.end, required this.line});
+  const Reading({
+    required this.start,
+    required this.end,
+    required this.line,
+    this.words = const [],
+  });
 
   final Duration start;
   final Duration end;
 
   /// The line's place in [ChapterText.lines].
   final int line;
+
+  /// What of the line it reads when, in the order it is read. Between two of
+  /// them the class explains, or anything else.
+  final List<WordsRead> words;
+}
+
+/// Words of a line, and when a class reads them.
+final class WordsRead {
+  const WordsRead({
+    required this.start,
+    required this.end,
+    required this.from,
+    required this.to,
+  });
+
+  final Duration start;
+  final Duration end;
+
+  /// They are `text.substring(from, to)` of the line's [TextLine.text].
+  final int from;
+  final int to;
 }
