@@ -4,6 +4,7 @@
  "entry_doc": "README.md",
  "files": {
   "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, id, text",
+  "data/ratings/<book>.jsonl": "how hard each chapter or maamar is, from its printed words, by AI: background, complexity, kabbalah, explained, 1 to 3; no text",
   "data/links/*.jsonl": "each chapter's, maamar's and sicha's id and page on chabad.org and chabadlibrary.org; no text",
   "data/follow/classes-*.jsonl": "one row a class on Tanya: status, the file timed, chapters read",
   "data/follow/visits-*.jsonl": "one row a stay on a paragraph: seconds, paragraph, characters, sure",

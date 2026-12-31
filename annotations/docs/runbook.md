@@ -48,6 +48,23 @@ After any stop, `prepare` with a new `--work` folder takes only what is still mi
 
 What the agents are told is [../instructions/rate_notes.md](../instructions/rate_notes.md), and the levels themselves come from [../instructions/common.md](../instructions/common.md), "Ratings", so both kinds of ratings follow one text. To change a level's meaning, change it there and test it as [plan.md](plan.md#v12-ratings-2026-12-31) tells: two readers, the same recordings, apart.
 
+## Ratings for texts
+
+The printed text itself, a chapter or a maamar, has the same four ratings, given from its words and kept apart from those of the classes on it. They are in [../../texts/data/ratings/](../../texts/data/README.md), in this repository: they hold no transcript and no private matter.
+
+```bash
+python3 -I texts/scripts/fetch.py && python3 -I texts/scripts/build_maamarim.py && python3 -I shaarhayichud/scripts/text.py   # the texts, which are not committed
+python3 annotations/scripts/rate_text.py count                                    # how many there are and how many are rated
+python3 annotations/scripts/rate_text.py prepare --work /tmp/t1 --books torah_or  # without --books: every sefer; --sample 8: that many of each
+python3 annotations/scripts/rate_text.py finish --work /tmp/t1
+```
+
+1. `prepare` takes the texts that have no ratings, in the order of the sefer, about 110,000 characters (without points) for each agent. Start an agent of type `transcript-reader` with the same model for each `start` in `tasks.json`, as it stands.
+2. `finish` checks the answers and saves them. Start again the agents it names, if any, and run it again.
+3. To see if two readers agree: `prepare --again --sample 8` with another `--work`, start the agents, then `compare`. It saves nothing.
+
+**Cost, measured 2026-12-31:** about 0.92 subagent tokens for each character. What the agents are told is [../instructions/rate_text.md](../instructions/rate_text.md), with the levels of `common.md`. The trial: [plan.md](plan.md#ratings-of-the-texts-2026-12-31).
+
 ## Notes on Yiddish classes
 
 Their own script and instructions: [notes.md](notes.md#how-they-are-made).
@@ -68,6 +85,7 @@ python3 annotations/scripts/test_annotations.py
 python3 annotations/scripts/test_notes.py
 python3 annotations/scripts/test_check_repo.py
 python3 annotations/scripts/test_rate.py
+python3 annotations/scripts/test_rate_text.py
 ```
 
 They need no network and no model, and include a whole run: a short class, a two-part one, a wrong answer corrected and failed, a rough transcript skipped, and two sessions pushing.

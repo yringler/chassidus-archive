@@ -14,6 +14,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/shaar_hayichud_mitteler-chapters.jsonl` | the chapters of the Mitteler Rebbe's Shaar HaYichud. Its text (Neirot, 2023, through Sefaria, which states no license) and the places in it come from a linked source: [../shaarhayichud/docs/ingest.md](../shaarhayichud/docs/ingest.md) |
 | [docs/follow-roles.md](docs/follow-roles.md) | which chapters a class is on, and which it only refers to, on every sefer; matches too weak to keep; classes refiled by their transcripts |
 | [docs/follow-english.md](docs/follow-english.md) | how English classes are matched on every sefer here: a second transcript by the Hebrew model; what it cost and how accurate it is |
+| `data/ratings/` | how hard each text is to learn, rated by AI from its words: all of Tanya, and 8 texts from each of five other sefarim so far. [How](../annotations/docs/runbook.md#ratings-for-texts) |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |
 | [raw/README.md](raw/README.md) | how to download it again |
 | `source.json` | the npm package the text comes from: its version, pinned, and the hash of its file |

@@ -190,6 +190,15 @@ Asked for by the owner, for recommending a whole class and ordering playlists by
 - **Finished recordings, from their notes.** 17 recordings that had been rated from their transcripts were rated again from their saved notes only. 61 of 68 numbers were ones a transcript reader had given, and none was two levels off. With only the first sentence of each section's gist the result was the same for about half the reading, so that is what `rate.py` shows. `explained` comes out a little high, because the notes are clearer than the class. The first 1,000 were rated the same day; groups of 50 read by 20 agents had nearly the same averages, so the agents did not drift apart.
 - **What this does not show:** both readers are the same model, so they can agree and be wrong. A person who knows the classes should look at a few. The mean for recordings over 90 minutes is tested in code only.
 
+### Ratings of the texts (2026-12-31)
+
+Asked for by the owner: rate the sefer itself from its raw text, as something worth having by itself. The four ratings and their levels are those of v1.2; [rate_text.md](../instructions/rate_text.md) says how to read them for a printed text (the language and the abbreviations never count; `explained` is what the text itself opens up).
+
+- **What there is to rate:** 754 texts of Chassidus whose words we have, 6.78 million characters without points: Tanya 119, Torah Or 153, Likkutei Torah 278, Derech Mitzvosecha 133, Derech Chaim 17, the Mitteler Rebbe's Shaar HaYichud 54. The Rambam and Tehillim are left out: they are not Chassidus, and `kabbalah` says nothing about them. Later maamarim (the Maharash to the Rebbe) and the sichos cannot be rated this way, because we have only links to them.
+- **First batch:** all of Tanya, and 8 from each of the other five, chosen by a fixed rule. 159 texts, 700,449 characters, 7 agents, 644,555 tokens. The other 595 should take about 5.6 million.
+- **Two readers:** 32 of them were read again by other agents who did not see the first ratings. 117 of 128 numbers were the same (`background` 28 of 32, `complexity` 30, `kabbalah` 31, `explained` 28), and none was two levels off.
+- **What this does not show:** both readers are the same model, so they can agree and be wrong. Nobody who knows the sefarim has checked them. In Tanya most chapters get 2 for `background` (93 of 119), so there the other three ratings tell chapters apart better.
+
 ### The chapter beside the transcript (2026-12-23)
 
 The code that finds which chapter of Tanya a class reads also gave one to classes on Torah Or, Likkutei Torah and the Rebbe's maamarim. They use the same set phrases, and four chapters that are full of them came up again and again. The readers did not take the chapter for the subject, so nothing is read again. It cost tokens, and it could have led a misheard word the wrong way.
@@ -330,6 +339,7 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 10 | Rate the class or the text? (2026-12-31) | **Each by itself**, with the same four names. A class can make a hard maamar easy. Texts are a later job, from the printed words |
 | 11 | How good must something made by AI be before it is used? (2026-12-31) | **Good is good enough.** "Perfect is expensive, and impossible. Good has enough value, for something which would otherwise be impossible." So: a small test to catch what is badly off, then use it with the notice, and correct what people report |
 | 12 | Rate the recordings that were finished before v1.2? (2026-12-31) | **Yes, from their notes**, and publish the ratings for playlists and recommendations |
+| 13 | Rate the sefarim themselves? (2026-12-31) | **Yes, from the raw text**: worthwhile by itself, and kept apart from the ratings of classes. A first batch, then the owner looks at the usage before the rest |
 
 ## 10. Main risks
 
