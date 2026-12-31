@@ -57,6 +57,14 @@ class Repo(unittest.TestCase):
         self.put("notes/a.json", '{"text_en": "a", "text_he": "א"}')
         self.assertEqual(K.check(self.repo), ([], 1))
 
+    def test_ratings_missing_from_a_newer_result(self):
+        core = dict(self.core)
+        del core["ratings"]
+        made = dict(self.core["made"], instructions="v1.2-text")
+        R.save(self.repo, QID, NAME.replace("v1.0", "v1.2"), dict(core, made=made), dict(self.items, made=made))
+        self.commit()
+        self.says("v1.2-text", "ratings is missing")
+
     def test_form(self):
         self.second({k: v for k, v in self.core.items() if k != "covers"})
         self.says("sonnet", "covers is missing")

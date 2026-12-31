@@ -47,7 +47,8 @@ def result(lo=0, hi=1200, card=True):
             "card": {"title_en": "t", "title_he": "כ", "line_en": "l", "line_he": "ש", "summary_en": "s", "summary_he": "ס",
                      "questions": [], "translates": None, "assumes_en": None, "assumes_he": None} if card else None,
             "covers": [], "outline": [sect(s, min(s + 300, hi)) for s in range(int(lo), int(hi), 300)],
-            "quality": {"score": 5, "garbled": [], "insufficient": False}}
+            "quality": {"score": 5, "garbled": [], "insufficient": False},
+            "ratings": {"background": 2, "complexity": 1, "kabbalah": 1, "explained": 3}}
     first = int(lo // 10 + 1)
     items = {"moments": [{"kind": "story", "s": first * 10, "e": first * 10 + 30, "quote": f"soul number{first} comes down", "title_en": "a",
                           "title_he": "א", "gist_en": "g", "gist_he": "ג", "teaches_en": None, "teaches_he": None, "ideas": [], "persons": [], "whose": ["teacher"], "adds_en": None, "adds_he": None,
@@ -346,6 +347,34 @@ class Checker(unittest.TestCase):
         self.assertEqual(sum("place_heard" in w for w in warn), 2)
         core["outline"][0]["place_heard"] = 27
         self.assertTrue(any("place_heard" in e for e in C.check(doc(), core, items)[0]))
+
+    def test_ratings_are_asked_from_v1_2_on(self):
+        core, items = result()
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(C.unrated(core, "v1.2-daily"), [])
+        for bad in (0, 4, "2", None, True):
+            core["ratings"]["explained"] = bad
+            self.assertTrue(any("ratings.explained" in e for e in C.check(doc(), core, items)[0]), bad)
+        core["ratings"] = None
+        self.assertEqual(len(C.unrated(core, "v1.2-daily")), 1)
+        del core["ratings"]
+        self.assertEqual(C.check(doc(), core, items)[0], [])            # a result of v1.1
+        self.assertEqual([len(C.unrated(core, v)) for v in ("v1.1-text", "v1.2-text", "v1.10-text", "v2.0-text")], [0, 1, 1, 1])
+        core["quality"]["insufficient"] = True
+        self.assertEqual(C.unrated(core, "v1.2-text"), [])
+
+    def test_the_ratings_of_a_long_recording_are_the_mean_of_its_parts(self):
+        def part(lo, owned, n):
+            core, items = result(lo, owned)
+            core["ratings"] = n and dict.fromkeys(("background", "complexity", "kabbalah", "explained"), n)
+            return lo, owned, core, items
+        self.assertEqual(R.join([part(0, 3000, 1), part(3000, 6000, 2)])[0]["ratings"]["kabbalah"], 2)     # 1.5
+        self.assertEqual(R.join([part(0, 3000, 1), part(3000, 6000, 1), part(6000, 9000, 2)])[0]["ratings"]["kabbalah"], 1)
+        self.assertEqual(R.join([part(0, 3000, None), part(3000, 6000, 3)])[0]["ratings"]["kabbalah"], 3)
+        self.assertIsNone(R.join([part(0, 3000, None)])[0]["ratings"])
+        old = part(0, 3000, None)
+        del old[2]["ratings"]
+        self.assertNotIn("ratings", R.join([old])[0])
 
     def test_a_done_row_stays_done_when_only_the_minor_version_changes(self):
         row = {"qid": "yt:1", "content_id": "a" * 16}
