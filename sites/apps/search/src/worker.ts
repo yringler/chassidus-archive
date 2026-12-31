@@ -7,6 +7,7 @@ import { MAX_TOKENS, MODEL } from './answer';
 import { handle, type Books, type Deps, type Env as AppEnv, type Written } from './app';
 import { Finder, type Catalog, type Taught, type Texts } from './catalog';
 import { embed } from './embed';
+import type { SearchLuach } from './when';
 import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Playlist, type Saved, type Shared, type SharedPlaylist, type Topic, type What } from './ledger';
 
 interface Env extends AppEnv {
@@ -86,6 +87,7 @@ function once<T>(make: (env: Env) => Promise<T>): (env: Env) => Promise<T> {
   };
 }
 const finder = once(async (env) => new Finder(await own<Catalog>(env, 'catalog.json')));
+const luach = once((env) => own<SearchLuach>(env, 'calendar.json'));
 const texts = once((env) => own<Texts>(env, 'texts.json'));
 
 function deps(env: Env, ctx: Ctx): Deps {
@@ -96,6 +98,7 @@ function deps(env: Env, ctx: Ctx): Deps {
     write: (system, user) => write(env.ANTHROPIC_API_KEY ?? '', system, user),
     file: (url) => fetch(url),
     finder: () => finder(env),
+    luach: () => luach(env),
     texts: () => texts(env),
     taught: (file) => own<Taught>(env, `texts${file}`),
     cache: { get: (k) => cache.match(k), put: (k, r) => cache.put(k, r) },

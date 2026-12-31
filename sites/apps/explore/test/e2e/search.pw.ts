@@ -10,9 +10,9 @@ async function near(page: Page): Promise<Hit[]> {
   const x = (await (await page.request.get('/notes/v1/search/index.json')).json()) as { ids: string[]; n: number[] };
   return [100, 200, 300].map((k) => ({ id: x.ids[k]!, i: x.n[k]! - 1 }));
 }
-async function worker(page: Page, o: { hits: Hit[] | null; status?: object; answer?: { status: number; body: object }; saved?: object[] }): Promise<void> {
+async function worker(page: Page, o: { hits: Hit[] | null; meant?: object; status?: object; answer?: { status: number; body: object }; saved?: object[] }): Promise<void> {
   await page.route(`${HOST}/v1/saved`, (r) => r.fulfill({ json: { saved: o.saved ?? [] }, headers: cors }));
-  await page.route(`${HOST}/v1/search**`, (r) => (o.hits ? r.fulfill({ json: { hits: o.hits }, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
+  await page.route(`${HOST}/v1/search**`, (r) => (o.hits ? r.fulfill({ json: { hits: o.hits, ...(o.meant ? { meant: o.meant } : {}) }, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await page.route(`${HOST}/v1/answers`, (r) =>
     r.request().method() === 'POST' ? r.fulfill({ status: o.answer?.status ?? 503, json: o.answer?.body ?? { error: 'failed' }, headers: cors })
     : r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors })
@@ -205,4 +205,19 @@ test('a new answer is saved; a reported one stays, marked, and can be asked agai
   await box.getByRole('button', { name: 'Ask again' }).click();
   await expect(box.getByRole('button', { name: 'Report this answer' })).toBeVisible();
   await expect(box.getByText('Your own copy stays')).toHaveCount(0);
+});
+
+test('a search for this week’s parsha says which one it was, and shows the answer saved under its name', async ({ page }) => {
+  const hits = await near(page);
+  const name = 'What is said in Parshas Shemos?';
+  await worker(page, {
+    hits, status: { why: null, signed_in: true, left: { day: 5, month: 30 } }, meant: { q: name, name: ['Parshas Shemos', 'פרשת שמות'], sids: ['parsha:shemos'], israel: false },
+    saved: [{ id: 3, key: 'k3', at: Date.now(), q: name, reported: false, link: null, paragraphs: [['It begins with the names', 1, '.']], sources: [{ n: 1, id: hits[0]!.id, s: 65, title: ['Source', 'מקור'] }] }],
+  });
+  await page.goto('/search?q=' + encodeURIComponent('What is said in this week’s parsha?'));
+  const line = page.getByTestId('meant');
+  await expect(line).toContainText(`Searched for: ${name} (as read outside Israel)`);
+  await expect(line.getByRole('link', { name: /^All \d+ recordings on Shemos$/ })).toHaveAttribute('href', '/browse?parsha=shemos');
+  await expect(page.getByText('It begins with the names')).toBeVisible();
+  if (process.env['SHOTS']) await page.screenshot({ path: `${process.env['SHOTS']}/meant.png` });
 });

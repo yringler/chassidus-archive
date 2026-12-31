@@ -11,6 +11,7 @@
     "./follow": "./src/follow.ts",
     "./sources": "./src/sources.ts",
     "./normalize": "./src/normalize.ts",
+    "./luach": "./src/luach.ts",
     "./notes-search": "./src/notes-search.ts",
     "./fixtures/*": "./fixtures/*"
   },

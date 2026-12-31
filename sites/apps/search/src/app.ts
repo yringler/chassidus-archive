@@ -22,10 +22,11 @@ import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
 import type { Left, Limits, Playlist, Refusal, Reserved, Saved, Shared, SharedPlaylist, Topic, What } from './ledger';
 import { clock, notesOf, serveMcp } from './mcp';
+import { classesOn, understand, whenOf, type Meant, type Place, type SearchLuach } from './when';
 import { CANDIDATES, choosePrompt, CHOOSE, chosen, keyOf, LANGS, more, next, partOf, type Part, type Pool } from './playlist';
 
 export interface Env {
-  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang: string } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
+  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang?: string; rec?: { $in: string[] } } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
@@ -93,6 +94,8 @@ export interface Deps {
   file(url: string): Promise<Response>;
   /** The Worker's own files (catalog.ts). */
   finder(): Promise<Finder>;
+  /** The days, for questions that depend on them (when.ts). */
+  luach(): Promise<SearchLuach>;
   texts(): Promise<Texts>;
   taught(file: string): Promise<Taught>;
   cache: { get(key: string): Promise<Response | undefined>; put(key: string, r: Response): Promise<void> };
@@ -157,27 +160,54 @@ async function allowed(req: Request, env: Env): Promise<boolean> {
 async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<Near[]> {
   return nearestTo(await deps.embed(q), topK, env);
 }
-/** `lang`: only parts of classes in that language. */
-async function nearestTo(v: number[], topK: number, env: Env, lang?: LangCode): Promise<Near[]> {
+
+/** The question as it is meant now, where it depends on that (when.ts); null for every other question, and when the luach can't be had. */
+async function meantBy(q: string, req: Request, deps: Deps, place = (req as { cf?: Place }).cf): Promise<Meant | null> {
+  try {
+    return understand(q, whenOf(deps.now(), place), await deps.luach());
+  } catch (e) {
+    console.error('luach', e);
+    return null;
+  }
+}
+
+/** Of a class that the catalog has under the very parsha or day, a part a little less near will do. A guess: not measured as `NEAR` was. */
+const NEAR_ON = 0.6;
+
+/** The nearest parts of the classes on what is meant, then the nearest of all. */
+async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps): Promise<Near[]> {
+  const [v, l] = await Promise.all([deps.embed(m.q.toLowerCase()), deps.luach()]);
+  const [on, all] = await Promise.all([
+    Promise.all(classesOn(m, l).map((ids) => nearestTo(v, topK, env, undefined, ids))),
+    nearestTo(v, topK, env),
+  ]);
+  const first = on.flat().sort((a, b) => b.score - a.score).slice(0, topK);
+  const had = new Set(first.map((x) => `${x.id}:${x.i}`));
+  return [...first, ...all.filter((x) => !had.has(`${x.id}:${x.i}`))].slice(0, topK);
+}
+
+/** `lang`: only parts of classes in that language. `rec`: only of these classes. */
+async function nearestTo(v: number[], topK: number, env: Env, lang?: LangCode, rec?: string[]): Promise<Near[]> {
   // Without the values Vectorize only estimates the scores, far too low once the index is large (README.md#cutoff).
-  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(lang ? { filter: { lang } } : {}) });
+  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(lang || rec ? { filter: { ...(lang ? { lang } : {}), ...(rec ? { rec: { $in: rec } } : {}) } } : {}) });
   // For the moment between a section's new text going in and the old one coming out, it is there twice.
   const seen = new Set<string>();
   return matches.flatMap((m) => {
     const at = parseVectorId(m.id);
     const key = at && `${at.id}:${at.i}`;
     const k = m.metadata as Kept | undefined;
-    if (!at || !key || !k || m.score < NEAR || seen.has(key)) return [];
+    if (!at || !key || !k || m.score < (rec ? NEAR_ON : NEAR) || seen.has(key)) return [];
     seen.add(key);
     return [{ ...at, s: k.s, title: titleOf(k), score: Math.round(m.score * 1e4) / 1e4 }];
   });
 }
 
 /** Where a search is kept, whichever way it was asked. A new number leaves behind what was kept before. */
-const placeOf = (q: string): string => `https://search.shiurim.torahlearningtools.com/v1/search?k=2&q=${encodeURIComponent(q)}`;
+const placeOf = (q: string, m: Meant | null): string =>
+  `https://search.shiurim.torahlearningtools.com/v1/search?k=2&q=${encodeURIComponent(m ? m.q.toLowerCase() : q)}${m ? `&on=${encodeURIComponent(m.sids.join())}&il=${m.israel}` : ''}`;
 /** Nothing found is kept for minutes only: it may be the index that is not ready. */
-const found = (hits: Near[]): Response =>
-  json({ hits }, 200, { 'access-control-allow-origin': '*', 'cache-control': hits.length ? 'public, max-age=3600, s-maxage=86400' : 'public, max-age=60, s-maxage=600' });
+const found = (hits: Near[], m: Meant | null): Response =>
+  json({ hits, ...(m ? { meant: m } : {}) }, 200, { 'access-control-allow-origin': '*', 'cache-control': hits.length ? 'public, max-age=3600, s-maxage=86400' : 'public, max-age=60, s-maxage=600' });
 
 async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
   const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id' };
@@ -186,15 +216,17 @@ async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
   // Someone who opened the address to see what it is.
   if (req.method === 'GET' && req.headers.get('accept')?.includes('text/html')) return Response.redirect(env.MCP_GUIDE, 302);
   if (!(await env.MCP_RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success) return json({ error: 'slow_down' }, 429, { ...cors, 'retry-after': '60' });
-  const near = async (text: string): Promise<Near[] | null> => {
+  // The request comes from the AI's maker, not from the reader, so its place says nothing: New York's day, and the parsha outside Israel.
+  const meant = (text: string): Promise<Meant | null> => meantBy(tidy(text), req, deps, {});
+  const near = async (text: string, m: Meant | null): Promise<Near[] | null> => {
     const q = tidy(text).toLowerCase();
     if (q.length < 2 || !env.OPENROUTER_API_KEY) return null;
     try {
-      const had = await deps.cache.get(placeOf(q));
+      const had = await deps.cache.get(placeOf(q, m));
       if (had) return ((await had.json()) as { hits: Near[] }).hits;
       if (!(await deps.books.take('mcp', deps.now(), whole(env.MCP_SEARCHES_DAY)))) return null;
-      const hits = await nearest(q, FOUND, env, deps);
-      deps.waitUntil(deps.cache.put(placeOf(q), found(hits)));
+      const hits = await (m ? nearestOn(m, FOUND, env, deps) : nearest(q, FOUND, env, deps));
+      deps.waitUntil(deps.cache.put(placeOf(q, m), found(hits, m)));
       return hits;
     } catch (e) {
       // The search goes on by words.
@@ -202,7 +234,7 @@ async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
       return null;
     }
   };
-  const r = await serveMcp(req, { near, file: deps.file, finder: deps.finder, texts: deps.texts, taught: deps.taught, notesBase: env.NOTES_BASE, textsBase: env.TEXTS_BASE });
+  const r = await serveMcp(req, { near, meant, file: deps.file, finder: deps.finder, texts: deps.texts, taught: deps.taught, notesBase: env.NOTES_BASE, textsBase: env.TEXTS_BASE });
   const headers = new Headers(r.headers);
   for (const [k, v] of Object.entries(cors)) headers.set(k, v);
   return new Response(r.body, { status: r.status, headers });
@@ -214,13 +246,21 @@ async function search(req: Request, url: URL, env: Env, deps: Deps): Promise<Res
   const q = tidy(url.searchParams.get('q') ?? '').toLowerCase();
   if (q.length < 2) return json({ hits: [] }, 200, open);
   if (!env.OPENROUTER_API_KEY) return json({ error: 'off' }, 503, open);
-  const had = await deps.cache.get(placeOf(q));
-  if (had) return had;
+  const m = await meantBy(tidy(url.searchParams.get('q')!), req, deps);
+  // What is kept is under the parsha's own name; whoever asked for "this week's" keeps it for minutes only.
+  const give = (r: Response): Response => {
+    if (!m) return r;
+    const headers = new Headers(r.headers);
+    headers.set('cache-control', 'private, max-age=300');
+    return new Response(r.body, { status: r.status, headers });
+  };
+  const had = await deps.cache.get(placeOf(q, m));
+  if (had) return give(had);
   if (!(await allowed(req, env))) return json({ error: 'slow_down' }, 429, open);
   try {
-    const r = found(await nearest(q, FOUND, env, deps));
-    deps.waitUntil(deps.cache.put(placeOf(q), r.clone()));
-    return r;
+    const r = found(await (m ? nearestOn(m, FOUND, env, deps) : nearest(q, FOUND, env, deps)), m);
+    deps.waitUntil(deps.cache.put(placeOf(q, m), r.clone()));
+    return give(r);
   } catch (e) {
     console.error('search', e);
     return json({ error: 'failed' }, 503, open);
@@ -383,10 +423,11 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
       return json({ ok: true }, 200, cors);
     }
     // Goes on when the visitor leaves, so that what was spent is written down.
-    const work = answer(q, user, limits, env, deps);
+    const m = await meantBy(q, req, deps);
+    const work = answer(m?.q ?? q, m, user, limits, env, deps);
     deps.waitUntil(work.catch(() => {}));
     const r = await work;
-    return 'error' in r ? no(r.error, r.status) : json(r, 200, cors);
+    return 'error' in r ? no(r.error, r.status) : json({ ...r, ...(m ? { q: m.q } : {}) }, 200, cors);
   } catch (e) {
     console.error('answer', e);
     return no('failed', 503);
@@ -418,13 +459,13 @@ async function tell(q: string, a: Answer, slugs: string[], byAsker: boolean, env
 }
 
 /** `key` names a written answer, to report it by; `id` is the asker's own copy of it, saved at `at`. */
-type Told = Answer & { key?: string; id?: number; at?: number; link?: string | null; left?: Left };
+type Told = Answer & { /** The question as it was meant, which is what it is saved and shared under. */ q?: string; key?: string; id?: number; at?: number; link?: string | null; left?: Left };
 
-async function answer(q: string, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
+async function answer(q: string, m: Meant | null, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
   // What they made public stays as it was when they did: another answer doesn't take its place.
   const kept = (await deps.books.saved(user, deps.now())).find((x) => x.slug !== null && same(x.question) === same(q));
   if (kept) return { ...(JSON.parse(kept.body) as Answer), key: kept.key, id: kept.id, at: kept.at, link: linkOf(kept.slug, env) };
-  const passages = await passagesFor(await nearest(q.toLowerCase(), PASSAGES, env, deps), env, deps);
+  const passages = await passagesFor(await (m ? nearestOn(m, PASSAGES, env, deps) : nearest(q.toLowerCase(), PASSAGES, env, deps)), env, deps);
   if (!passages.length) return { paragraphs: [], sources: [] };
   const text = prompt(q, passages);
   const key = await sha256(JSON.stringify([WRITER, SYSTEM, same(q), passages.map((p) => [p.id, p.i, p.text])]));

@@ -82,11 +82,12 @@ function setup(over: { written?: Written | string; env?: Partial<Env> } = {}) {
     cache: { get: async () => undefined, put: async () => {} },
     finder: async () => ({ at: (id: string) => (rows.includes(id) ? rows.indexOf(id) : undefined), rebbe: (r: number) => rows[r] === 'rebbe', c: { speaker: rows.map((_, k) => k) } }) as unknown as Finder,
     texts: async () => { throw new Error('not here'); },
+    luach: async () => ({ from: '2000-01-01', days: [], names: {}, about: {} }),
     taught: async () => [],
     waitUntil: () => {},
     now: () => Date.parse('2027-01-15T12:00:00Z'),
   };
-  const query = vi.fn(async (_: number[], o: { filter?: { lang: string } }) => ({
+  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string } }) => ({
     matches: [...all.values()].filter((n) => !o.filter || n.lang === o.filter.lang).map((n, k) => ({ id: vectorId(n.id, 1, 0, 'x', n.lang), score: 0.9 - k / 100, metadata: kept(entriesOf(n)[1]!, n) })),
   }));
   const tellUs = vi.fn(async (_: { subject: string; text: string }) => {});
