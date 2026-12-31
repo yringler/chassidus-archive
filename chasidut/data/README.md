@@ -309,7 +309,7 @@ Built by `scripts/upload.py build` from the upload's progress file (`raw/r2_uplo
 | `r2_key` | text | The object's key in bucket `chassidus` (its `r2_layout` key once moved there; a flat staging key `chasidutnet/audio/<id>.mp3` / `a<id>.mp3` before); `""` unless `ok` |
 | `public_url` | text | `https://chassidus.torahlearningtools.com/` + `r2_key`, percent-encoded per segment (`r2keys.public_url`); `""` unless `ok` |
 | `status` | text | `ok` (in R2, verified), `failed` (fetched but refused or not uploaded; retried by the next run), `lost` (neither mp3 nor mp4 alive, or removed from the site before it was copied), `pending` (not yet attempted; never in a committed build) |
-| `method` | text | `copy` (the site's mp3, bytes unchanged), `from_mp4` (mp3 dead: made from the mp4's audio by `ffmpeg_cmd`), `""` (lost) |
+| `method` | text | `copy` (the site's mp3, bytes unchanged), `from_mp4` (mp3 dead or an empty stub: made from the mp4's audio by `ffmpeg_cmd`), `""` (lost) |
 | `bytes` | int | Size of the object |
 | `sha256`, `md5` | text | Of the object (md5 = its R2 ETag) |
 | `duration_s` | float | ffprobe's duration of the object (mp3 demuxer; an estimate for CBR files without a header) |

@@ -125,7 +125,7 @@
  },
  "spoken_lang_method_final":{
   "archive_match":811,
-  "audio_and_teacher":23,
+  "audio_and_teacher":22,
   "audio_check":79,
   "audio_lid":8502,
   "audio_lid_v3":174,
@@ -139,14 +139,14 @@
   "transcript_excerpts":74,
   "transcript_he_yi":63,
   "transcript_read":66,
-  "transcript_words":332
+  "transcript_words":333
  },
  "spoken_lang_audio":{
-  "audio_new":6689,
+  "audio_new":6690,
   "audio_override":170,
   "audio_same":3593,
   "open":1552,
-  "settled":100
+  "settled":99
  },
  "spoken_lang":{
   "en":143,
