@@ -110,7 +110,7 @@ Removed items (items `status` `removed`) keep their rows and keys like any other
 
 ## Stability and relayout
 
-- **A key, once assigned, never changes.** The build reads the committed `data/r2_layout/` and keeps every row as it is (key, folder columns, `layout_version`, `assigned` date). Only items with no row get keys: after a resync, the new items. Their folders reuse the existing spelling of any folder already in the map.
+- **A key, once assigned, never changes.** (One exception: 12911's stub mp3 keeps the old key, and the audio made from its mp4 has a new one, ` from video` before the id; [r2.md](r2.md).) The build reads the committed `data/r2_layout/` and keeps every row as it is (key, folder columns, `layout_version`, `assigned` date). Only items with no row get keys: after a resync, the new items. Their folders reuse the existing spelling of any folder already in the map.
 - Upstream changes (a speaker re-identified, a subcategory remapped, a better name in `layout_names.json`) change only keys assigned after them. To move existing objects, bump `LAYOUT_VERSION`, run `r2_layout.py --relayout` (assigns every key again), review the diff, then `upload.py relocate` and `upload.py build`.
 - A leaf folder that grows past 500 files after its first files were assigned stays flat (its keys cannot move); it is listed in `r2_layout.json` `over_split_size_unsplit`. One that is already split by year keeps splitting. Today no leaf folder holds more than 213 files (`Reb Chaim Shalom Deitch/Or HaTorah`), so none is split.
 

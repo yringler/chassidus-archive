@@ -182,7 +182,7 @@ def test_r2():
         it = items[r['key']]
         assert (r['kind'], r['id']) == (it['kind'], it['id'])
         assert r['status'] in ('ok', 'failed', 'lost'), r['key']
-        want = 'copy' if it['mp3_status'] == 200 else 'from_mp4' if it['mp4_status'] == 200 else ''
+        want = 'copy' if it['mp3_status'] == 200 and not upload.mp3_stub(it) else 'from_mp4' if it['mp4_status'] == 200 else ''
         if it.get('status') == 'removed' and r['status'] == 'lost':   # gone before it was copied
             want = ''
         assert r['method'] == want and (r['status'] == 'lost') == (want == ''), r['key']
@@ -453,6 +453,17 @@ def test_r2_layout_relocate():
             assert [i['key'] for i, _ in todo] == [746]
             ne = up3.entry(it746, 'copy')
             assert ne['r2_key'] == mapped and ne['previous_sha256'] == p[746]['sha256']
+            # an empty stub copied before mp3_stub knew it: made from the mp4 under the map's new key, the stub stays
+            stub = {'key': 746, 'kind': 'video', 'id': 746, 'mp3_status': 200, 'mp3_url': 'u', 'mp3_bytes': e['source_bytes'],
+                    'mp4_status': 200, 'mp4_url': 'v', 'duration_s': 2505}
+            assert upload.population([stub])[0] == [(stub, 'from_mp4')]
+            assert upload.population([dict(stub, duration_s=1)])[0][0][1] == 'copy'
+            assert upload.population([dict(stub, mp4_status=404)])[0][0][1] == 'copy'
+            up4 = upload.Uploader(args, r2=r2, layout={746: 'chasidutnet/deitsch/746 from video (746).mp3'})
+            assert [m for _, m in up4.reconcile([(stub, 'from_mp4')])] == ['from_mp4']
+            ne = up4.entry(stub, 'from_mp4')
+            assert ne['r2_key'] == up4.layout[746] and ne['previous_r2_key'] == mapped and ne['source_url'] == 'v'
+            assert mapped in fake.objs
         finally:
             upload.PROGRESS, upload.RAW = old
 

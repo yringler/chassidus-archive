@@ -58,7 +58,7 @@ function setup(over: Partial<Env> = {}) {
     books: { take } as unknown as Deps['books'],
     embed: vi.fn(async () => [1]),
     write: vi.fn(),
-    file: vi.fn(async (u: string) => (files.has(u) ? Response.json(files.get(u)) : new Response('', { status: 404 }))),
+    file: vi.fn(async (u: string) => (files.has(u) ? Response.json(files.get(u)) : new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }))),
     finder: vi.fn(async () => new Finder(catalog)),
     texts: async () => texts,
     taught: async (f: string) => taught.get(f)!,
