@@ -19,7 +19,7 @@ import type { Left, Limits, Refusal, Reserved } from './ledger';
 import { notesOf, serveMcp } from './mcp';
 
 export interface Env {
-  INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
+  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
@@ -120,7 +120,8 @@ async function allowed(req: Request, env: Env): Promise<boolean> {
 }
 
 async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<Near[]> {
-  const { matches } = await env.INDEX.query(await deps.embed(q), { topK, returnValues: false, returnMetadata: 'all' });
+  // Without the values Vectorize only estimates the scores, far too low once the index is large (README.md#cutoff).
+  const { matches } = await env.INDEX.query(await deps.embed(q), { topK, returnValues: true, returnMetadata: 'all' });
   // For the moment between a section's new text going in and the old one coming out, it is there twice.
   const seen = new Set<string>();
   return matches.flatMap((m) => {
@@ -133,10 +134,11 @@ async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<N
   });
 }
 
-/** Where a search is kept, whichever way it was asked. */
-const placeOf = (q: string): string => `https://search.shiurim.torahlearningtools.com/v1/search?q=${encodeURIComponent(q)}`;
+/** Where a search is kept, whichever way it was asked. A new number leaves behind what was kept before. */
+const placeOf = (q: string): string => `https://search.shiurim.torahlearningtools.com/v1/search?k=2&q=${encodeURIComponent(q)}`;
+/** Nothing found is kept for minutes only: it may be the index that is not ready. */
 const found = (hits: Near[]): Response =>
-  json({ hits }, 200, { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600, s-maxage=86400' });
+  json({ hits }, 200, { 'access-control-allow-origin': '*', 'cache-control': hits.length ? 'public, max-age=3600, s-maxage=86400' : 'public, max-age=60, s-maxage=600' });
 
 async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
   const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'mcp-protocol-version, mcp-session-id' };
