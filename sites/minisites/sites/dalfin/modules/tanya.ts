@@ -1,6 +1,6 @@
 /**
- * `/tanya/`: his Tanya classes by part, each part with its chapters as cells (`section`), and the classes the data gives
- * no part by month. `/tanya/:part/`: one part, a group per chapter with the chapter's page on the Tanya site.
+ * `/tanya/`: his Tanya classes by part, each part with its chapters as cells (`section`), then the few the data gives no
+ * part, by month. `/tanya/:part/`: one part, a group per chapter with the chapter's page on the Tanya site.
  * params (index): intro: {he,en}; parts: [{key, work}] in display order; `key` is also the part's path on the Tanya site
  */
 import type { RecordingDetail } from '@tlt/data/types';
@@ -31,7 +31,9 @@ function chapters(ctx: SiteCtx, p: Part): [string, RecordingDetail[]][] {
   return [...m].sort((a, b) => rank(a[0]) - rank(b[0])).map(([s, rs]) => [s, rs]);
 }
 
-const GENERAL_LABEL = { en: 'The Tanya class, chapter not given yet', he: 'שיעור התניא, הפרק עדיין לא מצוין' };
+const GENERAL_LABEL = { en: 'Classes on no one part', he: 'שיעורים שאינם על חלק מסוים' };
+/** A section with no number (the title page, the introductions): its cell is a wide one, with its name. */
+const named = (ctx: SiteCtx, s: string): boolean => !/^\d+$/.test(ctx.sectionKey(s));
 
 const mod: ModuleDef = {
   name: 'site:tanya',
@@ -52,13 +54,13 @@ const mod: ModuleDef = {
       const href = (k: string) => `${ctx.base}/tanya/${k}/`;
       const box = parts(ctx).map((p) => {
         const rows = partRows(ctx, p.key);
-        const cells = chapters(ctx, p).filter(([s]) => s).map(([s, rs]) => `<li><a href="${href(p.key)}#c-${ctx.sectionKey(s)}"><span class="df-ch">${ctx.sectionKey(s)}</span><span class="df-cn" data-n="${rs.length}">${num(rs.length)}</span></a></li>`).join('');
-        return `<section class="df-part"><h2><a href="${href(p.key)}">${ctx.subjectHtml(p.work)}</a></h2><p class="df-note">${ctx.statsHtml(rows)}</p><ol class="df-cells">${cells}</ol></section>`;
+        const cells = chapters(ctx, p).filter(([s]) => s).map(([s, rs]) => `<li${named(ctx, s) ? ' class="df-wide"' : ''}><a href="${href(p.key)}#c-${ctx.sectionKey(s)}"><span class="df-ch">${named(ctx, s) ? ctx.subjectHtml(s) : ctx.sectionKey(s)}</span><span class="df-cn" data-n="${rs.length}">${num(rs.length)}</span></a></li>`).join('');
+        return `<section class="df-part"><h2><a href="${href(p.key)}">${ctx.subjectHtml(p.work)}</a></h2><p class="df-note">${ctx.statsHtml(rows)}</p><ol class="df-chips">${cells}</ol></section>`;
       }).join('');
       const n = new Set([...gen, ...parts(ctx).flatMap((p) => partRows(ctx, p.key))]).size; // a class on two parts is in both
       if (n !== all.length) throw new Error(`dalfin /tanya/: parts hold ${n} of ${all.length} classes`);
-      const g = `<section class="df-part"><h2><a href="${href(GENERAL)}">${ctx.b(GENERAL_LABEL)}</a></h2><p class="df-note">${ctx.statsHtml(gen)}</p><p>${ctx.b({ en: 'The long run of the class from the start of 2023, by the month it was posted.', he: 'הרצף הארוך של השיעור מתחילת 2023, לפי חודש הפרסום.' })}</p></section>`;
-      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all))}${intro(ctx, params(route))}${g}<div class="df-parts">${box}</div>`;
+      const g = `<section class="df-part"><h2><a href="${href(GENERAL)}">${ctx.b(GENERAL_LABEL)}</a></h2><p class="df-note">${ctx.statsHtml(gen)}</p><p>${ctx.b({ en: 'Classes on Tanya as a whole, by the month they were posted.', he: 'שיעורים על ספר התניא בכללותו, לפי חודש הפרסום.' })}</p></section>`;
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all))}${intro(ctx, params(route))}<div class="df-parts">${box}${gen.length ? g : ''}</div>`;
     }
     const p = parts(ctx).find((x) => x.key === page.data);
     const rows = partRows(ctx, page.data);

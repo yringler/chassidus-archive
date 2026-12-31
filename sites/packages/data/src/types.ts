@@ -1773,6 +1773,8 @@ export type SeriesNameMethod = 'transcript' | 'hm_path' | 'otzer_work_lang' | 't
   | 'source'
   // a run of videos whose titles state their place in it ("Maamar Zochor 1934 #5"): its name in fields_map.json `course` (2026-12-27)
   | 'title_map'
+  // recordings of one subject put together by hand from their titles, where the channel has no playlist for them: <source>/data/by_hand.json (2026-12-31)
+  | 'hand'
   // a copied source's series of videos (2026-12-26): its playlist's title less its teacher
   | 'playlist';
 
