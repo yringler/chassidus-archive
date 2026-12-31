@@ -12,16 +12,22 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { entriesOf, type NotesSearchIndex } from '@tlt/data/notes-search';
 import type { RecordingNotes } from '@tlt/data/types';
-import { DIMS, embed, kept, sectionText, vectorId, type Kept } from './embed';
+import { DIMS, embed, FILTERS, kept, oldVectorId, sectionText, vectorId, type Kept } from './embed';
 
 const NOTES = resolve(import.meta.dirname, '../../../dist/notes/v1');
 const INDEX = 'shiurim-notes';
 const BATCH = 64;
 const AT_ONCE = 8;
+/** Vectors Vectorize gives back in one call. */
+const READ = 20;
+/** Cloudflare allows an account 1,200 calls in five minutes. */
+const ROUND_MS = 2500;
 
 export interface Section {
   text: string;
   kept: Kept;
+  /** The id of the same vector without its language. */
+  was: string;
 }
 /** Every section to be found, by its id in the index. The recordings are those the word search has. */
 export function sections(notes: Iterable<RecordingNotes>): Map<string, Section> {
@@ -30,9 +36,9 @@ export function sections(notes: Iterable<RecordingNotes>): Map<string, Section> 
     entriesOf(n).forEach((e, i) => {
       const text = sectionText(e);
       if (!text) return;
-      const id = vectorId(n.id, i, e.s, text);
+      const id = vectorId(n.id, i, e.s, text, n.lang);
       if (Buffer.byteLength(id) > 64) throw new Error(`${id} is over the 64 bytes a vector's id can have`);
-      out.set(id, { text, kept: kept(e) });
+      out.set(id, { text, kept: kept(e, n.lang), was: oldVectorId(n.id, i, e.s, text) });
     });
   return out;
 }
@@ -78,6 +84,8 @@ async function main(argv: string[]): Promise<void> {
     return cf<{ config: { dimensions: number; metric: string } }>('', post({ name: INDEX, description: 'Sections of the class notes (sites/apps/search)', config: { dimensions: DIMS, metric: 'cosine' } }));
   });
   if (about.config.dimensions !== DIMS || about.config.metric !== 'cosine') throw new Error(`the index ${INDEX} has ${about.config.dimensions} dimensions and ${about.config.metric}`);
+  const known = new Set((await cf<{ metadataIndexes: { propertyName: string }[] }>(`/${INDEX}/metadata_index/list`)).metadataIndexes.map((x) => x.propertyName));
+  for (const propertyName of FILTERS) if (!known.has(propertyName)) await cf(`/${INDEX}/metadata_index/create`, post({ propertyName, indexType: 'string' }));
   if (makeOnly) return;
 
   const have = new Set<string>();
@@ -92,21 +100,45 @@ async function main(argv: string[]): Promise<void> {
   const why = doubt(want, have);
   if (why && !argv.includes('--force')) throw new Error(`${why}: nothing was changed (--force to go on)`);
 
-  const key = add.length ? need('OPENROUTER_API_KEY') : '';
-  for (let at = 0; at < add.length; at += BATCH * AT_ONCE) {
-    const part = add.slice(at, at + BATCH * AT_ONCE);
-    const batches = Array.from({ length: Math.ceil(part.length / BATCH) }, (_, k) => part.slice(k * BATCH, (k + 1) * BATCH));
-    const lines = (await Promise.all(batches.map(async (ids) => {
-      const vs = await again(() => embed(ids.map((id) => want.get(id)!.text), key, AbortSignal.timeout(60_000)));
-      return ids.map((id, k) => JSON.stringify({ id, values: vs[k]!.map((x) => Number(x.toFixed(6))), metadata: want.get(id)!.kept }));
-    }))).flat();
+  const put = async (vectors: { id: string; values: number[] }[]): Promise<void> => {
+    if (!vectors.length) return;
+    const lines = vectors.map((v) => JSON.stringify({ id: v.id, values: v.values.map((x) => Number(x.toFixed(6))), metadata: want.get(v.id)!.kept }));
     const form = new FormData();
     form.append('vectors', new File([lines.join('\n')], 'vectors.ndjson', { type: 'application/x-ndjson' }));
     await again(() => cf(`/${INDEX}/upsert`, { method: 'POST', body: form }));
-    console.log(`added ${Math.min(at + part.length, add.length)} of ${add.length}`);
+  };
+
+  // The same text under another id is read back and put in again: embedding everything anew would use up the key's month.
+  // Once no index has the old ids, this and `was` can go.
+  const copied = new Set<string>();
+  const copies = add.filter((id) => have.has(want.get(id)!.was));
+  for (let at = 0; at < copies.length; at += READ * AT_ONCE) {
+    const round = new Promise((r) => setTimeout(r, ROUND_MS));
+    const got = (await Promise.all(chunks(copies.slice(at, at + READ * AT_ONCE), READ).map(async (ids) => {
+      const old = new Map(ids.map((id) => [want.get(id)!.was, id]));
+      const vs = await again(() => cf<{ id: string; values: number[] }[]>(`/${INDEX}/get_by_ids`, post({ ids: [...old.keys()] })));
+      return vs.flatMap((v) => (v.values?.length === DIMS && old.has(v.id) ? [{ id: old.get(v.id)!, values: v.values }] : []));
+    }))).flat();
+    await put(got);
+    for (const v of got) copied.add(v.id);
+    console.log(`copied ${copied.size} of ${copies.length}`);
+    await round;
+  }
+
+  const fresh = add.filter((id) => !copied.has(id));
+  const key = fresh.length ? need('OPENROUTER_API_KEY') : '';
+  for (let at = 0; at < fresh.length; at += BATCH * AT_ONCE) {
+    const part = fresh.slice(at, at + BATCH * AT_ONCE);
+    await put((await Promise.all(chunks(part, BATCH).map(async (ids) => {
+      const vs = await again(() => embed(ids.map((id) => want.get(id)!.text), key, AbortSignal.timeout(60_000)));
+      return ids.map((id, k) => ({ id, values: vs[k]! }));
+    }))).flat());
+    console.log(`added ${at + part.length} of ${fresh.length}`);
   }
   for (let at = 0; at < drop.length; at += 1000) await again(() => cf(`/${INDEX}/delete_by_ids`, post({ ids: drop.slice(at, at + 1000) })));
 }
+
+const chunks = <T>(xs: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, k) => xs.slice(k * n, (k + 1) * n));
 
 async function again<T>(f: () => Promise<T>, tries = 4): Promise<T> {
   for (let k = 1; ; k++) {

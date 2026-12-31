@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { NoteEntry } from '@tlt/data/notes-search';
-import type { TextPair } from '@tlt/data/types';
+import type { LangCode, TextPair } from '@tlt/data/types';
 
 export const MODEL = 'google/gemini-embedding-2';
 /** The model gives 3,072 numbers and is trained so that the first ones can stand alone; Vectorize takes 1,536 at most. */
@@ -24,16 +24,22 @@ export interface Kept {
   s: number;
   en?: string;
   he?: string;
+  /** The language the class is in: playlists ask for the languages a person understands (`FILTERS`). */
+  lang?: LangCode;
 }
-export const kept = (e: NoteEntry): Kept => ({ s: e.s, ...(e.title[0] ? { en: e.title[0] } : {}), ...(e.title[1] ? { he: e.title[1] } : {}) });
+/** What a query can be narrowed by. Vectorize knows it only of vectors that were put in after it was told so. */
+export const FILTERS = ['lang'] as const;
+export const kept = (e: NoteEntry, lang: LangCode): Kept => ({ s: e.s, lang, ...(e.title[0] ? { en: e.title[0] } : {}), ...(e.title[1] ? { he: e.title[1] } : {}) });
 export const titleOf = (k: Kept): TextPair => [k.en ?? null, k.he ?? null];
 
 /**
- * `<recording>:<entry>:<hash of its second and text>`, at most 64 bytes. The hash is the whole bookkeeping: a section that
+ * `<recording>:<entry>:<hash of its language, second and text>`, at most 64 bytes. The hash is the whole bookkeeping: a section that
  * changed has another id, so the ids that are in the index tell what is to be added and what taken out.
  */
-export const vectorId = (id: string, i: number, s: number, text: string): string =>
-  `${id}:${i}:${createHash('sha256').update(`${MODEL}/${DIMS}/${s}\n${text}`).digest('hex').slice(0, 8)}`;
+export const vectorId = (id: string, i: number, s: number, text: string, lang: LangCode): string => hashed(id, i, `${MODEL}/${DIMS}/${lang}/${s}\n${text}`);
+/** The id it had until 2027, when the index did not know the language (sync.ts copies those over). */
+export const oldVectorId = (id: string, i: number, s: number, text: string): string => hashed(id, i, `${MODEL}/${DIMS}/${s}\n${text}`);
+const hashed = (id: string, i: number, of: string): string => `${id}:${i}:${createHash('sha256').update(of).digest('hex').slice(0, 8)}`;
 
 export function parseVectorId(v: string): { id: string; i: number } | null {
   const m = /^(.+):(\d+):[0-9a-f]{8}$/.exec(v);

@@ -67,7 +67,7 @@ function setup(over: Partial<Env> = {}) {
     now: () => 0,
   };
   const env = {
-    INDEX: { query: async () => ({ matches: [{ id: vectorId('a', 1, 10, sectionText(part)!), score: 0.8, metadata: kept(part) }] }) },
+    INDEX: { query: async () => ({ matches: [{ id: vectorId('a', 1, 10, sectionText(part)!, 'he'), score: 0.8, metadata: kept(part, 'he') }] }) },
     RATE: { limit: async () => ({ success: true }) }, MCP_RATE: { limit: async () => ({ success: true }) },
     MCP_SEARCHES_DAY: '7', NOTES_BASE: 'https://n/', TEXTS_BASE: 'https://t', MCP_GUIDE: 'https://home/ai', OPENROUTER_API_KEY: 'k', ...over,
   } as unknown as Env;
