@@ -141,6 +141,8 @@
     position: absolute;
     inset: 0 0 -8rem;
     z-index: -2;
+    /* It hangs over the section below, and took the clicks on its links. */
+    pointer-events: none;
     -webkit-mask-image: linear-gradient(#000 55%, transparent);
     mask-image: linear-gradient(#000 55%, transparent);
     background:
