@@ -19,7 +19,7 @@ To look at every language, approved or not: `python3 annotations/scripts/public.
 The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. Nobody writes their own.
 
 - **`lead` (bold) and `full`**: a page or panel of notes, before the first text AI wrote. A quiet box, never folded, with no close button: a shared link lands there, and a remembered click would hide it from the next person.
-- **`short`**, with a link to the archive's `/about#ai-notes`: tight places. Explore's outline has it above the list. A list of results or stories has it once, over the first one.
+- **`short`**, with a link to the archive's `/about#ai-notes`: tight places. Explore's outline has it above the list. A list of results or stories has it once, over the first one. The archive's search page, with three titles and nothing more, has a lighter line of its own ([below](#search)).
 - **`rough`** recordings, whose transcript is poor, get a stronger sentence in both.
 - A line of these texts that stands away from the notice carries the label **AI** (`NOTES_WORDS.ai` read aloud): the part being heard, a result, the "AI notes" button of a row.
 - Page titles, descriptions for search engines and `AudioObject` data hold none of these texts.
@@ -53,6 +53,12 @@ Rules behind the table:
 ## Search
 
 `/search` in explore finds the questions, the outline's parts and the moments that stand alone, and plays each from its second. The archive's search page shows the three best, with a link to the rest, counted the same way.
+
+On the archive's page (the owner, 2026-12-31; two UX agents on the words and the places):
+
+- **One status line for both searches**, names and titles, and inside classes. "Nothing found" is said only when both have finished with nothing. With finds only inside classes: "No class titles or names match. These moments inside classes may help."
+- **A light notice** over the three, which are only a time and a title each: `NOTES_WORDS.titles`, not `notice()`. AI did write the titles, so it still says so.
+- **The way to an answer**, under them: "Want a written answer? … Ask for an answer with AI", to explore's `/search?q=` with the search filled in, where the visitor presses the button. It is there only when explore will have an answer to give: the search went by meaning, and `GET /v1/answers` says one can be written now (not switched off, nor used up). "You'll need to sign in" is for whoever isn't.
 
 - **The index** is made by the data build from the published notes only, so nothing that is held can be found: `packages/data/src/notes-search.ts`, files in `dist/notes/v1/search/`. The words are in alphabetical shards of about 200 KB (70 KB sent), so a search loads one or two for each word. Explore hosts it for both sites.
 - **How much of the archive it covers** is said on the page, as a share and a bar: the recordings in the index of all the archive counts (`of` in `search/index.json`, written by the data build), so it grows with the notes. With it, how long it will take and how to help pay for it (the owner, 2026-12-30); the family app leaves the asking out.

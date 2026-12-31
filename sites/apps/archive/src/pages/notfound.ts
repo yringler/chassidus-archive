@@ -15,7 +15,7 @@ export default definePage<null>({
       main:
         `<h1>${ctx.ui('Page not found', 'הדף לא נמצא')}</h1>` +
         `<p>${ctx.ui('There is no page at this address. Try the search, or one of the ways in:', 'אין דף בכתובת זו. נסו את החיפוש, או אחת מדרכי הכניסה:')}</p>` +
-        `<form action="/search" method="get" role="search"><label for="nf-q">${ctx.ui(...S.searchPlaceholder)}</label> <input id="nf-q" type="search" name="q" dir="auto"> <button type="submit">${ctx.ui(...S.search)}</button></form>` +
+        `<form class="tlt-search" action="/search" method="get" role="search"><label for="nf-q">${ctx.ui(...S.searchPlaceholder)}</label> <input id="nf-q" type="search" name="q" dir="auto"> <button type="submit">${ctx.ui(...S.search)}</button></form>` +
         `<ul><li><a href="/">${ctx.ui(...S.home)}</a></li><li><a href="/speakers">${ctx.ui(...S.speakers)}</a></li><li><a href="/seforim">${ctx.ui(...S.seforim)}</a></li><li><a href="/calendar">${ctx.ui(...S.calendar)}</a></li><li><a href="/series">${ctx.ui(...S.series)}</a></li></ul>`,
     }),
 });

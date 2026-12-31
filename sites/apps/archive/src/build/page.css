@@ -53,9 +53,11 @@
     flex: 1 1 14rem;
     max-inline-size: 22rem;
   }
+  /* No margin: Web Awesome sets a field that follows its label 8px lower, and this label is not seen. */
   .site-search input {
     flex: 1;
     min-inline-size: 0;
+    margin: 0;
   }
   .site-search button svg {
     vertical-align: -0.125em;
@@ -274,6 +276,34 @@
     list-style: none;
     background: var(--wa-color-surface-default, Canvas);
     box-shadow: 0 4px 12px #0003;
+  }
+  /* The box of /search and of the 404 page: the field and its button on one line. */
+  .tlt-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-xs);
+    max-inline-size: 44rem;
+  }
+  .tlt-search > label {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .tlt-search > input {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .tlt-search + ul {
+    margin-block-start: var(--wa-space-s);
+  }
+  /* What AI wrote among the results, and the way to an answer (client/inside.ts) */
+  .in-by {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .in-ask a {
+    display: inline-block;
+    padding-block: var(--wa-space-2xs);
   }
   [data-search-page] > button[hidden],
   .tlt-sugg[hidden] {

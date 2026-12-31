@@ -1,12 +1,13 @@
 /**
  * inside.js: on /search, the three best moments inside classes, and a link to all of them in explore, which has the whole
- * search (docs/transcript-features.md#search). `[data-inside]` holds explore's folder of class notes; the page has it only
+ * search (docs/transcript-features.md#search), and the way to an answer written by AI, which explore gives (its
+ * Answer.svelte). That is offered only where explore will have one. `[data-inside]` holds explore's folder of class notes; the page has it only
  * in a build with notes. The index and the texts are read from there, a file at a time.
  */
 import { NotesSearch, entriesOf, type EntryHit } from '@tlt/data/notes-search';
 import type { RecordingNotes } from '@tlt/data/types';
-import { MOMENT_KIND, NOTES_WORDS as W, notice, type Words } from '@tlt/ui/notes';
-import { NOTES_EVENT, notesMode, SETTING_WORDS } from '@tlt/ui/notes-setting';
+import { MOMENT_KIND, NOTES_WORDS as W, type Words } from '@tlt/ui/notes';
+import { NOTES_EVENT, notesMode } from '@tlt/ui/notes-setting';
 import { dur, h, tr } from './util';
 
 const BEST = 3;
@@ -23,11 +24,17 @@ export async function init(root: ParentNode): Promise<void> {
   };
   const search = new NotesSearch((f) => file(`search/${f}`), box.dataset['near']);
   // The search page's own script draws the box and the lists; this one stands between names and recordings.
-  await import('./search').then((m) => m.page(root));
+  const page = await import('./search');
+  page.page(root);
   const off = root.querySelector<HTMLElement>('[data-ai-off]');
   root.querySelector('.tlt-ents')?.after(box, ...(off ? [off] : []));
   const input = root.querySelector<HTMLInputElement>('[data-search-page] input[type=search]');
   if (!input) return;
+
+  /** Whether an answer can be written now, and if the visitor is signed in. Asked once, when there is something to offer. */
+  let answers: Promise<{ why: string | null; signed_in: boolean } | null> | undefined;
+  const status = () =>
+    (answers ??= fetch(`${box.dataset['near']}/v1/answers`, { credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
   let seq = 0;
   const w = (x: Words): string => tr(x[0], x[1]);
@@ -39,6 +46,10 @@ export async function init(root: ParentNode): Promise<void> {
     if (off) off.hidden = !q;
     const found = q && !isOff ? await search.find(q).catch(() => null) : null;
     if (mine !== seq) return;
+    const none = tr('No class titles or names match.', 'אין התאמה בכותרות או בשמות.');
+    page.inside(q, isOff ? none
+      : !found ? `${none} ${tr('Search inside classes is not available right now.', 'החיפוש בתוך השיעורים אינו זמין כעת.')}`
+      : found.total ? `${none} ${tr('These moments inside classes may help.', 'אולי הקטעים האלה, מתוך השיעורים, יעזרו.')}` : '');
     box.hidden = !found?.total;
     if (!found?.total) return;
     const best = await Promise.all(found.classes.slice(0, BEST).map(async (c): Promise<HTMLElement | null> => {
@@ -52,15 +63,24 @@ export async function init(root: ParentNode): Promise<void> {
         kind ? h('small', null, ` ${w(kind)}`) : null);
     }));
     if (mine !== seq) return;
+    const all = `${new URL('/search', base).href}?q=${encodeURIComponent(q)}`;
     box.replaceChildren(
       h('h2', null, tr('Inside classes', 'בתוך השיעורים')),
-      h('p', { class: 'cn-by' }, w(notice().short), ' ', h('a', { href: '/about#ai-notes' }, w(W.about)), ' · ', h('button', { type: 'button', class: 'cn-go', 'data-tlt-ai-go': 'off' }, w(SETTING_WORDS.turnOff))),
+      h('p', { class: 'in-by' }, w(W.titles), ' ', h('a', { href: '/about#ai-notes' }, w(W.about)), ' · ', h('button', { type: 'button', class: 'cn-go', 'data-tlt-ai-go': 'off' }, tr('Turn off AI notes', 'כיבוי סיכומי ה-AI'))),
       ...(found.partial ? [h('p', null, tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.'))] : []),
       h('ul', { class: 'recs' }, ...best.filter((x) => x !== null)),
-      h('p', null, h('a', { href: `${new URL('/search', base).href}?q=${encodeURIComponent(q)}` },
+      h('p', null, h('a', { href: all },
         tr(`All ${found.total.toLocaleString()} moments in ${found.classes.length.toLocaleString()} classes, in Explore`, `כל ${found.total.toLocaleString()} הקטעים ב־${found.classes.length.toLocaleString()} שיעורים, בסייר`))),
     );
     void import('./ai').then((m) => m.wire());
+    const can = found.meaning && (await status());
+    if (mine !== seq || !can || can.why) return;
+    box.append(
+      h('p', { class: 'in-ask' },
+        tr('Want a written answer? AI can write one from what is said in the classes, with links to its sources.', 'רוצים תשובה כתובה? AI יכול לכתוב אותה לפי הנאמר בשיעורים, עם קישורים למקורות.'), h('br'),
+        h('a', { href: all }, tr('Ask for an answer with AI', 'לבקש תשובה של AI')),
+        can.signed_in ? null : h('small', null, ` ${tr('Free. You’ll need to sign in.', 'ללא תשלום. נדרשת התחברות.')}`)),
+    );
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener('input', () => {
