@@ -116,7 +116,7 @@ In Hebrew, put U+200E before a handle such as `@chassidus`, or the @ lands on th
 
 ## 7. Plan for the resync
 
-Assume the owner will resync in about 6 months, from a fresh clone (`raw/` captures will be gone). Before calling an ingest done:
+Updates run through [`resync/`](resync/README.md) and its `/resync` skill, which decide what is due and how often. **Add the new source to `resync/sources.json`.** Assume a resync starts from a fresh clone (`raw/` captures will be gone). Before calling an ingest done:
 
 - an incremental update that uses the **committed data** as its baseline (new ids, removed or moved items, edited rows, replaced media);
 - a committed `data/sync_state.json` with the scrape point every source shares (below), plus first and last seen dates per item;

@@ -1,0 +1,12 @@
+{
+ "project": "resync",
+ "subject": "Tooling: which sources are due for an update, what is new in them, and which track (2 weeks, 2 months, yearly) each belongs on",
+ "entry_doc": "README.md",
+ "files": {
+  "sources.json": "every source: project, kind, where it runs, track, gaps, and the rules for moving between tracks",
+  "scripts/resync.py": "status, check, plan, tracks",
+  "scripts/test_resync.py": "offline tests of the rules",
+  "data/checks/": "one JSONL file per source, a line per check",
+  "../.claude/skills/resync/SKILL.md": "the order of work for a run"
+ }
+}
