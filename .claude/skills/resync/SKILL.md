@@ -35,6 +35,8 @@ python3 drive-sync/scripts/sync.py --project P --dry-run              # `new` sh
 python3 drive-sync/scripts/sync.py --project P --no-crawl --max-gb 40 # again the next day if it stops at the limit
 ```
 
+The log says how many archive probes it has (`archive probes: … here`). They are what a new file is compared with. At 0 the comparison still works, but it hears only about a dozen recordings a file and misses copies that were trimmed differently: say so in the pull request, and run `drive-sync/scripts/recheck.py --project P` once there are probes. A file marked `archive_error` was not compared with everything: find the host that failed, then recheck.
+
 Then, for a copied Drive (`"audio_mode": "copy"` in `P/sync.json`; not gurari or baras), turn the new files into archive data and give them their keys ([r2-layout.md](../../../drive-sync/docs/r2-layout.md#the-move)):
 
 ```sh
