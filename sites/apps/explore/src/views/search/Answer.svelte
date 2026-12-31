@@ -11,7 +11,7 @@
   import Share from './Share.svelte';
   import { ask, back, report, status, until, type Answer, type Failure, type Refusal, type Saved, type Status } from './answer';
 
-  let { q, saved, focus, page = false, written = $bindable(false), onask, onsaved, onreported, onlink }: {
+  let { q, saved, focus, page = false, written = $bindable(false), onask, onleave, onsaved, onreported, onlink }: {
     q: string;
     saved: Saved | null;
     /** Opened from the list of questions: the answer takes the focus. */
@@ -22,6 +22,8 @@
     written?: boolean;
     /** The question is being sent. */
     onask?: () => void;
+    /** On /ask: the visitor goes to the search instead, with the question. */
+    onleave?: () => void;
     onsaved: (s: Saved) => void;
     onreported: (key: string) => void;
     /** The answer of this id was made public, or with null taken down. */
@@ -124,6 +126,9 @@
   }
 </script>
 
+<!-- The other choice, as in the app: the classes alone, which needs no account. The question stays in the address, for the way back. -->
+{#snippet noAi()}<a class="go" href={q ? `/search?q=${encodeURIComponent(q)}` : '/search'} onclick={() => onleave?.()}>{tr('Search without AI answer', 'חיפוש בלי תשובת AI')}</a>{/snippet}
+
 {#if now || answer}
   <section class="ans" data-testid="answer" aria-label={tr('Answer with AI', 'תשובה של AI')} aria-busy={busy}>
     {#if answer}
@@ -175,14 +180,15 @@
       </div>
     {:else if signedOut}
       {#if page}
-        <a class="go main" href={signIn}>{tr('Sign in to get an answer', 'להתחבר כדי לקבל תשובה')}</a>
+        <div class="do"><a class="go main" href={signIn}>{tr('Sign in to get an answer', 'להתחבר כדי לקבל תשובה')}</a> {@render noAi()}</div>
         <p class="note">{tr('Free, a few answers a day. Your question will be waiting when you come back.', 'ללא תשלום, כמה תשובות ביום. השאלה תחכה לכם כשתחזרו.')}</p>
       {:else}
         <a class="go" href={signIn}>{tr('Sign in for an answer with AI', 'להתחבר כדי לקבל תשובה של AI')}</a>
       {/if}
     {:else if now}
-      <button class={['go', page && 'main']} onclick={go} disabled={busy}>{busy ? tr('Reading the classes…', 'קורא בשיעורים…') : page ? tr('Get an answer', 'לקבלת תשובה') : tr('Answer with AI', 'תשובה של AI')}</button>
-      {#if now.left && !busy}<span class="note">{tr(`${now.left.day} left today`, `נותרו ${now.left.day} היום`)}</span>{/if}
+      <div class="do"><button class={['go', page && 'main']} onclick={go} disabled={busy}>{busy ? tr('Reading the classes…', 'קורא בשיעורים…') : page ? tr('Get an answer', 'לקבלת תשובה') : tr('Answer with AI', 'תשובה של AI')}</button>
+      {#if page}{@render noAi()}{/if}
+      {#if now.left && !busy}<span class="note">{tr(`${now.left.day} AI answers left today`, `נותרו ${now.left.day} תשובות AI היום`)}</span>{/if}</div>
       <p class="note">{tr('The question and its answer are saved for you for 30 days. You can delete them at any time.', 'השאלה והתשובה נשמרות עבורכם 30 יום. תוכלו למחוק אותן בכל עת.')}</p>
       {#if failed}<p class="note" role="status">{failed === 'short' ? tr('Ask in a few words more.', 'שאלו בעוד כמה מילים.') : tr('No answer came. Try again in a moment.', 'לא התקבלה תשובה. נסו שוב בעוד רגע.')}</p>{/if}
     {/if}
@@ -217,6 +223,13 @@
   :global(html.tlt-family) .support {
     display: none;
   }
+  .do {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    margin-block-end: var(--wa-space-2xs);
+  }
   .go {
     display: inline-flex;
     align-items: center;
@@ -233,7 +246,6 @@
     white-space: normal;
   }
   .main {
-    margin-block-end: 0.35rem;
     font-weight: var(--wa-font-weight-semibold);
     color: var(--wa-color-brand-on-loud);
     background: var(--wa-color-brand-fill-loud);
