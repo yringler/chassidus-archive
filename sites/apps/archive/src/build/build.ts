@@ -18,6 +18,7 @@ import { ROUTE_PATH } from './contract';
 import { createCtx } from './ctx';
 import { loadModel } from './model';
 import { contentHash, fileHash, loadUi } from './ui';
+import { writeAppLinks } from './app-links';
 import { writeSitemap, writeHeaders } from './site-files';
 import { validateSample } from './validate';
 import { folderIndex, missingFolders, planFolders, readBuilt, redirectStub, type Built } from './folders';
@@ -235,6 +236,7 @@ export async function buildArchive(args: Args): Promise<void> {
   // 5. Site files
   writeSitemap(args.out, all.filter((x) => x.route.sitemap !== false).map((x) => x.route.path), ctx.abs);
   writeHeaders(args.out, model, ui.snippetHash);
+  writeAppLinks(args.out);
   if (args.copyData) cpSync(args.data, join(args.out, 'data/v1'), { recursive: true });
   lap(`sitemap, _headers${args.copyData ? ', data/v1 copied' : ''}`);
 
