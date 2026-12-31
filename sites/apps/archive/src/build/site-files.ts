@@ -70,6 +70,9 @@ export function writeHeaders(out: string, model: Model, snippetHash: string): vo
       '/data/*',
       '  Cache-Control: public, max-age=300, stale-while-revalidate=86400',
       '  Access-Control-Allow-Origin: *',
+      // Its name says no type, and Apple wants JSON.
+      '/.well-known/apple-app-site-association',
+      '  Content-Type: application/json',
       '/*',
       '  X-Content-Type-Options: nosniff',
       '  Referrer-Policy: strict-origin-when-cross-origin',
