@@ -28,6 +28,7 @@ src/build/       A1: driver, model, ctx, layout, router, sitemap, _headers, asse
   strings.ts       the chrome strings, English and Hebrew
   ui.ts            where the build calls @tlt/ui (CSS layer, fonts, icons, <tlt-player>, language snippet and switch)
   site-files.ts    sitemap.xml + sitemap-<n>.xml, robots.txt, _headers
+  app-links.ts     .well-known/: recording pages open in the phone app, where it is installed
   validate.ts      the sampled html-validate run
   check.ts         the acceptance checks
   page.css         the archive's page layout (header, crumbs, chips, rows), appended to @tlt/ui's archive.css
