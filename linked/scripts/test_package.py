@@ -1,11 +1,9 @@
 """python3 -I linked/scripts/test_package.py      (no network)"""
 import gzip
 import hashlib
-import io
 import json
 import os
 import sys
-import tarfile
 import tempfile
 import unittest
 import unittest.mock
@@ -14,70 +12,6 @@ import urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import package        # noqa: E402
 import rows           # noqa: E402
-
-
-def archive(files, link=None):
-    out = io.BytesIO()
-    with tarfile.open(fileobj=out, mode="w:gz") as tar:
-        for name, body in files.items():
-            m = tarfile.TarInfo(name)
-            m.size = len(body)
-            tar.addfile(m, io.BytesIO(body))
-        if link:
-            m = tarfile.TarInfo(link)
-            m.type, m.linkname = tarfile.SYMTYPE, "/etc/passwd"
-            tar.addfile(m)
-    return out.getvalue()
-
-
-class Fetch(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.was = package.ROOT, package.get
-        package.ROOT = self.tmp.name
-        os.makedirs(os.path.join(self.tmp.name, "src"))
-
-    def tearDown(self):
-        package.ROOT, package.get = self.was
-        self.tmp.cleanup()
-
-    def pin(self, blob, sha=None):
-        package.get = lambda url: blob
-        with open(os.path.join(self.tmp.name, "src", "source.json"), "w") as f:
-            json.dump({"registry": "pub.dev", "package": "p", "version": "1.20260101.1", "sha256": sha or hashlib.sha256(blob).hexdigest()}, f)
-
-    def test_keeps_the_data_and_nothing_else(self):
-        self.pin(archive({"data/v1/a.json": b'{"a": 1}', "lib/p.dart": b"code", "data/../../out": b"x"}, link="data/v1/link"))
-        package.fetch("src")
-        self.assertEqual(package.read("src", "v1/a.json"), {"a": 1})
-        self.assertIsNone(package.read("src", "v1/none.json"))
-        at = package.folder("src")
-        self.assertEqual(sorted(os.listdir(at)), ["SHA256", "data"])
-        self.assertEqual(os.listdir(os.path.join(at, "data", "v1")), ["a.json"])
-        self.assertFalse(os.path.exists(os.path.join(at, "..", "out")))
-
-    def test_another_hash_is_refused_and_what_was_there_stays(self):
-        self.pin(archive({"data/v1/a.json": b"1"}))
-        package.fetch("src")
-        self.pin(archive({"data/v1/a.json": b"2"}), sha="0" * 64)
-        with self.assertRaises(SystemExit):
-            package.fetch("src")
-        self.assertEqual(package.read("src", "v1/a.json"), 1)
-
-    def test_a_new_pin_takes_the_old_files_away(self):
-        self.pin(archive({"data/v1/old.json": b"1"}))
-        package.fetch("src")
-        self.pin(archive({"data/v1/new.json": b"2"}))
-        package.fetch("src")
-        self.assertIsNone(package.read("src", "v1/old.json"))
-        self.assertEqual(package.read("src", "v1/new.json"), 2)
-
-    def test_a_new_pin_keeps_the_rest_of_the_file(self):
-        self.pin(archive({"data/v1/a.json": b"1"}))
-        before = package.pinned("src")
-        with unittest.mock.patch.object(package, "versions", lambda p: ({"2.0.0": "ab" * 32}, "2.0.0")), unittest.mock.patch.object(package, "fetch"):
-            package.main(["pin", "src"])
-        self.assertEqual(package.pinned("src"), {**before, "version": "2.0.0", "sha256": "ab" * 32})
 
 
 class Online(unittest.TestCase):
@@ -151,9 +85,55 @@ class Online(unittest.TestCase):
         with self.assertRaises(SystemExit):
             package.fetch("src")
 
-    def test_it_has_no_version_to_pin(self):
-        with self.assertRaises(SystemExit):
-            package.main(["pin", "src"])
+
+class Lists(Online):
+    """A source whose index files name its files by path."""
+    BASE = "https://site.example/data/v1/"
+    test_the_newest_replaces_what_was_there = test_one_that_cannot_be_read_ends_it_and_leaves_nothing = test_another_format_is_an_error = None
+    test_a_file_missing_while_the_source_is_deployed_is_asked_for_again = None
+
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(self.tmp.name, "src", "source.json"), "w") as f:
+            json.dump({"registry": "online", "url": self.BASE, "schema": 1, "folder": "v1", "files": ["catalog.json"],
+                       "lists": ["study/index.json", "outlines/index.json"], "together": {"outlines/index.json": "outlines"}}, f)
+
+    def serve(self, files, outlines=("outlines/01%20-%20A.mp3.json",), schema=1):
+        files = {"catalog.json": {"schemaVersion": schema, "n": files.get("catalog.json")},
+                 "study/index.json": {"schemaVersion": 1, "series": [{"chapters": [{"path": "study/w/1.json"}]}]}, "study/w/1.json": [1],
+                 "outlines/index.json": {"schemaVersion": 1, "items": [{"path": p, "schema": "x.json"} for p in outlines]}, **{p: {"schemaVersion": 1, "o": p} for p in outlines}}
+        self.served = {self.BASE + p: json.dumps(v).encode() for p, v in files.items()}
+
+    def test_what_the_lists_name_is_read(self):
+        self.serve({"catalog.json": 1})
+        package.fetch("src")
+        self.assertEqual(package.read("src", "v1/study/w/1.json"), [1])
+        self.assertEqual(package.read("src", "v1/outlines.json"), {"outlines": [{"schemaVersion": 1, "o": "outlines/01%20-%20A.mp3.json"}]})
+        self.assertIsNone(package.read("src", "v1/outlines/index.json"))
+        self.assertTrue(package.is_here("src"))
+
+    def test_the_build_changes_with_the_files(self):
+        def build():
+            package.fetch("src")
+            with open(os.path.join(package.folder("src"), "BUILD")) as f:
+                return f.read()
+        self.serve({"catalog.json": 1})
+        one, again = build(), build()
+        self.serve({"catalog.json": 2})
+        self.assertEqual(one, again)
+        self.assertNotEqual(one, build())
+
+    def test_one_that_cannot_be_read_ends_it(self):
+        page = b"<!doctype html>"          # what a site can answer for a file it does not have
+        for bad in (lambda: self.served.pop(self.BASE + "study/w/1.json"), lambda: self.served.update({self.BASE + "study/w/1.json": page}),
+                    lambda: self.serve({}, schema=2), lambda: self.serve({}, outlines=()), lambda: self.serve({}, outlines=("../secret.json",)),
+                    lambda: self.serve({}, outlines=("https://other.example/a.json",))):
+            self.serve({"catalog.json": 1})
+            package.fetch("src")
+            bad()
+            with self.assertRaises(SystemExit):
+                package.fetch("src")
+            self.assertFalse(package.is_here("src"))
 
 
 class Rows(unittest.TestCase):

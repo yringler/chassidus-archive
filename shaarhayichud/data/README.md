@@ -1,6 +1,6 @@
 # data/
 
-Built by `../scripts/build.py` from the package that `../source.json` pins. Nothing here is written by hand. JSONL shards with a `manifest.json` (format: `otzer/data/README.md`).
+Built by `../scripts/build.py` from what the site serves (`../source.json`). The sites make these rows anew at every build, so the live ones can be newer than the committed ones. Nothing here is written by hand. JSONL shards with a `manifest.json` (format: `otzer/data/README.md`).
 
 | Table | One row | Columns |
 |---|---|---|

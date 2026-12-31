@@ -689,6 +689,9 @@ export interface ClassName {
   source_part_no?: number | null;
 }
 
+/** Where in a recording a chapter that it is on begins, in seconds. */
+export interface SectionStart { sid: Sid; s: number }
+
 /**
  * Which of the times its teacher taught this chapter or maamar a class is from (unified `class_rounds/`). On every class of a
  * thing he taught more than once, whether or not it was renamed (`class_name`). Two classes of one teacher with the same
@@ -743,6 +746,8 @@ export interface RecordingDetail {
   rebbe: Sid[];
   work: Sid[];
   section: Sid[];
+  /** Where each of its chapters begins, in the order of the class; only of a linked source that says so (`<source>/data/starts/`). */
+  section_starts?: SectionStart[];
   parsha: Sid[];
   cal: Sid[];
   year: Sid[];

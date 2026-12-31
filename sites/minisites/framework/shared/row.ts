@@ -30,6 +30,8 @@ export interface RowData {
   n?: number;
   /** Its page of the printed text, when it can be followed there (build/texts.ts). */
   f?: string;
+  /** Where each of its chapters begins: name [en, he] and second. Each is a link that plays the row from there. */
+  c?: [string | null, string | null, number][];
 }
 
 /** Chrome strings the row needs: [en, he]. */
@@ -90,6 +92,10 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
     if (meta.length) meta.push(sep());
     meta.push(h('span', { class: 'ms-row-x' }, ...bi(r.x[0], r.x[1])));
   }
+  const starts = r.p && r.c?.length
+    ? h('span', { class: 'ms-row-meta ms-row-at' }, ...r.c.map(([en, he, s]) =>
+        h('a', { href: `${r.r}?t=${Math.floor(s)}`, 'data-ms-seek': s, 'data-ms-for': r.id }, ...bi(en, he), ' ', h('bdi', { dir: 'ltr' }, clock(Math.floor(s))))))
+    : null;
   const links: Child[] = [];
   if (r.k && r.p) links.push(h('a', { class: 'ms-row-src', href: r.k, rel: 'noopener', target: '_blank' }, ...bi(L.source[0], L.source[1])));
   links.push(h('a', { class: 'ms-row-more', href: r.r }, ...bi(L.details[0], L.details[1])));
@@ -123,6 +129,7 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
       { class: 'ms-row-main' },
       h('span', { class: 'ms-row-t', dir: 'auto' }, r.t),
       meta.length ? h('span', { class: 'ms-row-meta' }, ...meta) : null,
+      starts,
     ),
     h('span', { class: 'ms-row-links' }, ...links),
   );

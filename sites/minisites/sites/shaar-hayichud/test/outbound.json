@@ -37,7 +37,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 459,
+  "distinct": 72,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1010519",
    "https://archive.shiurim.torahlearningtools.com/r/1010520",
@@ -49,7 +49,6 @@
  "source_links": {
   "texts.shiurim.torahlearningtools.com": 54,
   "video.chasidut.net": 37,
-  "www.sefaria.org": 1,
-  "www.shaarhayichudresources.com": 388
+  "www.sefaria.org": 1
  }
 }

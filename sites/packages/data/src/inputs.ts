@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type ClassRound, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SiteConfig, type SpeakerRole, type SpeakerSiteKind, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
+import { DRIVE_SRCS, type DriveSrc, type AudioPolicy, type AudioStatus, type CalRole, type ClassDate, type ClassKind, type ClassName, type ClassRound, type FillMethod, type HemshechPlace, type HmEvent, type Lesson, type Occasion, type SectionStart, type SiteConfig, type SpeakerRole, type SpeakerSiteKind, type StatedDateMethod, type TanyaChapter, type TanyaCycle, type TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -1165,6 +1165,8 @@ export interface DriveProject {
   r2: Dataset<DriveR2>;
   /** Of a linked source that has a teacher twice on one chapter: which time a class is from. No rows in the others. */
   rounds: Dataset<UClassRound>;
+  /** Of a linked source: from which second a class is on each of its chapters, where it says so. No rows in the others. */
+  starts: Dataset<{ qid: string; starts: SectionStart[] }>;
   /** The channel's playlists, their titles as the channel has them; no rows for a source with no channel. */
   playlists: Dataset<{ pn: number; title: string }>;
   /** Series that were joined into another (`series_retired.json`, from `fields_map.json`); empty when there are none. */
@@ -1484,6 +1486,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       hemshechMaamarim: optDs(`../${src}/data/hemshech_maamarim`),
       r2: optDs(`../${src}/data/r2`),
       rounds: optDs(`../${src}/data/rounds`),
+      starts: optDs(`../${src}/data/starts`),
       playlists: optDs(`../${src}/data/youtube/playlists`),
       seriesRetired: existsSync(join(sitesRoot, `../${src}/data/series_retired.json`))
         ? json<{ retired: DriveSeriesRetired[] }>(`../${src}/data/series_retired.json`).retired : [],
