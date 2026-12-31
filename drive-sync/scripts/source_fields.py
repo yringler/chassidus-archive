@@ -751,6 +751,26 @@ def chapter_letter(m, leaf):
     return x[x.lastindex].lower() if x else ""
 
 
+def falls(mem):
+    """How often the number in the title goes down from one numbered recording to the next."""
+    n = [r["part_no"] for r in mem if r["part_no"]]
+    return sum(b < a for a, b in zip(n, n[1:]))
+
+
+def told_order(mem):
+    """A playlist in the order he gave the classes, where its own order is not: many are listed newest first, or in none.
+    The numbers in the titles are the test. Where nearly every recording has a number of its own, they are the order too, the
+    unnumbered last; elsewhere it is the upload day. A playlist whose numbers this does not mend stays as it is, and so does
+    one that mostly goes by chapters."""
+    if 2 * sum("title_chapter" in r["subject_methods"].values() for r in mem) > len(mem):
+        return mem
+    nums = [r["part_no"] for r in mem if r["part_no"]]
+    day = sorted(reversed(mem), key=lambda r: (r["date_ceiling"] or "", r["part_no"] or 0))
+    if 10 * len(set(nums)) >= 9 * len(mem):
+        day.sort(key=lambda r: r["part_no"] or 10 ** 6)
+    return day if falls(day) < falls(mem) else mem
+
+
 def series_of(name, rows, W, stats, labels, series_names):
     """A series is a folder's files by one teacher (`folder_speaker`), in order: chapter, part, class day, file name. A folder with one
     file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event."""
@@ -776,6 +796,8 @@ def series_of(name, rows, W, stats, labels, series_names):
         if course:                  # a run of classes in the order he gave them; the parts of one upload day by their numbers
             mem.sort(key=lambda r: (r["date_ceiling"] or "", r["part_no"] or 0, natural(r["path"])))
         video = all(r["video_id"] for r in mem)
+        if video and not course:
+            mem = told_order(mem)
         for i, r in enumerate(mem, 1):
             r["series_key"], r["series_method"], r["series_pos"] = skey, "title_course" if course else "playlist_speaker" if video else "folder_speaker", i
         sids = sorted(set.intersection(*[set(r["subject_methods"]) for r in mem]))

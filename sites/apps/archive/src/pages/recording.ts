@@ -152,6 +152,11 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail, line = ''): { html: 
   const { pb, track } = trackOf(model, ctx, r, next, prev);
   const first = pb.sources[0];
   const meta: string[] = [];
+  // where each of its chapters begins: plays from there in place (client/seek.ts), or opens the page at it
+  if (first) for (const { sid, s } of r.section_starts ?? []) {
+    const at = model.subject(sid), t = Math.floor(s);
+    if (at) meta.push(`<a href="?t=${t}" data-seek="${t}" data-rec="${ctx.esc(r.id)}">${ctx.label(at)} <bdi dir="ltr">${ctx.duration(t)}</bdi></a>`);
+  }
   // a linked source plays from its own host, which the audio policy counts with ours (../../../../../linked/README.md)
   if (first) meta.push(`<span>${srcUi(ctx, r.src === 'emunas' || r.src === 'shaarhayichud' ? r.src : first.src, 'Playing from ', 'מושמע מ')}</span>`);
   if (first && pb.download)

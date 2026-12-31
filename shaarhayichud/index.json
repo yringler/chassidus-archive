@@ -4,7 +4,7 @@
  "entry_doc": "README.md",
  "facts": {
   "site": "https://www.shaarhayichudresources.com/",
-  "package": "shaar_hayichud_snapshot on pub.dev; version and hash in source.json",
+  "source": "www.shaarhayichudresources.com/data/v1, read at every build of the sites; the address is in source.json",
   "classes": 399,
   "hours": 142.6,
   "with_notes": 328,
@@ -22,7 +22,7 @@
   {"path": "data/series/", "about": "the four series"},
   {"path": "data/rounds/", "about": "which of Rabbi Walters's two recordings of chapters 1, 2 and 10 a class is from"},
   {"path": "data/follow/", "about": "where in the text 282 classes are, second by second"},
-  {"path": "scripts/build.py", "about": "makes data/ from the package"},
-  {"path": "scripts/text.py", "about": "makes the text of the sefer from the package"}
+  {"path": "scripts/build.py", "about": "makes data/ from what the site serves"},
+  {"path": "scripts/text.py", "about": "makes the text of the sefer from the same files"}
  ]
 }

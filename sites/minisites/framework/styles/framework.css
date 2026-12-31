@@ -95,6 +95,9 @@
 :where(.ms-row-main) { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
 :where(.ms-row-t) { overflow-wrap: anywhere; }
 :where(.ms-row-meta) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: flex; flex-wrap: wrap; align-items: baseline; }
+/* Where each chapter of the class begins (shared/row.ts). */
+:where(.ms-row-at) { gap: 0 1.25em; }
+:where(.ms-row-at a) { color: var(--wa-color-text-link); padding-block: 0.35em; }
 :where(.ms-row-links) { display: flex; gap: var(--wa-space-xs); font-size: var(--wa-font-size-xs); white-space: nowrap; }
 :where(.ms-row-links) { align-items: center; }
 :where(.ms-row-links a) { color: var(--wa-color-text-quiet); }

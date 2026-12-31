@@ -33,20 +33,16 @@ describe('notes of a linked source', () => {
   it('stops at a format it does not know', () => expect(() => emunasNotes('d-1', 'en', '', { ...note, version: 2 })).toThrow(/format 2/));
 
   const p = { src: 'emunas', archiveIds: { rows: [{ key: 36, item_id: 'x-1', spoken_lang: 'en' }, { key: 37, item_id: 'x-2', spoken_lang: 'en' }] } } as unknown as DriveProject;
-  it('builds without them, and says so, when the package was not fetched; stops when it is another one', () => {
+  it('builds without them, and says so, when they were not fetched, or not to the end', () => {
     const warnings: string[] = [];
-    put('emunas/source.json', JSON.stringify({ version: '1.20261224.2', sha256: 'aa' }));
+    put('emunas/source.json', JSON.stringify({ registry: 'online', folder: 'v1' }));
+    put('emunas/work/package/data/v1/notes/x-1.json.gzip', gzipSync(JSON.stringify(note)));
     expect(linkedNotes(join(top, 'sites'), p, warnings).size).toBe(0);
     expect(warnings).toHaveLength(1);
-    put('emunas/work/package/SHA256', 'bb');
-    expect(() => linkedNotes(join(top, 'sites'), p, [])).toThrow(/fetch:linked/);
   });
-  it('dates them by the package, and gives a class with none nothing', () => {
-    put('emunas/work/package/SHA256', 'aa');
-    put('emunas/work/package/data/v1/notes/x-1.json.gzip', gzipSync(JSON.stringify(note)));
-    const got = linkedNotes(join(top, 'sites'), p, []);
-    expect([...got.keys()]).toEqual(['d-10']);
-    expect(got.get('d-10')?.made).toBe('2026-12-24');
+  it('gives a class with none nothing', () => {
+    put('emunas/work/package/BUILD', 'aa');
+    expect([...linkedNotes(join(top, 'sites'), p, []).keys()]).toEqual(['d-10']);
   });
   it('finds its places in the text only where they are', () => {
     const texts = join(top, 'texts');
