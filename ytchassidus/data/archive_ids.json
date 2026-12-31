@@ -373,20 +373,20 @@
    "work_year":106
   },
   "join":{
-   "existing":1086,
-   "new":4392,
+   "existing":1088,
+   "new":4390,
    "none":7314
   },
   "courses":2633
  },
  "names":{
-  "":1,
+  "":2,
   "none":34,
   "panel":34,
   "several_names":40,
   "subject":11,
   "surname_only":31,
-  "unknown":28
+  "unknown":27
  },
  "probable_cleared":279,
  "event":{
@@ -410,7 +410,7 @@
   "quality_stub":78,
   "reupload":47,
   "same_speaker_differs":3,
-  "speaker_name_unmatched":82,
+  "speaker_name_unmatched":81,
   "speaker_several":109,
   "title_work_differs":40
  },

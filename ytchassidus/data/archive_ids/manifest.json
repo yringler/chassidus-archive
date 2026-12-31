@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":12792,
- "bytes":19612344,
+ "bytes":19612354,
  "fields":[
   "key","video_id","unified_speaker_id","unified_speaker_method","speaker_method","co_speakers","speaker_title","speaker_title_method","speaker_name","new_speaker","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece",
   "subject_methods","subject_method","playlist_pn","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method","spoken_lang","spoken_lang_method","spoken_lang_catalog","spoken_lang_catalog_method","spoken_lang_held",
@@ -50,7 +50,7 @@
   {"file":"ids-005592-005765.jsonl","rows":174,"key_min":5592,"key_max":5765,"bytes":261555,"sha256":"3c34c7d7f9a751e8907fc8ab7674c433c67ea65b84d2f47b099b54140603ef5c"},
   {"file":"ids-005766-005936.jsonl","rows":171,"key_min":5766,"key_max":5936,"bytes":260364,"sha256":"b1abf0376662e82e25d70eb0d6be7f76ef096c35ab7336bd3129feca3bc7d9ba"},
   {"file":"ids-005937-006105.jsonl","rows":169,"key_min":5937,"key_max":6105,"bytes":261758,"sha256":"c79b4110a511e3a98e7540bd76c69b52d5d970a965b500c017bb7006d1242b45"},
-  {"file":"ids-006106-006273.jsonl","rows":168,"key_min":6106,"key_max":6273,"bytes":261214,"sha256":"68755b3dc3b5ab61abe0714d8336e250737348eda50c4d8a6cc8a93a278c40ea"},
+  {"file":"ids-006106-006273.jsonl","rows":168,"key_min":6106,"key_max":6273,"bytes":261224,"sha256":"1d3a063ca00dff8a7fe89bf752124e39c6b3cba6beec09d3f501cbe6531b492e"},
   {"file":"ids-006274-006440.jsonl","rows":167,"key_min":6274,"key_max":6440,"bytes":261081,"sha256":"8362fcecc7d0d64512ed97fc98943c7516edef80716a5356d1d1a97f8636b58e"},
   {"file":"ids-006441-006611.jsonl","rows":171,"key_min":6441,"key_max":6611,"bytes":261044,"sha256":"262c66a0d921cef4d2d30afbde82af0f61e5caea7e02fcb14f2e101feca956bb"},
   {"file":"ids-006612-006782.jsonl","rows":171,"key_min":6612,"key_max":6782,"bytes":260854,"sha256":"ba661de38e65ecc34eb31e5e0e5793057f124508435b233991743f9bfcebf103"},

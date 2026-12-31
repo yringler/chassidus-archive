@@ -4,6 +4,7 @@
 {"key":28860381878,"rid":1013012,"code":"otzer_no_speaker","detail":"class 13012 'פרק ל - חלק א'' has no speaker; file: פרק-ל-חלק-א","suggested_speaker_id":null,"tier":"B"}
 {"key":29178872464,"rid":1004150,"code":"otzer_id3_artist_conflict","detail":"ID3 artist 'rabbi chaim s deutch' is speaker 58 on 820 of 823 files; this file is 36","suggested_speaker_id":58,"tier":"B"}
 {"key":46173676628,"rid":48800,"code":"hm_filename_names_other_speaker","detail":"author 60; file name names shalom_charitonov (speaker 25): 01-podo_besholom_5726_page_116_reb_shalom_charitonov_mr508_part_1","suggested_speaker_id":25,"tier":"B"}
+{"key":47050143268,"rid":26500,"code":"same_bytes_different_author","detail":"items 26500 (author 218, file names 217), 49219 (author 217, file names 217)","suggested_speaker_id":null,"tier":"B"}
 {"key":69876514128,"rid":48925,"code":"hm_filename_names_other_speaker","detail":"author 77; file name names yoel_kahn (speaker 8): 02-venacha_oluv_5714_page_171_reb_yoel_kahn_mr518_part_2","suggested_speaker_id":8,"tier":"B"}
 {"key":71426185864,"rid":1012926,"code":"otzer_no_speaker","detail":"class 12926 'שער בלאט' has no speaker; file: 1-שער-בלאט","suggested_speaker_id":null,"tier":"B"}
 {"key":73568252679,"rid":48801,"code":"hm_filename_names_other_speaker","detail":"author 60; file name names shalom_charitonov (speaker 25): 02-podo_besholom_5726_page_116_reb_shalom_charitonov_mr508_part_2","suggested_speaker_id":25,"tier":"B"}
