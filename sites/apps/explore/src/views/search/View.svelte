@@ -226,7 +226,8 @@
   {#if answers && !off && q && (mine || (res && found?.total && found.meaning))}
     <div data-ai-part>
       <Answer {q} saved={mine} focus={opened !== null && opened === mine?.id} onsaved={(x) => (saved = withSaved(x, saved))}
-        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true } : x)))} />
+        onlink={(id, link) => (saved = saved.map((x) => (x.id === id ? { ...x, link } : x)))}
+        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true, link: null } : x)))} />
     </div>
   {/if}
 

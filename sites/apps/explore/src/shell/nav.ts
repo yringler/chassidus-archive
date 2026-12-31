@@ -22,5 +22,6 @@ export const VIEW_TITLE: Record<ViewName, Bilingual> = {
   stories: { en: 'Stories', he: 'סיפורים' },
   search: { en: 'Search', he: 'חיפוש' },
   ask: { en: 'Ask the classes', he: 'שאלו את השיעורים' },
+  shared: { en: 'An answer from the classes', he: 'תשובה מתוך השיעורים' },
   queue: { en: 'Queue', he: 'תור' },
 };

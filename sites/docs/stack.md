@@ -11,7 +11,7 @@ Markers and path conventions as in [concept-static.md](concept-static.md). Cloud
 | `shiurim-home` | landing | none | `dist/home/` | under 30 |
 | `shiurim-collections` | mini-site collection | a small script for calendar redirects and themed 404s | `dist/mini/` | **[E]** about 9,000 pages ([concept-minisites.md](concept-minisites.md)) |
 
-- **[V]** "Requests to static assets are free and unlimited"; only requests that run a Worker script are billed or counted against the Free plan's 100,000 requests a day. So three of the four Workers have no script at all, and their traffic costs nothing on any plan. The fourth runs its script only for a few redirect and not-found paths.
+- **[V]** "Requests to static assets are free and unlimited"; only requests that run a Worker script are billed or counted against the Free plan's 100,000 requests a day. So three of the four Workers have no script at all, and their traffic costs nothing on any plan. The fourth runs its script only for a few redirect and not-found paths. (Since 2026-12-31 explore has a script too, for the pages of public answers alone, `/a/*`.)
 - **[V]** Limits per Worker version: 20,000 files on Workers Free, 100,000 on Workers Paid (Wrangler 4.34.0 or later), 25 MiB per file, 100 `_headers` rules, 2,000 static + 100 dynamic `_redirects`.
 - **[V]** A static asset answers a `Range` request with `200` and the whole file, not `206`. Audio is therefore never served from a Worker's assets; it stays on R2 and the source hosts, which do support ranges.
 

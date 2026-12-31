@@ -31,6 +31,14 @@ export interface Saved {
   question: string;
   body: string;
   reported: boolean;
+  /** What its public page is known by; null while it is theirs alone. */
+  slug: string | null;
+}
+/** What anybody with the link can read. */
+export interface Shared {
+  at: number;
+  question: string;
+  body: string;
 }
 export type Reserved = { ok: true; use: number; left: Left } | { ok: false; why: Refusal };
 
@@ -58,6 +66,9 @@ export class Ledger {
     sql.exec('CREATE TABLE IF NOT EXISTS reports (key TEXT PRIMARY KEY, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL)');
     // `same`: the question in the form that is alike for all ways to write it, so that asking again doesn't list it twice.
     sql.exec('CREATE TABLE IF NOT EXISTS saved (id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT NOT NULL, same TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL, reported INTEGER NOT NULL DEFAULT 0, UNIQUE (user, same))');
+    // Of the ones that are public. The table is older than the column.
+    if (![...sql.exec('PRAGMA table_info(saved)')].some((c) => c['name'] === 'slug')) sql.exec('ALTER TABLE saved ADD COLUMN slug TEXT');
+    sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS saved_slug ON saved (slug)');
     sql.exec('CREATE TABLE IF NOT EXISTS tally (what TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (what, day))');
   }
 
@@ -117,10 +128,10 @@ export class Ledger {
 
   /**
    * Somebody reported an answer: it is put aside to be read, and nobody is given it again. Whoever saved it keeps their
-   * copy, and the one who reported it has it marked. The answer, or null when it is not here or was reported before.
+   * copy, and the one who reported it has it marked, and no longer public. The answer, or null when it is not here or was reported before.
    */
   report(key: string, now: number, question: string, user: string): string | null {
-    const [own] = [...this.#sql.exec('UPDATE saved SET reported = 1 WHERE user = ? AND key = ? AND at > ? RETURNING body', user, key, now - KEEP_SAVED)];
+    const [own] = [...this.#sql.exec('UPDATE saved SET reported = 1, slug = NULL WHERE user = ? AND key = ? AND (at > ? OR slug IS NOT NULL) RETURNING body', user, key, now - KEEP_SAVED)];
     const [shared] = [...this.#sql.exec('SELECT body FROM answers WHERE key = ?', key)];
     // Their own copy first: since they got it, another may have been written under the same key.
     const body = own?.['body'] ?? shared?.['body'];
@@ -135,14 +146,45 @@ export class Ledger {
   save(user: string, same: string, key: string, now: number, question: string, body: string): number {
     this.#sql.exec('DELETE FROM saved WHERE user = ? AND same = ?', user, same);
     const [r] = [...this.#sql.exec('INSERT INTO saved (user, same, key, at, question, body) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', user, same, key, now, question, body)];
-    this.#sql.exec('DELETE FROM saved WHERE user = ?1 AND id NOT IN (SELECT id FROM saved WHERE user = ?1 ORDER BY id DESC LIMIT ?2)', user, MOST_SAVED);
+    this.#sql.exec('DELETE FROM saved WHERE user = ?1 AND slug IS NULL AND id NOT IN (SELECT id FROM saved WHERE user = ?1 AND slug IS NULL ORDER BY id DESC LIMIT ?2)', user, MOST_SAVED);
     return Number(r!['id']);
   }
 
-  /** A person's answers, the last asked first. */
+  /** A person's answers, the last asked first. A public one is there as long as it is public, or they couldn't take it down. */
   saved(user: string, now: number): Saved[] {
-    return [...this.#sql.exec('SELECT id, key, at, question, body, reported FROM saved WHERE user = ? AND at > ? ORDER BY id DESC', user, now - KEEP_SAVED)]
-      .map((r) => ({ id: Number(r['id']), key: String(r['key']), at: Number(r['at']), question: String(r['question']), body: String(r['body']), reported: r['reported'] === 1 }));
+    return [...this.#sql.exec('SELECT id, key, at, question, body, reported, slug FROM saved WHERE user = ? AND (at > ? OR slug IS NOT NULL) ORDER BY id DESC', user, now - KEEP_SAVED)]
+      .map((r) => ({ id: Number(r['id']), key: String(r['key']), at: Number(r['at']), question: String(r['question']), body: String(r['body']), reported: r['reported'] === 1, slug: typeof r['slug'] === 'string' ? r['slug'] : null }));
+  }
+
+  /**
+   * Makes a person's answer public under `slug`, until they take it down, delete it or close their account. The slug it
+   * has, which is the old one when it was public already; null when there is no such answer, or they reported it.
+   */
+  share(user: string, id: number, now: number, slug: string): string | null {
+    const [r] = [...this.#sql.exec('UPDATE saved SET slug = coalesce(slug, ?) WHERE user = ? AND id = ? AND reported = 0 AND (at > ? OR slug IS NOT NULL) RETURNING slug', slug, user, id, now - KEEP_SAVED)];
+    return typeof r?.['slug'] === 'string' ? r['slug'] : null;
+  }
+
+  unshare(user: string, id: number): void {
+    this.#sql.exec('UPDATE saved SET slug = NULL WHERE user = ? AND id = ?', user, id);
+  }
+
+  shared(slug: string): Shared | null {
+    const [r] = [...this.#sql.exec('SELECT at, question, body FROM saved WHERE slug = ?', slug)];
+    return r ? { at: Number(r['at']), question: String(r['question']), body: String(r['body']) } : null;
+  }
+
+  /** The public pages that have the answer of this key, whoever made them. */
+  slugs(key: string): string[] {
+    return [...this.#sql.exec('SELECT slug FROM saved WHERE key = ? AND slug IS NOT NULL', key)].map((r) => String(r['slug']));
+  }
+
+  /** Somebody with the link reported a public answer. It stays: anyone can press the button. Null when it is not here or was reported before. */
+  reportShared(slug: string, now: number): Shared | null {
+    const s = this.shared(slug);
+    if (!s || [...this.#sql.exec('SELECT 1 FROM reports WHERE key = ?', `public:${slug}`)].length) return null;
+    this.#sql.exec('INSERT INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', `public:${slug}`, now, s.question, s.body);
+    return s;
   }
 
   /** Deletes one of a person's answers, or all of them. */
@@ -162,7 +204,7 @@ export class Ledger {
   /** Every hour: old answers and reports go, and who asked long ago. */
   tidy(now: number): void {
     this.#sql.exec('DELETE FROM answers WHERE at <= ?', now - KEEP_ANSWER);
-    this.#sql.exec('DELETE FROM saved WHERE at <= ?', now - KEEP_SAVED);
+    this.#sql.exec('DELETE FROM saved WHERE at <= ? AND slug IS NULL', now - KEEP_SAVED);
     this.#sql.exec('DELETE FROM reports WHERE at <= ?', now - KEEP_REPORT);
     this.#sql.exec('UPDATE uses SET user = NULL WHERE user IS NOT NULL AND day < ?', day(now - KEEP_USER));
     this.#sql.exec('DELETE FROM tally WHERE day < ?', day(now - KEEP_USER));
