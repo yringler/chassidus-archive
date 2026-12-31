@@ -34,6 +34,8 @@ export interface Env {
   TEXTS_BASE: string;
   /** What is told about the MCP server to someone who opens its address in a browser. */
   MCP_GUIDE: string;
+  /** Answers are written only when this is `on`. Search does not depend on it. */
+  ANSWERS?: string;
   MONTH_USD: string;
   DAY_USD: string;
   USER_DAY: string;
@@ -201,7 +203,7 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
   if (req.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
   if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
-  if (!env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
+  if (env.ANSWERS !== 'on' || !env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
 
   let user: string | null;
   try {
