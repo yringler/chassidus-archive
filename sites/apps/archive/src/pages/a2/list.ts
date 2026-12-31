@@ -370,9 +370,23 @@ function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping,
     const parts = sub ? runsOf(run.rows, sub.key) : [];
     const out: Sec[] = [];
     if (sub && parts.length >= 2 && parts.length <= 40) {
+      // A series with one recording here is no group of its own: three or more of them share one, at the end.
+      const ones = parts.filter((p) => p.key !== '' && p.rows.length === 1);
+      const gather = ones.length >= 3;
       for (const p of parts) {
+        if (gather && ones.includes(p)) continue;
         const h = sub.head(p.key);
         out.push({ id: `${id}-s${p.key || 'none'}`, label: h.replace(/ <span class="count">.*?<\/span>$/, ''), n: p.rows.length, meta: groupMeta(ctx, model, p.rows), links: linksOf(h), body: render ? `<ol class="recs">${p.rows.map((o) => rowHtml(o, run.key)).join('')}</ol>` : '' });
+      }
+      if (gather) {
+        const rs = ones.flatMap((p) => p.rows);
+        out.push({
+          id: `${id}-singles`,
+          label: ctx.ui(`Series with one recording here (${rs.length})`, `סדרות עם הקלטה אחת כאן (${rs.length})`),
+          n: rs.length,
+          meta: groupMeta(ctx, model, rs),
+          body: render ? `<ol class="recs">${ones.map((p) => rowHtml(p.rows[0]!, run.key, { lead: unlink(sub.head(p.key).replace(/ <span class="count">.*?<\/span>$/, '')) })).join('')}</ol>` : '',
+        });
       }
     } else {
       for (let k = 0; k < run.rows.length; k += SPLIT) {

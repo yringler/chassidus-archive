@@ -612,7 +612,9 @@ export function groupInPlace(ctx: SiteCtx, rows: RecordingDetail[], levels: Leve
     const tail = out.splice(15);
     out.push({ key: 'more', label: ctx.t('other'), rows: tail.flatMap((g) => g.rows) });
   }
-  if (out.length > 16) {
+  // So do a dozen or more that nearly all hold one class: a heading for each row says nothing.
+  const lone = !!sp.level.order && out.length >= 12 && out.filter((g) => g.rows.length === 1).length >= 0.8 * out.length;
+  if (out.length > 16 || lone) {
     const want = Math.max(TRIGGER_ROWS / 2, Math.ceil((rows.length - rest.length) / 12));
     const runs: PlaceGroup[] = [];
     let cur: PlaceGroup[] = [];

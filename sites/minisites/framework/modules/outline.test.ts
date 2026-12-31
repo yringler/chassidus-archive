@@ -253,6 +253,12 @@ describe('groupInPlace', () => {
     expect(gs?.map((g) => [g.key, g.rows.length])).toEqual([['5740', 2], ['5741', 4], ['5742', 4], [null, 1]]);
   });
 
+  it('merges a dozen ordered groups of one row each into runs, and keeps them when they hold more', () => {
+    const years = (n: number) => Array.from({ length: 13 }, (_, i) => many(i < 2 ? 4 : n, { year: [`year:${5740 + i}`] })).flat();
+    expect(groupInPlace(ctx, years(1), [level(ctx, 'year')])?.map((g) => g.rows.length)).toEqual([10, 9]);
+    expect(groupInPlace(ctx, years(2), [level(ctx, 'year')])).toHaveLength(13);
+  });
+
   it('still puts small groups of an unordered level in the trailing group', () => {
     const gs = groupInPlace(ctx, [...many(4, { speaker_id: 1 }), ...many(4, { speaker_id: 2 }), ...many(2, { speaker_id: 3 })], [level(ctx, 'speaker')]);
     expect(gs?.map((g) => [g.key, g.rows.length])).toEqual([['1', 4], ['2', 4], [null, 2]]);

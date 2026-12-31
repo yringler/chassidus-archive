@@ -104,7 +104,10 @@ const home: ModuleDef = {
     // The shorter entries by sefer, closed groups under an index (was one long table).
     const sworks = new Map<string | null, Course[]>();
     for (const c of short) sworks.set(c.work, [...(sworks.get(c.work) ?? []), c]);
-    const ssecs: Sec[] = [...sworks].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length).map(([w, cs]) => {
+    // A sefer with one shorter course is no group of its own: three or more of them share one, before "other".
+    const lone = [...sworks].filter(([w, cs]) => w !== null && cs.length === 1);
+    const gather = lone.length >= 3;
+    const ssecs: Sec[] = [...sworks].filter((x) => !gather || !lone.includes(x)).sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length).map(([w, cs]) => {
       const href = w ? seferHref(ctx, w) : null;
       return {
         id: secId('s-', w ? w.replace(/^work:/, '') : 'other'), label: w ? ctx.subjectHtml(w) : ctx.t('other'), count: cs.length,
@@ -112,6 +115,11 @@ const home: ModuleDef = {
         body: courseTable(ctx, cs, { note: false }),
       };
     });
+    if (gather) {
+      const cs = lone.flatMap(([, x]) => x);
+      const at = sworks.has(null) ? ssecs.length - 1 : ssecs.length;
+      ssecs.splice(at, 0, { id: 's-one', label: ctx.b({ en: 'Sefarim with one course', he: 'ספרים עם קורס אחד' }), count: cs.length, body: courseTable(ctx, cs, { note: false }) });
+    }
     const shorter = short.length
       ? `<section class="sr-shorter-s" aria-labelledby="sr-sh-h"><h2 id="sr-sh-h">${ctx.b({ en: 'Shorter courses (10–20 hours), by sefer', he: 'קורסים קצרים יותר (10–20 שעות), לפי ספר' })} <span class="ms-n num">${num(short.length)}</span></h2>${sections(ctx, ssecs, { index: 'list', closed: true })}</section>`
       : '';
