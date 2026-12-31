@@ -1,6 +1,6 @@
 # Catalog size
 
-These are **exact counts** from a full crawl on 2026-12-09/10 (`cache-version` `2026-12-09T10:15:02.972Z` throughout). The data is in [`../../data/`](../../data/README.md) and every number below is recomputed into `data/site/summary.json` by `scripts/build_catalog.py`. How the crawl was done: [`raw/README.md`](../../raw/README.md#full-catalog-captures-c0c5-workraw-read-by-scriptsbuild_catalogpy). The earlier sampling estimates are kept at the end for comparison.
+These are **exact counts** from a full crawl on 2026-12-09/10, before the updates since ([../resync.md](../resync.md) "Runs"; `data/site/summary.json` has today's totals) (`cache-version` `2026-12-09T10:15:02.972Z` throughout). The data is in [`../../data/`](../../data/README.md) and every total below is recomputed into `data/site/summary.json` by `scripts/build_catalog.py`. How the crawl was done: [`raw/README.md`](../../raw/README.md#full-catalog-captures-c0c5-workraw-read-by-scriptsbuild_catalogpy). The earlier sampling estimates are kept at the end for comparison.
 
 ## Counts
 

@@ -10,6 +10,9 @@ Phases (run in order; each resumes from its capture and stops after --max-minute
   c5   HEAD https://media.heichalapp.com/{filePath}{fileName}.mp3 for every item with a file
   cv   record cache-version again (run at the end of the crawl)
 
+or, instead of the phases, `update`: only what is new or changed since the committed data (scripts/update.py,
+docs/resync.md), captured in work/update/ for `build_catalog.py update`.
+
 Captures are append-only JSONL in work/raw/ ({"k","status","t","body"}), checkpoints and logs
 in work/state/. Everything fetched is untrusted data: it is parsed as JSON and never executed.
 Exit status: 0 = phase done, 10 = stopped at --max-minutes (re-launch), 3 = stop guard abort.
@@ -21,8 +24,7 @@ from datetime import datetime, timezone
 
 J = 'https://json.heichalapp.com/'
 M = 'https://media.heichalapp.com/'
-UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
+UA = 'Mozilla/5.0 (compatible; archive-catalog/1.0)'
 LANGS = ('en', 'he', 'yi')
 FINAL = {200, 401, 404}
 BACKOFFS = [30, 60, 120, 240, 480]  # then abort (cap 10 min)
@@ -471,7 +473,11 @@ class Ctx:
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    if sys.argv[1:2] == ['update']:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import update
+        return update.main(sys.argv[2:])
+    ap = argparse.ArgumentParser(epilog='or: update [options], see scripts/update.py')
     ap.add_argument('phase', choices=sorted(PHASES))
     ap.add_argument('--max-minutes', type=float, default=100)
     ap.add_argument('--work', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'work'))

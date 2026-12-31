@@ -124,7 +124,9 @@ def test_committed_tables():
 def test_first_names_spelled_as_the_archive():
     """WORDS' first names agree with the commonest spelling of that word in the HM speakers' names (word aligned,
     at least 2 occurrences). Exceptions are listed with their reason."""
-    exceptions = {'הירש': "HM's one aligned 'Heschel' is a different name (ר' הירש → Heschel by alignment only)"}
+    exceptions = {'הירש': "HM's one aligned 'Heschel' is a different name (ר' הירש → Heschel by alignment only)",
+                  'דובער': "HM shortens it: ר' שלום דובער לוין is 'Reb Sholom Ber Levin' (spelled דוב בער until "
+                           "December 2026, so the words did not align)"}
     seen = collections.defaultdict(collections.Counter)
     for r in _base_speakers():
         if r.get('name_en_method') != 'hm_author' or not r['name_he']:

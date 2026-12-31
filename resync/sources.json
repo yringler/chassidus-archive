@@ -11,8 +11,7 @@
   "why": "resync/README.md, 'The three tracks'"
  },
  "sources": [
-  {"id": "chassidus", "name": "chassidus.com (Heichal Menachem)", "project": "chassidus", "kind": "hm", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31",
-   "gap": "no incremental ingest yet: only a full recapture (about 49,000 requests, 7 hours) followed by unified/'s pipeline"},
+  {"id": "chassidus", "name": "chassidus.com (Heichal Menachem)", "project": "chassidus", "kind": "hm", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
   {"id": "mayonei-drive", "name": "Mayonei Yisroel, Drive", "project": "mayonei", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
   {"id": "heichalmonsey-drive", "name": "Heichal Monsey, Drive", "project": "heichalmonsey", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
   {"id": "klyne-drive", "name": "Rabbi Klyne, Drive", "project": "klyne", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
