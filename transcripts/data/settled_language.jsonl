@@ -400,7 +400,7 @@
 {"qid": "cn:12636", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "cn:12776", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "cn:12778", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
-{"qid": "cn:12911", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "series he:31"}
+{"qid": "cn:12911", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "cn:12920", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "cn:12968", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "cn:12998", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}

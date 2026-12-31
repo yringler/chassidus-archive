@@ -12,27 +12,27 @@
  "built_by":"chasidut/scripts/upload.py",
  "rule":{
   "copy":"mp3 bytes unchanged (no re-encode, no retag); checked: size = source Content-Length, R2 ETag = md5, starts with ID3 or an MPEG frame sync, ffprobe -f mp3 finds an mp3 stream",
-  "from_mp4":"mp3 dead, mp4 live: ffmpeg first audio stream -> mono libmp3lame, 32 kbps / 22050 Hz for uploads to 2013, 64 kbps / 44100 Hz after (the site's own mp3s of that era)",
+  "from_mp4":"mp3 dead or an empty stub (upload.mp3_stub), mp4 live: ffmpeg first audio stream -> mono libmp3lame, 32 kbps / 22050 Hz for uploads to 2013, 64 kbps / 44100 Hz after (the site's own mp3s of that era)",
   "lost":"neither mp3 nor mp4 answered 200 at capture (2026-12-17)"
  },
  "totals":{
   "items":12096,
-  "bytes":188480838897,
-  "gb":188.48,
+  "bytes":188500875471,
+  "gb":188.5,
   "hours":7771.1
  },
  "by_status_method":{
   "ok_copy":{
-   "items":12064,
-   "bytes":187726632219,
+   "items":12063,
+   "bytes":187726628443,
    "gb":187.73,
-   "hours":7744.0
+   "hours":7743.3
   },
   "ok_from_mp4":{
-   "items":32,
-   "bytes":754206678,
-   "gb":0.75,
-   "hours":27.1
+   "items":33,
+   "bytes":774247028,
+   "gb":0.77,
+   "hours":27.8
   },
   "lost":{
    "items":8,
@@ -48,9 +48,9 @@
   "pending":0
  },
  "first_upload":"2026-12-17T20:58:34Z",
- "last_upload":"2026-12-17T23:43:23Z",
- "progress_lines":18225,
- "retried_items":25,
- "worker_seconds":68700,
+ "last_upload":"2026-12-31T03:10:28Z",
+ "progress_lines":12097,
+ "retried_items":0,
+ "worker_seconds":48831,
  "copy_size_differs_from_capture":0
 }

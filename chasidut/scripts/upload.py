@@ -11,6 +11,8 @@ item's mp3 is dead but its mp4 is alive, an mp3 is made from the mp4's audio (me
 
 Population (data/items/): every item with mp3_status 200 -> `copy`; mp3 dead and mp4_status 200 -> `from_mp4`;
 neither -> `lost` (written by `build`, never fetched).
+An mp3 that answers 200 but holds almost nothing (mp3_stub: item 12911) counts as dead. If the stub was already
+copied, the item gets a new key in data/r2_layout/ and the stub's object stays where it is (previous_r2_key).
 
 Key layout: scripts/r2keys.py. A new item goes to its key in data/r2_layout/ (the readable layout map) when the map
 exists and lists it, else to the flat key (chasidutnet/audio/<id>.mp3 for a video item, chasidutnet/audio/a<id>.mp3
@@ -113,11 +115,19 @@ def load_items():
     return shards.read_shards(os.path.join(DATA, 'items'))
 
 
+def mp3_stub(item):
+    """The site's mp3 answers 200 but holds almost nothing while the video is live: under 100 bytes for each second
+    the listing gives (800 bit/s; the site's real mp3s are 4,000 and more). One item: 12911, 3,776 bytes for 41:45."""
+    d, n = item.get('duration_s') or 0, item.get('mp3_bytes')
+    return bool(item.get('mp3_status') == 200 and item.get('mp4_status') == 200 and item.get('mp4_url')
+                and d >= 60 and n is not None and n < d * 100)
+
+
 def population(items):
     """([(item, method)] for copy / from_mp4, [lost items])."""
     work, lost = [], []
     for r in items:
-        if r['mp3_status'] == 200:
+        if r['mp3_status'] == 200 and not mp3_stub(r):
             work.append((r, 'copy'))
         elif r['mp4_status'] == 200 and r['mp4_url']:
             work.append((r, 'from_mp4'))
@@ -307,7 +317,7 @@ class Uploader:
                 self.log(f'progress rebuilt from the R2 manifest: {len(self.progress)} entries')
         present = self.list_sizes()
         todo = []
-        self.recopy = {}
+        self.recopy, self.replaced = {}, {}
         backfilled = 0
         for item, method in work:
             k, key = item['key'], r2keys.target_key(item, self.layout)
@@ -319,6 +329,13 @@ class Uploader:
                 if nm and nb == e.get('source_bytes'):
                     e['source_modified'] = nm
                     backfilled += 1
+            if e and e['status'] == 'ok' and e.get('method') == 'copy' and method == 'from_mp4' and mp3_stub(item):
+                # the stub was copied before the rule knew it: the audio goes beside it, under the map's new key
+                if key == e['r2_key']:
+                    raise SystemExit(f'item {k}: give it a new key in data/r2_layout/; its stub stays at {key}')
+                self.replaced[k] = e
+                todo.append((item, method))
+                continue
             if e and e['status'] == 'ok' and changed_source(item, e):
                 if item.get('status') != 'removed':
                     self.recopy[k] = e
@@ -358,6 +375,9 @@ class Uploader:
         e = self._entry(item, method)
         if prev:   # a changed source: overwrite the object where it is
             e.update(r2_key=prev['r2_key'], previous_sha256=prev.get('sha256', ''))
+        old = getattr(self, 'replaced', {}).get(item['key'])
+        if old:   # a stub: its object stays where it is
+            e.update(previous_r2_key=old['r2_key'], previous_sha256=old.get('sha256', ''))
         return e
 
     def _entry(self, item, method):
@@ -672,7 +692,7 @@ def build():
         'built_by': BY,
         'rule': {'copy': 'mp3 bytes unchanged (no re-encode, no retag); checked: size = source Content-Length, '
                          'R2 ETag = md5, starts with ID3 or an MPEG frame sync, ffprobe -f mp3 finds an mp3 stream',
-                 'from_mp4': "mp3 dead, mp4 live: ffmpeg first audio stream -> mono libmp3lame, 32 kbps / 22050 Hz "
+                 'from_mp4': "mp3 dead or an empty stub (upload.mp3_stub), mp4 live: ffmpeg first audio stream -> mono libmp3lame, 32 kbps / 22050 Hz "
                              "for uploads to 2013, 64 kbps / 44100 Hz after (the site's own mp3s of that era)",
                  'lost': 'neither mp3 nor mp4 answered 200 at capture (2026-12-17)'},
         'totals': tot([r for r in rows if r['status'] == 'ok']),
