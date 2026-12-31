@@ -26,7 +26,7 @@ describe('sections', () => {
     expect(want.size).toBe(1);
     expect(text).toBe('Joy. Joy breaks walls.\nשמחה. שמחה פורצת גדר.');
     expect(parseVectorId(id)).toEqual({ id: 'yt:5', i: 1 });
-    expect(beside).toEqual({ s: 10, lang: 'he', en: 'Joy', he: 'שמחה' });
+    expect(beside).toEqual({ s: 10, lang: 'he', rec: 'yt:5', en: 'Joy', he: 'שמחה' });
     expect(sectionText({ kind: 'ask', s: 0, title: ['a', null], gist: ['b', null], more: [] })).toBeNull();
   });
 
@@ -72,7 +72,7 @@ it('books more than an answer costs', () => {
 function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; matches?: { id: string; score: number }[] } = {}) {
   const n = notes('r1');
   const [id] = [...sections([n]).keys()];
-  const metadata = kept(entriesOf(n)[1]!, 'he');
+  const metadata = kept(entriesOf(n)[1]!, n);
   const stored = new Map<string, string>();
   let mine: { user: string; id: number; key: string; at: number; question: string; body: string; reported: boolean; slug: string | null }[] = [];
   const books = {

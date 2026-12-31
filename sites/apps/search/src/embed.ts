@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { NoteEntry } from '@tlt/data/notes-search';
-import type { LangCode, TextPair } from '@tlt/data/types';
+import type { LangCode, RecordingNotes, TextPair } from '@tlt/data/types';
 
 export const MODEL = 'google/gemini-embedding-2';
 /** The model gives 3,072 numbers and is trained so that the first ones can stand alone; Vectorize takes 1,536 at most. */
@@ -26,10 +26,12 @@ export interface Kept {
   he?: string;
   /** The language the class is in: playlists ask for the languages a person understands (`FILTERS`). */
   lang?: LangCode;
+  /** The recording: a search can be narrowed to the classes that the catalog has on something (a parsha, a day). */
+  rec?: string;
 }
 /** What a query can be narrowed by. Vectorize knows it only of vectors that were put in after it was told so. */
-export const FILTERS = ['lang'] as const;
-export const kept = (e: NoteEntry, lang: LangCode): Kept => ({ s: e.s, lang, ...(e.title[0] ? { en: e.title[0] } : {}), ...(e.title[1] ? { he: e.title[1] } : {}) });
+export const FILTERS = ['lang', 'rec'] as const;
+export const kept = (e: NoteEntry, n: Pick<RecordingNotes, 'id' | 'lang'>): Kept => ({ s: e.s, lang: n.lang, rec: n.id, ...(e.title[0] ? { en: e.title[0] } : {}), ...(e.title[1] ? { he: e.title[1] } : {}) });
 export const titleOf = (k: Kept): TextPair => [k.en ?? null, k.he ?? null];
 
 /**

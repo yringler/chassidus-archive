@@ -38,7 +38,7 @@ export function sections(notes: Iterable<RecordingNotes>): Map<string, Section> 
       if (!text) return;
       const id = vectorId(n.id, i, e.s, text, n.lang);
       if (Buffer.byteLength(id) > 64) throw new Error(`${id} is over the 64 bytes a vector's id can have`);
-      out.set(id, { text, kept: kept(e, n.lang), was: oldVectorId(n.id, i, e.s, text) });
+      out.set(id, { text, kept: kept(e, n), was: oldVectorId(n.id, i, e.s, text) });
     });
   return out;
 }
