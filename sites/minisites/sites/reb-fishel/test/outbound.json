@@ -9,7 +9,7 @@
     "/reb-fishel/404.html",
     "/reb-fishel/about/"
    ],
-   "pages": 92
+   "pages": 94
   },
   {
    "href": "/maamarim/m/27a90e0672/",
@@ -118,12 +118,12 @@
     "/reb-fishel/404.html",
     "/reb-fishel/about/"
    ],
-   "pages": 92
+   "pages": 94
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 606,
+  "distinct": 622,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11713",
    "https://archive.shiurim.torahlearningtools.com/r/11714",
@@ -133,7 +133,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 541,
+  "chassidus-content.com": 557,
   "video.chasidut.net": 13,
   "www.youtube.com": 52
  }
