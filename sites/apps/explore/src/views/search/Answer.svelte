@@ -137,7 +137,12 @@
       {/if}
       {#if answer.paragraphs.length}
         <p class="note" role="note">{tr('Written by AI from the AI notes on the classes below. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.', 'נכתב בידי AI לפי סיכומי ה-AI של השיעורים שלמטה. צפויות טעויות: לחצו על מספר כדי לשמוע את השיעור עצמו. בשאלה למעשה, שאלו רב.')}</p>
-        <div role="status"><Cited paragraphs={answer.paragraphs} sources={answer.sources} /></div>
+        <div role="status">
+          <!-- Right under the words, not under the classes, which can be a whole screen more. -->
+          <Cited paragraphs={answer.paragraphs} sources={answer.sources}>
+            {#snippet under()}{#if !told && answer?.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}{/snippet}
+          </Cited>
+        </div>
         {#if told}
           <p class="note" role="status">{tr('Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.', 'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד שתמחקו אותו או עד תום 30 הימים.')}{#if wasPublic}{' '}{tr('Its public link no longer works.', 'הקישור הציבורי שלה אינו פועל עוד.')}{/if}</p>
           {#if now?.signed_in && !now.why}
@@ -147,7 +152,6 @@
           {#if failed}<p class="note" role="status">{tr('No answer came. Try again in a moment.', 'לא התקבלה תשובה. נסו שוב בעוד רגע.')}</p>{/if}
         {:else if answer.key}
           {@const key = answer.key}
-          {#if answer.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}
           <p class="note">{tr('Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to', 'משהו לא נכון, או שלא אמור להיות כאן? דווחו ונבדוק, או כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('AI answer')}&body=${encodeURIComponent(`${q}\n\n`)}`} dir="ltr">{CONTACT}</a>.</p>
           <button class="wrong" onclick={() => wrong(key)}>{tr('Report this answer', 'דיווח על התשובה')}</button>
           {#if told === false}<span class="note" role="status">{tr('That didn’t go through. Try again in a moment.', 'הדיווח לא נשלח. נסו שוב בעוד רגע.')}</span>{/if}

@@ -4,6 +4,7 @@
 -->
 <svelte:options css="injected" />
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { LangCode } from '@tlt/data/types';
   import { data } from '../../lib/data.svelte';
   import { recordingPage } from '../../lib/config';
@@ -14,7 +15,11 @@
 
   import Icon from '../../lib/Icon.svelte';
 
-  let { paragraphs, sources, cards = false }: Pick<Answer, 'paragraphs' | 'sources'> & { cards?: boolean } = $props();
+  let { paragraphs, sources, cards = false, under }: Pick<Answer, 'paragraphs' | 'sources'> & {
+    cards?: boolean;
+    /** Between the answer and its classes. */
+    under?: Snippet;
+  } = $props();
 
   const source = (n: number) => sources[n - 1];
   /** Also before the catalog is in, on a page that opens with an answer: it plays once it is. */
@@ -31,6 +36,7 @@
 {#each paragraphs as p, k (k)}
   <p dir="auto" class="text">{#each p as x, j (j)}{#if typeof x === 'number'}{@const s = source(x)}<button class="num" onclick={() => play(x)} aria-label={tr(`Source ${x}, play from ${formatTime(s?.s ?? 0)}`, `מקור ${x}, השמעה מ־${formatTime(s?.s ?? 0)}`)}>{x}</button>{:else}{x}{/if}{/each}</p>
 {/each}
+{@render under?.()}
 {#if cards}
   <h2>{tr('Hear it in the classes', 'לשמוע את זה בשיעורים')}</h2>
   <ol class="cards">
