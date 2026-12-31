@@ -1,40 +1,36 @@
-"""Get what a linked source publishes (../README.md): the newest it serves online, or the package on pub.dev that its source.json pins by its SHA-256.
+"""Get what a linked source serves online now (../README.md).
 
     python3 -I linked/scripts/package.py fetch [<project> ...]      into <project>/work/package/ (not in git); all linked projects when none is named
 
-Of a source with a package:
-    python3 -I linked/scripts/package.py latest <project>           is there a newer version? prints it, changes nothing
-    python3 -I linked/scripts/package.py pin <project> [<version>]  write that version (the newest) and its hash into source.json, and fetch it
-
-The files are read as data only: nothing in them is run. A package is unpacked only when its hash is the pinned one. Online, a manifest lists
-the files by path, each with its size and hash, and a file is served by its hash.
+The files are read as data only: nothing in them is run. What a source serves is listed in one of two ways, as its source.json says:
+- a manifest of every file by its path, with its size and hash, and each file served by its hash (Emunas);
+- `lists`: index files, each naming the files of one kind by `path` (Shaar HaYichud). With `files`, the ones to read beside them, and
+  `together`, the lists whose files are kept as one: {the list: the name}, written as <name>.json with the files under that name.
 """
 import concurrent.futures
 import gzip
 import hashlib
-import io
 import json
 import os
 import re
 import shutil
 import sys
-import tarfile
 import time
 import urllib.request
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-API = "https://pub.dev/api/packages/"
-MAX_BYTES = 200 * 1024 * 1024                  # unpacked; the largest today is 19 MB
+MAX_BYTES = 200 * 1024 * 1024                  # the largest today is 19 MB
 PATH = re.compile(r"(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\.json")
+NAMED = re.compile(r"(?:[\w%~!()',&+-][\w%~!()',&+.-]*/)*[\w%~!()',&+-][\w%~!()',&+.-]*\.json", re.ASCII)          # a path as an address; never .. or another host
 TRIES, WAIT = 4, 20                            # a file can be missing for a moment while the source is being deployed
 
 
 def projects():
-    """The linked projects: the folders whose source.json names a pub.dev package or an address."""
+    """The linked projects: the folders whose source.json names an address."""
     out = []
     for name in sorted(os.listdir(ROOT)):
         path = os.path.join(ROOT, name, "source.json")
-        if os.path.isfile(path) and pinned(name).get("registry") in ("pub.dev", "online"):
+        if os.path.isfile(path) and pinned(name).get("registry") == "online":
             out.append(name)
     return out
 
@@ -53,26 +49,7 @@ def get(url):
         return r.read()
 
 
-def unpack(blob, dest):
-    """The regular files under data/ of a .tar.gz, into `dest`. Anything else in it (links, code, a path that leaves) is not written."""
-    total = 0
-    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
-        for m in tar:
-            parts = m.name.split("/")
-            if parts[0] == ".":
-                parts = parts[1:]
-            if not m.isreg() or not parts or parts[0] != "data" or ".." in parts:
-                continue
-            total += m.size
-            if total > MAX_BYTES:
-                raise SystemExit("the package is larger than MAX_BYTES")
-            path = os.path.join(dest, *parts)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "wb") as f:
-                f.write(tar.extractfile(m).read())
-
-
-def online(src, dest):
+def by_hash(src, dest):
     """The files the source serves now, gzipped as they come, into `dest`; how many, and their build. One that is missing or not what the
     manifest says ends it."""
     base = src["url"]
@@ -99,12 +76,62 @@ def online(src, dest):
     return len(files), manifest["build"]
 
 
-def fetch_online(project):
+def paths(x):
+    """Every `path` in an index file, in order."""
+    if isinstance(x, dict):
+        return [v for k, v in x.items() if k == "path"] + [p for v in x.values() for p in paths(v)]
+    return [p for v in x for p in paths(v)] if isinstance(x, list) else []
+
+
+def by_lists(src, dest):
+    """The files that the source's index files name, into `dest`; how many, and a hash of them all. The same: one that can't be read ends it.
+    A site can answer a file it doesn't have with a page, which is no JSON."""
+    base, size = src["url"], []
+
+    def one(path):
+        if not NAMED.fullmatch(path):
+            raise ValueError(f"a file {path!r}")
+        blob = get(base + path)
+        size.append(len(blob))
+        if sum(size) > MAX_BYTES:
+            raise ValueError("more than MAX_BYTES")
+        value = json.loads(blob)
+        if isinstance(value, dict) and value.get("schemaVersion") != src["schema"]:
+            raise ValueError(f"{path} has the format {value.get('schemaVersion')!r}, and this reads {src['schema']!r}")
+        return blob, value
+
+    with concurrent.futures.ThreadPoolExecutor(16) as pool:
+        first = [*src["files"], *src["lists"]]
+        out = {p: blob for p, (blob, _) in zip(first, pool.map(one, first))}
+        for name in src["lists"]:
+            named = paths(json.loads(out[name]))
+            if not named:
+                raise ValueError(f"{name} names no files")
+            got = list(pool.map(one, named))
+            if name in src["together"]:
+                del out[name]
+                key = src["together"][name]
+                out[f"{key}.json"] = json.dumps({key: [value for _, value in got]}, ensure_ascii=False).encode()
+            else:
+                out.update({p: blob for p, (blob, _) in zip(named, got)})
+    build = hashlib.sha256()
+    for path, blob in sorted(out.items()):
+        if not PATH.fullmatch(path):
+            raise ValueError(f"a file {path!r}")
+        build.update(f"{path} {hashlib.sha256(blob).hexdigest()}\n".encode())
+        at = os.path.join(dest, "data", src["folder"], *path.split("/"))
+        os.makedirs(os.path.dirname(at), exist_ok=True)
+        with open(at, "wb") as f:
+            f.write(blob)
+    return len(size), build.hexdigest()[:16]
+
+
+def fetch(project):
     src, dest = pinned(project), folder(project)
     for n in range(TRIES):
         shutil.rmtree(dest, ignore_errors=True)
         try:
-            count, build = online(src, dest)
+            count, build = (by_lists if "lists" in src else by_hash)(src, dest)
             break
         except (OSError, ValueError, KeyError) as e:          # an address that can't be reached is an OSError
             if n == TRIES - 1:
@@ -116,37 +143,12 @@ def fetch_online(project):
     print(f"{project}: {src['url']} build {build}, {count:,} files")
 
 
-def fetch(project):
-    src, dest = pinned(project), folder(project)
-    if src["registry"] == "online":
-        return fetch_online(project)
-    mark = os.path.join(dest, "SHA256")
-    if os.path.exists(mark):
-        with open(mark) as f:
-            here = f.read()
-        if here == src["sha256"]:
-            print(f"{project}: {src['package']} {src['version']} is here")
-            return
-    blob = get(f"https://pub.dev/api/archives/{src['package']}-{src['version']}.tar.gz")
-    got = hashlib.sha256(blob).hexdigest()
-    if got != src["sha256"]:
-        raise SystemExit(f"{project}: {src['package']} {src['version']} has the hash {got}, and source.json says {src['sha256']}")
-    shutil.rmtree(dest, ignore_errors=True)
-    unpack(blob, dest)
-    with open(mark, "w") as f:                 # last: a fetch that was cut off is done again
-        f.write(got)
-    print(f"{project}: {src['package']} {src['version']}, {len(blob):,} bytes")
-
-
-def versions(project):
-    if pinned(project)["registry"] != "pub.dev":
-        raise SystemExit(f"{project}: read online, always the newest; there is no version to take")
-    d = json.loads(get(API + pinned(project)["package"]))
-    return {v["version"]: v["archive_sha256"] for v in d["versions"] if not v.get("retracted")}, d["latest"]["version"]
+def is_here(project):
+    return os.path.exists(os.path.join(folder(project), "BUILD"))
 
 
 def read(project, path):
-    """A JSON file of the fetched package, gzipped (`<path>.gzip`) or plain; None when the package doesn't have it."""
+    """A JSON file of what was fetched, gzipped (`<path>.gzip`) or plain; None when the source doesn't have it."""
     at = os.path.join(folder(project), "data", *path.split("/"))
     if os.path.exists(at + ".gzip"):
         with gzip.open(at + ".gzip", "rt", encoding="utf-8") as f:
@@ -161,19 +163,6 @@ def main(argv):
     if argv[:1] == ["fetch"]:
         for p in argv[1:] or projects():
             fetch(p)
-    elif argv[:1] == ["latest"] and len(argv) == 2:
-        _, new = versions(argv[1])
-        print(f"{argv[1]}: pinned {pinned(argv[1])['version']}, newest {new}")
-    elif argv[:1] == ["pin"] and len(argv) in (2, 3):
-        project = argv[1]
-        have, new = versions(project)
-        want = argv[2] if len(argv) == 3 else new
-        if want not in have or not re.fullmatch(r"[0-9a-f]{64}", have[want]):
-            raise SystemExit(f"{project}: there is no version {want}")
-        text = json.dumps({**pinned(project), "version": want, "sha256": have[want]}, ensure_ascii=False, indent=1)          # before the file is opened, which empties it
-        with open(os.path.join(ROOT, project, "source.json"), "w", encoding="utf-8") as f:
-            f.write(text + "\n")
-        fetch(project)
     else:
         raise SystemExit(__doc__)
 

@@ -187,6 +187,7 @@ export class SiteCtx {
       dl: r.download && r.play !== null,
       ...(this.model.notes.has(r.id) ? { n: this.model.notes.get(r.id) as number } : {}),
       ...(f ? { f } : {}),
+      ...(r.section_starts ? { c: r.section_starts.map(({ sid, s }): [string | null, string | null, number] => [this.subject(sid)?.label_en ?? null, this.subject(sid)?.label_he ?? null, s]) } : {}),
     };
   }
 

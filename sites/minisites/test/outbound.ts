@@ -29,7 +29,7 @@ const GUIDE = /^\/[^/]+\/guides\//;
 const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\/|\/stories\/told$/;
 const known = new Set(Object.values(SITE.sites).flatMap((s) => [s.host, ...s.aliases]));
 /** The sources read online, by their hosts; their classes, by address. */
-const ONLINE: Partial<Record<Src, RegExp>> = { emunas: /(^|\.)emunas\.com$/ };
+const ONLINE: Partial<Record<Src, RegExp>> = { emunas: /(^|\.)emunas\.com$/, shaarhayichud: /(^|\.)shaarhayichudresources\.com$/ };
 const DATA = join(ROOT, 'dist/data/v1');
 const index = JSON.parse(readFileSync(join(DATA, DATA_FILES.index), 'utf8')) as RecordingIndex;
 const online = new Set(index.src.flatMap((s, o) => (ONLINE[s] ? [`/r/${index.id[o]}`] : [])));
