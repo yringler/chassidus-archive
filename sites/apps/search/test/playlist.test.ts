@@ -82,13 +82,14 @@ function setup(over: { written?: Written | string; env?: Partial<Env> } = {}) {
     cache: { get: async () => undefined, put: async () => {} },
     finder: async () => ({ at: (id: string) => (rows.includes(id) ? rows.indexOf(id) : undefined), rebbe: (r: number) => rows[r] === 'rebbe', c: { speaker: rows.map((_, k) => k) } }) as unknown as Finder,
     texts: async () => { throw new Error('not here'); },
-    luach: async () => ({ from: '2000-01-01', days: [], names: {}, about: {} }),
+    // Two weeks from the day it is: Bo, then Beshalach, on which there are two classes.
+    luach: async () => ({ from: '2027-01-15', days: Array.from({ length: 14 }, (_, k) => ({ cal: '', parsha: [k < 2 ? 'parsha:bo' : 'parsha:beshalach'] })), names: { 'parsha:bo': ['Bo', 'בא'], 'parsha:beshalach': ['Beshalach', 'בשלח'] }, about: { 'parsha:beshalach': ['e7', 'h0'] } }),
     taught: async () => [],
     waitUntil: () => {},
     now: () => Date.parse('2027-01-15T12:00:00Z'),
   };
-  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string } }) => ({
-    matches: [...all.values()].filter((n) => !o.filter || n.lang === o.filter.lang).map((n, k) => ({ id: vectorId(n.id, 1, 0, 'x', n.lang), score: 0.9 - k / 100, metadata: kept(entriesOf(n)[1]!, n) })),
+  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string; rec?: { $in: string[] } } }) => ({
+    matches: [...all.values()].filter((n) => n.lang === o.filter?.lang && (o.filter.rec?.$in.includes(n.id) ?? true)).map((n, k) => ({ id: vectorId(n.id, 1, 0, 'x', n.lang), score: 0.9 - k / 100, metadata: kept(entriesOf(n)[1]!, n) })),
   }));
   const tellUs = vi.fn(async (_: { subject: string; text: string }) => {});
   const env: Env = {
@@ -116,6 +117,14 @@ describe('/v1/playlists', () => {
     expect(partsOf(r)).toEqual(['e0', 'e1', 'e2', 'e3', 'e4']);
     expect(query.mock.calls.map((c) => c[1].filter)).toEqual([{ lang: 'en' }]);
     expect(write.mock.calls[0]![1]).not.toContain('h0');
+  });
+  it('takes "next week\'s parsha" by its name, with the classes on it first', async () => {
+    const { make, write } = setup();
+    const r = await make('next week’s parsha');
+    expect(r.body.topic).toMatchObject({ topic: 'Parshas Beshalach' });
+    expect(partsOf(r)).toEqual(['e7', 'e0', 'e1', 'e2', 'e3']);
+    expect(write.mock.calls[0]![1]).toContain('Parshas Beshalach');
+    expect((await make('Parshas Beshalach')).body.topic!.playlists).toHaveLength(2);
   });
   it('makes another from what was found, at no cost, and says when there is no more', async () => {
     const { make, write, mine } = setup();

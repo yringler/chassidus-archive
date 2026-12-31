@@ -566,12 +566,15 @@ async function playlists(req: Request, url: URL, env: Env, deps: Deps): Promise<
       name = s.topic;
       work = keepShared(s, who.id, heard, deps);
     } else {
-      name = typeof body.topic === 'string' ? tidy(body.topic).slice(0, MOST_TOPIC).trim() : '';
+      const typed = typeof body.topic === 'string' ? tidy(body.topic).slice(0, MOST_TOPIC).trim() : '';
+      const m = await meantBy(typed, req, deps);
+      // "This week's parsha" is a playlist on Parshas Shemos, and stays one next week.
+      name = m?.q ?? typed;
       const asked = Array.isArray(body.langs) ? body.langs : [];
       const langs = LANGS.filter((l) => asked.includes(l));
       if (same(name).length < 2 || !langs.length) return no('short', 400);
       if (!mayWrite(env, who)) return no('off', 503);
-      work = makePlaylist(name, langs, new Set(heard), who.id, env, deps);
+      work = makePlaylist(name, m, langs, new Set(heard), who.id, env, deps);
     }
     deps.waitUntil(work.catch(() => {}));
     const r = await work;
@@ -595,8 +598,8 @@ async function keepShared(s: SharedPlaylist, user: string, heard: string[], deps
   return { id: await deps.books.give(user, same(s.topic), deps.now(), { topic: s.topic, langs, pool, more: left, given }, s.body) };
 }
 
-/** `id` null: nothing (more) was found on the topic in these languages. */
-async function makePlaylist(topic: string, langs: LangCode[], heard: ReadonlySet<string>, user: string, env: Env, deps: Deps): Promise<{ id: number | null; left?: Left } | { error: PlaylistError; status: number }> {
+/** `id` null: nothing (more) was found on the topic in these languages. `m`: the days it names, whose classes come first. */
+async function makePlaylist(topic: string, m: Meant | null, langs: LangCode[], heard: ReadonlySet<string>, user: string, env: Env, deps: Deps): Promise<{ id: number | null; left?: Left } | { error: PlaylistError; status: number }> {
   const had = await deps.books.topic(user, same(topic));
   const not = new Set([...heard, ...(had?.given ?? [])]);
   const give = async (key: string, pool: Pool): Promise<number | null> => {
@@ -611,7 +614,7 @@ async function makePlaylist(topic: string, langs: LangCode[], heard: ReadonlySet
     if (id) return { id };
   }
 
-  const found = await candidates(topic, langs, env, deps);
+  const found = await candidates(topic, m, langs, env, deps);
   if (!found.length) return { id: null };
   const text = choosePrompt(topic, found.map((c) => c.text));
   const key = `playlist:${await sha256(JSON.stringify([WRITER, CHOOSE, same(topic), found.map((c) => [c.part.id, c.part.i, c.text])]))}`;
@@ -638,28 +641,37 @@ async function makePlaylist(topic: string, langs: LangCode[], heard: ReadonlySet
   return { id: await give(key, pool), ...(left ? { left } : {}) };
 }
 
-/** The parts that may speak about the topic, nearest first, each language with its share: there are far more classes in Hebrew. */
-async function candidates(topic: string, langs: LangCode[], env: Env, deps: Deps): Promise<{ part: Part; text: string; by: number | null }[]> {
+/**
+ * The parts that may speak about the topic, those of the classes on its parsha or day before the others and then the
+ * nearest first, each language with its share: there are far more classes in Hebrew.
+ */
+async function candidates(topic: string, m: Meant | null, langs: LangCode[], env: Env, deps: Deps): Promise<{ part: Part; text: string; by: number | null }[]> {
   const v = await deps.embed(topic.toLowerCase());
   const f = await deps.finder();
+  const on = m ? classesOn(m, await deps.luach()) : [];
+  const best = (a: { on: boolean; score: number }, b: { on: boolean; score: number }): number => Number(b.on) - Number(a.on) || b.score - a.score;
   const files = new Map<string, Promise<RecordingNotes | null>>();
   const each = await Promise.all(langs.map(async (lang) => {
-    const near = (await nearestTo(v, FOUND, env, lang)).sort((a, b) => b.score - a.score);
-    const got = await Promise.all(near.map(async ({ id, i, score }) => {
+    const [all, ...days] = await Promise.all([nearestTo(v, FOUND, env, lang), ...on.map((ids) => nearestTo(v, FOUND, env, lang, ids))]);
+    const first = days.flat().map((x) => ({ ...x, on: true }));
+    const had = new Set(first.map(keyOf));
+    // No more than were asked for at first: each is a file to read.
+    const near = [...first, ...all!.filter((x) => !had.has(keyOf(x))).map((x) => ({ ...x, on: false }))].sort(best).slice(0, FOUND);
+    const got = await Promise.all(near.map(async ({ id, i, score, on }) => {
       const row = f.at(id);
       // The Rebbe's own words are not a part among the teachers' classes, and what isn't in the catalog isn't there to play.
       if (row === undefined || f.rebbe(row)) return [];
       if (!files.has(id)) files.set(id, notesOf(id, { file: deps.file, notesBase: env.NOTES_BASE }));
       const n = await files.get(id)!;
       const p = n && n.lang === lang ? partOf(n, i) : null;
-      return p ? [{ ...p, by: f.c.speaker[row] ?? null, score }] : [];
+      return p ? [{ ...p, by: f.c.speaker[row] ?? null, score, on }] : [];
     }));
     return got.flat();
   }));
   const share = Math.floor(CANDIDATES / langs.length);
-  const rest = each.flatMap((x) => x.slice(share)).sort((a, b) => b.score - a.score);
+  const rest = each.flatMap((x) => x.slice(share)).sort(best);
   const first = each.flatMap((x) => x.slice(0, share));
-  return [...first, ...rest.slice(0, CANDIDATES - first.length)].sort((a, b) => b.score - a.score).map(({ part, text, by }) => ({ part, text, by }));
+  return [...first, ...rest.slice(0, CANDIDATES - first.length)].sort(best).map(({ part, text, by }) => ({ part, text, by }));
 }
 
 /** Public playlists, as `shared` has public answers: only one that was made here, by whoever it was made for. */
