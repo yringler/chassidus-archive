@@ -22,11 +22,25 @@ export interface Left {
   day: number;
   month: number;
 }
+/** An answer a person asked for, theirs until its time is up or they delete it. */
+export interface Saved {
+  id: number;
+  /** What to report it by. */
+  key: string;
+  at: number;
+  question: string;
+  body: string;
+  reported: boolean;
+}
 export type Reserved = { ok: true; use: number; left: Left } | { ok: false; why: Refusal };
 
 const DAY = 86_400_000;
-/** How long an answer is kept for the next one who asks the same. */
+/** How long an answer is kept for the next one who asks the same, counted from the last time somebody did. */
 const KEEP_ANSWER = 30 * DAY;
+/** How long a person can come back to an answer, counted from when they asked. */
+export const KEEP_SAVED = 30 * DAY;
+/** The most answers a person has saved: far more than they can have written in that time. */
+export const MOST_SAVED = 100;
 /** How long an answer is kept that somebody reported. */
 const KEEP_REPORT = 90 * DAY;
 /** How long it is kept who asked. */
@@ -42,6 +56,8 @@ export class Ledger {
     sql.exec('CREATE INDEX IF NOT EXISTS uses_day ON uses (day)');
     sql.exec('CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, at INTEGER NOT NULL, body TEXT NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS reports (key TEXT PRIMARY KEY, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL)');
+    // `same`: the question in the form that is alike for all ways to write it, so that asking again doesn't list it twice.
+    sql.exec('CREATE TABLE IF NOT EXISTS saved (id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT NOT NULL, same TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL, reported INTEGER NOT NULL DEFAULT 0, UNIQUE (user, same))');
     sql.exec('CREATE TABLE IF NOT EXISTS tally (what TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (what, day))');
   }
 
@@ -89,8 +105,9 @@ export class Ledger {
     this.#sql.exec('DELETE FROM uses WHERE id = ? AND settled = 0', use);
   }
 
+  /** Somebody asks what was asked before: the answer, whose time starts again. */
   answer(key: string, now: number): string | null {
-    const [r] = [...this.#sql.exec('SELECT body FROM answers WHERE key = ? AND at > ?', key, now - KEEP_ANSWER)];
+    const [r] = [...this.#sql.exec('UPDATE answers SET at = ?2 WHERE key = ?1 AND at > ?3 RETURNING body', key, now, now - KEEP_ANSWER)];
     return typeof r?.['body'] === 'string' ? r['body'] : null;
   }
 
@@ -98,23 +115,54 @@ export class Ledger {
     this.#sql.exec('INSERT OR REPLACE INTO answers (key, at, body) VALUES (?, ?, ?)', key, now, body);
   }
 
-  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. The answer, or null when it is not here. */
-  report(key: string, now: number, question: string): string | null {
-    const body = this.answer(key, now);
-    if (body === null) return null;
+  /**
+   * Somebody reported an answer: it is put aside to be read, and nobody is given it again. Whoever saved it keeps their
+   * copy, and the one who reported it has it marked. The answer, or null when it is not here or was reported before.
+   */
+  report(key: string, now: number, question: string, user: string): string | null {
+    const [own] = [...this.#sql.exec('UPDATE saved SET reported = 1 WHERE user = ? AND key = ? AND at > ? RETURNING body', user, key, now - KEEP_SAVED)];
+    const [shared] = [...this.#sql.exec('SELECT body FROM answers WHERE key = ?', key)];
+    // Their own copy first: since they got it, another may have been written under the same key.
+    const body = own?.['body'] ?? shared?.['body'];
+    if (typeof body !== 'string') return null;
+    this.#sql.exec('DELETE FROM answers WHERE key = ? AND body = ?', key, body);
+    if ([...this.#sql.exec('SELECT 1 FROM reports WHERE key = ? AND body = ?', key, body)].length) return null;
     this.#sql.exec('INSERT OR REPLACE INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', key, now, question, body);
-    this.#sql.exec('DELETE FROM answers WHERE key = ?', key);
     return body;
   }
 
-  /** People whose account is gone: what they cost stays in the sums, without them. */
-  forget(users: readonly string[]): void {
-    for (const u of users) this.#sql.exec('UPDATE uses SET user = NULL WHERE user = ?', u);
+  /** Keeps an answer for the one who asked, in place of what they had for the same question. Its id. */
+  save(user: string, same: string, key: string, now: number, question: string, body: string): number {
+    this.#sql.exec('DELETE FROM saved WHERE user = ? AND same = ?', user, same);
+    const [r] = [...this.#sql.exec('INSERT INTO saved (user, same, key, at, question, body) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', user, same, key, now, question, body)];
+    this.#sql.exec('DELETE FROM saved WHERE user = ?1 AND id NOT IN (SELECT id FROM saved WHERE user = ?1 ORDER BY id DESC LIMIT ?2)', user, MOST_SAVED);
+    return Number(r!['id']);
   }
 
-  /** Once a day: old answers and reports go, and who asked long ago. */
+  /** A person's answers, the last asked first. */
+  saved(user: string, now: number): Saved[] {
+    return [...this.#sql.exec('SELECT id, key, at, question, body, reported FROM saved WHERE user = ? AND at > ? ORDER BY id DESC', user, now - KEEP_SAVED)]
+      .map((r) => ({ id: Number(r['id']), key: String(r['key']), at: Number(r['at']), question: String(r['question']), body: String(r['body']), reported: r['reported'] === 1 }));
+  }
+
+  /** Deletes one of a person's answers, or all of them. */
+  drop(user: string, id: number | null): void {
+    if (id === null) this.#sql.exec('DELETE FROM saved WHERE user = ?', user);
+    else this.#sql.exec('DELETE FROM saved WHERE user = ? AND id = ?', user, id);
+  }
+
+  /** People whose account is gone: what they saved goes, and what they cost stays in the sums, without them. */
+  forget(users: readonly string[]): void {
+    for (const u of users) {
+      this.#sql.exec('UPDATE uses SET user = NULL WHERE user = ?', u);
+      this.#sql.exec('DELETE FROM saved WHERE user = ?', u);
+    }
+  }
+
+  /** Every hour: old answers and reports go, and who asked long ago. */
   tidy(now: number): void {
     this.#sql.exec('DELETE FROM answers WHERE at <= ?', now - KEEP_ANSWER);
+    this.#sql.exec('DELETE FROM saved WHERE at <= ?', now - KEEP_SAVED);
     this.#sql.exec('DELETE FROM reports WHERE at <= ?', now - KEEP_REPORT);
     this.#sql.exec('UPDATE uses SET user = NULL WHERE user IS NOT NULL AND day < ?', day(now - KEEP_USER));
     this.#sql.exec('DELETE FROM tally WHERE day < ?', day(now - KEEP_USER));

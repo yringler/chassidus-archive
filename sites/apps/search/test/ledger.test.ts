@@ -72,8 +72,8 @@ describe('ledger', () => {
     const db = sql();
     l = new Ledger(db);
     l.keep('k', T, 'body');
-    expect(l.report('other', T, 'q')).toBeNull();
-    expect(l.report('k', T, 'q')).toEqual(expect.any(String));
+    expect(l.report('other', T, 'q', 'a')).toBeNull();
+    expect(l.report('k', T, 'q', 'a')).toBe('body');
     expect(l.answer('k', T)).toBeNull();
     const kept = () => [...db.exec('SELECT question, body FROM reports')].map((r) => ({ ...r }));
     l.tidy(T + 89 * DAY);
@@ -82,12 +82,74 @@ describe('ledger', () => {
     expect(kept()).toEqual([]);
   });
 
-  it('keeps an answer 30 days', () => {
+  it('keeps an answer 30 days from the last time it was given', () => {
     l.keep('k', T, 'x');
+    l.keep('unasked', T, 'y');
     expect(l.answer('k', T + 29 * DAY)).toBe('x');
-    expect(l.answer('k', T + 31 * DAY)).toBeNull();
     l.tidy(T + 31 * DAY);
-    expect(l.answer('k', T)).toBeNull();
+    expect(l.answer('k', T + 58 * DAY)).toBe('x');
+    expect(l.answer('unasked', T)).toBeNull();
+    expect(l.answer('k', T + 89 * DAY)).toBeNull();
+  });
+
+  describe('what a person saved', () => {
+    const list = (user: string, at = T): string[] => l.saved(user, at).map((s) => s.question);
+    const save = (user: string, q: string, at = T, body = `about ${q}`): number => l.save(user, q.toLowerCase(), `key ${q}`, at, q, body);
+
+    it('is theirs, the last asked first, and once for a question however often it was asked', () => {
+      save('a', 'Joy');
+      save('a', 'Fear');
+      save('b', 'Other');
+      save('a', 'joy', T + DAY, 'new');
+      expect(list('a')).toEqual(['joy', 'Fear']);
+      expect(l.saved('a', T)[0]).toMatchObject({ key: 'key joy', at: T + DAY, body: 'new', reported: false });
+      expect(list('c')).toEqual([]);
+    });
+
+    it('lasts 30 days from when they asked, whatever becomes of the shared answer', () => {
+      save('a', 'Joy');
+      expect(list('a', T + 30 * DAY - 1)).toEqual(['Joy']);
+      expect(list('a', T + 30 * DAY)).toEqual([]);
+      l.tidy(T + 30 * DAY);
+      expect(list('a')).toEqual([]);
+    });
+
+    it('is deleted by them alone, one or all, and with their account', () => {
+      const joy = save('a', 'Joy');
+      save('a', 'Fear');
+      save('b', 'Other');
+      l.drop('b', joy);
+      expect(list('a')).toEqual(['Fear', 'Joy']);
+      l.drop('a', joy);
+      expect(list('a')).toEqual(['Fear']);
+      l.drop('a', null);
+      expect([list('a'), list('b')]).toEqual([[], ['Other']]);
+      l.forget(['b']);
+      expect(list('b')).toEqual([]);
+    });
+
+    it('stays when it is reported, and is marked for the one who did', () => {
+      l.keep('key Joy', T, 'about Joy');
+      save('a', 'Joy');
+      save('b', 'Joy');
+      expect(l.report('key Joy', T, 'Joy', 'a')).toBe('about Joy');
+      expect(['a', 'b'].map((u) => l.saved(u, T).map((s) => s.reported))).toEqual([[true], [false]]);
+      // Another has been written since. The old one, reported again, is known already and leaves it alone.
+      l.keep('key Joy', T, 'better');
+      expect(l.report('key Joy', T, 'Joy', 'b')).toBeNull();
+      expect(l.answer('key Joy', T)).toBe('better');
+    });
+
+    it('can be reported when the shared answer is gone', () => {
+      save('a', 'Joy');
+      expect(l.report('key Joy', T, 'Joy', 'a')).toBe('about Joy');
+    });
+
+    it('is the latest hundred at most', () => {
+      for (let k = 0; k < 103; k++) save('a', `q${k}`);
+      expect(list('a')).toHaveLength(100);
+      expect(list('a')[99]).toBe('q3');
+    });
   });
 
   it('lets so many of a thing through in a day, for everyone together', () => {

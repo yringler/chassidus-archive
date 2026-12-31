@@ -15,6 +15,7 @@ import previous from '@tlt/ui/icons/previous.svg?raw';
 import queue from '@tlt/ui/icons/queue.svg?raw';
 import search from '@tlt/ui/icons/search.svg?raw';
 import sun from '@tlt/ui/icons/sun.svg?raw';
+import trash from '@tlt/ui/icons/trash.svg?raw';
 import check from '@tlt/ui/icons/check.svg?raw';
 import chevronDown from '@tlt/ui/icons/chevron-down.svg?raw';
 
@@ -36,6 +37,7 @@ export const ICON = {
   queue: fix(queue),
   search: fix(search),
   sun: fix(sun),
+  trash: fix(trash),
   check: fix(check),
   chevronDown: fix(chevronDown),
 } as const;

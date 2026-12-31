@@ -6,6 +6,7 @@
 -->
 <svelte:options css="injected" />
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { EntityHit } from '@tlt/data-client';
   import { NotesSearch, entriesOf, sortClasses, type NoteEntry, type NotesFound } from '@tlt/data/notes-search';
   import type { LangCode, Ordinal, RecordingNotes, TextPair } from '@tlt/data/types';
@@ -22,6 +23,8 @@
   import { formatCount, formatTime } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import Answer from './Answer.svelte';
+  import History from './History.svelte';
+  import { savedFor, savedList, withSaved, type Saved } from './answer';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import { KIND_KEYS, KINDS, FIRST, MOST, ROWS, STEP, entityHref, narrow, type Choice, type Facts, type KindKey } from './model';
 
@@ -97,6 +100,17 @@
   const most = $derived(split ? MOST : classes.length);
   const shown = $derived(classes.slice(0, Math.min(FIRST + (step - 1) * STEP, most)));
 
+  // --- what this visitor asked the AI before --------------------------------------
+  const answers = SITE.search !== null && SITE.accounts_host !== null;
+  let saved = $state.raw<Saved[]>([]);
+  let allSaved = $state(false);
+  /** The question that was opened from the list: its answer takes the focus, and on the way back its row does. */
+  let opened = $state<number | null>(null);
+  $effect(() => {
+    if (answers && !off) void savedList(SITE.search!.host).then((x) => (saved = x));
+  });
+  const mine = $derived(q ? savedFor(q, saved) : null);
+
   // --- the texts of the classes on screen ---------------------------------------
   interface Loaded {
     rough: boolean;
@@ -120,9 +134,10 @@
   let input = $state<HTMLInputElement | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   $effect(() => {
-    if (!route.query.get('q')) input?.focus({ preventScroll: true });
+    if (!route.query.get('q') && untrack(() => opened) === null) input?.focus({ preventScroll: true });
   });
   function typed(now = false): void {
+    opened = null;
     clearTimeout(timer);
     timer = setTimeout(() => {
       const v = input?.value.trim() ?? '';
@@ -160,6 +175,12 @@
     <input bind:this={input} type="search" name="q" value={q} oninput={() => typed()} autocomplete="off"
       aria-label={off ? tr('Search', 'חיפוש') : tr('Search inside classes', 'חיפוש בתוך השיעורים')} placeholder={off ? tr('A title, a teacher, a sefer', 'כותרת, מגיד שיעור, ספר') : tr('An idea, a story, a question', 'רעיון, סיפור, שאלה')} />
   </form>
+  {#if answers && !q}
+    <div data-ai-part>
+      <History list={saved} bind:all={allSaved} {opened} onopen={(id) => (opened = id)} onempty={() => input?.focus()}
+        ongone={(id) => (saved = id === null ? [] : saved.filter((x) => x.id !== id))} />
+    </div>
+  {/if}
   {#if covered}
     <div class="cover" data-ai-part data-testid="search-cover">
       {#if share === null}
@@ -202,9 +223,15 @@
     </p>
   {/if}
 
+  {#if answers && !off && q && (mine || (res && found?.total && found.meaning))}
+    <div data-ai-part>
+      <Answer {q} saved={mine} focus={opened !== null && opened === mine?.id} onsaved={(x) => (saved = withSaved(x, saved))}
+        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true } : x)))} />
+    </div>
+  {/if}
+
   {#if res && found?.total}
     <div data-ai-part>
-    {#if SITE.search && SITE.accounts_host && found.meaning}<Answer {q} />{/if}
     <div class="filters">
       {@render pickOne('kind', tr('Kind', 'סוג'), tr('All kinds', 'כל הסוגים'), by.kind, res.kinds, (k: KindKey) => tr(KINDS[k].label[0], KINDS[k].label[1]))}
       {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), byRebbe(res.speakers), speaker)}
