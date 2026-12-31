@@ -9,6 +9,7 @@ export const NAV: { view: ViewName; href: string; label: Bilingual }[] = [
   { view: 'speaker', href: '/speakers', label: { en: 'Speakers', he: 'מגידי שיעור' } },
   { view: 'timeline', href: '/timeline', label: { en: 'Timeline', he: 'ציר זמן' } },
   { view: 'stories', href: '/stories', label: { en: 'Stories', he: 'סיפורים' } },
+  { view: 'ask', href: '/ask', label: { en: 'Ask', he: 'שאלות' } },
 ];
 
 export const VIEW_TITLE: Record<ViewName, Bilingual> = {
@@ -20,5 +21,6 @@ export const VIEW_TITLE: Record<ViewName, Bilingual> = {
   timeline: { en: 'Timeline', he: 'ציר זמן' },
   stories: { en: 'Stories', he: 'סיפורים' },
   search: { en: 'Search', he: 'חיפוש' },
+  ask: { en: 'Ask the classes', he: 'שאלו את השיעורים' },
   queue: { en: 'Queue', he: 'תור' },
 };

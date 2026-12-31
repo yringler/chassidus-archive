@@ -109,7 +109,7 @@ function head(m: PageModel, a: Assets, page: Page): string {
     page === 'about'
       ? `About · ${name.en}`
       : page === 'ai'
-        ? `Search the classes with your own AI · ${name.en}`
+        ? `Connect your own AI to the classes · ${name.en}`
         : page === 'download'
         ? `Chassidus Shiurim Downloader · ${name.en}`
         : page === 'support'
@@ -287,7 +287,32 @@ function studyAids(m: PageModel): string {
 
 const SUPPORT_NAME = ['Support the archive', 'תמיכה בארכיון'] as const;
 
-const AI_NAME = ['Search with your own AI', 'חיפוש עם ה-AI שלכם'] as const;
+const AI_NAME = ['Connect your own AI', 'חיבור ה-AI שלכם'] as const;
+
+/** Questions a visitor can start from; explore's `/ask` fills them in and sends nothing. */
+const ASK_FIRST: [string, string][] = [
+  ['Why do I feel far from Hashem?', 'למה אני מרגיש רחוק מה׳?'],
+  ['What is bittul, in simple words?', 'מהו ביטול, במילים פשוטות?'],
+];
+
+/** "Ask the classes" (explore's `/ask`), under the search box. No second box: two in a row make a visitor guess. */
+function askBand(m: PageModel): string {
+  const ask = url(host(m, 'explore'), '/ask');
+  // Each language's question is a link of its own: the words are in the address.
+  const first = (l: 0 | 1): string =>
+    ASK_FIRST.map((q) => `<li><a href="${esc(`${ask}?q=${encodeURIComponent(q[l])}`)}">${esc(q[l])}</a></li>`).join('');
+  return (
+    `<section class="ask wrap" aria-labelledby="h-ask"><div class="ask-in">` +
+    `<div><h2 id="h-ask">${t('Ask the classes', 'שאלו את השיעורים')}</h2>` +
+    `<p>${t(
+      'Ask a question and get a short answer written by AI, with numbers that play the class where it’s discussed.',
+      'שאלו שאלה וקבלו תשובה קצרה שנכתבה בידי AI, עם מספרים שמשמיעים את השיעור במקום שבו מדובר בכך.',
+    )}</p><p class="ask-note">${t('Free, with sign-in. A few answers a day.', 'ללא תשלום, בהתחברות. כמה תשובות ביום.')}</p></div>` +
+    `<div class="ask-go"><a class="ask-main" href="${esc(ask)}">${t('Ask a question', 'לשאול שאלה')}</a>` +
+    `<ul class="ui-en" lang="en">${first(0)}</ul><ul class="ui-he" lang="he">${first(1)}</ul></div>` +
+    `</div></section>`
+  );
+}
 
 /** The archive inside the AI a visitor already uses (`/ai`). Hidden inside our own apps, where the AI's site doesn't open. */
 function ownAi(): string {
@@ -535,7 +560,7 @@ export function renderIndex(m: PageModel, a: Assets): string {
     m,
     a,
     'home',
-    hero(m, a) + todayStrip(m) + ownAi() + studyAids(m) + ways(m) + minis(m) + teachers(m) + about(m),
+    hero(m, a) + askBand(m) + todayStrip(m) + studyAids(m) + ways(m) + ownAi() + minis(m) + teachers(m) + about(m),
     `<script>${a.todayScript}</script>`,
   );
 }
@@ -582,7 +607,7 @@ export function renderAi(m: PageModel, a: Assets): string {
   const main =
     `<section class="page dl ai wrap" aria-labelledby="h-page">` +
     `<p class="kicker">${t('For Claude, ChatGPT and others', 'ל-Claude, ל-ChatGPT ולאחרים')}</p>` +
-    `<h1 id="h-page">${t('Search the classes with your own AI', 'חיפוש בשיעורים עם ה-AI שלכם')}</h1>` +
+    `<h1 id="h-page">${t('Connect your own AI to the classes', 'חיבור ה-AI שלכם לשיעורים')}</h1>` +
     `<p class="lead">${t(
       'Connect the archive once, and the AI you already use can look inside the classes while it answers you. It gives you links that open a class at the minute it speaks about your question.',
       'מחברים את הארכיון פעם אחת, וה-AI שאתם כבר משתמשים בו יכול לחפש בתוך השיעורים בזמן שהוא עונה לכם. הוא נותן קישורים שפותחים את השיעור בדקה שבה מדברים על השאלה שלכם.',

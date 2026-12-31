@@ -6,6 +6,8 @@
  * - filter.js, sorting, today.js and the header suggestions work; no CSP violation.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { buildNotesSearch } from '@tlt/data/notes-search';
+import type { RecordingNotes } from '@tlt/data/types';
 
 const LA27 = '/seforim/s/tanya/likkutei_amarim/27';
 
@@ -204,4 +206,74 @@ test.describe('scripts blocked', () => {
     }
     expect(seen.size).toBeGreaterThan(20);
   });
+});
+
+/** The search page of a build with class notes: explore's index and the Worker's answers, made up. Returns the calls for a status. */
+async function withInside(page: Page, o: { answers?: object | null; slow?: number; index?: boolean }): Promise<() => number> {
+  const note = (id: string, title: string) => ({ id, rough: false, line: null, summary: null, questions: [], moments: [], title: null, outline: [{ s: 397, e: 500, title: [title, null], gist: null }] });
+  const { index, shards } = buildNotesSearch('x', [note('c-1', 'Keeping Shabbos')] as unknown as RecordingNotes[]);
+  let asked = 0;
+  await page.route(/\/search(\?.*)?$/, async (r) => {
+    if (r.request().resourceType() !== 'document') return r.fallback();
+    const res = await r.fetch();
+    const body = (await res.text()).replace('<div data-search-page>', '<div data-inside="/notes/v1/" data-near="" data-ai-part hidden></div><p data-ai-off hidden>off</p><div data-search-page>');
+    // `near` is an origin, and the page's own is what its CSP allows here.
+    await r.fulfill({ response: res, body: body.replace('data-near=""', `data-near="${new URL(r.request().url()).origin}"`).replace('data-inside="/', `data-inside="${new URL(r.request().url()).origin}/`) });
+  });
+  await page.route('**/notes/v1/**', async (r) => {
+    const f = new URL(r.request().url()).pathname.replace('/notes/v1/', '');
+    if (o.slow) await new Promise((x) => setTimeout(x, o.slow));
+    if (o.index === false) return r.fulfill({ status: 404 });
+    return r.fulfill({ json: f === 'search/index.json' ? index : f.startsWith('search/') ? shards[+f.slice(7, -5)] : note('c-1', 'Keeping Shabbos') });
+  });
+  await page.route('**/v1/search?*', (r) => r.fulfill({ json: { hits: r.request().url().includes('shabbos') ? [{ id: 'c-1', i: 0 }] : [] } }));
+  await page.route('**/v1/answers', (r) => (asked++, o.answers ? r.fulfill({ json: o.answers }) : r.fulfill({ status: 503, json: { error: 'off' } })));
+  return () => asked;
+}
+const Q = '/search?q=' + encodeURIComponent('zzqq keep shabbos?');
+const none = 'No class titles or names match.';
+
+test('search page: what is found inside classes is never under "Nothing found", and leads to an answer', async ({ page }) => {
+  const errors = watch(page);
+  await withInside(page, { answers: { why: null, signed_in: false }, slow: 400 });
+  await page.goto(Q);
+  const status = page.locator('[role=status]');
+  await expect(status).toHaveText('Searching inside classes…');
+  await expect(status).toHaveText(`${none} These moments inside classes may help.`);
+  await expect(page.locator('[data-inside] .recs a')).toHaveText(/6:37 Keeping Shabbos/);
+  const ask = page.getByRole('link', { name: 'Ask for an answer with AI' });
+  expect(new URL((await ask.getAttribute('href'))!).search).toBe('?q=' + encodeURIComponent('zzqq keep shabbos?'));
+  await expect(page.locator('.in-ask')).toContainText('sign in');
+  // Nothing in either: now it may be said.
+  await page.fill('[data-search-page] input', 'zzqq');
+  await expect(status).toHaveText('Nothing found. Try fewer words, or another spelling.');
+  await expect(page.locator('[data-inside]')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('search page: no offer of an answer where explore has none; no note about signing in for whoever is', async ({ page }) => {
+  let asked = await withInside(page, { answers: null });
+  await page.goto(Q);
+  await expect(page.locator('[data-inside] .recs a')).toBeVisible();
+  await expect.poll(asked).toBe(1);
+  await expect(page.locator('.in-ask')).toHaveCount(0);
+  await page.unrouteAll();
+  asked = await withInside(page, { answers: { why: 'day', signed_in: true } });
+  await page.goto(Q);
+  await expect.poll(asked).toBe(1);
+  await expect(page.locator('.in-ask')).toHaveCount(0);
+  await page.unrouteAll();
+  await withInside(page, { answers: { why: null, signed_in: true } });
+  await page.goto(Q);
+  await expect(page.locator('.in-ask a')).toBeVisible();
+  await expect(page.locator('.in-ask')).not.toContainText('sign in');
+});
+
+test('search page: the notes switched off, or out of reach, are not "Nothing found"', async ({ page }) => {
+  await withInside(page, { index: false });
+  await page.goto(Q);
+  await expect(page.locator('[role=status]')).toHaveText(`${none} Search inside classes is not available right now.`);
+  await page.context().addCookies([{ name: 'tlt_notes', value: 'off', url: page.url() }]);
+  await page.reload();
+  await expect(page.locator('[role=status]')).toHaveText(none);
 });

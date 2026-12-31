@@ -16,7 +16,8 @@ const BUDGET: Record<string, number> = {
   'boot.ts': 0.5 * KB, // not in the doc's table: the loader every page carries
   'nav.ts': 3 * KB,
   'filter.ts': 3 * KB,
-  'search.ts+worker': 6 * KB,
+  // the doc's 6 KB, plus 200 bytes for one status line with the search inside classes, in two languages (docs/transcript-features.md#search)
+  'search.ts+worker': 6.2 * KB,
   // the doc's 1 KB, plus 50 bytes to read hebcal's flags (`LuachEvent.kinds`) instead of matching event text,
   // plus 150 for Tanya Yomi's portion and the whole chapters it is part of (pipeline d1-10; the words are in the page, `#today-l`)
   'today.ts': 1.2 * KB,

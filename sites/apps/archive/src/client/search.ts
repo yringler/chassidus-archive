@@ -51,6 +51,17 @@ function ask(q: Omit<Query, 'id'>, cb: (a: Answer | null) => void): void {
   worker.postMessage({ ...q, id });
 }
 
+let within: { q: string; said: string } | null = null;
+let say = (): void => {};
+/**
+ * From inside.ts, when its search for `q` is over: what the status line says if no name or title was found; '' when
+ * nothing was found inside classes either. One line for both, so that neither says "nothing" for the other.
+ */
+export function inside(q: string, said: string): void {
+  within = { q, said };
+  say();
+}
+
 const kind = (e: EntityOut) => FACET[e.f ?? e.k] ?? FACET['work']!;
 const dirAuto = (s: string) => h('bdi', { dir: 'auto' }, s);
 
@@ -100,6 +111,16 @@ export function page(root: ParentNode): void {
   const rh = h('h2', { hidden: true }, tr('Recordings', 'הקלטות'));
   host.replaceChildren(form, h('div', { class: 'tlt-filter' }, fsp, fl, fd), status, eh, ents, rh, recs, more);
 
+  /** No name, title or recording was found. */
+  let nothing = false;
+  say = () => {
+    if (nothing)
+      status.textContent =
+        root.querySelector('[data-inside]') && within?.q !== state.q.trim()
+          ? tr('Searching inside classes…', 'מחפש בתוך השיעורים…')
+          : within?.said || tr('Nothing found. Try fewer words, or another spelling.', 'לא נמצא דבר. נסו פחות מילים, או כתיב אחר.');
+  };
+
   let n = 50;
   const state = { q: input.value, sp: p.get('sp') ?? '', l: p.get('l') ?? '', dur: p.get('dur') ?? '' };
 
@@ -108,6 +129,7 @@ export function page(root: ParentNode): void {
     u.search = new URLSearchParams(Object.entries(state).filter(([, v]) => v)).toString();
     history.replaceState(history.state, '', u);
     if (fallback) fallback.hidden = !!state.q.trim();
+    nothing = false;
     if (!state.q.trim()) {
       for (const x of [ents, recs, fsp, fl, fd]) x.replaceChildren();
       eh.hidden = rh.hidden = more.hidden = true;
@@ -131,9 +153,9 @@ export function page(root: ParentNode): void {
         ? a.total === 1
           ? tr('1 recording', 'הקלטה אחת')
           : tr(`${a.total.toLocaleString()} recordings`, `${a.total.toLocaleString()} הקלטות`)
-        : a.e.length
-          ? ''
-          : tr('Nothing found.', 'לא נמצא דבר.');
+        : '';
+      nothing = !a.total && !a.e.length;
+      say();
       const c = a.c!;
       const filt = (span: HTMLElement, k: 'sp' | 'l' | 'dur', label: string, all: string, opts: [string, string][]) => {
         const s = select(label, all, opts, state[k]);

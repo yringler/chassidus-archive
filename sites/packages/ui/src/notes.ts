@@ -18,6 +18,8 @@ export const NOTES_WORDS = {
   aboutHead: ['About the AI notes', 'על הסיכומים שנכתבו בבינה מלאכותית'],
   /** The label of a line of these texts shown away from the notice, as read aloud; on screen it is "AI". */
   ai: ['Written by AI', 'נכתב בידי בינה מלאכותית'],
+  /** Over a short list of moments, a time and a title each, where `notice()` would be more than they are. */
+  titles: ['AI wrote these titles and times, so some may be off.', 'הכותרות והזמנים נכתבו בידי AI, וייתכנו בהם אי־דיוקים.'],
   onlyEn: ['In English only for now.', 'באנגלית בלבד לעת עתה.'],
   onlyHe: ['In Hebrew only for now.', 'בעברית בלבד לעת עתה.'],
   wrong: ['Something wrong?', 'מצאתם טעות?'],
