@@ -34,6 +34,9 @@ export const STUDY_AIDS = { href: collectionsUrl('/study-aids/'), label: { en: '
 /** How to connect the archive to one's own AI (apps/home `/ai`). */
 export const OWN_AI = `https://${SITE.sites.home.host}/ai`;
 
+/** The app, in a browser: a visitor's saved playlists are there. */
+export const WEB_APP_PLAYLISTS = 'https://app.shiurim.torahlearningtools.com/#/search/playlists';
+
 /** Where to write about the sites, as on the archive's About page. */
 export const CONTACT = 'admin@torahlearningtools.com';
 

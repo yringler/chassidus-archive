@@ -143,3 +143,15 @@ test('the example of an answer is there when all of its classes are, and its num
   await expect(page.getByRole('link', { name: 'Sign in to get an answer' })).toBeVisible();
   await expect(box).toHaveCount(0);
 });
+
+test('an answer about this week’s parsha says which one, and is listed under its name', async ({ page }) => {
+  const name = 'What is said in Parshas Shemos?';
+  await worker(page, { status: { why: null, signed_in: true, left: LEFT }, answer: { status: 200, body: { ...(await body(page)), q: name } } });
+  await page.goto('/ask');
+  const box = page.getByLabel('Your question');
+  await box.fill('What is said in this week’s parsha?');
+  await box.press('Enter');
+  await expect(page.getByTestId('meant')).toHaveText(`Answered for: ${name}`);
+  await page.getByRole('link', { name: 'Ask another question' }).click();
+  await expect(page.getByTestId('history').getByRole('link', { name })).toBeVisible();
+});

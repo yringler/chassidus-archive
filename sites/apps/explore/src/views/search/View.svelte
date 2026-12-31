@@ -109,7 +109,12 @@
   $effect(() => {
     if (answers && !off) void savedList(SITE.search!.host).then((x) => (saved = x));
   });
-  const mine = $derived(q ? savedFor(q, saved) : null);
+  // While another search runs, `found` is still the one before.
+  const meant = $derived(q && !off && !busy ? found?.meant ?? null : null);
+  /** All the classes on that parsha or day, also those that can't be searched inside yet. */
+  const onIt = $derived(meant && data.subjects ? data.subjects.filter((s) => (s.total?.recordings ?? s.canonical) > 0 && meant.sids.includes(s.sid)) : []);
+  /** An answer about "this week's parsha" is saved under the parsha's name. */
+  const mine = $derived(q ? savedFor(q, saved) ?? (meant && savedFor(meant.q, saved)) : null);
 
   // --- the texts of the classes on screen ---------------------------------------
   interface Loaded {
@@ -224,6 +229,10 @@
       {#if !off && res && classes.length && found?.meaning}<span class="quiet">{tr('Nearest in meaning first. Put it in quotes to search by the words alone.', 'הקרובים בתוכנם תחילה. לחיפוש לפי המילים בלבד, כתבו בתוך מירכאות.')}</span>{' '}{/if}
       {#if !off && found?.common.length && !found.meaning}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
     </p>
+  {/if}
+
+  {#if meant}
+    <p class="quiet" data-testid="meant">{tr('Searched for:', 'החיפוש היה על:')} <bdi dir="auto">{meant.q}</bdi>{#if meant.israel !== null}{' '}{meant.israel ? tr('(as read in Israel)', '(לפי הקריאה בארץ ישראל)') : tr('(as read outside Israel)', '(לפי הקריאה בחוץ לארץ)')}{/if}{#each onIt as s (s.sid)}{' · '}<a href={`/browse?${s.facet}=${encodeURIComponent(s.slug)}`}>{tr(`All ${n((s.total?.recordings ?? s.canonical))} recordings on ${pick({ he: s.label_he, en: s.label_en })}`, `כל ${n((s.total?.recordings ?? s.canonical))} ההקלטות על ${pick({ he: s.label_he, en: s.label_en })}`)}</a>{/each}</p>
   {/if}
 
   {#if answers && !off && q && (mine || (res && found?.total && found.meaning))}

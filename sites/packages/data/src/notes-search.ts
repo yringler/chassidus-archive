@@ -186,6 +186,19 @@ export interface NotesFound {
   total: number;
   /** Recordings the index covers. */
   covered: number;
+  /** The search depended on the day ("this week's parsha"), and this is what was looked for. */
+  meant?: Meant;
+}
+
+/** What the Worker took a search to mean (apps/search `when.ts`). */
+export interface Meant {
+  /** The search with the name of the parsha or the day in it. */
+  q: string;
+  name: TextPair;
+  /** The subjects it is about. */
+  sids: string[];
+  /** Whose parsha it is, in a week when Israel reads another one. */
+  israel: boolean | null;
 }
 
 type Get = <T>(file: string) => Promise<T>;
@@ -237,11 +250,11 @@ export class NotesSearch {
   }
 
   /** Null when it can't be had: that is never an error of the search. */
-  async #meaning(text: string): Promise<Near[] | null> {
+  async #meaning(text: string): Promise<{ hits: Near[]; meant?: Meant } | null> {
     if (!this.#near || QUOTED.test(text)) return null;
     try {
       const r = await fetch(`${this.#near}/v1/search?q=${encodeURIComponent(text.trim().slice(0, 300))}`, { signal: AbortSignal.timeout(WAIT) });
-      return r.ok ? ((await r.json()) as { hits: Near[] }).hits : null;
+      return r.ok ? ((await r.json()) as { hits: Near[]; meant?: Meant }) : null;
     } catch {
       return null;
     }
@@ -288,8 +301,12 @@ export class NotesSearch {
 
   /** What is found by words and, where there is a Worker for it, by meaning. */
   async find(text: string): Promise<NotesFound> {
-    const [found, near, x] = await Promise.all([this.#words(text), this.#meaning(text), this.index()]);
-    return near ? blend(found, near, new Map(x.ids.map((id, k) => [id, x.n[k]!]))) : found;
+    const [asked, near, x] = await Promise.all([this.#words(text), this.#meaning(text), this.index()]);
+    if (!near) return asked;
+    const { hits, meant } = near;
+    // By words too it is the parsha's name that is looked for, not "week".
+    const found = meant ? await this.#words(meant.q) : asked;
+    return { ...blend(found, hits, new Map(x.ids.map((id, k) => [id, x.n[k]!]))), ...(meant ? { meant } : {}) };
   }
 
   /**

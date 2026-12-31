@@ -4,9 +4,9 @@ import worker, { headOf, withHead, type Env } from '../../src/shared-worker';
 
 const SHELL = '<head><title>Explore · סייר</title>\n<meta name="description" content="x" /></head><div id="app"></div>';
 const env: Env = { ASSETS: { fetch: async () => new Response(SHELL, { headers: { etag: 'x', 'content-security-policy': "default-src 'self'" } }) }, SEARCH_HOST: 's.example', HOME_HOST: 'h.example', NAME_EN: 'Archive', NAME_HE: 'ארכיון' };
-const get = (status: number, body: unknown = {}) => {
+const get = (status: number, body: unknown = {}, path = 'a') => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
-  return worker.fetch(new Request('https://e.example/a/abcdefgh2345'), env);
+  return worker.fetch(new Request(`https://e.example/${path}/abcdefgh2345`), env);
 };
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,6 +32,15 @@ describe('the Worker', () => {
     expect(html).toContain('<meta property="og:title" content="What is joy?" />');
     expect(html).toContain('<div id="app">');
     expect([r.headers.get('x-robots-tag'), r.headers.get('etag'), r.headers.get('content-security-policy')]).toEqual(['noindex', null, "default-src 'self'"]);
+  });
+  it('does the same for a public playlist, and says that AI chose the parts', async () => {
+    const r = await get(200, { topic: 'Joy', parts: [{ s: 0, e: 300, title: ['Joy breaks walls', null] }, { s: 60, e: 360, title: [null, 'שמחה'] }] }, 'p');
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://s.example/v1/playlists/shared?slug=abcdefgh2345');
+    const html = await r.text();
+    expect(html).toContain('<meta property="og:title" content="Playlist: Joy" />');
+    expect(html).toContain('2 parts of classes, 10 min. AI chose them and wrote their titles, and may be mistaken. Joy breaks walls · שמחה');
+    expect(html).toContain('content="https://e.example/p/abcdefgh2345"');
+    expect(await (await get(404, {}, 'p')).text()).toContain('This playlist isn’t here');
   });
   it('says 404 for a link that leads to nothing, and leaves the page to the app when it is not known', async () => {
     const gone = await get(404);

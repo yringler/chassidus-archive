@@ -67,6 +67,7 @@ export async function init(root: ParentNode): Promise<void> {
     box.replaceChildren(
       h('h2', null, tr('Inside classes', 'בתוך השיעורים')),
       h('p', { class: 'in-by' }, w(W.titles), ' ', h('a', { href: '/about#ai-notes' }, w(W.about)), ' · ', h('button', { type: 'button', class: 'cn-go', 'data-tlt-ai-go': 'off' }, tr('Turn off AI notes', 'כיבוי סיכומי ה-AI'))),
+      ...(found.meant ? [h('p', null, tr('Searched for: ', 'החיפוש היה על: '), h('bdi', { dir: 'auto' }, found.meant.q))] : []),
       ...(found.partial ? [h('p', null, tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.'))] : []),
       h('ul', { class: 'recs' }, ...best.filter((x) => x !== null)),
       h('p', null, h('a', { href: all },

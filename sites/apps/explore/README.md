@@ -61,7 +61,8 @@ The shell publishes two heights on `:root` for views that pin or float controls:
 | `/stories`, `/stories/:kind`, `/stories/:kind/:key` | stories | `kind` = `dates`, `occasions`, `months`, `years`, `topics` (Rabbi Seligson's index, `ZichronosSubject.kind`); `key` = `ZichronosSubject.key` |
 | `/search` | search | the query string: `q`, `kind`, `sp`, `language`, `se` |
 | `/ask` | ask | `q` fills in the question; nothing is sent until the button is pressed |
-| `/a/:slug` | shared | a public answer ([../../docs/transcript-features.md](../../docs/transcript-features.md#shared)). The one path that runs a Worker script, `src/shared-worker.ts`, which writes the question into the page's head for link previews |
+| `/a/:slug` | shared | a public answer ([../../docs/transcript-features.md](../../docs/transcript-features.md#shared)). With `/p/`, the only path that runs a Worker script, `src/shared-worker.ts`, which writes the question into the page's head for link previews |
+| `/p/:slug` | playlist | a public playlist of parts of classes ([../../docs/transcript-features.md](../../docs/transcript-features.md#playlists)); its head is written the same way |
 | `/queue` | queue (shell) | |
 
 Any other path shows the shell's "not found". Every path returns the shell on a hard reload (wrangler `not_found_handling: "single-page-application"`); `SAMPLE_URLS` in `routes.ts` is reloaded by the e2e test, so add one when you add a route.
@@ -136,6 +137,7 @@ One `<audio>` element for the whole app, driven by `@tlt/ui`'s `PlayerCore` (the
 
 | Member | |
 |---|---|
+| `player.playParts({ key, title, parts }, at?)` | parts of recordings (`{ id, s, e, title }`) one after another; the queue waits as it is, and no place or finished mark is saved. `player.parts` is the list that is on, null when anything else plays; `player.span` is what the bar's slider covers |
 | `player.play(o, { start? })` | play a row now (it goes into the queue after the current item) |
 | `player.enqueue([o…], 'end' \| 'next')` | "Queue" / "Queue all" / "Play next" |
 | `player.toggle()`, `next()`, `prev()`, `seek(s)`, `back()`, `forward()`, `setSpeed(r)`, `playAt(i)` | controls |
