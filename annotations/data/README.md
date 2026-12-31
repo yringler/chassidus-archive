@@ -23,6 +23,7 @@ The public tables, written by `../scripts/public.py` from the private results, f
 | `questions` | a question it answers | `qid`, `s`, `q_*` |
 | `outline` | a section | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`; a held section has its kind as title and no gist |
 | `moments` | a moment | `qid`, `s`, `e`, `kind`, `title_*`, `gist_*`, `teaches_*`, `answer_*`, `extent`, `basis`, `stands_alone`, `hedged` |
+| `ratings` | a recording that has them and whose card is published | `qid`, `background`, `complexity`, `kabbalah`, `explained` (1 to 3; [what they mean](../docs/format.md#2b-ratings-how-hard-a-class-is-to-follow); in `explained` 3 is the easiest, in the others the hardest), `from`: `transcript` (its reader heard the whole class) or `notes` (rated later from the notes, so rougher). Never average or compare them by teacher |
 | `passages` (one file, `passages-all`) | a passage of a maamar | `piece` (first 10 hex digits of the sha256 of its `piece_sid`, as in the maamarim site's addresses), `id`, `title_*` (a neutral heading, no teacher's words), `at`: `[qid, s]` of each section on it, always the start of a row in `outline`. In the maamar's order |
 
 `*` is `en` and `he`; a language that is not approved is left out of the row. Times are seconds.

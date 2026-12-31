@@ -57,6 +57,24 @@ class Repo(unittest.TestCase):
         self.put("notes/a.json", '{"text_en": "a", "text_he": "א"}')
         self.assertEqual(K.check(self.repo), ([], 1))
 
+    def test_ratings_missing_from_a_newer_result(self):
+        core = dict(self.core)
+        del core["ratings"]
+        made = dict(self.core["made"], instructions="v1.2-text")
+        R.save(self.repo, QID, NAME.replace("v1.0", "v1.2"), dict(core, made=made), dict(self.items, made=made))
+        self.commit()
+        self.says("v1.2-text", "ratings is missing")
+
+    def test_ratings_from_notes(self):
+        row = {"qid": QID, "result": NAME, "ratings": {"background": 1, "complexity": 2, "kabbalah": 3, "explained": 1}, "from": "notes",
+               "instructions": "v1.2", "model": "opus", "date": "2026-12-31T00:00:00Z"}
+        self.put("ratings/r1-001.jsonl", json.dumps(row) + "\n")
+        self.assertEqual(K.check(self.repo)[0], [])
+        self.put("ratings/r1-001.jsonl", json.dumps({**row, "result": "other"}) + "\n")
+        self.says("ratings/r1-001.jsonl:1", "no result other")
+        self.put("ratings/r1-001.jsonl", json.dumps({**row, "ratings": {**row["ratings"], "kabbalah": 4}}) + "\n")
+        self.says("kabbalah", "4")
+
     def test_form(self):
         self.second({k: v for k, v in self.core.items() if k != "covers"})
         self.says("sonnet", "covers is missing")

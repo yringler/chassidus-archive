@@ -6,7 +6,7 @@ sites read, after the switches, the flags and the names have been applied. Nothi
                                                                looking at pages; never inside a repository
 
 Tables, one file a source (../data/README.md): cards (one row a recording), summaries, questions, outline (one a section),
-moments (one a moment); and passages-all, the passages of a maamar with the sections that are on each, from the private
+moments (one a moment), ratings (one a recording that has them); and passages-all, the passages of a maamar with the sections that are on each, from the private
 config/passages/. Beside them guides/, the study guides config/release.json names (guide.py). They are not in git: the sites' workflow makes them for each build from the private repository
 (../docs/runbook.md), so a text that is taken back is gone at the next deploy. In that workflow nothing this script prints may
 reach the log, which is public: the counts tell how much is held, and an error may quote a text.
@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import guide as G         # noqa: E402
 import names as N         # noqa: E402
+import rate               # noqa: E402
 import results as R       # noqa: E402
 import transcript as T    # noqa: E402  (also puts transcripts/scripts on the path)
 import sources            # noqa: E402
@@ -163,6 +164,13 @@ def rough(core):
     return core["made"]["grade"] == "C" or core["quality"]["score"] <= 2
 
 
+def levels(qid, name, core, noted):
+    """The row of the ratings table, in a list: from the result's own reader, else from its notes, else no row."""
+    own = core.get("ratings")
+    x = own or rate.of(qid, name, noted)
+    return [{"qid": qid, **{k: x[k] for k in rate.FIELDS}, "from": "transcript" if own else "notes"}] if x else []
+
+
 def keep(row, langs):
     """Without the written languages nobody has checked."""
     if isinstance(row, dict):
@@ -202,6 +210,7 @@ def write(out, tables):
 
 def build(repo, out, release, off, allowed, facts, preview=False):
     count, tables, approvals, shown = collections.Counter(), collections.defaultdict(list), R.approved(repo), {}
+    noted = rate.rated(repo)
     qids = sorted((f"{p.split(os.sep)[-3]}:{p.split(os.sep)[-1]}" for p in glob.glob(os.path.join(repo, "results", "*", "*", "*"))),
                   key=lambda q: (q.split(":")[0], int(q.split(":")[1])))
     for qid in qids:
@@ -230,6 +239,7 @@ def build(repo, out, release, off, allowed, facts, preview=False):
                                                                             if k[:-3] in ("title", "line")}}]),
                 ("summaries", [{"qid": qid, **pair(c, "summary")}] if c and c["summary_en"] else []),
                 ("questions", [{"qid": qid, **q} for q in c["questions"]] if c else []),
+                ("ratings", levels(qid, name, core, noted) if c else []),
                 ("outline", [{"qid": qid, **o} for o in outline]), ("moments", [{"qid": qid, **m} for m in moments])]
         for table, rs in rows:
             for r in rs:

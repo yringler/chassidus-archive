@@ -22,6 +22,7 @@ import results as R       # noqa: E402
 import transcript as T    # noqa: E402
 
 STATUS = {"done": ("name",), "skipped": ("reason",), "failed": ("reason",)}
+RATING = {"qid": C.S, "result": C.S, "ratings": C.CORE["ratings"][1][1], "from": ("notes",), "instructions": C.S, "model": C.S, "date": C.S}
 SHOWN = 100          # errors printed; the count is always whole
 
 
@@ -88,7 +89,7 @@ def saved(repo, err):
         (made, core), (made_items, items) = have["core"], have["items"]
         if made != made_items:
             err.append(f"{where}: made differs between its two files")
-        err += [f"{where}: {x}" for x in C.shape(core, items) or [*C.twins(core, "core"), *C.twins(items, "items")]]
+        err += [f"{where}: {x}" for x in C.shape(core, items) or [*C.unrated(core, stem.split(".", 1)[1]), *C.twins(core, "core"), *C.twins(items, "items")]]
     return whole
 
 
@@ -108,6 +109,13 @@ def others(repo, whole, err):
         for i, r in lines(repo, path, err):
             if path == "overrides/approved.jsonl" and (r.get("qid"), r.get("result")) not in whole:
                 err.append(f"{path}:{i}: no result {r.get('result')} of {r.get('qid')}")
+    for path in files(repo, "ratings/*.jsonl"):
+        for i, r in lines(repo, path, err):
+            wrong = []
+            C.fits(r, RATING, "row", wrong)
+            err += [f"{path}:{i}: {x}" for x in wrong]
+            if not wrong and (r["qid"], r["result"]) not in whole:
+                err.append(f"{path}:{i}: no result {r['result']} of {r['qid']}")
     for part in ("overrides", "wanted", "config", "notes", "guides"):
         for path in files(repo, f"{part}/**/*.json"):
             doc = read(repo, path, err)

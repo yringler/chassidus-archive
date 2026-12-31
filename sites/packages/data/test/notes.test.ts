@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { NotesSearchIndex } from '../src/notes-search';
 import { idOfQid, readNotes, readPassages, toldStories, writeNotes } from '../src/notes';
-import type { NotesIndex } from '../src/types';
+import type { NotesIndex, NotesRatings } from '../src/types';
 
 let dir: string;
 const put = (table: string, rows: object[]): void => {
@@ -20,6 +20,7 @@ beforeAll(() => {
     { qid: 'yt:36', lang: 'en', langs: ['en'], made: '2026-12-23', map: false, rough: false, sessions: [], sections: 1, moments: 1, title_en: 'A lamp', line_en: 'About a lamp.' },
     { qid: 'xx:1', lang: 'en', langs: ['en'], made: '2026-12-23', map: false, rough: false, sessions: [], sections: 0, moments: 0 },
   ]);
+  put('ratings', [{ qid: 'yt:36', background: 1, complexity: 2, kabbalah: 3, explained: 1, from: 'notes' }]);
   put('outline', [{ qid: 'yt:36', s: 0, e: 60, kind: 'explanation', title_en: 'The wick', gist_en: null }]);
   put('moments', [{ qid: 'yt:36', s: 20, e: 30, kind: 'mashal', title_en: 'Oil', gist_en: 'g', teaches_en: null, answer_en: null, extent: 'full', basis: null, stands_alone: true, hedged: false }]);
 });
@@ -47,6 +48,9 @@ describe('class notes', () => {
     expect(x.moments[0]!.teaches).toBeNull();
     writeNotes(join(dir, 'out'), 'b1', n);
     expect((JSON.parse(readFileSync(join(dir, 'out/index.json'), 'utf8')) as NotesIndex).parts).toEqual({ 'y-10': 1 });
+    const rated = { background: 1, complexity: 2, kabbalah: 3, explained: 1, from: 'notes' };
+    expect(x.ratings).toEqual(rated);
+    expect((JSON.parse(readFileSync(join(dir, 'out/ratings.json'), 'utf8')) as NotesRatings).ratings).toEqual({ 'y-10': rated });
     const index = (): NotesSearchIndex => JSON.parse(readFileSync(join(dir, 'out/search/index.json'), 'utf8')) as NotesSearchIndex;
     expect(index().of).toBeUndefined();
     writeNotes(join(dir, 'out'), 'b1', n, undefined, undefined, undefined, 40);

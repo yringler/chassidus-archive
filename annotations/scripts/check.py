@@ -55,7 +55,9 @@ CORE = {
     "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "gist_he": S,
                      "ideas": L, "on_words": opt(S), "place_heard": maybe(opt(S)), "depth": (1, 2, 3), "stands_alone": B}),
     "quality": {"score": (1, 2, 3, 4, 5), "garbled": many({"s": N, "e": N, "note": S}), "insufficient": B},
+    "ratings": maybe(opt({"background": (1, 2, 3), "complexity": (1, 2, 3), "kabbalah": (1, 2, 3), "explained": (1, 2, 3)})),
 }
+RATED = (1, 2)       # the first version of the instructions that asks for ratings
 ITEMS = {
     "moments": many({"kind": KINDS["moment"], "s": N, "e": N, "quote": S, "title_en": S, "title_he": S, "gist_en": S,
                      "gist_he": S, "teaches_en": opt(S), "teaches_he": opt(S), "ideas": L, "persons": L,
@@ -162,6 +164,14 @@ def shape(core, items):
         plain = dict(items, moments=kept)
     fits(plain, ITEMS, "items", err)
     return err
+
+
+def unrated(core, instructions):
+    """The error, in a list, when a result of instructions that ask for ratings ("v1.2-daily") has none."""
+    asked = tuple(map(int, re.match(r"v(\d+)\.(\d+)", instructions).groups())) >= RATED
+    if asked and not core.get("ratings") and not core["quality"]["insufficient"]:
+        return ["core: ratings is missing; give all four, or set quality.insufficient"]
+    return []
 
 
 def tidy(core, items):

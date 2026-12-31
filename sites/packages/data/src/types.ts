@@ -2572,6 +2572,33 @@ export interface NoteMoment {
   hedged: boolean;
 }
 
+/** 1 to 3. */
+export type Rating = 1 | 2 | 3;
+
+/**
+ * How hard a class is to follow (`../annotations/docs/format.md` section 2b). For choosing and ordering among classes that
+ * fit a question or a topic; they say nothing about whether one fits. Never add them into one score, and never average or
+ * compare them by teacher.
+ */
+export interface NoteRatings {
+  /** What a listener must already know: 3 is the most. */
+  background: Rating;
+  /** How much is held in mind at once: 3 is the most. */
+  complexity: Rating;
+  /** How much rests on sefiros, worlds, tzimtzum and the like: 3 is the most. */
+  kabbalah: Rating;
+  /** How far terms and quotes are opened up: 3 is nearly all, so here 3 is the easiest. */
+  explained: Rating;
+  /** `transcript`: given by the reader of the whole class. `notes`: given later from the notes alone, so rougher. */
+  from: 'transcript' | 'notes';
+}
+
+/** `dist/notes/v1/ratings.json`: every recording that has ratings, in one file, for choosing among many. */
+export interface NotesRatings {
+  build: string;
+  ratings: Record<RecordingId, NoteRatings>;
+}
+
 /** `dist/notes/v1/<id>.json`. */
 export interface RecordingNotes {
   id: RecordingId;
@@ -2590,6 +2617,8 @@ export interface RecordingNotes {
   title: TextPair | null;
   line: TextPair | null;
   summary: TextPair | null;
+  /** Absent when nobody has rated it. */
+  ratings?: NoteRatings;
   questions: { s: number; q: TextPair }[];
   outline: NoteSection[];
   moments: NoteMoment[];

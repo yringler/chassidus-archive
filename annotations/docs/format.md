@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **v1.1. v1.0 was frozen on 2026-12-23 after the test; v1.1 adds one field, `outline[].place_heard`. Results of v1.0 stay valid and are not read again: a row is done for a major version.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **v1.2. v1.0 was frozen on 2026-12-23 after the test; v1.1 adds one field, `outline[].place_heard`; v1.2 (2026-12-31) adds `ratings`. Results of v1.0 and v1.1 stay valid and are not read again: a row is done for a major version.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. Fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -24,6 +24,7 @@ For the agents and scripts that carry out [plan.md](plan.md). **v1.1. v1.0 was f
 | `covers[]` | `s`, `e`, `work_heard`, `place_heard`, `guess`, `mode` (reads, explains, reviews), `first_words`, `last_words`. Never a claim about how much was covered |
 | `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `gist_he`, `ideas[]` (main ones, at most 3; Hebrew terms in Hebrew letters), `on_words` (the words being explained, as heard), `place_heard` (from v1.1; the chapter, siman, se'if, daf, page or line of the section, copied from the transcript, null when he does not say it there; the checker takes out one that is not said in the section, and carrying a place forward to later sections is for code, not the reader), `depth` (1–3), `stands_alone` |
 | `quality` | `score` 1–5, `garbled[]`, `insufficient` (true when the transcript cannot support a card) |
+| `ratings` | from v1.2, for the whole recording at every length: `background`, `complexity`, `kabbalah`, `explained`, each 1–3 (section 2b). Null only when `insufficient`; results of v1.0 and v1.1 have no such field |
 
 Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `discussion`, `story`, `questions`, `recap`, `sicha`, `maamar`, `niggun`, `lchaim`, `unclear`.
 
@@ -54,6 +55,26 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 In the first Yiddish trial, words misheard in the transcript were often words of the very chapter being read. So `scripts/source_text.py` finds the chapter of Tanya from pairs of neighbouring Hebrew words, and the agent gets it as `text.txt`, to read misheard words by. Measured on 77 Yiddish recordings of one teacher (2026-12-22): it gave the right chapter in 41 of 41 Tanya classes whose title names one, and no chapter for 36 recordings on other subjects. Classes on other sefarim that quote Tanya at length do get a chapter, so the agent is told it may be the wrong one. In the full run too many of them did, so the rule was made stricter (2026-12-23): the best chapter is compared with the best one that is not its neighbour, and must share runs of three words with the class. On 370 Hebrew and Yiddish classes kept apart from the choice of the rule, a class on another sefer now gets a chapter in 15 of 200 (it was 50), and a Tanya class gets the chapter the catalog names in 137 of 170 (it was 148). English transcripts spell Hebrew in English letters and get none.
 
 **Links to the text.** An agent writes what it heard, and code gives a matched source, section or class the archive's own id. That id leads to the printed text: `texts/data/links/`, with chabad.org first and chabadlibrary.org second. Results never hold a web address, so nothing is read again when a text or a permission is added ([texts/](../../texts/README.md)).
+
+## 2b. Ratings: how hard a class is to follow
+
+For recommending a whole class, maamar or perek for a question, and for ordering a playlist. Four numbers and not one, because they move apart: a class on the sefiros can start from nothing, and a simple idea can be taught in untranslated shorthand. What each level means, with examples, is in [common.md](../instructions/common.md), "Ratings".
+
+| Field | 1 | 3 |
+|---|---|---|
+| `background`: what a listener must already know | nothing beyond ordinary Jewish life | used to learning maamarim |
+| `complexity`: how much is held in mind at once | one point, or several that stand alone | a chain where each step needs the one before |
+| `kabbalah`: how much rests on sefiros, worlds, tzimtzum and the like | none, or in passing | more than half of the class |
+| `explained`: how far terms and quotes are opened up | mostly not | nearly all |
+
+- **`explained` runs the other way**: 3 is the easiest there and the hardest in the other three. Never add the four into one score.
+- **They describe the class as taught, not the text.** A maamar or a perek gets ratings of its own, from the printed words, kept with the text and never here; the same four names and levels fit both (for a text, `explained` is what the text itself opens up).
+- **They come after relevance.** What a class is about decides whether it answers a question; the ratings choose and order among those that do.
+- **Never average or compare them by teacher.** They are about what a listener needs, not about who teaches better.
+- In a long recording each part is rated by its own reader, and code takes the mean, weighted by length, a half rounded up.
+- Published in a table of their own (`ratings`, [../data/README.md](../data/README.md#public)) for recordings whose card is published, so never for the Rebbe's own voice. A page or a search that uses them reads them there.
+- `outline[].depth` stays as it is: one section's level, where there is an outline.
+- **Results older than v1.2 are rated from their saved notes**, not their transcripts ([runbook.md](runbook.md#ratings-for-finished-recordings)): a line in `ratings/<session>-<number>.jsonl` with `qid`, `result`, `ratings`, `from` (`notes`), `instructions`, `model`, `date`. The result is not touched. A result's own ratings, from its transcript, always come first.
 
 ## 3. Writing rules
 
@@ -95,7 +116,7 @@ Committed tables follow the repository's limits (256 KB a shard, 2,000 character
 
 ## 6. The checker (code)
 
-Rejects a result when: the JSON does not match the schema; a time is outside the audio; outline sections overlap, are out of order or leave long gaps; a `quote` is not in the transcript near its time; no copied words come from the last 5% of the transcript; an id-shaped string appears; a story, mashal or question lacks a required field. The agent gets the errors back, twice at most; after that the row is `failed`.
+Rejects a result when: the JSON does not match the schema; a time is outside the audio; outline sections overlap, are out of order or leave long gaps; a `quote` is not in the transcript near its time; no copied words come from the last 5% of the transcript; an id-shaped string appears; a story, mashal or question lacks a required field; a result of v1.2 or later has no `ratings`. The agent gets the errors back, twice at most; after that the row is `failed`.
 
 Warns when: a gist says "the teacher" in most sections; a name or date in the prose is not in the transcript; the Hebrew and English titles differ in length by a lot; English prose holds Hebrew script.
 
@@ -109,6 +130,7 @@ Reading agents have only Read and Write, so the session's script runs the checke
 results/<source>/<last two digits of id>/<id>/<content id>.<instructions>.<model>.core.json
                                               <content id>.<instructions>.<model>.items.json
                                               … .w01.core.json     one hour window of a long recording
+ratings/<session>-<number>.jsonl              ratings made from the notes of results older than v1.2, one line each
 overrides/                                    what a person approved or corrected
 wanted/batches/<batch>.json                   the generated list, in fixed batches
 wanted/later/<batch>.json                     the unread recordings of a teacher's extra series (config/later.json), read only when the owner asks
