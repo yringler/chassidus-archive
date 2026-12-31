@@ -136,6 +136,10 @@ What was printed is also in `~/transcripts-run.log`.
 4. `cleanup`: deletes the run's scratch folder in R2. Only after step 2, and only when the run is `finished`: the scratch folder is what a stopped run goes on from.
 5. Tell the owner: the pull request, the cost, what was set aside, and that he should now make his backup and remove the secret.
 
+### Audio that was replaced
+
+A published transcript is never written over, and a recording that has one counts as done. When the audio at an address was replaced (YouTube's machine dubs, 2026-12-30), give the run a queue of its own and a second file name: `TRANSCRIPTS_TAKE=2 python3 transcripts/scripts/vast/cloud.py go --run dub --queue FILE`. Keep the variable on every `go` of that run. The new files end in `-take2`; readers take the newest in the recording's language. If Cloudflare may still hold the old audio, add a query string to the queue's URLs and compare `audio_bytes` in `data/files/` with the source's table.
+
 ## How it stays safe
 
 | What could go wrong | What happens |
