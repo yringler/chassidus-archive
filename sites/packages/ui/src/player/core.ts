@@ -51,6 +51,8 @@ export interface Track {
   duration?: number | null;
   next?: TrackRef | null;
   prev?: TrackRef | null;
+  /** Only a part of the recording is heard: neither where it stopped nor that it ended is saved. */
+  part?: boolean;
 }
 
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'error';
@@ -277,7 +279,7 @@ export class PlayerCore extends EventTarget {
   /** Saves the position now. */
   save(force = false): void {
     const t = this.track;
-    if (!t || this.state === 'idle' || this.state === 'error') return;
+    if (!t || t.part || this.state === 'idle' || this.state === 'error') return;
     const now = this.time;
     if (!force && Math.abs(now - this.#saved) < this.#o.saveEvery) return;
     this.#saved = now;
@@ -351,7 +353,7 @@ export class PlayerCore extends EventTarget {
   #end(): void {
     const t = this.track;
     if (!t) return;
-    this.store.setDone(t.id);
+    if (!t.part) this.store.setDone(t.id);
     this.#wantPlay = false;
     this.#set('ended');
     if (t.next) this.#emit('next', t.next, true);

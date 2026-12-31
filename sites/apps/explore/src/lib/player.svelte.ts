@@ -29,7 +29,26 @@ export interface NowPlaying {
   detail: RecordingDetail | null;
 }
 
+/** One part of a recording, in a list to be heard one after another: from second `s` to second `e`. */
+export interface HeardPart {
+  id: RecordingId;
+  s: number;
+  e: number;
+  title: string;
+}
+/** A list of parts (a playlist) and the one that is on. While it is, the queue waits as it is. */
+export interface HeardParts {
+  /** The page it is from. */
+  key: string;
+  title: string;
+  parts: readonly HeardPart[];
+  at: number;
+}
+
 class Player {
+  /** `time` and `duration` stay the recording's own; the bar shows the part's (`span`). */
+  parts = $state.raw<HeardParts | null>(null);
+
   state = $state<PlayerState>('idle');
   time = $state(0);
   duration = $state(0);
@@ -60,6 +79,7 @@ class Player {
         const d = (e as CustomEvent<{ time: number; duration: number }>).detail;
         this.time = d.time;
         this.duration = d.duration;
+        if (this.part && this.#partOn && d.time >= this.part.e) void this.#leavePart();
       });
       c.addEventListener('speed', () => (this.speed = c.speed));
       c.addEventListener('fail', (e) => {
@@ -78,6 +98,54 @@ class Player {
       // No state writes here: the getter may run inside a $derived (isDone, position).
     }
     return this.#core;
+  }
+
+  // -------------------------------------------------------------------------
+  // Parts, one after another
+
+  get part(): HeardPart | null {
+    return this.parts?.parts[this.parts.at] ?? null;
+  }
+  /** What the bar shows: the part that is on, else the whole recording. */
+  get span(): { s: number; e: number } {
+    return this.part ?? { s: 0, e: this.duration };
+  }
+  /** The part is loaded: until then the times are still those of the one before. */
+  #partOn = false;
+  /** The last part ended; Play begins again from the first. */
+  #partsOver = false;
+
+  /** Plays a list of parts, from the one at `at`. */
+  async playParts(list: Omit<HeardParts, 'at'>, at = 0): Promise<void> {
+    await this.#playPart({ ...list, at }, 1);
+  }
+
+  /** The part at `list.at`, or the next one in that direction that the catalog still has. */
+  async #playPart(list: HeardParts, step: 1 | -1): Promise<void> {
+    this.#partOn = this.#partsOver = false;
+    this.parts = list;
+    this.pressed = this.reason = null;
+    await data.load('index').catch(() => {});
+    if (this.parts !== list) return;
+    let at = list.at;
+    while (list.parts[at] && data.ordinalOf(list.parts[at]!.id) === undefined) at += step;
+    const p = list.parts[at];
+    if (!p) {
+      this.#overParts();
+      return;
+    }
+    this.parts = list = { ...list, at };
+    await this.#load(true, p.s, this.item(data.ordinalOf(p.id)!), p);
+  }
+  async #leavePart(): Promise<void> {
+    const list = this.parts!;
+    if (list.at + 1 < list.parts.length) await this.#playPart({ ...list, at: list.at + 1 }, 1);
+    else this.#overParts();
+  }
+  #overParts(): void {
+    this.#partOn = false;
+    this.#partsOver = true;
+    this.core.pause();
   }
 
   // -------------------------------------------------------------------------
@@ -150,6 +218,7 @@ class Player {
   /** Next queue item; at the end of the queue, the computed next recording (when `auto`). */
   async next(auto = false): Promise<void> {
     this.pressed = null;
+    if (this.parts) return this.#leavePart();
     if (queue.hasNext) {
       queue.jump(queue.at + 1);
       this.reason = null;
@@ -171,6 +240,11 @@ class Player {
   }
 
   async prev(): Promise<void> {
+    if (this.parts && this.part) {
+      if (this.time > this.part.s + 5 || !this.parts.at) this.seek(this.part.s);
+      else await this.#playPart({ ...this.parts, at: this.parts.at - 1 }, -1);
+      return;
+    }
     if (this.time > 5 || !queue.hasPrev) {
       this.core.seek(0);
       return;
@@ -182,6 +256,10 @@ class Player {
   }
 
   toggle(): void {
+    if (this.parts && this.#partsOver) {
+      void this.playParts(this.parts);
+      return;
+    }
     if (this.state !== 'playing' && this.state !== 'loading') this.pressed = this.now?.id ?? queue.current?.id ?? queue.items[0]?.id ?? null;
     if (!this.core.track) {
       if (queue.at < 0 && queue.items.length) queue.jump(0);
@@ -192,10 +270,11 @@ class Player {
   }
 
   seek(s: number): void {
-    this.core.seek(s);
+    this.core.seek(Math.max(s, this.part?.s ?? 0));
   }
   back(): void {
-    this.core.back();
+    if (this.part) this.seek(this.time - 15);
+    else this.core.back();
   }
   forward(): void {
     this.core.forward();
@@ -232,15 +311,16 @@ class Player {
     return data.ordinalOf(it.id) ?? null;
   }
 
-  async #load(autoplay: boolean, start?: number): Promise<void> {
-    const it = queue.current;
+  /** The queue's current item, or `it` for a part, which the queue doesn't have. */
+  async #load(autoplay: boolean, start?: number, it: QueueItem | null = queue.current, part?: HeardPart): Promise<void> {
     if (!it) return;
+    if (!part) this.parts = null;
     const seq = ++this.#loadSeq;
     this.complete = false;
     this.failLink = null;
     const sp = data.speaker(it.sp);
-    this.now = { id: it.id, o: null, title: it.title, artist: nameOf(sp), detail: null };
-    queue.touch(it.id);
+    this.now = { id: it.id, o: null, title: part?.title ?? it.title, artist: nameOf(sp), detail: null };
+    if (!part) queue.touch(it.id);
     const o = await this.#ordinal(it);
     const detail = o === null ? null : await data.detail(o).catch(() => null);
     if (seq !== this.#loadSeq) return; // a newer load started
@@ -254,7 +334,8 @@ class Player {
     const pb = playback(detail, data.manifest?.audio);
     const track: Track = {
       id: detail.id,
-      title: detail.title,
+      title: part?.title ?? detail.title,
+      ...(part ? { part: true, album: this.parts?.title ?? '' } : {}),
       artist: nameOf(data.speaker(detail.speaker_id)),
       sources: pb.sources.map((s) => ({ url: s.url, mime: s.mime, src: s.src, id: s.id })),
       link: pb.link,
@@ -262,10 +343,11 @@ class Player {
       next: this.#nextRef(),
       prev: queue.hasPrev ? { id: queue.items[queue.at - 1]!.id } : null,
     };
-    this.now = { id: detail.id, o: detail.o, title: detail.title, artist: track.artist ?? '', detail };
+    this.now = { id: detail.id, o: detail.o, title: track.title!, artist: track.artist ?? '', detail };
     const opts: { autoplay: boolean; start?: number } = { autoplay };
     if (start !== undefined) opts.start = start;
     this.core.load(track, opts);
+    this.#partOn = !!part;
     if (seq === this.#loadSeq && !autoplay) {
       this.time = this.core.time;
       this.duration = this.core.duration;
