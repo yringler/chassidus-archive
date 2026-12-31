@@ -171,6 +171,24 @@ Instructions v0.4 answer these. They have not been tried yet; the 30 samples wil
 - 4 of the 8, the three with fewer rows among them, were read again twice: with v1.0, and with a clearer v1.1 that says the field changes nothing in `covers`. The second v1.0 reading of one recording also gave 2 rows where the first gave 4, so that difference is between any two readings. The clearer v1.1 gave as many rows as the second v1.0 reading or more in 3 of the 4 (4 and 2, 3 and 2, 9 and 6) and one less in the last (2 and 3). Sections, moments and citations stayed in the range of the v1.0 readings, or went a little past it either way.
 - Of its 13 places one is doubtful: the teacher names a se'if while saying where he had been, and it is not clear that the section is in it. The checker can tell that a place was said, not that it was meant.
 
+### v1.2: ratings (2026-12-31)
+
+Asked for by the owner, for recommending a whole class and ordering playlists by level: `background`, `complexity`, `kabbalah` and `explained`, 1 to 3 each, for the whole recording ([format.md](format.md) section 2b). The danger is that two readers mean different things by a 2, so two Opus readers rated the same recordings apart, in other groups and another order, and gave a reason for each number:
+
+| Same number from both readers | First wording, 15 recordings | Sharper wording, 15 others |
+|---|---|---|
+| `background` | 14 | 14 |
+| `complexity` | 14 | 13 |
+| `kabbalah` | 13 | 14 |
+| `explained` | 10 | 14 |
+| All | 51 of 60 | 55 of 60 |
+
+- No two numbers were ever two levels apart. All three levels were used in all four ratings.
+- 13 of the 30 were daily or text classes in English; the others were Hebrew and English classes, farbrengens and maamarim. No Yiddish.
+- `explained` was the weak one: the first wording did not say whether a plain story makes up for quotes left closed, or whether translating is explaining. Now it does. After the second round two more small points were settled the way both readers had already taken them (words of Chabad life are ordinary knowledge; the exile of the Shechinah counts as Kabbalah).
+- Four of the second 15 were then read in full with v1.2, through `job.py`. All four passed the checker the first time, and 15 of their 16 numbers were ones a rater had given.
+- **What this does not show:** both readers are the same model, so they can agree and be wrong. A person who knows the classes should look at a few. The mean for recordings over 90 minutes is tested in code only.
+
 ### The chapter beside the transcript (2026-12-23)
 
 The code that finds which chapter of Tanya a class reads also gave one to classes on Torah Or, Likkutei Torah and the Rebbe's maamarim. They use the same set phrases, and four chapters that are full of them came up again and again. The readers did not take the chapter for the subject, so nothing is read again. It cost tokens, and it could have led a misheard word the wrong way.

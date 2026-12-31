@@ -104,11 +104,20 @@ def current(repo, qid, approvals=None):
     return min(have, key=rank)
 
 
+def ratings(parts):
+    """The ratings of a long recording: the mean of its parts', each counted by its length. Null when no part has any."""
+    rated = [(owned - lo, c["ratings"]) for lo, owned, c, _ in parts if c.get("ratings")]
+    total = sum(n for n, _ in rated)
+    return {k: int(sum(n * x[k] for n, x in rated) / total + 0.5) for k in rated[0][1]} if rated else None
+
+
 def join(parts):
     """[(from, owned_to, core, items)] in order -> (core with card null, items). An item belongs to the window it starts in."""
     core = {"recording": dict(parts[0][2]["recording"]), "card": None, "covers": [], "outline": [],
             "quality": {"score": min([p[2]["quality"]["score"] for p in parts if not p[2]["quality"]["insufficient"]] or [1]), "garbled": [],
                         "insufficient": all(p[2]["quality"]["insufficient"] for p in parts)}}
+    if any("ratings" in p[2] for p in parts):               # from v1.2
+        core["ratings"] = ratings(parts)
     items = {"moments": [], "citations": [], "mentions": [], "terms_heard": [], "flags": []}
     for k in ("teacher", "occasion"):       # said once, in whichever part
         for p in parts:

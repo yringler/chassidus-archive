@@ -88,7 +88,7 @@ def saved(repo, err):
         (made, core), (made_items, items) = have["core"], have["items"]
         if made != made_items:
             err.append(f"{where}: made differs between its two files")
-        err += [f"{where}: {x}" for x in C.shape(core, items) or [*C.twins(core, "core"), *C.twins(items, "items")]]
+        err += [f"{where}: {x}" for x in C.shape(core, items) or [*C.unrated(core, stem.split(".", 1)[1]), *C.twins(core, "core"), *C.twins(items, "items")]]
     return whole
 
 
