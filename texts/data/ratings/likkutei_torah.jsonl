@@ -1,0 +1,8 @@
+{"sec": "likkutei_torah:tzav/3", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "ab5641d653d42343", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:behaaloscha/2", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "b2ee3785039882b1", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:balak/4", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "5f2f6f8bf5edcb0a", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:masei/4", "background": 2, "complexity": 3, "kabbalah": 2, "explained": 2, "from": "text", "text": "593cd86f844f4adf", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:eikev/3", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 2, "from": "text", "text": "6d3e58789f5bc779", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:reeh/2", "background": 2, "complexity": 2, "kabbalah": 2, "explained": 2, "from": "text", "text": "5893a50f3329237c", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:nitzavim/8", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "bb3f710c79d90697", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "likkutei_torah:rosh_hashana/2", "background": 2, "complexity": 3, "kabbalah": 3, "explained": 2, "from": "text", "text": "8caaeba689fd1792", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}

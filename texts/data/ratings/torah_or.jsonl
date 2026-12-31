@@ -1,0 +1,8 @@
+{"sec": "torah_or:lech_lecha/5", "background": 3, "complexity": 2, "kabbalah": 3, "explained": 1, "from": "text", "text": "706e2c8c716b4c0c", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:miketz/15", "background": 2, "complexity": 3, "kabbalah": 3, "explained": 2, "from": "text", "text": "161b965caaeded56", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:vaera/3", "background": 2, "complexity": 2, "kabbalah": 3, "explained": 3, "from": "text", "text": "991cfe9f985642a8", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:tetzaveh/4", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "627f9a1b3a67e7a5", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:vayakhel/1", "background": 2, "complexity": 3, "kabbalah": 3, "explained": 3, "from": "text", "text": "1e8bf590a3cce5fd", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:megillas_esther/6", "background": 2, "complexity": 2, "kabbalah": 2, "explained": 2, "from": "text", "text": "9622bf8621041cd1", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:megillas_esther/13", "background": 3, "complexity": 2, "kabbalah": 3, "explained": 1, "from": "text", "text": "4ffdb7b863203734", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}
+{"sec": "torah_or:yisro_hosafos/1", "background": 3, "complexity": 3, "kabbalah": 3, "explained": 1, "from": "text", "text": "3c5348039015b1b6", "instructions": "v1.2", "model": "opus", "date": "2026-12-31"}

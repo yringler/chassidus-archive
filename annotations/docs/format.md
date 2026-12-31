@@ -68,7 +68,7 @@ For recommending a whole class, maamar or perek for a question, and for ordering
 | `explained`: how far terms and quotes are opened up | mostly not | nearly all |
 
 - **`explained` runs the other way**: 3 is the easiest there and the hardest in the other three. Never add the four into one score.
-- **They describe the class as taught, not the text.** A maamar or a perek gets ratings of its own, from the printed words, kept with the text and never here; the same four names and levels fit both (for a text, `explained` is what the text itself opens up).
+- **They describe the class as taught, not the text.** A maamar or a perek gets ratings of its own, from the printed words, kept with the text ([texts/data/ratings/](../../texts/data/README.md), [how](runbook.md#ratings-for-texts)) and never here; the same four names and levels fit both (for a text, `explained` is what the text itself opens up).
 - **They come after relevance.** What a class is about decides whether it answers a question; the ratings choose and order among those that do.
 - **Never average or compare them by teacher.** They are about what a listener needs, not about who teaches better.
 - In a long recording each part is rated by its own reader, and code takes the mean, weighted by length, a half rounded up.

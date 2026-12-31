@@ -12,7 +12,7 @@
   "docs/guides.md": "study guides: what one is, its fields, how it is written and checked"
  },
  "files": {
-  "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; rate_notes.md for rating finished recordings from their notes; VERSION",
+  "instructions/": "what the reading agents are told: common.md plus one of text.md, farbrengen.md, daily.md; card.md for the card of a long recording; rate_notes.md for rating finished recordings from their notes; rate_text.md for rating printed texts; VERSION",
   "data/test_set.json": "the 60 test recordings: qid, lang, kind, variant, dur_s, speaker_id, taught_year, url",
   "scripts/pick_test.py": "chooses them",
   "scripts/transcript.py": "reads, grades and pages a transcript; finds copied words",
@@ -23,6 +23,8 @@
   "scripts/job.py": "prepare, finish, push, status",
   "scripts/rate.py": "ratings (how hard a class is to follow) for results older than v1.2, from their saved notes: prepare, finish",
   "scripts/test_rate.py": "its tests",
+  "scripts/rate_text.py": "ratings of the printed texts themselves, from their words, saved to ../texts/data/ratings/: count, prepare, finish, compare",
+  "scripts/test_rate_text.py": "its tests",
   "scripts/guide.py": "study guides: fill the times, check, preview page, the copy that may be published",
   "scripts/public.py": "the public build: allowed fields, switches, flags, names; writes data/public/ (not in git), run by the sites workflow for each build",
   "scripts/names.py": "which people a public text may name",

@@ -31,6 +31,17 @@
 
 `torah_or-pages.jsonl`, one row for each column of the Vilna print, as Sefaria marks it: `section` and `p`, the paragraph it begins in; `at`, the character of that paragraph; `page` (`לג,ב`).
 
+`ratings/<book>.jsonl`, one row for each chapter or maamar that is rated, in the order of the book. **Made by AI** from the printed words, and checked by no person ([how, and how far two readers agree](../../annotations/docs/plan.md#ratings-of-the-texts-2026-12-31)). It describes the text, never a class on it:
+
+| Field | Meaning |
+|---|---|
+| `sec` | `<work>:<section>`, as in `follow*/` |
+| `background`, `complexity`, `kabbalah` | 1 to 3; 3 is the hardest, or the most Kabbalah |
+| `explained` | 1 to 3, how far the text opens up its own terms; **3 is the easiest**. Never add the four into one score |
+| `from` | `text`: read from the printed text |
+| `text` | a hash of the words that were rated. When it differs from the hash of the text now (`text_id` in `scripts/books.py`, over the chapter's paragraphs), they have changed since |
+| `instructions`, `model`, `date` | what the reader was told, who it was, and when |
+
 `links/*.jsonl`, one row for each of the archive's ids that has a page online. No text. An id is in one file only: `tanya.jsonl`, `early.jsonl` (the Alter Rebbe to the Tzemach Tzedek), `later.jsonl` (the Maharash to the Rayatz), `rebbe.jsonl` (the Rebbe), and `pieces-*.jsonl` (what `unified/` had already linked and no other file has):
 
 | Field | Meaning |
