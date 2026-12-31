@@ -6,9 +6,9 @@
  "facts": {
   "recordings": {
    "otzer": 8971,
-   "hm": 26178,
+   "hm": 26231,
    "hours_otzer": 6024.7,
-   "hours_hm": 12849.5
+   "hours_hm": 12880.3
   },
   "match_tiers": {
    "A": 2344,

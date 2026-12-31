@@ -1,0 +1,14 @@
+{
+ "dataset":"item_history",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":92,
+ "bytes":9319,
+ "fields":["id","first_seen","changed_seen","changed_fields","removed_seen"],
+ "built_by":"scripts/update.py via scripts/build_catalog.py update",
+ "shards":[
+  {"file":"ids-010308-049312.jsonl","rows":92,"key_min":10308,"key_max":49312,"bytes":9319,"sha256":"36e8f830ba42cfc6d6e881ec4c345059fd074a7918dfdcc502798edf97d9e47d"}
+ ]
+}

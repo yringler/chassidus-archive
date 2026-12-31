@@ -58,7 +58,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 ## Quick facts
 From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/findings.md](docs/findings.md).
 
-- **[V]** 35,149 recordings: 8,971 otzer files (6,025 h) and 26,178 HM items (12,850 h).
+- **[V]** 35,202 recordings: 8,971 otzer files (6,025 h) and 26,231 HM items (12,880 h). HM grows by about 18 classes a week ([../chassidus/docs/resync.md](../chassidus/docs/resync.md)); counts below and in `docs/` are of the build they name, and `data/summary.json` has the current ones.
 - **[V]** 2,344 otzer files (26.1%) are the same recording as an HM item (tier A) and 649 more probably are (tier B); 2,080 and 640 before gap 10 ([docs/pairing.md](docs/pairing.md)). HM's copy is about 3 s longer; no file is byte-identical.
 - **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
 - **[V]** 294 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 149 HM-only (150 before HM authors 217 and 218, Reb Chaim Wolosow, were merged), and 87 source teachers (Rabbi Baras, 9001; 68 of the @chassidus channel's teachers; 18 names from video.chasidut.net; 2026-12-21). Every one has an English name ([docs/speakers.md](docs/speakers.md)). 17,043 recordings have a spoken language from a source label ([docs/spoken-lang.md](docs/spoken-lang.md)).

@@ -1,21 +1,22 @@
 # data/
 
-The full chassidus.com catalog metadata as of 2026-12-09 (`cache-version` `2026-12-09T10:15:02.972Z` at the start and at the end of the crawl). It was built by `scripts/build_catalog.py` from the captures of `scripts/fetch_catalog.py` (phases C0–C5, see [../raw/README.md](../raw/README.md)). No audio is stored anywhere; `hosting/media_head/` holds what an HTTP `HEAD` says about each file.
+The full chassidus.com catalog metadata: a full crawl of 2026-12-09 (`cache-version` `2026-12-09T10:15:02.972Z` at the start and at the end of the crawl), brought up to date on 2026-12-31 by an incremental update ([../docs/resync.md](../docs/resync.md)). It was built by `scripts/build_catalog.py` from the captures of `scripts/fetch_catalog.py` (phases C0–C5, see [../raw/README.md](../raw/README.md)). No audio is stored anywhere; `hosting/media_head/` holds what an HTTP `HEAD` says about each file.
 
 ## Layout
 
 ```
-data/catalog/items/        one row per item (soundtrack), key id        27,059 rows
-data/catalog/categories/   one row per category, key id                 14,567 rows
+data/catalog/items/        one row per item (soundtrack), key id        27,150 rows
+data/catalog/categories/   one row per category, key id                 14,578 rows
 data/catalog/authors/      one row per speaker, key id                     192 rows
 data/catalog/topics/       one row per topic, key id                       933 rows
-data/hosting/media_head/   one row per audio file HEAD, key item id     26,178 rows
+data/catalog/item_history/ one row per item an update added, changed or found gone   92 rows
+data/hosting/media_head/   one row per audio file HEAD, key item id     26,231 rows
 data/site/curated.json     the curated/config snapshot (C0)
-data/site/summary.json     the totals the docs quote, recomputed by every build
+data/site/summary.json     the totals, recomputed by every build and update (`*_requested`, `*_status`: the full crawl's)
 data/sync_state.json       the scrape point: when the source was captured, and how to resync
 ```
 
-Every dataset folder is JSONL shards plus a `manifest.json`, in the same format as `otzer/data/` (see [../../otzer/data/README.md](../../otzer/data/README.md#manifestjson)): one record per line, UTF-8 without BOM, every record has every key in the manifest's `fields` order, missing values are `null`, rows sorted by the integer key, 200 per shard, `ids-<min>-<max>.jsonl`. No shard is over 256 KB and no line over 2,000 characters. Check them with `python3 -I scripts/shards.py verify data/catalog/items data/catalog/categories data/catalog/authors data/catalog/topics data/hosting/media_head`, and the cross-checks with `python3 -I scripts/build_catalog.py --verify`.
+Every dataset folder is JSONL shards plus a `manifest.json`, in the same format as `otzer/data/` (see [../../otzer/data/README.md](../../otzer/data/README.md#manifestjson)): one record per line, UTF-8 without BOM, every record has every key in the manifest's `fields` order, missing values are `null`, rows sorted by the integer key, 200 per shard, `ids-<min>-<max>.jsonl`. No shard is over 256 KB and no line over 2,000 characters. Check them with `python3 -I scripts/shards.py verify data/catalog/items data/catalog/categories data/catalog/authors data/catalog/topics data/catalog/item_history data/hosting/media_head`, and the cross-checks with `python3 -I scripts/build_catalog.py --verify`.
 
 ```python
 import sys; sys.path.insert(0, 'scripts')
@@ -27,8 +28,8 @@ items = read_shards('data/catalog/items')
 grep -rh '^{"id":11013,' data/catalog/items/      # one item by id
 ```
 
-## catalog/items/ — one row per item (27,059 rows)
-27,021 come from `GET /items/{id}` (all 34,068 IDs scanned, see [../docs/catalog/size-estimates.md](../docs/catalog/size-estimates.md)); 38 more are listed on a category page although `/items/{id}` is a 404, and are kept from the page record (`record_source` `page`).
+## catalog/items/ — one row per item (27,150 rows)
+The updates since the full crawl added 91. Of the 27,059 before them, 27,021 come from `GET /items/{id}` (all 34,068 IDs scanned, see [../docs/catalog/size-estimates.md](../docs/catalog/size-estimates.md)); 38 more are listed on a category page although `/items/{id}` is a 404, and are kept from the page record (`record_source` `page`).
 
 | Column | Meaning |
 |---|---|
@@ -48,10 +49,12 @@ grep -rh '^{"id":11013,' data/catalog/items/      # one item by id
 | `edge_sources` | Aligned with `category_ids`: `item` or `page` (the membership was only seen on a category page). `null` when every membership comes from the item record |
 | `record_source` | `item` or `page` (see above) |
 
+An item HM takes down keeps its row (`item_history/` says since when); none has been, so far.
+
 **No date.** An item record has no created, published or recorded date (`/items/{id}` serves none; see [../docs/api/json-cdn.md](../docs/api/json-cdn.md)). What dates a class is in `file_name`: most speakers' series put the class's Hebrew year after the speaker's name (`…_page_299_reb_yoel_kahn_5778_mr187-d_part_1`; a year before the name is the text's), the Rebbe's talks are named by their Hebrew date (`5739-12-06d Sicha 3`), chassidim's farbrengens (`his<n>`) by the occasion (`19_kislev_5756_01_…`), and Sicha Yomi's by the day the sicha is scheduled for. `hosting/media_head/` `last_modified` is when the file was last written (an upper bound). `../../unified/docs/class-dates.md` reads them into `recordings`.
 
-## catalog/categories/ — one row per category (14,567 rows)
-Every category ID referenced anywhere (tree, items, link targets, curated lists) was fetched once; 91 of the 14,658 IDs returned 404. Composite `{author}-{category}` IDs were never referenced from these sources, so none were fetched.
+## catalog/categories/ — one row per category (14,578 rows)
+The updates added 11. In the full crawl, every category ID referenced anywhere (tree, items, link targets, curated lists) was fetched once; 91 of the 14,658 IDs returned 404. Composite `{author}-{category}` IDs were never referenced from these sources, so none were fetched.
 
 | Column | Meaning |
 |---|---|
@@ -89,8 +92,18 @@ The plan asked for the list of item IDs per author; for large speakers that list
 | `title_en`, `title_he`, `title_yi` | From the items' `topics[].title` |
 | `item_count` | Items carrying the topic |
 
-## hosting/media_head/ — one row per audio file (26,178 rows)
-`HEAD` of `audio_url` for every item with a file, 2026-12-09/10 (C5).
+## catalog/item_history/ — what the updates saw (92 rows)
+One row per item an update touched. An item with no row here is as the full crawl of 2026-12-09 found it.
+
+| Column | Meaning |
+|---|---|
+| `id` | Item ID |
+| `first_seen` | The day of the update that first found it; `null` for an item of the full crawl. HM gives no date of its own; the file's `last_modified` in `hosting/media_head/` is closer to when it was uploaded |
+| `changed_seen`, `changed_fields` | The day of the last update that found it changed, and which columns of `items/` that was |
+| `removed_seen` | The day an update found `/items/{id}` gone; back to `null` if it returns |
+
+## hosting/media_head/ — one row per audio file (26,231 rows)
+`HEAD` of `audio_url` for every item with a file, 2026-12-09/10 (C5). An update reads those of new items, of the older ones it sweeps, and of an item whose address changed.
 
 | Column | Meaning |
 |---|---|
@@ -112,6 +125,7 @@ When this source was last captured, in the form every source project shares ([IN
 |---|---|
 | `project`, `site` | this project and the source it captures |
 | `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `update` | where the sweep of older items and categories stands (`swept_items_to`, `swept_categories_to`: the next update goes on from there) and the highest id looked for (`scanned_to`) |
 | `resync` | how to bring this source up to date, and what it costs |
 | `written_by` | what writes the file |
-| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from); an `update` also `found` (counts of new, changed and removed rows), `requests` and `seconds` |

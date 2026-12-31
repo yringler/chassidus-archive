@@ -14,6 +14,12 @@ import queue from '../../../framework/modules/queue/index';
 import shelf from '../../../framework/modules/shelf/index';
 import { moreLinks, narrowCtx, withPagedWhy, type Link } from './lib';
 
+/**
+ * The Rebbe's shelf is split by whatever divides its rows best, so new classes can change it from volumes to teachers and
+ * back (2026-12-31: `/v1/`, `/5712/`, `/other/t59/` → `/t59/`). An address of the other split leads to the teacher's page, or up.
+ */
+const MOVED = { exact: {}, patterns: [['^/sefarim/rebbe/(?:other/)?(t\\d+)/', '/sefarim/rebbe/$1/'], ['^/sefarim/rebbe/(?:other/)?(t\\d+)/', '/sefarim/rebbe/other/$1/'], ['^/sefarim/rebbe/', '/sefarim/rebbe/']] };
+
 const INNER: Record<string, ModuleDef> = { shelf, queue };
 
 function setup(route: Parameters<ModuleDef['pages']>[0], ctx: Parameters<ModuleDef['pages']>[1]) {
@@ -31,6 +37,7 @@ const narrow: ModuleDef = {
   name: 'site:narrow',
   pages(route, ctx) {
     const { mod, sub, r } = setup(route, ctx);
+    if (route.path === '/sefarim/rebbe/') ctx.shard('moved', MOVED);
     return mod.pages(r, sub);
   },
   render(page, route, ctx) {

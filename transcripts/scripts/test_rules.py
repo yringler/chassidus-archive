@@ -258,6 +258,22 @@ def test_longer_version_is_the_target():
     assert inside and all(m in by and not by[m]["copy_of"] for m in inside.values())
 
 
+def test_prior():
+    # A teacher whose classes in HM's Yiddish library are all Yiddish, though most of his recordings are English
+    import collections
+    import settle_open
+    by = collections.defaultdict(collections.Counter)
+    by["speaker", 60].update(yi=324, en=465)
+    by["library", 60, "yi"].update(yi=305)
+    by["series", 7].update(yi=2)
+    r = {"speaker": 60, "series": 7, "library": "yi"}
+    prior, why = settle_open.prior_of(r, by)
+    assert settle_open.estimate(prior)[0] == "yi" and why == "teacher in HM's yi library"
+    assert settle_open.prior_of(dict(r, library=None), by)[1] == "teacher"
+    by["series", 7].update(yi=1)
+    assert settle_open.prior_of(r, by)[1] == "series"
+
+
 if __name__ == "__main__":
     textnorm._tests()
     for name, f in list(globals().items()):

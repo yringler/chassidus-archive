@@ -29,6 +29,15 @@ pip install boto3 numpy yt-dlp
 export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY    # R2_ENDPOINT is set
 ```
 
+**chassidus.com first**, when it is in the plan (no R2 keys needed; about 40 minutes; [chassidus/docs/resync.md](../../../chassidus/docs/resync.md)):
+
+```sh
+python3 -I chassidus/scripts/fetch_catalog.py update --max-minutes 100   # exit 10: run it again; 3: failed, not "nothing new"
+python3 -I chassidus/scripts/build_catalog.py update                     # commit chassidus/data
+```
+
+Run the fetch in the background and look at `chassidus/work/update/update.log`. Then run step 2 of that runbook as it stands (it ends with `class_names.py`) and commit its output on its own, so that it can be run again if `main` moves. Stop and ask on that runbook's stop conditions: committed items gone, a new author, a lost row or a changed id in `unified/data/`.
+
 For each Drive in the plan (P is its project):
 
 ```sh

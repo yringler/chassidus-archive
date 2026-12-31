@@ -84,8 +84,8 @@ None of this has been run on the Mac yet. The cloud lane has: on 2026-12-31 six 
 
 ## Known gaps
 
-1. **chassidus.com has no incremental ingest.** It is the busiest source and the check finds its new classes exactly, but the only way in is a full recapture (about 49,000 requests, 7 hours) and then `unified/`'s pipeline. Until an update is built, each run reports it as `blocked`. This is the first thing to build.
-2. **Otzer has none either**, which matters little: it added nothing in the last year.
+1. **New chassidus.com classes are not compared by audio** with chasidut.net, @chassidus and the Drives: that needs HM's audio, and the update reads only its catalog ([chassidus/docs/resync.md](../chassidus/docs/resync.md#copies-of-what-the-archive-already-has)). A class held from both counts twice until those checks run. Its edits and removals are found by a sweep that takes about a year to go round.
+2. **Otzer has no incremental ingest**, which matters little: it added nothing in the last year.
 3. **The archive probes are not in R2 yet.** New Drive files and videos are compared with a two-minute stretch of every recording of their teachers. Those stretches (about 25,000) are only on the computer that fetched them, in `drive-sync/work/probes.jsonl`. Run `python drive-sync/scripts/archive_probes.py --push` there once, and every cloud run has them. Without that computer, `archive_probes.py` fetches them again (about 25 GB, over an hour).
 4. **Edits and removals.** A check sees new items only. An ingest of a Drive or a channel also sees removals and renames. Once a year run the fuller passes: `fetch.py update --full-lists` for @chassidus and chasidut.net.
 5. **Dates.** Drive's date is when a file was last changed. A teacher who touches old files makes them look new and hides when they first came.

@@ -3326,7 +3326,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7365,
+  "distinct": 7369,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3336,7 +3336,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3123,
+  "chassidus-content.com": 3127,
   "drive.google.com": 30,
   "otzar-reb-yoel.vercel.app": 4,
   "podcasters.spotify.com": 118,

@@ -52,11 +52,11 @@
 {"rid":21084,"class_uid":61678,"class_ord":2,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":677068874238,"course_method":"unit"}
 {"rid":21085,"class_uid":61678,"class_ord":3,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":677068874238,"course_method":"unit"}
 {"rid":21086,"class_uid":56077,"class_ord":32,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":17191715397,"course_method":"piece"}
-{"rid":21087,"class_uid":56077,"class_ord":129,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":21087,"class_uid":56077,"class_ord":133,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":21094,"class_uid":29149,"class_ord":37,"class_method":"hm_only","series_pos":9,"series_ids":[391490085],"series_ids_method":{"391490085":"own"},"course_id":473955455059,"course_method":"series"}
 {"rid":21095,"class_uid":29149,"class_ord":38,"class_method":"hm_only","series_pos":39,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":437084143012,"course_method":"piece"}
 {"rid":21096,"class_uid":56077,"class_ord":33,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":586972814702,"course_method":"piece"}
-{"rid":21097,"class_uid":56077,"class_ord":130,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":21097,"class_uid":56077,"class_ord":134,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":21103,"class_uid":62871,"class_ord":1,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":264872217197,"course_method":"unit"}
 {"rid":21104,"class_uid":62871,"class_ord":2,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":264872217197,"course_method":"unit"}
 {"rid":21117,"class_uid":62878,"class_ord":2,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":679544106561,"course_method":"unit"}

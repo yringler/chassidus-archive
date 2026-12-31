@@ -4,29 +4,29 @@
   "200":27021,
   "404":7047
  },
- "items":27059,
- "items_with_file":26178,
+ "items":27150,
+ "items_with_file":26231,
  "link_items":{
-  "SOUNDTRACK":697,
-  "CATEGORY":233
+  "SOUNDTRACK":730,
+  "CATEGORY":238
  },
  "item_id_min":1,
- "item_id_max":49217,
- "duration_hours":12849.5,
+ "item_id_max":49312,
+ "duration_hours":12880.3,
  "category_ids_requested":14658,
  "category_status":{
   "200":14567,
   "404":91
  },
- "categories":14567,
+ "categories":14578,
  "categories_by_lang":{
-  "en":1583,
+  "en":1590,
   "he":2,
-  "yi":12982
+  "yi":12986
  },
- "categories_reachable":14108,
+ "categories_reachable":14119,
  "discovered_via":{
-  "bfs":14108,
+  "bfs":14119,
   "curated":2,
   "item_ref":423,
   "link_target":1,
@@ -35,12 +35,13 @@
  "composite_category_ids_referenced":0,
  "authors":192,
  "topics":933,
- "media_head":26178,
+ "media_head":26231,
  "media_head_status":{
-  "200":26077,
+  "200":26130,
   "404":101
  },
- "media_bytes":341612836169,
- "page_edges_added":207,
- "items_page_only":38
+ "media_bytes":342748834380,
+ "page_edges_added":208,
+ "items_page_only":38,
+ "items_removed":0
 }

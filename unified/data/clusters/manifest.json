@@ -4,8 +4,8 @@
  "format":"jsonl",
  "sorted_by":"cluster_id",
  "shard_rows":200,
- "rows":3790,
- "bytes":692404,
+ "rows":3796,
+ "bytes":693500,
  "fields":["cluster_id","kind","scope","member_rids","canonical_rid","method","tier","authors_differ","langs_differ"],
  "built_by":"scripts/class_matches.py via scripts/build.py",
  "shards":[
@@ -26,7 +26,7 @@
   {"file":"ids-019082-020420.jsonl","rows":200,"key_min":19082,"key_max":20420,"bytes":36487,"sha256":"a942148229f8eb685163d3326a330330a7f89348b99947857659a9ca6d605d1d"},
   {"file":"ids-020421-021822.jsonl","rows":200,"key_min":20421,"key_max":21822,"bytes":36408,"sha256":"f46441705ab2d937ade1629e98c8031f7ebe39ae502d64aa74a30cd9d8e776d9"},
   {"file":"ids-021838-024178.jsonl","rows":200,"key_min":21838,"key_max":24178,"bytes":36600,"sha256":"56f866256d34da5599256862d1f4b9cccaf3194e92c29f8c923533c6f1e7a418"},
-  {"file":"ids-024189-047733.jsonl","rows":200,"key_min":24189,"key_max":47733,"bytes":36671,"sha256":"eaa2ad492f3c7896773221ab186c41f15e261e0f6558bcc86015df9fc2506b11"},
-  {"file":"ids-047734-1045226.jsonl","rows":190,"key_min":47734,"key_max":1045226,"bytes":35180,"sha256":"f1b3f89b964efd32d001a8475b2fd87077d914718868b0ec4f8d427d5d1a0447"}
+  {"file":"ids-024189-047729.jsonl","rows":200,"key_min":24189,"key_max":47729,"bytes":36671,"sha256":"5965260e48264f4630fe56ec620ff1c003af4c0d5218547b1b5952e8907b8bfc"},
+  {"file":"ids-047730-1045226.jsonl","rows":196,"key_min":47730,"key_max":1045226,"bytes":36276,"sha256":"193016bdc69c3c7a06bb5408742b0c7394e01a4783a60125530aac4b97bd3187"}
  ]
 }

@@ -5,6 +5,8 @@ Also adds the crawl to data/sync_state.json, the scrape point.
 Deterministic: the same captures give byte-identical output. Reads only; never fetches.
     python3 -I scripts/build_catalog.py           # build
     python3 -I scripts/build_catalog.py --verify  # build, then run every check (exit 1 on failure)
+    python3 -I scripts/build_catalog.py update    # merge a finished `fetch_catalog.py update` into the committed
+                                                  # data/ and run every check (rules: scripts/update.py)
 """
 import json, os, re, sys, urllib.parse
 from collections import Counter, defaultdict
@@ -69,6 +71,172 @@ def cat_refs(c):
     return out
 
 
+def item_row(iid, b, edges=(), page_pos=None, record_source='item'):
+    """One items/ row from an item record. `edges`: categories (strings) whose pages list the item; `page_pos`:
+    {category: position} for those."""
+    page_pos = page_pos or {}
+    cids = []
+    for c in b.get('categories') or []:
+        if isinstance(c, dict) and c.get('id') is not None and str(c['id']) not in cids:
+            cids.append(str(c['id']))
+    src = ['item'] * len(cids)
+    for cid in sorted(edges, key=lambda s: (len(s), s)):
+        if cid not in cids:
+            cids.append(cid)
+            src.append('page')
+    up = b.get('upcomingSoundtracks') if isinstance(b.get('upcomingSoundtracks'), dict) else {}
+    pos = [to_int(up.get(c)) if c in up else page_pos.get(c) for c in cids]
+    series = sorted({str(c.get('seriesId')) for c in b.get('categories') or []
+                     if isinstance(c, dict) and c.get('seriesId') is not None})
+    a = b.get('author') if isinstance(b.get('author'), dict) else {}
+    return {
+        'id': iid, 'title': b.get('title'), 'subtitle': b.get('subtitle'),
+        'author_id': a.get('id'), 'duration_s': b.get('duration'),
+        'file_path': b.get('filePath'), 'file_name': b.get('fileName'),
+        'audio_url': audio_url(b.get('filePath'), b.get('fileName')),
+        'category_ids': [to_int(c) if to_int(c) is not None else c for c in cids],
+        'category_positions': pos if any(p is not None for p in pos) else None,
+        'topic_ids': [t['id'] for t in b.get('topics') or [] if isinstance(t, dict) and isinstance(t.get('id'), int)],
+        'link_type': b.get('linkType'),
+        'link_target': to_int(b.get('linkTarget')) if b.get('linkTarget') is not None else None,
+        'has_book_version': b.get('hasBookVersion'), 'is_degraded': b.get('isDegraded'),
+        'is_allow_download': b.get('isAllowDownload'),
+        'series_ids': series or None, 'metadata': b.get('metadata'),
+        'edge_sources': src if 'page' in src else None,
+        'record_source': record_source,
+    }
+
+
+def item_topics(b):
+    """{topic id: its title object} of an item record."""
+    return {t['id']: t.get('title') or {} for t in b.get('topics') or []
+            if isinstance(t, dict) and isinstance(t.get('id'), int)}
+
+
+def category_row(k, b, root_lang, items_found, reachable, via):
+    path = [str(p['id']) for p in b.get('path') or [] if isinstance(p, dict) and p.get('type') == 'category']
+    return {
+        'id': int(k), 'title': b.get('title'), 'subtitle': b.get('subtitle'),
+        'parent_id': int(path[-2]) if len(path) >= 2 else None,
+        'root_id': int(path[0]) if path else None,
+        'lang': root_lang.get(path[0]) if path else None,
+        'depth': len(path) - 1 if path else None,
+        'path_ids': [int(p) for p in path],
+        'is_toggle': b.get('isToggle'), 'series_id': b.get('seriesId'),
+        'total_subcategories': b.get('totalSubCategories'), 'total_soundtracks': b.get('totalSoundtracks'),
+        'total_pages': b.get('totalPages'),
+        'items_found': items_found, 'reachable_from_root': reachable, 'discovered_via': via,
+    }
+
+
+def author_index(authors_raw):
+    """{author id: {lang: index entry}} from the /authors/{lang} lists."""
+    idx = {}
+    for l in LANGS:
+        for grp in authors_raw.get(l) or []:
+            for a in (grp.get('authors') or []) if isinstance(grp, dict) else []:
+                if isinstance(a, dict) and isinstance(a.get('id'), int):
+                    idx.setdefault(a['id'], {})[l] = a
+    return idx
+
+
+def topic_row(t, title, count):
+    return {'id': t, 'title_en': title.get('en'), 'title_he': title.get('he'), 'title_yi': title.get('yi'),
+            'item_count': count}
+
+
+def head_row(k, r):
+    b = r.get('body') or {}
+    et = (b.get('etag') or '').strip('"') or None
+    return {'id': int(k), 'status': r['status'], 'content_length': to_int(b.get('content_length')),
+            'etag': et, 'md5': et if et and HEX32.match(et) else None, 'last_modified': b.get('last_modified')}
+
+
+def libraries(c0):
+    """availableLibraries of the config files: {lang: root category id}."""
+    libs = {}
+    for l in LANGS:
+        libs.update(((c0.get(f'config/{l}') or {}).get('sideBar') or {}).get('availableLibraries') or {})
+    return libs
+
+
+def curated_ids(c0):
+    """Category ids (strings) the C0 files name."""
+    curated = set()
+
+    def walk(o, hint=None):
+        if isinstance(o, dict):
+            if o.get('entityName') == 'category' and o.get('entityId') is not None:
+                curated.add(str(o['entityId']))
+            for kk in ('weeklyCategoryId', 'holidayCategoryId'):
+                if o.get(kk) is not None:
+                    curated.add(str(o[kk]))
+            if isinstance(o.get('category'), dict) and o['category'].get('id') is not None:
+                curated.add(str(o['category']['id']))
+            if hint and o.get('id') is not None:
+                curated.add(str(o['id']))
+            for v in o.values():
+                walk(v, hint)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, hint)
+    for k, b in c0.items():
+        walk(b, k.split('/')[0] in ('weekly-categories', 'holiday-categories'))
+    return curated
+
+
+def curated_json(c0all):
+    """data/site/curated.json from the C0 capture records."""
+    c0 = ok(c0all)
+    cur = {
+        'cache_version_start': ((c0all.get('cache-version') or {}).get('body') or {}).get('timestamp'),
+        'cache_version_end': ((c0all.get('cache-version@end') or {}).get('body') or {}).get('timestamp'),
+        'captured_at': {k: c0all[k]['t'] for k in sorted(c0all)},
+        'status': {k: c0all[k]['status'] for k in sorted(c0all)},
+        'available_libraries': libraries(c0),
+    }
+    for l in LANGS:
+        dc = (c0.get(f'config/{l}') or {}).get('dynamicContent') or {}
+        if dc:
+            cur[f'weekly_category_id_{l}'] = to_int(dc.get('weeklyCategoryId'))
+            cur[f'holiday_category_id_{l}'] = to_int(dc.get('holidayCategoryId'))
+        hc = c0.get(f'home-content/{l}')
+        if isinstance(hc, dict):
+            cur[f'daily_studies_{l}'] = [{'name': d.get('name'), 'entity': d.get('entityName'), 'id': to_int(d.get('entityId'))}
+                                         for d in hc.get('dailyStudies') or [] if isinstance(d, dict)]
+            cur[f'suggestions_{l}'] = [to_int((s.get('category') or {}).get('id')) for s in hc.get('suggestions') or []
+                                       if isinstance(s, dict)]
+        for kind in ('weekly', 'holiday'):
+            v = c0.get(f'{kind}-categories/{l}')
+            if isinstance(v, list):
+                cur[f'{kind}_categories_{l}'] = [to_int(x.get('id')) for x in v if isinstance(x, dict)]
+    return cur
+
+
+def totals(items, crow, arow, trow, hrow):
+    """The summary.json counts that come from the tables."""
+    return {
+        'items': len(items), 'items_with_file': sum(1 for i in items if i['file_path']),
+        'link_items': dict(Counter(i['link_type'] for i in items if i['link_type'])),
+        'item_id_min': items[0]['id'], 'item_id_max': items[-1]['id'],
+        'duration_hours': round(sum(i['duration_s'] or 0 for i in items if i['file_path']) / 3600, 1),
+        'categories': len(crow), 'categories_by_lang': dict(sorted(Counter(str(c['lang']) for c in crow).items())),
+        'categories_reachable': sum(c['reachable_from_root'] for c in crow),
+        'discovered_via': dict(sorted(Counter(c['discovered_via'] for c in crow).items())),
+        'authors': len(arow), 'topics': len(trow),
+        'media_head': len(hrow), 'media_head_status': {str(k): v for k, v in sorted(Counter(h['status'] for h in hrow).items())},
+        'media_bytes': sum(h['content_length'] or 0 for h in hrow if h['status'] == 200),
+        'page_edges_added': sum(1 for i in items if i['edge_sources']),
+        'items_page_only': sum(1 for i in items if i['record_source'] == 'page'),
+    }
+
+
+def write_tables(data, items, crow, arow, trow, hrow, built_by=BUILT_BY):
+    for name, rows in (('catalog/items', items), ('catalog/categories', crow), ('catalog/authors', arow),
+                       ('catalog/topics', trow), ('hosting/media_head', hrow)):
+        write_shards(os.path.join(data, *name.split('/')), rows, 'id', built_by=built_by)
+
+
 def build():
     c0 = ok(load_capture('c0.jsonl'))
     items_raw = ok(load_capture('items.jsonl'))
@@ -87,9 +255,7 @@ def build():
                 page_only.setdefault(x['id'], x)
     items_raw.update(page_only)
 
-    libs = {}
-    for l in LANGS:
-        libs.update(((c0.get(f'config/{l}') or {}).get('sideBar') or {}).get('availableLibraries') or {})
+    libs = libraries(c0)
     root_lang = {str(v): k for k, v in libs.items()}
 
     # ---- page edges (C3): category membership seen on a page but not in the item's categories
@@ -109,45 +275,15 @@ def build():
     members = Counter()
     for iid in sorted(items_raw):
         b = items_raw[iid]
-        cids = []
-        for c in b.get('categories') or []:
-            if isinstance(c, dict) and c.get('id') is not None and str(c['id']) not in cids:
-                cids.append(str(c['id']))
-        src = ['item'] * len(cids)
-        for cid in sorted(page_edges.get(iid, ()), key=lambda s: (len(s), s)):
-            if cid not in cids:
-                cids.append(cid)
-                src.append('page')
-        up = b.get('upcomingSoundtracks') if isinstance(b.get('upcomingSoundtracks'), dict) else {}
-        pos = [to_int(up.get(c)) if c in up else page_pos.get((iid, c)) for c in cids]
-        for c in cids:
-            members[c] += 1
-        tids = []
-        for t in b.get('topics') or []:
-            if isinstance(t, dict) and isinstance(t.get('id'), int):
-                tids.append(t['id'])
-                topic_cnt[t['id']] += 1
-                topics.setdefault(t['id'], t.get('title') or {})
-        series = sorted({str(c.get('seriesId')) for c in b.get('categories') or []
-                         if isinstance(c, dict) and c.get('seriesId') is not None})
-        a = b.get('author') if isinstance(b.get('author'), dict) else {}
-        cid_out = [to_int(c) if to_int(c) is not None else c for c in cids]
-        items.append({
-            'id': iid, 'title': b.get('title'), 'subtitle': b.get('subtitle'),
-            'author_id': a.get('id'), 'duration_s': b.get('duration'),
-            'file_path': b.get('filePath'), 'file_name': b.get('fileName'),
-            'audio_url': audio_url(b.get('filePath'), b.get('fileName')),
-            'category_ids': cid_out,
-            'category_positions': pos if any(p is not None for p in pos) else None,
-            'topic_ids': tids,
-            'link_type': b.get('linkType'),
-            'link_target': to_int(b.get('linkTarget')) if b.get('linkTarget') is not None else None,
-            'has_book_version': b.get('hasBookVersion'), 'is_degraded': b.get('isDegraded'),
-            'is_allow_download': b.get('isAllowDownload'),
-            'series_ids': series or None, 'metadata': b.get('metadata'),
-            'edge_sources': src if 'page' in src else None,
-            'record_source': 'page' if iid in page_only else 'item',
-        })
+        row = item_row(iid, b, page_edges.get(iid, ()),
+                       {c: page_pos[(iid, c)] for c in page_edges.get(iid, ())}, 'page' if iid in page_only else 'item')
+        items.append(row)
+        for c in row['category_ids']:
+            members[str(c)] += 1
+        for t in row['topic_ids']:
+            topic_cnt[t] += 1
+        for t, title in item_topics(b).items():
+            topics.setdefault(t, title)
 
     # ---- categories
     cats = {}
@@ -169,52 +305,16 @@ def build():
         stack.extend(s for s in children.get(x, ()) if s in cats)
     item_ref = {c for it in items for c in map(str, it['category_ids'])}
     link_t = {str(it['link_target']) for it in items if it['link_type'] == 'CATEGORY'}
-    curated = set()
-
-    def walk(o, hint=None):
-        if isinstance(o, dict):
-            if o.get('entityName') == 'category' and o.get('entityId') is not None:
-                curated.add(str(o['entityId']))
-            for kk in ('weeklyCategoryId', 'holidayCategoryId'):
-                if o.get(kk) is not None:
-                    curated.add(str(o[kk]))
-            if isinstance(o.get('category'), dict) and o['category'].get('id') is not None:
-                curated.add(str(o['category']['id']))
-            if hint and o.get('id') is not None:
-                curated.add(str(o['id']))
-            for v in o.values():
-                walk(v, hint)
-        elif isinstance(o, list):
-            for v in o:
-                walk(v, hint)
-    for k, b in c0.items():
-        walk(b, k.split('/')[0] in ('weekly-categories', 'holiday-categories'))
+    curated = curated_ids(c0)
     crow = []
     for k in sorted(cats, key=int):
         b = cats[k]
-        path = [str(p['id']) for p in b.get('path') or [] if isinstance(p, dict) and p.get('type') == 'category']
         via = ('bfs' if k in reach else 'item_ref' if k in item_ref else 'link_target' if k in link_t
                else 'curated' if k in curated else 'path')
-        crow.append({
-            'id': int(k), 'title': b.get('title'), 'subtitle': b.get('subtitle'),
-            'parent_id': int(path[-2]) if len(path) >= 2 else None,
-            'root_id': int(path[0]) if path else None,
-            'lang': root_lang.get(path[0]) if path else None,
-            'depth': len(path) - 1 if path else None,
-            'path_ids': [int(p) for p in path],
-            'is_toggle': b.get('isToggle'), 'series_id': b.get('seriesId'),
-            'total_subcategories': b.get('totalSubCategories'), 'total_soundtracks': b.get('totalSoundtracks'),
-            'total_pages': b.get('totalPages'),
-            'items_found': members.get(k, 0), 'reachable_from_root': k in reach, 'discovered_via': via,
-        })
+        crow.append(category_row(k, b, root_lang, members.get(k, 0), k in reach, via))
 
     # ---- authors
-    idx = {}
-    for l in LANGS:
-        for grp in authors_raw.get(l) or []:
-            for a in (grp.get('authors') or []) if isinstance(grp, dict) else []:
-                if isinstance(a, dict) and isinstance(a.get('id'), int):
-                    idx.setdefault(a['id'], {})[l] = a
+    idx = author_index(authors_raw)
     tc_items = {}
     afound = Counter()
     for iid in sorted(items_raw):
@@ -244,73 +344,28 @@ def build():
         })
 
     # ---- topics
-    trow = [{'id': t, 'title_en': (topics[t] or {}).get('en'), 'title_he': (topics[t] or {}).get('he'),
-             'title_yi': (topics[t] or {}).get('yi'), 'item_count': topic_cnt[t]} for t in sorted(topics)]
+    trow = [topic_row(t, topics[t] or {}, topic_cnt[t]) for t in sorted(topics)]
 
     # ---- media HEAD manifest
-    hrow = []
-    for k in sorted(heads, key=int):
-        r = heads[k]
-        b = r.get('body') or {}
-        et = (b.get('etag') or '').strip('"') or None
-        hrow.append({'id': int(k), 'status': r['status'], 'content_length': to_int(b.get('content_length')),
-                     'etag': et, 'md5': et if et and HEX32.match(et) else None,
-                     'last_modified': b.get('last_modified')})
-
-    write_shards(os.path.join(DATA, 'catalog', 'items'), items, 'id', built_by=BUILT_BY)
-    write_shards(os.path.join(DATA, 'catalog', 'categories'), crow, 'id', built_by=BUILT_BY)
-    write_shards(os.path.join(DATA, 'catalog', 'authors'), arow, 'id', built_by=BUILT_BY)
-    write_shards(os.path.join(DATA, 'catalog', 'topics'), trow, 'id', built_by=BUILT_BY)
-    write_shards(os.path.join(DATA, 'hosting', 'media_head'), hrow, 'id', built_by=BUILT_BY)
+    hrow = [head_row(k, heads[k]) for k in sorted(heads, key=int)]
+    write_tables(DATA, items, crow, arow, trow, hrow)
 
     # ---- curated / site snapshot
     c0all = load_capture('c0.jsonl')
-    cur = {
-        'cache_version_start': ((c0all.get('cache-version') or {}).get('body') or {}).get('timestamp'),
-        'cache_version_end': ((c0all.get('cache-version@end') or {}).get('body') or {}).get('timestamp'),
-        'captured_at': {k: c0all[k]['t'] for k in sorted(c0all)},
-        'status': {k: c0all[k]['status'] for k in sorted(c0all)},
-        'available_libraries': libs,
-    }
-    for l in LANGS:
-        dc = (c0.get(f'config/{l}') or {}).get('dynamicContent') or {}
-        if dc:
-            cur[f'weekly_category_id_{l}'] = to_int(dc.get('weeklyCategoryId'))
-            cur[f'holiday_category_id_{l}'] = to_int(dc.get('holidayCategoryId'))
-        hc = c0.get(f'home-content/{l}')
-        if isinstance(hc, dict):
-            cur[f'daily_studies_{l}'] = [{'name': d.get('name'), 'entity': d.get('entityName'), 'id': to_int(d.get('entityId'))}
-                                         for d in hc.get('dailyStudies') or [] if isinstance(d, dict)]
-            cur[f'suggestions_{l}'] = [to_int((s.get('category') or {}).get('id')) for s in hc.get('suggestions') or []
-                                       if isinstance(s, dict)]
-        for kind in ('weekly', 'holiday'):
-            v = c0.get(f'{kind}-categories/{l}')
-            if isinstance(v, list):
-                cur[f'{kind}_categories_{l}'] = [to_int(x.get('id')) for x in v if isinstance(x, dict)]
     os.makedirs(os.path.join(DATA, 'site'), exist_ok=True)
-    write_small_json(os.path.join(DATA, 'site', 'curated.json'), cur)
+    write_small_json(os.path.join(DATA, 'site', 'curated.json'), curated_json(c0all))
 
     # ---- summary used by the docs
     st = Counter(r['status'] for r in items_all.values())
     comp = sorted(k for k in cats_all if '-' in k)
-    summary = {
-        'item_ids_requested': len(items_all), 'item_status': {str(k): v for k, v in sorted(st.items())},
-        'items': len(items), 'items_with_file': sum(1 for i in items if i['file_path']),
-        'link_items': dict(Counter(i['link_type'] for i in items if i['link_type'])),
-        'item_id_min': min(items_raw), 'item_id_max': max(items_raw),
-        'duration_hours': round(sum(i['duration_s'] or 0 for i in items if i['file_path']) / 3600, 1),
-        'category_ids_requested': len(cats_all),
-        'category_status': {str(k): v for k, v in sorted(Counter(r['status'] for r in cats_all.values()).items())},
-        'categories': len(crow), 'categories_by_lang': dict(sorted(Counter(str(c['lang']) for c in crow).items())),
-        'categories_reachable': sum(c['reachable_from_root'] for c in crow),
-        'discovered_via': dict(sorted(Counter(c['discovered_via'] for c in crow).items())),
-        'composite_category_ids_referenced': len(comp),
-        'authors': len(arow), 'topics': len(trow),
-        'media_head': len(hrow), 'media_head_status': {str(k): v for k, v in sorted(Counter(h['status'] for h in hrow).items())},
-        'media_bytes': sum(h['content_length'] or 0 for h in hrow if h['status'] == 200),
-        'page_edges_added': sum(1 for i in items if i['edge_sources']),
-        'items_page_only': len(page_only),
-    }
+    t = totals(items, crow, arow, trow, hrow)
+    summary = {'item_ids_requested': len(items_all), 'item_status': {str(k): v for k, v in sorted(st.items())}}
+    summary.update({k: t[k] for k in ('items', 'items_with_file', 'link_items', 'item_id_min', 'item_id_max', 'duration_hours')})
+    summary.update({'category_ids_requested': len(cats_all),
+                    'category_status': {str(k): v for k, v in sorted(Counter(r['status'] for r in cats_all.values()).items())}})
+    summary.update({k: t[k] for k in ('categories', 'categories_by_lang', 'categories_reachable', 'discovered_via')})
+    summary['composite_category_ids_referenced'] = len(comp)
+    summary.update({k: v for k, v in t.items() if k not in summary})
     write_small_json(os.path.join(DATA, 'site', 'summary.json'), summary)
     record_crawl(c0all)
     return summary
@@ -318,6 +373,15 @@ def build():
 
 CRAWL_WHAT = ('C0-C4: the curated snapshot, every item id, the category tree and the authors (JSON CDN); '
               'C5: a HEAD of every audio file')
+
+
+SYNC_HEAD = {
+    'project': 'chassidus', 'site': 'https://chassidus.com (catalog: https://json.heichalapp.com)',
+    'resync': 'incremental: fetch_catalog.py update, then build_catalog.py update, then unified/ (docs/resync.md). Full '
+              'recapture (about 49,000 requests, 7 hours): fetch_catalog.py C0, C1, C2, C3, C4, cv with C5 alongside, '
+              'then build_catalog.py --verify (raw/README.md)',
+    'written_by': 'chassidus/scripts/build_catalog.py and update.py (record_capture in scripts/shards.py); captures '
+                  'before 2026-12-20 were added by hand from the evidence in their `source`'}
 
 
 def record_crawl(c0all):
@@ -330,13 +394,7 @@ def record_crawl(c0all):
         os.path.join(DATA, 'sync_state.json'),
         {'captured': end['t'], 'kind': 'full', 'what': CRAWL_WHAT,
          'source': "data/site/curated.json captured_at['cache-version@end'] (the cv phase, after C0-C4)"},
-        project='chassidus', site='https://chassidus.com (catalog: https://json.heichalapp.com)',
-        resync='full recapture only: fetch_catalog.py C0, C1, C2, C3, C4, cv (about 49,000 requests; the 2026-12-09 '
-               'crawl ran 16:43-23:32 UTC) with C5 (26,178 HEADs) alongside, then build_catalog.py --verify; raw/README.md. '
-               'An incremental design (poll cache-version, probe ids above the highest) is in docs/enumeration.md, '
-               'not built',
-        written_by='chassidus/scripts/build_catalog.py (record_capture in scripts/shards.py); captures before '
-                   '2026-12-20 were added by hand from the evidence in their `source`')
+        **SYNC_HEAD)
 
 
 _AUTH = None
@@ -350,7 +408,7 @@ def load_status(aid):
     return r['status'] if r else None
 
 
-def check():
+def check(DATA=DATA):
     """Every verification from the plan. Returns (failures, exceptions, report).
 
     Failures are build-integrity problems (shards, duplicate ids, ids the build itself derived).
@@ -431,10 +489,15 @@ def check():
 
 
 if __name__ == '__main__':
-    s = build()
+    if 'update' in sys.argv[1:]:
+        import update
+        s = update.build()
+    else:
+        s = build()
     print(json.dumps(s, ensure_ascii=False))
-    if '--verify' in sys.argv:
+    if '--verify' in sys.argv or 'update' in sys.argv[1:]:
         f, ex, rep = check()
+        os.makedirs(os.path.join(BASE, 'work', 'state'), exist_ok=True)
         with open(os.path.join(BASE, 'work', 'state', 'verify_report.json'), 'w', encoding='utf-8') as fh:
             json.dump(rep, fh, ensure_ascii=False, indent=1)
         for x in ex:
