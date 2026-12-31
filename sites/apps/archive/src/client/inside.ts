@@ -78,7 +78,7 @@ export async function init(root: ParentNode): Promise<void> {
     box.append(
       h('p', { class: 'in-ask' },
         tr('Want a written answer? AI can write one from what is said in the classes, with links to its sources.', 'רוצים תשובה כתובה? AI יכול לכתוב אותה לפי הנאמר בשיעורים, עם קישורים למקורות.'), h('br'),
-        h('a', { href: all }, tr('Ask for an answer with AI', 'לבקש תשובה של AI')),
+        h('a', { href: `${new URL('/ask', base).href}?q=${encodeURIComponent(q)}` }, tr('Ask for an answer with AI', 'לבקש תשובה של AI')),
         can.signed_in ? null : h('small', null, ` ${tr('Free. You’ll need to sign in.', 'ללא תשלום. נדרשת התחברות.')}`)),
     );
   };

@@ -460,7 +460,19 @@
     }
   }
   /* The seventh link has no room here; the footer and the Stories page have it. */
-  @media (max-width: 78rem) {
+  /* Seven destinations and the tools on one row, down to where the menu takes over (64rem). */
+  @media (max-width: 74rem) {
+    .xp-head {
+      column-gap: var(--wa-space-s);
+    }
+    .xp-nav {
+      gap: 0;
+    }
+    .xp-nav a {
+      font-size: var(--wa-font-size-s);
+    }
+  }
+  @media (max-width: 86rem) {
     .xp-nav .xp-aids {
       display: none;
     }
