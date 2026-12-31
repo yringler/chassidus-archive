@@ -1,4 +1,4 @@
-"""The classes of shaarhayichudresources.com as archive rows: ../data/ from the package that ../source.json pins (../docs/ingest.md).
+"""The classes of shaarhayichudresources.com as archive rows: ../data/ from what the site serves (../source.json, ../docs/ingest.md).
 
     python3 -I linked/scripts/package.py fetch shaarhayichud
     python3 -I shaarhayichud/scripts/build.py
@@ -109,19 +109,24 @@ def build(read=lambda path: package.read(PROJECT, path)):
     """(classes for rows.write, series, rounds, follow classes, follow visits, the text's id)."""
     catalog = read("v1/catalog.json")
     if catalog is None:
-        raise SystemExit(f"no package: python3 -I linked/scripts/package.py fetch {PROJECT}")
+        raise SystemExit(f"not fetched: python3 -I linked/scripts/package.py fetch {PROJECT}")
     have = {s["id"]: s for s in catalog["series"]}
-    if set(have) != set(SERIES) | set(NOT_TAKEN):
-        raise SystemExit(f"the package has the series {sorted(have)}: decide on the new ones in SERIES or NOT_TAKEN")
-    shown = [i for i in SERIES if have[i].get("hidden")]
-    if shown:
-        raise SystemExit(f"the source hides {shown} now")
+    gone = sorted(set(SERIES) - set(have))
+    if gone:
+        raise SystemExit(f"the source no longer has the series {gone}, and its ids are permanent")
+    # The source is read as it is today, so a change there must not stop every deploy here: these are left out, and said.
+    for i in sorted(set(have) - set(SERIES) - set(NOT_TAKEN)):
+        if not have[i].get("hidden"):
+            print(f"::warning::{PROJECT}: the series {i} ({have[i]['title']}) is new and left out: add it to SERIES or NOT_TAKEN in shaarhayichud/scripts/build.py")
+    taken = {i: s for i, s in SERIES.items() if not have[i].get("hidden")}
+    for i in sorted(set(SERIES) - set(taken)):
+        print(f"::warning::{PROJECT}: the source hides the series {i} now, so it is left out")
     text = T.rows(read)
     size = collections.Counter(r["section"] for r in text)
     lines = {r["id"]: (f"{T.BOOK}:{r['section']}", r["p"], len(r["text"])) for r in text}
     times = readings(read)
     classes, rounds, f_classes, f_visits = [], [], [], []
-    for sid, s in SERIES.items():
+    for sid, s in taken.items():
         for pos, (path, x) in enumerate(classes_of(have[sid]), 1):
             name, given = title(path, x["title"])
             row = {"class_id": x["id"], "url": x["url"], "page": page(have[sid]["title"], path, x["id"]), "series": sid, "title": name, "title_method": "series_and_title",
@@ -151,7 +156,7 @@ def build(read=lambda path: package.read(PROJECT, path)):
             k = R.key(PROJECT, r["class_id"])
             rounds.append({"key": k, "qid": f"dr:{k}", "round": mark[0], "he": mark[3], "en": mark[2], "no": None, "ord": mark[1], "year": None, "method": "source",
                            "run": f"{PROJECT}:{r['series']}", "about": both[0]})
-    series = [{"series_id": i, "name": s["name"], "lang": "en", "work": s["work"], "sids": sorted(SIDS[s["work"]])} for i, s in SERIES.items()]
+    series = [{"series_id": i, "name": s["name"], "lang": "en", "work": s["work"], "sids": sorted(SIDS[s["work"]])} for i, s in taken.items()]
     assert len(size) == T.CHAPTERS
     return classes, series, rounds, f_classes, f_visits, T.books.text_id(text)
 

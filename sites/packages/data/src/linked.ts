@@ -1,5 +1,5 @@
 /**
- * The class notes of a linked source, from what it publishes, online or as a package (`../<project>/work/package/`, put there by
+ * The class notes of a linked source, from what it serves online (`../<project>/work/package/`, put there by
  * `../linked/scripts/package.py fetch`; not in git) as the archive's own `RecordingNotes`. Only renames, and what is left out is
  * said here:
  * - the third language (Yiddish): the sites have two;
@@ -38,7 +38,7 @@ const moment = (kind: NoteMoment['kind'], s: number, e: number, title: TextPair,
 const blank = (id: string, lang: RecordingNotes['lang'], made: RecordingNotes['made']): RecordingNotes =>
   ({ id, lang, langs: ['en', 'he'], map: false, rough: false, made, sessions: [], title: null, line: null, summary: null, questions: [], outline: [], moments: [] });
 
-/** One class's notes. `made`: the day of the package, `YYYY-MM-DD`; null for a source read online, which doesn't say. */
+/** One class's notes. `made`: null, since a source doesn't say. */
 export function emunasNotes(id: string, lang: RecordingNotes['lang'], made: RecordingNotes['made'], n: EmunasNotes): RecordingNotes {
   if (n.version !== 1) throw new Error(`${n.id}: notes of format ${n.version}, not 1`);
   const sure = <T extends { soft?: true }>(xs: readonly T[]): T[] => xs.filter((x) => !x.soft);
@@ -227,63 +227,60 @@ export function shaarNotes(chapters: readonly ShaarChapter[], outlines: readonly
   return out;
 }
 
-/** The fetched files of a linked source, a package's checked against its pin; null when they are not here, or `src` is not linked. */
-function packageOf(sitesRoot: string, src: string): { data: string; made: RecordingNotes['made'] } | null {
+/** The fetched files of a linked source; null when they are not here, or `src` is not linked. */
+function fetched(sitesRoot: string, src: string): string | null {
   const root = join(sitesRoot, '..', src);
-  if (!existsSync(join(root, 'source.json'))) return null;
-  const pin = JSON.parse(readFileSync(join(root, 'source.json'), 'utf8')) as { registry: 'pub.dev'; version: string; sha256: string } | { registry: 'online'; folder: string };
-  if (pin.registry === 'online') return existsSync(join(root, 'work/package/BUILD')) ? { data: join(root, 'work/package/data', pin.folder), made: null } : null;
-  const here = join(root, 'work/package/SHA256');
-  if (!existsSync(here)) return null;
-  if (readFileSync(here, 'utf8') !== pin.sha256) throw new Error(`${src}: the package in work/ is not the one source.json pins; run npm run fetch:linked`);
-  return { data: join(root, 'work/package/data/v1'), made: pin.version.replace(/^\d+\.(\d{4})(\d\d)(\d\d)\..*$/, '$1-$2-$3') };
+  if (!existsSync(join(root, 'source.json')) || !existsSync(join(root, 'work/package/BUILD'))) return null;
+  return join(root, 'work/package/data', (JSON.parse(readFileSync(join(root, 'source.json'), 'utf8')) as { folder: string }).folder);
 }
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 const siteId = (key: number): RecordingId => `d-${key.toString(36)}`;
 
-/** The study guides the source lists, each with whose it is: the teacher of its classes. */
-interface ShaarGuides { classes: Map<string, ShaarClass>; guides: { series: ShaarSeries; chapters: ShaarChapter[]; speaker: number; work: string }[] }
+/** The study guides the source lists, each with whose it is: the teacher of its classes. `unnamed`: new ones, left out until `GUIDES` names them. */
+interface ShaarGuides { unnamed: string[];  classes: Map<string, ShaarClass>; guides: { series: ShaarSeries; chapters: ShaarChapter[]; speaker: number; work: string }[] }
 function shaar(data: string, p: DriveProject): ShaarGuides {
   const classes = new Map(p.archiveIds.rows.map((a) => [a.item_id as string, { id: siteId(a.key), n: a.series_pos ?? 0, title: a.title, duration_s: a.duration_s ?? 0 }]));
-  const guides = json<{ series: ShaarSeries[] }>(join(data, 'study/index.json')).series.map((series) => {
+  const listed = json<{ series: ShaarSeries[] }>(join(data, 'study/index.json')).series;
+  const guides = listed.filter((s) => s.id in GUIDES).map((series) => {
     const one = p.archiveIds.rows.find((a) => a.item_id === series.chapters[0]?.lectures[0]?.id);
     const work = one?.work[0];
     if (!one || !work || one.unified_speaker_id === null) throw new Error(`${p.src}: whose study guide ${series.id} is could not be told`);
     return { series, chapters: series.chapters.map((c) => json<ShaarChapter>(join(data, c.path))), speaker: one.unified_speaker_id, work };
   });
-  return { classes, guides };
+  return { unnamed: listed.filter((s) => !(s.id in GUIDES)).map((s) => s.id), classes, guides };
 }
 
 /** The study guides a linked source publishes, and the same on the lines of the text. */
 export function linkedGuides(sitesRoot: string, p: DriveProject): { guides: Guide[]; lines: LineGuide[] } {
-  const from = p.src === 'shaarhayichud' && p.archiveIds.rows.length ? packageOf(sitesRoot, p.src) : null;
+  const from = p.src === 'shaarhayichud' && p.archiveIds.rows.length ? fetched(sitesRoot, p.src) : null;
   if (!from) return { guides: [], lines: [] };
-  const { classes, guides } = shaar(from.data, p);
+  const { classes, guides } = shaar(from, p);
   return {
     guides: guides.map((g) => shaarGuide(g.series.id, g.chapters, classes, g.work, g.speaker)),
     lines: guides.map((g) => shaarLines(g.series, g.chapters, classes, g.work, g.speaker)),
   };
 }
 
-/** The notes of every class of a linked source, by site id; none (and a warning) when its package was not fetched. */
+/** The notes of every class of a linked source, by site id; none (and a warning) when its files were not fetched, and a warning for a study guide that is new. */
 export function linkedNotes(sitesRoot: string, p: DriveProject, warnings: string[]): Map<string, RecordingNotes> {
   const out = new Map<string, RecordingNotes>();
   if (!existsSync(join(sitesRoot, '..', p.src, 'source.json'))) return out;
-  const from = packageOf(sitesRoot, p.src);
+  const from = fetched(sitesRoot, p.src);
   if (!from) {
     warnings.push(`${p.src}: built without its notes; get them with npm run fetch:linked`);
     return out;
   }
   if (p.src === 'shaarhayichud') {
-    const { classes, guides } = shaar(from.data, p);
-    return shaarNotes(guides.flatMap((g) => g.chapters), json<{ outlines: ShaarOutline[] }>(join(from.data, 'outlines.json')).outlines, classes, from.made);
+    const { unnamed, classes, guides } = shaar(from, p);
+    for (const id of unnamed) warnings.push(`${p.src}: the study guide "${id}" is new and left out: give it a name and an address in GUIDES (packages/data/src/linked.ts)`);
+    return shaarNotes(guides.flatMap((g) => g.chapters), json<{ outlines: ShaarOutline[] }>(join(from, 'outlines.json')).outlines, classes, null);
   }
   for (const a of p.archiveIds.rows) {
-    const f = join(from.data, 'notes', `${a.item_id}.json.gzip`);
+    const f = join(from, 'notes', `${a.item_id}.json.gzip`);
     if (!existsSync(f)) continue;
     const id = siteId(a.key);
-    out.set(id, emunasNotes(id, a.spoken_lang as RecordingNotes['lang'], from.made, JSON.parse(gunzipSync(readFileSync(f)).toString('utf8')) as EmunasNotes));
+    out.set(id, emunasNotes(id, a.spoken_lang as RecordingNotes['lang'], null, JSON.parse(gunzipSync(readFileSync(f)).toString('utf8')) as EmunasNotes));
   }
   return out;
 }
