@@ -1,0 +1,48 @@
+# New class notes are pushed to the private repository chassidus-annotations, which starts nothing here. Once a night this
+# looks whether there are any since the last deploy, and if so starts `sites` on main, which publishes them and brings the
+# search index up to them (annotations/docs/runbook.md, "Publish"). With nothing new it does nothing.
+name: notes-publish
+
+on:
+  schedule:
+    - cron: '23 8 * * *'   # 3:23 or 4:23 at night in New York
+  workflow_dispatch:
+
+permissions:
+  actions: write   # to start `sites`; a run started this way needs no other token
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The newest commit alone, for its time. The log is public: nothing of it is printed.
+      - uses: actions/checkout@v4
+        with:
+          repository: yringler/chassidus-annotations
+          ref: main
+          ssh-key: ${{ secrets.ANNOTATIONS_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: config
+          path: private-annotations
+      - name: Start a deploy if there are new notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/sites.yml/runs?branch=main&per_page=20
+        run: |
+          newest=$(git -C private-annotations log -1 --format=%ct)
+          runs=$(gh api "$RUNS" --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")]')
+          if [ "$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")" -gt 0 ]; then
+            echo "A run of sites is under way. What it misses goes out tomorrow." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # An hour back: a commit can be pushed some time after it was made.
+          last=$(jq '[.[] | select(.conclusion == "success") | .created_at | fromdate] | max // 0 | . - 3600' <<< "$runs")
+          if [ "$newest" -le "$last" ]; then
+            echo "Nothing new since the last deploy." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/sites.yml/dispatches" -f ref=main
+          echo "There are new notes: started sites." | tee -a "$GITHUB_STEP_SUMMARY"
