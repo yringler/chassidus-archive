@@ -20,6 +20,8 @@ const BATCH = 64;
 const AT_ONCE = 8;
 /** Vectors Vectorize gives back in one call. */
 const READ = 20;
+/** Ids it takes out in one call. */
+const DROP = 100;
 /** Cloudflare allows an account 1,200 calls in five minutes. */
 const ROUND_MS = 2500;
 
@@ -48,9 +50,12 @@ export function plan(want: ReadonlyMap<string, unknown>, have: ReadonlySet<strin
 }
 
 /** Why a plan should not be carried out unasked: notes that went missing must not empty the search. */
-export function doubt(want: ReadonlyMap<string, unknown>, have: ReadonlySet<string>): string | null {
+export function doubt(want: ReadonlyMap<string, { was: string }>, have: ReadonlySet<string>): string | null {
   if (!want.size) return 'there are no notes to index';
-  return want.size < have.size / 2 ? `the notes have ${want.size} sections and the index ${have.size}` : null;
+  // A section that is there under its old id too, after a run that was cut off, is one section.
+  const twice = [...want].filter(([id, x]) => have.has(id) && have.has(x.was)).length;
+  const n = have.size - twice;
+  return want.size < n / 2 ? `the notes have ${want.size} sections and the index ${n}` : null;
 }
 
 function* notesOf(dir: string): Generator<RecordingNotes> {
@@ -135,7 +140,12 @@ async function main(argv: string[]): Promise<void> {
     }))).flat());
     console.log(`added ${at + part.length} of ${fresh.length}`);
   }
-  for (let at = 0; at < drop.length; at += 1000) await again(() => cf(`/${INDEX}/delete_by_ids`, post({ ids: drop.slice(at, at + 1000) })));
+  for (let at = 0; at < drop.length; at += DROP * AT_ONCE) {
+    const round = new Promise((r) => setTimeout(r, ROUND_MS));
+    await Promise.all(chunks(drop.slice(at, at + DROP * AT_ONCE), DROP).map((ids) => again(() => cf(`/${INDEX}/delete_by_ids`, post({ ids })))));
+    await round;
+  }
+  if (drop.length) console.log(`took out ${drop.length}`);
 }
 
 const chunks = <T>(xs: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, k) => xs.slice(k * n, (k + 1) * n));
