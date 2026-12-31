@@ -86,7 +86,8 @@ export function canonical(model: Model, list: readonly Ordinal[]): Ordinal[] {
 }
 
 /** Rows sorted so that a class's parts stay together in class order (classes placed by their
- * earliest part), then by part number, then ordinal. */
+ * earliest part), then by part number, then ordinal. A row in no class stands where its series
+ * has it (`Series.r`), the series placed by its earliest row: the ordinal of a video says nothing. */
 export function classOrder(model: Model, a: Ordinal, b: Ordinal): number {
   const ka = classKey(model, a);
   const kb = classKey(model, b);
@@ -96,12 +97,27 @@ export function classOrder(model: Model, a: Ordinal, b: Ordinal): number {
 const unitFirst = new WeakMap<Model, Map<number, number>>();
 function classKey(model: Model, o: Ordinal): [number, number] {
   const ref = model.rows[o]!.units[0];
-  if (!ref) return [o, 0];
+  if (!ref) return seriesKey(model, o);
   let m = unitFirst.get(model);
   if (!m) unitFirst.set(model, (m = new Map()));
   let first = m.get(ref.uid);
   if (first === undefined) m.set(ref.uid, (first = Math.min(...(model.unit(ref.uid)?.r ?? [o]))));
   return [first, ref.ord];
+}
+
+const seriesAt = new WeakMap<Model, Map<string, { first: Ordinal; at: Map<Ordinal, number> }>>();
+function seriesKey(model: Model, o: Ordinal): [number, number] {
+  const id = model.rows[o]!.series_id;
+  if (id === null) return [o, 0];
+  let m = seriesAt.get(model);
+  if (!m) seriesAt.set(model, (m = new Map()));
+  let e = m.get(String(id));
+  if (!e) {
+    const r = model.seriesById(id)?.r ?? [];
+    m.set(String(id), (e = { first: r.reduce((a, b) => Math.min(a, b), Infinity), at: new Map(r.map((x, i) => [x, i])) }));
+  }
+  const at = e.at.get(o);
+  return at === undefined ? [o, 0] : [e.first, at];
 }
 
 /** A group key per row; rows with the same key are listed under one heading. */
