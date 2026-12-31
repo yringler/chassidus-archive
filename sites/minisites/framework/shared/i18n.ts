@@ -181,6 +181,7 @@ export const STRINGS = {
   allOf: ['All', 'כל'],
   pagedWhy: ['This list is on numbered pages because nothing divides it further.', 'רשימה זו מחולקת לעמודים ממוספרים כי אין דבר שיחלק אותה עוד.'],
   redirectTo: ['This page has moved to', 'עמוד זה עבר אל'],
+  fewSeries: ['Series with six recordings or fewer here', 'סדרות עם עד שש הקלטות כאן'],
   noKey: ['Not in any of these', 'ללא שיוך'],
   // Tanya Yomi portions and the chapters they are part of (data-layer.md "Tanya Yomi portions").
   partWhole: ['The whole of {ch}', 'כל {ch}'],

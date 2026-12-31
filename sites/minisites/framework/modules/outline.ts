@@ -433,6 +433,20 @@ export function outlinePages(ctx: SiteCtx, rows: RecordingDetail[], o: OutlineOp
   return node(ctx, rows, levels, root, o);
 }
 
+/** The joined group's key in place of a series id. */
+const FEW = '~few';
+
+/** Over twenty small series under an outline: those of six recordings or fewer share one group, under their own subheadings. */
+export function joinSmall(inline: Split['inline']): Split['inline'] {
+  if (inline.length <= 20) return inline;
+  const few = inline.filter((g) => g.key !== null && g.rows.length <= 6);
+  if (few.length < 3) return inline;
+  const kept = inline.filter((g) => !few.includes(g));
+  const at = kept.findIndex((g) => g.key === null);
+  const one = { key: FEW, rows: few.flatMap((g) => g.rows) };
+  return at < 0 ? [...kept, one] : [...kept.slice(0, at), one, ...kept.slice(at)];
+}
+
 function node(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], at: OutlineAt, o: OutlineOpts): PageSpec[] {
   const max = o.max ?? LIST_MAX;
   const full = at.trail.length === 0 ? (o.rootMax ?? max) : max;
@@ -482,8 +496,9 @@ function node(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], at: Outlin
     out.push(...node(ctx, loose, rest, c, o));
     inline = [];
   }
+  if (lv.name === 'series') inline = joinSmall(inline);
   const groups = inline.map((g) => ({
-    group: { key: g.key, label: g.key === null ? ctx.t('noKey') : lv.label(g.key), count: g.rows.length } satisfies InlineHead,
+    group: { key: g.key, label: g.key === FEW ? ctx.t('fewSeries') : g.key === null ? ctx.t('noKey') : lv.label(g.key), count: g.rows.length } satisfies InlineHead,
     rows: sortInClass(g.rows),
   }));
   const pages = groups.length ? chunkGroups(ctx, groups, PAGE_SIZE) : [[]];

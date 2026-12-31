@@ -7,8 +7,10 @@ bytes, mime), from data/audio/files/ and data/youtube/r2/; archive_ids/ has no a
     python3 -I drive-sync/scripts/source_fields.py mayonei [klyne ...]     (no name: every copied Drive with a map)
 
 A Drive says what a file is in its folders and file name only, so every subject here is derived from text (AGENTS.md "Data
-first"). Two ways, each recorded beside the value:
+first"), but for the chapters read from transcripts. Three ways, each recorded beside the value:
   folder_map        a hand-made rule of <project>/data/fields_map.json, written after reading the folder
+  transcript_read, hand_group   <project>/data/by_hand.json, by video id: the chapter a transcript says the class learns, and the
+                    recordings of one subject put into one series
   a parser          unified's title rules, dates, hemshech and maamar placing, by way of chasidut's archive_rules.py and
                     archive_place.py: the same rules every other source goes through
 The columns, methods and counts: ../docs/source-fields.md. Tests: test_source_fields.py.
@@ -360,6 +362,21 @@ def load_map(path, W):
     return [(re.compile(r["re"]), r) for r in rules]
 
 
+def by_hand(proj, W):
+    """by_hand.json, for what no rule on a title can say: (video id -> the section its transcript says it learns, video id -> the name
+    of the series it was put in by hand)."""
+    p = proj / "data/by_hand.json"
+    if not p.exists():
+        return {}, {}
+    d = json.loads(p.read_text(encoding="utf-8"))
+    bad = sorted(set(d["sections"].values()) - W.known)
+    vids = [v for g in d["groups"] for v in g["videos"]]
+    twice = [v for v, n in collections.Counter(vids).items() if n > 1]
+    if bad or twice:
+        raise SystemExit(f"{p}: unknown sections {bad}, videos in two groups {twice}")
+    return d["sections"], {v: g["name"] for g in d["groups"] for v in g["videos"]}
+
+
 def without_top(row, top):
     """The row with its path read from inside `top` (fields_map.json `top_folder`): a source that began as one folder and got a second
     keeps its rules and its series ids, which come from the folder's path, when the first folder's name is put before its files."""
@@ -399,6 +416,9 @@ def subjects_of(W, placer, key, segs, m, spk, stats):
             sm[s] = how
     for s in m["sids"]:
         add(s, "folder_map")
+    if m.get("read"):
+        add("work:" + m["read"][4:].split(":")[0], "transcript_read")
+        add(m["read"], "transcript_read")
     leaf = segs[0]
     have = {FACET[s.split(":", 1)[0]] for s in sm}
     works = [s[5:] for s in sm if s.startswith("work:")]
@@ -577,6 +597,7 @@ def all_held(own):
 def build(name, W):
     proj = MONO / name
     rules = load_map(proj / "data/fields_map.json", W)
+    read, group = by_hand(proj, W)
     drive = table(proj / "data/audio/files")
     top = json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("top_folder")
     files = [without_top(r, top) for r in drive if r["status"] == "uploaded"]
@@ -601,6 +622,7 @@ def build(name, W):
                 m["dropped"] = [*m.get("dropped", []), *r.get("drop", [])]
                 m["sids"] = [s for s in m["sids"] if s not in r.get("drop", [])] + [s for s in r.get("sids", []) if s not in m["sids"]]
                 m.update({k: v for k, v in r.items() if k not in ("re", "sids", "drop", "uploaded")})
+        m["read"] = read.get(f.get("video_id"))
         spk, spk_how, spk_name = (m["speaker"], "folder_map", "") if m.get("speaker_fixed") else speaker_of(W, segs, m.get("speaker"), name)
         sm, hem = subjects_of(W, placer, f["key"], segs, m, spk, stats)
         if hem:
@@ -638,7 +660,7 @@ def build(name, W):
         row.update({
             "subject_methods": sm, "place": m.get("place") or "", "place_he": m.get("place_he") or "",
             "place_method": (m.get("place_method") or "folder_map") if m.get("place") else "",
-            "folder": m.get("folder") or "/".join(raw[:-1]), "own_folder": "/".join(raw[:-1]), "chapter_letter": chapter_letter(m, segs[0]), "in_course": m.get("course", ""), "playlists": f.get("playlists", []), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
+            "folder": m.get("folder") or "/".join(raw[:-1]), "own_folder": "/".join(raw[:-1]), "chapter_letter": chapter_letter(m, segs[0]), "in_course": m.get("course", ""), "in_group": group.get(f.get("video_id"), ""), "playlists": f.get("playlists", []), "series_key": "", "series_method": "", "series_pos": None, "part_no": part, "part_no_method": phow,
             "taught_year": y, "recorded_date": g.isoformat() if g else None,
             "recorded_cal": None, "date_precision": "day" if g else "hebrew_year" if y else None,
             "date_method": "title_day_and_upload" if by_upload else f"drive_{where}_name" if y else "", "date_ceiling": ceiling, "date_ceiling_method": ("youtube_upload_date" if video else "source_file_date") if ceiling else "",
@@ -682,7 +704,7 @@ def build(name, W):
     series = series_of(name, rows, W, stats, labels, json.loads((proj / "data/fields_map.json").read_text(encoding="utf-8")).get("series_names", {}))
     for r in rows:                      # 'VENCHO: 2', 'מלוקט ד: 05' -> the maamar's name
         s = next((s for s in series if s["series_key"] == r["series_key"]), None)
-        if r["title_method"] in ("folder_and_file", "playlist_and_title") and s and s["name_method"] not in ("drive_folder", "playlist", "title_map"):
+        if r["title_method"] in ("folder_and_file", "playlist_and_title") and s and s["name_method"] not in ("drive_folder", "playlist", "title_map", "hand"):
             r["title"] = f'{re.sub(r" [(][^()]*[)]$", "", s["name"])}: {clean(r["path"].split("/")[-1])}'
             r["title_method"] = "series_and_title" if r["video_id"] else "series_and_file"
     language_from_audio(rows, stats)
@@ -773,18 +795,20 @@ def told_order(mem):
 
 def series_of(name, rows, W, stats, labels, series_names):
     """A series is a folder's files by one teacher (`folder_speaker`), in order: chapter, part, class day, file name. A folder with one
-    file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event."""
+    file by a teacher is no series. A farbrengen folder that is a year of evenings is none either: its parts share an event.
+    A rule's `course` and a group of by_hand.json each make a series whatever the folder, in the order the classes were put up."""
     groups = collections.defaultdict(list)
     for r in rows:
-        if r["unified_speaker_id"] is not None and (r["folder"] or r["in_course"]):
-            groups[(r["in_course"] or r["folder"], r["unified_speaker_id"], bool(r["in_course"]))].append(r)
+        kind = "course" if r["in_course"] else "group" if r["in_group"] else ""
+        if r["unified_speaker_id"] is not None and (r["folder"] or kind):
+            groups[(r["in_course"] or r["in_group"] or r["folder"], r["unified_speaker_id"], kind)].append(r)
     ord_ = {r["sid"]: r.get("ord") or 0 for r in W.subject_rows}
     out = []
-    for (folder, spk, course), mem in groups.items():
+    for (folder, spk, kind), mem in groups.items():
         last = folder.split("/")[-1]
         if len(mem) < 2 or last in ("התוועדויות", "1", "באידיש", "בעברית") or re.fullmatch(r"תשפ\"?.", last):
             continue
-        skey = f"{CA.IDS.hash_key(name + ('|course:' if course else '|') + folder + '|' + str(spk)):x}"
+        skey = f"{CA.IDS.hash_key(name + (f'|{kind}:' if kind else '|') + folder + '|' + str(spk)):x}"
         nums = [r["part_no"] for r in mem]
         by_no = None not in nums and (len(set(nums)) == len(nums) or any("title_chapter" in r["subject_methods"].values() for r in mem))
         dated = all(r["recorded_date"] for r in mem)
@@ -793,26 +817,26 @@ def series_of(name, rows, W, stats, labels, series_names):
         mem.sort(key=lambda r: (joined and chapters and not r["section"],
                                 min([ord_.get(s, 0) for s in r["section"]] or [0]) if "title_chapter" in r["subject_methods"].values() else 0, r["chapter_letter"],
                                 (r["date_ceiling"] or "", r["part_no"] or 0) if joined else ("", 0), r["part_no"] if by_no else 0, r["recorded_date"] if dated else "", r["pl_pos"] or 0, natural(r["path"])))
-        if course:                  # a run of classes in the order he gave them; the parts of one upload day by their numbers
+        if kind:                    # a run of classes in the order he gave them; the parts of one upload day by their numbers
             mem.sort(key=lambda r: (r["date_ceiling"] or "", r["part_no"] or 0, natural(r["path"])))
         video = all(r["video_id"] for r in mem)
-        if video and not course:
+        if video and not kind:
             mem = told_order(mem)
         for i, r in enumerate(mem, 1):
-            r["series_key"], r["series_method"], r["series_pos"] = skey, "title_course" if course else "playlist_speaker" if video else "folder_speaker", i
+            r["series_key"], r["series_method"], r["series_pos"] = skey, {"course": "title_course", "group": "hand_group"}[kind] if kind else "playlist_speaker" if video else "folder_speaker", i
         sids = sorted(set.intersection(*[set(r["subject_methods"]) for r in mem]))
         segs = folder.split("/")[::-1]
         label = folder_label(["", *segs]) or clean(segs[0])
         less = without_teacher(W, label)
         shape = "occasion" if "genre:farbrengen" in sids else "section" if any(s.startswith("piece:") for s in sids) else "course" if any(s.startswith("work:") for s in sids) else "collection"
         pcs = [s for s in sids if s.startswith("piece:")]
-        given = folder if course else next((v for k, v in series_names.items() if re.search(k, tidy(folder))), None)
+        given = folder if kind else next((v for k, v in series_names.items() if re.search(k, tidy(folder))), None)
         if not pcs and (given == "" or (given is None and not less)):       # the folder is only the teacher's name: his miscellany, no series
             for r in mem:
                 r["series_key"], r["series_method"], r["series_pos"] = "", "", None
             continue
-        if course:
-            sname, show = folder, "title_map"
+        if kind:
+            sname, show = folder, "title_map" if kind == "course" else "hand"
         elif len(pcs) == 1:                     # the whole folder is one maamar: its name in the archive says more than 'מלוקט ד'
             y = next((int(s[5:]) for s in sids if s.startswith("year:")), None)
             sname, show = f'ד"ה {labels[pcs[0]].split(" - ")[0]}' + (f" {year_word(y)}" if y else ""), "piece_label"
@@ -823,7 +847,7 @@ def series_of(name, rows, W, stats, labels, series_names):
             if "genre:farbrengen" in sids and "התוועד" not in sname and not re.search("[a-z]", sname):
                 sname = "התוועדות " + sname
         out.append({"key": CA.IDS.hash_key(f"{name}-series|{skey}"), "series_key": skey, "name": sname, "name_method": show,
-                    "folder": "" if course else folder, "speaker_id": spk, "sids": sids, "members": len(mem), "hours": round(sum(r["duration_s"] for r in mem) / 3600, 1),
+                    "folder": "" if kind else folder, "speaker_id": spk, "sids": sids, "members": len(mem), "hours": round(sum(r["duration_s"] for r in mem) / 3600, 1),
                     "shape": shape, "shape_method": "folder_subjects", "work": CA.deepest_work(sids), "lang": None, "lang_method": ""})
     # one name twice (the same maamar taught in three years, or in two cities): the year it was taught, the place, else the outer folder
     seen, mem_of = collections.defaultdict(list), collections.defaultdict(list)
@@ -886,6 +910,7 @@ def write(name, rows, series, minted, hems, stats, located):
         r.pop("own_folder", None)
         r.pop("chapter_letter", None)  # series_pos has the order
         r.pop("in_course", None)       # series_key and its name
+        r.pop("in_group", None)
         r.pop("pl_pos", None)          # the video's place in the playlist: series_pos has the order
     for p in minted:
         p["key"] = CA.IDS.hash_key(p["sid"])

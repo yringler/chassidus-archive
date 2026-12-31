@@ -9,10 +9,10 @@
   "taught_year":[81,48.8],
   "class_day":[69,44.0],
   "work":[628,334.9],
-  "section":[387,206.7],
+  "section":[569,303.9],
   "piece":[203,114.0],
   "subject_any":[1536,676.0],
-  "series":[1018,499.6],
+  "series":[1385,588.9],
   "part":[752,369.1],
   "genre":[627,328.0],
   "event_of_farbrengens":[74,47.7],
@@ -27,7 +27,7 @@
    "taught_year":[81,48.8],
    "work":[628,334.9],
    "piece":[203,114.0],
-   "series":[1018,499.6]
+   "series":[1385,588.9]
   }
  },
  "methods":{
@@ -62,10 +62,10 @@
   },
   "course_method":{
    "event":74,
-   "none":446,
+   "none":81,
    "piece":203,
    "section":74,
-   "series":742
+   "series":1107
   },
   "event_method":{
    "none":1465,
@@ -87,9 +87,11 @@
   "sec:piece_section":145,
   "sec:title_chapter":153,
   "sec:title_mitzva":74,
+  "sec:transcript_read":182,
   "topic:folder_map":470,
   "work:folder_map":616,
   "work:title_classifier":23,
+  "work:transcript_read":182,
   "work:work_parent":180,
   "year:farbrengen_class_year":74,
   "year:folder_map":173,
@@ -100,7 +102,7 @@
   "course_event_new":74,
   "course_piece_new":203,
   "course_section_new":74,
-  "course_series_new":742,
+  "course_series_new":1107,
   "day_by_upload":71,
   "langaudio_audio_new":1448,
   "langaudio_niggun":71,
@@ -108,6 +110,6 @@
   "maamar_not_placed":174,
   "piece_dibur_title":153,
   "piece_dibur_title_new":50,
-  "series":62
+  "series":75
  }
 }

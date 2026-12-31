@@ -36,6 +36,7 @@
       "params": {
         "intro": {"en": "His Tanya classes by part and chapter. A number opens the classes on that chapter or letter.", "he": "שיעורי התניא שלו לפי חלק ופרק. כל מספר פותח את השיעורים על אותו פרק או אותה אגרת."},
         "parts": [
+          {"key": "likkutei-amarim", "work": "work:tanya/likkutei_amarim"},
           {"key": "shaar-hayichud", "work": "work:tanya/shaar_hayichud"},
           {"key": "igeres-hateshuva", "work": "work:tanya/igeres_hateshuva"},
           {"key": "igeres-hakodesh", "work": "work:tanya/igeres_hakodesh"},

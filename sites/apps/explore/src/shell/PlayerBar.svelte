@@ -9,6 +9,7 @@
   import { tr, ui } from '../lib/i18n.svelte';
   import { formatTime } from '../lib/format';
   import { recordingPage } from '../lib/config';
+  import { onScrub } from '@tlt/ui/scrub';
   import Icon from '../lib/Icon.svelte';
   import { data } from '../lib/data.svelte';
   import PlayerNotes from './PlayerNotes.svelte';
@@ -18,7 +19,10 @@
 
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const playing = $derived(player.state === 'playing' || player.state === 'loading');
-  const fill = $derived(player.duration ? (100 * player.time) / player.duration : 0);
+  /** Where the seek bar is held, until it is let go. */
+  let held = $state<number | null>(null);
+  const shown = $derived(held ?? player.time);
+  const fill = $derived(player.duration ? (100 * shown) / player.duration : 0);
   const show = $derived(player.now !== null || queue.items.length > 0);
   const title = $derived(player.now?.title ?? queue.current?.title ?? '');
 
@@ -57,8 +61,15 @@
   });
   let chOpen = $state(false);
 
-  function onSeek(e: Event) {
-    player.seek(Number((e.currentTarget as HTMLInputElement).value));
+  function scrub(el: HTMLInputElement) {
+    onScrub(
+      el,
+      (s) => (held = s),
+      (s) => {
+        held = null;
+        player.seek(s);
+      },
+    );
   }
 </script>
 
@@ -93,13 +104,13 @@
           min="0"
           max={Math.max(1, Math.floor(player.duration))}
           step="1"
-          value={Math.floor(player.time)}
-          oninput={onSeek}
+          value={Math.floor(shown)}
+          use:scrub
           aria-label={tr('Position', 'מיקום')}
-          aria-valuetext={formatTime(player.time)}
+          aria-valuetext={formatTime(shown)}
           style:--tlt-p-fill="{fill}%"
         />
-        <span class="tlt-p-time" dir="ltr" data-testid="bar-time">{formatTime(player.time)} / {formatTime(player.duration)}</span>
+        <span class="tlt-p-time" dir="ltr" data-testid="bar-time">{formatTime(shown)} / {formatTime(player.duration)}</span>
       </div>
       <select
         class="tlt-p-speed"

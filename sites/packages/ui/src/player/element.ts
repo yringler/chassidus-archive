@@ -17,6 +17,7 @@
  * `next.href`), `tlt-prev` (same). The element's `data-state` attribute mirrors the core's state.
  */
 import { PlayerCore, formatTime, timeFromUrl, type LoadOptions, type PlayerOptions, type Track, type TrackRef } from './core';
+import { onScrub } from './scrub';
 
 const T = {
   en: 'Audio player|Play|Pause|Back 15 seconds|Forward 30 seconds|Seek|Speed|Previous part|Next part|Next: |This file is not available from |Listen on the source site|More controls'.split('|'),
@@ -80,14 +81,17 @@ export class TltPlayer extends HTMLElement {
       else if (a === 'f') core.forward();
       else if (a === 'n' || a === 'p') this.#go(a === 'n' ? core.track?.next : core.track?.prev, a);
     };
-    seek.oninput = () => {
-      dragging = true;
-      time.textContent = `${formatTime(+seek.value)} / ${formatTime(core.duration)}`;
-    };
-    seek.onchange = () => {
-      dragging = false;
-      core.seek(+seek.value);
-    };
+    onScrub(
+      seek,
+      (s) => {
+        dragging = s !== null;
+        time.textContent = `${formatTime(s ?? core.time)} / ${formatTime(core.duration)}`;
+      },
+      (s) => {
+        dragging = false;
+        core.seek(s);
+      },
+    );
     speed.onchange = () => (core.speed = +speed.value);
 
     core.addEventListener('time', (e) => {

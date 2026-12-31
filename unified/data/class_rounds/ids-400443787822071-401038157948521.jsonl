@@ -1,3 +1,4 @@
+{"key":400443787822071,"qid":"dr:443787822071","round":"his-own-set","he":"הסדרה שלו","en":"his own set","no":null,"ord":1,"year":null,"method":"source","run":"dalfin:f355e93026:","about":"piece:rayatz:5704:מצה_זו"}
 {"key":400444302314370,"qid":"dr:444302314370","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":1,"year":null,"method":"source","run":"mayonei:e39f1dd6d5:","about":"piece:rashab:5670:ביום_השמיני"}
 {"key":400444474311726,"qid":"dr:444474311726","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":1,"year":null,"method":"source","run":"mayonei:9d7c07c167:","about":"piece:rashab:5670:בסוכות_תשבו"}
 {"key":400444889122858,"qid":"dr:444889122858","round":"his-own-set","he":"הסדרה שלו","en":"his own set","no":null,"ord":1,"year":null,"method":"source","run":"dalfin:48a7a685c3:","about":"sec:tanya/igeres_hateshuva:2"}
@@ -98,6 +99,7 @@
 {"key":400505909406469,"qid":"dr:505909406469","round":"heichal-menachem","he":"היכל מנחם","en":"Heichal Menachem","no":null,"ord":3,"year":null,"method":"source","run":"hm:30601:","about":"piece:hemshech_samach_vav:0:יוט_של_רה"}
 {"key":400506541034132,"qid":"dr:506541034132","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":1,"year":null,"method":"source","run":"mayonei:e1d6cab2f2:","about":"piece:rashab:5670:חסידים_ואנשי_מעשה"}
 {"key":400507019620515,"qid":"dr:507019620515","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":3,"year":null,"method":"source","run":"mayonei:c92dcced2f:","about":"sec:tanya/likkutei_amarim:41"}
+{"key":400507722973070,"qid":"dr:507722973070","round":"his-own-set","he":"הסדרה שלו","en":"his own set","no":null,"ord":1,"year":null,"method":"source","run":"dalfin:d78d6e61ab:","about":"sec:tanya/igeres_hakodesh:1"}
 {"key":400507817964875,"qid":"dr:507817964875","round":"5772","he":"סדרה 1 · תשע\"ב","en":"Series 1 · 5772","no":1,"ord":1,"year":5772,"method":"taught_year","run":"alperowitz:7191b5bd30:5772","about":"piece:rashab:5659:לולב_וערבה"}
 {"key":400508639733245,"qid":"dr:508639733245","round":"5772","he":"סדרה 1 · תשע\"ב","en":"Series 1 · 5772","no":1,"ord":1,"year":5772,"method":"taught_year","run":"alperowitz:7191b5bd30:5772","about":"piece:rashab:5659:לולב_וערבה"}
 {"key":400509082888649,"qid":"dr:509082888649","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":1,"year":null,"method":"source","run":"mayonei:fb01c9857b:","about":"piece:rashab:5670:בסוכות_תשבו"}
@@ -996,5 +998,3 @@
 {"key":401035237728287,"qid":"dr:1035237728287","round":"5772","he":"סדרה 1 · תשע\"ב","en":"Series 1 · 5772","no":1,"ord":1,"year":5772,"method":"taught_year","run":"alperowitz:7191b5bd30:5772","about":"piece:rashab:5659:לולב_וערבה"}
 {"key":401037210625959,"qid":"dr:1037210625959","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":3,"year":null,"method":"source","run":"mayonei:95eacd873f:","about":"sec:tanya/likkutei_amarim:15"}
 {"key":401038157948521,"qid":"dr:1038157948521","round":"5784","he":"סדרה 1 · תשפ\"ד","en":"Series 1 · 5784","no":1,"ord":1,"year":5784,"method":"taught_year","run":"mayonei:e8f09ef772:5784","about":"sec:tanya/likkutei_amarim:1"}
-{"key":401038282832405,"qid":"dr:1038282832405","round":"mayonei-yisroel","he":"מעייני ישראל","en":"Mayonei Yisroel","no":null,"ord":5,"year":null,"method":"source","run":"mayonei:95f8347edb:","about":"sec:tanya/likkutei_amarim:38"}
-{"key":401038677620432,"qid":"dr:1038677620432","round":"his-own-set","he":"הסדרה שלו","en":"his own set","no":null,"ord":1,"year":null,"method":"source","run":"dalfin:262d351725:","about":"sec:derech_mitzvosecha:מינוי_מלך"}

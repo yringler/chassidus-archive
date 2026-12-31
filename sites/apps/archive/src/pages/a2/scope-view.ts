@@ -233,13 +233,21 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
     }
     const restSubs = [...keyOf.values()].flatMap((x) => (x && x.e.k === 's' ? [model.subjects[x.e.i]!] : []));
     const ord = readingOrder(model, restSubs);
+    const series = bySeries(ctx, model);
+    // What no level names is grouped by its series, each a group of its own (`r:<series id>`): a teacher's hundreds of talks
+    // on one topic would else be one long list under "No subject listed".
+    const seriesOf = (k: string): string | null => (k.startsWith('r:') ? k.slice(2) : null);
     const byLevel: Grouping = {
       key: (o) => {
         const x = keyOf.get(o);
-        return x ? elemKey(x.e) : '';
+        if (x) return elemKey(x.e);
+        const id = model.rows[o]!.series_id;
+        return id === null ? '' : `r:${id}`;
       },
       head: (k) => {
         if (!k) return ctx.ui('No subject listed', 'ללא נושא');
+        const se = seriesOf(k);
+        if (se !== null) return series.head(se).replace(/ <span class="count">.*?<\/span>$/, '');
         const e: Elem = k[0] === 's' ? { k: 's', i: Number(k.slice(1)) } : { k: 'hm', id: Number(k.slice(1)) };
         if (e.k === 's') {
           const href = q.link(model.subjects[e.i]!);
@@ -249,6 +257,7 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
       },
       rank: (k, n) => {
         if (!k) return 1e12;
+        if (seriesOf(k) !== null) return 1e11 - n;
         const row = rest.find((o) => byLevel.key(o) === k)!;
         const x = keyOf.get(row)!;
         const kind = kinds[x.level]!;
@@ -256,13 +265,13 @@ export function scopeBody(ctx: Ctx, model: Model, q: ScopeBody): string {
       },
       within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
       row: () => ({ speaker: false }),
-      id: (k) => (!k ? 'g-none' : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
-      sub: bySeries(ctx, model),
+      id: (k) => (!k ? 'g-none' : seriesOf(k) !== null ? `g-r${seriesOf(k)}` : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
+      sub: series,
       // The groups under the level that names them (parts, parshiyos, years …), as the outline above is.
       outer: {
-        key: (k) => (k ? String(keyOf.get(rest.find((o) => byLevel.key(o) === k)!)!.level) : ''),
-        head: (lk) => (lk ? ctx.ui(...LEVEL_HEAD[kinds[Number(lk)]!]) : ctx.ui('No subject listed', 'ללא נושא')),
-        id: (lk) => `g-lv-${lk ? kinds[Number(lk)] : 'none'}`,
+        key: (k) => (seriesOf(k) !== null ? 'series' : k ? String(keyOf.get(rest.find((o) => byLevel.key(o) === k)!)!.level) : ''),
+        head: (lk) => (lk === 'series' ? ctx.ui('By series', 'לפי סדרה') : lk ? ctx.ui(...LEVEL_HEAD[kinds[Number(lk)]!]) : ctx.ui('No subject listed', 'ללא נושא')),
+        id: (lk) => `g-lv-${lk === 'series' ? lk : lk ? kinds[Number(lk)] : 'none'}`,
       },
     };
     const g = q.grouping ?? byLevel;
