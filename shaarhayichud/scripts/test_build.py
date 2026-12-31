@@ -1,4 +1,4 @@
-"""python3 -I shaarhayichud/scripts/test_build.py      (no network, no package)"""
+"""python3 -I shaarhayichud/scripts/test_build.py      (no network)"""
 import os
 import sys
 import unittest

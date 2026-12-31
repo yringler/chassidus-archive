@@ -174,6 +174,34 @@ def test_chapter_letter():
     assert F.chapter_letter({}, "Igeres HaKodesh 10a") == ""
 
 
+def test_told_order():
+    """A playlist in the wrong order is put in the order he gave the classes; one in order, or in chapters, is left alone."""
+    def rows(*x, how="folder_map"):
+        return [{"part_no": n, "date_ceiling": d, "subject_methods": {"s": how}} for n, d in x]
+    nums = lambda m: [r["part_no"] for r in m]  # noqa: E731
+    back = rows((None, "2026-05-09"), (4, "2026-05-04"), (2, "2026-05-03"), (3, "2026-05-03"), (1, "2026-05-01"))
+    assert nums(F.told_order(back)) == [1, 2, 3, 4, None]
+    # nearly all numbered: the number, where a late upload has the wrong day
+    assert nums(F.told_order(rows(*[(n, f"2026-05-{n:02}") for n in range(12, 1, -1)], (1, "2026-06-01")))) == list(range(1, 13))
+    good = rows((1, "2026-05-09"), (2, "2026-05-01"), (None, "2026-04-01"))
+    assert F.told_order(good) is good
+    ch = rows((2, "2026-05-02"), (1, "2026-05-01"), how="title_chapter")
+    assert F.told_order(ch) is ch
+
+
+def test_dalfin_playlists():
+    """His playlists that YouTube lists newest first, and the Tanya class of 2023, which it lists in no order."""
+    d = HERE.parent.parent / "dalfin/data"
+    name = {s["series_key"]: s["name"] for s in shards.read_shards(str(d / "series"))}
+    got = collections.defaultdict(list)
+    for r in sorted((r for r in shards.read_shards(str(d / "archive_ids")) if r["series_key"]), key=lambda r: r["series_pos"]):
+        got[name[r["series_key"]]].append(r["part_no"])
+    for n in ("Aron Dalfin", 'ד"ה ואתה תצוה תשמ"א', 'ד"ה ביום עשתי עשר יום תשל"א', 'ד"ה באתי לגני תשי"א'):
+        p = [x for x in got[n] if x]
+        assert len(p) >= 7 and p == sorted(p), n
+    assert got["Tanya"][:12] == list(range(1, 13)) and got["Tanya"][39:41] == [38, 39]
+
+
 if __name__ == "__main__":
     for n, fn in list(globals().items()):
         if n.startswith("test_") and callable(fn):

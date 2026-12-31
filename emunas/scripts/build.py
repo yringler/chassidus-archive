@@ -11,6 +11,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,11 +50,12 @@ def series_of(catalog):
 
 
 def chapters(perek):
-    """'י"ז וי"ח' -> [17, 18]; 'א-ב' -> [1, 2]; 'הקדמה' -> [0]."""
-    if perek == "הקדמה":
-        return [0]
+    """'י"ז וי"ח' -> [17, 18]; 'א-ב' -> [1, 2]; 'הקדמה' -> [0]; 'הקדמה וי"ח' -> [0, 18]."""
     out = []
     for word in re.split(r"[\s-]+", perek):
+        if word == "הקדמה":
+            out.append(0)
+            continue
         letters = re.sub(r"[\"״”“׳']", "", word)
         if len(re.split(r"[\s-]+", perek)) > 1 and len(letters) > 1 and letters[0] == "ו":
             letters = letters[1:]          # "and"
@@ -94,8 +96,22 @@ def rounds_of(classes):
     return sorted(out, key=lambda r: r["key"])
 
 
+def starts_of(classes, starts):
+    """Rows of starts/: from which second a class is on each of its chapters, where the source says so and has no times of its lines."""
+    by_id, out = {c["class_id"]: c for c in classes}, []
+    for x in starts:
+        c = by_id.get(x["id"])
+        at = [{"sid": f"sec:{sec(y['chapter'])}", "s": y["t"]} for y in x["chapters"]]
+        if not c or any(a["sid"] not in c["section"] or not 0 <= a["s"] < c["duration_s"] for a in at):
+            print(f"::warning::{PROJECT}: the places where the chapters of {x['id']} begin don't fit the class, and are left out")
+            continue
+        k = R.key(PROJECT, x["id"])
+        out.append({"key": k, "qid": f"dr:{k}", "starts": sorted(at, key=lambda a: a["s"]), "method": "source"})
+    return sorted(out, key=lambda r: r["key"])
+
+
 def build(read=lambda path: package.read(PROJECT, path)):
-    """(classes for rows.write, series, follow classes, follow visits, the text's id)."""
+    """(classes for rows.write, series, follow classes, follow visits, the text's id, rows of starts/)."""
     catalog, timings = read("v1/catalog.json"), read("v1/tanya-timings.json")
     if catalog is None:
         raise SystemExit("not fetched: python3 -I linked/scripts/package.py fetch emunas")
@@ -103,7 +119,7 @@ def build(read=lambda path: package.read(PROJECT, path)):
         hand = json.load(f)["classes"]
     found = series_of(catalog)
     if set(found) != set(SERIES):
-        raise SystemExit(f"the package has the series {sorted(found)}, not {sorted(SERIES)}")
+        raise SystemExit(f"the source has the series {sorted(found)}, not {sorted(SERIES)}")
     times = {c["id"]: c["readings"] for c in timings["classes"]}
     lines, text_id = text_lines()
     classes, f_classes, f_visits = [], [], []
@@ -132,18 +148,22 @@ def build(read=lambda path: package.read(PROJECT, path)):
                 f_classes.append(c)
                 f_visits += v
     series = [{"series_id": s, "name": n, "lang": lang, "work": f"work:{WORK}", "sids": ["rebbe:admur_hazaken", "work:tanya", f"work:{WORK}"]} for s, (n, lang) in SERIES.items()]
-    return classes, series, f_classes, f_visits, text_id
+    return classes, series, f_classes, f_visits, text_id, starts_of(classes, timings.get("starts", []))
 
 
 def main():
-    classes, series, f_classes, f_visits, text_id = build()
+    classes, series, f_classes, f_visits, text_id, starts = build()
     R.write(PROJECT, classes, series)
     rounds = rounds_of(classes)
     R.shards.write_shards(os.path.join(R.ROOT, PROJECT, "data", "rounds"), rounds, "key", built_by=f"{PROJECT}/scripts/build.py")
+    at = os.path.join(R.ROOT, PROJECT, "data", "starts")
+    shutil.rmtree(at, ignore_errors=True)
+    if starts:
+        R.shards.write_shards(at, starts, "key", built_by=f"{PROJECT}/scripts/build.py")
     follow_tables.write(PROJECT, "tanya", text_id, f_classes, f_visits)
     hours = sum(c["duration_s"] for c in classes) / 3600
     how = collections.Counter(c["subject_methods"][c["section"][0]] for c in classes)
-    print(f"{len(classes)} classes, {hours:.1f} hours; chapters from {dict(how)}; {len(rounds)} in rounds; {len(f_classes)} classes follow the text, {len(f_visits)} stays")
+    print(f"{len(classes)} classes, {hours:.1f} hours; chapters from {dict(how)}; {len(rounds)} in rounds; {len(starts)} say where their chapters begin; {len(f_classes)} classes follow the text, {len(f_visits)} stays")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-"""The text of Shaar HaYichud, from the package that ../source.json pins, as a text that classes are followed in (../../texts/README.md).
+"""The text of Shaar HaYichud, from what its site serves (../source.json), as a text that classes are followed in (../../texts/README.md).
 
-    python3 -I shaarhayichud/scripts/text.py        (npm run fetch:texts in sites/ runs it too; it fetches the package itself)
+    python3 -I shaarhayichud/scripts/text.py        (npm run fetch:texts in sites/ runs it too; it fetches the files when they are not here)
 
 Writes the text to ../../texts/work/<book>.jsonl, which git ignores like the text of the other sefarim, the list of its chapters to
 ../../texts/data/, and its entry in the manifest there. A paragraph is a line of the source, with the source's permanent id: the timings of
@@ -52,7 +52,8 @@ def rows(read=lambda path: package.read(PROJECT, path)):
 
 
 def main():
-    package.fetch(PROJECT)
+    if not package.is_here(PROJECT):          # in a build, the same files that the rows are made from
+        package.fetch(PROJECT)
     text = rows()
     os.makedirs(books.WORK, exist_ok=True)
     dump(os.path.join(books.WORK, f"{BOOK}.jsonl"), text)
@@ -65,9 +66,8 @@ def main():
     path = os.path.join(books.DATA, "manifest.json")
     with open(path, encoding="utf-8") as f:
         man = json.load(f)
-    pin = package.pinned(PROJECT)
     man["texts"][BOOK] = {"committed": False, "rows": len(text), "text_id": books.text_id(text), "maamarim": chapters, "source": "Sefaria", "version": "Neirot, 2023",
-                          "version_he": "נרות, 2023", "license": "license not stated", "copyright": "neirot.com", "package": f"{pin['package']}@{pin['version']}"}
+                          "version_he": "נרות, 2023", "license": "license not stated", "copyright": "neirot.com", "package": package.pinned(PROJECT)["url"]}
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
         f.write("\n")

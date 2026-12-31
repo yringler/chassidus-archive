@@ -105,8 +105,8 @@ jobs:
           cache-dependency-path: sites/package-lock.json
       - run: npm ci
       - run: npx tsc -b
-      - run: npm run fetch:linked   # what the linked sources publish (linked/README.md); Emunas as it is online now, and without it no build
-      - name: The rows of Emunas anew, and those of Shaar HaYichud are what its package gives
+      - run: npm run fetch:linked   # what the linked sources serve online now (linked/README.md); without it no build
+      - name: The rows of the linked sources anew
         working-directory: .
         run: |
           python3 -I linked/scripts/test_package.py
@@ -116,7 +116,15 @@ jobs:
           python3 -I shaarhayichud/scripts/test_build.py
           python3 -I shaarhayichud/scripts/text.py
           python3 -I shaarhayichud/scripts/build.py
-          git diff --exit-code -- shaarhayichud/data texts/data
+      - uses: actions/upload-artifact@v4   # for the job `texts`: the same rows, not the committed ones, and the same text
+        with:
+          name: linked
+          path: |   # the artifact's root is their common folder, the repository's
+            emunas/data
+            shaarhayichud/data
+            shaarhayichud/work/package
+          if-no-files-found: error
+          retention-days: 3
       - name: No YouTube dub in the audio tables or the download scripts
         working-directory: .
         run: python3 -I ytchassidus/scripts/test_yt_track.py
@@ -195,9 +203,14 @@ jobs:
   # The printed texts with the classes' places in them, for the Worker that pages load them from (sites/apps/texts).
   # Torah Or's text is not in the repository: it is read here from the npm package that texts/source.json pins.
   texts:
+    needs: data
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the linked sources' places, and the text of one, as `data` has them
+        with:
+          name: linked
+          path: .
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -677,6 +677,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const NAMES = new Map(inp.classNames.rows.map((n) => [idOf(n.qid), n]));
   // a linked source says itself which round a class is from (../linked/README.md)
   const ROUNDS = new Map([...inp.classRounds.rows, ...inp.drives.flatMap((p) => p.rounds.rows)].map((n) => [idOf(n.qid), n]));
+  const STARTS = new Map(inp.drives.flatMap((p) => p.starts.rows).map((n) => [idOf(n.qid), n.starts]));
   const named = new Map<string, ClassName>();
   for (const x of rows) {
     const n = NAMES.get(x.id);
@@ -1459,6 +1460,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...refiledField(x),
       ...(named.has(x.id) ? { title_method: 'class_name' as const, class_name: named.get(x.id)! } : {}),
       ...((u) => (u ? { round: { key: u.round, about: u.about, no: u.no, ord: u.ord, he: u.he, en: u.en, year: u.year, method: u.method } } : {}))(ROUNDS.get(x.id)),
+      ...((st) => (st ? { section_starts: st } : {}))(STARTS.get(x.id)),
       ...((pos) => (pos != null && x.folder !== null ? { series_pos: pos } : {}))(NAMES.get(x.id)?.series_pos),
       // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
       ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {

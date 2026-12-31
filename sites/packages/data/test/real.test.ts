@@ -342,15 +342,16 @@ describe.skipIf(!haveData)('the real build', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
     const rows = idx.src.flatMap((s, o) => (s === 'shaarhayichud' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
-    expect(rows.length).toBeGreaterThanOrEqual(399);
+    expect(rows.length).toBeGreaterThan(350);   // read online at each build (../../../../linked/README.md), like Emunas's
     expect(new Set(rows.map((r) => r.speaker_id))).toEqual(new Set([30032, 30033]));
     expect(rows.every((r) => r.lang === 'en' && r.play?.url.startsWith('https://media.shaarhayichudresources.com/') && r.link?.url.startsWith('https://www.shaarhayichudresources.com/classes/'))).toBe(true);
     const sefer = rows.filter((r) => r.work.includes('work:shaar_hayichud_mitteler'));
     const chapters = (rs: RecordingDetail[]): Set<string> => new Set(rs.flatMap((r) => r.section));
     expect(chapters(sefer).size).toBe(54);
-    expect(chapters(sefer.filter((r) => r.round?.key === 'original'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
-    expect(chapters(sefer.filter((r) => r.round?.key === 'full'))).toEqual(new Set([1, 2, 10].map((n) => `sec:shaar_hayichud_mitteler:${n}`)));
-    expect(sefer.filter((r) => !r.section.length).length).toBeLessThanOrEqual(31);
+    const [original, full] = ['original', 'full'].map((k) => chapters(sefer.filter((r) => r.round?.key === k))) as [Set<string>, Set<string>];
+    expect(original.size).toBeGreaterThan(0);
+    expect(full).toEqual(original);
+    expect(sefer.filter((r) => !r.section.length).length).toBeLessThan(50);
   }, 60_000);
 
   it('2026-12-25: the copied Drives: every file a row, its longer version of a recording the main one, no link to a Drive that is not open; 2026-12-26: every video a row that links to YouTube', () => {
