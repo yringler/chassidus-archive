@@ -73,6 +73,10 @@
    "about": "by hand: what each folder or playlist says about its files"
   },
   {
+   "path": "data/by_hand.json",
+   "about": "by hand, per video: the Tanya chapter 182 transcripts say, and the 13 series of 367 history talks"
+  },
+  {
    "path": "data/r2/",
    "about": "where each copied file and video is in R2: r2_key, public_url, bytes"
   },

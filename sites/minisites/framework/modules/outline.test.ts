@@ -4,7 +4,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { SiteCtx, type PageSpec } from '../../build/context';
 import { loadModel } from '../../build/data';
 import { FIXTURE_DATA } from '../../build/paths';
-import { firstLetter, groupInPlace, inlineHtml, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
+import { firstLetter, groupInPlace, inlineHtml, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage, joinSmall } from './outline';
 import { bySeries, chunkGroups, LIST_MAX, PAGE_SIZE, seriesOrder } from './util';
 
 const model = loadModel(FIXTURE_DATA);
@@ -199,6 +199,15 @@ describe('outline', () => {
     const pages = outlinePages(ctx, rows, { path: '/x/', title: { he: 'x', en: 'x' }, levels: lv.slice(1), leaf: (rs, at) => (leaves.push(at.path), []) });
     expect(leaves).toEqual([]);
     expect((pages[0]?.data as OutlinePage).entries.map((e) => e.href)).toEqual(['/t/d/03-19/', '/t/d/03-20/']);
+  });
+
+  it('over twenty small series: those of six or fewer share one group, before the untagged, no row lost', () => {
+    const inline = [...Array.from({ length: 18 }, (_, i) => ({ key: `s${i}`, rows: many(7, {}) })), ...Array.from({ length: 4 }, (_, i) => ({ key: `t${i}`, rows: many(2, {}) })), { key: null, rows: many(3, {}) }];
+    const j = joinSmall(inline);
+    expect(j.length).toBe(20);
+    expect(j.slice(-2).map((g) => [g.key, g.rows.length])).toEqual([['~few', 8], [null, 3]]);
+    const short = inline.slice(5);
+    expect(joinSmall(short)).toBe(short);
   });
 
   it('letters fold final forms and slug in ASCII', () => {

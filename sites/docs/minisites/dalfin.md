@@ -13,7 +13,7 @@ Data build `9ebef6413256ee21` (pipeline d1-21, with the course, chapter, occasio
 | Page | Holds [V] |
 |---|---|
 | `/class/`, `/class/by-author/` | 851 recordings, 473 h: 55 courses, and 5 classes the data puts in no course |
-| `/tanya/` and its parts | 339 of those, 154 of them by part (Shaar HaYichud 8, Igeres HaTeshuvah 31, Igeres HaKodesh 81, Kuntres Acharon 36; two classes are on two parts); 185 with no chapter yet, by month |
+| `/tanya/` and its parts | 339 of those, all but 3 by part since 2026-12-31 (Likkutei Amarim 161, Shaar HaYichud 28, Igeres HaTeshuvah 31, Igeres HaKodesh 82, Kuntres Acharon 36; two classes are on two parts) |
 | `/farbrengens/` | 146 recordings, 82 h; 97 under a day of the year, 49 with no day in the data |
 | `/history/` | 509 recordings, 124 h, in seven rooms; three are also farbrengens |
 | `/nigunim/` | 70 recordings, 7.3 h, by the year posted (2026-12-28). First a room of `/history/`, where the owner could not find it, so it has its own menu item and door |
@@ -25,7 +25,9 @@ Different from the plan:
 - **No class number in front of a title.** Most titles already have it, and `series_pos` is the playlist's number, not the class's.
 - **No `/hebrew/` yet** (item 6 below), and nothing to change on the `english` site until the language is there.
 
-Still missing in the data: the chapter of 185 Tanya classes (item 2); the first class on Mitzvas Tzitzis, which is not in his playlist and so in no course, with four other single classes; the people in the history talks (item 4); the day of 49 farbrengens; the language (item 6); the eight talks counted twice (item 7).
+Since 2026-12-31 the data has the chapter of the Tanya classes that had none (item 2), read from their transcripts, and his history talks that were in no series are in 13 named ones, by hand (part of item 4; the rooms of `/history/` still come from his playlists): [source-fields.md](../../../drive-sync/docs/source-fields.md).
+
+Still missing in the data: the first class on Mitzvas Tzitzis, which is not in his playlist and so in no course, with four other single classes; the people in the history talks (item 4); the day of 49 farbrengens; the language (item 6); the eight talks counted twice (item 7).
 
 ## What the measuring showed
 

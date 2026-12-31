@@ -671,7 +671,10 @@ export function letterOuter(ctx: Ctx, model: Model, keys: readonly string[]): Ou
   if (subs.length <= 40) return undefined;
   const first = (s: Subject) => [...(s.label_he || s.label_en || '?').replace(/^[^\p{L}\p{N}]+/u, '')][0]?.toUpperCase() ?? '?';
   const letter = (k: string) => (k ? first(model.subjects[Number(k)]!) : '');
-  if (new Set(subs.map(first)).size < 3) return undefined;
+  const n = new Map<string, number>();
+  for (const s of subs) n.set(first(s), (n.get(first(s)) ?? 0) + 1);
+  // One letter over nearly all of them divides nothing: a sefer's chapters are all "פרק …" but for its introductions.
+  if (n.size < 3 || Math.max(...n.values()) > 0.8 * subs.length) return undefined;
   return {
     key: letter,
     head: (l) => (l ? `<bdi lang="${/[\u0590-\u05FF]/.test(l) ? 'he' : 'en'}">${ctx.esc(l)}</bdi>` : ctx.ui('Other', 'אחר')),

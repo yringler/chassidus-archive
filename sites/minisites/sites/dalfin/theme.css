@@ -54,7 +54,7 @@ progress { accent-color: var(--df-ribbon); }
 .df-now h2 { font-size: var(--wa-font-size-l); margin: 0 0 var(--wa-space-2xs); }
 
 /* Web Awesome indents every list item; these lists are rows and grids. */
-.df-shelf li, .df-tabs li, .df-courses li, .df-cells li { margin: 0; }
+.df-shelf li, .df-tabs li, .df-courses li, .df-chips li { margin: 0; }
 
 /* The shelf: a bar a year, a block a course. */
 .df-shelf { margin-block: var(--wa-space-xl); }
@@ -88,9 +88,10 @@ progress { accent-color: var(--df-ribbon); }
 .df-parts .df-part { margin: 0; }
 .df-part h2 { font-size: var(--wa-font-size-l); margin: 0; }
 .df-part p:last-child { margin-block-end: 0; }
-.df-cells { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wa-space-2xs); grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); }
-.df-cells a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: 2.9rem; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); text-decoration: none; line-height: 1.15; }
-.df-cells a:hover { border-color: var(--df-ribbon); }
+.df-chips { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wa-space-2xs); grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); }
+.df-chips .df-wide { grid-column: 1 / -1; }
+.df-chips a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: 2.9rem; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); text-decoration: none; line-height: 1.15; }
+.df-chips a:hover { border-color: var(--df-ribbon); }
 .df-ch { font-weight: 600; }
 .df-cn { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
 

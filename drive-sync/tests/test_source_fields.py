@@ -202,6 +202,27 @@ def test_dalfin_playlists():
     assert got["Tanya"][:12] == list(range(1, 13)) and got["Tanya"][39:41] == [38, 39]
 
 
+def test_dalfin_by_hand():
+    """by_hand.json: the Tanya chapters read from transcripts, which go through the book in the order of the days, and the talks grouped by hand."""
+    d = HERE.parent.parent / "dalfin/data"
+    hand = json.loads((d / "by_hand.json").read_text(encoding="utf-8"))
+    rows = {r["video_id"]: r for r in shards.read_shards(str(d / "archive_ids"))}
+    series = {s["series_key"]: s for s in shards.read_shards(str(d / "series"))}
+    for v, sid in hand["sections"].items():
+        r = rows[v]
+        assert r["section"] == [sid] and r["subject_methods"][sid] == "transcript_read" and "work:" + sid[4:].split(":")[0] in r["work"], r["title"]
+    tanya = sorted((r for r in rows.values() if r["series_key"] and series[r["series_key"]]["name"] == "Tanya"), key=lambda r: r["series_pos"])
+    assert all(r["section"] for r in tanya)
+    ch = [int(m[1]) for r in tanya for m in [re.fullmatch(r"sec:tanya/likkutei_amarim:(\d+)", r["section"][0])] if m]
+    assert ch == sorted(ch) and ch[0] == 1 and ch[-1] == 53
+    for g in hand["groups"]:
+        assert 2 <= len(g["videos"]) <= 60, g["name"]
+        got = {(series[rows[v]["series_key"]]["name"], rows[v]["series_method"]) for v in g["videos"]}
+        assert got == {(g["name"], "hand_group")}
+        days = [r["date_ceiling"] for r in sorted((rows[v] for v in g["videos"]), key=lambda r: r["series_pos"])]
+        assert days == sorted(days), g["name"]
+
+
 if __name__ == "__main__":
     for n, fn in list(globals().items()):
         if n.startswith("test_") and callable(fn):
