@@ -687,6 +687,11 @@ EXPLAINED = {
                                            'remain and are in the label queue',
 }
 
+# Counts of HM's own rows. The figures are of the catalog of 2026-12-09, and HM adds classes every week
+# (chassidus/docs/resync.md), so a rise up to GROWTH is the catalog growing. A fall over 2% still fails.
+GROWING = {'speakers_hm_only', 'clusters_hm_shared_urls', 'clusters_hm_same_md5_groups', 'clusters_hm_same_md5_items'}
+GROWTH = 0.25
+
 
 def check_counts():
     p = os.path.join(DATA, 'summary.json')
@@ -703,7 +708,9 @@ def check_counts():
         off = (got - want) / want if want else float(got != want)
         line = f'{k}: {got} vs expected {want} ({off:+.1%})'
         if abs(off) > 0.02:
-            if k in EXPLAINED:
+            if k in GROWING and 0 < off <= GROWTH:
+                print(f'     grown {line}')
+            elif k in EXPLAINED:
                 print(f'     explained {line}: {EXPLAINED[k]}')
             else:
                 errs.append(line)

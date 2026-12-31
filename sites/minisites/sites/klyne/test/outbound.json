@@ -9,7 +9,7 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 48
+   "pages": 49
   },
   {
    "href": "/likkutei-torah/lt/text/tzav/8/",
@@ -55,13 +55,6 @@
   },
   {
    "href": "/maamarim/m/330d59b9df/",
-   "from": [
-    "/klyne/maamarim/m-330d59b9df/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/330d59b9df/passages/",
    "from": [
     "/klyne/maamarim/m-330d59b9df/"
    ],
@@ -131,20 +124,18 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/eef8a0ad8b/",
+   "from": [
+    "/klyne/maamarim/m-eef8a0ad8b/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/f0ef605a80/",
    "from": [
     "/klyne/maamarim/m-f0ef605a80/"
    ],
    "pages": 1
-  },
-  {
-   "href": "/study-aids/",
-   "from": [
-    "/klyne/",
-    "/klyne/404.html",
-    "/klyne/about/"
-   ],
-   "pages": 48
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -153,12 +144,12 @@
     "/klyne/404.html",
     "/klyne/about/"
    ],
-   "pages": 48
+   "pages": 49
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 402,
+  "distinct": 404,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11717",
    "https://archive.shiurim.torahlearningtools.com/r/11945",
@@ -169,7 +160,7 @@
  },
  "source_links": {
   "chassidus-content.com": 21,
-  "drive.google.com": 207,
+  "drive.google.com": 209,
   "video.chasidut.net": 17,
   "www.youtube.com": 157
  }

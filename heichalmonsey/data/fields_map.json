@@ -23,7 +23,7 @@
   {"re": "לקו\"ת ד\"ה ואהי", "sids": ["work:likkutei_torah", "genre:maamar"], "maamar": "ואהיה אצלו אמון"},
   {"re": "קול דודי", "sids": ["work:likkutei_torah", "genre:maamar"], "maamar": "קול דודי"},
   {"re": "צו את בני ישראל", "sids": ["work:likkutei_torah", "sec:likkutei_torah:pinchas", "genre:maamar"], "maamar": "צו את בני ישראל"},
-  {"re": "ויגש אליו יהודה \\[אות", "maamar": "ויגש אליו יהודה", "sids": ["rebbe:rayatz", "genre:maamar"]},
+  {"re": "ויגש אליו יהודה \\[אות", "sids": ["piece:torah_or:0:ויגש_אליו_יהודה", "rebbe:rayatz", "genre:maamar"]},
   {"re": "וידבר אלקים תשי\"ג", "maamar": "וידבר אלקים", "sids": ["year:5713", "rebbe:rebbe", "genre:maamar"]},
   {"re": "ת\"ר נר חנוכה תש\"ד", "maamar": "תנו רבנן נר חנוכה", "sids": ["rebbe:rayatz", "genre:maamar"]},
   {"re": "סידור עם דא\"ח", "sids": ["work:siddur_im_dach", "sec:siddur_im_dach:הלג_בעומר", "genre:maamar"]},
@@ -56,6 +56,8 @@
   {"re": "Likutei Torah/", "sids": ["work:likkutei_torah", "genre:maamar"]},
   {"re": "י\"ג עיקרים", "sids": ["topic:yud_gimmel_ikkarim"]},
   {"re": "Ashkavte", "sids": ["genre:story"]},
-  {"re": "/Chinuch/", "sids": ["topic:chinuch"]}
+  {"re": "/Chinuch/", "sids": ["topic:chinuch"]},
+  {"re": "תורה אור .וישלח .*ויאבק איש עמו", "sids": ["piece:torah_or:0:ויאבק_איש_עמו", "sec:torah_or:vayishlach", "parsha:vayishlach"]},
+  {"re": "תורה אור .ויגש .*ויגש אליו יהודה", "sids": ["piece:torah_or:0:ויגש_אליו_יהודה", "sec:torah_or:vayigash", "parsha:vayigash"]}
  ]
 }

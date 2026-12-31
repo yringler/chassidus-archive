@@ -1,0 +1,4 @@
+{"about": "Recordings a transcription run set aside or cannot hear, so that listen.py does not queue them each time. Take one out when its audio is replaced.",
+ "recordings": {
+  "cn:49": "stub: the audio file is a few KB", "cn:84": "stub: the audio file is a few KB", "cn:12911": "stub: the audio file is a few KB; the video at the source is whole",
+  "dr:202302533278": "1 second", "dr:373343173888": "11 seconds", "dr:755773532858": "67 minutes of digital silence"}}

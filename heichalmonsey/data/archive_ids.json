@@ -2,40 +2,40 @@
  "project":"heichalmonsey",
  "built_by":"drive-sync/scripts/source_fields.py",
  "coverage":{
-  "recordings":764,
-  "hours":829.0,
-  "speaker":[720,798.3],
-  "spoken_lang":[736,823.4],
-  "taught_year":[518,614.3],
-  "class_day":[437,521.4],
-  "work":[443,395.6],
-  "section":[124,105.6],
-  "piece":[259,233.6],
-  "subject_any":[727,802.3],
-  "series":[537,516.3],
-  "part":[572,543.1],
-  "genre":[555,669.4],
+  "recordings":770,
+  "hours":835.4,
+  "speaker":[726,804.7],
+  "spoken_lang":[742,829.7],
+  "taught_year":[523,619.7],
+  "class_day":[439,523.2],
+  "work":[446,398.1],
+  "section":[126,107.2],
+  "piece":[269,243.3],
+  "subject_any":[733,808.6],
+  "series":[542,522.0],
+  "part":[575,546.8],
+  "genre":[561,675.7],
   "event_of_farbrengens":[167,323.2],
   "place":[0,0.0],
-  "audio":[764,829.0]
+  "audio":[770,835.4]
  },
  "coverage_by_speaker":{
   "13":{
-   "recordings":239,
-   "hours":237.0,
-   "spoken_lang":[239,237.0],
+   "recordings":240,
+   "hours":237.9,
+   "spoken_lang":[240,237.9],
    "taught_year":[22,36.6],
-   "work":[226,210.4],
-   "piece":[198,183.5],
-   "series":[234,222.9]
+   "work":[227,211.3],
+   "piece":[199,184.5],
+   "series":[235,223.9]
   },
   "58":{
-   "recordings":141,
-   "hours":126.7,
-   "spoken_lang":[141,126.7],
-   "taught_year":[141,126.7],
-   "work":[119,103.2],
-   "piece":[34,29.3],
+   "recordings":143,
+   "hours":128.4,
+   "spoken_lang":[143,128.4],
+   "taught_year":[143,128.4],
+   "work":[121,105.0],
+   "piece":[40,34.4],
    "series":[105,91.1]
   },
   "None":{
@@ -57,13 +57,13 @@
    "series":[32,30.6]
   },
   "73":{
-   "recordings":34,
-   "hours":30.7,
-   "spoken_lang":[34,30.7],
-   "taught_year":[34,30.7],
-   "work":[32,23.0],
-   "piece":[6,5.2],
-   "series":[13,10.1]
+   "recordings":35,
+   "hours":31.6,
+   "spoken_lang":[35,31.6],
+   "taught_year":[35,31.6],
+   "work":[33,23.9],
+   "piece":[7,6.1],
+   "series":[14,11.0]
   },
   "70":{
    "recordings":31,
@@ -164,6 +164,15 @@
    "piece":[6,4.6],
    "series":[4,3.1]
   },
+  "66":{
+   "recordings":7,
+   "hours":10.5,
+   "spoken_lang":[7,10.5],
+   "taught_year":[7,10.5],
+   "work":[0,0.0],
+   "piece":[3,3.9],
+   "series":[3,3.9]
+  },
   "32":{
    "recordings":6,
    "hours":1.2,
@@ -217,15 +226,6 @@
    "work":[0,0.0],
    "piece":[0,0.0],
    "series":[3,4.7]
-  },
-  "66":{
-   "recordings":5,
-   "hours":7.7,
-   "spoken_lang":[5,7.7],
-   "taught_year":[5,7.7],
-   "work":[1,1.1],
-   "piece":[1,1.1],
-   "series":[0,0.0]
   },
   "59":{
    "recordings":4,
@@ -680,20 +680,20 @@
  },
  "methods":{
   "title_method":{
-   "file_name":414,
+   "file_name":420,
    "video_title":350
   },
   "speaker_method":{
-   "file_name":74,
-   "folder_name":337,
+   "file_name":79,
+   "folder_name":338,
    "from_contained_copy":2,
    "none":44,
    "video_title":307
   },
   "date_method":{
-   "drive_file_name":162,
+   "drive_file_name":167,
    "drive_folder_name":6,
-   "none":246,
+   "none":247,
    "playlist_name":2,
    "video_title":348
   },
@@ -705,30 +705,30 @@
    "from_contained_copy":4,
    "none_niggun":28,
    "transcript_excerpts":1,
-   "transcript_words":45
+   "transcript_words":51
   },
   "part_no_method":{
-   "none":192,
+   "none":195,
    "title_chelek":3,
-   "title_number":557,
-   "title_part_word":12
+   "title_number":558,
+   "title_part_word":14
   },
   "same_as_method":{
    "audio_longer":5,
    "audio_partial":15,
    "audio_unclear":15,
-   "none":682,
+   "none":688,
    "transcript_longer":47
   },
   "course_method":{
    "event":163,
    "none":143,
-   "piece":259,
+   "piece":269,
    "section":18,
-   "series":181
+   "series":177
   },
   "event_method":{
-   "none":597,
+   "none":603,
    "occasion_year":163,
    "occasion_year_upload_day":4
   }
@@ -738,33 +738,35 @@
   "cal:from_contained_copy":14,
   "cal:title_classifier":238,
   "cal:title_english_day":6,
-  "genre:folder_map":509,
+  "genre:folder_map":513,
   "genre:from_contained_copy":7,
-  "genre:work_genre":39,
+  "genre:work_genre":41,
+  "parsha:folder_map":2,
   "parsha:from_contained_copy":4,
   "parsha:title_classifier":2,
-  "piece:dibur_title":43,
-  "piece:dibur_title_new":200,
+  "piece:dibur_title":45,
+  "piece:dibur_title_new":201,
+  "piece:folder_map":6,
   "piece:from_contained_copy":5,
-  "piece:hemshech":11,
-  "rebbe:folder_map":23,
+  "piece:hemshech":12,
+  "rebbe:folder_map":25,
   "rebbe:from_contained_copy":2,
-  "rebbe:work_rebbe":426,
-  "sec:folder_map":26,
+  "rebbe:work_rebbe":430,
+  "sec:folder_map":28,
   "sec:from_contained_copy":19,
-  "sec:hemshech_maamar":18,
-  "sec:piece_section":36,
+  "sec:hemshech_maamar":19,
+  "sec:piece_section":35,
   "sec:title_chapter":17,
   "sec:title_classifier":1,
   "sec:title_mitzva":12,
   "topic:folder_map":21,
   "topic:from_contained_copy":3,
-  "work:folder_map":358,
+  "work:folder_map":360,
   "work:from_contained_copy":2,
-  "work:title_classifier":81,
-  "work:work_parent":48,
+  "work:title_classifier":83,
+  "work:work_parent":47,
   "year:farbrengen_class_year":159,
-  "year:folder_map":16,
+  "year:folder_map":18,
   "year:from_contained_copy":16,
   "year:title_classifier":17
  },
@@ -777,11 +779,11 @@
  },
  "stats":{
   "course_event_new":163,
-  "course_piece_existing":35,
-  "course_piece_new":224,
+  "course_piece_existing":40,
+  "course_piece_new":229,
   "course_section_existing":9,
   "course_section_new":9,
-  "course_series_new":181,
+  "course_series_new":177,
   "day_after_file":1,
   "filled_cal":10,
   "filled_genre":7,
@@ -793,17 +795,18 @@
   "filled_topics":3,
   "filled_work":2,
   "filled_year":16,
-  "langaudio_audio_new":688,
+  "langaudio_audio_new":694,
   "langaudio_audio_override":2,
   "langaudio_audio_same":40,
   "langaudio_niggun":28,
   "langaudio_open":4,
   "langaudio_settled":2,
-  "maamar_not_placed":29,
+  "maamar_not_placed":25,
   "pass_work_held":1,
   "pass_work_not_held":4,
-  "piece_dibur_title":43,
+  "piece_dibur_title":45,
   "piece_dibur_title_new":11,
-  "series":85
+  "piece_folder_map":4,
+  "series":86
  }
 }

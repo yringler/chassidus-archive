@@ -2576,8 +2576,8 @@ export interface RecordingNotes {
   map: boolean;
   /** The transcript is poor: the notice says so. */
   rough: boolean;
-  /** The day the transcript was read, `YYYY-MM-DD`. */
-  made: string;
+  /** The day the transcript was read, `YYYY-MM-DD`; null when a linked source doesn't say. */
+  made: string | null;
   /** Where each class starts, when the recording holds more than one. */
   sessions: number[];
   title: TextPair | null;

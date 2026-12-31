@@ -1,6 +1,7 @@
 """Record what the transcripts say about the copies the audio check could only flag.
 
     python -I -X utf8 drive-sync/scripts/settle.py RESULT.jsonl      # from transcripts/scripts/vast/same_talk.py
+    python -I -X utf8 drive-sync/scripts/settle.py RESULT.jsonl --add    # a few new pairs: the rows already there stay
 
 Writes <project>/data/settled_pairs.jsonl for each copied source, one row per flagged file, which source_fields.py reads:
 
@@ -84,7 +85,17 @@ def copied_files():
     return out
 
 
+def merged(old, new):
+    """The rows already there with the new ones: a new row replaces that file's old one, and a copy of a file that is itself
+    a copy names the recording that stays."""
+    gone = {r["file"]: r["same_as"] for r in old if r["outcome"] == "copy"}
+    here = {r["key"] for r in new}
+    return [r for r in old if r["key"] not in here] + [
+        {**r, "same_as": gone.get(r["same_as"], r["same_as"])} if gone.get(r["same_as"]) != r["file"] else r for r in new]
+
+
 def main():
+    add = "--add" in sys.argv
     res = {r["a"]: r for r in map(json.loads, Path(sys.argv[1]).read_text(encoding="utf-8").splitlines())}
     files = copied_files()
     ends = resolve({a: (outcome(r), r["b"]) for a, r in res.items()})
@@ -95,7 +106,15 @@ def main():
         out[proj].append({"key": int(a.split(":")[1]), "file": me, "outcome": what, "same_as": named(b, files), "verdict": r["verdict"],
                           "compared_with": named(r["b"], files), "found_here": r.get("found_a"), "found_there": r.get("found_b"),
                           "only_here_s": r.get("own_a_s"), "only_there_s": r.get("own_b_s"), "transcript_lang": r.get("lang"), "method": "transcript_match"})
+    was = {}
+    for proj in {p for p, _ in files.values()} if add else ():
+        p = MONO / proj / "data/settled_pairs.jsonl"
+        was[proj] = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
+    everywhere = [r for rows in was.values() for r in rows]
     for proj, rows in out.items():
+        if add:
+            keys = {r["key"] for r in was[proj]} | {r["key"] for r in rows}
+            rows = [r for r in merged(everywhere, rows) if r["key"] in keys]
         rows.sort(key=lambda x: x["key"])
         p = MONO / proj / "data/settled_pairs.jsonl"
         p.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8", newline="\n")

@@ -1,8 +1,8 @@
 {
- "registry": "pub.dev",
- "package": "emunas_snapshot",
- "version": "1.20261231.0",
- "sha256": "813c3b74fdb4177e93ab63edeec3eb8d3359cc38b62730daf6dcac1286efd398",
+ "registry": "online",
+ "url": "https://app-data.emunas.com/v1/",
+ "schema": "1",
+ "folder": "v1",
  "repository": "https://github.com/whyredevprojects/emunas",
  "open": true
 }

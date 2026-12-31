@@ -73,6 +73,8 @@ def from_words(f):
             return "he", "medium"
     if y and y["chunks"] >= 6 and y["yi"] >= 20 and y["en"] < 5 and (not h or y["lp"] >= h["lp"] + 0.04):
         return "yi", "high" if h else "medium"
+    if h and not y and h["chunks"] >= 6 and h["lp"] <= -0.33 and h["yi"] >= 0.8 and h["en"] < 5:
+        return "yi", "medium"        # heard by the Hebrew model alone: unsure, with Yiddish words among its Hebrew
     return None
 
 
@@ -140,7 +142,7 @@ def rows():
     """Every recording of the sources with a spoken-language field: {qid, lang, method, speaker, series, copy, title, genre}."""
     for r in sources.jsonl("unified/data/recordings/*.jsonl"):
         yield {"qid": f"rid:{r['rid']}", "lang": r["spoken_lang"], "method": r["spoken_lang_method"], "speaker": r["speaker_id"],
-               "series": r["series_id"], "copy": None, "title": r["title"] or "", "genre": r["genre"] or []}
+               "library": r["lang"] if r["src"] == "hm" else None, "series": r["series_id"], "copy": None, "title": r["title"] or "", "genre": r["genre"] or []}
     for src, proj in [("cn", "chasidut"), ("yt", "ytchassidus")] + [("dr", d) for d in sources.DRIVES]:
         for r in sources.jsonl(f"{proj}/data/archive_ids/*.jsonl"):
             same = r.get("same_as") if src == "dr" else r
@@ -168,6 +170,18 @@ def is_open(r):
     return not r["lang"] or m in lang_apply.SETTLED
 
 
+def prior_of(r, by):
+    """(languages the recording is weighed against, what they are): its series, else its teacher, 3 recordings or more.
+    A teacher with classes in both of HM's libraries is weighed by the library this one is filed in: R' Oster's classes in
+    the Yiddish library are all Yiddish, though most of his recordings are English."""
+    if r["series"] and by["series", r["series"]].total() >= 3:
+        return by["series", r["series"]], "series"
+    lib = r.get("library")
+    if r["speaker"] is not None and lib and by["library", r["speaker"], lib].total() >= 3:
+        return by["library", r["speaker"], lib], f"teacher in HM's {lib} library"
+    return by["speaker", r["speaker"]] if r["speaker"] is not None else collections.Counter(), "teacher"
+
+
 def settle(todo, all_rows, hand):
     lid = {r["qid"]: r for r in sources.jsonl("transcripts/data/lang/*.jsonl")}
     texts = transcripts()
@@ -177,6 +191,7 @@ def settle(todo, all_rows, hand):
         if r["qid"] in known:
             by["series", r["series"]][r["lang"]] += 1
             by["speaker", r["speaker"]][r["lang"]] += 1
+            by["library", r["speaker"], r.get("library")][r["lang"]] += 1
     read_all([k for r in todo if r["qid"] not in hand for k in texts.get(r["qid"], {}).values()])
     out, open_ = [], []
     for r in todo:
@@ -194,9 +209,7 @@ def settle(todo, all_rows, hand):
             ans = (known[r["copy"]], "same_recording", "high", r["copy"])
         if not ans:
             votes = score(lid[q]) if q in lid and lid[q]["windows"] else None
-            prior, why = by["series", r["series"]] if r["series"] else {}, "series"
-            if sum(prior.values()) < 3:
-                prior, why = by["speaker", r["speaker"]] if r["speaker"] is not None else collections.Counter(), "teacher"
+            prior, why = prior_of(r, by)
             if prior or votes:
                 lang, p = estimate(prior or collections.Counter(), votes)
                 n = " ".join(f"{k}:{prior[k]}" for k in LANGS if prior and prior[k])

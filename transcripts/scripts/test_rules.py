@@ -237,6 +237,15 @@ def test_queue_skips_gone_files():
     assert [t["qid"] for t in queue_build.live(ts)] == ["rid:2", "yt:3"]
 
 
+def test_language_from_the_hebrew_model_alone():
+    import settle_open
+    f = {"he": 10, "yi": 1.1, "en": 0, "share": 0.3, "lp": -0.39, "chunks": 80}
+    assert settle_open.from_words({"he": f}) == ("yi", "medium")
+    assert settle_open.from_words({"he": {**f, "lp": -0.25}}) is None and settle_open.from_words({"he": {**f, "yi": 0.5}}) is None
+    assert settle_open.from_words({"he": {**f, "en": 19}}) is None
+    assert settle_open.from_words({"he": {**f, "he": 18, "yi": 0.05, "share": 0.8, "lp": -0.2}}) == ("he", "high")
+
+
 def test_longer_version_is_the_target():
     import sources
     held = sources.held_by_main
@@ -247,6 +256,22 @@ def test_longer_version_is_the_target():
     by = sources.by_qid()
     inside = {q: t["copy_of"] for q, t in by.items() if t["copy_of"]}
     assert inside and all(m in by and not by[m]["copy_of"] for m in inside.values())
+
+
+def test_prior():
+    # A teacher whose classes in HM's Yiddish library are all Yiddish, though most of his recordings are English
+    import collections
+    import settle_open
+    by = collections.defaultdict(collections.Counter)
+    by["speaker", 60].update(yi=324, en=465)
+    by["library", 60, "yi"].update(yi=305)
+    by["series", 7].update(yi=2)
+    r = {"speaker": 60, "series": 7, "library": "yi"}
+    prior, why = settle_open.prior_of(r, by)
+    assert settle_open.estimate(prior)[0] == "yi" and why == "teacher in HM's yi library"
+    assert settle_open.prior_of(dict(r, library=None), by)[1] == "teacher"
+    by["series", 7].update(yi=1)
+    assert settle_open.prior_of(r, by)[1] == "series"
 
 
 if __name__ == "__main__":

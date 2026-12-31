@@ -26,9 +26,11 @@ The catalog is republished daily (see `cache-version`), so expect content differ
 
 The full crawl of 2026-12-09/10 lives in `chassidus/work/`, which is gitignored as a whole: `work/raw/` holds the captures, `work/state/` the logs (`<phase>.log`, `requests.log`), checkpoints (`c2.json`, `c3.json`) and `<phase>.done` markers. Run `python3 -I scripts/fetch_catalog.py <phase>` for C0, C1, C2, C3, C4 in that order (C5 can run alongside C2: another host), then `cv`; each run stops after `--max-minutes` (default 100) and resumes from its capture, so re-run it until its log says `DONE`. Then `python3 -I scripts/build_catalog.py --verify`.
 
-- **Client:** one sequential client per host, at most **2.5 requests per second** to `json.heichalapp.com` and **2 per second** to `media.heichalapp.com`; in practice about 1.8 per second (latency bound). Browser User-Agent, `Accept-Encoding: gzip`. A JSON-CDN answer counts as 200 only if the body parses as JSON (404s are R2's HTML page).
+- **Client:** one sequential client per host, at most **2.5 requests per second** to `json.heichalapp.com` and **2 per second** to `media.heichalapp.com`; in practice about 1.8 per second (latency bound). User-Agent `Mozilla/5.0 (compatible; archive-catalog/1.0)` (a browser string until 2026-12-31), `Accept-Encoding: gzip`. A JSON-CDN answer counts as 200 only if the body parses as JSON (404s are R2's HTML page).
 - **Stop guard:** on HTTP 429, 403, 5xx, a Cloudflare challenge page, or 3 network errors in a row, back off 30 s, 60 s, 120 s, 240 s, 480 s, and abort on the sixth. Nothing was rate-limited during the crawl; the only backoffs were a local bug (a `filePath` with spaces made an invalid URL, now encoded).
 - **Format:** JSONL, one line per request, `{"k": key, "status": int, "t": iso-time, "body": parsed JSON or null}`; the last line per key wins. Item bodies are stored with `upcomingSoundtracks` reduced to `{categoryId: currentTrackPosition}`.
+
+**Usually this is not needed:** `python3 -I scripts/fetch_catalog.py update` reads only what is new, into `work/update/raw/` in the same format (about 2,700 requests at 2 a second at most and 1,000 `HEAD`s, 32 minutes), and `build_catalog.py update` merges it into the committed data ([../docs/resync.md](../docs/resync.md)). The full crawl below is for once a year.
 
 | Phase | Capture | Requests | Expected at capture |
 |---|---|---|---|

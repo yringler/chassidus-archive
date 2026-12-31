@@ -1,4 +1,4 @@
-"""The Tanya classes of Emunas as archive rows: ../data/ from the package that ../source.json pins (../docs/ingest.md).
+"""The Tanya classes of Emunas as archive rows: ../data/ from what Emunas serves online (../docs/ingest.md).
 
     python3 -I linked/scripts/package.py fetch emunas
     python3 -I emunas/scripts/build.py
@@ -98,7 +98,7 @@ def build(read=lambda path: package.read(PROJECT, path)):
     """(classes for rows.write, series, follow classes, follow visits, the text's id)."""
     catalog, timings = read("v1/catalog.json"), read("v1/tanya-timings.json")
     if catalog is None:
-        raise SystemExit("no package: python3 -I linked/scripts/package.py fetch emunas")
+        raise SystemExit("not fetched: python3 -I linked/scripts/package.py fetch emunas")
     with open(os.path.join(HERE, "..", "data", "chapters_hand.json"), encoding="utf-8") as f:
         hand = json.load(f)["classes"]
     found = series_of(catalog)

@@ -331,7 +331,7 @@ describe.skipIf(!haveData)('the real build', () => {
     const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
     const idx = j<RecordingIndex>(DATA_FILES.index);
     const rows = idx.src.flatMap((s, o) => (s === 'emunas' ? [j<DetailChunk>(detailChunkPath(o)).rows.find((r) => r.o === o) as RecordingDetail] : []));
-    expect(rows.length).toBeGreaterThanOrEqual(104);
+    expect(rows.length).toBeGreaterThan(90);   // read online at each build (../../../../linked/README.md): one can come or go without a commit here
     expect(rows.every((r) => /^d-[0-9a-z]+$/.test(r.id) && r.speaker_id === 184)).toBe(true);
     expect(rows.every((r) => r.play?.url.startsWith('https://media.emunas.com/'))).toBe(true);
     expect(rows.every((r) => /^https:\/\/library\.emunas\.com\/(en|yi)\/shiur\/[\w-]+\/$/.test(r.link?.url ?? ''))).toBe(true);

@@ -107,8 +107,37 @@ def main():
         check(n == len(st.index.env), f"the store reloads whole ({n})")
         check(st.path("a/drive:Ab") != st.path("a/drive:aB") and str(st.path("a/drive:Ab")).lower() != str(st.path("a/drive:aB")).lower(),
               "ids that differ by case alone get different files")
+    probes_in_r2()
     print(f"FAILURES: {FAILS}")
     return FAILS
+
+
+def probes_in_r2():
+    """archive_probes.pull and push: two computers end up with the union, failures and cut lines are not sent."""
+    import io, json
+    class Missing(Exception):
+        pass
+    class S3:
+        exceptions = type("X", (), {"NoSuchKey": Missing})
+        kept = {}
+        def get_object(self, Bucket, Key):
+            if Key not in self.kept:
+                raise Missing()
+            return {"Body": io.BytesIO(self.kept[Key])}
+        def put_object(self, Bucket, Key, Body, **_):
+            self.kept[Key] = Body
+    row = lambda i, **k: json.dumps({"src": "hm", "id": i, **(k or {"e": "AAAA"})})  # noqa: E731
+    with tempfile.TemporaryDirectory() as t:
+        a, b, s3 = Path(t) / "a" / "probes.jsonl", Path(t) / "b" / "probes.jsonl", S3()
+        check(P.pull(s3, "x", a) == 0 and not a.exists(), "pull: nothing in R2 yet")
+        a.parent.mkdir()
+        a.write_text(row(1) + "\n" + row(2, error="HTTP 500") + "\n" + row(9)[:12], encoding="utf-8")
+        check(P.push(s3, "x", a) == 1, "push: only what was read")
+        b.parent.mkdir()
+        b.write_text(row(3) + "\n", encoding="utf-8")
+        check(P.push(s3, "x", b) == 2 and set(P.load(b)) == {("hm", 1), ("hm", 3)}, "push: the union, and both here")
+        check(P.pull(s3, "x", a) == 1 and set(P.load(a)) == {("hm", 1), ("hm", 3)}, "pull: what was lacking, after a cut line")
+        check(P.pull(s3, "x", a) == 0, "pull: nothing twice")
 
 
 if __name__ == "__main__":

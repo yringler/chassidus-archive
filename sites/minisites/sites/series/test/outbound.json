@@ -9,7 +9,7 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 335
+   "pages": 337
   },
   {
    "href": "/farbrengen/",
@@ -172,15 +172,6 @@
    "pages": 1
   },
   {
-   "href": "/study-aids/",
-   "from": [
-    "/series/",
-    "/series/404.html",
-    "/series/c/"
-   ],
-   "pages": 335
-  },
-  {
    "href": "/tanya/",
    "from": [
     "/series/how/"
@@ -194,12 +185,12 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 335
+   "pages": 337
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 13036,
+  "distinct": 13059,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1000266",
@@ -209,7 +200,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3647,
+  "chassidus-content.com": 3670,
   "video.chasidut.net": 3294
  }
 }
