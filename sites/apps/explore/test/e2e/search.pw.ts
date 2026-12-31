@@ -86,3 +86,21 @@ test('without the Worker the search is by words, with no answers and no error', 
   await expect(page.getByText('Nearest in meaning first')).toHaveCount(0);
   await expect(page.getByTestId('answer')).toHaveCount(0);
 });
+
+test('says how much can be searched inside so far, and how to help', async ({ page }) => {
+  await page.route('**/notes/v1/search/index.json**', async (r) => {
+    const x = (await (await r.fetch()).json()) as { ids: string[] };
+    await r.fulfill({ json: { ...x, of: x.ids.length * 4 } });
+  });
+  await worker(page, { hits: await near(page) });
+  await page.goto('/search');
+  const box = page.getByTestId('search-cover');
+  await expect(box).toContainText('recordings so far (25%)');
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', 'mailto:admin@torahlearningtools.com');
+  await expect(box.getByRole('link', { name: 'Help it go faster' })).toBeVisible();
+  if (process.env['SHOTS']) await page.screenshot({ path: `${process.env['SHOTS']}/cover.png` });
+  // With a search on the page, one line of it is enough.
+  await page.goto(Q);
+  await expect(box).toContainText('(25%)');
+  await expect(box.getByRole('link')).toHaveCount(0);
+});

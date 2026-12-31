@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { NotesSearchIndex } from '../src/notes-search';
 import { idOfQid, readNotes, readPassages, toldStories, writeNotes } from '../src/notes';
 import type { NotesIndex } from '../src/types';
 
@@ -46,6 +47,10 @@ describe('class notes', () => {
     expect(x.moments[0]!.teaches).toBeNull();
     writeNotes(join(dir, 'out'), 'b1', n);
     expect((JSON.parse(readFileSync(join(dir, 'out/index.json'), 'utf8')) as NotesIndex).parts).toEqual({ 'y-10': 1 });
+    const index = (): NotesSearchIndex => JSON.parse(readFileSync(join(dir, 'out/search/index.json'), 'utf8')) as NotesSearchIndex;
+    expect(index().of).toBeUndefined();
+    writeNotes(join(dir, 'out'), 'b1', n, undefined, undefined, undefined, 40);
+    expect(index()).toMatchObject({ ids: ['y-10'], of: 40 });
   });
 
   it('puts the parts of classes on the passages of a maamar, only those that have notes', () => {
