@@ -16,6 +16,7 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 | `GET /v1/playlists` | signed in | `{topics: [{id, topic, langs, more, playlists: [{id, n, at, langs, link, parts: [{id, i, s, e, title, lang}]}]}]}`: this person's [playlists](#playlists), the last made first. `more`: how many more there are in what was found; null when it isn't known. Empty when nobody is signed in |
 | `POST /v1/playlists` `{topic, langs, heard?}` | signed in | `{id, topic, left?}`: makes one, or another when there is one on the topic. `id` null: nothing (more) was found. `heard`: parts to leave out, `<recording>:<entry>` |
 | `POST /v1/playlists` `{from}` | signed in | the same for a public playlist, by its slug: saves it as this person's own |
+| `POST /v1/playlists` `{report}` | signed in | Something is wrong with this playlist of theirs, by its `id`: emailed, and what was found for its topic is given to nobody again |
 | `DELETE /v1/playlists?id=`, `?topic=` or `?all=1` | signed in | deletes one, a topic, or all |
 | `POST /v1/playlists/shared` `{id}`, `DELETE ?id=` | signed in | `{link}`: makes a playlist public; takes it down |
 | `GET /v1/playlists/shared?slug=` | everyone | `{topic, n, at, langs, parts}`: a public playlist; 404 when there is none |

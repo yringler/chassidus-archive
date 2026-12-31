@@ -108,6 +108,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     unsharePlaylist: async () => {},
     sharedPlaylist: async () => null,
     reportPlaylist: async () => null,
+    reportOwn: async () => null,
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {

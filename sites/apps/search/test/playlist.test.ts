@@ -162,6 +162,18 @@ describe('/v1/playlists', () => {
     expect((await setup({ env: { ANSWERS: 'off' } }).make('Joy')).status).toBe(503);
     expect((await setup({ written: 'Sure! 1, 2' }).make('Joy')).status).toBe(503);
   });
+  it('is reported by whoever has it, and its topic is then chosen for anew', async () => {
+    const { make, call, tellUs, write } = setup();
+    await make('Joy');
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    expect((await call('POST', 'playlists', { report: 1 }, 'v')).status).toBe(200);
+    expect(tellUs).not.toHaveBeenCalled();
+    for (let k = 0; k < 2; k++) expect((await call('POST', 'playlists', { report: 1 })).status).toBe(200);
+    await vi.waitFor(() => expect(tellUs).toHaveBeenCalledTimes(1));
+    expect(tellUs.mock.calls[0]![0].text).not.toContain('Data Studio');
+    await make('Joy');
+    expect(write).toHaveBeenCalledTimes(2);
+  });
   it('is deleted alone, with its topic, or all together, by whoever has it', async () => {
     const { make, call, mine } = setup();
     await make('Joy');

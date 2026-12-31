@@ -9,7 +9,7 @@
  * - `/v1/shared` POST `{id}` and DELETE `?id=`, signed in: makes one of them public, and takes it down. GET `?slug=` open
  *   to all: a public answer. POST `/v1/reports` `{slug}`, open to all: something is wrong with it.
  * - `/v1/playlists` signed in: GET this person's playlists, POST `{topic, langs, heard?}` makes one, POST `{from}` saves one that
- *   somebody shared, DELETE `?id=`, `?topic=` or `?all=1`. `/v1/playlists/shared` as `/v1/shared`; POST `/v1/reports` `{playlist}`.
+ *   somebody shared, POST `{report}` says that something is wrong with one, DELETE `?id=`, `?topic=` or `?all=1`. `/v1/playlists/shared` as `/v1/shared`; POST `/v1/reports` `{playlist}`.
  * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
@@ -80,6 +80,7 @@ export interface Books {
   unsharePlaylist(user: string, id: number): Promise<void>;
   sharedPlaylist(slug: string): Promise<SharedPlaylist | null>;
   reportPlaylist(slug: string, now: number): Promise<SharedPlaylist | null>;
+  reportOwn(user: string, id: number, now: number): Promise<{ topic: string; body: string; slug: string | null } | null>;
   take(what: string, now: number, most: number): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
@@ -508,8 +509,13 @@ async function playlists(req: Request, url: URL, env: Env, deps: Deps): Promise<
       await deps.books.dropPlaylists(who.id, id !== null ? { id: Number(id) } : topic !== null ? { topic: Number(topic) } : 'all');
       return json({ ok: true }, 200, cors);
     }
-    const body = ((await req.json().catch(() => null)) ?? {}) as { topic?: unknown; langs?: unknown; heard?: unknown; from?: unknown };
+    const body = ((await req.json().catch(() => null)) ?? {}) as { topic?: unknown; langs?: unknown; heard?: unknown; from?: unknown; report?: unknown };
     if (!(await allowed(req, env))) return no('failed', 429);
+    if (Number.isSafeInteger(body.report)) {
+      const own = await deps.books.reportOwn(who.id, body.report as number, deps.now());
+      if (own) tellPlaylist(own, own.slug, 'Somebody reported a playlist they made. What was found for its topic is not given to anyone again.', env, deps);
+      return json({ ok: true }, 200, cors);
+    }
     const heard = Array.isArray(body.heard) ? body.heard.slice(0, 2000).filter((x): x is string => typeof x === 'string') : [];
     let work: Promise<{ id: number | null; left?: Left } | { error: PlaylistError; status: number }>;
     let name: string;
@@ -646,21 +652,27 @@ async function sharedPlaylists(req: Request, url: URL, env: Env, deps: Deps): Pr
   }
 }
 
-/** A report of a public playlist, by anyone who was given its link: emailed once, with how to take it down. */
+/** A report of a public playlist, by anyone who was given its link. It stays as it is: anyone can press the button. */
 async function reportPlaylist(slug: string, env: Env, deps: Deps): Promise<void> {
   const s = SLUG.test(slug) ? await deps.books.reportPlaylist(slug, deps.now()) : null;
-  if (!s) return;
-  console.warn('public playlist reported', slug);
+  if (s) tellPlaylist(s, slug, 'Somebody who was sent the link to a public playlist reported it. Nothing was changed.', env, deps);
+}
+
+/** A reported playlist, emailed once, with how to take its public page down. */
+function tellPlaylist({ topic, body }: { topic: string; body: string }, slug: string | null, what: string, env: Env, deps: Deps): void {
+  console.warn('playlist reported', topic);
   const mail = async (): Promise<void> => {
     if (!(await deps.books.take('report_email', deps.now(), EMAILS_DAY))) return;
     await env.ACCOUNTS.tellUs({
-      subject: `Playlist reported: ${s.topic}`,
+      subject: `Playlist reported: ${topic}`,
       text: [
-        'Somebody who was sent the link to a public playlist reported it. Nothing was changed.',
-        `It is public here, and stays so until you take it down:\n${playlistLink(slug, env)}`,
-        `To take it down: in the Cloudflare dashboard, Workers, shiurim-search, LedgerObject, Data Studio, run\nUPDATE playlists SET slug = NULL, barred = 1 WHERE slug = '${slug}'`,
-        `Topic: ${s.topic}`,
-        ...(JSON.parse(s.body) as Part[]).map((p) => `${p.title.filter(Boolean).join(' / ')} (recording ${p.id}, ${clock(p.s)} to ${clock(p.e)})`),
+        what,
+        ...(slug
+          ? [`It is public here, and stays so until you take it down:\n${playlistLink(slug, env)}`,
+            `To take it down: in the Cloudflare dashboard, Workers, shiurim-search, LedgerObject, Data Studio, run\nUPDATE playlists SET slug = NULL, barred = 1 WHERE slug = '${slug}'`]
+          : []),
+        `Topic: ${topic}`,
+        ...(JSON.parse(body) as Part[]).map((p) => `${p.title.filter(Boolean).join(' / ')} (recording ${p.id}, ${clock(p.s)} to ${clock(p.e)})`),
       ].join('\n\n'),
     });
   };

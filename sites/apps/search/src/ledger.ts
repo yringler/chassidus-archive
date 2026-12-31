@@ -313,6 +313,19 @@ export class Ledger {
     return s;
   }
 
+  /**
+   * Somebody reported a playlist of their own. What was found for its topic is not given to anybody again, so that the
+   * next one is chosen anew. Null when it is not here or was reported before.
+   */
+  reportOwn(user: string, id: number, now: number): { topic: string; body: string; slug: string | null } | null {
+    const [r] = [...this.#sql.exec('SELECT t.topic, t.pool, p.body, p.slug FROM playlists p JOIN topics t ON t.id = p.topic WHERE p.user = ? AND p.id = ?', user, id)];
+    if (!r || [...this.#sql.exec('SELECT 1 FROM reports WHERE key = ?', `playlist:${id}`)].length) return null;
+    const own = { topic: String(r['topic']), body: String(r['body']), slug: typeof r['slug'] === 'string' ? r['slug'] : null };
+    this.#sql.exec('DELETE FROM answers WHERE key = ?', String(r['pool']));
+    this.#sql.exec('INSERT INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', `playlist:${id}`, now, own.topic, own.body);
+    return own;
+  }
+
   /** People whose account is gone: what they saved goes, and what they cost stays in the sums, without them. */
   forget(users: readonly string[]): void {
     for (const u of users) {

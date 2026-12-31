@@ -47,6 +47,7 @@ export class LedgerObject extends DurableObject {
   unsharePlaylist(user: string, id: number): void { this.#l.unsharePlaylist(user, id); }
   sharedPlaylist(slug: string): SharedPlaylist | null { return this.#l.sharedPlaylist(slug); }
   reportPlaylist(slug: string, now: number): SharedPlaylist | null { return this.#l.reportPlaylist(slug, now); }
+  reportOwn(user: string, id: number, now: number): { topic: string; body: string; slug: string | null } | null { return this.#l.reportOwn(user, id, now); }
   take(what: string, now: number, most: number): boolean { return this.#l.take(what, now, most); }
   forget(users: string[]): void { this.#l.forget(users); }
   tidy(now: number): void { this.#l.tidy(now); }
