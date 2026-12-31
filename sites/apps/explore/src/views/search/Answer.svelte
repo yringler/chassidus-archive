@@ -135,14 +135,11 @@
       {#if !fresh && saved}
         <p class="note from" tabindex="-1" bind:this={from}>{saved.link ? tr(`Your saved answer from ${day(saved.at)}. Kept while it’s public.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר כל עוד היא ציבורית.`) : tr(`Your saved answer from ${day(saved.at)}. Kept until ${day(until(saved.at))}.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר עד ${day(until(saved.at))}.`)}</p>
       {/if}
+      <!-- Over the words: under them, or under the classes, nobody saw it. -->
+      {#if answer.paragraphs.length && !told && answer.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}
       {#if answer.paragraphs.length}
         <p class="note" role="note">{tr('Written by AI from the AI notes on the classes below. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.', 'נכתב בידי AI לפי סיכומי ה-AI של השיעורים שלמטה. צפויות טעויות: לחצו על מספר כדי לשמוע את השיעור עצמו. בשאלה למעשה, שאלו רב.')}</p>
-        <div role="status">
-          <!-- Right under the words, not under the classes, which can be a whole screen more. -->
-          <Cited paragraphs={answer.paragraphs} sources={answer.sources}>
-            {#snippet under()}{#if !told && answer?.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}{/snippet}
-          </Cited>
-        </div>
+        <div role="status"><Cited paragraphs={answer.paragraphs} sources={answer.sources} /></div>
         {#if told}
           <p class="note" role="status">{tr('Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.', 'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד שתמחקו אותו או עד תום 30 הימים.')}{#if wasPublic}{' '}{tr('Its public link no longer works.', 'הקישור הציבורי שלה אינו פועל עוד.')}{/if}</p>
           {#if now?.signed_in && !now.why}
@@ -211,6 +208,9 @@
   .note {
     color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-s);
+  }
+  .from {
+    scroll-margin-block-start: 5rem;
   }
   .from:focus {
     outline: none;

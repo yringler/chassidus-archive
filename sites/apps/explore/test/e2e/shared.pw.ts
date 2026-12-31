@@ -82,8 +82,8 @@ test('an answer is made public once that is confirmed, and is taken down', async
   });
   await page.goto('/ask?q=' + encodeURIComponent(Q));
   const share = page.getByTestId('share');
-  // Over the classes, so that it is seen with the answer.
-  expect((await share.boundingBox())!.y).toBeLessThan((await page.getByTestId('answer').getByRole('listitem').first().boundingBox())!.y);
+  // Over the answer, so that it is seen.
+  expect((await share.boundingBox())!.y).toBeLessThan((await page.getByText('Joy comes from').boundingBox())!.y);
   await share.getByRole('button', { name: 'Share' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Make this answer public?' })).toBeVisible();
@@ -153,6 +153,11 @@ test('a question asked before sharing was there is shared from the list too; one
   // Opened, it has the button too.
   await page.goto('/ask');
   await page.getByTestId('history').getByRole('link', { name: Q }).click();
-  await expect(page.getByTestId('share')).toBeVisible();
+  const top = page.getByTestId('share').getByRole('button', { name: 'Share this answer' });
+  // On the screen at once, and not under the site's bar, wherever the list was scrolled to.
+  await expect(top).toBeInViewport({ ratio: 1 });
+  await top.click({ trial: true });
+  const bar = (await page.getByRole('banner').boundingBox())!;
+  expect((await top.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
   await shot(page, 'share-old-open');
 });
