@@ -5,8 +5,8 @@
  "facts": {
   "site": "https://library.emunas.com/",
   "package": "emunas_snapshot on pub.dev; version and hash in source.json",
-  "classes": 105,
-  "hours": 80.8,
+  "classes": 104,
+  "hours": 79.8,
   "with_notes": 104,
   "timed_to_the_text": 48,
   "speaker": 184,
