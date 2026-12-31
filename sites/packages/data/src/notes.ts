@@ -123,8 +123,8 @@ export function toldStories(notes: Iterable<RecordingNotes>, teller: (id: Record
   return new Map([...out].sort((a, b) => b[1].length - a[1].length || a[0] - b[0]));
 }
 
-/** Writes the files; `twin` names the recording that a copy (or a piece of a longer one) is found under. */
-export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null, passages: PassagesFile = [], teller: (id: RecordingId) => SpeakerId | null = () => null): void {
+/** Writes the files; `twin` names the recording that a copy (or a piece of a longer one) is found under, and `of` is how many recordings the archive has in all. */
+export function writeNotes(out: string, build: string, notes: ReadonlyMap<RecordingId, RecordingNotes>, twin: (id: RecordingId) => RecordingId | null = () => null, passages: PassagesFile = [], teller: (id: RecordingId) => SpeakerId | null = () => null, of?: number): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const [id, n] of notes) writeFileSync(join(out, `${id}.json`), JSON.stringify(n));
@@ -140,7 +140,7 @@ export function writeNotes(out: string, build: string, notes: ReadonlyMap<Record
   for (const [sp, l] of stories) writeFileSync(join(out, `stories/${sp}.json`), JSON.stringify(l));
   const { index: search, shards } = buildNotesSearch(build, once);
   mkdirSync(join(out, 'search'));
-  writeFileSync(join(out, 'search/index.json'), JSON.stringify(search));
+  writeFileSync(join(out, 'search/index.json'), JSON.stringify({ ...search, ...(of ? { of } : {}) }));
   shards.forEach((s, i) => writeFileSync(join(out, `search/${i}.json`), JSON.stringify(s)));
 }
 
