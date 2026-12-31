@@ -90,10 +90,12 @@ export function parseRef(id: string): Ref | null {
   return r ? { id: r[1]!, at: r[2] === undefined ? null : Number(r[2]) } : null;
 }
 
-async function notesOf(id: RecordingId, d: McpDeps): Promise<RecordingNotes | null> {
+/** Null when the sites have no notes of it (any more). */
+export async function notesOf(id: RecordingId, d: Pick<McpDeps, 'file' | 'notesBase'>): Promise<RecordingNotes | null> {
   const r = await d.file(`${d.notesBase}${encodeURIComponent(id)}.json`);
+  // Explore answers an address it doesn't have with its page and a 200, not with a 404.
+  if (r.status === 404 || r.headers.get('content-type')?.startsWith('text/html')) return null;
   if (r.ok) return (await r.json()) as RecordingNotes;
-  if (r.status === 404) return null;
   throw new Error(`notes of ${id}: ${r.status}`);
 }
 

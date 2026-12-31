@@ -16,7 +16,7 @@ import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type A
 import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
 import type { Left, Limits, Refusal, Reserved } from './ledger';
-import { serveMcp } from './mcp';
+import { notesOf, serveMcp } from './mcp';
 
 export interface Env {
   INDEX: { query(v: number[], o: { topK: number; returnValues: false; returnMetadata: 'all' }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
@@ -304,11 +304,7 @@ async function passagesFor(near: readonly Near[], env: Env, deps: Deps): Promise
   const files = new Map<string, Promise<RecordingNotes | null>>();
   for (const { id } of near)
     if (!files.has(id))
-      files.set(id, deps.file(`${env.NOTES_BASE}${encodeURIComponent(id)}.json`).then((r) => {
-        if (r.ok) return r.json() as Promise<RecordingNotes>;
-        if (r.status === 404) return null;
-        throw new Error(`notes of ${id}: ${r.status}`);
-      }));
+      files.set(id, notesOf(id, { file: deps.file, notesBase: env.NOTES_BASE }));
   const out: Passage[] = [];
   for (const { id, i } of near) {
     const n = await files.get(id)!;
