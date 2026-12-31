@@ -1,0 +1,17 @@
+{
+ "project": "resync",
+ "subject": "Tooling: which sources are due for an update, what is new in them, and which track (2 weeks, 2 months, yearly) each belongs on",
+ "entry_doc": "README.md",
+ "files": {
+  "sources.json": "every source: project, kind, where it runs, track, gaps, and the rules for moving between tracks",
+  "scripts/resync.py": "status, check, plan, tracks",
+  "scripts/test_resync.py": "offline tests of the rules",
+  "scripts/listen.py": "queue: new Hebrew and English classes with no transcript; read: what their words say (copies, sefer, day, parsha, teacher)",
+  "scripts/test_listen.py": "offline tests of listen.py",
+  "docs/listen.md": "lane listen: the steps, how far to trust each part, where a decision is filed",
+  "data/no_text.json": "recordings that cannot give a transcript, with the reason",
+  "data/heard/": "one JSONL file per run: what listen.py read said",
+  "data/checks/": "one JSONL file per source, a line per check",
+  "../.claude/skills/resync/SKILL.md": "the order of work for a run"
+ }
+}

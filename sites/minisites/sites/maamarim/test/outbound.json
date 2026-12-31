@@ -3646,15 +3646,6 @@
    "pages": 1
   },
   {
-   "href": "/study-aids/",
-   "from": [
-    "/maamarim/",
-    "/maamarim/404.html",
-    "/maamarim/about/"
-   ],
-   "pages": 1236
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/maamarim/",
@@ -3666,7 +3657,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 11080,
+  "distinct": 11090,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3678,7 +3669,7 @@
  "source_links": {
   "chabadlibrary.org": 88,
   "chassidus-content.com": 3729,
-  "drive.google.com": 1242,
+  "drive.google.com": 1252,
   "video.chasidut.net": 1403,
   "www.chabad.org": 337,
   "www.shaarhayichudresources.com": 1,

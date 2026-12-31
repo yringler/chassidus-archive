@@ -3315,15 +3315,6 @@
    "pages": 1
   },
   {
-   "href": "/study-aids/",
-   "from": [
-    "/parsha/",
-    "/parsha/404.html",
-    "/parsha/about/"
-   ],
-   "pages": 100
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/parsha/",
@@ -3335,7 +3326,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7363,
+  "distinct": 7365,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3346,7 +3337,7 @@
  },
  "source_links": {
   "chassidus-content.com": 3123,
-  "drive.google.com": 28,
+  "drive.google.com": 30,
   "otzar-reb-yoel.vercel.app": 4,
   "podcasters.spotify.com": 118,
   "video.chasidut.net": 911,

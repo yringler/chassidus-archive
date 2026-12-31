@@ -442,6 +442,7 @@
 {"qid": "dr:19082201571", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:20058346257", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:28465117773", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "dr:40892205643", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:48131470084", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:49975044281", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:50786364094", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
@@ -460,6 +461,7 @@
 {"qid": "dr:98476462970", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:115419108801", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:122240481261", "spoken_lang": "he", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:1095 yi:25"}
+{"qid": "dr:123116802064", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:124323421845", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:126651648181", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:129061508360", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
@@ -521,6 +523,7 @@
 {"qid": "dr:345828383085", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:346806633941", "spoken_lang": "en", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:348065553436", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "dr:350193330625", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:357541803625", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:9"}
 {"qid": "dr:361427347436", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:373343173888", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:38"}
@@ -538,6 +541,7 @@
 {"qid": "dr:428051980058", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "series yi:10"}
 {"qid": "dr:431968479151", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:438000045417", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "dr:438426980558", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:438522463217", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:442280138712", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:444260500825", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
@@ -573,6 +577,7 @@
 {"qid": "dr:580583041258", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:584116410241", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:595459191910", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
+{"qid": "dr:596254577931", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:605602162860", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:607409082033", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:611867746497", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
@@ -670,6 +675,7 @@
 {"qid": "dr:997685157069", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:1007831317264", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}
 {"qid": "dr:1021230961855", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "series yi:4"}
+{"qid": "dr:1024637717343", "spoken_lang": "yi", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:1026505891450", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:1026700202642", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "medium", "note": "teacher he:6 yi:117 en:1339"}
 {"qid": "dr:1028651861266", "spoken_lang": "en", "method": "teacher_language", "conf": "medium", "note": "an English title and a teacher who teaches in English, and YouTube tags the original track eng; the detectors heard YouTube's machine dub (Indonesian), replaced 2026-12-30", "replace": true}

@@ -51,6 +51,8 @@
   "scripts/bakeoff_eval.py": "pass 0 scores",
   "scripts/apply_counts.py": "counts for docs/apply.md and docs/language.md: per source labelled, open, overrides, hours",
   "scripts/cal2_eval.py": "pass 1 calibration of the detectors (large-v3, turbo, small, ECAPA) on the cal2 run",
+  "scripts/kaggle_full.py": "full transcripts of a short queue (a resync's new classes) on Kaggle's free GPUs, with the rented runs' worker and settings",
+  "docs/kaggle-full.md": "when to use it, speed, quota, what to do when a run fails",
   "docs/vast.md": "full transcripts on rented GPUs: measured speeds, prices, settings, quality, word-time checks, archive cost and time, ledger, bulk-run runbook, the 102 held rows",
   "data/settled_language.jsonl": "The language of the recordings nothing else gave one: read in transcripts, or a marked estimate (scripts/settle_open.py)",
   "data/settled_hand.json": "Its hand-written input: verdicts read from transcript excerpts, and corrections",

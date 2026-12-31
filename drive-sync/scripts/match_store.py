@@ -72,5 +72,7 @@ def matcher(cfg: dict, r2, log=print, folder: Path = WORK, archive: bool = True)
     fill(store, lambda c: sync.R2(c["r2_bucket"], c["r2_prefix"], read_only=True, client=r2.s3), copied_projects(), log)
     if not archive:
         return audio_match.Matcher(store, None)
+    import archive_probes
+    log(f"archive probes: {archive_probes.pull(r2.s3, cfg['r2_bucket'])} taken from R2, {len(archive_probes.load())} here")
     log("loading the archive's recordings to compare with")
     return audio_match.Matcher(store, audio_match.Archive(TEACHER.get(cfg["name"])))

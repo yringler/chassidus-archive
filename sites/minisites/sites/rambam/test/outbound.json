@@ -54,15 +54,6 @@
    "pages": 1
   },
   {
-   "href": "/study-aids/",
-   "from": [
-    "/rambam/",
-    "/rambam/404.html",
-    "/rambam/about/"
-   ],
-   "pages": 2563
-  },
-  {
    "href": "/yomi/",
    "from": [
     "/rambam/about/"

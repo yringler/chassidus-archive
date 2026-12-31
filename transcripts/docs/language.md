@@ -161,7 +161,7 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 |---|---|---|---|
 | By hand | `transcript_excerpts` | 113 | a model read three excerpts of the full transcript (`settled_hand.json`); nobody listened |
 | Song | `none_niggun` | 184 | a farbrengen's track, not of the Rebbe, whose title says it is singing (ניגון, ריקודים, ברכת המזון); one by its transcript |
-| Words | `transcript_words` | 376 | the full transcript: the Hebrew model is sure of itself and writes everyday Hebrew words only when it hears Hebrew. On 488 recordings settled another way: 234 of 270 Hebrew ones found and 36 left open; none of 218 Yiddish ones called Hebrew; 2 called English |
+| Words | `transcript_words` | 376 | the full transcript: the Hebrew model is sure of itself and writes everyday Hebrew words only when it hears Hebrew. On 488 recordings settled another way: 234 of 270 Hebrew ones found and 36 left open; none of 218 Yiddish ones called Hebrew; 2 called English. Since 2026-12-31 a recording heard by the Hebrew model alone can also settle as Yiddish: unsure (mean log-prob −0.33 or less) with Yiddish words among its Hebrew. On random recordings of known language: 389 of 1,710 Yiddish ones found, none of 1,954 Hebrew and 2,000 English ones called Yiddish. It turned two classes of Reb Chaim Shalom Deitch, estimated Hebrew from his other classes, into Yiddish |
 | Copy | `same_recording` | 41 | the recording it is a copy of |
 | **Estimate** | `audio_and_teacher` | 310 | the detectors' votes, weighed against the language of the rest of its series, else of the teacher's other recordings |
 | **Estimate** | `teacher_language` | 133 | the series or teacher alone |

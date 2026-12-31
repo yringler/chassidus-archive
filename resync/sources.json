@@ -1,0 +1,40 @@
+{
+ "tracks": {
+  "2 weeks": {"days": 14, "slack": 2},
+  "2 months": {"days": 61, "slack": 7},
+  "yearly": {"days": 365, "slack": 14}
+ },
+ "rules": {
+  "enter_2_weeks": 7,
+  "stay_2_weeks": 5,
+  "stay_2_months": 1,
+  "why": "resync/README.md, 'The three tracks'"
+ },
+ "sources": [
+  {"id": "chassidus", "name": "chassidus.com (Heichal Menachem)", "project": "chassidus", "kind": "hm", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31",
+   "gap": "no incremental ingest yet: only a full recapture (about 49,000 requests, 7 hours) followed by unified/'s pipeline"},
+  {"id": "mayonei-drive", "name": "Mayonei Yisroel, Drive", "project": "mayonei", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
+  {"id": "heichalmonsey-drive", "name": "Heichal Monsey, Drive", "project": "heichalmonsey", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
+  {"id": "klyne-drive", "name": "Rabbi Klyne, Drive", "project": "klyne", "kind": "drive", "where": "cloud", "probe": true, "track": "2 weeks", "since": "2026-12-31"},
+  {"id": "gurari-drive", "name": "Rabbi Gurari, Drive", "project": "gurari", "kind": "drive", "where": "cloud", "probe": true, "track": "2 months", "since": "2026-12-31"},
+  {"id": "chasidut", "name": "chasidut.net", "project": "chasidut", "kind": "chasidut", "where": "mac", "probe": false, "track": "2 months", "since": "2026-12-31",
+   "note": "plain HTTP only (its HTTPS certificate chain is incomplete), which the cloud's network does not pass"},
+  {"id": "zichronos", "name": "zichronos.app", "project": "zichronos", "kind": "zichronos", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31",
+   "note": "the Mac's clone keeps raw/, so only new recordings need a HEAD request; a fresh cloud clone repeats all 916 (50 minutes)"},
+  {"id": "yoelchazara", "name": "R' Yoel Kahn's chazaras, podcast", "project": "yoelchazara", "kind": "podcast", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31"},
+  {"id": "kaplan-drive", "name": "Reb Shlomo Kaplan, Drive", "project": "kaplan", "kind": "drive", "where": "mac", "probe": false, "track": "2 months", "since": "2026-12-31",
+   "note": "not public: needs Google Drive for desktop with the folder mounted"},
+  {"id": "ytchassidus", "name": "YouTube @chassidus", "project": "ytchassidus", "kind": "youtube", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31"},
+  {"id": "dalfin", "name": "YouTube @rabbidalfin2301", "project": "dalfin", "kind": "youtube", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31",
+   "note": "new videos need an include or exclude decision (dalfin/docs/decisions.md) before the audio step"},
+  {"id": "heichalmonsey-youtube", "name": "YouTube @heichalmenachemmonsey", "project": "heichalmonsey", "kind": "youtube", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31"},
+  {"id": "mayonei-youtube", "name": "YouTube @mayonaiyisroel", "project": "mayonei", "kind": "youtube", "where": "mac", "probe": true, "track": "2 months", "since": "2026-12-31"},
+  {"id": "otzer", "name": "otzerhachassidus.com", "project": "otzer", "kind": "otzer", "where": "cloud", "probe": true, "track": "yearly", "since": "2026-12-31",
+   "gap": "no incremental ingest yet: only a full recapture (about 4 hours, with a browser)"},
+  {"id": "alperowitz-drive", "name": "Rabbi Alperowitz, Drives", "project": "alperowitz", "kind": "drive", "where": "cloud", "probe": true, "track": "yearly", "since": "2026-12-31"},
+  {"id": "greenwald-drive", "name": "Reb Nochum Greenwald, Drive", "project": "greenwald", "kind": "drive", "where": "cloud", "probe": true, "track": "yearly", "since": "2026-12-31"},
+  {"id": "baras-drive", "name": "Rabbi Baras, Drive", "project": "baras", "kind": "drive", "where": "cloud", "probe": true, "track": "yearly", "since": "2026-12-31"},
+  {"id": "mgourarie", "name": "Telegram t.me/mgourarie", "project": "mgourarie", "kind": "telegram", "where": "owner", "probe": false, "track": "yearly", "since": "2026-12-31",
+   "note": "the owner looks at the channel; newest post 2022-01-23"}
+ ]
+}

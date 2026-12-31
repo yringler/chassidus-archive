@@ -17,7 +17,7 @@ python3 -I -X utf8 drive-sync/scripts/source_fields.py NAME
 python -X utf8 drive-sync/scripts/record_removed.py --apply
 ```
 
-`settle.py` writes `<project>/data/settled_pairs.jsonl` anew from RESULT: a later round must hold the earlier pairs too.
+`settle.py` writes `<project>/data/settled_pairs.jsonl` anew from RESULT: a later round must hold the earlier pairs too. With `--add` it keeps the rows that are there and adds the new ones: a resync's few pairs ([../../resync/docs/listen.md](../../resync/docs/listen.md)).
 
 ## The rule
 
