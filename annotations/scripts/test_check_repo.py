@@ -65,6 +65,16 @@ class Repo(unittest.TestCase):
         self.commit()
         self.says("v1.2-text", "ratings is missing")
 
+    def test_ratings_from_notes(self):
+        row = {"qid": QID, "result": NAME, "ratings": {"background": 1, "complexity": 2, "kabbalah": 3, "explained": 1}, "from": "notes",
+               "instructions": "v1.2", "model": "opus", "date": "2026-12-31T00:00:00Z"}
+        self.put("ratings/r1-001.jsonl", json.dumps(row) + "\n")
+        self.assertEqual(K.check(self.repo)[0], [])
+        self.put("ratings/r1-001.jsonl", json.dumps({**row, "result": "other"}) + "\n")
+        self.says("ratings/r1-001.jsonl:1", "no result other")
+        self.put("ratings/r1-001.jsonl", json.dumps({**row, "ratings": {**row["ratings"], "kabbalah": 4}}) + "\n")
+        self.says("kabbalah", "4")
+
     def test_form(self):
         self.second({k: v for k, v in self.core.items() if k != "covers"})
         self.says("sonnet", "covers is missing")

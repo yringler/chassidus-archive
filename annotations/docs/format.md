@@ -72,9 +72,9 @@ For recommending a whole class, maamar or perek for a question, and for ordering
 - **They come after relevance.** What a class is about decides whether it answers a question; the ratings choose and order among those that do.
 - **Never average or compare them by teacher.** They are about what a listener needs, not about who teaches better.
 - In a long recording each part is rated by its own reader, and code takes the mean, weighted by length, a half rounded up.
-- They are not in the public build yet: no page or search uses them.
+- Published in a table of their own (`ratings`, [../data/README.md](../data/README.md#public)) for recordings whose card is published, so never for the Rebbe's own voice. A page or a search that uses them reads them there.
 - `outline[].depth` stays as it is: one section's level, where there is an outline.
-- Ratings made later from a finished result's notes, without its transcript, are a new file that says so, not a change to the result.
+- **Results older than v1.2 are rated from their saved notes**, not their transcripts ([runbook.md](runbook.md#ratings-for-finished-recordings)): a line in `ratings/<session>-<number>.jsonl` with `qid`, `result`, `ratings`, `from` (`notes`), `instructions`, `model`, `date`. The result is not touched. A result's own ratings, from its transcript, always come first.
 
 ## 3. Writing rules
 
@@ -130,6 +130,7 @@ Reading agents have only Read and Write, so the session's script runs the checke
 results/<source>/<last two digits of id>/<id>/<content id>.<instructions>.<model>.core.json
                                               <content id>.<instructions>.<model>.items.json
                                               … .w01.core.json     one hour window of a long recording
+ratings/<session>-<number>.jsonl              ratings made from the notes of results older than v1.2, one line each
 overrides/                                    what a person approved or corrected
 wanted/batches/<batch>.json                   the generated list, in fixed batches
 wanted/later/<batch>.json                     the unread recordings of a teacher's extra series (config/later.json), read only when the owner asks
