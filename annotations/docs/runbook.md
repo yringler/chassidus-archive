@@ -77,7 +77,9 @@ Which languages are published is the owner's decision, kept in `config/release.j
 
 **Every build of the sites publishes what the private repository's `main` holds at that moment.** The job `notes` in `.github/workflows/sites.yml` checks that repository out, runs the first command above, and hands the filtered tables and [study guides](guides.md#publishing) to the build; nothing else sees the private files. So:
 
-- New results appear at the next deploy: a push to this repository that touches the sites or the data, or *Actions → sites → Run workflow* on `main`. A push to the private repository starts nothing here.
+- New results appear at the next deploy, **on the sites and in search alike**: the job `search` of the same workflow adds the new sections to the index that finds by meaning, which the app and people's own AIs search too ([sites/apps/search](../../sites/apps/search/README.md)). Nothing has to be run for search by itself.
+- A push to the private repository starts no deploy, so **every night** `.github/workflows/notes-publish.yml` looks whether that repository has anything newer than the last deploy, and starts one if so. To publish at once: *Actions → sites → Run workflow* on `main`. Any push to `main` here that touches the sites or the data publishes too. GitHub stops nightly runs in a repository with no commits for 60 days and sends an email; they are switched on again under *Actions → notes-publish*.
+- The index costs about $3 for 57,778 sections and only new ones are paid for, from the OpenRouter credit. If the credit or the key's monthly limit runs out, the job `search` fails, the sites are deployed all the same, and the next run goes on from where it stopped.
 - To take a text back: switch the recording off in `config/rights.json`, or correct it in the private repository's `overrides/`, and deploy. No copy of the tables is kept in git (all recordings would be about 950 MB); the workflow's own copy is deleted after 3 days.
 - The log is public, so the job shows only how many classes have notes. If the filter fails there, run the first command on your own machine to see why.
 

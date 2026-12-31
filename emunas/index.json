@@ -19,6 +19,7 @@
   {"path": "data/items/", "about": "the class's page on Emunas"},
   {"path": "data/r2/", "about": "where its audio is"},
   {"path": "data/series/", "about": "the two series"},
+  {"path": "data/rounds/", "about": "whether a class is of his English or his Yiddish shiur, on chapters that both reach"},
   {"path": "data/follow/", "about": "where in Tanya 48 classes are, second by second"},
   {"path": "data/chapters_hand.json", "about": "chapters the source leaves empty, by hand, with the reason"},
   {"path": "scripts/build.py", "about": "makes data/ from the package"}

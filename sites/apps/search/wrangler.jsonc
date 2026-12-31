@@ -29,7 +29,7 @@
     // Each at most $0.00006, so $2.80 a month if every day is full, of the $5 on the key that the sites search with too.
     "MCP_SEARCHES_DAY": "1500",
     // "on" lets answers be written; anything else, and the sites and the app say nothing of them and only search.
-    "ANSWERS": "off",
+    "ANSWERS": "on",
     // Dollars. The Claude Console workspace of ANTHROPIC_API_KEY has a hard limit of $10 a month above these.
     "MONTH_USD": "9",
     "DAY_USD": "1",

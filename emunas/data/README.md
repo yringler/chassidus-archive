@@ -8,6 +8,7 @@ Built by `../scripts/build.py` from the package that `../source.json` pins. Only
 | `items/` | a class | `item_id` (Emunas's permanent id), `url` (its page there), `status` |
 | `r2/` | a class | `public_url`: the original audio on Emunas's host. `kind` `linked`: the archive has no copy, so `r2_key` is empty |
 | `series/` | a series | as in a copied source; `name_method` `source` |
+| `rounds/` | a class on a chapter that both series reach | the columns of [unified/data/class_rounds](../../unified/data/README.md). `round` is `english` or `yiddish`: he taught the sefer in each language apart, so a chapter's classes are two shiurim, not the parts of one |
 | `follow/` | a class; a stay on a paragraph | as [texts/data/follow/](../../texts/data/README.md), with `by` `source` and no `score`. `qid` is `dr:<key>` |
 
 `key` is a hash of `emunas:<item_id>`; the recording's address on the sites is `d-<key in base 36>`.

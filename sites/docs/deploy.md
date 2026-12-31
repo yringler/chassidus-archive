@@ -76,7 +76,7 @@ A data refresh committed under `../unified/data` and the others then redeploys a
 <a id="search"></a>
 ### Search by meaning and answers
 
-The job `search` of `sites.yml` makes the index if it is not there, deploys `apps/search`, then brings the index up to the class notes. It runs with the other deploys. Until its secrets are set it does nothing and says so in a warning, and the sites search by words. Before the first run:
+The job `search` of `sites.yml` makes the index if it is not there, deploys `apps/search`, then brings the index up to the class notes. New notes start a deploy of their own at night ([annotations runbook](../../annotations/docs/runbook.md#publish)). It runs with the other deploys. Until its secrets are set it does nothing and says so in a warning, and the sites search by words. Before the first run:
 
 1. **The shared sign-in** (`tlt-accounts`, in `yringler/torahlearningtools`) is deployed in the same Cloudflare account. The Worker is bound to it, and Cloudflare refuses the deploy while it isn't there.
 2. **The API token** gets one more permission: *Account → Vectorize → Edit*.
