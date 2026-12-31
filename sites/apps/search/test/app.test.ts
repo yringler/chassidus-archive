@@ -101,8 +101,9 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     now: () => 0,
   } satisfies Deps;
   const tellUs = vi.fn(async (_: { subject: string; text: string }): Promise<void> => {});
+  const query = vi.fn(async (_v: number[], _o: unknown) => ({ matches: (over.matches ?? [{ id: id!, score: 0.8 }]).map((m) => ({ ...m, metadata })) }));
   const env: Env = {
-    INDEX: { query: async () => ({ matches: (over.matches ?? [{ id: id!, score: 0.8 }]).map((m) => ({ ...m, metadata })) }) },
+    INDEX: { query },
     RATE: { limit: async () => ({ success: true }) },
     MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', MCP_GUIDE: 'https://x/ai',
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u', email: 'U@example.org' } : null, tellUs },
@@ -114,7 +115,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     return { status: r.status, headers: r.headers, body: (await r.json().catch(() => null)) as Record<string, unknown> };
   };
   const ask = (q: string, headers: Record<string, string> = { authorization: 'Bearer t' }) => call('/v1/answers', { method: 'POST', headers, body: JSON.stringify({ q }) });
-  return { deps, books, tellUs, call, ask, id: id! };
+  return { deps, books, query, tellUs, call, ask, id: id! };
 }
 
 describe('GET /v1/search', () => {
@@ -122,6 +123,15 @@ describe('GET /v1/search', () => {
     const id = [...sections([notes('r1')]).keys()][0]!;
     const { call } = setup({ matches: [{ id, score: 0.8 }, { id: 'r1:1:00000000', score: 0.79 }, { id: 'r2:0:00000000', score: 0.5 }] });
     expect((await call('/v1/search?q=joy')).body).toEqual({ hits: [{ id: 'r1', i: 1, s: 10, title: ['Joy', 'שמחה'], score: 0.8 }] });
+  });
+  it('has the scores worked out exactly: the cutoff means nothing on an estimate', async () => {
+    const { call, query } = setup();
+    await call('/v1/search?q=joy');
+    expect(query).toHaveBeenCalledWith([1], { topK: 50, returnValues: true, returnMetadata: 'all' });
+  });
+  it('keeps an empty list for minutes, not for a day', async () => {
+    expect((await setup().call('/v1/search?q=joy')).headers.get('cache-control')).toContain('s-maxage=86400');
+    expect((await setup({ matches: [] }).call('/v1/search?q=joy')).headers.get('cache-control')).toBe('public, max-age=60, s-maxage=600');
   });
   it('asks for the same words once', async () => {
     const { call, deps } = setup();
