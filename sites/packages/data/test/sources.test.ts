@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOURCES, joinNames, linkable, sourceList, sourcesIn } from '../src/sources';
+import { SOURCES, joinNames, linkable, sourceList, sourcesIn, supportable } from '../src/sources';
 
 const counts = { hm: 5, otzer: 4, chasidut: 3, ytchassidus: 2, yoelchazara: 1, zichronos: 1, gurari: 1, baras: 1, mgourarie: 1, mayonei: 1, heichalmonsey: 1, alperowitz: 1, klyne: 1, dalfin: 1, emunas: 1, shaarhayichud: 1 };
 
@@ -32,5 +32,14 @@ describe('sources', () => {
     for (const u of ['https://otzerhachassidus.com/play/', 'https://www.otzerhachassidus.com', 'http://OTZERHACHASSIDUS.com/wp-content/uploads/a.pdf']) expect(linkable(u), u).toBeNull();
     for (const u of ['https://chassidus.com/', 'https://notzerhachassidus.com/', 'https://us-east-1.linodeobjects.com/otzerhachassidus.com/a.mp3']) expect(linkable(u), u).toBe(u);
     expect(linkable(null)).toBeNull();
+  });
+  it('gives a payment page only over https, and says where a form on another company’s site is linked from', () => {
+    expect(supportable(counts).map((s) => s.src)).toEqual(['hm', 'ytchassidus', 'dalfin', null]);
+    expect(supportable({ hm: 0, dalfin: 1 }).map((s) => s.src)).toEqual(['dalfin', null]);
+    for (const { src, name, support } of supportable(counts)) {
+      expect(support.url, name.en).toMatch(/^https:/);
+      expect(linkable(support.url), name.en).toBe(support.url);
+      if (/cardknox/.test(support.url)) expect(support.official?.url, src ?? name.en).toMatch(/^https:/);
+    }
   });
 });
