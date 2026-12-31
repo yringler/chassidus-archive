@@ -66,8 +66,9 @@ Commit per project, push.
 1. `python3 -I unified/scripts/class_names.py`.
 2. `python3 resync/scripts/resync.py tracks --apply`: moves sources between tracks by what they published. Put each move, with its numbers, in the pull request.
 3. Update the counts in each touched project's `README.md` and `docs/survey.md`, and its row in INGESTING.md "Scrape points by source".
-4. Tests: `python3 resync/scripts/test_resync.py`, `python3 drive-sync/tests/run_all.py`, each touched project's own `test_*.py`; in `sites/`: `npm ci`, `npm run build`, `npm run check:sources`, `npm run check:pages`, `npm run check:consumable`. Run what does not depend on each other side by side.
-5. One pull request for the run. Its text: new classes and hours per source; copies held back; failures; teachers no archive speaker matches (`speaker_name`); new classes with no subject; speakers newly over 300 hours (AGENTS.md "Speaker mini-sites"); decisions the owner has to make; track moves. The owner merges it, and that deploys the sites.
-6. After the deploy, the old staging copies can go: `sync.py --project P --reconcile`, then with `--prune`; for videos `r2_move.py delete`. Do it at the start of the next run.
+4. In `sites/`: `npm ci`, `npm run build:data`, `npm run build:mini`, then `npm run outbound:mini`: new classes change the committed `outbound.json` lists, and CI fails while they are stale. Commit them.
+5. Tests: `python3 resync/scripts/test_resync.py`, `python3 drive-sync/tests/run_all.py`, each touched project's own `test_*.py`; in `sites/`: `npm ci`, `npm run build`, `npm run check:sources`, `npm run check:pages`, `npm run check:consumable`. Run what does not depend on each other side by side.
+6. One pull request for the run. Its text: new classes and hours per source; copies held back; failures; teachers no archive speaker matches (`speaker_name`); new classes with no subject; speakers newly over 300 hours (AGENTS.md "Speaker mini-sites"); decisions the owner has to make; track moves. The owner merges it, and that deploys the sites.
+7. After the deploy, the old staging copies can go: `sync.py --project P --reconcile`, then with `--prune`; for videos `r2_move.py delete`. Do it at the start of the next run.
 
 Not part of a resync: transcripts, language detection and class notes for the new recordings. They have their own runs (`transcripts/`, `annotations/`). Give the number of recordings waiting for them in the pull request.
