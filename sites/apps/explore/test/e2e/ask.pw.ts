@@ -26,28 +26,47 @@ async function body(page: Page): Promise<object> {
   return { paragraphs: [['Joy comes from what lies deeper than the trouble', 1, '.']], sources: [{ n: 1, id: id[0], s: 65, title: ['Source 1', 'מקור 1'] }], key: 'k1', id: 7, at: Date.now(), left: { day: 4, month: 29 } };
 }
 
-test('signed in: a question is written, sent once, and answered in place of the box', async ({ page }) => {
+test('signed in: a question is written, sent once, and answered under the box, which takes the next one', async ({ page }) => {
   const sent = await worker(page, { status: { why: null, signed_in: true, left: LEFT }, answer: { status: 200, body: await body(page) } });
   await page.goto('/ask');
   const box = page.getByLabel('Your question');
-  await expect(page.getByText('5 left today')).toBeVisible();
+  await expect(page.getByText('5 AI answers left today')).toBeVisible();
   await shot(page, 'ask-in');
   await page.getByRole('button', { name: 'Get an answer' }).click();
   await expect(page.getByText('Ask in a few words more.')).toBeVisible();
   await box.fill(Q);
   await box.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: Q })).toBeVisible();
-  await expect(box).toHaveCount(0);
   await expect(page.getByText('Written by AI')).toBeVisible();
+  await expect(box).toHaveValue(Q);
+  await expect(page.getByRole('link', { name: 'Search the classes for this' })).toHaveAttribute('href', '/search?q=' + encodeURIComponent(Q));
   await expect(page).toHaveURL(/\/ask\?q=How/);
   expect(sent).toEqual([Q]);
   await shot(page, 'ask-answered');
   await page.getByRole('link', { name: 'Ask another question' }).click();
   await expect(box).toHaveValue('');
+  await expect(box).toBeFocused();
   // It is listed now, and opens here at no cost.
   await page.getByTestId('history').getByRole('link', { name: Q }).click();
   await expect(page.getByText('Joy comes from')).toBeVisible();
+  // Another question over the answer: the answer goes, and nothing is sent before it is asked for.
+  await box.fill('What is joy?');
+  await expect(page.getByText('Joy comes from')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Get an answer' })).toBeVisible();
   expect(sent).toEqual([Q]);
+});
+
+test('without AI: the question goes to the search, sends nothing, and is still in the box on the way back', async ({ page }) => {
+  for (const signed_in of [true, false]) {
+    const sent = await worker(page, { status: { why: null, signed_in, left: LEFT } });
+    await page.goto('/ask');
+    await page.getByLabel('Your question').fill(Q);
+    await page.getByRole('link', { name: 'Search without AI answer' }).click();
+    await expect(page).toHaveURL(/\/search\?q=How/);
+    await page.goBack();
+    await expect(page.getByLabel('Your question')).toHaveValue(Q);
+    expect(sent).toEqual([]);
+    await page.unrouteAll();
+  }
 });
 
 test('signed out: a question in the address is filled in and never sent; signing in comes back to it', async ({ page }) => {
