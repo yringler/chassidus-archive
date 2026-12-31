@@ -179,4 +179,4 @@ Not tested: a real cloud session, because only the owner can put the secret ther
 
 ## Other places it could run
 
-The controller needs only Python, HTTPS and the secret, so the same commands work on any computer (`controller.py`, `--bundle FILE`). GitHub Actions would work too, with the secret as a repository secret; nothing is prepared for it. Kaggle was considered and dropped: its [Acceptable Use Policy](https://www.kaggle.com/aup) counts "server farming" and "activity unrelated to ML data science" as abuse, and the language runs need that account.
+The controller needs only Python, HTTPS and the secret, so the same commands work on any computer (`controller.py`, `--bundle FILE`). GitHub Actions would work too, with the secret as a repository secret; nothing is prepared for it. Kaggle was considered for the bulk run and dropped: its [Acceptable Use Policy](https://www.kaggle.com/aup) counts "server farming" and "activity unrelated to ML data science" as abuse, and the language runs need that account. Since 2026-12-30 it does the few new classes of a resync ([kaggle-full.md](kaggle-full.md)).

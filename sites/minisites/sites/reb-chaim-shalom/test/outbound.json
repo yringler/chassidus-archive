@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1075
+   "pages": 1077
   },
   {
    "href": "/derech-chaim/chapters/",
@@ -436,6 +436,13 @@
    "href": "/likkutei-torah/torah-or/text/vayigash/2/",
    "from": [
     "/reb-chaim-shalom/maamarim/k67vaipx4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/likkutei-torah/torah-or/text/vayishlach/6/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/k4ewok9pk/"
    ],
    "pages": 1
   },
@@ -1372,6 +1379,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/eb03db06e2/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k4ewok9pk/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/ed537cc21c/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -1465,7 +1480,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 1075
+   "pages": 1077
   }
  ],
  "archive_rows": {

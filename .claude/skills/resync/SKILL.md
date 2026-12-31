@@ -1,13 +1,13 @@
 ---
 name: resync
-description: Bring the archive's sources up to date (Drives, YouTube channels, sites). Use for "resync", "what is due", "check the sources for new classes", a scheduled update run, or one lane of a run (cloud, mac, wrap).
+description: Bring the archive's sources up to date (Drives, YouTube channels, sites). Use for "resync", "what is due", "check the sources for new classes", a scheduled update run, or one lane of a run (cloud, mac, listen, wrap).
 ---
 
 # Resync
 
 `resync/scripts/resync.py` says what is due and what is new. Each project's runbook does the ingest. This skill is the order of work. Why the sources are on the tracks they are on, and the numbers: `resync/README.md`.
 
-Argument: none (coordinate a run), or one lane: `cloud`, `mac`, `wrap`. `status` prints the table and stops.
+Argument: none (coordinate a run), or one lane: `cloud`, `mac`, `listen`, `wrap`. `status` prints the table and stops.
 
 ## Coordinate (no argument)
 
@@ -15,7 +15,8 @@ Argument: none (coordinate a run), or one lane: `cloud`, `mac`, `wrap`. `status`
 2. Nothing in `order`: say so in one line and stop, with no pull request. The new lines in `resync/data/checks/` may be lost: the next run then only looks again.
 3. Otherwise commit `resync/data/checks/` to the plan's `branch`, push it, and run the lanes in `order`, **one after the other**. Each lane is one thread or session, given: "Run `/resync <lane>` on branch `<branch>`" and that lane's jobs from the plan. If a thread can push only to its own branch, give the next lane that branch to start from.
    - `cloud`: any cloud session in the `chassidus-archive` environment.
-   - `mac`: a session that works in the clone on the owner's Mac mini. From the cloud, `list_computer_folders`, then `request_computer_folder`: the owner taps Allow each time. If the Mac is offline or the request is not answered, say so, let `wrap` publish the cloud part, and leave the Mac's sources due.
+   - `mac`: a session that works in the clone on the owner's Mac mini. From the cloud, `list_computer_folders`, then `request_computer_folder`: the owner taps Allow each time. If the Mac is offline or the request is not answered, say so, let `listen` and `wrap` go on with the cloud part, and leave the Mac's sources due.
+   - `listen`: in the cloud, when every source is in: transcripts of the new classes, and what they say.
    - `wrap`: last, in the cloud.
 4. Report `blocked` and `owner` jobs. Never start a full recapture of a `blocked` source without the owner's word.
 
@@ -61,6 +62,35 @@ Follow each job's `runbook`, in the plan's order (sites, then the Drive that is 
 
 Commit per project, push.
 
+## Lane `listen`
+
+After every source is in, before `wrap`. What each step means, and how far to trust it: [resync/docs/listen.md](../../../resync/docs/listen.md). Hebrew and English only: the owner stopped new Yiddish transcripts.
+
+```sh
+pip install boto3 numpy numba kaggle                                             # in the virtual environment, with the AWS_* exports of lane `cloud`
+python -P resync/scripts/listen.py queue Q.jsonl                                 # what has no transcript yet; prints the hours
+python -P transcripts/scripts/kaggle_full.py quota                               # 30 free GPU hours a week, new on Saturday (Friday 7 PM EST)
+python -P transcripts/scripts/kaggle_full.py push Q.jsonl --run resync-YYYYMMDD  # private kernel; no key of ours goes there
+python -P transcripts/scripts/kaggle_full.py status                              # until COMPLETE: send_later, do not sit and poll
+python -P transcripts/scripts/kaggle_full.py collect Q.jsonl --run resync-YYYYMMDD --home ~/heard
+python -P transcripts/scripts/store.py pack --raw ~/heard && python -P transcripts/scripts/store.py upload --confirm
+(cd sites && npm ci && npm run fetch:texts)                                      # the sefarim the classes are matched with
+python -P resync/scripts/listen.py read Q.jsonl resync/data/heard/YYYY-MM-DD.jsonl
+```
+
+If the queue needs more than what is left of the week's quota, split it over two weeks. Never move it to rented GPUs (Vast.ai) by yourself: that is the owner's money, so ask, with the estimate.
+
+`read` files nothing: it prints what each class's words say that the catalog lacks or says otherwise. Go through every line, open the transcript where it matters, and then:
+
+- **`copy_same`, `copy_inside`, `copy_longer`**: of a copied Drive or channel, write its pairs (`{"a", "b"}`) to a file, run `same_talk.py PAIRS --out RESULT`, `drive-sync/scripts/settle.py RESULT --add`, `source_fields.py P`. Of chassidus.com, chasidut.net or @chassidus, list the pair in the pull request for their override files. Deleting a copy's audio from R2 needs the owner's yes.
+- **`sefer_fills`, `chapter_fills`, `day_fills`, `parsha_fills`, `piece_fills`, `speaker_fills`**: the catalog has nothing there. File it where that source keeps hand decisions (table in listen.md), with method `transcript`.
+- **`sefer_differs`, `chapter_differs`**: the catalog says something else. Never overwrite it on the script's word: read the transcript, and file it only when the class plainly teaches the other place (`texts/docs/follow-roles.md`). The rest go in the pull request.
+- **`copy_overlap`**: a list for the pull request.
+
+Then the places in the text, for the mini-sites that follow along: `python3 texts/scripts/follow_build.py place --book B --cache DIR` and `write` for each sefer a new class is on.
+
+Commit `transcripts/data/files`, `resync/data/heard/` and the filed decisions.
+
 ## Lane `wrap`
 
 1. Every playable recording needs a spoken language (the sites' `verify` fails without): `python -P transcripts/scripts/settle_open.py`, then `python -P transcripts/scripts/build.py --verdicts`, then the build of each project it settled rows for (a copied Drive: `source_fields.py P`; unified, chasidut, ytchassidus: `python -P transcripts/scripts/apply_committed.py`). Then `python3 -I unified/scripts/class_names.py`.
@@ -71,4 +101,4 @@ Commit per project, push.
 6. One pull request for the run. Its text: new classes and hours per source; copies held back; failures; teachers no archive speaker matches (`speaker_name`); new classes with no subject; speakers newly over 300 hours (AGENTS.md "Speaker mini-sites"); decisions the owner has to make; track moves. The owner merges it, and that deploys the sites.
 7. After the deploy, the old staging copies can go: `sync.py --project P --reconcile`, then with `--prune`; for videos `r2_move.py delete`. Do it at the start of the next run.
 
-Not part of a resync: transcripts, language detection and class notes for the new recordings. They have their own runs (`transcripts/`, `annotations/`). Give the number of recordings waiting for them in the pull request.
+Class notes (summaries, outlines, study guides) are the one thing left out: they are written by reading agents on the owner's subscription into the private repository (`annotations/docs/runbook.md`), and need that repository attached. Give the number of new transcripts waiting for them in the pull request.

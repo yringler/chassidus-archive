@@ -73,6 +73,8 @@ def from_words(f):
             return "he", "medium"
     if y and y["chunks"] >= 6 and y["yi"] >= 20 and y["en"] < 5 and (not h or y["lp"] >= h["lp"] + 0.04):
         return "yi", "high" if h else "medium"
+    if h and not y and h["chunks"] >= 6 and h["lp"] <= -0.33 and h["yi"] >= 0.8 and h["en"] < 5:
+        return "yi", "medium"        # heard by the Hebrew model alone: unsure, with Yiddish words among its Hebrew
     return None
 
 

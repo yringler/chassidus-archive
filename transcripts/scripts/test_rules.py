@@ -237,6 +237,15 @@ def test_queue_skips_gone_files():
     assert [t["qid"] for t in queue_build.live(ts)] == ["rid:2", "yt:3"]
 
 
+def test_language_from_the_hebrew_model_alone():
+    import settle_open
+    f = {"he": 10, "yi": 1.1, "en": 0, "share": 0.3, "lp": -0.39, "chunks": 80}
+    assert settle_open.from_words({"he": f}) == ("yi", "medium")
+    assert settle_open.from_words({"he": {**f, "lp": -0.25}}) is None and settle_open.from_words({"he": {**f, "yi": 0.5}}) is None
+    assert settle_open.from_words({"he": {**f, "en": 19}}) is None
+    assert settle_open.from_words({"he": {**f, "he": 18, "yi": 0.05, "share": 0.8, "lp": -0.2}}) == ("he", "high")
+
+
 def test_longer_version_is_the_target():
     import sources
     held = sources.held_by_main

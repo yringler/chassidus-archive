@@ -7,7 +7,8 @@ Tooling, not an archive. It answers three questions the same way every time: whi
 | To run an update | the `/resync` skill, [`.claude/skills/resync/SKILL.md`](../.claude/skills/resync/SKILL.md) |
 | Which source is on which track, where it runs | [`sources.json`](sources.json) |
 | What every check found | `data/checks/<source>.jsonl` ([data/README.md](data/README.md)) |
-| The tool | `python3 resync/scripts/resync.py status`, `check`, `plan`, `tracks`; tests in `scripts/test_resync.py` |
+| What happens to a new class's words: transcript, copies, sefer, facts | [docs/listen.md](docs/listen.md) |
+| The tool | `python3 resync/scripts/resync.py status`, `check`, `plan`, `tracks`; tests in `scripts/test_resync.py`. `scripts/listen.py` for the transcripts, tests in `scripts/test_listen.py` |
 
 ## Two steps: look, then fetch
 
@@ -66,7 +67,7 @@ The clock starts when the data was last known to be complete: the last ingest, o
 
 One recurring run every two weeks, in the cloud, with the prompt `/resync`. It finds out what is due, so the same run does the fortnightly, two-monthly and yearly work. No second schedule is needed. About every fourth run asks for the Mac.
 
-**Order within a run:** cloud, then Mac, then wrap-up, never side by side. New files are compared by audio with what came in before them, and a video whose recording came from a Drive is not downloaded at all.
+**Order within a run:** cloud, then Mac, then the transcripts (`listen`), then wrap-up, never side by side. New files are compared by audio with what came in before them, and a video whose recording came from a Drive is not downloaded at all.
 
 ## The Mac mini
 

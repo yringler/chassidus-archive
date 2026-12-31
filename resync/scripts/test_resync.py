@@ -62,7 +62,7 @@ class Plan(unittest.TestCase):
                   ({'track': '2 months'}, '2027-01-01', self.FOUND)])
         got = {k: [j['id'] for j in v] for k, v in p['lanes'].items() if v}
         self.assertEqual(got, {'cloud': ['s0'], 'unchecked': ['s2'], 'mac': ['s3'], 'blocked': ['s4'], 'waiting': ['s5']})
-        self.assertEqual((p['order'], p['branch']), (['cloud', 'mac', 'wrap'], 'claude/resync-2027-01-20'))
+        self.assertEqual((p['order'], p['branch']), (['cloud', 'mac', 'listen', 'wrap'], 'claude/resync-2027-01-20'))
 
     def test_the_mac_does_its_sources_together(self):
         mac = {'where': 'mac', 'track': '2 months'}

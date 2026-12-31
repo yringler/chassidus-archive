@@ -384,7 +384,7 @@ def make_plan(cfg, today):
                 lanes[s['where']].append(job)
     work = lanes['cloud'] or lanes['mac']
     return {'date': today.isoformat(), 'branch': f'claude/resync-{today.isoformat()}' if work else None, 'lanes': lanes,
-            'order': [x for x in ('cloud', 'mac') if lanes[x]] + (['wrap'] if work else [])}
+            'order': [x for x in ('cloud', 'mac') if lanes[x]] + (['listen', 'wrap'] if work else [])}
 
 
 def cmd_plan(cfg, today, a):
