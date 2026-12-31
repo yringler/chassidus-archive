@@ -62,7 +62,8 @@ import run as V  # noqa: E402
 import store as S  # noqa: E402
 import worker as W  # noqa: E402
 
-CFG = {**W.DEFAULT_CFG, "name": "bulk", "procs": 1, "prep": 4, "repair": True, "align": True}
+CFG = {**W.DEFAULT_CFG, "name": "bulk", "procs": 1, "prep": 4, "repair": True, "align": True,
+       "take": int(os.environ.get("TRANSCRIPTS_TAKE") or 0)}      # 2: recordings whose audio was replaced (records.settings_id)
 SID = R.settings_id(CFG)
 HOST_LIMIT = {"media.heichalapp.com": 1.0, "us-east-1.linodeobjects.com": 2.0, "otzerhachassidus.com": 0.5,
               "chassidus.torahlearningtools.com": 10.0, "anchor.fm": 1.0, "audio.zichronos.app": 1.0}  # all instances together

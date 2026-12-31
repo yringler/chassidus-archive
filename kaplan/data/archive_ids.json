@@ -45,9 +45,10 @@
    "none":184
   },
   "spoken_lang_method":{
-   "audio_and_teacher":2,
+   "audio_and_teacher":1,
    "audio_lid":191,
-   "audio_tiebreak":5
+   "audio_tiebreak":5,
+   "transcript_words":1
   },
   "part_no_method":{
    "title_part_word":198
@@ -95,9 +96,9 @@
   "filled_section":2,
   "filled_topics":0,
   "filled_year":2,
-  "langaudio_audio_new":183,
+  "langaudio_audio_new":184,
   "langaudio_audio_same":13,
-  "langaudio_settled":2,
+  "langaudio_settled":1,
   "piece_dibur_title":146,
   "piece_dibur_title_new":17,
   "piece_dibur_title_variant":25,

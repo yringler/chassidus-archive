@@ -44,10 +44,11 @@
    "none":147
   },
   "spoken_lang_method":{
-   "audio_and_teacher":9,
+   "audio_and_teacher":8,
    "audio_lid":178,
    "audio_tiebreak":17,
-   "transcript_excerpts":2
+   "transcript_excerpts":2,
+   "transcript_words":1
   },
   "part_no_method":{
    "none":52,
@@ -107,9 +108,9 @@
   "filled_topics":0,
   "filled_work":0,
   "filled_year":4,
-  "langaudio_audio_new":134,
+  "langaudio_audio_new":135,
   "langaudio_audio_same":63,
-  "langaudio_settled":9,
+  "langaudio_settled":8,
   "maamar_not_placed":3,
   "pass_work_not_held":1,
   "piece_dibur_title":17,
