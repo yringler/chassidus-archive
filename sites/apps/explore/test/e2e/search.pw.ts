@@ -40,6 +40,9 @@ test('what is near in meaning comes first, and an answer plays its sources', asy
     if (r.request().method() === 'POST') sent.push(r.request().postDataJSON());
     return r.fulfill({ json: { ok: true }, headers: cors });
   });
+  await expect(box.getByText('Notice anything off')).toBeVisible();
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', /^mailto:admin@.*happy/);
+  if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/report.png` });
   await box.getByRole('button', { name: 'Report this answer' }).click();
   await expect(box.getByText('Reported. Thank you.')).toBeVisible();
   expect(sent).toEqual([{ q: expect.stringContaining('happy'), key: 'k1' }]);

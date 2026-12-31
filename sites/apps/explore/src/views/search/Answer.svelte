@@ -8,7 +8,7 @@
   import { formatTime } from '../../lib/format';
   import { tr, ui } from '../../lib/i18n.svelte';
   import { player } from '../../lib/player.svelte';
-  import { OWN_AI, recordingPage, SITE } from '../../lib/config';
+  import { CONTACT, OWN_AI, recordingPage, SITE } from '../../lib/config';
   import { ask, back, report, status, type Answer, type Failure, type Status } from './answer';
 
   let { q }: { q: string } = $props();
@@ -92,6 +92,7 @@
           <p class="note" role="status">{tr('Reported. Thank you.', 'הדיווח נשלח. תודה.')}</p>
         {:else if answer.key}
           {@const key = answer.key}
+          <p class="note">{tr('Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to', 'משהו לא נכון, או שלא אמור להיות כאן? דווחו ונבדוק, או כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('AI answer')}&body=${encodeURIComponent(`${q}\n\n`)}`} dir="ltr">{CONTACT}</a>.</p>
           <button class="wrong" onclick={() => wrong(key)}>{tr('Report this answer', 'דיווח על התשובה')}</button>
           {#if reported === false}<span class="note" role="status">{tr('That didn’t go through. Try again in a moment.', 'הדיווח לא נשלח. נסו שוב בעוד רגע.')}</span>{/if}
         {/if}
