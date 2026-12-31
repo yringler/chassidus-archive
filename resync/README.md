@@ -79,7 +79,7 @@ Needed for YouTube audio (YouTube gives a data center a bot check), for chasidut
 5. Google Drive for desktop with the Kaplan folder mounted, and its path in `drive-sync/work/local.json`.
 6. Claude Desktop open, "Let cloud sessions use this computer" on, and the Mac kept awake. As documented on 2026-12-31, a cloud session asks to use the folder and a person allows it, each session: one tap about every two months.
 
-None of this has been run on the Mac yet.
+None of this has been run on the Mac yet. The cloud lane has: on 2026-12-31 six new Heichal Monsey files went from the Drive to R2 and into the data from a cloud session (12 minutes, most of it one-time waiting on a host that the cloud cannot reach, since fixed).
 
 ## Known gaps
 
