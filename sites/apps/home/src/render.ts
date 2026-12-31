@@ -29,6 +29,8 @@ export interface Assets {
 
 /** The phone app on Google Play (lessons2, `apps/chassidus_archive`). */
 export const APP_URL = 'https://play.google.com/store/apps/details?id=com.torahlearningtools.archive';
+/** The same app in a browser (lessons2, `apps/chassidus_archive/cloudflare`): for a computer, say. */
+export const WEB_APP_URL = 'https://app.shiurim.torahlearningtools.com/';
 
 /**
  * Where support is sent: the owner's own accounts, the same as on rabbigoldsteinstories.torahlearningtools.com/support/
@@ -195,7 +197,8 @@ function appCard(a: Assets): string {
       'Listen with the screen off, download shiurim to hear without a connection, and learn the seforim inside. Free.',
       'האזנה גם כשהמסך כבוי, הורדת שיעורים להאזנה בלי חיבור, והספרים עצמם בפנים. בחינם.',
     )}</p></div>` +
-    `<a class="app-get" href="${esc(APP_URL)}">${t('Get it on Google Play', 'להורדה ב-Google Play')}</a></aside>`
+    `<a class="app-get" href="${esc(APP_URL)}">${t('Get it on Google Play', 'להורדה ב-Google Play')}</a>` +
+    `<a class="app-web" href="${esc(WEB_APP_URL)}">${t('Or use it in your browser', 'או ישירות בדפדפן')}</a></aside>`
   );
 }
 
