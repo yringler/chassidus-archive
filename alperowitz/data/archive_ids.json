@@ -46,12 +46,12 @@
    "none":205
   },
   "spoken_lang_method":{
-   "audio_and_teacher":8,
+   "audio_and_teacher":5,
    "audio_lid":672,
    "audio_lid_v3":4,
    "audio_tiebreak":55,
    "transcript_excerpts":4,
-   "transcript_words":1
+   "transcript_words":4
   },
   "part_no_method":{
    "none":34,
@@ -105,8 +105,8 @@
   "course_work_year_existing":17,
   "course_work_year_new":38,
   "event_split":1,
-  "langaudio_audio_new":736,
-  "langaudio_settled":8,
+  "langaudio_audio_new":739,
+  "langaudio_settled":5,
   "longer_other_teacher":1,
   "maamar_not_placed":73,
   "pass_work_not_held":1,

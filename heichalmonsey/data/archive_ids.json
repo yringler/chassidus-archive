@@ -698,14 +698,14 @@
    "video_title":348
   },
   "spoken_lang_method":{
-   "audio_and_teacher":38,
+   "audio_and_teacher":2,
    "audio_lid":556,
    "audio_lid_v3":24,
    "audio_tiebreak":104,
    "from_contained_copy":4,
    "none_niggun":28,
    "transcript_excerpts":1,
-   "transcript_words":9
+   "transcript_words":45
   },
   "part_no_method":{
    "none":192,
@@ -793,12 +793,12 @@
   "filled_topics":3,
   "filled_work":2,
   "filled_year":16,
-  "langaudio_audio_new":652,
+  "langaudio_audio_new":688,
   "langaudio_audio_override":2,
   "langaudio_audio_same":40,
   "langaudio_niggun":28,
   "langaudio_open":4,
-  "langaudio_settled":38,
+  "langaudio_settled":2,
   "maamar_not_placed":29,
   "pass_work_held":1,
   "pass_work_not_held":4,

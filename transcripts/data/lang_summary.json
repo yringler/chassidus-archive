@@ -1,5 +1,5 @@
 {
- "rows":61322,
+ "rows":61323,
  "by_src":{
   "hm":{
    "yi":16974,
@@ -15,7 +15,7 @@
   },
   "yt":{
    "he":2872,
-   "undecided":334,
+   "undecided":335,
    "yi":3897,
    "en":1834
   },
@@ -172,16 +172,16 @@
  "methods":{
   "audio_tiebreak":7764,
   "audio_lid":47445,
-  "none":5061,
+  "none":5062,
   "audio_lid_v3":1052
  },
  "confs":{
   "medium":13944,
   "high":42317,
-  "none":5061
+  "none":5062
  },
  "mixed":4400,
- "override":494,
+ "override":495,
  "held":6,
  "niggun":1835
 }
