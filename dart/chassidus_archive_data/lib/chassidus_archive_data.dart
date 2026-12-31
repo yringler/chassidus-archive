@@ -4,6 +4,7 @@ library;
 
 export 'src/bilingual.dart';
 export 'src/catalog.dart';
+export 'src/guides.dart';
 export 'src/library.dart';
 export 'src/manifest.dart';
 export 'src/notes.dart';

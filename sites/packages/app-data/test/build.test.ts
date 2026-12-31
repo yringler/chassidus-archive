@@ -1,7 +1,7 @@
 /** What the phone app gets of the archive. Everything here is invented. */
-import type { FollowChapter, FollowVisit, RecordingNotes, Subject, TextChapter } from '@tlt/data/types';
+import type { FollowChapter, FollowVisit, LineGuideChapter, RecordingNotes, Subject, TextChapter } from '@tlt/data/types';
 import { describe, expect, it } from 'vitest';
-import { catalogOf, closes, contentsOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
+import { catalogOf, closes, contentsOf, guideOf, lineOf, notesOf, staysOf, type Inputs } from '../src/build';
 
 const subject = (s: Partial<Subject> & Pick<Subject, 'sid' | 'facet'>): Subject =>
   ({ parent: null, ord: 0, label_en: s.sid, label_he: null, ...s }) as Subject;
@@ -146,6 +146,31 @@ describe('the contents of a book', () => {
     ];
     const [one] = contentsOf('t', [chapter({ sec: 't:1/23', sids: ['sec:t:23'], part: { en: 'Book I', he: 'ספר ראשון' } })], list, place).nodes;
     expect(one).toMatchObject({ name: ['Book I', 'ספר ראשון'], nodes: [], chapters: [{ sec: 't:1/23', n: 23 }] });
+  });
+});
+
+describe('a study guide of a chapter', () => {
+  const chapter: LineGuideChapter = {
+    sec: 'x:1', title: 'T', overview: 'O', classes: [{ id: 'a', s: 0, e: 60, on: 'x:2' }],
+    sections: [{ title: 'S', summary: 's', passages: [
+      { lines: ['l1'], phrases: [{ he: 'א', lines: ['l1'], en: 'a', at: { id: 'a', s: 1, e: 2 } }, { he: 'ב', lines: ['l1'], at: { id: 'a', s: 3, e: 4 } }, { he: 'ג', lines: [] }],
+        blocks: [{ kind: 'story', text: 'told', audio: [{ id: 'f', s: 5, e: 9 }], elsewhere: true }] },
+      { lines: ['l2'], skip: 'no-recording', phrases: [], blocks: [] },
+    ] }],
+  };
+  const all = new Set(['l1', 'l2']);
+
+  it('names each class once, and last those it only takes from', () => {
+    const g = guideOf(7, chapter, all, () => true);
+    expect(g.classes).toEqual([['a', 0, 60, 'x:2'], ['f', null, null, null]]);
+    expect(g.sections[0]?.passages).toEqual([
+      { lines: ['l1'], phrases: [['א', ['l1'], 'a', [0, 1, 2]], ['ב', ['l1'], '', [0, 3, 4]], ['ג', []]], blocks: [{ kind: 'story', text: 'told', audio: [[1, 5, 9]], elsewhere: true }] },
+      { lines: ['l2'], skip: 'no-recording', blocks: [] },
+    ]);
+  });
+  it('must be on lines of the chapter, and of classes the app has', () => {
+    expect(() => guideOf(7, chapter, new Set(['l1']), () => true)).toThrow(/l2/);
+    expect(() => guideOf(7, chapter, all, (id) => id === 'a')).toThrow(/class f/);
   });
 });
 

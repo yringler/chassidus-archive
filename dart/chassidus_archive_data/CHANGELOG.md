@@ -1,3 +1,8 @@
+## 2.1.0
+
+- `BookChapter.guidesPack` and `parseGuides`: a teacher's study guide of a
+  chapter, phrase by phrase. Reads the files made before it too.
+
 ## 2.0.0
 
 - Format version 2, which an app downloads: `parseManifest` lists the files,

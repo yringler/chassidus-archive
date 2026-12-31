@@ -5,7 +5,7 @@
  "sorted_by":"rid",
  "shard_rows":200,
  "rows":8971,
- "bytes":2558605,
+ "bytes":2558620,
  "fields":["rid","otzer_media_id","otzer_shiur_id","hm_item_id","hm_cluster_id","dd","perek_match","part_match","j","score","lead","in_class_majority","seq","hm_credit","tier","method","decided_by"],
  "built_by":"scripts/class_matches.py via scripts/build.py",
  "shards":[
@@ -47,12 +47,12 @@
   {"file":"ids-1010946-1011306.jsonl","rows":200,"key_min":1010946,"key_max":1011306,"bytes":57613,"sha256":"1e00fa4af58e83a32c50ddffc76ff0722063f82f63b7acb7489d242c67db021d"},
   {"file":"ids-1011307-1011605.jsonl","rows":200,"key_min":1011307,"key_max":1011605,"bytes":57118,"sha256":"3851e39a3d95858e73707a33a37b3193a46b774778da7d6402a6f672361fa9dc"},
   {"file":"ids-1011641-1012836.jsonl","rows":200,"key_min":1011641,"key_max":1012836,"bytes":57509,"sha256":"28f1df110e9648682918e0eaccd78066006abf597d1987eee9f61a01dc5e3ae6"},
-  {"file":"ids-1012837-1013152.jsonl","rows":200,"key_min":1012837,"key_max":1013152,"bytes":57405,"sha256":"9d4990da50ae5007e71555e758f62fd9705835a9fc3b3938a10bed0506760bb1"},
+  {"file":"ids-1012837-1013152.jsonl","rows":200,"key_min":1012837,"key_max":1013152,"bytes":57409,"sha256":"772a560991c91ad617b1bad2fb5f53bb5160253d938874f0f5b93811a8f2d14e"},
   {"file":"ids-1013153-1013389.jsonl","rows":200,"key_min":1013153,"key_max":1013389,"bytes":57436,"sha256":"a1cba5c219715b6f5e1b5e8d84a14de8714fccf174fea7188161a7c53218ee97"},
   {"file":"ids-1013390-1013616.jsonl","rows":200,"key_min":1013390,"key_max":1013616,"bytes":57391,"sha256":"09a5f0a6f7ce6858fdca8975672b84ae161e7b730d62f8fe6b196b85c008b22a"},
-  {"file":"ids-1013617-1045413.jsonl","rows":200,"key_min":1013617,"key_max":1045413,"bytes":57241,"sha256":"017db82e1df5bf2183705d7f7ef89cdd6394aa4c8eeb1ee8c79c0f0b1256b14a"},
+  {"file":"ids-1013617-1045413.jsonl","rows":200,"key_min":1013617,"key_max":1045413,"bytes":57242,"sha256":"14ab54f63253607ded0317680e3aab28bf4c481eadb863f053ac8dd69512899a"},
   {"file":"ids-1045414-1045658.jsonl","rows":200,"key_min":1045414,"key_max":1045658,"bytes":58065,"sha256":"4a6a74700d275857179b720b6852fa13ee310c4219818fce264aa52e2da55296"},
-  {"file":"ids-1045659-1045902.jsonl","rows":200,"key_min":1045659,"key_max":1045902,"bytes":58054,"sha256":"21dfaaf0877d6bffa4e5edb16b741787727c323298adfa4dd3a0b1d879d859b8"},
-  {"file":"ids-1045903-1046121.jsonl","rows":171,"key_min":1045903,"key_max":1046121,"bytes":49701,"sha256":"6433fbadedb98b36a564d9c756296152b395ef3321aae00459907f95a38e90b6"}
+  {"file":"ids-1045659-1045902.jsonl","rows":200,"key_min":1045659,"key_max":1045902,"bytes":58059,"sha256":"7c3d21307093011d816b1216b515d8e42ea82f4cef960920a2013bd95a89c3f2"},
+  {"file":"ids-1045903-1046121.jsonl","rows":171,"key_min":1045903,"key_max":1046121,"bytes":49706,"sha256":"fa1007acee3db471a17bf15334a99a9d7ee2defb9504fbc84377608a17deeb49"}
  ]
 }

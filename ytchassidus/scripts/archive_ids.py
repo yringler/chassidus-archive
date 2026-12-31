@@ -4,7 +4,7 @@ reading any text.
 
     python3 -I ytchassidus/scripts/archive_ids.py
 
-Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers.json and
+Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers and
 archive_map.json, overrides/pieces.json (hand-made); unified/data/subjects, pieces, recordings, clusters and vocab/works.json; chasidut's
 archive_ids (the items a skipped copy is the same as) and its rules (ingest_rules.CR, read-only). Writes nothing outside
 data/.
@@ -52,7 +52,7 @@ SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourar
 LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
 SERIES_MAX = 400            # AGENTS.md: no list past 2 pages of 200; a larger playlist-speaker series is split by upload year
 
-COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'speaker_method', 'speaker_title',
+COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'speaker_method', 'co_speakers', 'speaker_title',
         'speaker_title_method', 'speaker_name', 'new_speaker'] + FACETS + [
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
@@ -199,7 +199,8 @@ def event_parts(rows, review, stats, chasidut, audio):
     copied = {r['same_as_id'] for r in rows if r['same_as_tier'] == 'A' and r['same_as_src'] == 'chasidut'}
     copies = {}
     for r in rows:
-        if 'genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and 'stub' not in r['quality']:
+        if 'genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and 'stub' not in r['quality'] \
+                and not r['co_speakers']:       # a joint evening is not the first speaker's own (HM and otzer give one each)
             keys = pairing.event_keys(r['unified_speaker_id'], r['cal'], r['taught_year'])
             if keys:
                 copies[r['key']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
@@ -207,7 +208,7 @@ def event_parts(rows, review, stats, chasidut, audio):
                for src in ('hm', 'otzer')}
     sources['chasidut'] = {}
     for k, c in chasidut.items():
-        if ('genre:farbrengen' in c['genre'] and (c['same_as_tier'] != 'A' or c['main_method']) and c['duration_s'] and k not in copied
+        if ('genre:farbrengen' in c['genre'] and not c['co_speakers'] and (c['same_as_tier'] != 'A' or c['main_method']) and c['duration_s'] and k not in copied
                 and not set(c['quality']) & set(CA.WEAK)):
             keys = pairing.event_keys(c['unified_speaker_id'], c['cal'], c['taught_year'])
             if keys:
@@ -526,7 +527,7 @@ def build():
         desc[d['n']].append(d['text'])
     audio = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'audio_pass'))}
     overlap = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
-    new_spk = {s['new_speaker']: s for s in read_json(os.path.join(DATA, 'new_speakers.json'))}
+    new_spk = {s['new_speaker']: s for s in shards.read_shards(os.path.join(DATA, 'new_speakers'))}
     # the channel's new teachers in unified (2026-12-21, unified/scripts/source_speakers.py): a row of their own
     # (`source_teacher`) or merged into an existing speaker (`source_teacher_merged`); held ones are not listed
     new_unified = {}
@@ -649,6 +650,8 @@ def build():
                 review.append((f'speaker_name_{"ambiguous" if why == "several_speakers" else "unmatched"}', f'{n}|{name}', name, []))
         if it.get('speakers_named'):
             review.append(('speaker_several', n, 'the title names speakers ' + ','.join(map(str, it['speakers_named'])), []))
+        # a joint title's other speakers (rules.py 4d), as unified ids; a teacher unified holds for review is left out
+        co = list(it.get('co_speakers') or []) + [new_unified[x][0] for x in it.get('co_new_speakers') or [] if x in new_unified]
         # series keys stay on the channel's own teacher number, so they do not move when unified adds the teacher
         spk_key = str(it['speaker_id']) if it['speaker_id'] is not None else (f'n{it["new_speaker"]}' if ns else '0')
 
@@ -853,7 +856,7 @@ def build():
             hems.append({'n': n, **hp})
         rows.append({
             'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'unified_speaker_method': spk_umethod,
-            'speaker_method': spk_method,
+            'speaker_method': spk_method, 'co_speakers': co,
             'speaker_title': stitle, 'speaker_title_method': stitle_method, 'speaker_name': stitle,
             'new_speaker': it['new_speaker'], **fac, 'subject_methods': sm, 'subject_method': smethod,
             'playlist_pn': pick[0] if pick else None, 'series_key': skey,

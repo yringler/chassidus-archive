@@ -12,13 +12,13 @@ The counts on each page are computed when the site is built, from the archive's 
 
 Each chapter has its text. Play a class there, and AI marks the place as the teacher reads. The text is the Neirot edition of 2023, through [Sefaria](https://www.sefaria.org/).
 
-## The study guide
+## The study guides
 
-The [study guide](/shaar-hayichud/guides/walters/) goes through every chapter phrase by phrase, with Rabbi Walters's translation, what he explains, his meshalim, questions and stories. AI wrote it from his classes, so check it against the class itself: every part opens the recording at its place. It is in English only.
+There are two [study guides](/shaar-hayichud/guides/), one from Rabbi Walters's classes and one from Rabbi Markel's, which are more advanced. Each goes through every chapter phrase by phrase, with the teacher's translation, what he explains, his meshalim, questions and stories. AI wrote them from the classes, so check them against the class itself: every part opens the recording at its place. They are in English only.
 
 ## Sources
 
-The classes of Rabbi Walters and Rabbi Markel, and the study guide, come from [Shaar HaYichud Resources](https://www.shaarhayichudresources.com/), and play from there. Reb Chaim Shalom's classes come from Otzer HaChassidus, video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. All rights stay with the teachers and the source sites.
+The classes of Rabbi Walters and Rabbi Markel, and the study guides, come from [Shaar HaYichud Resources](https://www.shaarhayichudresources.com/), and play from there. Reb Chaim Shalom's classes come from Otzer HaChassidus, video.chasidut.net and the @chassidus YouTube channel, through the archive's catalog. All rights stay with the teachers and the source sites.
 
 ## Find more
 

@@ -42,6 +42,13 @@ export class Ledger {
     sql.exec('CREATE INDEX IF NOT EXISTS uses_day ON uses (day)');
     sql.exec('CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, at INTEGER NOT NULL, body TEXT NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS reports (key TEXT PRIMARY KEY, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL)');
+    sql.exec('CREATE TABLE IF NOT EXISTS tally (what TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (what, day))');
+  }
+
+  /** Counts one more of something that everyone together may have `most` of in a day; false when they have had them. */
+  take(what: string, now: number, most: number): boolean {
+    if (most < 1) return false;
+    return [...this.#sql.exec('INSERT INTO tally (what, day, n) VALUES (?1, ?2, 1) ON CONFLICT (what, day) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n', what, day(now), most)].length > 0;
   }
 
   #sum(now: number, user: string | null): { month: number; day: number; userMonth: number; userDay: number } {
@@ -91,13 +98,13 @@ export class Ledger {
     this.#sql.exec('INSERT OR REPLACE INTO answers (key, at, body) VALUES (?, ?, ?)', key, now, body);
   }
 
-  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. False when it is not here. */
-  report(key: string, now: number, question: string): boolean {
+  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. The answer, or null when it is not here. */
+  report(key: string, now: number, question: string): string | null {
     const body = this.answer(key, now);
-    if (body === null) return false;
+    if (body === null) return null;
     this.#sql.exec('INSERT OR REPLACE INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', key, now, question, body);
     this.#sql.exec('DELETE FROM answers WHERE key = ?', key);
-    return true;
+    return body;
   }
 
   /** People whose account is gone: what they cost stays in the sums, without them. */
@@ -110,5 +117,6 @@ export class Ledger {
     this.#sql.exec('DELETE FROM answers WHERE at <= ?', now - KEEP_ANSWER);
     this.#sql.exec('DELETE FROM reports WHERE at <= ?', now - KEEP_REPORT);
     this.#sql.exec('UPDATE uses SET user = NULL WHERE user IS NOT NULL AND day < ?', day(now - KEEP_USER));
+    this.#sql.exec('DELETE FROM tally WHERE day < ?', day(now - KEEP_USER));
   }
 }

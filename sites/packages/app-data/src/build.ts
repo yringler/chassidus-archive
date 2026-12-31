@@ -9,15 +9,15 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { DATA_FILES } from '@tlt/data/types';
+import { DATA_FILES, LINE_GUIDES_FILE } from '@tlt/data/types';
 import { SOURCES, sourcesIn } from '@tlt/data/sources';
 import type {
-  AudioIndex, ClassRound, DetailChunk, FollowChapter, FollowVisit, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
+  AudioIndex, ClassRound, DetailChunk, FollowChapter, FollowVisit, LineClip, LineGuide, LineGuideChapter, Manifest, NoteSection, Piece, RecordingIndex, RecordingNotes, RetiredSeries, Series, Speaker, Subject, TextChapter, Unit,
 } from '@tlt/data/types';
 import { hebNum } from '@tlt/ui/lang';
 import { notice } from '@tlt/ui/notes';
 import {
-  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppContents, type AppGroup, type AppManifest, type AppNotes, type AppPlace, type AppRound, type AppStay, type AppTextNode,
+  APP_SCHEMA, type AppBook, type AppCatalog, type AppChapterText, type AppClip, type AppContents, type AppGroup, type AppGuide, type AppGuides, type AppManifest, type AppNotes, type AppPlace, type AppRound, type AppStay, type AppTextNode,
 } from './types';
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
@@ -37,6 +37,8 @@ export const closes = (id: string, size: number, cut: Cut): boolean =>
 const NOTES_CUT: Cut = { min: 12, max: 64, every: 20 };
 /** Bytes of text and places in a file, before compression. A chapter is never cut. */
 const TEXT_CUT: Cut = { min: 300_000, max: 900_000, every: 4 };
+/** The same of study guides. */
+const GUIDE_CUT: Cut = { min: 200_000, max: 500_000, every: 2 };
 
 /**
  * Uploads that are no class: Heichal Menachem's site has three sample sound files (`sample-15s.mp3`, `sample-9s.mp3`,
@@ -183,6 +185,31 @@ export function staysOf(sec: string, visits: FollowChapter['classes'][number]['v
   });
 }
 
+/** A teacher's study guide of a chapter. `lines`: the ids of the chapter's lines; `has`: whether the catalog has a recording. */
+export function guideOf(speaker: number, c: LineGuideChapter, lines: ReadonlySet<string>, has: (id: string) => boolean): AppGuide {
+  const classes: (readonly [string, number | null, number | null, string | null])[] = c.classes.map((k) => [k.id, k.s, k.e, k.on]);
+  const n = new Map(classes.map(([id], i) => [id, i]));
+  const clip = (a: LineClip): AppClip => {
+    if (!n.has(a.id)) n.set(a.id, classes.push([a.id, null, null, null]) - 1);
+    return [n.get(a.id)!, a.s, a.e];
+  };
+  const sections = c.sections.map((s) => ({
+    title: s.title, summary: s.summary,
+    passages: s.passages.map((p) => {
+      const lost = [...p.lines, ...p.phrases.flatMap((x) => x.lines)].find((l) => !lines.has(l));
+      if (lost) throw new Error(`${c.sec}: its study guide is on the line ${lost}, which is not in its text`);
+      return {
+        lines: p.lines, ...(p.skip ? { skip: p.skip } : {}),
+        ...(p.phrases.length ? { phrases: p.phrases.map((x) => (x.at ? [x.he, x.lines, x.en ?? '', clip(x.at)] as const : x.en ? [x.he, x.lines, x.en] as const : [x.he, x.lines] as const)) } : {}),
+        blocks: p.blocks.map((b) => ({ ...b, audio: b.audio.map(clip) })),
+      };
+    }),
+  }));
+  const gone = classes.find(([id]) => !has(id));
+  if (gone) throw new Error(`${c.sec}: its study guide has the class ${gone[0]}, which is not in the catalog`);
+  return { speaker, title: c.title, overview: c.overview, classes, sections };
+}
+
 /** The contents of a book: its chapters under the parts, and in the Rambam the halachos, that the data files them under. */
 export function contentsOf(book: string, chapters: readonly FollowChapter[], subjects: readonly Subject[], place: (sec: string) => AppPlace): AppBook {
   const bySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -287,6 +314,19 @@ export function build(data: string, notes: string, texts: string, out: string): 
   const firstOf = (k: FollowChapter['classes'][number]): number => Math.min(...k.visits.map((v) => v.s));
   for (const c of [...byBook.values()].flat()) for (const k of c.classes) start.set(k.o, Math.min(start.get(k.o) ?? Infinity, firstOf(k)));
   const contents: AppContents = { books: [] };
+  // The study guides that are on the lines of a chapter, the teachers in the order the source has them.
+  const lineGuides = existsSync(join(data, LINE_GUIDES_FILE)) ? v1<LineGuide[]>(LINE_GUIDES_FILE) : [];
+  const ids = new Set(catalog.recordings.id);
+  const words = notice({ map: false, rough: false });
+  let guidePacks = 0;
+  let guided: Record<string, AppGuides> = {};
+  let guidedSize = 0;
+  const closeGuides = (): void => {
+    if (guidedSize === 0) return;
+    write(`guides/${guidePacks++}.json`, guided);
+    guided = {};
+    guidedSize = 0;
+  };
   let textPacks = 0;
   let open: Record<string, AppChapterText> = {};
   let size = 0;
@@ -313,17 +353,25 @@ export function build(data: string, notes: string, texts: string, out: string): 
       const value: AppChapterText = { lines: text.lines.map(lineOf), stays };
       open[c.sec] = value;
       size += Buffer.byteLength(JSON.stringify(value));
+      const guides = lineGuides.flatMap((g) => g.chapters.filter((k) => k.sec === c.sec).map((k) => guideOf(g.speaker_id, k, new Set(text.lines.map((l) => l.id)), (id) => ids.has(id))));
+      const guidesIn = guides.length ? { guides: guidePacks } : {};
+      if (guides.length) {
+        guided[c.sec] = { notice: [`${words.lead[0]} ${words.full[0]}`, `${words.lead[1]} ${words.full[1]}`], guides };
+        guidedSize += Buffer.byteLength(JSON.stringify(guided[c.sec]));
+        if (closes(c.sec, guidedSize, GUIDE_CUT)) closeGuides();
+      }
       const over = c.classes.flatMap((k) => (k.role === 'runs_on' && k.on && at.has(k.o) ? [[at.get(k.o)!, k.on] as const] : []));
       places.set(c.sec, {
         pack: textPacks, classes: here.map(({ i }) => i),
         opens: c.classes.flatMap((k) => (at.has(k.o) && firstOf(k) === start.get(k.o) ? [at.get(k.o)!] : [])),
-        ...(over.length ? { over } : {}),
+        ...(over.length ? { over } : {}), ...guidesIn,
       });
       if (closes(c.sec, size, TEXT_CUT)) closeText();
     }
     contents.books.push(contentsOf(book, chapters, d.subjects, (sec) => places.get(sec)!));
   }
   closeText();
+  closeGuides();
 
   write('contents.json', contents);
   write('catalog.json', catalog);

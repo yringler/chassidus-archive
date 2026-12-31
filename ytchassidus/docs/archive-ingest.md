@@ -348,7 +348,7 @@ YouTube adds machine-dubbed audio to some videos. Such a video has no plain form
 **Found so far.** All of them were taken before the rule:
 
 - @chassidus, six: 11359, 11366, 11367, 11369, 11370, 11371. All have the original track since 2026-12-30.
-- @rabbidalfin2301, sixteen, found 2026-12-30: n 2226–2232, 2236, 2237, 2239–2241, 2243, 2244, 2246, 2247. **Still the dub.** The language detector heard Indonesian in fifteen and Japanese in one (2228), at 0.98 or more in every window. Their languages in the archive came from that audio, so check them again once it is replaced (661693725949, 1007831317264 and 200830764934 say `he`).
+- @rabbidalfin2301, sixteen, found 2026-12-30: n 2226–2232, 2236, 2237, 2239–2241, 2243, 2244, 2246, 2247. All have the original track since the same day. The language detector heard Indonesian in fifteen and Japanese in one (2228), at 0.98 or more in every window. Their languages had come from that audio (three said `he`); they are `en` now, by the teacher, the titles and YouTube's own tag of the original track, until a transcript says more.
 
 The same detector finds no other: of all recordings it heard, the only others with one foreign language in every window are nigunim and two Yiddish classes.
 
@@ -356,4 +356,4 @@ The same detector finds no other: of all recordings it heard, the only others wi
 
 `yt-dlp -f "ba[format_note*=original][abr<=100]/ba[format_note*=original]" -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"`
 
-It fails where no track is marked original; don't add a fallback, look at `yt-dlp -F` and ask. Then `python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE`, with the language the class is taught in (@chassidus only for now).
+It fails where no track is marked original; don't add a fallback, look at `yt-dlp -F` and ask. Then `python ytchassidus/scripts/replace_audio.py --lang eng --backup DIR --apply N=FILE`, with the language the class is taught in, and `--project NAME` for another channel (which also compares the new audio with the archive).

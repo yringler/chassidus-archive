@@ -57,6 +57,7 @@ final class BookChapter {
     required this.recordings,
     required this.opens,
     this.over = const {},
+    this.guidesPack,
   });
 
   /// Permanent, and unique among all the books' chapters.
@@ -79,6 +80,9 @@ final class BookChapter {
   /// Of [recordings], those that are on another chapter (by its [id]), the one
   /// before or after this: they go on into this one, or finish it first.
   final Map<int, String> over;
+
+  /// The file its study guides are in, or null when it has none.
+  final int? guidesPack;
 }
 
 /// A chapter's words, and when each class reads them.

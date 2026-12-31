@@ -40,6 +40,9 @@ test('what is near in meaning comes first, and an answer plays its sources', asy
     if (r.request().method() === 'POST') sent.push(r.request().postDataJSON());
     return r.fulfill({ json: { ok: true }, headers: cors });
   });
+  await expect(box.getByText('Notice anything off')).toBeVisible();
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', /^mailto:admin@.*happy/);
+  if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/report.png` });
   await box.getByRole('button', { name: 'Report this answer' }).click();
   await expect(box.getByText('Reported. Thank you.')).toBeVisible();
   expect(sent).toEqual([{ q: expect.stringContaining('happy'), key: 'k1' }]);
@@ -55,12 +58,29 @@ test('signed out: a way to sign in that comes back to the search', async ({ page
   expect(new URL(new URL(href!).searchParams.get('to')!).searchParams.get('q')).toContain('happy');
 });
 
-test('used up: says until when, and the search goes on', async ({ page }) => {
-  await worker(page, { hits: await near(page), status: { why: 'month', signed_in: true, left: { day: 5, month: 30 } } });
-  await page.goto(Q);
-  await expect(page.getByText(/They are back on \w+ 1\./)).toBeVisible();
-  await expect(page.locator('li.cls').first()).toBeVisible();
-});
+for (const [why, says] of [
+  ['day', /^Today’s AI answers are used up.*everyone together/],
+  ['month', /^This month’s AI answers are used up.*everyone together/],
+  ['user_day', /^You have used all your AI answers for today/],
+  ['user_month', /^You have used all your AI answers for this month/],
+] as const)
+  test(`used up (${why}): says why and until when, points to one's own AI, and the search goes on`, async ({ page }) => {
+    await worker(page, { hits: await near(page), status: { why, signed_in: true, left: { day: 0, month: 0 } } });
+    await page.goto(Q);
+    const box = page.getByTestId('answer');
+    await expect(box.getByText(says)).toBeVisible();
+    await expect(box.getByText(/There will be more from \w+ \d+.* at \d+:00/)).toBeVisible();
+    await expect(box.getByRole('link', { name: 'How to connect it' })).toHaveAttribute('href', /\/ai$/);
+    // Only a budget that everyone shares is something that support pays for.
+    const help = box.getByRole('link', { name: 'Help pay for more' });
+    if (why === 'day' || why === 'month') await expect(help).toHaveAttribute('href', /\/support$/);
+    else await expect(help).toHaveCount(0);
+    await expect(page.locator('li.cls').first()).toBeVisible();
+    if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/out-${why}.png` });
+    // The family app opens no AI's site, and asks for no money.
+    await page.evaluate(() => document.documentElement.classList.add('tlt-family'));
+    await expect(box.getByRole('link')).toHaveCount(0);
+  });
 
 test('without the Worker the search is by words, with no answers and no error', async ({ page }) => {
   await worker(page, { hits: null });
@@ -68,4 +88,22 @@ test('without the Worker the search is by words, with no answers and no error', 
   await expect(page.locator('li.cls').first()).toBeVisible();
   await expect(page.getByText('Nearest in meaning first')).toHaveCount(0);
   await expect(page.getByTestId('answer')).toHaveCount(0);
+});
+
+test('says how much can be searched inside so far, and how to help', async ({ page }) => {
+  await page.route('**/notes/v1/search/index.json**', async (r) => {
+    const x = (await (await r.fetch()).json()) as { ids: string[] };
+    await r.fulfill({ json: { ...x, of: x.ids.length * 4 } });
+  });
+  await worker(page, { hits: await near(page) });
+  await page.goto('/search');
+  const box = page.getByTestId('search-cover');
+  await expect(box).toContainText('recordings so far (25%)');
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', 'mailto:admin@torahlearningtools.com');
+  await expect(box.getByRole('link', { name: 'Help it go faster' })).toBeVisible();
+  if (process.env['SHOTS']) await page.screenshot({ path: `${process.env['SHOTS']}/cover.png` });
+  // With a search on the page, one line of it is enough.
+  await page.goto(Q);
+  await expect(box).toContainText('(25%)');
+  await expect(box.getByRole('link')).toHaveCount(0);
 });

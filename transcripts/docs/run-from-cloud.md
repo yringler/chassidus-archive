@@ -4,7 +4,20 @@ For the owner (first part) and for the cloud session that carries the run (secon
 
 **What happens.** Rented computers with GPUs (Vast.ai) transcribe the archive's recordings. A small program, the *controller*, runs in the cloud session: it rents them, gives them work, checks each transcript, puts it in the public storage (R2) and gives the computers back. Everything it needs to know is kept in R2, so the session can fall asleep, crash or be replaced at any moment. The computers go on by themselves for up to 6 hours and end by themselves; the next start collects what they did.
 
-**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known. **Third run, `yk`:** R' Yoel Kahn's chazaras (`yoelchazara/`, added after `r1` began): 189 recordings, 167 hours, 41 of them heard by both the Hebrew and the Yiddish model, well under $1 **[E]**. It starts after `hm` has ended: one controller holds the runs at a time.
+**First run, `r1`:** everything except HM: 27,622 recordings, 19,059 hours (the 187 transcripts made while testing are among them and are not done again), about $16–21 and 14–17 hours of work **[E]**. **Second run, `hm`:** HM, 12,403 hours, about $11–14 **[E]**, once its languages are known. **Third run, `yk`:** R' Yoel Kahn's chazaras (`yoelchazara/`, added after `r1` began): 189 recordings, 167 hours, 41 of them heard by both the Hebrew and the Yiddish model, well under $1 **[E]**. It starts after `hm` has ended: one controller holds the runs at a time. (The owner decided on 2026-12-23 not to start `yk`: the Yiddish model's text is not good enough to use.)
+
+**Any time after, `new`:** whatever has no transcript by its own language's model: sources added since, files an earlier run set aside, and recordings whose language was corrected after they were transcribed. `python3 -P transcripts/scripts/vast/bulk_queue.py missing` counts it by source. Add `--langs he,en` to that, and to the first `go`, to leave Yiddish out. On 2026-12-30:
+
+| | Recordings | Hours to transcribe | Cost at $0.84–0.88 per 1,000 h (what `r1` and `hm` cost) |
+|---|---|---|---|
+| everything | 5,412 | 4,858 | $4.10–4.30 |
+| Hebrew, English and the 225 with no known language | 3,204 | 2,746 | $2.30–2.45 |
+
+Of the 5,412, 4,853 are from the seven copied Drives and channels, 189 are `yk`, and 427 (any source) have only a transcript in another language. A recording with no known language is heard by both models, so its hours count twice.
+
+**What happened (2026-12-30, 11:19 AM to 9:14 PM New York time).** Run `new`: 5,628 transcripts of 4,856 hours for $5.34 ($1.10 per 1,000 hours: the session slept between check-ins, and five short-lived computers each paid for their start). Set aside, "no text": `cn:49`, `cn:84`, `cn:12911` (the audio files are stubs of 4 to 109 KB; `cn:12911`'s audio was then made from the source's video, `chasidut/docs/r2.md`, and transcribed on 2026-12-31 in run `deitch`, $0.01), `dr:202302533278` (1 s), `dr:373343173888` (11 s) and `dr:755773532858` (67 minutes, and the two minutes checked are digital silence). The files run `r1` could not decode are done. Run `dub`: 22 videos whose machine dub was replaced, English, $0.02; `new` had already heard 15 of them as the dub, and those 29 transcripts are in R2 but not in `data/files/`. Run `rest`: 28 recordings whose language the new transcripts changed.
+
+The owner allowed the credentials to be made in the cloud session itself, from the environment's `VAST_API_KEY` and R2 keys.
 
 ## For the owner
 
@@ -73,7 +86,7 @@ python3 transcripts/scripts/vast/cloud.py stop       # end the run now
 python3 transcripts/scripts/vast/cloud.py cleanup    # after the end
 ```
 
-Add `--run hm` to each for the second run, `--run yk` for the third; without it they mean `r1`. In step 4, put the run's name where it says `r1`.
+Add `--run hm` to each for the second run, `--run yk` for the third, `--run new` for what is still missing; without it they mean `r1`. In step 4, put the run's name where it says `r1`.
 
 ### Limits you never pass
 
@@ -126,6 +139,10 @@ What was printed is also in `~/transcripts-run.log`.
 3. Open a pull request with the session's GitHub tools. In it: hours and files published, files set aside, cost, and cost per 1,000 hours, all from `status`. Do not merge it.
 4. `cleanup`: deletes the run's scratch folder in R2. Only after step 2, and only when the run is `finished`: the scratch folder is what a stopped run goes on from.
 5. Tell the owner: the pull request, the cost, what was set aside, and that he should now make his backup and remove the secret.
+
+### Audio that was replaced
+
+A published transcript is never written over, and a recording that has one counts as done. When the audio at an address was replaced (YouTube's machine dubs, 2026-12-30), give the run a queue of its own and a second file name: `TRANSCRIPTS_TAKE=2 python3 transcripts/scripts/vast/cloud.py go --run dub --queue FILE`. Keep the variable on every `go` of that run. The new files end in `-take2`; readers take the newest in the recording's language. If Cloudflare may still hold the old audio, add a query string to the queue's URLs and compare `audio_bytes` in `data/files/` with the source's table.
 
 ## How it stays safe
 

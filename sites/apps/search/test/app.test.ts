@@ -80,7 +80,12 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     release: vi.fn(async () => {}),
     answer: async (k: string) => stored.get(k) ?? null,
     keep: async (k: string, _: number, b: string) => void stored.set(k, b),
-    report: vi.fn(async (k: string) => stored.delete(k)),
+    report: vi.fn(async (k: string) => {
+      const body = stored.get(k) ?? null;
+      stored.delete(k);
+      return body;
+    }),
+    take: vi.fn(async () => true),
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {
@@ -89,14 +94,19 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     write: vi.fn(async (): Promise<Written> => over.written ?? { ok: true, text: 'Joy breaks walls [1].', usage: { input_tokens: 100, output_tokens: 20 }, end: 'end_turn' }),
     file: vi.fn(async () => new Response(JSON.stringify(n))),
     cache: { get: async (k: string) => cached.get(k)?.clone(), put: async (k: string, r: Response) => void cached.set(k, r) },
+    finder: async () => { throw new Error('not here'); },
+    texts: async () => { throw new Error('not here'); },
+    taught: async () => [],
     waitUntil: () => {},
     now: () => 0,
   } satisfies Deps;
+  const tellUs = vi.fn(async (_: { subject: string; text: string }): Promise<void> => {});
   const env: Env = {
     INDEX: { query: async () => ({ matches: (over.matches ?? [{ id: id!, score: 0.8 }]).map((m) => ({ ...m, metadata })) }) },
     RATE: { limit: async () => ({ success: true }) },
-    ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u' } : null },
-    NOTES_BASE: 'https://x/notes/', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
+    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', MCP_GUIDE: 'https://x/ai',
+    ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u', email: 'U@example.org' } : null, tellUs },
+    NOTES_BASE: 'https://x/notes/', ANSWERS: 'on', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
     ...over.env,
   };
   const call = async (path: string, init: RequestInit = {}) => {
@@ -104,7 +114,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     return { status: r.status, headers: r.headers, body: (await r.json().catch(() => null)) as Record<string, unknown> };
   };
   const ask = (q: string, headers: Record<string, string> = { authorization: 'Bearer t' }) => call('/v1/answers', { method: 'POST', headers, body: JSON.stringify({ q }) });
-  return { deps, books, call, ask, id: id! };
+  return { deps, books, tellUs, call, ask, id: id! };
 }
 
 describe('GET /v1/search', () => {
@@ -142,7 +152,7 @@ describe('answers', () => {
     expect(books.reserve).toHaveBeenCalledTimes(1);
   });
   it('can be reported by someone signed in, and are then written anew', async () => {
-    const { ask, call, books, deps } = setup();
+    const { ask, call, books, deps, tellUs } = setup();
     const { key } = (await ask('How do I find joy?')).body;
     const report = (headers: Record<string, string>, body: unknown) => call('/v1/reports', { method: 'POST', headers, body: JSON.stringify(body) });
     expect((await report({}, { q: 'How do I find joy?', key })).status).toBe(401);
@@ -152,6 +162,14 @@ describe('answers', () => {
     vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
     expect(await report({ authorization: 'Bearer t' }, { q: 'How do I find joy?', key })).toMatchObject({ status: 200, body: { ok: true } });
     expect(books.report).toHaveBeenCalledWith(key, 0, 'How do I find joy?');
+    // Emailed at once, with the question, the answer, its sources and the switch.
+    await vi.waitFor(() => expect(tellUs).toHaveBeenCalledTimes(1));
+    const mail = tellUs.mock.calls[0]![0];
+    expect(mail.subject).toContain('How do I find joy?');
+    for (const x of ['Question: How do I find joy?', 'Joy breaks walls [1]', '\n\n[1] ', 'ANSWERS to off']) expect(mail.text).toContain(x);
+    // Reported again, it is no longer there: no second email.
+    expect((await report({ authorization: 'Bearer t' }, { q: 'How do I find joy?', key })).status).toBe(200);
+    expect(tellUs).toHaveBeenCalledTimes(1);
     await ask('How do I find joy?');
     expect(deps.write).toHaveBeenCalledTimes(2);
   });
@@ -189,7 +207,24 @@ describe('answers', () => {
   });
   it('are off without a key or without the sign-in', async () => {
     expect((await setup({ env: { ANTHROPIC_API_KEY: '' } }).ask('joy?')).status).toBe(503);
-    expect((await setup({ env: { ACCOUNTS: { whoIs: async () => { throw new Error('down'); } } } }).ask('joy?')).status).toBe(503);
+    for (const ANSWERS of ['off', '', 'true']) {
+      const { ask, call, deps } = setup({ env: { ANSWERS } });
+      expect((await ask('joy?')).status).toBe(503);
+      expect((await call('/v1/answers')).status).toBe(503);
+      expect(deps.write).not.toHaveBeenCalled();
+      expect((await call('/v1/search?q=joy')).status).toBe(200);
+    }
+    expect((await setup({ env: { ACCOUNTS: { whoIs: async () => { throw new Error('down'); }, tellUs: async () => {} } } }).ask('joy?')).status).toBe(503);
+  });
+  it('can be open to named accounts only, to try them', async () => {
+    const status = (over: Partial<Env>, headers: Record<string, string> = {}) => setup({ env: over }).call('/v1/answers', { headers });
+    const signedIn = { authorization: 'Bearer t' };
+    expect((await status({ ANSWERS: 'x@example.org, u@example.org' }, signedIn)).status).toBe(200);
+    expect((await setup({ env: { ANSWERS: 'u@example.org' } }).ask('How do I find joy?')).status).toBe(200);
+    // Everyone else is told what they are told when there are none.
+    expect(await status({ ANSWERS: 'u@example.org' })).toMatchObject({ status: 503, body: { error: 'off' } });
+    expect((await status({ ANSWERS: 'x@example.org' }, signedIn)).status).toBe(503);
+    expect((await setup({ env: { ANSWERS: 'x@example.org' } }).ask('How do I find joy?')).status).toBe(503);
   });
   it('tell whether there are any now', async () => {
     expect((await setup().call('/v1/answers')).body).toEqual({ why: null, signed_in: false });
