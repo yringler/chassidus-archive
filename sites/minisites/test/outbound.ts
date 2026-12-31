@@ -24,8 +24,8 @@ const SITES = join(ROOT, 'minisites/sites');
 const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
 /** An address of the study guides (annotations/docs/guides.md, "Publishing"). */
 const GUIDE = /^\/[^/]+\/guides\//;
-/** The page that gathers the study aids, and a maamar's passages side by side: a build without the class notes has neither. */
-const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\//;
+/** The page that gathers the study aids, a maamar's passages side by side, the stories told inside classes: a build without the class notes has none. */
+const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\/|\/stories\/told$/;
 const known = new Set(Object.values(SITE.sites).flatMap((s) => [s.host, ...s.aliases]));
 const archiveHost = SITE.sites.archive.host;
 
