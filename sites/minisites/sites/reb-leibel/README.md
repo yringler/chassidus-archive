@@ -21,7 +21,7 @@ Build: `npm run build:mini -- --site reb-leibel` (in `sites/`).
 | `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | board of his sefarim; a sefer with a page of its own links there, the rest to a shelf |
 | `/sefarim/tanya/` … `/:n/` | `site:toc`, `site:section` | Tanya by chapter (chapters as a compact grid) |
 | `/sefarim/samach-vav/` | `site:grouped` (`hemshech`) | the 42-maamar strip, his classes by maamar in hemshech order |
-| `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` (`piece`) | by maamar |
+| `/sefarim/sefer-hamaamarim-rashab/`, `/sefer-hamaamarim-rayatz/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` (`piece`) | by maamar |
 | `/sefarim/kuntres-*/` | `site:grouped` (`unit`) | by class |
 | `/hayom-yom/`, `/:month/` | `site:hayomyom` | his 781 daily Hayom Yom classes by month and day: `../_lib/daily.ts`, shared with yomi and farkash |
 | `/parsha/`, `/year/`, `/more/` | `site:grouped` (`parsha`, `cal`, `unit`) | classes on no sefer |

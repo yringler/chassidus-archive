@@ -74,8 +74,8 @@ const NUMERIC_COLUMNS = new Set(['duration_s', 'part_no', 'speaker_id']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
 /** The sources every site selects from unless its `select` names `sources` (the owner's decision). */
-export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin'];
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin']);
+export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud'];
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus', 'yoelchazara', 'mayonei', 'heichalmonsey', 'alperowitz', 'klyne', 'greenwald', 'kaplan', 'dalfin', 'emunas', 'shaarhayichud']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {

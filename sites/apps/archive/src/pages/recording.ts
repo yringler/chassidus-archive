@@ -152,7 +152,8 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail, line = ''): { html: 
   const { pb, track } = trackOf(model, ctx, r, next, prev);
   const first = pb.sources[0];
   const meta: string[] = [];
-  if (first) meta.push(`<span>${srcUi(ctx, first.src, 'Playing from ', 'מושמע מ')}</span>`);
+  // a linked source plays from its own host, which the audio policy counts with ours (../../../../../linked/README.md)
+  if (first) meta.push(`<span>${srcUi(ctx, r.src === 'emunas' || r.src === 'shaarhayichud' ? r.src : first.src, 'Playing from ', 'מושמע מ')}</span>`);
   if (first && pb.download)
     // Audio is on other hosts, where browsers ignore `download`: a new tab keeps this page (and its player) open.
     meta.push(`<a href="${ctx.esc(first.url)}" download target="_blank" rel="noopener">${ctx.ui(...S.download)}</a>`);
@@ -392,6 +393,13 @@ function notes(ctx: Ctx, r: RecordingDetail): string {
   return `<section><h2 id="notes-h">${ctx.ui('Notes', 'הערות')}</h2>${[...new Set(n)].map((x) => `<p class="note">${ctx.ui(...x)}</p>`).join('')}</section>`;
 }
 
+/** A joint class: ", with <the others its title names>". A speaker with no class of his own has no page, so only his name. */
+function coSpeakers(ctx: Ctx, model: Model, r: RecordingDetail): string {
+  const others = (r.co_speakers ?? []).map((id) => model.speaker(id)).filter((s) => s !== undefined);
+  if (!others.length) return '';
+  return `${ctx.ui(', with ', ', עם ')}${others.map((s) => (s.recordings > 0 ? ctx.link(s) : ctx.label(s))).join(', ')}`;
+}
+
 export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path: string): string {
   const sp = model.speaker(r.speaker_id);
   const canon = r.cluster && !r.canonical ? model.recording(r.cluster.canonical) : undefined;
@@ -401,7 +409,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     `<h1${n ? ' class="cn-h1"' : ''} dir="${/[\u05d0-\u05ea]/.test(r.title) && r.l !== 'en' ? 'rtl' : 'ltr'}">${ctx.label(r)}</h1>` +
     `<p class="lede">` +
     (r.part_no !== null ? `<span>${ctx.ui(...S.part)} ${r.part_no}</span>` : '') +
-    `<span>${sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker)}</span>` +
+    `<span>${sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker)}${coSpeakers(ctx, model, r)}</span>` +
     `</p>`;
   const teach = ctx.chips(r, { grouped: true });
   const z = zichronosBlock(ctx, model, r);

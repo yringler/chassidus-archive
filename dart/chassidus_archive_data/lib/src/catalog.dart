@@ -3,7 +3,6 @@ import 'bilingual.dart';
 /// The classes and everything they are filed under.
 final class ArchiveCatalog {
   ArchiveCatalog({
-    required this.build,
     required this.subjects,
     required this.speakers,
     required this.groups,
@@ -13,15 +12,12 @@ final class ArchiveCatalog {
     this.movedGroups = const {},
   });
 
-  /// Which build of the archive's data this is.
-  final String build;
-
   final List<Subject> subjects;
   final List<Speaker> speakers;
   final List<RecordingGroup> groups;
 
   /// Each distinct recording once. A recording's place in this list is what
-  /// the other files name it by; it changes from version to version, and
+  /// the other files name it by; it changes from build to build, and
   /// [Recording.id] does not.
   final List<Recording> recordings;
 
@@ -143,7 +139,7 @@ final class Recording {
     required this.notesPack,
   });
 
-  /// Its place in [ArchiveCatalog.recordings]: this version's only.
+  /// Its place in [ArchiveCatalog.recordings]: this build's only.
   final int index;
 
   /// Permanent.

@@ -12,7 +12,7 @@ From the monorepo root, on the owner's computer: watch pages and audio need a ho
 |---|---|---|---|---|
 | 1 | `python ytchassidus/scripts/fetch.py update` | the 3 tabs in full (~450 listing pages) + every playlist that is new or holds one of the 300 newest committed videos (~35 in 2026-12) | ~5 min | `raw/update/` |
 | | … or `fetch.py update --full-lists` (every playlist) | + ~490 playlist listings | ~45 min | |
-| 2 | `python ytchassidus/scripts/build.py update` | none | ~20 s | `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers.json`, `summary.json`, `sync_state.json` (with the shared scrape point `last_capture`) |
+| 2 | `python ytchassidus/scripts/build.py update` | none | ~20 s | `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers/`, `summary.json`, `sync_state.json` (with the shared scrape point `last_capture`) |
 | 3 | `python ytchassidus/scripts/overlap.py` | none | ~40 s | `data/overlap_items/` (new videos get rows), `overlap.json`, `overlap_strata.json` |
 | 4 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox --dry-run` | none | seconds | prints how many videos are left: should be the new ones |
 | 5 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox` | 1 watch page + audio per new video; no archive requests (not compared, below) | ~20 s a video | R2 `ytchassidus/staging/`, `data/audio_pass/`, `data/audio_checks*`, `raw/yt_meta/` |
@@ -65,7 +65,7 @@ New videos are **not compared** with the archive (owner, 2026-12-20): a video up
 
 ## Removed videos stay in the data
 
-A video the channel no longer lists keeps its row with `status: removed` and `removed_seen`. Its other fields stay as last seen, and its mp3 stays in R2, so the row explains that copy. Counts in `summary.json`, `new_speakers.json` and `playlists/` are over live rows only; `summary.items_removed` counts the rest. A consumer that links to YouTube must check `status`.
+A video the channel no longer lists keeps its row with `status: removed` and `removed_seen`. Its other fields stay as last seen, and its mp3 stays in R2, so the row explains that copy. Counts in `summary.json`, `new_speakers/` and `playlists/` are over live rows only; `summary.items_removed` counts the rest. A consumer that links to YouTube must check `status`.
 
 ## History columns
 

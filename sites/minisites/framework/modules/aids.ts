@@ -48,8 +48,8 @@ export function aidRows(ctx: SiteCtx, aids: readonly AidOf[]): string {
     const away = ctx.base !== '/maamarim' && a.href.startsWith(MAAMARIM);
     const name = bi(`${a.name[0]}${of ? `: ${of[0]}` : ''}${away ? IN_MAAMARIM[0] : ''}`, `${a.name[1]}${of ? `: ${of[1]}` : ''}${away ? IN_MAAMARIM[1] : ''}`);
     // The text is the sefer's own, so it has no tag, and its line, which says what the page does, stays on a phone. So does
-    // the line of a guide on another teacher's page: it says whose guide it is.
-    const keep = a.kind === 'text' || (a.kind === 'guide' && ctx.site.group === 'voices' && !a.href.startsWith(`${ctx.base}/`));
+    // the line of a guide on another teacher's page, or beside another guide: it says whose guide it is.
+    const keep = a.kind === 'text' || (a.kind === 'guide' && ((ctx.site.group === 'voices' && !a.href.startsWith(`${ctx.base}/`)) || aids.filter((x) => x.aid.kind === 'guide' && x.of?.[0] === of?.[0]).length > 1));
     return `<li><a href="${esc(a.href)}"><span class="ms-aid-n">${name}${a.kind === 'text' ? '' : AI_TAG}</span><span class="ms-aid-l${keep ? '' : ' ms-aid-w'}">${bi(a.line[0], a.line[1])}</span></a></li>`;
   };
   return `<style>${CSS}</style><ul class="ms-aids">${aids.map(row).join('')}</ul>`;

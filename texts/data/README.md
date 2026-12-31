@@ -97,6 +97,8 @@
 
 `version_he` in `manifest.json` is the name of the edition in Hebrew. `maamarim` there is a list when the table is in several files.
 
+`shaar_hayichud_mitteler-chapters.jsonl`: Shaar HaYichud, one row a chapter with the same fields, made by `shaarhayichud/scripts/text.py` from the package of a linked source. A paragraph is a line of that source, with its permanent id. The places are in [../../shaarhayichud/data/follow/](../../shaarhayichud/data/README.md).
+
 `follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for the other books too.
 
 Not included: the title page, the approbations and the compiler's foreword.

@@ -1,6 +1,6 @@
 /** Search inside classes: what the index is built from, and what a search finds. The texts here are invented. */
-import { describe, expect, it } from 'vitest';
-import { NotesSearch, buildNotesSearch, entriesOf, searchWords, sortClasses } from '../src/notes-search';
+import { describe, expect, it, vi } from 'vitest';
+import { NotesSearch, blend, buildNotesSearch, entriesOf, searchWords, sortClasses } from '../src/notes-search';
 import type { NoteMoment, RecordingNotes, TextPair } from '../src/types';
 
 const moment = (s: number, title: TextPair, alone: boolean): NoteMoment =>
@@ -35,12 +35,24 @@ describe('search inside classes', () => {
     const ids = async (q: string) => (await search.find(q)).classes.map((c) => [c.id, c.hits.map((h) => h.i)]);
     expect(await ids('oil olives')).toEqual([['lamp', [3]]]);
     expect(await ids('jug broken')).toEqual([['lamp', [3]]]);
-    expect(await ids('oil window')).toEqual([]);
+    expect(await ids('what is the oil')).toEqual(await ids('oil'));      // little words are passed over
+    expect(await ids('window xylophone')).toEqual([['short', [0]]]);
     expect((await search.find('lamp')).total).toBe(3);                    // "lamps" too
     expect((await search.find('lamp')).classes.find((c) => c.id === 'lamp')!.hits).toEqual([{ i: 0, kind: 'ask', title: true }, { i: 3, kind: 'part', title: false }]);
     expect(await ids('שמן')).toEqual([]);                                  // "השמן" only: the bare word stands nowhere
     expect(await ids('פתילה')).toEqual([['lamp', [2]], ['short', [0]]]);   // "הפתילה" too
     expect((await search.find('a')).words).toEqual([]);
+  });
+
+  it('gives what has the most of the words when nothing has them all, a rare word first', async () => {
+    const { search } = open([lamp, short]);
+    const r = await search.find('lamp jug window');
+    expect(r.partial).toBe(true);
+    expect(r.classes.map((c) => c.id)).toEqual(['short']);                 // the others have too little of it
+    expect((await search.find('oil window')).classes.map((c) => c.id).sort()).toEqual(['lamp', 'short']);
+    expect(r.total).toBe(r.classes.reduce((a, c) => a + c.hits.length, 0));
+    expect((await search.find('oil olives')).partial).toBe(false);
+    expect((await search.find('xylophone zebra'))).toMatchObject({ classes: [], total: 0 });
   });
 
   it('gives the same as reading every entry, over many shards, and passes over common words', async () => {
@@ -61,6 +73,47 @@ describe('search inside classes', () => {
       expect(got.total).toBe(want.length);
     }
     expect(asked.length).toBeLessThanOrEqual(1 + index.first.length);
+  });
+
+  describe('blend', () => {
+    const n = new Map([['a', 9], ['b', 9], ['c', 2]]);
+    const hit = (i: number, title = false, score?: number) => ({ i, kind: 'part' as const, title, ...(score === undefined ? {} : { score }) });
+    const found = (classes: { id: string; hits: ReturnType<typeof hit>[] }[], partial = false) =>
+      ({ words: ['x'], common: [], partial, meaning: false, classes, total: classes.reduce((a, c) => a + c.hits.length, 0), covered: 3 });
+    const list = (f: { classes: { id: string; hits: { i: number }[] }[] }) => f.classes.map((c) => [c.id, c.hits.map((h) => h.i)]);
+
+    it('puts what is near in meaning first, words deciding among them, and keeps the rest that has all the words', () => {
+      const r = blend(found([{ id: 'c', hits: [hit(0, true)] }, { id: 'b', hits: [hit(4)] }]), [{ id: 'a', i: 1 }, { id: 'b', i: 4 }, { id: 'a', i: 7 }], n);
+      expect(list(r)).toEqual([['b', [4]], ['a', [1, 7]], ['c', [0]]]);
+      expect(r).toMatchObject({ meaning: true, partial: false, total: 4 });
+    });
+    it('takes no more of those with only some of the words than there are near in meaning', () => {
+      const r = blend(found([{ id: 'c', hits: [hit(0, false, 5)] }, { id: 'b', hits: [hit(4, false, 3)] }], true), [{ id: 'a', i: 1 }], n);
+      expect(list(r)).toEqual([['a', [1]], ['c', [0]]]);
+    });
+    it('leaves the words as they are when nothing is near, or only what these notes do not have', () => {
+      const f = found([{ id: 'c', hits: [hit(0)] }]);
+      expect(blend(f, [], n)).toBe(f);
+      expect(blend(f, [{ id: 'c', i: 2 }, { id: 'gone', i: 0 }], n)).toBe(f);
+    });
+  });
+
+  it('searches by words when meaning can not be had, or is not wanted', async () => {
+    const files = buildNotesSearch('b', [lamp, short]);
+    const s = new NotesSearch(<T,>(f: string) => Promise.resolve((f === 'index.json' ? files.index : files.shards[parseInt(f)]) as T), 'https://near.example');
+    const asked = vi.spyOn(globalThis, 'fetch');
+    try {
+      asked.mockImplementation(async () => new Response(JSON.stringify({ hits: [{ id: 'short', i: 0 }] })));
+      expect((await s.find('oil olives')).classes.map((c) => c.id)).toEqual(['short', 'lamp']);
+      expect((await s.find('"oil olives"')).meaning).toBe(false);
+      expect(asked).toHaveBeenCalledTimes(1);
+      asked.mockImplementation(async () => new Response('{}', { status: 503 }));
+      expect((await s.find('oil olives')).classes.map((c) => c.id)).toEqual(['lamp']);
+      asked.mockRejectedValue(new Error('offline'));
+      expect((await s.find('oil olives')).meaning).toBe(false);
+    } finally {
+      asked.mockRestore();
+    }
   });
 
   it('orders classes by what was found by title, then by how much', () => {

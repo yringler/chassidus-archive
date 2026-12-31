@@ -22,7 +22,7 @@ The archive's speaker page is one flat list of 711 rows, and the topic sites sho
 | Torah Or | `work:torah_or` | **[V]** 51 (3 courses in parts, the rest single recordings; 48 rows with `parsha`) |
 | Likkutei Torah | `work:likkutei_torah` | **[V]** 76 (8 courses in parts) |
 | Sefer HaMaamarim Melukat | `section` under `sec:sefer_hamaamarim_melukat:*` | **[V]** 105: otzer 99 (v1 12, v2 4, v3 11, v4 42, v5 16, v6 14) + hm 6 |
-| Sefer HaMaamarim | `work:sefer_hamaamarim`, not Melukat | **[V]** 76, by `sec:sefer_hamaamarim:<rebbe>:<year>` (Rashab 5659: 29) |
+| Sefer HaMaamarim | `work:sefer_hamaamarim`, not Melukat | **[V]** 76, by `sec:sefer_hamaamarim_<rebbe>:<year>` (Rashab 5659: 29) |
 | Hemshech Samach-Vav | `work:hemshech_samach_vav`, `hemshech.maamar` | **[V]** 60 rec / 42 h: 6 of 42 maamarim (nos. 1, 2, 3, 5, 6, 7) |
 | Hemshech Ayin-Beis | `work:hemshech_ayin_beis` | **[V]** 77 rec / 50 h: 11 of 43 maamarim |
 | Kuntres HaAvoda | `work:kuntres_haavoda` | **[V]** 46: chapters 1–6, one class each (10, 5, 6, 10, 7, 8 parts); chapter 7 not in the archive |

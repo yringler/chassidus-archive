@@ -1,0 +1,14 @@
+{
+ "dataset":"items",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":105,
+ "bytes":15739,
+ "fields":["key","item_id","kind","path","status","url"],
+ "built_by":"emunas/scripts/build.py",
+ "shards":[
+  {"file":"ids-9751024125-1082698431797.jsonl","rows":105,"key_min":9751024125,"key_max":1082698431797,"bytes":15739,"sha256":"11a457f5ae456c8b4bffa6a089c1ba2edf27e38f6fe72d78955cc62ff07f562d"}
+ ]
+}

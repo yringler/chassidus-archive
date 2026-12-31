@@ -25,7 +25,7 @@ const study = (over: Partial<StudyAids> = {}): StudyAids => ({
   aids: { subjects: { ...texts, 'p:1': [aid('guide', '/x/guides/g/'), aid('side', '/m/1/passages/')] }, pieces: {}, recordings: {}, books: [{ work: 'w:c', href: '/t/list/', texts: 12, unit: ['maamarim', 'מאמרים'] }] },
   notes: 1200, stories: { told: 3, tellers: 2 }, parts: ['search', 'guides', 'side', 'text', 'stories', 'notes'], ...over,
 });
-const guides = [{ classes: [{ id: 'r1' }] }] as unknown as Guide[];
+const guides = [{ piece_sid: 'p:1', classes: [{ id: 'r1' }] }] as unknown as Guide[];
 const shell: Shell = { css: 'x.css', js: 'x.js', icon: 'x.svg', lang: '', meta: '{}', hosts: { home: 'h.example', archive: 'a.example', explore: 'e.example', mini: { en: 'Collections', he: 'אוספים' } } };
 const basi = { maamarim: [{ piece: 'p:1', year: 5711, chapter: 1 }] } as unknown as Parameters<typeof gather>[3];
 

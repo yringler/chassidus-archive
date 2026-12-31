@@ -3,7 +3,8 @@
     python -P transcripts/scripts/vast/bulk_queue.py stats              # hours, bytes, languages, by server
     python -P transcripts/scripts/vast/bulk_queue.py write OUT.jsonl [--first held,settle,priority,...] [--hours N]
                                                      [--not-host media.heichalapp.com]
-    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue: r1, hm or yk (controller.py)
+    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue: r1, hm, yk or new (controller.py)
+    python -P transcripts/scripts/vast/bulk_queue.py missing            # by source: recordings with no transcript in their language
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
 gurari files that are an HM row, chasidut and channel stubs, deleted items and copies are left out (the sites'
@@ -126,13 +127,38 @@ def lines(rs):
                    for r in rs).encode()
 
 
-def named(run):
+def missing(langs=("he", "yi", "en")):
+    """The rows with no full transcript by their own language's model, each with only the models it lacks: recordings never
+    transcribed, and those whose language was corrected after they were (another language's model wrote them, and the readers
+    of the transcripts pass such a file over: annotations/scripts/wanted.py `choose`). A row with no language is asked for in
+    both he and yi whatever `langs` says: its transcripts are what settles the language."""
+    have = collections.defaultdict(set)
+    for f in sources.jsonl("transcripts/data/files/*/*.jsonl"):
+        if not f["partial"] and f["uploaded"]:
+            have[f["qid"]].add(f["lang"])
+    applied = {r["qid"]: r.get("applied_lang") for r in sources.jsonl("transcripts/data/lang/*.jsonl")}
+    out = []
+    for r in rows():
+        lg = applied.get(r["qid"]) or r["lang"]
+        if lg:
+            want = [lg] if lg in langs and lg not in have[r["qid"]] else []
+        else:
+            want = [] if have[r["qid"]] else ["he", "yi"]
+        if want:
+            out.append({**r, "lang": lg, "models": want, "had": sorted(have[r["qid"]])})
+    return out
+
+
+def named(run, langs=("he", "yi", "en")):
     """The rows of a named bulk run: r1 is everything but HM, hm is HM, yk is R' Yoel Kahn's chazaras (yoelchazara/, a source
-    that came after r1 had begun; a queue of r1 built today holds them too)."""
+    that came after r1 had begun; a queue of r1 built today holds them too), new is whatever has no transcript yet
+    (`missing`), in `langs`."""
     hm = "media.heichalapp.com"
-    if run not in ("r1", "hm", "yk"):
-        raise SystemExit("the run is r1 (everything but HM), hm or yk (yoelchazara)")
-    if run == "yk":
+    if run not in ("r1", "hm", "yk", "new"):
+        raise SystemExit("the run is r1 (everything but HM), hm, yk (yoelchazara) or new (all that has no transcript yet)")
+    if run == "new":
+        rs = missing(langs)
+    elif run == "yk":
         rs = [r for r in rows() if r["src"] == "yk"]
     else:
         rs = [r for r in rows() if (host(r["url"]) == hm) == (run == "hm")]
@@ -147,8 +173,9 @@ def named(run):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["stats", "write", "named"])
-    ap.add_argument("--run", default="r1", help="named: r1, hm or yk")
+    ap.add_argument("cmd", choices=["stats", "write", "named", "missing"])
+    ap.add_argument("--run", default="r1", help="named: r1, hm, yk or new")
+    ap.add_argument("--langs", default="he,yi,en", help="named --run new, missing: the languages wanted")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--first", help="comma list: only these reasons, in this order")
     ap.add_argument("--hours", type=float, help="stop after this many audio hours")
@@ -156,7 +183,14 @@ def main():
     a = ap.parse_args()
     if a.cmd == "named":
         with open(a.out, "wb") as f:
-            f.write(gzip.compress(lines(named(a.run)), 9, mtime=0))
+            f.write(gzip.compress(lines(named(a.run, tuple(a.langs.split(",")))), 9, mtime=0))
+        return
+    if a.cmd == "missing":
+        rs = missing(tuple(a.langs.split(",")))
+        stats(rs)
+        old = [r for r in rs if r["had"]]
+        print(f"of these, {len(old)} have a transcript by another language's model only")
+        print(f"hours to transcribe, a row with two models twice: {sum((r['dur'] or 0) * len(r['models']) for r in rs) / 3600:,.0f}")
         return
     rs = rows()
     if a.cmd == "stats":

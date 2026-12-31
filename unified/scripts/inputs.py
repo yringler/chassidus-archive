@@ -30,7 +30,7 @@ Names (attribute = list of dicts in key order, or the parsed JSON for small file
     hb_toc           hebrewbooks/data/hemshech_toc.json    the Kehot מפתח of both hemshechim (pipeline d1-7)
     hb_crosswalk     hebrewbooks/data/vocab_crosswalk.json hemshechim.json entries -> מפתח rows, hand-made (d1-7)
     baras_sync       baras/sync.json                   Rabbi Baras's names (`speaker`), a source teacher (2026-12-21)
-    yt_new_speakers  ytchassidus/data/new_speakers.json  the @chassidus channel's teachers the archive had no speaker for
+    yt_new_speakers  ytchassidus/data/new_speakers/      the @chassidus channel's teachers the archive had no speaker for
     ch_new_speakers  chasidut/data/new_speakers.json   video.chasidut.net title names the archive had no speaker for (hand-made)
 
 Column meanings: otzer/data/README.md, chassidus/data/README.md, chabadorg/data/README.md,
@@ -67,6 +67,8 @@ DATASETS = {
     'cl_openings': ('chabadlibrary/data/openings', 'cl_id', True),
     # 2026-12-22: the spoken language heard in the audio (transcripts/; spoken_lang.apply_audio)
     'tr_lang': ('transcripts/data/lang', 'key', False),
+    # 2026-12-21: source teachers (source_speakers.py, read by the speakers stage); a small file until 2026-12-30
+    'yt_new_speakers': ('ytchassidus/data/new_speakers', 'new_speaker', False),
 }
 # name -> (path relative to the repo root, required)
 SMALL = {
@@ -76,7 +78,6 @@ SMALL = {
     'hb_crosswalk': ('hebrewbooks/data/vocab_crosswalk.json', True),
     # 2026-12-21: source teachers (source_speakers.py, read by the speakers stage)
     'baras_sync': ('baras/sync.json', False),
-    'yt_new_speakers': ('ytchassidus/data/new_speakers.json', False),
     'ch_new_speakers': ('chasidut/data/new_speakers.json', False),
     'dr_new_speakers': ('drive-sync/data/new_speakers.json', False),      # 2026-12-25: the teachers' Drives
 }

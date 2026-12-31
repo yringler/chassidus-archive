@@ -143,7 +143,7 @@ export const BAND_SUB: Partial<Record<Band, Bilingual>> = {
 };
 
 /** Work order inside the maamarim band (the spec's "By work" order). */
-const WORK_ORDER = ['work:torah_or', 'work:likkutei_torah', 'work:sefer_hamaamarim_melukat', 'work:sefer_hamaamarim', 'work:hemshech_samach_vav', 'work:hemshech_ayin_beis'];
+const WORK_ORDER = ['work:torah_or', 'work:likkutei_torah', 'work:sefer_hamaamarim_melukat', 'work:sefer_hamaamarim_rebbe', 'work:sefer_hamaamarim_rayatz', 'work:sefer_hamaamarim_rashab', 'work:sefer_hamaamarim_maharash', 'work:hemshech_samach_vav', 'work:hemshech_ayin_beis'];
 const workRank = (r: RecordingDetail) => {
   const i = r.work.map((w) => WORK_ORDER.indexOf(w)).filter((x) => x >= 0);
   return i.length ? Math.min(...i) : WORK_ORDER.length;

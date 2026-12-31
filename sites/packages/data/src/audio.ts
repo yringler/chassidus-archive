@@ -8,7 +8,8 @@ import type { AudioMode, AudioPolicy, AudioSource, PlaySource, RecordingId } fro
 /** Hosts each source serves audio files from (the R2 host comes from `config/site.json`). */
 export function audioHosts(r2Host: string): Record<AudioSource, string[]> {
   return {
-    r2: [r2Host],
+    // the linked sources' own hosts, the owner's too (../linked/README.md): Emunas and shaarhayichudresources.com
+    r2: [r2Host, 'media.emunas.com', 'media.shaarhayichudresources.com'],
     hm: ['media.heichalapp.com'],
     otzer: ['us-east-1.linodeobjects.com', 'otzerhachassidus.com'],
     // zichronos.app's audio (pipeline d1-11): the Spotify feed's anchor.fm URLs (they redirect to cloudfront),

@@ -39,7 +39,7 @@ Most **new** hours:
 | (no speaker) | 1,436 | 1,517 | 980 (956–1,005) | 536 | |
 | 176 other speakers, incl. the 78 teachers the archive lacks | 4,044 | 2,989 | 2,405 (2,322–2,462) | 584 | |
 
-Teachers the archive has no speaker for at all (`new_speakers.json`; 2,121 videos, 1,319 h): about 98 h of them match a source copy (`by_speaker_known` `new_speaker`), so **~1,220 h are new teachers' material**.
+Teachers the archive has no speaker for at all (`new_speakers/`; 2,121 videos, 1,319 h): about 98 h of them match a source copy (`by_speaker_known` `new_speaker`), so **~1,220 h are new teachers' material**.
 
 Most **held** (duplicate) hours: R' Yoel Kahn 225 h, R' Sholom Ber Levin 200 h (all but 6 of his 206 h: his halacha classes are on chasidut.net), R' Mendel Wechter 189 h, R' Chaim Shalom Deitch 183 h, R' Shlomo Kaplan 149 h, R' Leima Wilhelm 103 h, R' Zalman Gopin 84 h, R' Shlomo Zarchi 77 h, R' Moshe Gourarie 77 h, R' Zushe Alperovitz 68 h; and 536 h of the videos with no speaker.
 

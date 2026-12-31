@@ -58,6 +58,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Speaker index, speaker, speaker × subject | `/speakers`, `/speakers/<speaker_id>-<slug>`, `/speakers/<speaker_id>-<slug><subject path>` | **[V]** 1 + 208 speakers; 2,029 slices, 13 "Speaker not listed" slices (`/speakers/unlisted<subject path>`) and `/speakers/unlisted`; 208 narrower scopes (`/speakers/87-the-rebbe/genres/farbrengen/years/5739`); 80 second pages |
 | Seforim index | `/seforim` | 1 |
 | Rebbe | `/seforim/<rebbe>` (`/seforim/rashab`) | **[V]** 7 with recordings |
+| A rebbe's recordings on no sefer of his | `/seforim/<rebbe>/no-sefer`, by year of the text; over 400, `/seforim/<rebbe>/no-sefer/<year>` | 6 rebbes |
 | Work, part of a work | `/seforim/w/<work path>` (`/seforim/w/tanya/likkutei_amarim`) | **[V]** 57 |
 | Section | `/seforim/s/<slug>` | **[V]** 1,470 |
 | Piece | `/seforim/p/<slug>` | **[V]** 2,349 |
@@ -172,7 +173,7 @@ Owner decisions #9–13 and the markup contract in `sites/test/consumable.ts` (`
 
 ### Seforim
 
-- `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
+- `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each. A rebbe's last line is "Not tied to a sefer", so what his count holds can all be reached from here; a class on a text printed in two sefarim is counted in both.
 - Rebbe page: works, speakers, every maamar and sicha as a grid (by year of the text, with a contents line, over 60), then the recordings by work.
 - Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then the recordings (see [subject pages over 200 recordings](#subject-pages-over-200-recordings)). **[V]** 11 works have more than 500 recordings and 5 more than 2,000.
 - Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28). A Tanya chapter also lists its daily Tanya Yomi portions ("Daily Tanya portions in this chapter", `calendar/tanya-yomi.json` `by_sid`, `pages/a2/tanya.ts`): one C2 group per cycle (regular year, then leap year; closed over 36 rows), each portion in cycle order (`ord`) with `id="ty-<tyid>"`, its day(s) (`cal`, linked), how much of this chapter it is (`part`: start, middle, end, whole), the other chapter it runs into, and its classes (`r`). A note says each is a part of the chapter, filed under Today's Learning and not counted in the chapter's total.

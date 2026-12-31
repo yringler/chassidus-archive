@@ -1,0 +1,42 @@
+// Search by meaning and written answers (README.md). Deployed by the `search` job of .github/workflows/sites.yml, which
+// also makes the index and brings it up to date.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "shiurim-search",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "search.shiurim.torahlearningtools.com", "custom_domain": true },
+    { "pattern": "mcp.shiurim.torahlearningtools.com", "custom_domain": true }
+  ],
+  // For the MCP server; `npm run catalog` writes them. No address leads to them: the Worker answers every request.
+  "assets": { "directory": "../../dist/search", "binding": "FILES", "run_worker_first": true },
+  "vectorize": [{ "binding": "INDEX", "index_name": "shiurim-notes" }],
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "LedgerObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerObject"] }],
+  "ratelimits": [
+    { "name": "RATE", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "MCP_RATE", "namespace_id": "4102", "simple": { "limit": 600, "period": 60 } }
+  ],
+  // The shared sign-in (yringler/torahlearningtools, apps/accounts). It has to be deployed in the same account first.
+  "services": [{ "binding": "ACCOUNTS", "service": "tlt-accounts", "entrypoint": "Accounts" }],
+  "triggers": { "crons": ["23 7 * * *"] },
+  "vars": {
+    "NOTES_BASE": "https://explore.shiurim.torahlearningtools.com/notes/v1/",
+    "TEXTS_BASE": "https://texts.shiurim.torahlearningtools.com",
+    "MCP_GUIDE": "https://shiurim.torahlearningtools.com/ai",
+    // Each at most $0.00006, so $2.80 a month if every day is full, of the $5 on the key that the sites search with too.
+    "MCP_SEARCHES_DAY": "1500",
+    // "on" lets answers be written; anything else, and the sites and the app say nothing of them and only search.
+    "ANSWERS": "off",
+    // Dollars. The Claude Console workspace of ANTHROPIC_API_KEY has a hard limit of $10 a month above these.
+    "MONTH_USD": "9",
+    "DAY_USD": "1",
+    "USER_DAY": "5",
+    "USER_MONTH": "30"
+  },
+  // Secrets: OPENROUTER_API_KEY (search) and ANTHROPIC_API_KEY (answers). Without the first the sites search by words
+  // alone; without the second they show no answers.
+  "observability": { "enabled": true }
+}

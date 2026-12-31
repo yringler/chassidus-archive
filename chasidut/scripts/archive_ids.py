@@ -53,7 +53,7 @@ SERIES_LANG_MIN_ROWS = 5      # rows with a language a series needs before its l
 SHAPES = ('course', 'section', 'topic', 'occasion', 'recurring', 'collection')   # Series.shape (archive_map.json)
 RUN_MIN_ROWS = 3            # a numbered run of titles this long becomes its own series (title_numbered_run)
 
-COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method',
+COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'co_speakers', 'speaker_title', 'speaker_title_method',
         'speaker_name', 'speaker_name_method'] + FACETS + [
     'subject_methods', 'subject_method', 'piece_method', 'hemshech_key', 'hemshech_maamar', 'hemshech_method',
     'hemshech_matched', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
@@ -403,7 +403,8 @@ def build():
     name_corpus = {n for it in items for t in (it['title_he'], it['description'])
                    for n, end in AR.title_speaker_spans(t) if end}
     speaker_rows = list(shards.read_shards(os.path.join(UDATA, 'speakers')))
-    spk_names = AR.SpeakerNames(speaker_rows, name_corpus)
+    spk_names = AR.SpeakerNames(speaker_rows, name_corpus, AR.guest_speakers(
+        speaker_rows, shards.read_shards(os.path.join(MONO, 'ytchassidus', 'data', 'new_speakers'))))
     # an English name in a title (text_name_en, 2026-12-21): the channel's English name rule, ytchassidus/scripts/rules.py
     # (its variants know the site's own Latin spellings: 'Rabbi Yosef klyan'); a channel teacher unified has a row for
     # is that row (source_ids ytchassidus:<n>)
@@ -411,6 +412,10 @@ def build():
     en_variants = en_rules.speaker_variants(speaker_rows)
     yt_new = {int(x.split(':', 1)[1]): r['speaker_id'] for r in speaker_rows
               for x in r.get('source_ids') or [] if x.startswith('ytchassidus:')}
+
+    def channel_id(person):
+        """A person of en_rules ('u', speaker id) / ('n', the channel's teacher) as a unified speaker, or None (held)."""
+        return person[1] if person[0] == 'u' else yt_new.get(person[1])
     # dibur_*_speaker: of several pieces that fit a ד"ה equally, the one the speaker's own recordings are on
     speaker_pieces = collections.defaultdict(collections.Counter)
     for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
@@ -462,8 +467,7 @@ def build():
         own_works = {s[5:] for s in sm if s.startswith('work:')}
         tsids = AR.title_sids(it['title_he'])
         tw = {x[5:] for x in tsids if x.startswith('work:')}
-        if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/')
-                                        for a in tw for b in own_works):
+        if own_works and tw and not any(U.A.same(a, b) for a in tw for b in own_works):
             review.append(('title_work_differs', it['key'], f'title names {",".join(sorted(tw))}; the site files it '
                            f'under {",".join(sorted(own_works))}', []))
         for s in tsids:
@@ -482,7 +486,8 @@ def build():
         # that work (title_section; 2026-12-18, series site data gap 2)
         for w in [x[5:] for x in sorted(sm) if x.startswith('work:')]:
             ts = works.get(w, {}).get('title_sections')
-            if ts and not any(x.startswith(f'sec:{w}:') for x in sm):
+            if ts and not any(x.startswith(f'sec:{w}:') for x in sm) and not (
+                    w == 'derech_mitzvosecha' and 'section' in piece_ov.get(it['key'], {})):       # its transcript says
                 nt = ' ' + U.N.norm(it['title_he']) + ' '
                 for phrase, slug in sorted(ts.items(), key=lambda kv: (-len(kv[0]), kv[0])):
                     if ' ' + U.N.norm(phrase) + ' ' in nt:
@@ -542,6 +547,7 @@ def build():
                 else:
                     add(p, 'subject_parent')
                 p = parent_sid.get(p)
+        AR.file_under_author(sm)
         # derived from the works: parents, the author, the genre
         for s in [x for x in sm if x.startswith('work:')]:
             p = works.get(s[5:], {}).get('parent')
@@ -746,12 +752,27 @@ def build():
             _texts, ms = en_rules.matches(it['title_he'], en_variants)
             named = sorted({m[3] for m in ms})
             person = named[0] if len(named) == 1 and all(m[0] == 'en' for m in ms) else None
-            sid_ = (person[1] if person[0] == 'u' else yt_new.get(person[1])) if person else None
+            sid_ = channel_id(person) if person else None
             if sid_ is not None:
                 it = dict(it, unified_speaker_id=sid_, speaker_method='text_name_en')
                 review.append(('speaker_name_match', it['key'], f'English name in the title -> speaker {sid_} '
                                '(text_name_en)', []))
             stats['speaker_text_name_en_' + ('match' if sid_ is not None else 'none' if not named else 'unclear')] += 1
+        # the channel's own name rule (ytchassidus/scripts/rules.py; the same publisher and titles), 2026-12-30: one person
+        # its spellings find in a title that has credited nobody above, and a joint title's speakers, the first as the
+        # row's and the others as its co-speakers
+        several = [channel_id(p) for p in en_rules.several_from_text(it['title_he'], en_variants)]
+        several = several if None not in several else []
+        if it['unified_speaker_id'] is None and several:
+            it = dict(it, unified_speaker_id=several[0], speaker_method='title_first_of_several')
+            stats['speaker_title_first_of_several'] += 1
+        elif it['unified_speaker_id'] is None and not spk_title:
+            person, _named = en_rules.person_from_text(it['title_he'], en_variants)
+            if person and channel_id(person) is not None:
+                it = dict(it, unified_speaker_id=channel_id(person), speaker_method='text_name_channel')
+                stats['speaker_text_name_channel'] += 1
+        co = [s for s in several if s != it['unified_speaker_id']] if it['unified_speaker_id'] in several and \
+            it['speaker_method'] in ('title_first_of_several', 'text_name') else []
         skey, smeth = series_key_of(it, subs)
         part = AR.chelek_part(it['title_he'])     # a dash-suffix part is added below, per series (title_dash_run)
         if 'work:likkutei_sichos' in fac['work']:
@@ -760,7 +781,7 @@ def build():
                 part = lpart                        # only a second 'חלק <n>' is the class's part (ls_title)
         rows.append({
             'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
-            'speaker_method': it['speaker_method'], 'speaker_title': spk_title, 'speaker_title_method': spk_title_m,
+            'speaker_method': it['speaker_method'], 'co_speakers': co, 'speaker_title': spk_title, 'speaker_title_method': spk_title_m,
             # the speaker's name where it names no archive speaker (farbrengen site data gap 2): so far only a title's
             'speaker_name': spk_title if spk_title_m == 'title_speaker' else '',
             'speaker_name_method': 'title_speaker' if spk_title_m == 'title_speaker' else '', **fac, 'subject_methods': sm, 'subject_method': smethod,
@@ -1170,7 +1191,7 @@ def event_parts(rows, review, stats):
               for x in (r['same_as_rids'] or [r['same_as_rid']]) if x is not None}
     copies = {}
     for r in rows:
-        if ('genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s']
+        if ('genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and not r['co_speakers']
                 and not set(r['quality']) & set(WEAK)):
             keys = pairing.event_keys(r['unified_speaker_id'], r['cal'], r['taught_year'])
             if keys:
@@ -1432,6 +1453,8 @@ def passes_and_events(rows, subject_rows, stats, sub_of=None):
         days = sorted(s for s in r['cal'] if not (len(s) == 6 and s[4:].isdigit()))
         occ = (days or sorted(r['cal']) or [''])[0]
         spk = r['unified_speaker_id'] or (f't:{r["speaker_name"] or r["speaker_title"]}' if r['speaker_title'] else '')
+        if r.get('co_speakers'):        # a joint evening is no part of the first speaker's own that day
+            spk = '+'.join(map(str, sorted([r['unified_speaker_id']] + r['co_speakers'])))
         if not r['taught_year'] or not occ:
             if not r['date_ceiling']:
                 continue

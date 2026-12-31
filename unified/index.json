@@ -160,8 +160,12 @@
    "about": "data gaps 3, 9, 13, 15, 16, 17 of the speaker mini-sites: part numbers and class order (otzer parts listed in title string order), missing work/section/parsha/genre filled with a method, class_kind (summary, supplement, course part), a farbrengen's occasion, the two sides of a taped lesson, dead HM audio, bidi controls in titles, two Rebbeim on a row, the Sefer HaMaamarim / Melukat relation; rules, counts per site before and after, right and wrong examples"
   },
   {
+   "path": "docs/authors.md",
+   "about": "works several Rebbeim share a name for (Sefer HaMaamarim, Sefer HaSichos, kuntresim): one work per Rebbe (vocab/works.json by_rebbe), the rule for whose a recording is, method work_author, hand decisions, how to add a name"
+  },
+  {
    "path": "docs/maamarim.md",
-   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos; 2026-12-22: maamarim with one opening split by hand (piece_method split), Ayin-Beis's five maamarim of 5675"
+   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim_<rebbe>:<year>), the owner's deferred to-dos; 2026-12-22: maamarim with one opening split by hand (piece_method split), Ayin-Beis's five maamarim of 5675"
   },
   {
    "path": "docs/external-sources.md",
@@ -455,6 +459,14 @@
   {
    "path": "scripts/test_rec_facts.py",
    "about": "tests of rec_facts.py and text_fields.clean_title: python3 -I scripts/test_rec_facts.py"
+  },
+  {
+   "path": "scripts/authors.py",
+   "about": "whose sefer a recording is on, for names several Rebbeim share; called by recordings and by the other sources' builds (docs/authors.md)"
+  },
+  {
+   "path": "scripts/test_authors.py",
+   "about": "tests of authors.py, and that no committed recording is on a sefer with no author"
   },
   {
    "path": "scripts/test_sections.py",

@@ -18,9 +18,10 @@
   import { player } from '../../lib/player.svelte';
   import { router } from '../../lib/router.svelte';
   import { nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
-  import { archiveUrl, NOTES_BASE, recordingPage, SITE } from '../../lib/config';
+  import { archiveUrl, CONTACT, NOTES_BASE, recordingPage, SITE } from '../../lib/config';
   import { formatCount, formatTime } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
+  import Answer from './Answer.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import { KIND_KEYS, KINDS, FIRST, MOST, ROWS, STEP, entityHref, narrow, type Choice, type Facts, type KindKey } from './model';
 
@@ -40,13 +41,15 @@
   // --- the search ------------------------------------------------------------
   const file = <T,>(name: string): Promise<T> =>
     fetch(`${NOTES_BASE}${name}?b=${data.build ?? ''}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(String(r.status)))));
-  const search = new NotesSearch((f) => file(`search/${f}`));
+  const search = new NotesSearch((f) => file(`search/${f}`), SITE.search && `https://${SITE.search.host}`);
 
   let found = $state.raw<NotesFound | null>(null);
   /** Without an index there is nothing inside classes to search yet. */
   let none = $state(false);
   let failed = $state(false);
-  let covered = $state(0);
+  /** How many recordings can be searched inside so far, of how many. */
+  let covered = $state.raw<{ n: number; of: number } | null>(null);
+  const share = $derived(covered?.of ? Math.min(100, Math.max(1, Math.floor((covered.n / covered.of) * 100))) : null);
   let names = $state.raw<EntityHit[]>([]);
   let titles = $state.raw<{ total: number; rows: readonly Ordinal[] }>({ total: 0, rows: [] });
   let busy = $state(false);
@@ -56,7 +59,7 @@
   const off = $derived(ai.mode === 'off');
   $effect(() => {
     if (!data.build || off) return;
-    search.index().then((x) => (covered = x.ids.length), () => (none = true));
+    search.index().then((x) => (covered = { n: x.ids.length, of: x.of ?? 0 }), () => (none = true));
   });
   $effect(() => {
     const text = q;
@@ -158,7 +161,18 @@
       aria-label={off ? tr('Search', 'חיפוש') : tr('Search inside classes', 'חיפוש בתוך השיעורים')} placeholder={off ? tr('A title, a teacher, a sefer', 'כותרת, מגיד שיעור, ספר') : tr('An idea, a story, a question', 'רעיון, סיפור, שאלה')} />
   </form>
   {#if covered}
-    <p class="quiet" data-ai-part>{tr(`Searches inside ${n(covered)} recordings; the rest by title.`, `החיפוש הוא בתוך ${n(covered)} הקלטות; בשאר לפי הכותרת.`)}</p>
+    <div class="cover" data-ai-part data-testid="search-cover">
+      {#if share === null}
+        <p class="quiet">{tr(`Searches inside ${n(covered.n)} recordings; the rest by title.`, `החיפוש הוא בתוך ${n(covered.n)} הקלטות; בשאר לפי הכותרת.`)}</p>
+      {:else}
+        <p class="quiet">{tr(`Searches inside ${n(covered.n)} of ${n(covered.of)} recordings so far (${share}%), and finds the rest by title.`, `החיפוש הוא בתוך ${n(covered.n)} מתוך ${n(covered.of)} הקלטות עד כה (${share}%), ובשאר לפי הכותרת.`)}</p>
+        <div class="bar" aria-hidden="true"><span style:width={`${share}%`}></span></div>
+        {#if !q}
+          <p class="quiet">{tr('Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.', 'צריך להכין כל שיעור לפני שאפשר לחפש בתוכו. בכל שבוע מתווספים עוד, וייקח כמה חודשים עד שכולם יהיו כאן.')}</p>
+          <p class="quiet help">{tr('Preparing them costs money.', 'ההכנה עולה כסף.')} {#if SITE.support_url}<a href={SITE.support_url}>{tr('Help it go faster', 'עזרו לזרז אותה')}</a>.{/if} {tr('To ask about helping, write to', 'לשאלות על עזרה במימון, כתבו אל')} <a href={`mailto:${CONTACT}`} dir="ltr">{CONTACT}</a>.</p>
+        {/if}
+      {/if}
+    </div>
   {/if}
 
   <p class="quiet" data-ai-off>{tr('AI notes are off', 'סיכומי ה-AI כבויים')} · <button class="more" onclick={() => setNotesMode('line', SITE.ui)}>{tr(...SETTING_WORDS.turnOn)}</button></p>
@@ -182,12 +196,15 @@
       {:else if !off && found}
         {tr('Nothing found inside classes.', 'לא נמצא דבר בתוך השיעורים.')}
       {/if}
-      {#if !off && found?.common.length}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
+      {#if !off && res && classes.length && found?.partial}<span class="quiet">{tr('No place has all the words. These have the most of them.', 'אין קטע שיש בו כל המילים. באלה יש רוב המילים.')}</span>{' '}{/if}
+      {#if !off && res && classes.length && found?.meaning}<span class="quiet">{tr('Nearest in meaning first. Put it in quotes to search by the words alone.', 'הקרובים בתוכנם תחילה. לחיפוש לפי המילים בלבד, כתבו בתוך מירכאות.')}</span>{' '}{/if}
+      {#if !off && found?.common.length && !found.meaning}<span class="quiet">{tr('Too common to search:', 'שכיח מכדי לחפש:')} <bdi>{found.common.join(', ')}</bdi></span>{/if}
     </p>
   {/if}
 
   {#if res && found?.total}
     <div data-ai-part>
+    {#if SITE.search && SITE.accounts_host && found.meaning}<Answer {q} />{/if}
     <div class="filters">
       {@render pickOne('kind', tr('Kind', 'סוג'), tr('All kinds', 'כל הסוגים'), by.kind, res.kinds, (k: KindKey) => tr(KINDS[k].label[0], KINDS[k].label[1]))}
       {@render pickOne('sp', tr('Teacher', 'מגיד שיעור'), tr('All teachers', 'כל מגידי השיעור'), by.sp === null ? null : String(by.sp), byRebbe(res.speakers), speaker)}
@@ -282,6 +299,27 @@
   .quiet {
     color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-s);
+  }
+  .cover {
+    display: grid;
+    gap: var(--wa-space-2xs);
+    margin-block-start: var(--wa-space-xs);
+  }
+  .bar {
+    height: 0.375rem;
+    overflow: hidden;
+    background: var(--wa-color-neutral-fill-normal);
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--wa-color-brand-fill-loud);
+    border-radius: inherit;
+  }
+  /* Its store allows the family app no request for money. */
+  :global(html.tlt-family) .help {
+    display: none;
   }
   .chips {
     display: flex;

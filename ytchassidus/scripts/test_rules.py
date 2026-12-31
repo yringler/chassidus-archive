@@ -59,10 +59,10 @@ check('התוועדות יט כסלו חלק א שנת תשע"ו הרב יוסף
 check('התוועדות סיום השלושים של הרב יואל כהן ע"ה, הרב שבתי סלבטיצקי שנת תשפ"א', ('u', 45))
 check('סעודת שלושים של הרה"ח ר\' יואל כהן ע"ה, הרב לייבל אלטיין שנת תשפ"א', ('u', 9))
 check('ג\' פתגמים מהרב יואל כהן ע"ה - פרשת וארא הרב יעקב ווינער שנת תשפ"ג', ('n', NEW['יעקב ווינער']))
-check('Siyem Hasloshim Of Reb Yoel Kahn Obm, Rabbi Shulem Ber Leviten, 5781', None)  # Leviten: unknown, so none
+check('Siyem Hasloshim Of Reb Yoel Kahn Obm, Rabbi Shulem Ber Leviten, 5781', ('n', 108))
 # rule 4b: a lone mourned name in a memorial / interview title is the subject, not the speaker
 check('סיום השלושים של הרב יואל כהן ע"ה, הרב חייקין שנת תשפ"א', None)
-check('זיכרונות מהרה"ג ר\' ישראל פרידמאן ע"ה , הרב אהרן דאלפין שנת תש"פ', None)
+check('זיכרונות מהרה"ג ר\' ישראל פרידמאן ע"ה , הרב אהרן דאלפין שנת תש"פ', ('n', 170))
 # ...but a teacher's own ע"ה on a lone name does not remove him
 check('התוועדות ומלוה מלכה עם סיפורים וזיכרונות עם הרב אהרן יעקב שווי ע"ה', ('u', 37))
 check('שיעור מהותי לראש השנה התוכן של מלכיות זכרונות שופרות באור החסידות, הרב יואל כהן ע"ה', ('u', 8))
@@ -73,7 +73,7 @@ check('Zichronos of Reb Yisrael Friedman A"H , By Rabbi Yosef Rosenfeld - 5780',
 check('5 Teves Panel With Rabbi Yossi Paltiel, Rabbi Ruvi New & Rabbi Kasriel Shemtov, Brooklyn Armory 5787', None)
 check('פאנל מיוחד 60 שנה להתחלת שיחות רש"י על התורה, הרב זרחי, הרב זליגסון, הרב אולידורט, והרב לו - ה\'תשפ"ה', None)
 
-# --- joint farbrengens stay unattributed (rule 4: two living teachers)
+# --- a joint farbrengen names no one speaker (rule 4: two living teachers); `several_from_text` below credits all of them
 check('התוועדות י"ט כסלו הרב לייבל אלטיין, הרב פישל אסטער שנת תשפ"א', None)
 check('התוועדות ג\' תמוז - הרב חיים שלום דייטש, והרב יוסף צבי סג"ל שנת תשפ"א', None)
 # a joint title naming a unified and a new speaker gives neither
@@ -148,4 +148,22 @@ def test_strip_donation():
 
 
 test_strip_donation()
+
+
+def test_several():
+    """Rule 4d: a joint class names its speakers, in the title's order."""
+    def names(title):
+        return rules.several_from_text(title, V)
+    assert names('התוועדות י"ט כסלו הרב לייבל אלטיין, הרב פישל אסטער שנת תשפ"א') == [('u', 9), ('u', 60)]
+    assert names('התוועדות דידן נצח ה\' טבת עם הרב מנחם מענדל גרונר - הרב מנחם מענדל גלוכובסקי שנת תשפ"א')[0] != \
+        names('התוועדות דידן נצח ה\' טבת עם הרב מנחם מענדל גלוכובסקי - הרב מנחם מענדל גרונר שנת תשפ"א')[0]
+    # one speaker, a mourned person beside him, a panel, no name: not a joint class
+    assert names('התוועדות ג\' תמוז, הרב יוסף יצחק אופן שנת תשפ"א') == []
+    assert names('זיכרונות מהרה"ג ר\' ישראל פרידמאן ע"ה , הרב אהרן דאלפין שנת תש"פ') == []
+    assert names('Panel: Sukkos & Simchas Torah by the Rebbe - Year 5775') == []
+    assert names('מאמר הרבי') == []
+
+
+test_several()
+print('ok several')
 print('ok strip_donation')

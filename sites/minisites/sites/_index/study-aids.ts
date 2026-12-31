@@ -40,7 +40,8 @@ export function gather(study: StudyAids, subjects: readonly Subject[], guides: r
   }
   const of = (kind: Aid['kind']): Item[] => all.filter((x) => x.aid.kind === kind).map(({ sid, name, aid }) => ({ sid, name, aid }));
   return {
-    guides: of('guide'), side: of('side'),
+    // a guide on a whole sefer helps with each of its chapters too, and is one guide
+    guides: of('guide').filter((x) => guides.some((g) => g.piece_sid === x.sid)), side: of('side'),
     texts: [...parts].sort((a, b) => (a[0].ord ?? 0) - (b[0].ord ?? 0)).map(([p, items]) => ({ name: nameOf(p), items: items.sort((a, b) => a.ord - b.ord) })),
     books: study.aids.books.flatMap((b) => {
       const s = subjects.find((x) => x.sid === b.work);
@@ -56,9 +57,9 @@ const row = (href: string, name: string, line: Bi, tag = true): string =>
 
 const LINES: Record<StudyPart, Bi> = {
   search: { en: 'What was said inside the classes, found from the AI notes. A result opens the class at that moment.', he: 'מה נאמר בתוך השיעורים, לפי סיכומי ה-AI. כל תוצאה פותחת את השיעור באותו רגע.' },
-  guides: { en: 'One maamar, chapter by chapter, with the moments in the classes that explain it.', he: 'מאמר אחד, פרק אחר פרק, עם הרגעים בשיעורים שמבארים אותו.' },
+  guides: { en: 'A maamar or a sefer, chapter by chapter, with the moments in the classes that explain it.', he: 'מאמר או ספר, פרק אחר פרק, עם הרגעים בשיעורים שמבארים אותו.' },
   side: { en: 'One maamar, passage by passage: what each teacher says on it, and where to hear it.', he: 'מאמר אחד, קטע אחר קטע: מה אומר עליו כל מגיד שיעור, והיכן לשמוע.' },
-  text: { en: 'The printed text of Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, the Rambam and Tehillim with Rashi, a chapter or a maamar at a time. Play a class, and AI marks the place as the teacher reads.', he: 'הטקסט הנדפס של תניא, תורה אור, לקוטי תורה, דרך מצותיך, דרך חיים, רמב״ם ותהילים עם רש״י, פרק או מאמר בכל פעם. מפעילים שיעור, והבינה המלאכותית מסמנת את המקום בזמן הקריאה.' },
+  text: { en: 'The printed text of Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, Shaar HaYichud, the Rambam and Tehillim with Rashi, a chapter or a maamar at a time. Play a class, and AI marks the place as the teacher reads.', he: 'הטקסט הנדפס של תניא, תורה אור, לקוטי תורה, דרך מצותיך, דרך חיים, שער היחוד, רמב״ם ותהילים עם רש״י, פרק או מאמר בכל פעם. מפעילים שיעור, והבינה המלאכותית מסמנת את המקום בזמן הקריאה.' },
   stories: { en: 'Stories told in the middle of a class, by teacher. Each opens at the place where it is told.', he: 'סיפורים שסופרו באמצע שיעור, לפי מגיד השיעור. כל סיפור נפתח במקום שבו סופר.' },
   notes: { en: 'What a class covers, in parts with their times, with its sources and stories. They are under the player when a class plays, and on the class’s page in the Archive.', he: 'על מה מדבר השיעור, לפי חלקים עם זמניהם, עם המקורות והסיפורים שבו. הם מופיעים מתחת לנגן בעת ההשמעה, ובעמוד השיעור בארכיון.' },
 };
@@ -93,7 +94,7 @@ export function renderStudyAids(o: Shell, study: StudyAids, g: Gathered): string
   const jump = study.parts.map((p) => `<li><a class="ix-pill" href="#${p}">${bi(pair(STUDY_PARTS[p]))}</a></li>`).join('');
   return `${shellTop(o, {
     title: { en: `${label.en} · ${site.en}`, he: `${label.he} · ${site.he}` },
-    desc: { en: 'Study guides, teachers side by side, Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, the Rambam and Tehillim to follow while listening, stories from classes, and a search inside classes. Made with AI from recordings of shiurim.', he: '' },
+    desc: { en: 'Study guides, teachers side by side, Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, Shaar HaYichud, the Rambam and Tehillim to follow while listening, stories from classes, and a search inside classes. Made with AI from recordings of shiurim.', he: '' },
     skip: { en: 'Skip to the study aids', he: 'דלג לעזרי הלימוד' }, skipTo: `#${study.parts[0] ?? 'main'}`,
   })}
 <nav class="ix-crumb" aria-label="Breadcrumb"><a href="/">${bi({ en: 'All collections', he: 'כל האוספים' })}</a> <span aria-hidden="true">›</span> <span aria-current="page">${bi(label)}</span></nav>

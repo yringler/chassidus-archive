@@ -22,7 +22,7 @@ def _json(rel):
 
 
 def _teachers():
-    return SS.teachers(_json('baras/sync.json'), _json('ytchassidus/data/new_speakers.json'),
+    return SS.teachers(_json('baras/sync.json'), read_shards(os.path.join(REPO, 'ytchassidus', 'data', 'new_speakers')),
                        _json('chasidut/data/new_speakers.json'), _json('drive-sync/data/new_speakers.json'))
 
 

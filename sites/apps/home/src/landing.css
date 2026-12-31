@@ -270,6 +270,78 @@
     background: color-mix(in oklab, var(--wa-color-brand-fill-loud), var(--wa-color-mix-hover));
   }
 
+  /* The phone app: in the wheel beside the hero's text, or under the heading on a narrow screen */
+  .in-app .app-promo {
+    display: none !important;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--wa-color-brand-border-normal);
+    border-radius: 1.25rem;
+    background: var(--wa-color-surface-raised);
+    box-shadow: var(--wa-shadow-m);
+  }
+  .app img {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.8rem;
+  }
+  .app h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+  .app p {
+    margin: 0.4rem 0 0;
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    line-height: 1.45;
+  }
+  .app-get {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.3rem;
+    border-radius: var(--wa-border-radius-pill);
+    background: var(--wa-color-brand-fill-loud);
+    color: var(--wa-color-brand-on-loud);
+    font-weight: var(--wa-font-weight-semibold);
+    text-decoration: none;
+  }
+  .app-get:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 63.99rem) {
+    .app {
+      max-width: 40rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    .app p {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .hero > .wrap {
+      position: relative;
+    }
+    .app {
+      position: absolute;
+      top: 5rem;
+      inset-inline-end: clamp(1.25rem, 4.5vw, 2.75rem);
+      width: 20rem;
+      margin: 0;
+      padding: 1.25rem;
+    }
+  }
+
   /* Today strip ----------------------------------------------------------- */
   .today-in {
     display: grid;
@@ -541,6 +613,120 @@
     border-radius: var(--wa-border-radius-pill);
     color: var(--wa-color-text-link);
     text-decoration: none;
+  }
+
+  /* `/ai`: the address to connect, to be taken with one click. */
+  .ai-address {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--wa-color-brand-border-normal);
+    border-radius: var(--wa-border-radius-l);
+    background: var(--wa-color-surface-raised);
+  }
+  .ai-address h2 {
+    margin: 0;
+    font-size: var(--wa-font-size-l);
+  }
+  .ai-address p {
+    margin: 0.6rem 0 0;
+    color: var(--wa-color-text-quiet);
+  }
+  .ai-url {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-radius: var(--wa-border-radius-m);
+    background: var(--wa-color-surface-lowered);
+    color: var(--wa-color-text-normal);
+    font-size: var(--wa-font-size-m);
+    text-align: left;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .ai-ask {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.4rem;
+  }
+  .ai .dl-aside {
+    scroll-margin-top: 1rem;
+  }
+
+  /* `/support`: three ways to give, one row on a wide screen. */
+  .give {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .give-note {
+    max-width: 44rem;
+    margin: 1rem 0 2rem;
+  }
+  .give > li {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--wa-color-brand-border-normal);
+    background: var(--wa-color-surface-raised);
+  }
+  .give h3 {
+    margin: 0;
+    font-size: var(--wa-font-size-l);
+  }
+  .give .dl-get-a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: auto;
+  }
+  .give .ai-url {
+    padding: 0.6rem 0.8rem;
+    font-size: var(--wa-font-size-s);
+  }
+  .give-theirs {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--wa-color-surface-border);
+  }
+  .give-theirs h2 {
+    margin: 0;
+    font-size: var(--wa-font-size-2xl);
+  }
+  .give-theirs p {
+    max-width: 44rem;
+    margin: 0.6rem 0 0;
+    color: var(--wa-color-text-quiet);
+  }
+  .give-theirs ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .give-theirs li {
+    margin: 0;
+  }
+  .give-theirs li > a {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .give-from {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  .support .dl-prose h3 {
+    margin: 1.25rem 0 0;
+    font-size: var(--wa-font-size-l);
+  }
+  .support .dl-prose h3 + p {
+    margin-top: 0.2rem;
   }
 
   /* The two site cards ----------------------------------------------------- */

@@ -23,7 +23,7 @@ export default definePage<null>({
       `<h1>${ctx.ui(...S.search)}</h1>` +
       `<div data-search-page></div>` +
       (model.rows.some((r) => r.transcript)
-        ? `<div data-inside="${ctx.esc(`https://${model.site.sites.explore.host}/notes/v1/`)}" data-build="${ctx.esc(model.manifest.build)}" data-ai-part hidden></div>${notesOff(ctx, ' hidden')}`
+        ? `<div data-inside="${ctx.esc(`https://${model.site.sites.explore.host}/notes/v1/`)}"${model.site.search ? ` data-near="${ctx.esc(`https://${model.site.search.host}`)}"` : ''} data-build="${ctx.esc(model.manifest.build)}" data-ai-part hidden></div>${notesOff(ctx, ' hidden')}`
         : '') +
       `<div data-search-fallback>` +
       `<p>${ctx.ui(

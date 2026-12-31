@@ -1,0 +1,210 @@
+{
+ "slug": "shaar-hayichud",
+ "name": {
+  "he": "שער היחוד",
+  "en": "Shaar HaYichud"
+ },
+ "tagline": {
+  "he": "ספרו של אדמו״ר האמצעי על ההתבוננות, פרק אחר פרק, עם הטקסט ומדריך לימוד",
+  "en": "The Mitteler Rebbe’s sefer on hisbonenus, by chapter, with text and study guides"
+ },
+ "group": "sefarim",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "cyan",
+  "scheme": "light"
+ },
+ "brand_key": "#0b6b62",
+ "fonts": [
+  "frank-ruhl-libre",
+  "heebo"
+ ],
+ "select": {
+  "all": [
+   {
+    "has": [
+     "work",
+     "work:shaar_hayichud_mitteler"
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   },
+   {
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "routes": [
+  {
+   "path": "/",
+   "module": "home",
+   "params": {
+    "doors": [
+     {
+      "href": "/chapters/",
+      "label": {
+       "he": "הפרקים",
+       "en": "The chapters"
+      },
+      "sub": {
+       "he": "כל 54 הפרקים, כל אחד עם שיעוריו והטקסט שלו",
+       "en": "All 54, each with its classes and its text"
+      }
+     },
+     {
+      "href": "/guides/",
+      "label": {
+       "he": "מדריכי לימוד",
+       "en": "Study guides"
+      },
+      "sub": {
+       "he": "כל פרק משפט אחר משפט, מתוך שיעורי הרב וואלטערס או הרב מרקל. נכתבו בבינה מלאכותית, באנגלית",
+       "en": "Every chapter phrase by phrase, from the classes of Rabbi Walters or Rabbi Markel. Written by AI, in English"
+      }
+     },
+     {
+      "href": "/teachers/",
+      "label": {
+       "he": "לפי מגיד השיעור",
+       "en": "By teacher"
+      },
+      "sub": {
+       "he": "הספר כולו עם מגיד שיעור אחד, לפי הסדר",
+       "en": "The whole sefer with one teacher, in order"
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "he": "עוד",
+       "en": "More"
+      },
+      "sub": {
+       "he": "ההקדמה, נושאים נוספים, והקלטה קודמת של שלושה פרקים",
+       "en": "The introduction, extra topics, and an earlier recording of three chapters"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/chapters/",
+   "module": "site:toc",
+   "title": {
+    "he": "הפרקים",
+    "en": "The chapters"
+   },
+   "nav": {
+    "he": "הפרקים",
+    "en": "Chapters"
+   }
+  },
+  {
+   "path": "/chapters/:n/",
+   "module": "site:section"
+  },
+  {
+   "path": "/chapters/:n/text/",
+   "module": "site:text"
+  },
+  {
+   "path": "/guides/",
+   "module": "guide",
+   "title": {
+    "he": "מדריכי לימוד",
+    "en": "Study guides"
+   },
+   "nav": {
+    "he": "מדריכי לימוד",
+    "en": "Study guides"
+   }
+  },
+  {
+   "path": "/guides/:guide/",
+   "module": "guide"
+  },
+  {
+   "path": "/guides/:guide/:chapter/",
+   "module": "guide"
+  },
+  {
+   "path": "/teachers/",
+   "module": "site:teachers",
+   "title": {
+    "he": "לפי מגיד השיעור",
+    "en": "By teacher"
+   },
+   "nav": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   }
+  },
+  {
+   "path": "/teachers/:speaker/",
+   "module": "site:teacher"
+  },
+  {
+   "path": "/more/",
+   "module": "site:more",
+   "title": {
+    "he": "עוד",
+    "en": "More"
+   },
+   "nav": {
+    "he": "עוד",
+    "en": "More"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   }
+  }
+ ],
+ "progress": {
+  "work": "work:shaar_hayichud_mitteler"
+ }
+}

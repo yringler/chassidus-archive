@@ -16,7 +16,7 @@
   {"re": "Osri LaGefen|אסרי לגפן", "sids": ["work:torah_or", "sec:torah_or:vayechi", "genre:maamar"], "maamar": "אוסרי לגפן"},
   {"re": "חכלילי עינים", "sids": ["work:torah_or", "sec:torah_or:vayechi", "genre:maamar"], "maamar": "חכלילי עינים"},
   {"re": "האמנת אלקות", "sids": ["work:derech_mitzvosecha", "sec:derech_mitzvosecha:האמנת_אלקות"]},
-  {"re": "תשרי תרצ\"ה", "sids": ["work:sefer_hamaamarim", "sec:sefer_hamaamarim:rayatz:5695", "year:5695", "rebbe:rayatz", "genre:maamar"]},
+  {"re": "תשרי תרצ\"ה", "sids": ["work:sefer_hamaamarim_rayatz", "sec:sefer_hamaamarim_rayatz:5695", "year:5695", "rebbe:rayatz", "genre:maamar"]},
   {"re": "Zeh HaYom 5695", "maamar": "זה היום"},
   {"re": "Min HaMeitzar", "maamar": "מן המיצר"},
   {"re": "אתם נצבים|Atem Nitzovim", "sids": ["work:likkutei_torah", "sec:likkutei_torah:nitzavim", "genre:maamar"], "maamar": "אתם נצבים"},
