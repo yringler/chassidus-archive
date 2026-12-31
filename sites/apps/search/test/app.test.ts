@@ -41,6 +41,9 @@ describe('sections', () => {
   it('that went missing do not empty the index', () => {
     expect(doubt(new Map(), new Set())).toMatch(/no notes/);
     expect(doubt(want, new Set(['a', 'b', 'c']))).toMatch(/1 sections and the index 3/);
+    // One section, there under its old id too, and one that is gone.
+    const both = [...want].flatMap(([id, x]) => [id, x.was]);
+    expect(doubt(want, new Set([...both, 'a']))).toBeNull();
     expect(doubt(want, new Set())).toBeNull();
   });
 
