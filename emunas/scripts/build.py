@@ -26,6 +26,8 @@ SPEAKER = 184                 # unified: Reb Moshe Wolfson, whom Heichal Menache
 WORK = "tanya/likkutei_amarim"
 # The Emunas series that are taken (owner, 2026-12-28: its Tanya classes), and what a series is called beside other teachers' ones.
 SERIES = {"tanya-en": ("Tanya (English)", "en"), "tanya-yi": ("תניא (אידיש)", "yi")}
+# He taught the sefer in each language apart: `round` of his classes on a chapter that both series reach (id, order, English, Hebrew).
+ROUNDS = {"tanya-en": ("english", 1, "In English", "באנגלית"), "tanya-yi": ("yiddish", 2, "In Yiddish", "ביידיש")}
 PAGE = "https://library.emunas.com/{lang}/shiur/{id}/"
 INTRO = "הקדמת_המלקט"          # the archive's section for the compiler's introduction
 LETTERS = {c: n for n, c in enumerate("אבגדהוזחט", 1)} | {c: n * 10 for n, c in enumerate("יכל", 1)}
@@ -76,6 +78,22 @@ def text_lines():
         return out, json.load(fh)["texts"]["tanya"]["text_id"]
 
 
+def rounds_of(classes):
+    """Rows of rounds/: which series a class is from, on the chapters that both series reach. Without them the two are parts of one shiur."""
+    series = collections.defaultdict(set)
+    for c in classes:
+        for s in c["section"]:
+            series[s].add(c["series"])
+    out = []
+    for c in classes:
+        both = [s for s in c["section"] if len(series[s]) > 1]
+        if both:
+            k, (mark, n, en, he) = R.key(PROJECT, c["class_id"]), ROUNDS[c["series"]]
+            out.append({"key": k, "qid": f"dr:{k}", "round": mark, "he": he, "en": en, "no": None, "ord": n, "year": None, "method": "source",
+                        "run": f"{PROJECT}:{c['series']}", "about": both[0]})
+    return sorted(out, key=lambda r: r["key"])
+
+
 def build(read=lambda path: package.read(PROJECT, path)):
     """(classes for rows.write, series, follow classes, follow visits, the text's id)."""
     catalog, timings = read("v1/catalog.json"), read("v1/tanya-timings.json")
@@ -120,10 +138,12 @@ def build(read=lambda path: package.read(PROJECT, path)):
 def main():
     classes, series, f_classes, f_visits, text_id = build()
     R.write(PROJECT, classes, series)
+    rounds = rounds_of(classes)
+    R.shards.write_shards(os.path.join(R.ROOT, PROJECT, "data", "rounds"), rounds, "key", built_by=f"{PROJECT}/scripts/build.py")
     follow_tables.write(PROJECT, "tanya", text_id, f_classes, f_visits)
     hours = sum(c["duration_s"] for c in classes) / 3600
     how = collections.Counter(c["subject_methods"][c["section"][0]] for c in classes)
-    print(f"{len(classes)} classes, {hours:.1f} hours; chapters from {dict(how)}; {len(f_classes)} classes follow the text, {len(f_visits)} stays")
+    print(f"{len(classes)} classes, {hours:.1f} hours; chapters from {dict(how)}; {len(rounds)} in rounds; {len(f_classes)} classes follow the text, {len(f_visits)} stays")
 
 
 if __name__ == "__main__":
