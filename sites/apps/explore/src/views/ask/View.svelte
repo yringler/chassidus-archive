@@ -61,12 +61,15 @@
     e.preventDefault();
     answer?.submit();
   }
+  function onlink(id: number, link: string | null): void {
+    saved = saved.map((x) => (x.id === id ? { ...x, link } : x));
+  }
 </script>
 
 <div class="ask" data-testid="ask">
   <h1>{tr('Ask the classes', 'שאלו את השיעורים')}</h1>
   {#if !written}
-    <p class="lead">{tr('Short answers written by AI from recorded classes. Tap a number to hear the class itself.', 'תשובות קצרות שנכתבו בידי AI מתוך שיעורים מוקלטים. לחצו על מספר כדי לשמוע את השיעור עצמו.')}</p>
+    <p class="lead">{tr('Short answers written by AI from recorded classes. Tap a number to hear the class itself. You can share any answer you get with a link.', 'תשובות קצרות שנכתבו בידי AI מתוך שיעורים מוקלטים. לחצו על מספר כדי לשמוע את השיעור עצמו. כל תשובה שתקבלו אפשר לשתף בקישור.')}</p>
   {/if}
 
   <p data-ai-off>{tr('AI notes are off', 'סיכומי ה-AI כבויים')} · <button class="on" onclick={() => setNotesMode('line', SITE.ui)}>{tr(...SETTING_WORDS.turnOn)}</button></p>
@@ -86,7 +89,7 @@
         onask={() => { if (q !== given) router.updateQuery({ q }, { replace: false }); }}
         onleave={() => { if (q !== given) router.updateQuery({ q }); }}
         onsaved={(x) => (saved = withSaved(x, saved))}
-        onlink={(id, link) => (saved = saved.map((x) => (x.id === id ? { ...x, link } : x)))}
+        {onlink}
         onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true, link: null } : x)))} />
       {#if !written}
         <p class="quiet">{tr('For a question of practice, ask a rav.', 'בשאלה למעשה, שאלו רב.')}</p>
@@ -97,7 +100,7 @@
           </ul>
         {/if}
         <History list={saved} to="/ask" bind:all {opened} onopen={(id) => (opened = id)} onempty={() => box?.focus()}
-          ongone={(id) => (saved = id === null ? [] : saved.filter((x) => x.id !== id))} />
+          ongone={(id) => (saved = id === null ? [] : saved.filter((x) => x.id !== id))} {onlink} />
         {#if example && !saved.length}
           {@const s = ui.lang === 'he' ? HE : EN}
           <section class="example" aria-labelledby="ask-example" data-testid="ask-example">

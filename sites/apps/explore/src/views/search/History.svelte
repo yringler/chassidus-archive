@@ -10,9 +10,10 @@
   import { formatCount } from '../../lib/format';
   import { tr, ui } from '../../lib/i18n.svelte';
   import Icon from '../../lib/Icon.svelte';
+  import Share from './Share.svelte';
   import { drop, type Saved } from './answer';
 
-  let { list, to = '/search', all = $bindable(), opened, ongone, onempty, onopen }: {
+  let { list, to = '/search', all = $bindable(), opened, ongone, onempty, onopen, onlink }: {
     list: readonly Saved[];
     /** The page a question opens on. */
     to?: '/search' | '/ask';
@@ -25,6 +26,8 @@
     /** The last one is gone, and the focus has nowhere to stay. */
     onempty: () => void;
     onopen: (id: number) => void;
+    /** The answer of this id was made public. */
+    onlink: (id: number, link: string | null) => void;
   } = $props();
 
   const FEW = 3;
@@ -81,7 +84,8 @@
         {#each shown as x (x.id)}
           <li>
             <a href={`${to}?q=${encodeURIComponent(x.q)}`} onclick={() => onopen(x.id)}><span class="q"><bdi dir="auto">{x.q}</bdi></span><span class="quiet">{day(x.at)}{#if x.link}{' · '}{tr('Public', 'ציבורי')}{/if}</span></a>
-            <button onclick={() => confirm(x)} aria-label={tr(`Delete the question: ${x.q}`, `מחיקת השאלה: ${x.q}`)}><Icon name="trash" /></button>
+            {#if x.paragraphs.length && !x.reported}<Share id={x.id} q={x.q} link={x.link ?? null} row {onlink} />{/if}
+            <button class="bin" onclick={() => confirm(x)} aria-label={tr(`Delete the question: ${x.q}`, `מחיקת השאלה: ${x.q}`)}><Icon name="trash" /></button>
           </li>
         {/each}
       </ol>
@@ -134,10 +138,13 @@
   }
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     margin: 0;
     border-block-start: 1px solid var(--wa-color-surface-border);
+  }
+  .bin {
+    grid-column: 3;
   }
   li a {
     display: grid;

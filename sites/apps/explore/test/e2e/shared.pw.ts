@@ -82,6 +82,8 @@ test('an answer is made public once that is confirmed, and is taken down', async
   });
   await page.goto('/ask?q=' + encodeURIComponent(Q));
   const share = page.getByTestId('share');
+  // Over the answer, so that it is seen.
+  expect((await share.boundingBox())!.y).toBeLessThan((await page.getByText('Joy comes from').boundingBox())!.y);
   await share.getByRole('button', { name: 'Share' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Make this answer public?' })).toBeVisible();
@@ -114,4 +116,48 @@ test('an answer is made public once that is confirmed, and is taken down', async
   await dialog.getByRole('button', { name: 'Take down' }).click();
   await expect(share.getByText('Public: anyone')).toHaveCount(0);
   expect(calls).toEqual(['{"id":7}', '{"id":7}', '?id=7']);
+});
+
+test('a question asked before sharing was there is shared from the list too; one that was reported is not', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // As the Worker gave them then: with nothing about a link.
+  const old = { ...(await answer(page)), id: 7, key: 'k', reported: false };
+  await page.route(`${HOST}/v1/saved`, (r) => r.fulfill({ json: { saved: [old, { ...old, id: 6, q: 'Why was the world created?', reported: true }] }, headers: cors }));
+  await page.route(`${HOST}/v1/answers`, (r) => r.fulfill({ json: { why: null, signed_in: true, left: { day: 5, month: 30 } }, headers: cors }));
+  const calls: unknown[] = [];
+  await page.route(`${HOST}/v1/shared`, (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+    calls.push(r.request().postDataJSON());
+    return r.fulfill({ json: { link: LINK }, headers: cors });
+  });
+  for (const at of ['/ask', '/search']) {
+    await page.goto(at);
+    const list = page.getByTestId('history');
+    await expect(list.getByRole('button', { name: /^Delete the question/ })).toHaveCount(2);
+    const share = list.getByRole('button', { name: /^Share the answer to/ });
+    await expect(share).toHaveCount(1);
+    await shot(page, `share-list${at.replace('/', '-')}`);
+    await share.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(Q)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Create link' }).click();
+    await expect(dialog.getByLabel('The link')).toHaveValue(LINK);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(list.getByText('Public', { exact: false }).first()).toBeVisible();
+    await share.click();
+    await expect(dialog.getByLabel('The link')).toHaveValue(LINK);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  expect(calls).toEqual([{ id: 7 }, { id: 7 }]);
+  // Opened, it has the button too.
+  await page.goto('/ask');
+  await page.getByTestId('history').getByRole('link', { name: Q }).click();
+  const top = page.getByTestId('share').getByRole('button', { name: 'Share this answer' });
+  // On the screen at once, and not under the site's bar, wherever the list was scrolled to.
+  await expect(top).toBeInViewport({ ratio: 1 });
+  await top.click({ trial: true });
+  const bar = (await page.getByRole('banner').boundingBox())!;
+  expect((await top.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await shot(page, 'share-old-open');
 });

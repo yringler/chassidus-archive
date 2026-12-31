@@ -156,6 +156,9 @@
   const series = (id: string) => data.seriesOf(id)?.name || id;
   const chips = $derived(names.flatMap((h) => { const href = entityHref(h.entity, (i) => data.subjects?.[i]); return href ? [{ href, h }] : []; }));
   const kindOf = (e: NoteEntry) => (e.kind === 'part' ? '' : e.kind === 'ask' ? tr('Question', 'שאלה') : e.kind === 'class' ? tr('The whole class', 'השיעור כולו') : tr(...MOMENT_KIND[e.kind]));
+  function onlink(id: number, link: string | null): void {
+    saved = saved.map((x) => (x.id === id ? { ...x, link } : x));
+  }
 </script>
 
 {#snippet pickOne(key: string, label: string, all: string, now: string | null, list: Choice<string | number>[], name: (v: never) => string)}
@@ -178,7 +181,7 @@
   {#if answers && !q}
     <div data-ai-part>
       <History list={saved} bind:all={allSaved} {opened} onopen={(id) => (opened = id)} onempty={() => input?.focus()}
-        ongone={(id) => (saved = id === null ? [] : saved.filter((x) => x.id !== id))} />
+        ongone={(id) => (saved = id === null ? [] : saved.filter((x) => x.id !== id))} {onlink} />
     </div>
   {/if}
   {#if covered}
@@ -226,7 +229,7 @@
   {#if answers && !off && q && (mine || (res && found?.total && found.meaning))}
     <div data-ai-part>
       <Answer {q} saved={mine} focus={opened !== null && opened === mine?.id} onsaved={(x) => (saved = withSaved(x, saved))}
-        onlink={(id, link) => (saved = saved.map((x) => (x.id === id ? { ...x, link } : x)))}
+        {onlink}
         onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true, link: null } : x)))} />
     </div>
   {/if}
