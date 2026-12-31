@@ -63,4 +63,12 @@ writeFileSync(
   join(demo, 'index.html'),
   `<!doctype html><meta charset="utf-8"><title>@tlt/ui demos</title><ul>${MAIN_SITES.map((s) => `<li><a href="${s}.html">${s}</a> · <a href="${s}.html?lang=he">he</a> · <a href="${s}.html?scheme=dark">dark</a></li>`).join('')}</ul>`,
 );
+// A mini-site player's bar by itself, for test/e2e/scrub.pw.ts.
+await build({ entryPoints: [join(UI_ROOT, 'demo/scrub.ts')], outfile: join(demo, 'scrub.js'), bundle: true, minify: true, format: 'esm', legalComments: 'none' });
+writeFileSync(
+  join(demo, 'scrub.html'),
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Progress bar</title>
+<style>wa-slider::part(slider) { touch-action: pan-y; } body { margin: 0 1rem; padding-block: 300px 2000px; }</style>
+<wa-slider aria-label="Progress" min="0" max="100" value="10"></wa-slider><script type="module" src="scrub.js"></script>`,
+);
 console.log(`@tlt/ui: built ${out}`);

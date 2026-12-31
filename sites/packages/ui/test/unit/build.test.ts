@@ -66,9 +66,10 @@ describe('fonts and icons', () => {
 describe('<tlt-player> bundle', () => {
   // 4 KB until 2026-12-16; the family app's hook (a dynamic import of the app chunk and the media seam) added
   // about 150 bytes. Everything the app needs is in that chunk, which only the app loads.
-  it('is under 4.25 KB gzip', async () => {
+  // 4.25 KB until 2026-12-31; telling a scroll from a seek on the bar (scrub.ts) added about 250 bytes.
+  it('is under 4.5 KB gzip', async () => {
     const js = await bundlePlayer();
-    expect(gzipSync(js, { level: 9 }).length).toBeLessThan(4352);
+    expect(gzipSync(js, { level: 9 }).length).toBeLessThan(4608);
   });
 
   it('keeps the family app code in its own chunk', async () => {

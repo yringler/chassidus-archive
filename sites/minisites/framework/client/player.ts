@@ -7,6 +7,7 @@
  * speed, sleep, link, close.
  */
 import { PlayerCore, formatTime, type Track } from '@tlt/ui/player';
+import { onScrub } from '@tlt/ui/scrub';
 import { clock } from '../shared/format';
 import { pushRecent, store, type RowLite } from './store';
 import { addDay } from './prefs';
@@ -41,6 +42,8 @@ button svg { inline-size: 1.4rem; block-size: 1.4rem; fill: currentColor; }
 [part~="meta"] { font-size: .85em; color: var(--wa-color-text-quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seekrow { display: flex; gap: .6rem; align-items: center; }
 wa-slider { flex: 1; --track-size: 4px; }
+/* The page scrolls from the bar too (onScrub tells which it is). */
+wa-slider::part(slider) { touch-action: pan-y; }
 [part~="time"] { font-variant-numeric: tabular-nums; font-size: .85em; color: var(--wa-color-text-quiet); white-space: nowrap; }
 .opts { display: flex; gap: .25rem; align-items: center; }
 .opts select { font: inherit; font-size: .85em; background: var(--wa-color-surface-default); color: inherit; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s, 4px); padding: .2em .3em; }
@@ -156,11 +159,14 @@ export class MsPlayer extends HTMLElement {
       if (t.dataset['a'] === 'sleep') this.sleep(t.value);
     });
     const slider = this.$<HTMLElement & { value: number }>('wa-slider');
-    slider.addEventListener('input', () => (this.dragging = true));
-    slider.addEventListener('change', () => {
-      this.dragging = false;
-      c.seek(Number(slider.value));
-    });
+    onScrub(
+      slider,
+      (s) => (this.dragging = s !== null),
+      (s) => {
+        this.dragging = false;
+        c.seek(s);
+      },
+    );
     document.addEventListener('ms-lang', () => this.labels());
     this.labels();
   }
