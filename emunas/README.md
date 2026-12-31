@@ -1,6 +1,6 @@
 # emunas/
 
-The Tanya classes of Harav Moshe Wolfson zt"l, from [Emunas](https://library.emunas.com/), the site of his shiurim. 105 classes on Likkutei Amarim, 80.8 hours: 42 in English and 63 in Yiddish. They are **linked, not copied** ([linked/README.md](../linked/README.md)): the catalog, the notes and the audio stay with Emunas ([repository](https://github.com/whyredevprojects/emunas)), and the archive reads what it serves online, anew at every build.
+The Tanya classes of Harav Moshe Wolfson zt"l, from [Emunas](https://library.emunas.com/), the site of his shiurim. 104 classes on Likkutei Amarim, 79.8 hours: 42 in English and 62 in Yiddish. They are **linked, not copied** ([linked/README.md](../linked/README.md)): the catalog, the notes and the audio stay with Emunas ([repository](https://github.com/whyredevprojects/emunas)), and the archive reads what it serves online, anew at every build.
 
 Only the Tanya classes are taken (owner, 2026-12-28). His other shiurim are on Emunas.
 

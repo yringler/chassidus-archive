@@ -4,7 +4,7 @@ First on 2026-12-30, from the package `emunas_snapshot`; since 2026-12-31 from w
 
 ## What is taken
 
-The two Tanya series of the source's catalog, `tanya-en` (42) and `tanya-yi` (63). From each class: title, chapter, order, language, length, the address of its audio and of its page. From the notes: the summary, the outline, the questions with their answers and the stories, in English and Hebrew.
+The two Tanya series of the source's catalog, `tanya-en` (42) and `tanya-yi` (62). From each class: title, chapter, order, language, length, the address of its audio and of its page. From the notes: the summary, the outline, the questions with their answers and the stories, in English and Hebrew.
 
 ## What is not
 
