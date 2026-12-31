@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":12104,
- "bytes":20256736,
+ "bytes":20256739,
  "fields":[
   "key","kind","id","unified_speaker_id","speaker_method","co_speakers","speaker_title","speaker_title_method","speaker_name","speaker_name_method","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece",
   "subject_methods","subject_method","piece_method","hemshech_key","hemshech_maamar","hemshech_method","hemshech_matched","area","area_method","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling",
@@ -76,7 +76,7 @@
   {"file":"ids-012313-012481.jsonl","rows":155,"key_min":12313,"key_max":12481,"bytes":261041,"sha256":"ba37d501dbfdb16bd6acf459d19bf47fe59a5e4a5824fc9a59fcec69ea8b5b53"},
   {"file":"ids-012482-012649.jsonl","rows":153,"key_min":12482,"key_max":12649,"bytes":261245,"sha256":"068376f6e5c26826ad6a06f28b495630a7e40e6b3efb3febe7f3c98cb96cb84c"},
   {"file":"ids-012650-012827.jsonl","rows":158,"key_min":12650,"key_max":12827,"bytes":261429,"sha256":"912c33b1092117a6e813e9999fb50bdabc4a4928cd608da9861406bcfd405f9c"},
-  {"file":"ids-012828-012996.jsonl","rows":156,"key_min":12828,"key_max":12996,"bytes":261802,"sha256":"24559c3e52a655a3558806865c2a99f79fb7f3d05d3324ec7c9e21f14a321c9c"},
+  {"file":"ids-012828-012996.jsonl","rows":156,"key_min":12828,"key_max":12996,"bytes":261805,"sha256":"253a49b68954aea43f80c768778d344d3ae911b6bed605a0866006827bdbffd2"},
   {"file":"ids-012997-013196.jsonl","rows":156,"key_min":12997,"key_max":13196,"bytes":260855,"sha256":"3eb9d09a150cc33511cf495e7a500b70db0771c88442f253b4b23ea122cc10a3"},
   {"file":"ids-013197-013368.jsonl","rows":161,"key_min":13197,"key_max":13368,"bytes":261204,"sha256":"94f346029d16d741aaf8ccfe8a1801a7ab7382e0600d5e8450ce3a098919bdf3"},
   {"file":"ids-013369-013534.jsonl","rows":159,"key_min":13369,"key_max":13534,"bytes":260655,"sha256":"c4a9fab1e66677f4876e20777290d1233941f43b3fa70855f1255ed2ecad665e"},

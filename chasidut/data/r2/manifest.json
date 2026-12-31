@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":12104,
- "bytes":9989864,
+ "bytes":9990074,
  "fields":["key","kind","id","r2_key","public_url","status","method","bytes","sha256","md5","duration_s","source_url","source_bytes","source_sha256","ffmpeg_cmd","uploaded_at","error"],
  "built_by":"chasidut/scripts/upload.py",
  "shards":[
@@ -57,7 +57,7 @@
   {"file":"ids-012201-012406.jsonl","rows":200,"key_min":12201,"key_max":12406,"bytes":166865,"sha256":"4c0608506adc6a549a5acd0cdbd74d88187b2c567e344be0de85ac88e8856ddf"},
   {"file":"ids-012407-012631.jsonl","rows":200,"key_min":12407,"key_max":12631,"bytes":170466,"sha256":"00907661c6449eff0e33d3f2cc273a8fe895b0f3ba2f2e6a2d2224ef482b769c"},
   {"file":"ids-012632-012856.jsonl","rows":200,"key_min":12632,"key_max":12856,"bytes":168816,"sha256":"26464fda383eaa10972ccdf1c341f869a8c3bf6d1998746a2e77bf13d7f56733"},
-  {"file":"ids-012857-013089.jsonl","rows":200,"key_min":12857,"key_max":13089,"bytes":169477,"sha256":"3fce1b47a395605f2e83170a2d20ed00c61e52c332f33247e4325878a993f084"},
+  {"file":"ids-012857-013089.jsonl","rows":200,"key_min":12857,"key_max":13089,"bytes":169687,"sha256":"9ef287fff098ced5741d504c6bed4471a0a3bc963508d8747f06998036a72212"},
   {"file":"ids-013090-013317.jsonl","rows":200,"key_min":13090,"key_max":13317,"bytes":167551,"sha256":"9301db222fca3f60b989d07be0a3324a6c3d3f45904315caca77cab247ac4f27"},
   {"file":"ids-013320-013528.jsonl","rows":200,"key_min":13320,"key_max":13528,"bytes":167000,"sha256":"4b6870132419419062f20bea95b2683c05d9b8675593195d1b3a4ab6de885079"},
   {"file":"ids-013529-013740.jsonl","rows":200,"key_min":13529,"key_max":13740,"bytes":168641,"sha256":"b2df4c9981a00f2cdfec5470b5a2c609819ca80ddbdc70a675dc37a98d838685"},
