@@ -12,11 +12,12 @@
  * recording row's Details link to the archive's `/r/<id>` is summarised under `archive_rows`,
  * and links to other hosts (source sites, the R2 audio host) are counted per host under
  * `source_links`. Pages made from the class notes (`data-from-notes`), study guides (GUIDE), and links to guides and to other pages from the notes (FROM_NOTES) are left out:
- * none of it is in git, and a build may have none. `npm run check:links` (test/cross-site.ts) resolves every listed href.
+ * none of it is in git, and a build may have none. So are the classes of a source that is read online at each build (`../linked/README.md`),
+ * their links to the archive and to its hosts: they change without a commit here. `npm run check:links` (test/cross-site.ts) resolves every listed href.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { SiteConfig } from '@tlt/data/types';
+import { DATA_FILES, type RecordingIndex, type SiteConfig, type Src } from '@tlt/data/types';
 
 const ROOT = resolve(import.meta.dirname, '../..'); // sites/
 const DIST = join(ROOT, 'dist/mini');
@@ -27,6 +28,11 @@ const GUIDE = /^\/[^/]+\/guides\//;
 /** The page that gathers the study aids, a maamar's passages side by side, the stories told inside classes: a build without the class notes has none. */
 const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\/|\/stories\/told$/;
 const known = new Set(Object.values(SITE.sites).flatMap((s) => [s.host, ...s.aliases]));
+/** The sources read online, by their hosts; their classes, by address. */
+const ONLINE: Partial<Record<Src, RegExp>> = { emunas: /(^|\.)emunas\.com$/ };
+const DATA = join(ROOT, 'dist/data/v1');
+const index = JSON.parse(readFileSync(join(DATA, DATA_FILES.index), 'utf8')) as RecordingIndex;
+const online = new Set(index.src.flatMap((s, o) => (ONLINE[s] ? [`/r/${index.id[o]}`] : [])));
 const archiveHost = SITE.sites.archive.host;
 
 const check = process.argv.includes('--check');
@@ -65,7 +71,8 @@ function outbound(slug: string): Outbound {
       let leaves = false;
       if (/^https?:\/\//.test(href)) {
         const u = new URL(href);
-        if (u.hostname === archiveHost && u.pathname.startsWith('/r/')) { archive.add(href); continue; }
+        if (u.hostname === archiveHost && u.pathname.startsWith('/r/')) { if (!online.has(u.pathname)) archive.add(href); continue; }
+        if (Object.values(ONLINE).some((h) => h.test(u.hostname))) continue;
         if (!known.has(u.hostname)) {
           const s = sources.get(u.hostname) ?? new Set<string>();
           s.add(href);

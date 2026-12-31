@@ -9,6 +9,6 @@
  "fields":["key","series_key","name","name_method","folder","speaker_id","sids","members","hours","shape","shape_method","work","lang","lang_method"],
  "built_by":"emunas/scripts/build.py",
  "shards":[
-  {"file":"ids-28039992590-461919503233.jsonl","rows":2,"key_min":28039992590,"key_max":461919503233,"bytes":678,"sha256":"18e27b72fe643c98fd28709055493714b77097c19d73263f79636ddbd9698200"}
+  {"file":"ids-28039992590-461919503233.jsonl","rows":2,"key_min":28039992590,"key_max":461919503233,"bytes":678,"sha256":"6351a4351d671564085873c119dfd0780ca982000a7c5646ad20bcb65ebb9aff"}
  ]
 }

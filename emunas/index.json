@@ -4,9 +4,9 @@
  "entry_doc": "README.md",
  "facts": {
   "site": "https://library.emunas.com/",
-  "package": "emunas_snapshot on pub.dev; version and hash in source.json",
-  "classes": 105,
-  "hours": 80.8,
+  "source": "app-data.emunas.com, read at every build of the sites; the address is in source.json",
+  "classes": 104,
+  "hours": 79.8,
   "with_notes": 104,
   "timed_to_the_text": 48,
   "speaker": 184,
@@ -22,6 +22,6 @@
   {"path": "data/rounds/", "about": "whether a class is of his English or his Yiddish shiur, on chapters that both reach"},
   {"path": "data/follow/", "about": "where in Tanya 48 classes are, second by second"},
   {"path": "data/chapters_hand.json", "about": "chapters the source leaves empty, by hand, with the reason"},
-  {"path": "scripts/build.py", "about": "makes data/ from the package"}
+  {"path": "scripts/build.py", "about": "makes data/ from what Emunas serves"}
  ]
 }

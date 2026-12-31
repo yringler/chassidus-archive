@@ -1,5 +1,5 @@
 /**
- * The class notes of a linked source, from the package it publishes (`../<project>/work/package/`, put there by
+ * The class notes of a linked source, from what it publishes, online or as a package (`../<project>/work/package/`, put there by
  * `../linked/scripts/package.py fetch`; not in git) as the archive's own `RecordingNotes`. Only renames, and what is left out is
  * said here:
  * - the third language (Yiddish): the sites have two;
@@ -35,11 +35,11 @@ const pair = (t: Texts): TextPair => [t.en ?? null, t.he ?? null];
 
 const moment = (kind: NoteMoment['kind'], s: number, e: number, title: TextPair, more: Partial<NoteMoment>): NoteMoment =>
   ({ s, e, kind, title, gist: null, teaches: null, answer: null, extent: null, basis: null, alone: false, hedged: false, ...more });
-const blank = (id: string, lang: RecordingNotes['lang'], made: string): RecordingNotes =>
+const blank = (id: string, lang: RecordingNotes['lang'], made: RecordingNotes['made']): RecordingNotes =>
   ({ id, lang, langs: ['en', 'he'], map: false, rough: false, made, sessions: [], title: null, line: null, summary: null, questions: [], outline: [], moments: [] });
 
-/** One class's notes. `made`: the day of the package, `YYYY-MM-DD`. */
-export function emunasNotes(id: string, lang: RecordingNotes['lang'], made: string, n: EmunasNotes): RecordingNotes {
+/** One class's notes. `made`: the day of the package, `YYYY-MM-DD`; null for a source read online, which doesn't say. */
+export function emunasNotes(id: string, lang: RecordingNotes['lang'], made: RecordingNotes['made'], n: EmunasNotes): RecordingNotes {
   if (n.version !== 1) throw new Error(`${n.id}: notes of format ${n.version}, not 1`);
   const sure = <T extends { soft?: true }>(xs: readonly T[]): T[] => xs.filter((x) => !x.soft);
   return {
@@ -198,7 +198,7 @@ function covered(xs: [number, number][]): number {
 const plain = (t: string): TextPair => en(t.replaceAll('*', ''));
 
 /** The notes of the classes the study guides are made of, by the source's id, then those of the others from their topics. */
-export function shaarNotes(chapters: readonly ShaarChapter[], outlines: readonly ShaarOutline[], classes: ReadonlyMap<string, ShaarClass>, made: string): Map<RecordingId, RecordingNotes> {
+export function shaarNotes(chapters: readonly ShaarChapter[], outlines: readonly ShaarOutline[], classes: ReadonlyMap<string, ShaarClass>, made: RecordingNotes['made']): Map<RecordingId, RecordingNotes> {
   const out = new Map<RecordingId, RecordingNotes>();
   const parts = new Map<string, NoteSection[]>();
   const moments = new Map<string, NoteMoment[]>();
@@ -227,11 +227,12 @@ export function shaarNotes(chapters: readonly ShaarChapter[], outlines: readonly
   return out;
 }
 
-/** The fetched package of a linked source, checked against its pin; null when it is not here, or `src` is not linked. */
-function packageOf(sitesRoot: string, src: string): { data: string; made: string } | null {
+/** The fetched files of a linked source, a package's checked against its pin; null when they are not here, or `src` is not linked. */
+function packageOf(sitesRoot: string, src: string): { data: string; made: RecordingNotes['made'] } | null {
   const root = join(sitesRoot, '..', src);
   if (!existsSync(join(root, 'source.json'))) return null;
-  const pin = JSON.parse(readFileSync(join(root, 'source.json'), 'utf8')) as { version: string; sha256: string };
+  const pin = JSON.parse(readFileSync(join(root, 'source.json'), 'utf8')) as { registry: 'pub.dev'; version: string; sha256: string } | { registry: 'online'; folder: string };
+  if (pin.registry === 'online') return existsSync(join(root, 'work/package/BUILD')) ? { data: join(root, 'work/package/data', pin.folder), made: null } : null;
   const here = join(root, 'work/package/SHA256');
   if (!existsSync(here)) return null;
   if (readFileSync(here, 'utf8') !== pin.sha256) throw new Error(`${src}: the package in work/ is not the one source.json pins; run npm run fetch:linked`);
