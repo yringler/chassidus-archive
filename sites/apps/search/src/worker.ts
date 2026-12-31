@@ -30,7 +30,7 @@ export class LedgerObject extends DurableObject {
   release(use: number): void { this.#l.release(use); }
   answer(key: string, now: number): string | null { return this.#l.answer(key, now); }
   keep(key: string, now: number, body: string): void { this.#l.keep(key, now, body); }
-  report(key: string, now: number, question: string): boolean { return this.#l.report(key, now, question); }
+  report(key: string, now: number, question: string): string | null { return this.#l.report(key, now, question); }
   take(what: string, now: number, most: number): boolean { return this.#l.take(what, now, most); }
   forget(users: string[]): void { this.#l.forget(users); }
   tidy(now: number): void { this.#l.tidy(now); }
