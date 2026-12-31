@@ -1,6 +1,7 @@
 # New class notes are pushed to the private repository chassidus-annotations, which starts nothing here. Once a night this
 # looks whether there are any since the last deploy, and if so starts `sites` on main, which publishes them and brings the
-# search index up to them (annotations/docs/runbook.md, "Publish"). With nothing new it does nothing.
+# search index up to them (annotations/docs/runbook.md, "Publish"). The same for Emunas, whose classes `sites` reads online each
+# time (linked/README.md): has it put out anything since? With nothing new in either it does nothing.
 name: notes-publish
 
 on:
@@ -27,12 +28,15 @@ jobs:
           persist-credentials: false
           sparse-checkout: config
           path: private-annotations
-      - name: Start a deploy if there are new notes
+      - name: Start a deploy if there is anything new
         env:
           GH_TOKEN: ${{ github.token }}
           RUNS: repos/${{ github.repository }}/actions/workflows/sites.yml/runs?branch=main&per_page=20
+          EMUNAS: repos/whyredevprojects/emunas/actions/workflows/app-data.yml/runs?branch=main&status=success&per_page=1
         run: |
-          newest=$(git -C private-annotations log -1 --format=%ct)
+          notes=$(git -C private-annotations log -1 --format=%ct)
+          emunas=$(gh api "$EMUNAS" --jq '.workflow_runs[0].updated_at // empty | fromdate')   # when its data was last deployed
+          newest=$(( notes > ${emunas:-0} ? notes : ${emunas:-0} ))
           runs=$(gh api "$RUNS" --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")]')
           if [ "$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")" -gt 0 ]; then
             echo "A run of sites is under way. What it misses goes out tomorrow." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -45,4 +49,4 @@ jobs:
             exit 0
           fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/sites.yml/dispatches" -f ref=main
-          echo "There are new notes: started sites." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "There are new notes, or Emunas has something new: started sites." | tee -a "$GITHUB_STEP_SUMMARY"
