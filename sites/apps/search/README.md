@@ -7,8 +7,12 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 | `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}]}`, at most 50, best first: at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
 | `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, id?, at?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
-| `GET /v1/saved` | signed in | `{saved: [{id, key, at, q, reported, paragraphs, sources}]}`: what this person asked in the last 30 days, the last first. Empty when nobody is signed in |
+| `GET /v1/saved` | signed in | `{saved: [{id, key, at, q, reported, link, paragraphs, sources}]}`: what this person asked in the last 30 days, the last first. Empty when nobody is signed in |
 | `DELETE /v1/saved?id=` or `?all=1` | signed in | deletes one of them, or all |
+| `POST /v1/shared` `{id}` | signed in | `{link}`: [makes a saved answer public](#shared), or gives the link it has |
+| `DELETE /v1/shared?id=` | signed in | takes it down |
+| `GET /v1/shared?slug=` | everyone | `{q, at, paragraphs, sources}`: a public answer; 404 when there is none |
+| `POST /v1/reports` `{slug}` | everyone | Something is wrong with that public answer |
 | `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
 | `POST https://mcp.shiurim.torahlearningtools.com/mcp` | everyone's own AI | [The MCP server](#mcp) |
 
@@ -43,6 +47,16 @@ The same question on the same passages is answered from the ledger, and costs no
 
 <a id="saved"></a>
 **What a person asked** (the owner, 2026-12-31: a list to come back to, that can be deleted; 30 days are enough). Every answer is saved for whoever asked, with their question, 30 days from when they asked: a copy of their own (`saved` in the ledger), so that a change of the model, a report by somebody else or the end of the shared answer doesn't take it from them. The same question asked again replaces it. Opening one is free, and goes on while the answers are switched off, as does deleting. Explore and the app list them under the empty search box.
+
+<a id="shared"></a>
+**Public answers** (the owner, 2026-12-31: a way to publish and share an answer from the site and the app, kept forever, whose link opens on the site; the classes under it are the hook). Whoever asked can make their saved answer public: its row in `saved` gets a `slug`, and explore shows it at `/a/<slug>` (`SHARED_BASE`) to anyone who has the link.
+
+- **Only an answer that was written here** can be public, by the id of the asker's own copy. Nobody can put words of their own on our page.
+- **It has no end date.** The 30 days and the hundred don't count for it. It goes when whoever made it takes it down, deletes the question, reports it or closes the account, so it stays in their list as long as it is public: otherwise they couldn't find it to take it down. An answer is about 2 KB, and a person has 30 a month at most.
+- **It stays as it was** when its question is asked again: they get the public one, at no cost.
+- **Nothing says who asked**, there or in what the address gives. The slug can't be guessed, and the pages say `noindex`.
+- **A report by a reader** is emailed like the others, once for a page, and changes nothing by itself, since anyone can press the button. The email has the statement that takes the page down, to run in *Data Studio*; it also keeps it from being shared again. Any report of an answer names the public pages that have it.
+- They go on while answers are switched off.
 
 **Reports.** Google Play requires that a reader can report what AI wrote inside an app. A reported answer is given to nobody again; those who had it already keep their copy, and whoever reported it sees it marked and can ask again. It is emailed at once to `admin@torahlearningtools.com` with its question, its sources and how to switch the answers off (through `tlt-accounts`, `tellUs`; at most 20 a day), and is kept 90 days with its question, not who reported it: in the Cloudflare dashboard, *Workers → shiurim-search → Logs*, search for `answer reported`; the whole answer is in the table `reports` of the Durable Object (`LedgerObject`, *Data Studio*).
 

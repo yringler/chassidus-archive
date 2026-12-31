@@ -7,7 +7,7 @@ import { MAX_TOKENS, MODEL } from './answer';
 import { handle, type Books, type Deps, type Env as AppEnv, type Written } from './app';
 import { Finder, type Catalog, type Taught, type Texts } from './catalog';
 import { embed } from './embed';
-import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Saved } from './ledger';
+import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Saved, type Shared } from './ledger';
 
 interface Env extends AppEnv {
   LEDGER: DurableObjectNamespace;
@@ -34,6 +34,11 @@ export class LedgerObject extends DurableObject {
   save(user: string, same: string, key: string, now: number, question: string, body: string): number { return this.#l.save(user, same, key, now, question, body); }
   saved(user: string, now: number): Saved[] { return this.#l.saved(user, now); }
   drop(user: string, id: number | null): void { this.#l.drop(user, id); }
+  share(user: string, id: number, now: number, slug: string): string | null { return this.#l.share(user, id, now, slug); }
+  unshare(user: string, id: number): void { this.#l.unshare(user, id); }
+  shared(slug: string): Shared | null { return this.#l.shared(slug); }
+  slugs(key: string): string[] { return this.#l.slugs(key); }
+  reportShared(slug: string, now: number): Shared | null { return this.#l.reportShared(slug, now); }
   take(what: string, now: number, most: number): boolean { return this.#l.take(what, now, most); }
   forget(users: string[]): void { this.#l.forget(users); }
   tidy(now: number): void { this.#l.tidy(now); }

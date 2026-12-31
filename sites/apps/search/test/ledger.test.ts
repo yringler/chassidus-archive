@@ -152,6 +152,54 @@ describe('ledger', () => {
     });
   });
 
+  describe('what is public', () => {
+    const save = (user: string, q: string, at = T): number => l.save(user, q, `key ${q}`, at, q, `about ${q}`);
+
+    it('stays past the 30 days and the hundred, for all to read, until it is taken down', () => {
+      const id = save('a', 'joy');
+      expect(l.share('b', id, T, 's1')).toBeNull();
+      expect(l.share('a', id, T, 's1')).toBe('s1');
+      expect(l.share('a', id, T, 's2')).toBe('s1');
+      for (let k = 0; k < 103; k++) save('a', `q${k}`);
+      l.tidy(T + 400 * DAY);
+      expect(l.shared('s1')).toEqual({ at: T, question: 'joy', body: 'about joy' });
+      expect(l.saved('a', T + 400 * DAY)).toMatchObject([{ id, slug: 's1' }]);
+      l.unshare('b', id);
+      expect(l.shared('s1')).not.toBeNull();
+      l.unshare('a', id);
+      expect(l.shared('s1')).toBeNull();
+      expect(l.share('a', id, T + 400 * DAY, 's3')).toBeNull();
+    });
+
+    it('goes with the question, with the account, and with a report by whoever made it', () => {
+      const ids = ['a', 'b', 'c', 'd'].map((u) => save(u, 'joy'));
+      ['a', 'b', 'c', 'd'].forEach((u, k) => l.share(u, ids[k]!, T, `s${u}`));
+      expect(l.slugs('key joy')).toEqual(['sa', 'sb', 'sc', 'sd']);
+      l.drop('a', ids[0]!);
+      l.forget(['b']);
+      l.report('key joy', T + 40 * DAY, 'joy', 'c');
+      expect(l.slugs('key joy')).toEqual(['sd']);
+      expect(l.share('c', ids[2]!, T, 'x')).toBeNull();
+    });
+
+    it('is reported once, and stays', () => {
+      l.share('a', save('a', 'joy'), T, 's1');
+      expect(l.reportShared('s1', T)).toMatchObject({ question: 'joy' });
+      expect(l.reportShared('s1', T)).toBeNull();
+      expect(l.reportShared('no', T)).toBeNull();
+      expect(l.shared('s1')).not.toBeNull();
+    });
+
+    it('can be made of what was saved before there was such a thing', () => {
+      const db = sql();
+      [...db.exec('CREATE TABLE saved (id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT NOT NULL, same TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL, reported INTEGER NOT NULL DEFAULT 0, UNIQUE (user, same))')];
+      [...db.exec("INSERT INTO saved (user, same, key, at, question, body) VALUES ('a', 'joy', 'k', ?, 'joy', 'x')", T)];
+      l = new Ledger(db);
+      expect(l.share('a', 1, T, 's1')).toBe('s1');
+      expect(new Ledger(db).shared('s1')).not.toBeNull();
+    });
+  });
+
   it('lets so many of a thing through in a day, for everyone together', () => {
     expect([1, 2, 3].map(() => l.take('mcp', T, 2))).toEqual([true, true, false]);
     expect(l.take('other', T, 2)).toBe(true);

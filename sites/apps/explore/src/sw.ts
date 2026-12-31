@@ -5,7 +5,8 @@
  * `/sw.js`; the build replaces `__PRECACHE__` with the shell's files and `__VERSION__` with
  * their hash.
  *
- * - Navigations: network first, else the cached shell (offline, and any route).
+ * - Navigations: network first, else the cached shell (offline, and any route). A public answer's page (`/a/`) isn't kept
+ *   as the shell: its head is that answer's.
  * - `/assets/*` (hashed names): cache first.
  * - `/data/v1/*?b=<build>`: cache first (a build id makes the URL immutable); `manifest.json`
  *   (no `b`): network first, cache as fallback. Old builds' data is dropped on activate.
@@ -45,11 +46,11 @@ async function cacheFirst(req: Request, name: string): Promise<Response> {
   return res;
 }
 
-async function networkFirst(req: Request, name: string, fallback?: string): Promise<Response> {
+async function networkFirst(req: Request, name: string, fallback?: string, keep = true): Promise<Response> {
   const c = await caches.open(name);
   try {
     const res = await fetch(req);
-    if (res.ok) await c.put(fallback ?? req, res.clone());
+    if (res.ok && keep) await c.put(fallback ?? req, res.clone());
     return res;
   } catch {
     return (await c.match(fallback ?? req)) ?? (await caches.match(fallback ?? req)) ?? Response.error();
@@ -74,7 +75,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(req, SHELL, '/'));
+    e.respondWith(networkFirst(req, SHELL, '/', !url.pathname.startsWith('/a/')));
     return;
   }
   if (url.pathname.startsWith('/assets/')) {

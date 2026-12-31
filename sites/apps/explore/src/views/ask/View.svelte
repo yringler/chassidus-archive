@@ -52,6 +52,10 @@
   /** A class that was taken off the site is not quoted here either. */
   const example = $derived(data.index !== null && SOURCES.every((s) => data.ordinalOf(s.id) !== undefined));
 
+  function another(): void {
+    opened = null;
+    box?.focus();
+  }
   function onkeydown(e: KeyboardEvent): void {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
@@ -60,11 +64,8 @@
 </script>
 
 <div class="ask" data-testid="ask">
-  {#if written}
-    <p class="quiet">{tr('You asked', 'שאלתם')}</p>
-    <h1 class="asked" dir="auto">{q}</h1>
-  {:else}
-    <h1>{tr('Ask the classes', 'שאלו את השיעורים')}</h1>
+  <h1>{tr('Ask the classes', 'שאלו את השיעורים')}</h1>
+  {#if !written}
     <p class="lead">{tr('Short answers written by AI from recorded classes. Tap a number to hear the class itself.', 'תשובות קצרות שנכתבו בידי AI מתוך שיעורים מוקלטים. לחצו על מספר כדי לשמוע את השיעור עצמו.')}</p>
   {/if}
 
@@ -72,17 +73,22 @@
 
   {#if answers && !off}
     <div data-ai-part>
-      {#if !written}
-        <label for="ask-q">{tr('Your question', 'השאלה שלכם')}</label>
-        <textarea id="ask-q" rows="2" maxlength="300" dir="auto" bind:this={box} bind:value={text} {onkeydown}></textarea>
+      <!-- It stays over an answer, so that the next question is asked where this one was. -->
+      <label for="ask-q">{tr('Your question', 'השאלה שלכם')}</label>
+      <textarea id="ask-q" rows="2" maxlength="300" dir="auto" bind:this={box} bind:value={text} {onkeydown}></textarea>
+      {#if written}
+        <p class="next">
+          <a class="again" href="/ask" onclick={another}>{tr('Ask another question', 'לשאול שאלה נוספת')}</a>
+          <a class="again" href={`/search?q=${encodeURIComponent(q)}`}>{tr('Search the classes for this', 'לחפש את זה בשיעורים')}</a>
+        </p>
       {/if}
       <Answer bind:this={answer} bind:written {q} page saved={mine} focus={opened !== null && opened === mine?.id}
         onask={() => { if (q !== given) router.updateQuery({ q }, { replace: false }); }}
+        onleave={() => { if (q !== given) router.updateQuery({ q }); }}
         onsaved={(x) => (saved = withSaved(x, saved))}
-        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true } : x)))} />
-      {#if written}
-        <p><a class="again" href="/ask" onclick={() => (opened = null)}>{tr('Ask another question', 'לשאול שאלה נוספת')}</a></p>
-      {:else}
+        onlink={(id, link) => (saved = saved.map((x) => (x.id === id ? { ...x, link } : x)))}
+        onreported={(key) => (saved = saved.map((x) => (x.key === key ? { ...x, reported: true, link: null } : x)))} />
+      {#if !written}
         <p class="quiet">{tr('For a question of practice, ask a rav.', 'בשאלה למעשה, שאלו רב.')}</p>
         {#if !given}
           <h2>{tr('Or start with one of these', 'או התחילו באחת מאלה')}</h2>
@@ -117,10 +123,6 @@
   h1 {
     margin: 0 0 var(--wa-space-xs);
     font-size: var(--wa-font-size-2xl);
-  }
-  .asked {
-    font-size: var(--wa-font-size-xl);
-    overflow-wrap: anywhere;
   }
   h2 {
     margin: var(--wa-space-l) 0 var(--wa-space-xs);
@@ -161,6 +163,12 @@
   }
   .first li {
     margin: 0;
+  }
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-xs);
+    margin-block-start: var(--wa-space-xs);
   }
   .first a,
   .again {

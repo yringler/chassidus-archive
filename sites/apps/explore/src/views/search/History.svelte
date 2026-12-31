@@ -76,11 +76,11 @@
   {#if list.length}
     <section aria-labelledby="sx-history">
       <h2 id="sx-history">{tr('Your recent questions', 'השאלות האחרונות שלכם')}</h2>
-      <p class="quiet">{tr('Each answer is kept for 30 days from when you asked.', 'כל תשובה נשמרת 30 יום מיום השאלה.')}</p>
+      <p class="quiet">{tr('Each answer is kept for 30 days from when you asked.', 'כל תשובה נשמרת 30 יום מיום השאלה.')}{#if list.some((x) => x.link)}{' '}{tr('Public ones stay until you take them down.', 'תשובות ציבוריות נשארות עד שתסירו אותן.')}{/if}</p>
       <ol bind:this={rows}>
         {#each shown as x (x.id)}
           <li>
-            <a href={`${to}?q=${encodeURIComponent(x.q)}`} onclick={() => onopen(x.id)}><span class="q"><bdi dir="auto">{x.q}</bdi></span><span class="quiet">{day(x.at)}</span></a>
+            <a href={`${to}?q=${encodeURIComponent(x.q)}`} onclick={() => onopen(x.id)}><span class="q"><bdi dir="auto">{x.q}</bdi></span><span class="quiet">{day(x.at)}{#if x.link}{' · '}{tr('Public', 'ציבורי')}{/if}</span></a>
             <button onclick={() => confirm(x)} aria-label={tr(`Delete the question: ${x.q}`, `מחיקת השאלה: ${x.q}`)}><Icon name="trash" /></button>
           </li>
         {/each}
@@ -96,7 +96,7 @@
     <div class="in">
       <h2 id="sx-del">{target === 'all' ? tr('Delete all your questions and their answers?', 'למחוק את כל השאלות והתשובות שלכם?') : tr('Delete this question and its answer?', 'למחוק את השאלה ואת התשובה?')}</h2>
       {#if target && target !== 'all'}<p class="q"><bdi dir="auto">{target.q}</bdi></p>{/if}
-      <p id="sx-del-more" class="quiet">{tr('They will be gone from the site and from the app.', 'הן יימחקו מהאתר ומהאפליקציה.')}</p>
+      <p id="sx-del-more" class="quiet">{tr('They will be gone from the site and from the app.', 'הן יימחקו מהאתר ומהאפליקציה.')}{#if target === 'all' ? list.some((x) => x.link) : target?.link}{' '}{target === 'all' ? tr('Their public links will stop working too.', 'גם הקישורים הציבוריים שלהן יפסיקו לפעול.') : tr('The public link will stop working too.', 'גם הקישור הציבורי יפסיק לפעול.')}{/if}</p>
       {#if failed}<p role="alert">{tr('Not deleted. Try again in a moment.', 'המחיקה לא הצליחה. נסו שוב בעוד רגע.')}</p>{/if}
       <div class="do">
         <!-- svelte-ignore a11y_autofocus -->

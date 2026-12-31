@@ -6,6 +6,8 @@
  * - `POST /v1/answers` `{q}`, signed in: an answer from the nearest sections.
  * - `POST /v1/reports` `{q, key}`, signed in: something is wrong with the answer of that key.
  * - `/v1/saved` signed in: this person's own answers of the last 30 days, and deleting them.
+ * - `/v1/shared` POST `{id}` and DELETE `?id=`, signed in: makes one of them public, and takes it down. GET `?slug=` open
+ *   to all: a public answer. POST `/v1/reports` `{slug}`, open to all: something is wrong with it.
  * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
@@ -16,7 +18,7 @@ import type { RecordingNotes, TextPair } from '@tlt/data/types';
 import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
 import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
-import type { Left, Limits, Refusal, Reserved, Saved } from './ledger';
+import type { Left, Limits, Refusal, Reserved, Saved, Shared } from './ledger';
 import { notesOf, serveMcp } from './mcp';
 
 export interface Env {
@@ -33,6 +35,8 @@ export interface Env {
   /** Searches by meaning that everyone's AIs together can have in a day, so that they can't use up what the sites search with. */
   MCP_SEARCHES_DAY: string;
   NOTES_BASE: string;
+  /** Where a public answer is read, with its slug after it: explore's page. */
+  SHARED_BASE: string;
   /** The texts' Worker (apps/texts). */
   TEXTS_BASE: string;
   /** What is told about the MCP server to someone who opens its address in a browser. */
@@ -58,6 +62,11 @@ export interface Books {
   save(user: string, same: string, key: string, now: number, question: string, body: string): Promise<number>;
   saved(user: string, now: number): Promise<Saved[]>;
   drop(user: string, id: number | null): Promise<void>;
+  share(user: string, id: number, now: number, slug: string): Promise<string | null>;
+  unshare(user: string, id: number): Promise<void>;
+  shared(slug: string): Promise<Shared | null>;
+  slugs(key: string): Promise<string[]>;
+  reportShared(slug: string, now: number): Promise<Shared | null>;
   take(what: string, now: number, most: number): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
@@ -120,6 +129,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   if (url.pathname === '/v1/answers') return answers(req, env, deps, false);
   if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
   if (url.pathname === '/v1/saved') return saved(req, url, env, deps);
+  if (url.pathname === '/v1/shared') return shared(req, url, env, deps);
   return json({ error: 'not_found' }, 404);
 }
 
@@ -230,7 +240,7 @@ async function saved(req: Request, url: URL, env: Env, deps: Deps): Promise<Resp
     const who = await whoAsks(req, ours, env);
     if (req.method === 'GET') {
       const list = who ? await deps.books.saved(who.id, deps.now()) : [];
-      return json({ saved: list.map(({ id, key, at, question, body, reported }) => ({ ...(JSON.parse(body) as Answer), id, key, at, q: question, reported })) }, 200, cors);
+      return json({ saved: list.map(({ id, key, at, question, body, reported, slug }) => ({ ...(JSON.parse(body) as Answer), id, key, at, q: question, reported, link: linkOf(slug, env) })) }, 200, cors);
     }
     if (!who) return json({ error: 'signin' }, 401, cors);
     const id = url.searchParams.get('id');
@@ -243,11 +253,76 @@ async function saved(req: Request, url: URL, env: Env, deps: Deps): Promise<Resp
   }
 }
 
+const SLUG = /^[a-z0-9]{12}$/;
+/** Not to be guessed: a page is found by whoever was given its link. 32 letters, none of them easily taken for another. */
+const newSlug = (): string => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const linkOf = (slug: string | null, env: Env): string | null => slug && env.SHARED_BASE + slug;
+
+/**
+ * Public answers. Only an answer that was written here, and saved for the one who asks, can be made public, so that
+ * nobody can put words of their own on our page. Like `/v1/saved` it goes on while answers are switched off.
+ */
+async function shared(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
+  try {
+    if (req.method === 'GET') {
+      const open = { 'access-control-allow-origin': '*' };
+      const slug = url.searchParams.get('slug') ?? '';
+      const s = SLUG.test(slug) ? await deps.books.shared(slug) : null;
+      return s ? json({ ...(JSON.parse(s.body) as Answer), q: s.question, at: s.at }, 200, open) : json({ error: 'not_found' }, 404, open);
+    }
+  } catch (e) {
+    console.error('shared', e);
+    return json({ error: 'failed' }, 503, { 'access-control-allow-origin': '*' });
+  }
+  const { ours, cors } = from(req);
+  if (req.method === 'OPTIONS') return preflight(cors, 'GET, POST, DELETE');
+  if (req.method !== 'POST' && req.method !== 'DELETE') return json({ error: 'method' }, 405, cors);
+  try {
+    const who = await whoAsks(req, ours, env);
+    if (!who) return json({ error: 'signin' }, 401, cors);
+    if (req.method === 'DELETE') {
+      const id = url.searchParams.get('id') ?? '';
+      if (!/^\d{1,15}$/.test(id)) return json({ error: 'short' }, 400, cors);
+      await deps.books.unshare(who.id, Number(id));
+      return json({ ok: true }, 200, cors);
+    }
+    const body = (await req.json().catch(() => null)) as { id?: unknown } | null;
+    if (!Number.isSafeInteger(body?.id)) return json({ error: 'short' }, 400, cors);
+    if (!(await allowed(req, env))) return json({ error: 'failed' }, 429, cors);
+    const slug = await deps.books.share(who.id, body!.id as number, deps.now(), newSlug());
+    return slug ? json({ link: linkOf(slug, env) }, 200, cors) : json({ error: 'not_found' }, 404, cors);
+  } catch (e) {
+    console.error('share', e);
+    return json({ error: 'failed' }, 503, cors);
+  }
+}
+
+/** A report of a public answer, by anyone who was given its link. */
+async function reportShared(slug: string, env: Env, deps: Deps): Promise<void> {
+  const s = SLUG.test(slug) ? await deps.books.reportShared(slug, deps.now()) : null;
+  if (!s) return;
+  console.warn('public answer reported', slug);
+  deps.waitUntil(tell(s.question, JSON.parse(s.body) as Answer, [slug], false, env, deps).catch((e: unknown) => console.error('report email', e)));
+}
+
 async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
   const { ours, cors } = from(req);
   const no = (error: AnswerError | 'method', status: number): Response => json({ error }, status, cors);
   if (req.method === 'OPTIONS') return preflight(cors, 'GET, POST');
   if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
+  if (report) {
+    const slug = ((await req.clone().json().catch(() => null)) as { slug?: unknown } | null)?.slug;
+    if (typeof slug === 'string') {
+      try {
+        if (!(await allowed(req, env))) return no('failed', 429);
+        await reportShared(slug, env, deps);
+        return json({ ok: true }, 200, cors);
+      } catch (e) {
+        console.error('report', e);
+        return no('failed', 503);
+      }
+    }
+  }
   const open = env.ANSWERS === 'on';
   const trying = open ? [] : triers(env);
   if ((!open && !trying.length) || !env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
@@ -279,7 +354,7 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
       const told = await deps.books.report(body.key, deps.now(), q, user);
       if (told !== null) {
         console.warn('answer reported', q);
-        deps.waitUntil(tell(q, JSON.parse(told) as Answer, env, deps).catch((e: unknown) => console.error('report email', e)));
+        deps.waitUntil(tell(q, JSON.parse(told) as Answer, await deps.books.slugs(body.key), true, env, deps).catch((e: unknown) => console.error('report email', e)));
       }
       return json({ ok: true }, 200, cors);
     }
@@ -297,13 +372,19 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
 /** Reports that are emailed in a day; the rest are only kept. The emails come out of the same quota as the sign-in codes. */
 const EMAILS_DAY = 20;
 
-/** A reported answer, emailed at once with how to switch the answers off. It doesn't say who reported it. */
-async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
+/** A reported answer, emailed at once with how to take its public pages (`slugs`) down and switch the answers off. It doesn't say who reported it. */
+async function tell(q: string, a: Answer, slugs: string[], byAsker: boolean, env: Env, deps: Deps): Promise<void> {
   if (!(await deps.books.take('report_email', deps.now(), EMAILS_DAY))) return;
   await env.ACCOUNTS.tellUs({
     subject: `AI answer reported: ${q}`,
     text: [
-      `Somebody reported an AI answer in the archive. It is not given to anyone again; people who had it before can still see it among their own questions, for 30 days at most.`,
+      byAsker
+        ? 'Somebody reported an AI answer in the archive. It is not given to anyone again; people who had it before can still see it among their own questions.'
+        : 'Somebody who was sent the link to a public AI answer reported it. Nothing was changed.',
+      ...(slugs.length
+        ? [`It is public here, and stays so until you take it down:\n${slugs.map((s) => linkOf(s, env)).join('\n')}`,
+          `To take it down: in the Cloudflare dashboard, Workers, shiurim-search, LedgerObject, Data Studio, run\nUPDATE saved SET slug = NULL, reported = 1 WHERE slug IN (${slugs.map((s) => `'${s}'`).join(', ')})`]
+        : []),
       `Question: ${q}`,
       ...a.paragraphs.map((p) => p.map((x) => (typeof x === 'number' ? ` [${x}]` : x)).join('')),
       ...a.sources.map((s) => `[${s.n}] ${s.title.filter(Boolean).join(' / ')} (recording ${s.id}, at ${Math.floor(s.s / 60)}:${String(Math.floor(s.s % 60)).padStart(2, '0')})`),
@@ -313,9 +394,12 @@ async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
 }
 
 /** `key` names a written answer, to report it by; `id` is the asker's own copy of it, saved at `at`. */
-type Told = Answer & { key?: string; id?: number; at?: number; left?: Left };
+type Told = Answer & { key?: string; id?: number; at?: number; link?: string | null; left?: Left };
 
 async function answer(q: string, user: string, limits: Limits, env: Env, deps: Deps): Promise<Told | { error: AnswerError; status: number }> {
+  // What they made public stays as it was when they did: another answer doesn't take its place.
+  const kept = (await deps.books.saved(user, deps.now())).find((x) => x.slug !== null && same(x.question) === same(q));
+  if (kept) return { ...(JSON.parse(kept.body) as Answer), key: kept.key, id: kept.id, at: kept.at, link: linkOf(kept.slug, env) };
   const passages = await passagesFor(await nearest(q.toLowerCase(), PASSAGES, env, deps), env, deps);
   if (!passages.length) return { paragraphs: [], sources: [] };
   const text = prompt(q, passages);

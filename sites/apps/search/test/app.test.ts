@@ -73,7 +73,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
   const [id] = [...sections([n]).keys()];
   const metadata = kept(entriesOf(n)[1]!);
   const stored = new Map<string, string>();
-  let mine: { user: string; id: number; key: string; at: number; question: string; body: string; reported: boolean }[] = [];
+  let mine: { user: string; id: number; key: string; at: number; question: string; body: string; reported: boolean; slug: string | null }[] = [];
   const books = {
     status: vi.fn(async () => ({ why: null, left: { day: 5, month: 30 } })),
     reserve: vi.fn(async () => (over.refuse ? { ok: false as const, why: over.refuse } : { ok: true as const, use: 7, left: { day: 4, month: 29 } })),
@@ -86,9 +86,17 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
       stored.delete(k);
       return body;
     }),
-    save: vi.fn(async (user: string, _same: string, key: string, at: number, question: string, body: string) => mine.unshift({ user, id: mine.length + 1, key, at, question, body, reported: false })),
+    save: vi.fn(async (user: string, _same: string, key: string, at: number, question: string, body: string) => mine.unshift({ user, id: mine.length + 1, key, at, question, body, reported: false, slug: null })),
     saved: async (user: string) => mine.filter((x) => x.user === user),
     drop: vi.fn(async (user: string, id: number | null) => void (mine = mine.filter((x) => x.user !== user || (id !== null && x.id !== id)))),
+    share: vi.fn(async (user: string, id: number, _: number, slug: string) => {
+      const x = mine.find((m) => m.user === user && m.id === id);
+      return x ? (x.slug ??= slug) : null;
+    }),
+    unshare: vi.fn(async (user: string, id: number) => mine.forEach((m) => void (m.user === user && m.id === id && (m.slug = null)))),
+    shared: vi.fn(async (slug: string) => mine.find((m) => m.slug === slug) ?? null),
+    slugs: async (key: string) => mine.flatMap((m) => (m.key === key && m.slug ? [m.slug] : [])),
+    reportShared: vi.fn(async (slug: string) => mine.find((m) => m.slug === slug) ?? null),
     take: vi.fn(async () => true),
   } satisfies Books;
   const cached = new Map<string, Response>();
@@ -109,7 +117,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
   const env: Env = {
     INDEX: { query },
     RATE: { limit: async () => ({ success: true }) },
-    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', MCP_GUIDE: 'https://x/ai',
+    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', SHARED_BASE: 'https://x/a/', MCP_GUIDE: 'https://x/ai',
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u', email: 'U@example.org' } : null, tellUs },
     NOTES_BASE: 'https://x/notes/', ANSWERS: 'on', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
     ...over.env,
@@ -252,7 +260,7 @@ describe('/v1/saved', () => {
     const { ask, call } = setup();
     const { key } = (await ask('How do I find joy?')).body;
     expect((await call('/v1/saved', { headers: signedIn })).body).toEqual({
-      saved: [{ id: 1, key, at: 0, q: 'How do I find joy?', reported: false, paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }] }],
+      saved: [{ id: 1, key, at: 0, q: 'How do I find joy?', reported: false, link: null, paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }] }],
     });
     expect((await call('/v1/saved')).body).toEqual({ saved: [] });
     expect((await call('/v1/saved', { headers: { cookie: 's=1', origin: 'https://evil.com' } })).body).toEqual({ saved: [] });
@@ -290,5 +298,57 @@ describe('/v1/saved', () => {
     const r = await setup().call('/v1/saved?id=1', { method: 'OPTIONS', headers: { origin: 'https://explore.shiurim.torahlearningtools.com' } });
     expect(r.headers.get('access-control-allow-methods')).toContain('DELETE');
     expect(r.headers.get('access-control-allow-credentials')).toBe('true');
+  });
+});
+
+describe('/v1/shared', () => {
+  const signedIn = { authorization: 'Bearer t' };
+  const shared = async () => {
+    const x = setup();
+    await x.ask('How do I find joy?');
+    const share = (body: unknown, headers: Record<string, string> = signedIn) => x.call('/v1/shared', { method: 'POST', headers, body: JSON.stringify(body) });
+    const link = (await share({ id: 1 })).body['link'] as string;
+    return { ...x, share, link, read: () => x.call(`/v1/shared?slug=${link.split('/').pop()}`) };
+  };
+  it('makes an answer public for whoever asked it, and gives the same link again', async () => {
+    const { share, link, read, call } = await shared();
+    expect(link).toMatch(/^https:\/\/x\/a\/[a-z2-9]{12}$/);
+    expect((await share({ id: 1 })).body).toEqual({ link });
+    // Neither who asked nor what the answer is known by is told.
+    expect(await read()).toMatchObject({ status: 200, body: { q: 'How do I find joy?', at: 0, paragraphs: [['Joy breaks walls', 1, '.']] } });
+    expect(Object.keys((await read()).body).sort()).toEqual(['at', 'paragraphs', 'q', 'sources']);
+    expect((await read()).headers.get('access-control-allow-origin')).toBe('*');
+    expect((await call('/v1/saved', { headers: signedIn })).body).toMatchObject({ saved: [{ id: 1, link }] });
+  });
+  it('is not for others, nor for an answer that is not there', async () => {
+    const { share, call } = await shared();
+    expect((await share({ id: 1 }, {})).status).toBe(401);
+    expect((await share({ id: 1 }, { cookie: 's=1', origin: 'https://evil.com' })).status).toBe(401);
+    expect((await share({ id: 2 })).status).toBe(404);
+    for (const id of ['1', null, 1.5]) expect((await share({ id })).status).toBe(400);
+    for (const slug of ['', 'abcdefgh2345', "x' OR 1=1"]) expect((await call(`/v1/shared?slug=${encodeURIComponent(slug)}`)).status).toBe(404);
+  });
+  it('is taken down by whoever made it', async () => {
+    const { read, call } = await shared();
+    expect((await call('/v1/shared?id=1', { method: 'DELETE' })).status).toBe(401);
+    expect((await call('/v1/shared', { method: 'DELETE', headers: signedIn })).status).toBe(400);
+    expect((await read()).status).toBe(200);
+    expect((await call('/v1/shared?id=1', { method: 'DELETE', headers: signedIn })).status).toBe(200);
+    expect((await read()).status).toBe(404);
+  });
+  it('stays as it is when its question is asked again', async () => {
+    const { ask, books, link } = await shared();
+    books.save.mockClear();
+    expect((await ask('how do I find JOY')).body).toMatchObject({ id: 1, link });
+    expect(books.save).not.toHaveBeenCalled();
+  });
+  it('can be reported by anyone, with how to take it down in the email', async () => {
+    const { call, link, tellUs, read } = await shared();
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    const slug = link.split('/').pop();
+    expect(await call('/v1/reports', { method: 'POST', body: JSON.stringify({ slug }) })).toMatchObject({ status: 200, body: { ok: true } });
+    await vi.waitFor(() => expect(tellUs).toHaveBeenCalledTimes(1));
+    for (const x of [link, `WHERE slug IN ('${slug}')`, 'Nothing was changed']) expect(tellUs.mock.calls[0]![0].text).toContain(x);
+    expect((await read()).status).toBe(200);
   });
 });

@@ -11,7 +11,7 @@
  */
 import type { ViewModule } from './lib/view';
 
-export type ViewName = 'today' | 'browse' | 'seforim' | 'voices' | 'speaker' | 'timeline' | 'stories' | 'search' | 'ask' | 'queue';
+export type ViewName = 'today' | 'browse' | 'seforim' | 'voices' | 'speaker' | 'timeline' | 'stories' | 'search' | 'ask' | 'shared' | 'queue';
 
 export interface RouteDef {
   view: ViewName;
@@ -35,6 +35,7 @@ export const ROUTES: readonly RouteDef[] = [
   { view: 'stories', pattern: '/stories/:kind/:key' }, // one index subject (`ZichronosSubject.key`)
   { view: 'search', pattern: '/search' }, // the state is the query string (views/search)
   { view: 'ask', pattern: '/ask' }, // `?q=` fills in the question and sends nothing (views/ask)
+  { view: 'shared', pattern: '/a/:slug' }, // a public answer; the Worker writes its head (shared-worker.ts)
   { view: 'queue', pattern: '/queue' },
 ];
 
@@ -56,6 +57,7 @@ export const SAMPLE_URLS: readonly string[] = [
   '/stories/topics',
   '/search?q=bittul',
   '/ask?q=bittul',
+  '/a/abcdefgh2345',
   '/queue',
 ];
 
@@ -73,5 +75,6 @@ export const VIEWS: Record<ViewName, () => Promise<ViewModule>> = {
   stories: () => import('./views/stories/index'),
   search: () => import('./views/search/index'),
   ask: () => import('./views/ask/index'),
+  shared: () => import('./views/shared/index'),
   queue: () => import('./shell/queue-view'),
 };

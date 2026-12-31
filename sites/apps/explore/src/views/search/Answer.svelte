@@ -8,9 +8,10 @@
   import { tr, ui } from '../../lib/i18n.svelte';
   import { CONTACT, OWN_AI, SITE } from '../../lib/config';
   import Cited from './Cited.svelte';
+  import Share from './Share.svelte';
   import { ask, back, report, status, until, type Answer, type Failure, type Refusal, type Saved, type Status } from './answer';
 
-  let { q, saved, focus, page = false, written = $bindable(false), onask, onsaved, onreported }: {
+  let { q, saved, focus, page = false, written = $bindable(false), onask, onleave, onsaved, onreported, onlink }: {
     q: string;
     saved: Saved | null;
     /** Opened from the list of questions: the answer takes the focus. */
@@ -21,8 +22,12 @@
     written?: boolean;
     /** The question is being sent. */
     onask?: () => void;
+    /** On /ask: the visitor goes to the search instead, with the question. */
+    onleave?: () => void;
     onsaved: (s: Saved) => void;
     onreported: (key: string) => void;
+    /** The answer of this id was made public, or with null taken down. */
+    onlink: (id: number, link: string | null) => void;
   } = $props();
   const host = SITE.search!.host;
 
@@ -34,6 +39,8 @@
   let failed = $state<Failure | null>(null);
   let busy = $state(false);
   let reported = $state<boolean | null>(null);
+  /** The one they reported had a public page. */
+  let wasPublic = $state(false);
   let running: AbortController | null = null;
 
   void status(host).then((s) => {
@@ -83,9 +90,12 @@
 
   async function wrong(key: string): Promise<void> {
     const asked = q;
+    const had = !!answer?.link;
     const ok = await report(host, q, key);
     if (ok) onreported(key);
-    if (q === asked) reported = ok;
+    if (q !== asked) return;
+    reported = ok;
+    wasPublic = ok && had;
   }
 
   let from = $state<HTMLElement | null>(null);
@@ -94,6 +104,11 @@
   });
   const day = (at: number | Date): string => new Date(at).toLocaleDateString(ui.lang === 'he' ? 'he' : 'en', { month: 'long', day: 'numeric' });
   const told = $derived(reported ?? (!fresh && saved?.reported ? true : null));
+
+  function linked(id: number, link: string | null): void {
+    if (fresh?.id === id) fresh = { ...fresh, link };
+    onlink(id, link);
+  }
 
   const signIn = $derived(`https://${SITE.accounts_host}/sign-in?to=${encodeURIComponent(`${location.origin}${location.pathname}${q ? `?q=${encodeURIComponent(q)}` : ''}`)}`);
   const out = $derived.by(() => {
@@ -111,17 +126,20 @@
   }
 </script>
 
+<!-- The other choice, as in the app: the classes alone, which needs no account. The question stays in the address, for the way back. -->
+{#snippet noAi()}<a class="go" href={q ? `/search?q=${encodeURIComponent(q)}` : '/search'} onclick={() => onleave?.()}>{tr('Search without AI answer', 'חיפוש בלי תשובת AI')}</a>{/snippet}
+
 {#if now || answer}
   <section class="ans" data-testid="answer" aria-label={tr('Answer with AI', 'תשובה של AI')} aria-busy={busy}>
     {#if answer}
       {#if !fresh && saved}
-        <p class="note from" tabindex="-1" bind:this={from}>{tr(`Your saved answer from ${day(saved.at)}. Kept until ${day(until(saved.at))}.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר עד ${day(until(saved.at))}.`)}</p>
+        <p class="note from" tabindex="-1" bind:this={from}>{saved.link ? tr(`Your saved answer from ${day(saved.at)}. Kept while it’s public.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר כל עוד היא ציבורית.`) : tr(`Your saved answer from ${day(saved.at)}. Kept until ${day(until(saved.at))}.`, `התשובה השמורה שלכם מ־${day(saved.at)}. תישמר עד ${day(until(saved.at))}.`)}</p>
       {/if}
       {#if answer.paragraphs.length}
         <p class="note" role="note">{tr('Written by AI from the AI notes on the classes below. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.', 'נכתב בידי AI לפי סיכומי ה-AI של השיעורים שלמטה. צפויות טעויות: לחצו על מספר כדי לשמוע את השיעור עצמו. בשאלה למעשה, שאלו רב.')}</p>
         <div role="status"><Cited paragraphs={answer.paragraphs} sources={answer.sources} /></div>
         {#if told}
-          <p class="note" role="status">{tr('Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.', 'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד שתמחקו אותו או עד תום 30 הימים.')}</p>
+          <p class="note" role="status">{tr('Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.', 'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד שתמחקו אותו או עד תום 30 הימים.')}{#if wasPublic}{' '}{tr('Its public link no longer works.', 'הקישור הציבורי שלה אינו פועל עוד.')}{/if}</p>
           {#if now?.signed_in && !now.why}
             <button class="go" onclick={go} disabled={busy}>{busy ? tr('Reading the classes…', 'קורא בשיעורים…') : tr('Ask again', 'לשאול שוב')}</button>
             {#if now.left && !busy}<span class="note">{tr(`${now.left.day} left today`, `נותרו ${now.left.day} היום`)}</span>{/if}
@@ -129,6 +147,7 @@
           {#if failed}<p class="note" role="status">{tr('No answer came. Try again in a moment.', 'לא התקבלה תשובה. נסו שוב בעוד רגע.')}</p>{/if}
         {:else if answer.key}
           {@const key = answer.key}
+          {#if answer.id !== undefined}<Share id={answer.id} {q} link={answer.link ?? null} onlink={linked} />{/if}
           <p class="note">{tr('Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to', 'משהו לא נכון, או שלא אמור להיות כאן? דווחו ונבדוק, או כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('AI answer')}&body=${encodeURIComponent(`${q}\n\n`)}`} dir="ltr">{CONTACT}</a>.</p>
           <button class="wrong" onclick={() => wrong(key)}>{tr('Report this answer', 'דיווח על התשובה')}</button>
           {#if told === false}<span class="note" role="status">{tr('That didn’t go through. Try again in a moment.', 'הדיווח לא נשלח. נסו שוב בעוד רגע.')}</span>{/if}
@@ -161,14 +180,15 @@
       </div>
     {:else if signedOut}
       {#if page}
-        <a class="go main" href={signIn}>{tr('Sign in to get an answer', 'להתחבר כדי לקבל תשובה')}</a>
+        <div class="do"><a class="go main" href={signIn}>{tr('Sign in to get an answer', 'להתחבר כדי לקבל תשובה')}</a> {@render noAi()}</div>
         <p class="note">{tr('Free, a few answers a day. Your question will be waiting when you come back.', 'ללא תשלום, כמה תשובות ביום. השאלה תחכה לכם כשתחזרו.')}</p>
       {:else}
         <a class="go" href={signIn}>{tr('Sign in for an answer with AI', 'להתחבר כדי לקבל תשובה של AI')}</a>
       {/if}
     {:else if now}
-      <button class={['go', page && 'main']} onclick={go} disabled={busy}>{busy ? tr('Reading the classes…', 'קורא בשיעורים…') : page ? tr('Get an answer', 'לקבלת תשובה') : tr('Answer with AI', 'תשובה של AI')}</button>
-      {#if now.left && !busy}<span class="note">{tr(`${now.left.day} left today`, `נותרו ${now.left.day} היום`)}</span>{/if}
+      <div class="do"><button class={['go', page && 'main']} onclick={go} disabled={busy}>{busy ? tr('Reading the classes…', 'קורא בשיעורים…') : page ? tr('Get an answer', 'לקבלת תשובה') : tr('Answer with AI', 'תשובה של AI')}</button>
+      {#if page}{@render noAi()}{/if}
+      {#if now.left && !busy}<span class="note">{tr(`${now.left.day} AI answers left today`, `נותרו ${now.left.day} תשובות AI היום`)}</span>{/if}</div>
       <p class="note">{tr('The question and its answer are saved for you for 30 days. You can delete them at any time.', 'השאלה והתשובה נשמרות עבורכם 30 יום. תוכלו למחוק אותן בכל עת.')}</p>
       {#if failed}<p class="note" role="status">{failed === 'short' ? tr('Ask in a few words more.', 'שאלו בעוד כמה מילים.') : tr('No answer came. Try again in a moment.', 'לא התקבלה תשובה. נסו שוב בעוד רגע.')}</p>{/if}
     {/if}
@@ -203,6 +223,13 @@
   :global(html.tlt-family) .support {
     display: none;
   }
+  .do {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    margin-block-end: var(--wa-space-2xs);
+  }
   .go {
     display: inline-flex;
     align-items: center;
@@ -219,7 +246,6 @@
     white-space: normal;
   }
   .main {
-    margin-block-end: 0.35rem;
     font-weight: var(--wa-font-weight-semibold);
     color: var(--wa-color-brand-on-loud);
     background: var(--wa-color-brand-fill-loud);

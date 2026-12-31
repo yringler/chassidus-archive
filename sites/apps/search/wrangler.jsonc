@@ -24,6 +24,7 @@
   "triggers": { "crons": ["23 * * * *"] },
   "vars": {
     "NOTES_BASE": "https://explore.shiurim.torahlearningtools.com/notes/v1/",
+    "SHARED_BASE": "https://explore.shiurim.torahlearningtools.com/a/",
     "TEXTS_BASE": "https://texts.shiurim.torahlearningtools.com",
     "MCP_GUIDE": "https://shiurim.torahlearningtools.com/ai",
     // Each at most $0.00006, so $2.80 a month if every day is full, of the $5 on the key that the sites search with too.
