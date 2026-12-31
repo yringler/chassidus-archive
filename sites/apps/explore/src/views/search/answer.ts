@@ -1,4 +1,5 @@
 /** Answers written from the notes, for someone signed in (apps/search). */
+import { normalize } from '@tlt/data/normalize';
 import type { TextPair } from '@tlt/data/types';
 
 /** Why none can be written now: everyone's money for the month or the day, or this visitor's answers. */
@@ -11,7 +12,18 @@ export interface Answer {
   sources: { n: number; id: string; s: number; title: TextPair }[];
   /** What to report it by; none when nothing was written. */
   key?: string;
+  /** The visitor's own copy, when it was saved, and when that was. */
+  id?: number;
+  at?: number;
   left?: Left;
+}
+/** An answer the visitor had before. The Worker keeps it 30 days from when they asked. */
+export interface Saved extends Answer {
+  id: number;
+  at: number;
+  key: string;
+  q: string;
+  reported: boolean;
 }
 export type Failure = Refusal | 'signin' | 'short' | 'off' | 'failed';
 export type Asked = { ok: true; answer: Answer } | { ok: false; error: Failure };
@@ -47,6 +59,37 @@ export async function report(host: string, q: string, key: string): Promise<bool
     return false;
   }
 }
+
+/** What the visitor asked before, the last first; nothing when nobody is signed in or the Worker does not say. */
+export async function savedList(host: string): Promise<Saved[]> {
+  try {
+    const r = await fetch(`https://${host}/v1/saved`, { credentials: 'include' });
+    return r.ok ? ((await r.json()) as { saved: Saved[] }).saved : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Deletes one, or with null all of them. False when that is not certain. */
+export async function drop(host: string, id: number | null): Promise<boolean> {
+  try {
+    return (await fetch(`https://${host}/v1/saved?${id === null ? 'all=1' : `id=${id}`}`, { method: 'DELETE', credentials: 'include' })).ok;
+  } catch {
+    return false;
+  }
+}
+
+const same = (q: string): string => normalize(q).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** The saved answer to this very question, however it is written: the Worker's rule (`same` in apps/search/src/app.ts). */
+export function savedFor(q: string, list: readonly Saved[]): Saved | null {
+  const s = same(q);
+  return (s && list.find((x) => same(x.q) === s)) || null;
+}
+/** The list with this one on top, in place of an older answer to the same question. */
+export const withSaved = (x: Saved, list: readonly Saved[]): Saved[] => [x, ...list.filter((y) => same(y.q) !== same(x.q))];
+
+/** The last day a saved answer is there. */
+export const until = (at: number): Date => new Date(at + 30 * 86_400_000);
 
 /** When there are answers again: tomorrow, or the first of the next month. The Worker counts in UTC. */
 export function back(why: Refusal, now: Date): Date {

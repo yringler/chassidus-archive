@@ -73,6 +73,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
   const [id] = [...sections([n]).keys()];
   const metadata = kept(entriesOf(n)[1]!);
   const stored = new Map<string, string>();
+  let mine: { user: string; id: number; key: string; at: number; question: string; body: string; reported: boolean }[] = [];
   const books = {
     status: vi.fn(async () => ({ why: null, left: { day: 5, month: 30 } })),
     reserve: vi.fn(async () => (over.refuse ? { ok: false as const, why: over.refuse } : { ok: true as const, use: 7, left: { day: 4, month: 29 } })),
@@ -85,6 +86,9 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
       stored.delete(k);
       return body;
     }),
+    save: vi.fn(async (user: string, _same: string, key: string, at: number, question: string, body: string) => mine.unshift({ user, id: mine.length + 1, key, at, question, body, reported: false })),
+    saved: async (user: string) => mine.filter((x) => x.user === user),
+    drop: vi.fn(async (user: string, id: number | null) => void (mine = mine.filter((x) => x.user !== user || (id !== null && x.id !== id)))),
     take: vi.fn(async () => true),
   } satisfies Books;
   const cached = new Map<string, Response>();
@@ -151,7 +155,7 @@ describe('answers', () => {
   it('are written for someone signed in, from the sections found, and paid for', async () => {
     const { ask, books } = setup();
     const r = await ask('How do I find joy?');
-    expect(r.body).toEqual({ paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }], key: expect.stringMatching(/^[0-9a-f]{64}$/), left: { day: 4, month: 29 } });
+    expect(r.body).toEqual({ paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }], key: expect.stringMatching(/^[0-9a-f]{64}$/), id: 1, at: 0, left: { day: 4, month: 29 } });
     expect(books.settle).toHaveBeenCalledWith(7, 400);
   });
   it('are not written twice for the same question', async () => {
@@ -171,7 +175,7 @@ describe('answers', () => {
     expect(books.report).not.toHaveBeenCalled();
     vi.spyOn(console, 'warn').mockImplementationOnce(() => {});
     expect(await report({ authorization: 'Bearer t' }, { q: 'How do I find joy?', key })).toMatchObject({ status: 200, body: { ok: true } });
-    expect(books.report).toHaveBeenCalledWith(key, 0, 'How do I find joy?');
+    expect(books.report).toHaveBeenCalledWith(key, 0, 'How do I find joy?', 'u');
     // Emailed at once, with the question, the answer, its sources and the switch.
     await vi.waitFor(() => expect(tellUs).toHaveBeenCalledTimes(1));
     const mail = tellUs.mock.calls[0]![0];
@@ -239,5 +243,52 @@ describe('answers', () => {
   it('tell whether there are any now', async () => {
     expect((await setup().call('/v1/answers')).body).toEqual({ why: null, signed_in: false });
     expect((await setup().call('/v1/answers', { headers: { authorization: 'Bearer t' } })).body).toEqual({ why: null, signed_in: true, left: { day: 5, month: 30 } });
+  });
+});
+
+describe('/v1/saved', () => {
+  const signedIn = { authorization: 'Bearer t' };
+  it('has what a person asked, with the answers whole, and nothing for anybody else', async () => {
+    const { ask, call } = setup();
+    const { key } = (await ask('How do I find joy?')).body;
+    expect((await call('/v1/saved', { headers: signedIn })).body).toEqual({
+      saved: [{ id: 1, key, at: 0, q: 'How do I find joy?', reported: false, paragraphs: [['Joy breaks walls', 1, '.']], sources: [{ n: 1, id: 'r1', s: 10, title: ['Joy', 'שמחה'] }] }],
+    });
+    expect((await call('/v1/saved')).body).toEqual({ saved: [] });
+    expect((await call('/v1/saved', { headers: { cookie: 's=1', origin: 'https://evil.com' } })).body).toEqual({ saved: [] });
+  });
+  it('knows a question by its words, and saves one that was answered before', async () => {
+    const { ask, books } = setup();
+    await ask('How do I find joy?');
+    expect((await ask('how do I  find JOY')).body).toMatchObject({ id: 2, at: 0 });
+    expect(books.save.mock.calls.map((c) => [c[1], c[4]])).toEqual([['how do i find joy', 'How do I find joy?'], ['how do i find joy', 'how do I find JOY']]);
+  });
+  it('has no question that nothing was written about', async () => {
+    const { ask, books } = setup({ matches: [] });
+    await ask('football?');
+    expect(books.save).not.toHaveBeenCalled();
+  });
+  it('is deleted one at a time or all together, never by a call that says neither', async () => {
+    const { ask, call, books } = setup();
+    await ask('How do I find joy?');
+    const del = (q: string, headers: Record<string, string> = signedIn) => call(`/v1/saved${q}`, { method: 'DELETE', headers });
+    expect((await del('?id=1', {})).status).toBe(401);
+    for (const q of ['', '?id=', '?id=x', '?all=0']) expect((await del(q)).status).toBe(400);
+    expect(books.drop).not.toHaveBeenCalled();
+    expect((await del('?id=1')).status).toBe(200);
+    expect(books.drop).toHaveBeenLastCalledWith('u', 1);
+    expect((await call('/v1/saved', { headers: signedIn })).body).toEqual({ saved: [] });
+    expect((await del('?all=1')).status).toBe(200);
+    expect(books.drop).toHaveBeenLastCalledWith('u', null);
+  });
+  it('can be read and deleted while answers are switched off', async () => {
+    const { call } = setup({ env: { ANSWERS: 'off' } });
+    expect((await call('/v1/saved', { headers: signedIn })).status).toBe(200);
+    expect((await call('/v1/saved?all=1', { method: 'DELETE', headers: signedIn })).status).toBe(200);
+  });
+  it('lets our pages delete with the cookie', async () => {
+    const r = await setup().call('/v1/saved?id=1', { method: 'OPTIONS', headers: { origin: 'https://explore.shiurim.torahlearningtools.com' } });
+    expect(r.headers.get('access-control-allow-methods')).toContain('DELETE');
+    expect(r.headers.get('access-control-allow-credentials')).toBe('true');
   });
 });

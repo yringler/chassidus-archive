@@ -7,7 +7,7 @@ import { MAX_TOKENS, MODEL } from './answer';
 import { handle, type Books, type Deps, type Env as AppEnv, type Written } from './app';
 import { Finder, type Catalog, type Taught, type Texts } from './catalog';
 import { embed } from './embed';
-import { Ledger, type Left, type Limits, type Refusal, type Reserved } from './ledger';
+import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Saved } from './ledger';
 
 interface Env extends AppEnv {
   LEDGER: DurableObjectNamespace;
@@ -30,7 +30,10 @@ export class LedgerObject extends DurableObject {
   release(use: number): void { this.#l.release(use); }
   answer(key: string, now: number): string | null { return this.#l.answer(key, now); }
   keep(key: string, now: number, body: string): void { this.#l.keep(key, now, body); }
-  report(key: string, now: number, question: string): string | null { return this.#l.report(key, now, question); }
+  report(key: string, now: number, question: string, user: string): string | null { return this.#l.report(key, now, question, user); }
+  save(user: string, same: string, key: string, now: number, question: string, body: string): number { return this.#l.save(user, same, key, now, question, body); }
+  saved(user: string, now: number): Saved[] { return this.#l.saved(user, now); }
+  drop(user: string, id: number | null): void { this.#l.drop(user, id); }
   take(what: string, now: number, most: number): boolean { return this.#l.take(what, now, most); }
   forget(users: string[]): void { this.#l.forget(users); }
   tidy(now: number): void { this.#l.tidy(now); }
@@ -92,7 +95,7 @@ const DAY = 86_400_000;
 
 export default {
   fetch: (req: Request, env: Env, ctx: Ctx): Promise<Response> => handle(req, env, deps(env, ctx)),
-  /** Once a day: old answers go, and the names of people who closed their account. Three days back, should a day be missed. */
+  /** Every hour: old answers go, and the names and saved answers of people who closed their account. Three days back, should a day be missed. */
   async scheduled(_: unknown, env: Env): Promise<void> {
     const b = books(env);
     await b.tidy(Date.now());
