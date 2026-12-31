@@ -51,6 +51,8 @@ export function searchWords(text: string): string[] {
 
 export interface NotesSearchIndex {
   build: string;
+  /** The recordings the archive has in all, each once (`Totals`), of which `ids` can be searched inside so far. Absent in older builds. */
+  of?: number;
   /** The recordings, and the number of entries in each. A copy of another recording that has notes is left out. */
   ids: RecordingId[];
   n: number[];

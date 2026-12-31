@@ -378,7 +378,7 @@ export function build(opts: BuildOptions): BuildResult {
       // Rabbi Seligson's recordings are stories themselves, with an index of their own.
       const d = byId.get(id);
       return d && d.src !== 'zichronos' ? d.speaker_id : null;
-    });
+    }, manifest.counts.headline?.recordings);
   }
   return { manifest, warnings };
 }

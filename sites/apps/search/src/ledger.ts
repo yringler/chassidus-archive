@@ -98,13 +98,13 @@ export class Ledger {
     this.#sql.exec('INSERT OR REPLACE INTO answers (key, at, body) VALUES (?, ?, ?)', key, now, body);
   }
 
-  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. False when it is not here. */
-  report(key: string, now: number, question: string): boolean {
+  /** Somebody reported an answer: it is put aside to be read, and nobody is given it again. The answer, or null when it is not here. */
+  report(key: string, now: number, question: string): string | null {
     const body = this.answer(key, now);
-    if (body === null) return false;
+    if (body === null) return null;
     this.#sql.exec('INSERT OR REPLACE INTO reports (key, at, question, body) VALUES (?, ?, ?, ?)', key, now, question, body);
     this.#sql.exec('DELETE FROM answers WHERE key = ?', key);
-    return true;
+    return body;
   }
 
   /** People whose account is gone: what they cost stays in the sums, without them. */

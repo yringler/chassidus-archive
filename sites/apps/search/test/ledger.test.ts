@@ -72,8 +72,8 @@ describe('ledger', () => {
     const db = sql();
     l = new Ledger(db);
     l.keep('k', T, 'body');
-    expect(l.report('other', T, 'q')).toBe(false);
-    expect(l.report('k', T, 'q')).toBe(true);
+    expect(l.report('other', T, 'q')).toBeNull();
+    expect(l.report('k', T, 'q')).toEqual(expect.any(String));
     expect(l.answer('k', T)).toBeNull();
     const kept = () => [...db.exec('SELECT question, body FROM reports')].map((r) => ({ ...r }));
     l.tidy(T + 89 * DAY);

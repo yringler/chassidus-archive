@@ -6,7 +6,7 @@ import { handle, type Deps, type Env } from '../src/app';
 import { Finder, makeCatalog, makeTexts, mayPass } from '../src/catalog';
 import { kept, sectionText, vectorId } from '../src/embed';
 import { entriesOf } from '@tlt/data/notes-search';
-import { clock, parseRef } from '../src/mcp';
+import { clock, FAIRLY, INSTRUCTIONS, parseRef } from '../src/mcp';
 
 const speakers = [
   { id: 5, name_en: 'Reb Yossi Cohen', name_he: "ר' יוסי כהן", role: 'teacher' },
@@ -234,5 +234,14 @@ describe('/mcp', () => {
     expect((await setup().ask('https://mcp/mcp', { headers: { accept: 'text/event-stream' } })).status).toBe(405);
     expect((await setup({ MCP_RATE: { limit: async () => ({ success: false }) } }).ask('https://mcp/mcp', { method: 'POST' })).status).toBe(429);
     expect((await setup().ask('https://mcp/mcp', { method: 'OPTIONS', headers: { 'access-control-request-headers': 'mcp-protocol-version' } })).headers.get('access-control-allow-headers')).toBe('mcp-protocol-version');
+  });
+
+  it('tells an AI how to use the sources fairly, also one that is not shown the instructions', async () => {
+    const { client, call } = await connect();
+    expect(client.getInstructions()).toBe(INSTRUCTIONS);
+    expect((await call('search', { query: 'joy' })).body['about_these_sources']).toBe(FAIRLY);
+    for (const id of ['a', 'text:tanya/likkutei_amarim:1']) expect((await call('fetch', { id })).body['metadata'].about_these_sources).toBe(FAIRLY);
+    // A list of names says nothing that needs it.
+    expect((await call('fetch', { id: 'b' })).body['metadata']).not.toHaveProperty('about_these_sources');
   });
 });

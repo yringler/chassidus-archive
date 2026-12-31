@@ -23,7 +23,9 @@ export interface Env {
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
-    whoIs(by: { authorization: string } | { cookie: string }): Promise<{ id: string } | null>;
+    whoIs(by: { authorization: string } | { cookie: string }): Promise<{ id: string; email: string } | null>;
+    /** An email to whoever runs the sites. */
+    tellUs(message: { subject: string; text: string }): Promise<void>;
   };
   /** For the MCP server: an AI's requests come from its maker's addresses, many readers' from one. */
   MCP_RATE: Env['RATE'];
@@ -34,6 +36,8 @@ export interface Env {
   TEXTS_BASE: string;
   /** What is told about the MCP server to someone who opens its address in a browser. */
   MCP_GUIDE: string;
+  /** `on`: whoever signs in can have answers. Email addresses, with commas between: those accounts only, to try them. Anything else: nobody. Search does not depend on it. */
+  ANSWERS?: string;
   MONTH_USD: string;
   DAY_USD: string;
   USER_DAY: string;
@@ -49,7 +53,7 @@ export interface Books {
   release(use: number): Promise<void>;
   answer(key: string, now: number): Promise<string | null>;
   keep(key: string, now: number, body: string): Promise<void>;
-  report(key: string, now: number, question: string): Promise<boolean>;
+  report(key: string, now: number, question: string): Promise<string | null>;
   take(what: string, now: number, most: number): Promise<boolean>;
 }
 /** What came of asking the model. `unspent`: it is certain that nothing was charged. */
@@ -183,13 +187,16 @@ async function search(req: Request, url: URL, env: Env, deps: Deps): Promise<Res
 }
 
 /** Null when nobody is signed in. Throws when the sign-in can't say. */
-async function whoAsks(req: Request, ours: boolean, env: Env): Promise<string | null> {
+async function whoAsks(req: Request, ours: boolean, env: Env): Promise<{ id: string; email: string } | null> {
   const authorization = req.headers.get('authorization');
   const cookie = req.headers.get('cookie');
   // The browser sends the cookie whoever asks, so a cookie counts only from a page of ours.
   const by = authorization ? { authorization } : cookie && ours ? { cookie } : null;
-  return by ? (await env.ACCOUNTS.whoIs(by))?.id ?? null : null;
+  return by ? env.ACCOUNTS.whoIs(by) : null;
 }
+
+/** The accounts that alone have answers while they are tried out (`ANSWERS`). */
+const triers = (e: Env): string[] => (e.ANSWERS ?? '').toLowerCase().split(',').map((x) => x.trim()).filter((x) => x.includes('@'));
 
 async function answers(req: Request, env: Env, deps: Deps, report: boolean): Promise<Response> {
   const origin = req.headers.get('origin');
@@ -201,11 +208,15 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
   if (req.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
   if (req.method !== 'POST' && (report || req.method !== 'GET')) return no('method', 405);
-  if (!env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
+  const open = env.ANSWERS === 'on';
+  const trying = open ? [] : triers(env);
+  if ((!open && !trying.length) || !env.OPENROUTER_API_KEY || !env.ANTHROPIC_API_KEY) return no('off', 503);
 
   let user: string | null;
   try {
-    user = await whoAsks(req, ours, env);
+    const who = await whoAsks(req, ours, env);
+    if (!open && !(who && trying.includes(who.email.toLowerCase()))) return no('off', 503);
+    user = who?.id ?? null;
   } catch (e) {
     console.error('accounts', e);
     return no('off', 503);
@@ -225,7 +236,11 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
     if (report) {
       if (typeof body?.key !== 'string') return no('short', 400);
       // In the log for whoever runs this to see; nothing says who reported it.
-      if (await deps.books.report(body.key, deps.now(), q)) console.warn('answer reported', q);
+      const told = await deps.books.report(body.key, deps.now(), q);
+      if (told !== null) {
+        console.warn('answer reported', q);
+        deps.waitUntil(tell(q, JSON.parse(told) as Answer, env, deps).catch((e: unknown) => console.error('report email', e)));
+      }
       return json({ ok: true }, 200, cors);
     }
     // Goes on when the visitor leaves, so that what was spent is written down.
@@ -237,6 +252,24 @@ async function answers(req: Request, env: Env, deps: Deps, report: boolean): Pro
     console.error('answer', e);
     return no('failed', 503);
   }
+}
+
+/** Reports that are emailed in a day; the rest are only kept. The emails come out of the same quota as the sign-in codes. */
+const EMAILS_DAY = 20;
+
+/** A reported answer, emailed at once with how to switch the answers off. It doesn't say who reported it. */
+async function tell(q: string, a: Answer, env: Env, deps: Deps): Promise<void> {
+  if (!(await deps.books.take('report_email', deps.now(), EMAILS_DAY))) return;
+  await env.ACCOUNTS.tellUs({
+    subject: `AI answer reported: ${q}`,
+    text: [
+      `Somebody reported an AI answer in the archive. It is not shown to anyone again.`,
+      `Question: ${q}`,
+      ...a.paragraphs.map((p) => p.map((x) => (typeof x === 'number' ? ` [${x}]` : x)).join('')),
+      ...a.sources.map((s) => `[${s.n}] ${s.title.filter(Boolean).join(' / ')} (recording ${s.id}, at ${Math.floor(s.s / 60)}:${String(Math.floor(s.s % 60)).padStart(2, '0')})`),
+      'To switch all AI answers off: in the Cloudflare dashboard, Workers, shiurim-search, Settings, Variables, set ANSWERS to off. Search goes on without them.',
+    ].join('\n\n'),
+  });
 }
 
 /** `key` names a written answer, to report it by. */

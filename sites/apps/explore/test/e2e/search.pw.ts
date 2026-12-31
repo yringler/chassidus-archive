@@ -40,6 +40,9 @@ test('what is near in meaning comes first, and an answer plays its sources', asy
     if (r.request().method() === 'POST') sent.push(r.request().postDataJSON());
     return r.fulfill({ json: { ok: true }, headers: cors });
   });
+  await expect(box.getByText('Notice anything off')).toBeVisible();
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', /^mailto:admin@.*happy/);
+  if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/report.png` });
   await box.getByRole('button', { name: 'Report this answer' }).click();
   await expect(box.getByText('Reported. Thank you.')).toBeVisible();
   expect(sent).toEqual([{ q: expect.stringContaining('happy'), key: 'k1' }]);
@@ -85,4 +88,22 @@ test('without the Worker the search is by words, with no answers and no error', 
   await expect(page.locator('li.cls').first()).toBeVisible();
   await expect(page.getByText('Nearest in meaning first')).toHaveCount(0);
   await expect(page.getByTestId('answer')).toHaveCount(0);
+});
+
+test('says how much can be searched inside so far, and how to help', async ({ page }) => {
+  await page.route('**/notes/v1/search/index.json**', async (r) => {
+    const x = (await (await r.fetch()).json()) as { ids: string[] };
+    await r.fulfill({ json: { ...x, of: x.ids.length * 4 } });
+  });
+  await worker(page, { hits: await near(page) });
+  await page.goto('/search');
+  const box = page.getByTestId('search-cover');
+  await expect(box).toContainText('recordings so far (25%)');
+  await expect(box.getByRole('link', { name: 'admin@torahlearningtools.com' })).toHaveAttribute('href', 'mailto:admin@torahlearningtools.com');
+  await expect(box.getByRole('link', { name: 'Help it go faster' })).toBeVisible();
+  if (process.env['SHOTS']) await page.screenshot({ path: `${process.env['SHOTS']}/cover.png` });
+  // With a search on the page, one line of it is enough.
+  await page.goto(Q);
+  await expect(box).toContainText('(25%)');
+  await expect(box.getByRole('link')).toHaveCount(0);
 });
