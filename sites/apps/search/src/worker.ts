@@ -7,7 +7,8 @@ import { MAX_TOKENS, MODEL } from './answer';
 import { handle, type Books, type Deps, type Env as AppEnv, type Written } from './app';
 import { Finder, type Catalog, type Taught, type Texts } from './catalog';
 import { embed } from './embed';
-import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Saved, type Shared } from './ledger';
+import type { SearchLuach } from './when';
+import { Ledger, type Left, type Limits, type Refusal, type Reserved, type Playlist, type Saved, type Shared, type SharedPlaylist, type Topic, type What } from './ledger';
 
 interface Env extends AppEnv {
   LEDGER: DurableObjectNamespace;
@@ -24,8 +25,8 @@ export class LedgerObject extends DurableObject {
     super(ctx, env);
     this.#l = new Ledger(ctx.storage.sql);
   }
-  status(now: number, limits: Limits, user: string | null, most: number): { why: Refusal | null; left: Left } { return this.#l.status(now, limits, user, most); }
-  reserve(now: number, limits: Limits, user: string, most: number): Reserved { return this.#l.reserve(now, limits, user, most); }
+  status(now: number, limits: Limits, user: string | null, most: number, what?: What): { why: Refusal | null; left: Left } { return this.#l.status(now, limits, user, most, what); }
+  reserve(now: number, limits: Limits, user: string, most: number, what?: What): Reserved { return this.#l.reserve(now, limits, user, most, what); }
   settle(use: number, cost: number): void { this.#l.settle(use, cost); }
   release(use: number): void { this.#l.release(use); }
   answer(key: string, now: number): string | null { return this.#l.answer(key, now); }
@@ -39,6 +40,15 @@ export class LedgerObject extends DurableObject {
   shared(slug: string): Shared | null { return this.#l.shared(slug); }
   slugs(key: string): string[] { return this.#l.slugs(key); }
   reportShared(slug: string, now: number): Shared | null { return this.#l.reportShared(slug, now); }
+  topic(user: string, same: string): Topic | null { return this.#l.topic(user, same); }
+  give(user: string, same: string, now: number, t: Pick<Topic, 'topic' | 'langs' | 'pool' | 'more' | 'given'>, body: string | null): number | null { return this.#l.give(user, same, now, t, body); }
+  playlists(user: string): { topics: Topic[]; playlists: Playlist[] } { return this.#l.playlists(user); }
+  dropPlaylists(user: string, what: { id: number } | { topic: number } | 'all'): void { this.#l.dropPlaylists(user, what); }
+  sharePlaylist(user: string, id: number, slug: string): string | null { return this.#l.sharePlaylist(user, id, slug); }
+  unsharePlaylist(user: string, id: number): void { this.#l.unsharePlaylist(user, id); }
+  sharedPlaylist(slug: string): SharedPlaylist | null { return this.#l.sharedPlaylist(slug); }
+  reportPlaylist(slug: string, now: number): SharedPlaylist | null { return this.#l.reportPlaylist(slug, now); }
+  reportOwn(user: string, id: number, now: number): { topic: string; body: string; slug: string | null } | null { return this.#l.reportOwn(user, id, now); }
   take(what: string, now: number, most: number): boolean { return this.#l.take(what, now, most); }
   forget(users: string[]): void { this.#l.forget(users); }
   tidy(now: number): void { this.#l.tidy(now); }
@@ -78,6 +88,7 @@ function once<T>(make: (env: Env) => Promise<T>): (env: Env) => Promise<T> {
   };
 }
 const finder = once(async (env) => new Finder(await own<Catalog>(env, 'catalog.json')));
+const luach = once((env) => own<SearchLuach>(env, 'calendar.json'));
 const texts = once((env) => own<Texts>(env, 'texts.json'));
 
 function deps(env: Env, ctx: Ctx): Deps {
@@ -88,6 +99,7 @@ function deps(env: Env, ctx: Ctx): Deps {
     write: (system, user) => write(env.ANTHROPIC_API_KEY ?? '', system, user),
     file: (url) => fetch(url),
     finder: () => finder(env),
+    luach: () => luach(env),
     texts: () => texts(env),
     taught: (file) => own<Taught>(env, `texts${file}`),
     cache: { get: (k) => cache.match(k), put: (k, r) => cache.put(k, r) },

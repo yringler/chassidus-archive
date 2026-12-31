@@ -4,27 +4,45 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 
 | Address | Who | What |
 |---|---|---|
-| `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}]}`, at most 50, best first: at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
+| `GET /v1/search?q=` | everyone | `{hits: [{id, i, s, title, score}], meant?}`, at most 50, best first ([`meant`](#when): what a question that depends on the day was taken to be): at second `s` of recording `id`. `i` is the entry's place in `entriesOf` (`@tlt/data/notes-search`) of the recording's notes. Kept a day |
 | `GET /v1/answers` | everyone | `{why, signed_in, left?}`: why no answer can be written now (null: one can), and how many this person has left |
-| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, id?, at?, left?}`. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
+| `POST /v1/answers` `{q}` | signed in | `{paragraphs, sources: [{n, id, s, title}], key?, id?, at?, left?, q?}`. `q`: the question as it was [taken](#when), if that depended on the day. A paragraph is a list of texts and numbers; the number 1 is source 1, at second `s` of recording `id`. No paragraphs: nothing here is near the question |
 | `GET /v1/saved` | signed in | `{saved: [{id, key, at, q, reported, link, paragraphs, sources}]}`: what this person asked in the last 30 days, the last first. Empty when nobody is signed in |
 | `DELETE /v1/saved?id=` or `?all=1` | signed in | deletes one of them, or all |
 | `POST /v1/shared` `{id}` | signed in | `{link}`: [makes a saved answer public](#shared), or gives the link it has |
 | `DELETE /v1/shared?id=` | signed in | takes it down |
 | `GET /v1/shared?slug=` | everyone | `{q, at, paragraphs, sources}`: a public answer; 404 when there is none |
 | `POST /v1/reports` `{slug}` | everyone | Something is wrong with that public answer |
+| `GET /v1/playlists` | signed in | `{topics: [{id, topic, langs, more, playlists: [{id, n, at, langs, link, parts: [{id, i, s, e, title, lang}]}]}]}`: this person's [playlists](#playlists), the last made first. `more`: how many more there are in what was found; null when it isn't known. Empty when nobody is signed in |
+| `POST /v1/playlists` `{topic, langs, heard?}` | signed in | `{id, topic, left?}`: makes one, or another when there is one on the topic. `id` null: nothing (more) was found. `heard`: parts to leave out, `<recording>:<entry>` |
+| `POST /v1/playlists` `{from}` | signed in | the same for a public playlist, by its slug: saves it as this person's own |
+| `POST /v1/playlists` `{report}` | signed in | Something is wrong with this playlist of theirs, by its `id`: emailed, and what was found for its topic is given to nobody again |
+| `DELETE /v1/playlists?id=`, `?topic=` or `?all=1` | signed in | deletes one, a topic, or all |
+| `POST /v1/playlists/shared` `{id}`, `DELETE ?id=` | signed in | `{link}`: makes a playlist public; takes it down |
+| `GET /v1/playlists/shared?slug=` | everyone | `{topic, n, at, langs, parts}`: a public playlist; 404 when there is none |
+| `POST /v1/reports` `{playlist}` | everyone | Something is wrong with the public playlist of that slug |
 | `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
 | `POST https://mcp.shiurim.torahlearningtools.com/mcp` | everyone's own AI | [The MCP server](#mcp) |
 
-Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again).
+Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again); for a playlist also `topic` (422, not a topic to make one on), `help` (422, the person may be in danger: say where to turn) and `not_found` (404, no such link).
 
 ## How it finds
 
 `src/embed.ts`: every part of a class that has a published text is embedded in both languages together, title and gist, with Gemini Embedding 2 through OpenRouter. The model's 3,072 numbers are cut to the first 768, which it is trained for; Vectorize takes 1,536 at most and 768 found as much. Of four models tried on 48 questions it did best.
 
-`src/sync.ts` keeps the index `shiurim-notes` the same as the notes, after each deploy. A vector's id is `<recording>:<entry>:<hash of its second and text>`, so the ids say what is new and what is gone and there is no other state. It stops when more than half would disappear (`--force`).
+`src/sync.ts` keeps the index `shiurim-notes` the same as the notes, after each deploy. A vector's id is `<recording>:<entry>:<hash of its language, second and text>`, so the ids say what is new and what is gone and there is no other state. It stops when more than half would disappear (`--force`).
 
 **The notes grow a batch at a time**, and search does not wait for them. A sync embeds only the sections the index lacks: with a tenth of the classes held back and then added, 5,712 of 55,932 sections were new and none of the others was asked for again. New notes reach the sites and the index at the next deploy, which `notes-publish.yml` starts at night when there are any ([runbook](../../../annotations/docs/runbook.md#publish)). About $3 buys the sections of 4,300 hours. If the key's monthly limit is reached, the sync fails and goes on from there next time, and until the month ends searches go by words, so raise the limit before a very large batch. A class with no notes yet is found by its title and names.
+
+**The language and the recording** are kept beside each vector, and the index is told to filter by them (`FILTERS`), for playlists and for searches among the classes on one thing. Vectorize knows a filter only of vectors that were put in after it was told, so the first sync since then puts every vector in again under a new id. It reads the numbers back from the index and embeds nothing, a quarter of an hour for 58,000 at the pace Cloudflare allows. Until it is done playlists find little or nothing; a run that is cut off is finished by the next.
+
+<a id="when"></a>
+**Questions that depend on the day** (the owner, 2026-12-31): "this week's parsha", "the upcoming Yom Tov", "this Shabbos", "the next Chassidic date", "today's Jewish date", in English, Hebrew and Yiddish. Nothing in the notes says "this week", so by meaning alone such a question found classes on any parsha. `src/when.ts` puts the name in place of the phrase ("What is said in Parshas Shemos?") before anything is looked up. The answer is written, saved and shared under that name, so it is still true a week later, and next week the same question is a new one. The reply has `meant`: `{q, name, sids, israel}`, and the sites say what was searched for.
+
+- **The phrases** are a list of patterns (`RULES`), with tests; no model is asked. A bare "today" or "this week" is left alone: "how does this help people today" is not about a date. "Upcoming" and "next" are never a Yom Tov that has begun; "this" and "current" are, or else the next one. Holidays are those of `FEASTS` (no fasts), Chassidic dates those of `CHASSIDIC`: a choice made here, easy to add to.
+- **The day** is the data's own luach (`calendar/luach.json`, cut down to `dist/search/calendar.json`). It begins at nightfall where the question is asked, and the parsha is Israel's for whoever is there. Both come from what Cloudflare says of the request (time zone, country, rough position), used for this alone and not kept. In a week with a Yom Tov on Shabbos it is the next parsha to be read. In weeks when Israel reads another one, the reply says whose it is.
+- **The classes on it come first**: those the catalog has under that parsha or day, without those that were only given on the day, then the nearest of all others. The index is asked for them by `rec` (`FILTERS`). Their cutoff is 0.60 and not 0.64, a guess to be checked on the live index.
+- **An AI on the MCP server** has no place of its own, so it gets New York's day and the parsha outside Israel, and is told so.
 
 <a id="cutoff"></a>
 **The cutoff**, a likeness of 0.64. Something is always nearest, also to a question about football. The best find of eight questions that have nothing to do with the archive was at 0.52 to 0.66, and of 48 that do at 0.68 or more for nine in ten (the median 0.81). A real question below the line still gets its search by words. The cutoff was set on exact scores, so the query asks for `returnValues: true`: without it Vectorize only estimates them, and the estimates drop as the index grows. On 2026-12-30, with all 57,778 sections in, the nearest section to "tzimtzum of the infinite light" was given 0.67 where its likeness is 0.88, and most questions found nothing.
@@ -63,6 +81,25 @@ The same question on the same passages is answered from the ledger, and costs no
 **Who asked** is kept as the account's id for two months, for the limits. The question and the answer are kept with that id for 30 days, or until the person deletes them; the shared answer is under a hash, with neither the question nor who asked. Nothing about the person is sent to Claude. When an account is deleted, its id and what it saved go within an hour or so (`scheduled`).
 
 A cookie counts only when the page that sends it is on `torahlearningtools.com`. The app sends `Authorization: Bearer`.
+
+<a id="playlists"></a>
+## Playlists
+
+Parts of classes on a topic, to hear one after another, for whoever signed in (the owner, 2026-12-31). `src/playlist.ts`.
+
+1. **The search** finds the nearest 50 parts in each language the person chose, and the 60 nearest of them go on, each language with its share. Parts under a minute or over eleven, logistics and dedications, poor transcripts, the Rebbe's own recordings, and parts whose words are held back are left out first.
+2. **Claude Sonnet reads the 60 notes once** and answers with numbers only: the parts that are about the topic, best first (`CHOOSE`). The search alone ranks "the coming classes will be on joy" very high. It also turns down a topic that speaks against people, for the same reasons as [an answer](#stress-test), because the topic is the name of a page that can be passed around; keep the two in step. An estimated $0.015 to $0.02 a topic, not yet measured.
+3. **Every playlist on the topic is cut from that list** and costs nothing: about half an hour, ten parts at most, one of a class and two of a teacher. What was given before on the topic, also in a playlist deleted since, and what the person heard (the app and the sites say so when they ask) is not given again. When the list is used up the search is asked again, since there may be new notes; if it finds the same, there is no more for now.
+
+- **"This week's parsha"** and the like are taken by [name](#when): the playlist is on Parshas Shemos, and is still that a week later, when the same words make one on Va'eira. The classes that the catalog has under the parsha or the Yom Tov go to Claude before the others.
+- **Times** come from the notes with five seconds around them, except toward a part whose words we don't show.
+- **The list is kept among the answers** (`playlist:<hash>`), so somebody else who asks for the same topic in the same languages gets it at no cost, and it goes 30 days after it was last used. It holds neither the topic nor who asked.
+- **Money** comes out of the same $20 and $1. A person's 5 new topics a day are counted apart from their answers (`uses.what`).
+- **Playlists stay until they are deleted** (the tables `topics` and `playlists`), 200 for a person at most, and go with the account. A topic goes with its last playlist.
+- **A public playlist** is as a [public answer](#shared), at `/p/<slug>` (`PLAYLIST_BASE`): no end date, nothing says whose it is, `noindex`, a report is emailed with how to take it down for good (`barred`). Somebody who opens it can save it as their own with its topic, and "another" for them goes on from the same list.
+- `ANSWERS` switches off only the making.
+
+**To try before it is let out**: ten topics or so, listened to, in English too. How good the choice is was only tested with a stand-in for the model.
 
 <a id="mcp"></a>
 ## The archive in a reader's own AI

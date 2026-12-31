@@ -21,8 +21,9 @@
   const playing = $derived(player.state === 'playing' || player.state === 'loading');
   /** Where the seek bar is held, until it is let go. */
   let held = $state<number | null>(null);
-  const shown = $derived(held ?? player.time);
-  const fill = $derived(player.duration ? (100 * shown) / player.duration : 0);
+  const shown = $derived(held ?? Math.max(0, player.time - player.span.s));
+  const length = $derived(player.span.e - player.span.s);
+  const fill = $derived(length ? (100 * shown) / length : 0);
   const show = $derived(player.now !== null || queue.items.length > 0);
   const title = $derived(player.now?.title ?? queue.current?.title ?? '');
 
@@ -67,7 +68,7 @@
       (s) => (held = s),
       (s) => {
         held = null;
-        player.seek(s);
+        player.seek(player.span.s + s);
       },
     );
   }
@@ -102,7 +103,7 @@
           type="range"
           class="tlt-p-seek"
           min="0"
-          max={Math.max(1, Math.floor(player.duration))}
+          max={Math.max(1, Math.floor(length))}
           step="1"
           value={Math.floor(shown)}
           use:scrub
@@ -110,7 +111,7 @@
           aria-valuetext={formatTime(shown)}
           style:--tlt-p-fill="{fill}%"
         />
-        <span class="tlt-p-time" dir="ltr" data-testid="bar-time">{formatTime(shown)} / {formatTime(player.duration)}</span>
+        <span class="tlt-p-time" dir="ltr" data-testid="bar-time">{formatTime(shown)} / {formatTime(length)}</span>
       </div>
       <select
         class="tlt-p-speed"
@@ -128,7 +129,9 @@
         <Icon name="queue" /><span class="xp-count">{queue.items.length}</span>
       </button>
       <p class="tlt-p-msg" role="status" data-k={player.state === 'error' ? 'e' : ''}>
-        {#if player.complete}
+        {#if player.parts && player.state !== 'error'}
+          <bdi>{player.parts.title}</bdi>{' · '}{tr(`part ${player.parts.at + 1} of ${player.parts.parts.length}`, `קטע ${player.parts.at + 1} מתוך ${player.parts.parts.length}`)}
+        {:else if player.complete}
           {tr('The series is complete.', 'הסדרה הושלמה.')}
         {:else if player.state === 'error'}
           {tr('This recording cannot be played here.', 'לא ניתן לנגן הקלטה זו כאן.')}
@@ -142,7 +145,7 @@
               : tr('Next section, same teacher', 'הפרק הבא, אותו מגיד שיעור')}
         {/if}
       </p>
-      {#if chapters.length}
+      {#if chapters.length && !player.parts}
         <details class="xp-ch" bind:open={chOpen} data-testid="bar-chapters">
           <summary>
             <span>{tr('Chapter', 'פרק')} {Math.max(1, at + 1)}/{chapters.length}</span>
@@ -159,7 +162,7 @@
           </ol>
         </details>
       {/if}
-      {#if inFull}
+      {#if inFull && !player.parts}
         <p class="xp-ch" data-testid="bar-infull">
           {tr('Also inside a longer recording', 'גם בתוך הקלטה ארוכה יותר')}:
           <button class="xp-ch-go" onclick={() => player.from(inFull.o, inFull.at)}><bdi dir="auto">{inFull.title}</bdi>{' · '}{tr('play from', 'נגן מ־')}{' '}<span dir="ltr">{formatTime(inFull.at)}</span></button>

@@ -26,13 +26,14 @@ describe('sections', () => {
     expect(want.size).toBe(1);
     expect(text).toBe('Joy. Joy breaks walls.\nשמחה. שמחה פורצת גדר.');
     expect(parseVectorId(id)).toEqual({ id: 'yt:5', i: 1 });
-    expect(beside).toEqual({ s: 10, en: 'Joy', he: 'שמחה' });
+    expect(beside).toEqual({ s: 10, lang: 'he', rec: 'yt:5', en: 'Joy', he: 'שמחה' });
     expect(sectionText({ kind: 'ask', s: 0, title: ['a', null], gist: ['b', null], more: [] })).toBeNull();
   });
 
   it('get another id when the text changes, so the old one goes', () => {
-    const other = vectorId('yt:5', 1, 10, text + '!');
-    expect(vectorId('yt:5', 1, 11, text)).not.toBe(id);
+    const other = vectorId('yt:5', 1, 10, text + '!', 'he');
+    expect(vectorId('yt:5', 1, 11, text, 'he')).not.toBe(id);
+    expect(vectorId('yt:5', 1, 10, text, 'en')).not.toBe(id);
     expect(plan(want, new Set([id]))).toEqual({ add: [], drop: [] });
     expect(plan(want, new Set([other]))).toEqual({ add: [id], drop: [other] });
   });
@@ -71,7 +72,7 @@ it('books more than an answer costs', () => {
 function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; matches?: { id: string; score: number }[] } = {}) {
   const n = notes('r1');
   const [id] = [...sections([n]).keys()];
-  const metadata = kept(entriesOf(n)[1]!);
+  const metadata = kept(entriesOf(n)[1]!, n);
   const stored = new Map<string, string>();
   let mine: { user: string; id: number; key: string; at: number; question: string; body: string; reported: boolean; slug: string | null }[] = [];
   const books = {
@@ -98,6 +99,16 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     slugs: async (key: string) => mine.flatMap((m) => (m.key === key && m.slug ? [m.slug] : [])),
     reportShared: vi.fn(async (slug: string) => mine.find((m) => m.slug === slug) ?? null),
     take: vi.fn(async () => true),
+    // Their tests are in playlist.test.ts.
+    topic: async () => null,
+    give: async () => null,
+    playlists: async () => ({ topics: [], playlists: [] }),
+    dropPlaylists: async () => {},
+    sharePlaylist: async () => null,
+    unsharePlaylist: async () => {},
+    sharedPlaylist: async () => null,
+    reportPlaylist: async () => null,
+    reportOwn: async () => null,
   } satisfies Books;
   const cached = new Map<string, Response>();
   const deps = {
@@ -108,6 +119,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
     cache: { get: async (k: string) => cached.get(k)?.clone(), put: async (k: string, r: Response) => void cached.set(k, r) },
     finder: async () => { throw new Error('not here'); },
     texts: async () => { throw new Error('not here'); },
+    luach: async () => ({ from: '2000-01-01', days: [], names: {}, about: {} }),
     taught: async () => [],
     waitUntil: () => {},
     now: () => 0,
@@ -117,7 +129,7 @@ function setup(over: { env?: Partial<Env>; written?: Written; refuse?: 'month'; 
   const env: Env = {
     INDEX: { query },
     RATE: { limit: async () => ({ success: true }) },
-    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', SHARED_BASE: 'https://x/a/', MCP_GUIDE: 'https://x/ai',
+    MCP_RATE: { limit: async () => ({ success: true }) }, MCP_SEARCHES_DAY: '10', TEXTS_BASE: 'https://x/texts', SHARED_BASE: 'https://x/a/', PLAYLIST_BASE: 'https://x/p/', MCP_GUIDE: 'https://x/ai',
     ACCOUNTS: { whoIs: async (by) => ('cookie' in by ? by.cookie === 's=1' : by.authorization === 'Bearer t') ? { id: 'u', email: 'U@example.org' } : null, tellUs },
     NOTES_BASE: 'https://x/notes/', ANSWERS: 'on', MONTH_USD: '9', DAY_USD: '1', USER_DAY: '5', USER_MONTH: '30', OPENROUTER_API_KEY: 'k', ANTHROPIC_API_KEY: 'k',
     ...over.env,
@@ -350,5 +362,60 @@ describe('/v1/shared', () => {
     await vi.waitFor(() => expect(tellUs).toHaveBeenCalledTimes(1));
     for (const x of [link, `WHERE slug IN ('${slug}')`, 'Nothing was changed']) expect(tellUs.mock.calls[0]![0].text).toContain(x);
     expect((await read()).status).toBe(200);
+  });
+});
+
+describe('a question that depends on the day', () => {
+  const luach = {
+    from: '1969-12-25', names: { 'parsha:shemos': ['Shemos', 'שמות'] as [string, string], 'parsha:vaera': ['Vaera', 'וארא'] as [string, string] },
+    days: Array.from({ length: 20 }, (_, k) => ({ cal: 'cal:04-01', parsha: [k < 10 ? 'parsha:shemos' : 'parsha:vaera'] })), about: { 'parsha:shemos': ['r1'] },
+  };
+  const later = 5 * 86_400_000;
+  function dated() {
+    const s = setup();
+    const other = 'r2:1:00000000';
+    // The class on the parsha is less near than another, and under the line that holds for all.
+    s.query.mockImplementation((async (_: number[], o: { filter?: unknown }) => ({ matches: o.filter ? [{ id: s.id, score: 0.62, metadata: { s: 10, en: 'Joy' } }] : [{ id: other, score: 0.9, metadata: { s: 1, en: 'Other' } }] })) as never);
+    s.deps.luach = (async () => luach) as never;
+    return { ...s, other };
+  }
+  const Q = "What's said in this week's parsha?";
+
+  it('is searched by the name of the parsha, the classes on it first', async () => {
+    const s = dated();
+    const r = await s.call(`/v1/search?q=${encodeURIComponent(Q)}`);
+    expect(r.body['meant']).toEqual({ q: "What's said in Parshas Shemos?", name: ['Parshas Shemos', 'פרשת שמות'], sids: ['parsha:shemos'], israel: null });
+    expect((r.body['hits'] as { id: string }[]).map((h) => h.id)).toEqual(['r1', 'r2']);
+    expect(s.deps.embed).toHaveBeenCalledWith("what's said in parshas shemos?");
+    expect(s.query.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ rec: { $in: ['r1'] } }, undefined]);
+    expect(r.headers.get('cache-control')).toBe('private, max-age=300');
+  });
+  it('is not answered from what was kept a week before', async () => {
+    const s = dated();
+    const ask = async () => (await s.call(`/v1/search?q=${encodeURIComponent(Q)}`)).body['meant'] as { name: string[] };
+    expect((await ask()).name[0]).toBe('Parshas Shemos');
+    await ask();
+    expect(s.deps.embed).toHaveBeenCalledTimes(1);
+    s.deps.now = () => later;
+    expect((await ask()).name[0]).toBe('Parshas Vaera');
+    expect(s.deps.embed).toHaveBeenCalledTimes(2);
+  });
+  it('is asked of the model, saved and given back under the parsha’s name', async () => {
+    const s = dated();
+    expect((await s.ask(Q)).body).toMatchObject({ q: "What's said in Parshas Shemos?" });
+    expect((s.deps.write.mock.calls as unknown as string[][])[0]![1]).toContain("Question: What's said in Parshas Shemos?");
+    expect((await s.books.saved('u'))[0]!.question).toBe("What's said in Parshas Shemos?");
+    s.deps.now = () => later;
+    await s.ask(Q);
+    expect((await s.books.saved('u')).map((x) => x.question)).toEqual(["What's said in Parshas Vaera?", "What's said in Parshas Shemos?"]);
+  });
+  it('is searched as it stands when the luach can’t be had', async () => {
+    const s = dated();
+    s.deps.luach = async () => { throw new Error('gone'); };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await s.call(`/v1/search?q=${encodeURIComponent(Q)}`);
+    expect(r.status).toBe(200);
+    expect(r.body).not.toHaveProperty('meant');
+    vi.restoreAllMocks();
   });
 });

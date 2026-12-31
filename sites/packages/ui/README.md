@@ -77,7 +77,7 @@ core.load(track, { start: timeFromUrl() ?? undefined, autoplay: false });
 
 | Member | |
 |---|---|
-| `load(track, { start?, autoplay? })` | sets the source, the saved speed and the start: `start`, else the saved position (unless finished). Saves the previous track's position first |
+| `load(track, { start?, autoplay? })` | sets the source, the saved speed and the start: `start`, else the saved position (unless finished). Saves the previous track's position first. A track with `part: true` saves neither position nor finished mark |
 | `play()`, `pause()`, `toggle()` | `play()` resolves either way; a refused autoplay leaves `state` `paused` |
 | `seek(s)`, `skip(delta)`, `back()`, `forward()` | a seek before metadata is kept and applied when it arrives |
 | `speed` (get/set) | 0.5–3, saved under `<ns>speed` and applied to every later load |
