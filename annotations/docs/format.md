@@ -133,6 +133,7 @@ results/<source>/<last two digits of id>/<id>/<content id>.<instructions>.<model
 ratings/<session>-<number>.jsonl              ratings made from the notes of results older than v1.2, one line each
 overrides/                                    what a person approved or corrected
 wanted/batches/<batch>.json                   the generated list, in fixed batches
+wanted/picked/<batch>.json                    a broad selection of them for one run (pick.py); they stay in their first batch too
 wanted/later/<batch>.json                     the unread recordings of a teacher's extra series (config/later.json), read only when the owner asks
 status/<session>.jsonl                        done, skipped (with the reason) or failed; one line for each job
 ```
