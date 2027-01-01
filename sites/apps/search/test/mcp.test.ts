@@ -1,7 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildNotesSearch } from '@tlt/data/notes-search';
-import type { FollowChapter, RecordingIndex, RecordingNotes, Speaker, Subject, TextChapter } from '@tlt/data/types';
+import type { FollowChapter, LangCode, RecordingIndex, RecordingNotes, Speaker, Subject, TextChapter } from '@tlt/data/types';
 import { handle, type Deps, type Env } from '../src/app';
 import { Finder, makeCatalog, makeTexts, mayPass } from '../src/catalog';
 import { kept, sectionText, vectorId } from '../src/embed';
@@ -22,9 +22,10 @@ const subjects = [
 const index = {
   n: 6, id: ['a', 'b', 'copy', 'r', 'copy-with-notes', 'dup'], t: ['פתיחה', 'שמחה', 'שמחה', 'שיחת קודש שמחה', 'עוד שמחה', 'x'],
   sp: [5, 5, 5, 87, 5, 5], d: [61, 3700, 1, 1, 1, 1], l: ['he', 'yi', 'yi', 'yi', 'en', 'en'], f: [[2], [3], [3], [], [], []],
-  c: [null, null, 1, null, 1, null], tr: [1, 0, 0, 0, 1, 0], dup: [0, 0, 0, 0, 0, 1],
+  c: [null, null, 1, null, 1, null], tr: [1, 0, 0, 0, 1, 0], p: [null, null, null, null, 7, null], dup: [0, 0, 0, 0, 0, 1],
 } as unknown as RecordingIndex;
-const catalog = makeCatalog('b1', index, speakers, subjects);
+const ratings = { a: { background: 1, complexity: 2, kabbalah: 1, explained: 3, from: 'notes' }, b: { background: 3, complexity: 3, kabbalah: 2, explained: 1, from: 'transcript' } } as const;
+const catalog = makeCatalog('b1', index, speakers, subjects, [{ src: 'otzer', r: [0, 1] }, { src: 'hm', r: [3, 4] }], ratings, new Set(['a']));
 
 const notes: RecordingNotes = {
   id: 'a', lang: 'he', langs: ['en', 'he'], map: false, rough: true, made: '2026-12-01', sessions: [0], title: ['Joy that breaks walls', 'שמחה פורצת גדר'],
@@ -92,7 +93,7 @@ async function connect(s = setup()) {
 
 describe('the catalog', () => {
   const f = new Finder(catalog);
-  const ids = (query: string, lang?: string) => f.find({ query, lang }).rows.map((r) => catalog.id[r]);
+  const ids = (query: string, ...langs: LangCode[]) => f.find({ query, langs: langs.length ? langs : undefined }).rows.map((r) => catalog.id[r]);
 
   it('has every recording once, and a copy only when the notes are on it', () => {
     expect(catalog.id).toEqual(['a', 'b', 'r', 'copy-with-notes']);
@@ -102,6 +103,7 @@ describe('the catalog', () => {
     expect(ids('תניא פרק י')).toEqual(['b']);
     expect(ids('classes by Rabbi Cohen on Tanya')).toEqual(['a', 'b']);
     expect(ids('cohen', 'yi')).toEqual(['b']);
+    expect(ids('cohen', 'he', 'yi').sort()).toEqual(['a', 'b']);
   });
   it('gives the nearest when no class has every word, and says so', () => {
     expect(f.find({ query: 'Cohen Tanya nobody' })).toMatchObject({ partial: true, rows: [0, 1] });
@@ -111,6 +113,28 @@ describe('the catalog', () => {
     expect(texts.books.map((b) => b.book)).toEqual(['tanya']);
     expect(taught.has('/dc/1.json')).toBe(false);
     expect(['CC-BY-NC', 'CC-BY-SA', 'Public Domain; CC0', 'All rights reserved', 'license not stated', ''].map(mayPass)).toEqual([true, true, true, false, false, false]);
+  });
+});
+
+describe('what choosing a class takes', () => {
+  const f = new Finder(catalog);
+  it('has the parts of a class in order, but not of recordings that only lie together', () => {
+    expect(catalog.wholes).toEqual([[0, 1]]);
+    expect(catalog.part).toEqual([1, 2, null, 7]);
+  });
+  it('puts the original in the place of a copy, and lists nothing as whole when a part is missing', () => {
+    expect(makeCatalog('b', index, speakers, subjects, [{ src: 'otzer', r: [0, 2] }]).wholes).toEqual([[0, 1]]);
+    expect(makeCatalog('b', index, speakers, subjects, [{ src: 'otzer', r: [0, 5] }]).wholes).toEqual([]);
+  });
+  it('leaves out what is harder and what nobody rated', () => {
+    expect([1, 2].map((background) => f.find({ background }).rows)).toEqual([[0], [0]]);
+    expect(f.find({ query: 'cohen' }).rows).toHaveLength(3);
+  });
+  it('takes a parsha or a day by its subject and not by the words of its name', () => {
+    const on = { sids: ['sec:tanya/likkutei_amarim:10'], name: ['Parshas Shemos', 'פרשת שמות'] as [string, string] };
+    expect(f.find({ query: 'Cohen on Parshas Shemos', on }).rows).toEqual([1]);
+    expect(f.find({ query: 'Parshas Shemos', on }).rows).toEqual([1]);
+    expect(f.find({ query: 'nobody Parshas Shemos', on }).rows).toEqual([]);
   });
 });
 
@@ -152,12 +176,38 @@ describe('/mcp', () => {
     const { body } = await call('search', { query: 'breaking barriers' });
     expect(body['results']).toEqual([{
       id: 'a@10', title: 'Joy', url: 'https://archive.shiurim.torahlearningtools.com/r/a?t=10', kind: 'part of a class', text: 'Joy breaks walls.',
-      class: 'פתיחה', speaker: "Reb Yossi Cohen (ר' יוסי כהן)", language: 'Hebrew', at: '0:10',
+      class: 'פתיחה', speaker: "Reb Yossi Cohen (ר' יוסי כהן)", language: 'Hebrew', at: '0:10', until: '1:00',
+      class_length: '1:01', class_part: '1 of 2', difficulty: { background: 1, complexity: 2, kabbalah: 1, explained: 3 }, rough_notes: true,
     }]);
     const he = (await call('search', { query: 'שמחה' })).body['results'];
     expect(he[0]).toMatchObject({ title: 'שמחה', text: 'שמחה פורצת גדר.' });
     expect(he.slice(1).map((x: { id: string }) => x.id)).toEqual(expect.arrayContaining(['b', 'r']));
     expect((await call('search', { query: 'tanya chapter 1' })).body['results']).toContainEqual(expect.objectContaining({ id: 'text:tanya/likkutei_amarim:1', kind: 'text of a sefer' }));
+  });
+
+  it('search keeps to a language and a level, and says what that leaves out', async () => {
+    const { call } = await connect();
+    const parts = async (over: Record<string, unknown>) => (await call('search', { query: 'glad', ...over })).body;
+    expect((await parts({ language: 'en' }))['results']).toEqual([]);
+    expect((await parts({ language: 'he', background: 1 }))['results'][0]).toMatchObject({ id: 'a@10' });
+    expect((await parts({ background: 1 }))['note']).toContain('nobody rated');
+    expect((await call('search', { query: 'glad', background: 3 })).error).toBeTruthy();
+  });
+
+  it('asks the index for the language, and keeps each language’s results apart', async () => {
+    const asked = vi.fn(async (..._: unknown[]) => ({ matches: [] }));
+    const { call } = await connect(setup({ INDEX: { query: asked } as unknown as Env['INDEX'] }));
+    await call('search', { query: 'glad', language: 'en' });
+    await call('search', { query: 'glad', language: ['yi', 'en', 'yi'] });
+    await call('search', { query: 'glad' });
+    expect(asked.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ lang: 'en' }, { lang: { $in: ['en', 'yi'] } }, undefined]);
+    expect((await call('find_classes', { query: 'cohen', language: ['he', 'yi'] })).body['classes'].total).toBe(2);
+    expect((await call('find_classes', { query: 'cohen', language: [] })).error).toBeTruthy();
+  });
+
+  it('find_classes takes "this week’s parsha" by its name', async () => {
+    const { call } = await connect();
+    expect((await call('find_classes', { query: 'this week’s parsha' })).body).toMatchObject({ taken_as: expect.stringContaining('Shemos'), classes: { total: 0 } });
   });
 
   it('pays once for the same words, and past the day’s share searches by words', async () => {
@@ -185,7 +235,8 @@ describe('/mcp', () => {
     const { call } = await connect();
     const { body } = await call('fetch', { id: 'a@12' });
     expect(body).toMatchObject({ id: 'a@12', title: 'פתיחה', url: expect.stringMatching(/\/r\/a\?t=12$/), metadata: { about: ['Chapter 1 (פרק א)'], length: '1:01', notes: expect.stringContaining('AI') } });
-    expect(body['text']).toContain('- [0:10](https://archive.shiurim.torahlearningtools.com/r/a?t=10) Joy: Joy breaks walls.');
+    expect(body['text']).toContain('- [0:10](https://archive.shiurim.torahlearningtools.com/r/a?t=10) to 1:00 Joy: Joy breaks walls.');
+    expect(body['metadata']).toMatchObject({ part: '1 of 2', difficulty: { background: 1, explained: 3 }, parts_of_this_class: [{ id: 'a', part: '1 of 2' }, { id: 'b', part: '2 of 2', length: '1:01:40' }] });
     expect(body['text']).toMatch(/transcript these notes were made from is poor/);
     expect((await call('fetch', { id: 'a', language: 'he' })).body['text']).toContain('שמחה פורצת גדר.');
     expect((await call('fetch', { id: 'b' })).body['text']).toMatch(/no notes yet/);

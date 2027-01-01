@@ -35,7 +35,7 @@
     // Dollars. The Claude Console workspace of ANTHROPIC_API_KEY has a hard limit of its own: keep it a little above MONTH_USD (README.md).
     "MONTH_USD": "20",
     "DAY_USD": "1",
-    // For each person, of answers and of new topics for playlists apart. Both come out of the money above.
+    // For each person, of answers, of new topics for playlists and of goals, each apart. All come out of the money above.
     "USER_DAY": "5",
     "USER_MONTH": "30"
   },
