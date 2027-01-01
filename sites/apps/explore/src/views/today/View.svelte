@@ -434,7 +434,7 @@
                     {#if wf}<span class="td-q">{pt.chapters.some((x) => x.part !== 'whole')
                       ? tr('Part of the chapter: every class on the whole chapter is below.', 'חלק מהפרק: כל השיעורים על הפרק כולו למטה.')
                       : tr('The whole chapter: every class on it is below.', 'הפרק כולו: כל השיעורים עליו למטה.')}</span>{/if}
-                    <Brief ordinals={pt.r} />
+                    <Brief portion={pt} />
                   {/snippet}
                   {#snippet empty()}
                     <p class="td-q">{tr('No daily classes on this portion in the archive yet.', 'אין עדיין שיעורים יומיים על קטע זה בארכיון.')}</p>

@@ -3,7 +3,7 @@
  * an outline is arranged. No markup and no DOM: the archive prints notes at build time, explore and the mini-sites draw
  * them in the browser. Pairs are [en, he], as `TextPair` in `@tlt/data/types`.
  */
-import type { MomentKind, NoteMoment, NoteSection, RecordingNotes } from '@tlt/data/types';
+import type { MomentKind, NoteMoment, NoteSection, RecordingNotes, TextPair } from '@tlt/data/types';
 
 export type Words = readonly [string, string];
 
@@ -20,6 +20,8 @@ export const NOTES_WORDS = {
   /** The title and the line of a class's notes, on a day's card. */
   brief: ['The class in brief', 'השיעור בקצרה'],
   hear: ['Hear the class', 'לשמיעת השיעור'],
+  hearPortion: ['Hear the class on this portion', 'לשמיעת השיעור על הקטע הזה'],
+  hebrew: ['A class in Hebrew', 'שיעור בעברית'],
   ai: ['Written by AI', 'נכתב בידי בינה מלאכותית'],
   /** Over a short list of moments, a time and a title each, where `notice()` would be more than they are. */
   titles: ['AI wrote these titles and times, so some may be off.', 'הכותרות והזמנים נכתבו בידי AI, וייתכנו בהם אי־דיוקים.'],
@@ -118,3 +120,16 @@ export function sectionAt<T extends { s: number }>(outline: readonly T[], t: num
 
 /** "11 parts". */
 export const partsOf = (n: number): Words => (n === 1 ? ['1 part', 'חלק אחד'] : [`${n} parts`, `${n} חלקים`]);
+
+/**
+ * A class in a title and one line: its own, or, when only part of it (`on`, seconds) is what the reader came for and that is less
+ * than half of it (`length`), those of the part of its outline that is most in those seconds. Null when the notes don't have both.
+ */
+export function briefOf(n: Pick<RecordingNotes, 'title' | 'line' | 'outline'>, on?: { s: number; e: number }, length?: number | null): { title: TextPair; line: TextPair } | null {
+  if (on && length && on.e - on.s < length / 2) {
+    const inside = (o: NoteSection): number => Math.min(o.e, on.e) - Math.max(o.s, on.s);
+    const part = [...n.outline].filter((o) => inside(o) > 0 && o.title && o.gist).sort((a, b) => inside(b) - inside(a))[0];
+    return part?.gist ? { title: part.title, line: part.gist } : null;
+  }
+  return n.title && n.line ? { title: n.title, line: n.line } : null;
+}

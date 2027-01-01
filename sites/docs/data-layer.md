@@ -435,6 +435,7 @@ A day's Tanya Yomi portion is usually part of one chapter (about 92% of days), s
   - `part` is `whole`, `start`, `middle` or `end`. Anything but `whole` means the row is a **part** of that chapter, so the chapter's own classes are a **superset** of it.
   - `sid` is null for the Approbation (no subject).
   - The chapters are **not** in `section`, `f`, or any count. A portion is not a class on the chapter, so chapter totals and facet filters are unchanged.
+- **`he`** on a portion, there and in the luach: a Hebrew class on it, for a reader in Hebrew, since the daily series are in Yiddish and English. `{o, s, e}`: the recording, and the seconds it is on the portion. It joins the portion's paragraphs (`from`, `until`) with the paragraphs the class is heard reading (`../texts/data/follow`); both number them as Sefaria does. One teacher for the whole cycle, the one whose Hebrew classes read the most portions; the rule is in `packages/data/src/tanya-class.ts`. 736 of 744 portions have one (2027-01-01). The title page, the Approbation and the Foreword have none: their text is not in `texts/`, so nothing says where a class is in them.
 - **`calendar/tanya-yomi.json`** (`TanyaYomi`) is unified `tanya_yomi/` with rids as ordinals:
   - `portions`: 744, each `{tyid, cycle, ord, cal, from, until, chapters, r}`. That is 355 regular and 385 leap days, plus a 29+30 portion for a 29-day Cheshvan and a 29-day Kislev in each cycle.
   - `by_sid`: chapter sid → the `tyid`s that cover it.

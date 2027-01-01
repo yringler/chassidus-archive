@@ -10,6 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem, type DArchiveIds, type DriveProject } from './inputs';
 import { buildAids } from './aids';
+import { hebrewClasses } from './tanya-class';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
@@ -2144,19 +2145,22 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   ];
   files.set(DATA_FILES.entities, entities);
 
+  // follow/<chapter>.json: which classes read from it (only books and languages in config/follow.json)
+  const follow = buildFollow(opts.sitesRoot, details, m.subjects, followLangs(opts.sitesRoot));
+  for (const c of follow) files.set(followPath(c.sec), c);
+
   // calendar/tanya-yomi.json (d1-10): unified tanya_yomi/ with its rids as ordinals, and each chapter's portions
   const ordOfRid = new Map(m.details.filter((d) => d.src === 'hm' || d.src === 'otzer').map((d) => [d.ids.rid, d.o]));
   const tanyaYomi: TanyaYomi = { portions: [], by_sid: {} };
+  const inHebrew = hebrewClasses(inp.tanyaYomi.rows, follow, details);
   for (const t of inp.tanyaYomi.rows) {
+    const he = inHebrew.get(t.tyid);
     const r = t.rids.map((x) => ordOfRid.get(x)).filter((o): o is number => o !== undefined).sort((a, b) => a - b);
     if (r.length !== t.rids.length) warnings.push(`tanya_yomi ${t.tyid}: a rid is not a recording`);
-    tanyaYomi.portions.push({ tyid: t.tyid, cycle: t.cycle, ord: t.ord, cal: t.cal, from: t.from, until: t.until, chapters: t.chapters, r });
+    tanyaYomi.portions.push({ tyid: t.tyid, cycle: t.cycle, ord: t.ord, cal: t.cal, from: t.from, until: t.until, chapters: t.chapters, r, ...(he ? { he } : {}) });
     for (const c of t.chapters) if (c.sid !== null) (tanyaYomi.by_sid[c.sid] ??= []).push(t.tyid);
   }
   files.set(DATA_FILES.tanyaYomi, tanyaYomi);
-
-  // follow/<chapter>.json: which classes read from it (only books and languages in config/follow.json)
-  for (const c of buildFollow(opts.sitesRoot, details, m.subjects, followLangs(opts.sitesRoot))) files.set(followPath(c.sec), c);
 
   // calendar/luach.json, calendar/counts.json
   const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3, tanyaYomi: tanyaYomi.portions });

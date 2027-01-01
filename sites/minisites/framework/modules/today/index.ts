@@ -30,11 +30,11 @@
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
-import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, Sid } from '@tlt/data/types';
+import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, RecordingNotes, Sid, TextPair } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
-import { NOTES_WORDS, notice } from '@tlt/ui/notes';
+import { briefOf, NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { STRINGS } from '../../shared/i18n';
 import { AI_TAG } from '../aids';
 import { clock, hours, num } from '../../shared/format';
@@ -155,22 +155,39 @@ function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilin
 const OPEN_RUN = 2;
 
 /**
- * The classes of a card with `brief: true` in a few lines: the title and the one line of each one's AI notes, under its
- * teacher, with the notice. Both are fields of the notes (`RecordingNotes.title`, `line`); a class without them has none.
+ * The classes of a card with `brief: true` in a few lines: the title and the one line of each one's AI notes, its teacher and a
+ * link that plays it, with the notice. All are fields of the notes (`briefOf`); a class without them has none. A reader in Hebrew
+ * gets a Hebrew class instead, when the portion has one (`portion.he`), from where it comes to the portion; until its notes are
+ * there, the class without the lines. Never another language's class as if it were Hebrew.
  */
-function briefHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
-  const notes = rows.flatMap((r) => {
-    const n = ctx.model.notes.has(r.id) ? ctx.model.note(r.id) : null;
-    return n?.title && n.line ? [{ r, title: n.title, line: n.line, rough: n.rough }] : [];
+function briefHtml(ctx: SiteCtx, rows: RecordingDetail[], portion: LuachTanyaPortion | null | undefined): string {
+  const notesOf = (r: RecordingDetail): RecordingNotes | null => (ctx.model.notes.has(r.id) ? ctx.model.note(r.id) : null);
+  const text = (b: { title: TextPair; line: TextPair }): string => `<div data-ai-text data-ai-part><p class="ms-brief-t">${bi(...b.title)}</p><p>${bi(...b.line)}</p></div>`;
+  const head = `<h3 data-ai-part>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>`;
+  const said = (rough: boolean): string => `<p class="ms-note" data-ai-part>${bi(...notice({ map: false, rough }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p>`;
+  const play = (r: RecordingDetail, s: number, words: readonly [string, string]): string =>
+    `<a href="${esc(ctx.archiveUrl(r.id))}?t=${s}" data-ms-seek="${s}" data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...words)}</a>`;
+  const sep = '<span class="ms-sep" aria-hidden="true">·</span>';
+
+  const daily = rows.flatMap((r) => {
+    const n = notesOf(r);
+    const b = n && briefOf(n);
+    return n && b ? [{ r, b, rough: n.rough }] : [];
   });
-  if (!notes.length) return '';
-  const one = ({ r, title, line }: (typeof notes)[number]): string =>
-    `<div data-ai-text><p class="ms-brief-t">${bi(...title)}</p><p>${bi(...line)}</p></div>`
-    // Its own play link: the first row under the text is often another class.
-    + `<p><a href="${esc(ctx.archiveUrl(r.id))}" data-ms-seek="0" data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...NOTES_WORDS.hear)}</a> `
-    + `${r.speaker_id === null ? '' : `<span class="ms-sep" aria-hidden="true">·</span> ${ctx.speakerHtml(r.speaker_id)} `}<span class="ms-sep" aria-hidden="true">·</span> <bdi dir="ltr">${clock(r.duration_s)}</bdi></p>`;
-  return `<div class="ms-brief" data-ai-part><h3>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>${notes.map(one).join('')}`
-    + `<p class="ms-note">${bi(...notice({ map: false, rough: notes.some((n) => n.rough) }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p></div>`;
+  // Its own play link: the first row under the text is often another class.
+  const one = ({ r, b }: (typeof daily)[number]): string =>
+    `${text(b)}<p>${play(r, 0, NOTES_WORDS.hear)} ${r.speaker_id === null ? '' : `${sep} ${ctx.speakerHtml(r.speaker_id)} `}${sep} <bdi dir="ltr">${clock(r.duration_s)}</bdi></p>`;
+  const en = daily.length ? `<div class="ms-brief ui-en" data-ai-part>${head}${daily.map(one).join('')}${said(daily.some((x) => x.rough))}</div>` : '';
+
+  const at = portion?.he;
+  const r = at && ctx.model.rows[at.o];
+  if (!at || !r) return en;
+  const n = notesOf(r);
+  const b = n && briefOf(n, at, r.duration_s);
+  // The class is not one of the day's own, so "Play all" passes it by (`data-ms-aside`); its row is here to be played.
+  return `${en}<div class="ms-brief ui-he" lang="he" dir="rtl" data-ms-aside>${n && b ? `${head}${text(b)}` : `<h3>${bi(...NOTES_WORDS.hebrew)}</h3>`}`
+    // The row plays it from its start; the link is for a portion that comes later in it.
+    + `${at.s ? `<p>${play(r, at.s, NOTES_WORDS.hearPortion)}</p>` : ''}${ctx.list([r], { toolbar: false })}${n && b ? said(n.rough) : ''}</div>`;
 }
 
 function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
@@ -200,7 +217,7 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   }
   const missing = first ? pc.missing : [];
   const por = first && pc.portion ? portionHtml(ctx, c, pc.portion) : '';
-  const brief = first && c.brief ? briefHtml(ctx, pc.runs.flatMap((r) => r.rows)) : '';
+  const brief = first && c.brief ? briefHtml(ctx, pc.runs.flatMap((r) => r.rows), pc.portion) : '';
   if (!body && !missing.length && !por) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';

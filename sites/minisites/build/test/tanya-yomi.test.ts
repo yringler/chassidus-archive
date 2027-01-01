@@ -98,9 +98,33 @@ describe('today: learning:tanya-portion', () => {
     };
     const html = render(true);
     expect(html.match(/An invented line\./g)).toHaveLength(1); // ty0 has no title, so it is left out
-    expect(html).toMatch(/<div class="ms-brief" data-ai-part>.*An invented title.*Written by AI; expect mistakes/);
+    expect(html).toMatch(/<div class="ms-brief ui-en" data-ai-part>.*An invented title.*Written by AI; expect mistakes/);
     expect(html).toMatch(/data-ms-seek="0" data-ms-for="ty2"/);
     expect(render(false)).not.toContain('ms-brief');
+  });
+
+  it('with `brief`, gives a Hebrew reader the portion’s Hebrew class, and never the English one in its place', () => {
+    const he = row(3, { l: 'he', title: 'שיעור בדוי', duration_s: 1000 });
+    const outline = [{ s: 0, e: 600, kind: 'explanation', title: ['Before', 'לפני'], gist: ['Not yet.', 'עוד לא.'] }, { s: 600, e: 1000, kind: 'explanation', title: ['On it', 'בקטע'], gist: ['Here.', 'כאן.'] }];
+    const notes: Record<string, unknown> = { ty2: { id: 'ty2', rough: false, title: ['English class', 'שיעור אנגלי'], line: ['A line.', 'שורה.'], outline: [] }, ty3: { id: 'ty3', rough: false, title: ['Whole', 'הכול'], line: ['All.', 'הכול.'], outline } };
+    const render = (at: { o: number; s: number; e: number } | undefined, noted: string[]): string => {
+      const p = { ...portion('leap', 2512, 'cal:03-30', [0, 2], true), ...(at ? { he: at } : {}) };
+      const m2 = { ...m, rows: [...rows, he], luach: { ...m.luach, days: [day('2026-12-10', 5787, 'cal:03-30', p)] }, notes: new Map(noted.map((x) => [x, 2])), note: (id: string) => notes[id] ?? null } as unknown as Model;
+      const r = { ...route, params: { cards: [{ ...card, brief: true }] } } as unknown as RouteConfig;
+      const c2 = new SiteCtx({ slug: 'yomi' } as never, m2, rows, env, deriveDays(m2, 5, { holidays: false }), [r], { contentDir: '.' });
+      return today.render(today.pages(r, c2).find((x) => x.path === '/d/03-30/')!, r, c2);
+    };
+    const inHebrew = (html: string): string => /<div class="ms-brief ui-he".*?<\/ul><\/div>.*?<\/div>/s.exec(html)?.[0] ?? '';
+    const part = inHebrew(render({ o: 3, s: 620, e: 990 }, ['ty2', 'ty3']));
+    expect(part).toContain('בקטע'); // a part of the class is on the portion, so the words are that part's
+    expect(part).not.toMatch(/הכול|שיעור אנגלי|עוד לא/);
+    expect(part).toMatch(/data-ms-seek="620" data-ms-for="ty3"/);
+    expect(part).toContain('id="rty3"');
+    expect(inHebrew(render({ o: 3, s: 0, e: 900 }, ['ty2', 'ty3']))).toContain('הכול');
+    const bare = inHebrew(render({ o: 3, s: 0, e: 900 }, ['ty2']));
+    expect(bare).toContain('שיעור בעברית');
+    expect(bare).not.toContain('data-ai-text');
+    expect(render(undefined, ['ty2'])).not.toContain('ms-brief ui-he');
   });
 
   it('falls back to the day’s rows (all cycles when none is known) without a portion', () => {
