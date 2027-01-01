@@ -130,7 +130,7 @@
       </button>
       <p class="tlt-p-msg" role="status" data-k={player.state === 'error' ? 'e' : ''}>
         {#if player.parts && player.state !== 'error'}
-          <bdi>{player.parts.title}</bdi>{' · '}{tr(`part ${player.parts.at + 1} of ${player.parts.parts.length}`, `קטע ${player.parts.at + 1} מתוך ${player.parts.parts.length}`)}
+          <bdi>{player.parts.title}</bdi>{#if player.parts.parts.length > 1}{' · '}{tr(`part ${player.parts.at + 1} of ${player.parts.parts.length}`, `קטע ${player.parts.at + 1} מתוך ${player.parts.parts.length}`)}{/if}
         {:else if player.complete}
           {tr('The series is complete.', 'הסדרה הושלמה.')}
         {:else if player.state === 'error'}

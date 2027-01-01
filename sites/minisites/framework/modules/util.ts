@@ -435,7 +435,7 @@ export function runSections<T>(ctx: SiteCtx, items: T[], render: (run: T[], from
  * and so does `level` unset (h2 at the top, h3 nested); an id is derived from the title when absent.
  * Empty string when there is no body.
  */
-export function group(title: string, body: string, opts: { open?: boolean; count?: number; hours?: number; id?: string; cls?: string; sp?: number | null; level?: 2 | 3 } = {}): string {
+export function group(title: string, body: string, opts: { open?: boolean; count?: number; hours?: number; id?: string; cls?: string; sp?: number | null; level?: 2 | 3 | 4 } = {}): string {
   if (!body) return '';
   const sp = opts.sp !== undefined && opts.sp !== null ? ` data-sp="${opts.sp}"` : '';
   const id = opts.id ? ` id="${esc(opts.id)}"` : '';

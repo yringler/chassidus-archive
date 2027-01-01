@@ -22,6 +22,10 @@ export const NOTES_WORDS = {
   hear: ['Hear the class', 'לשמיעת השיעור'],
   hearPortion: ['Hear the class on this portion', 'לשמיעת השיעור על הקטע הזה'],
   hebrew: ['A class in Hebrew', 'שיעור בעברית'],
+  /** Other teachers' classes on the day's portion (`portion.classes`), and what is said under it. */
+  others: ['Learn it with another teacher', 'ללמוד את הקטע עם עוד מגידי שיעור'],
+  othersNote: ["Each one starts where the day's portion begins and stops where it ends. The places were found by computer, so they can be a little off.", 'כל שיעור מתחיל במקום שבו מתחיל הקטע של היום ונעצר בסופו. המקומות נמצאו בידי מחשב, וייתכנו סטיות קטנות.'],
+  onPortion: ['on the portion', 'על הקטע'],
   ai: ['Written by AI', 'נכתב בידי בינה מלאכותית'],
   /** Over a short list of moments, a time and a title each, where `notice()` would be more than they are. */
   titles: ['AI wrote these titles and times, so some may be off.', 'הכותרות והזמנים נכתבו בידי AI, וייתכנו בהם אי־דיוקים.'],

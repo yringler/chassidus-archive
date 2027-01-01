@@ -30,6 +30,7 @@
   import ContinueShelf from '../../lib/components/ContinueShelf.svelte';
   import Wheel from './Wheel.svelte';
   import Brief from './Brief.svelte';
+  import Others from './Others.svelte';
   import Stack from './Stack.svelte';
   import MonthGrid from './MonthGrid.svelte';
   import { place } from '../../lib/place.svelte';
@@ -440,6 +441,7 @@
                     <p class="td-q">{tr('No daily classes on this portion in the archive yet.', 'אין עדיין שיעורים יומיים על קטע זה בארכיון.')}</p>
                   {/snippet}
                 </Stack>
+                <Others portion={pt} />
                 {#if wf}
                   <Stack id="stack-tanya-chapter" filter={wf}>
                     {#snippet head(n)}

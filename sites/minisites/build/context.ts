@@ -199,14 +199,15 @@ export class SiteCtx {
    * A playable list: the player's queue is the visible rows of the list, in order.
    * `x` adds an extra label per row (part number, year …). `oneSpeaker`: on a page that is all one speaker's, leave the
    * name off the rows (about 150 bytes each); the list carries it once in `data-by` for the player (client rowLite).
-   * Ignored when the rows do not all have the same speaker.
+   * Ignored when the rows do not all have the same speaker. `z`: only a part of a row, from second to second (RowData.z).
    */
-  list(rows: RecordingDetail[], opts: { x?: (r: RecordingDetail, i: number) => [string, string] | null; cls?: string; toolbar?: boolean; oneSpeaker?: boolean } = {}): string {
+  list(rows: RecordingDetail[], opts: { z?: (r: RecordingDetail) => [number, number] | undefined; x?: (r: RecordingDetail, i: number) => [string, string] | null; cls?: string; toolbar?: boolean; oneSpeaker?: boolean } = {}): string {
     if (!rows.length) return '';
     const first = rows[0]?.speaker_id ?? null;
     const by = opts.oneSpeaker && first !== null && rows.every((r) => r.speaker_id === first) ? this.speakerPair(first) : null;
     const items = rows.map((r, i) => {
-      const d = this.rowData(r, opts.x ? opts.x(r, i) : null);
+      const z = opts.z?.(r);
+      const d = { ...this.rowData(r, opts.x ? opts.x(r, i) : null), ...(z ? { z } : {}) };
       return toHtml(renderRow(by ? { ...d, s: null } : d, ROW_LABELS));
     }).join('');
     const playable = rows.some((r) => r.play);

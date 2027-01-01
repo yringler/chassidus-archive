@@ -261,6 +261,12 @@
 :where(.ms-brief) { margin-block: 0 var(--wa-space-m); padding-inline-start: var(--wa-space-s); border-inline-start: 3px solid var(--wa-color-brand-border-normal); }
 :where(.ms-brief h3, .ms-brief p) { margin: 0 0 var(--wa-space-2xs); font-size: var(--wa-font-size-s); }
 :where(.ms-brief .ms-brief-t) { font-weight: bold; font-size: var(--wa-font-size-m); }
+:where(.ms-others) { margin-block-start: var(--wa-space-m); }
+/* A row that plays a part of a class: the teacher first, and the links under the title at every width. */
+:where(.ms-row-clip) { grid-template-columns: auto 1fr; }
+:where(.ms-row-clip .ms-row-links) { grid-column: 2; flex-wrap: wrap; }
+:where(.ms-row-clip .ms-row-sp) { font-weight: bold; }
+:where(.ms-row-clip .ms-row-t) { font-size: var(--wa-font-size-s); font-weight: normal; }
 :where(.ms-portion) { margin-block-end: var(--wa-space-s); }
 :where(.ms-portion-h) { font-size: var(--wa-font-size-m); margin: var(--wa-space-xs) 0; }
 

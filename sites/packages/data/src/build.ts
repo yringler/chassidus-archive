@@ -10,7 +10,7 @@ import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } 
 import { dump, sha256 } from './io';
 import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type KArchiveIds, type KItem, type KLink, type YItem, type DArchiveIds, type DriveProject } from './inputs';
 import { buildAids } from './aids';
-import { hebrewClasses } from './tanya-class';
+import { portionClasses } from './tanya-class';
 import { buildFollow, followLangs, followPath } from './follow';
 import { buildLuach } from './luach';
 import { readGuides } from './guides';
@@ -2152,13 +2152,17 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   // calendar/tanya-yomi.json (d1-10): unified tanya_yomi/ with its rids as ordinals, and each chapter's portions
   const ordOfRid = new Map(m.details.filter((d) => d.src === 'hm' || d.src === 'otzer').map((d) => [d.ids.rid, d.o]));
   const tanyaYomi: TanyaYomi = { portions: [], by_sid: {} };
-  const inHebrew = hebrewClasses(inp.tanyaYomi.rows, follow, details);
   for (const t of inp.tanyaYomi.rows) {
-    const he = inHebrew.get(t.tyid);
     const r = t.rids.map((x) => ordOfRid.get(x)).filter((o): o is number => o !== undefined).sort((a, b) => a - b);
     if (r.length !== t.rids.length) warnings.push(`tanya_yomi ${t.tyid}: a rid is not a recording`);
-    tanyaYomi.portions.push({ tyid: t.tyid, cycle: t.cycle, ord: t.ord, cal: t.cal, from: t.from, until: t.until, chapters: t.chapters, r, ...(he ? { he } : {}) });
+    tanyaYomi.portions.push({ tyid: t.tyid, cycle: t.cycle, ord: t.ord, cal: t.cal, from: t.from, until: t.until, chapters: t.chapters, r });
     for (const c of t.chapters) if (c.sid !== null) (tanyaYomi.by_sid[c.sid] ??= []).push(t.tyid);
+  }
+  const classesOf = portionClasses(tanyaYomi.portions, follow, details);
+  for (const p of tanyaYomi.portions) {
+    const x = classesOf.get(p.tyid);
+    if (x?.he) p.he = x.he;
+    if (x?.classes.length) p.classes = x.classes;
   }
   files.set(DATA_FILES.tanyaYomi, tanyaYomi);
 

@@ -2,6 +2,7 @@
  * The recording row: one function renders it at build time (to HTML) and in the
  * browser (to DOM) so a shelf filtered client-side looks exactly like the static one.
  */
+import { NOTES_WORDS } from '@tlt/ui/notes';
 import { clock } from './format';
 import { h, type Child, type VNode } from './vnode';
 
@@ -32,6 +33,8 @@ export interface RowData {
   f?: string;
   /** Where each of its chapters begins: name [en, he] and second. Each is a link that plays the row from there. */
   c?: [string | null, string | null, number][];
+  /** Only this part of it, from second to second: its button plays that and stops. The row leads with the teacher. */
+  z?: [number, number];
 }
 
 /** Chrome strings the row needs: [en, he]. */
@@ -79,8 +82,10 @@ function slimAudio(r: RowData): { p: { u: string; m?: string }; a?: { u: string;
 export function renderRow(r: RowData, L: RowLabels): VNode {
   const meta: Child[] = [];
   const sep = () => h('span', { class: 'ms-sep', 'aria-hidden': 'true' }, '·');
-  if (r.s) meta.push(h('span', { class: 'ms-row-sp' }, ...bi(r.s[1], r.s[0])));
-  if (r.d) {
+  const by = r.s ? h('span', { class: 'ms-row-sp' }, ...bi(r.s[1], r.s[0])) : null;
+  if (by && !r.z) meta.push(by);
+  if (r.z) meta.push(h('span', { class: 'ms-row-d' }, clock(r.z[1] - r.z[0]), ' ', ...bi(...NOTES_WORDS.onPortion)));
+  else if (r.d) {
     if (meta.length) meta.push(sep());
     meta.push(h('span', { class: 'ms-row-d' }, clock(r.d)));
   }
@@ -100,14 +105,14 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
   if (r.k && r.p) links.push(h('a', { class: 'ms-row-src', href: r.k, rel: 'noopener', target: '_blank' }, ...bi(L.source[0], L.source[1])));
   links.push(h('a', { class: 'ms-row-more', href: r.r }, ...bi(L.details[0], L.details[1])));
   const action: Child = r.p
-    ? h('button', { class: 'ms-play', type: 'button', 'aria-label': `${L.play[0]}: ${r.t}`, 'data-he-label': `${L.play[1]}: ${r.t}` }, icon(PLAY_ICON))
+    ? h('button', { class: 'ms-play', type: 'button', ...(r.z ? { 'data-ms-seek': r.z[0], 'data-ms-end': r.z[1], 'data-ms-for': r.id } : {}), 'aria-label': `${L.play[0]}: ${r.t}`, 'data-he-label': `${L.play[1]}: ${r.t}` }, icon(PLAY_ICON))
     : r.k
       ? h('a', { class: 'ms-play ms-play-link', href: r.k, rel: 'noopener', target: '_blank', title: L.listenAtSource[0] }, icon('M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'))
       : null;
   return h(
     'li',
     {
-      class: r.p ? 'ms-row' : 'ms-row ms-row-linkonly',
+      class: `ms-row${r.p ? '' : ' ms-row-linkonly'}${r.z ? ' ms-row-clip' : ''}`,
       id: `r${r.id}`,
       'data-id': r.id,
       'data-l': r.l ?? '',
@@ -127,6 +132,7 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
     h(
       'div',
       { class: 'ms-row-main' },
+      r.z ? by : null,
       h('span', { class: 'ms-row-t', dir: 'auto' }, r.t),
       meta.length ? h('span', { class: 'ms-row-meta' }, ...meta) : null,
       starts,

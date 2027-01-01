@@ -83,7 +83,7 @@ function start(rows: Element[], i: number, opts: { start?: number; autoplay?: bo
 
 document.addEventListener('click', (e) => {
   const t = e.target as Element;
-  const play = t.closest('button.ms-play');
+  const play = t.closest('button.ms-play:not([data-ms-end])');
   if (play) {
     const li = play.closest('.ms-row');
     if (!li) return;
@@ -102,7 +102,9 @@ document.addEventListener('click', (e) => {
   const sk = t.closest<HTMLElement>('[data-ms-seek]');
   if (sk) {
     const at = Number(sk.getAttribute('data-ms-seek'));
-    const li = document.getElementById(`r${sk.getAttribute('data-ms-for') ?? ''}`);
+    const id = sk.getAttribute('data-ms-for') ?? '';
+    // A card brought in from another page has its ids renamed (client/page.ts fillCards): there the row is known by `data-id`.
+    const li = sk.closest('.ms-row') ?? document.getElementById(`r${id}`) ?? document.querySelector(`.ms-row[data-id="${CSS.escape(id)}"]`);
     if (!li || !li.classList.contains('ms-row') || li.classList.contains('ms-row-linkonly') || !Number.isFinite(at)) return;
     e.preventDefault();
     // `data-ms-end="<seconds>"`: a clip, which stops there.
