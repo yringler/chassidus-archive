@@ -128,18 +128,18 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8384,
+  "distinct": 9531,
   "sample": [
-   "https://archive.shiurim.torahlearningtools.com/r/1005646",
-   "https://archive.shiurim.torahlearningtools.com/r/13644",
-   "https://archive.shiurim.torahlearningtools.com/r/13662",
-   "https://archive.shiurim.torahlearningtools.com/r/13778",
-   "https://archive.shiurim.torahlearningtools.com/r/13797"
+   "https://archive.shiurim.torahlearningtools.com/r/1002722",
+   "https://archive.shiurim.torahlearningtools.com/r/1002724",
+   "https://archive.shiurim.torahlearningtools.com/r/1004191",
+   "https://archive.shiurim.torahlearningtools.com/r/1004192",
+   "https://archive.shiurim.torahlearningtools.com/r/1004193"
   ]
  },
  "source_links": {
-  "chassidus-content.com": 5264,
-  "video.chasidut.net": 756,
+  "chassidus-content.com": 5401,
+  "video.chasidut.net": 919,
   "www.youtube.com": 1900,
   "zichronos.app": 5
  }

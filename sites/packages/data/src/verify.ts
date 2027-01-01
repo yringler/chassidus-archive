@@ -343,6 +343,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
       }
       for (const o of p.r) if (!ordOk(o) || details[o]?.tanya_portion?.tyid !== p.tyid) bad(`tanya-yomi ${p.tyid}: row ${o} is not its portion`);
       if (p.he && !(details[p.he.o]?.l === 'he' && details[p.he.o]?.canonical && p.he.s < p.he.e)) bad(`tanya-yomi ${p.tyid}: row ${p.he.o} is not a Hebrew class on it`);
+      for (const c of p.classes ?? []) {
+        const d = details[c.o];
+        if (!d?.canonical || d.speaker_id === null || d.rebbe_speaks || !(c.s < c.e) || c.e > (d.duration_s ?? Infinity) + 1 || p.r.includes(c.o)) bad(`tanya-yomi ${p.tyid}: row ${c.o} is not another teacher's class on it`);
+      }
     }
     for (const [s, ts] of Object.entries(tanyaYomi.by_sid)) for (const t of ts) if (!byTyid.get(t)?.chapters.some((c) => c.sid === s)) bad(`tanya-yomi by_sid ${s}: ${t} does not cover it`);
     for (const d of details) {
@@ -352,7 +356,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     for (const d of luach.days) {
       const p = d.learning.tanya?.portion;
       const q = p && byTyid.get(p.tyid);
-      if (p && JSON.stringify([q?.r, q?.he]) !== JSON.stringify([p.r, p.he])) bad(`luach ${d.d}: Tanya portion ${p.tyid} is not a portion of tanya-yomi`);
+      if (p && JSON.stringify([q?.r, q?.he, q?.classes]) !== JSON.stringify([p.r, p.he, p.classes])) bad(`luach ${d.d}: Tanya portion ${p.tyid} is not a portion of tanya-yomi`);
     }
   }
   // ---- d1-3 additions (optional keys; checked when present)

@@ -19,7 +19,7 @@
 
   let { portion }: { portion: LuachTanyaPortion } = $props();
 
-  interface Brief { o: Ordinal; d: RecordingDetail; at: number; text: { title: TextPair; line: TextPair } | null; rough: boolean }
+  interface Brief { o: Ordinal; d: RecordingDetail; at: number; to: number | null; text: { title: TextPair; line: TextPair } | null; rough: boolean }
   let list = $state.raw<Brief[]>([]);
   const words = (t: TextPair) => tr(t[0] ?? t[1] ?? '', t[1] ?? t[0] ?? '');
   const by = (d: RecordingDetail) => { const s = d.speaker_id === null ? undefined : data.speaker(d.speaker_id); return s ? nameOf(s) : ''; };
@@ -40,7 +40,7 @@
       const r = parts && d.id in parts ? await fetch(`${NOTES_BASE}${encodeURIComponent(d.id)}.json?b=${data.build ?? ''}`).catch(() => null) : null;
       const n = r?.ok ? ((await r.json()) as RecordingNotes) : null;
       const text = n && briefOf(n, on, d.duration_s);
-      return text || on ? [{ o, d, at: s ?? 0, text, rough: n?.rough ?? false }] : [];
+      return text || on ? [{ o, d, at: s ?? 0, to: e ?? null, text, rough: n?.rough ?? false }] : [];
     };
     // One class that fails to load doesn't take the others with it.
     void Promise.all(classes.map((c) => one(c).catch((): Brief[] => []))).then((x) => stale || (list = x.flat()));
@@ -57,8 +57,8 @@
         <p class="t" dir="auto">{words(b.text.title)}</p>
         <p dir="auto">{words(b.text.line)}</p>
       {/if}
-      <p class="play"><button class="go" onclick={() => player.from(b.o, b.at)} aria-current={player.now?.id === b.d.id ? 'true' : undefined}><Icon name="play" /> {b.at ? tr(...W.hearPortion) : tr(...W.hear)}</button>
-        <span class="q">{#if by(b.d)}<bdi>{by(b.d)}</bdi>{' · '}{/if}{formatDuration(b.d.duration_s, ui.lang)}</span></p>
+      <p class="play"><button class="go" onclick={() => (b.to === null ? player.from(b.o, b.at) : player.playParts({ key: `tanya:${portion.tyid}`, title: by(b.d), parts: [{ id: b.d.id, s: b.at, e: b.to, title: b.d.title }] }))} aria-current={player.now?.id === b.d.id ? 'true' : undefined}><Icon name="play" /> {b.at ? tr(...W.hearPortion) : tr(...W.hear)}</button>
+        <span class="q">{#if by(b.d)}<bdi>{by(b.d)}</bdi>{' · '}{/if}{formatDuration(b.to === null ? b.d.duration_s : b.to - b.at, ui.lang)}</span></p>
     {/each}
     {#if said}<p class="q" role="note">{tr(...notice({ map: false, rough: list.some((b) => b.rough) }).short)} <a href={archiveUrl('/about#ai-notes')}>{tr(...W.about)}</a></p>{/if}
   </div>

@@ -9,7 +9,8 @@
  *                                  those of the page day's Tanya Yomi cycle, the luach's
  *                                  `learning.tanya.portion.cycle` (DayCopy.tanya_cycle; never the
  *                                  date's own leap year). No cycle known: every row stays)
- *             brief?: true,       (the title and line of each class's AI notes, above the rows)
+ *             brief?: true,       (the title and line of each class's AI notes, above the rows, and under them the
+ *                                  other teachers' classes on the portion, `portion.classes`)
  *             chapters?: { href: { <work sid>: "/<site>/<path>/:n/" } } }]
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
  *   match "learning:tanya" = rows on the chapter(s) the day's Tanya portion covers (section ∈ sids:
@@ -165,8 +166,8 @@ function briefHtml(ctx: SiteCtx, rows: RecordingDetail[], portion: LuachTanyaPor
   const text = (b: { title: TextPair; line: TextPair }): string => `<div data-ai-text data-ai-part><p class="ms-brief-t">${bi(...b.title)}</p><p>${bi(...b.line)}</p></div>`;
   const head = `<h3 data-ai-part>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>`;
   const said = (rough: boolean): string => `<p class="ms-note" data-ai-part>${bi(...notice({ map: false, rough }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p>`;
-  const play = (r: RecordingDetail, s: number, words: readonly [string, string]): string =>
-    `<a href="${esc(ctx.archiveUrl(r.id))}?t=${s}" data-ms-seek="${s}" data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...words)}</a>`;
+  const play = (r: RecordingDetail, s: number, words: readonly [string, string], e?: number): string =>
+    `<a href="${esc(ctx.archiveUrl(r.id))}?t=${s}" data-ms-seek="${s}"${e === undefined ? '' : ` data-ms-end="${e}"`} data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...words)}</a>`;
   const sep = '<span class="ms-sep" aria-hidden="true">·</span>';
 
   const daily = rows.flatMap((r) => {
@@ -175,8 +176,8 @@ function briefHtml(ctx: SiteCtx, rows: RecordingDetail[], portion: LuachTanyaPor
     return n && b ? [{ r, b, rough: n.rough }] : [];
   });
   // Its own play link: the first row under the text is often another class.
-  const one = ({ r, b }: (typeof daily)[number]): string =>
-    `${text(b)}<p>${play(r, 0, NOTES_WORDS.hear)} ${r.speaker_id === null ? '' : `${sep} ${ctx.speakerHtml(r.speaker_id)} `}${sep} <bdi dir="ltr">${clock(r.duration_s)}</bdi></p>`;
+  const by = (r: RecordingDetail, s: number | null): string => `${r.speaker_id === null ? '' : `${sep} ${ctx.speakerHtml(r.speaker_id)} `}${sep} <bdi dir="ltr">${clock(s)}</bdi>`;
+  const one = ({ r, b }: (typeof daily)[number]): string => `${text(b)}<p>${play(r, 0, NOTES_WORDS.hear)} ${by(r, r.duration_s)}</p>`;
   const en = daily.length ? `<div class="ms-brief ui-en" data-ai-part>${head}${daily.map(one).join('')}${said(daily.some((x) => x.rough))}</div>` : '';
 
   const at = portion?.he;
@@ -184,10 +185,37 @@ function briefHtml(ctx: SiteCtx, rows: RecordingDetail[], portion: LuachTanyaPor
   if (!at || !r) return en;
   const n = notesOf(r);
   const b = n && briefOf(n, at, r.duration_s);
-  // The class is not one of the day's own, so "Play all" passes it by (`data-ms-aside`); its row is here to be played.
-  return `${en}<div class="ms-brief ui-he" lang="he" dir="rtl" data-ms-aside>${n && b ? `${head}${text(b)}` : `<h3>${bi(...NOTES_WORDS.hebrew)}</h3>`}`
-    // The row plays it from its start; the link is for a portion that comes later in it.
-    + `${at.s ? `<p>${play(r, at.s, NOTES_WORDS.hearPortion)}</p>` : ''}${ctx.list([r], { toolbar: false })}${n && b ? said(n.rough) : ''}</div>`;
+  // Its row is in the list of other teachers below (othersHtml).
+  return `${en}<div class="ms-brief ui-he" lang="he" dir="rtl">${n && b ? `${head}${text(b)}` : `<h3>${bi(...NOTES_WORDS.hebrew)}</h3>`}`
+    + `<p>${play(r, at.s, at.s ? NOTES_WORDS.hearPortion : NOTES_WORDS.hear, at.e)} ${by(r, at.e - at.s)}</p>${n && b ? said(n.rough) : ''}</div>`;
+}
+
+/** Up to this many, the other teachers are one list; more are a group for each language, the first one open. */
+const OTHERS_FLAT = 6;
+
+/** The other teachers' classes on the day's portion (`portion.classes`), one a teacher and language. */
+function others(ctx: SiteCtx, portion: LuachTanyaPortion | null | undefined): RecordingDetail[] {
+  return (portion?.classes ?? []).flatMap((c) => ctx.model.rows[c.o] ?? []);
+}
+
+/**
+ * Those classes as rows that play the portion only: each leads with its teacher, starts where the class comes to the portion and
+ * stops where it goes on. They are not the day's own, so "Play all" passes them by (`data-ms-aside`).
+ */
+function othersHtml(ctx: SiteCtx, key: string, portion: LuachTanyaPortion): string {
+  const rows = others(ctx, portion);
+  if (!rows.length) return '';
+  const part = new Map((portion.classes ?? []).map((c) => [c.o, [c.s, c.e] as [number, number]]));
+  const list = (rs: RecordingDetail[]): string => ctx.list(rs, { toolbar: false, z: (r) => part.get(r.o) });
+  const langs = [...new Set(rows.map((r) => r.l))];
+  const body = rows.length <= OTHERS_FLAT || langs.length < 2
+    ? list(rows)
+    : langs.map((l, i) => {
+      const rs = rows.filter((r) => r.l === l);
+      return group(ctx.t(l as 'he'), list(rs), { open: i === 0, count: rs.length, id: `card-${key}-others-${l}`, level: 4 });
+    }).join('');
+  const all = group(bi(...NOTES_WORDS.others), `<p class="ms-note">${bi(...NOTES_WORDS.othersNote)}</p>${body}`, { open: true, count: rows.length, id: `card-${key}-others`, level: 3 });
+  return `<div class="ms-others" data-ms-aside>${all}</div>`;
 }
 
 function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
@@ -218,13 +246,14 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   const missing = first ? pc.missing : [];
   const por = first && pc.portion ? portionHtml(ctx, c, pc.portion) : '';
   const brief = first && c.brief ? briefHtml(ctx, pc.runs.flatMap((r) => r.rows), pc.portion) : '';
+  const more = first && c.brief && pc.portion ? othersHtml(ctx, c.key, pc.portion) : '';
   if (!body && !missing.length && !por) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
   const lab = (label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '') + (pc.at && !cont ? `<p class="ms-card-at">${pc.at}</p>` : '');
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
   const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
-  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${brief}${body}${miss}</section>`;
+  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${brief}${body}${more}${miss}</section>`;
 }
 
 /**
@@ -339,7 +368,7 @@ const today: ModuleDef = {
     }
     const { sid, prepared, chunks, paging, trail, unsplit, label: sub2 } = page.data as TodayPage;
     const occ = occurrence(ctx, kind, sid);
-    const all = chunks.flatMap((c) => c.rows);
+    const all = [...chunks.flatMap((c) => c.rows), ...(paging.page === 1 ? prepared.flatMap((pc) => (pc.c.brief ? others(ctx, pc.portion) : [])) : [])];
     const body = prepared.map((pc, card) => {
       const mine = chunks.filter((c) => c.group.card === card);
       if (!mine.length && !(paging.page === 1 && pc.runs.length === 0)) return '';
@@ -358,7 +387,8 @@ const today: ModuleDef = {
       const secs = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
       const firstL = mine[0]!.group.l;
       const subs = mine.filter((c) => c.group.l && (c.group.l !== firstL || c.rows.length > OPEN_RUN) && !c.cont)
-        .map((c) => `<li><a href="#card-${esc(pc.c.key)}-${c.group.l}">${ctx.t(c.group.l as 'he')}</a> <span class="n">${num(c.rows.length)}</span></li>`).join('');
+        .map((c) => `<li><a href="#card-${esc(pc.c.key)}-${c.group.l}">${ctx.t(c.group.l as 'he')}</a> <span class="n">${num(c.rows.length)}</span></li>`).join('')
+        + (pc.c.brief && others(ctx, pc.portion).length ? `<li><a href="#card-${esc(pc.c.key)}-others">${bi(...NOTES_WORDS.others)}</a> <span class="n">${num(others(ctx, pc.portion).length)}</span></li>` : '');
       return `<li><a href="#card-${esc(pc.c.key)}">${ctx.b(pc.c.title)}</a> <span class="ms-n">${num(rows.length)}${secs ? ` · ${hours(secs)} ${ctx.t('hours')}` : ''}</span>${subs ? `<ol>${subs}</ol>` : ''}</li>`;
     }).filter(Boolean);
     const summary = sumItems.length >= 2 ? `<nav class="ms-secs ms-day-sum" data-sec-index aria-labelledby="day-sum-h"><h2 id="day-sum-h" class="ms-secs-h">${ctx.t('onThisPage')}</h2><ol>${sumItems.join('')}</ol></nav>` : '';

@@ -185,7 +185,7 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
     if (!p) return undefined;
     const ref = rs[0] ? tanyaRef(rs[0]) : null;
     if (ref !== p.from) throw new Error(`luach: ${hd.toString()} Tanya Yomi starts at ${ref} in hebcal but ${p.from} in the data (tyid ${p.tyid}); re-export unified/data/vocab/tanya_yomi.json`);
-    return { cycle, cycle_year, tyid: p.tyid, cal: p.cal, chapters: p.chapters, r: p.r, ...(p.he ? { he: p.he } : {}) };
+    return { cycle, cycle_year, tyid: p.tyid, cal: p.cal, chapters: p.chapters, r: p.r, ...(p.he ? { he: p.he } : {}), ...(p.classes ? { classes: p.classes } : {}) };
   };
   const halachos = (rs: Reading[]): RambamPortion[] =>
     rs.filter((r) => r.name).map((r) => {
