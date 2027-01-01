@@ -60,8 +60,8 @@ Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month
 
 **Money.** Two limits, one behind the other:
 
-1. `src/ledger.ts`, one Durable Object for everybody: $20 a month (the owner, 2026-12-31; $9 before) and $1 a day in all, 5 answers a day and 30 a month for a person (`vars` in `wrangler.jsonc`). The most an answer can cost is booked *before* the model is called and corrected afterwards, so questions that come at once can't pass the limit together. When it is not known how a call ended, the whole booking stays.
-2. The spend limit on the key's own workspace in the Claude Console, which holds even if the first is wrong. It has to be above the first ($22 for $20), or it ends the month early: it was $10 while the first was $9.
+1. `src/ledger.ts`, one Durable Object for everybody: $100 a month in all and no limit for the day (the owner, 2027-01-01; $20 and $1 a day before), 5 answers a day and 30 a month for a person (`vars` in `wrangler.jsonc`). `DAY_USD` is as much as `MONTH_USD`, which is how there is no limit for the day; when the month's money runs out too soon, the owner means to have one again, and lowering it is all that takes. The most an answer can cost is booked *before* the model is called and corrected afterwards, so questions that come at once can't pass the limit together. When it is not known how a call ended, the whole booking stays.
+2. The spend limit on the key's own workspace in the Claude Console, which holds even if the first is wrong. It has to be above the first ($110 for $100), or it ends the month early.
 
 The same question on the same passages is answered from the ledger, and costs nobody anything. Its 30 days start again each time somebody is given it (the owner, 2026-12-31), so what people keep asking stays. The model and the instructions are part of what it is known by, so after a change of either everything is written anew. Days and months are UTC.
 
@@ -96,7 +96,7 @@ Parts of classes on a topic, to hear one after another, for whoever signed in (t
 - **"This week's parsha"** and the like are taken by [name](#when): the playlist is on Parshas Shemos, and is still that a week later, when the same words make one on Va'eira. The classes that the catalog has under the parsha or the Yom Tov go to Claude before the others.
 - **Times** come from the notes with five seconds around them, except toward a part whose words we don't show.
 - **The list is kept among the answers** (`playlist:<hash>`), so somebody else who asks for the same topic in the same languages gets it at no cost, and it goes 30 days after it was last used. It holds neither the topic nor who asked.
-- **Money** comes out of the same $20 and $1. A person's 5 new topics a day are counted apart from their answers (`uses.what`).
+- **Money** comes out of the same $100 a month. A person's 5 new topics a day are counted apart from their answers (`uses.what`).
 - **Playlists stay until they are deleted** (the tables `topics` and `playlists`), 200 for a person at most, and go with the account. A topic goes with its last playlist.
 - **A public playlist** is as a [public answer](#shared), at `/p/<slug>` (`PLAYLIST_BASE`): no end date, nothing says whose it is, `noindex`, a report is emailed with how to take it down for good (`barred`). Somebody who opens it can save it as their own with its topic, and "another" for them goes on from the same list.
 - `ANSWERS` switches off only the making.
@@ -114,7 +114,7 @@ Complete classes on a topic, in the order to learn them, for a goal in the app (
 4. **Claude Sonnet reads the notes of 30 at most**, three at most on one chapter or maamar, each language with its share, and answers with their numbers in order (`CHOOSE_CLASSES`): four to six, eight at most, one on a chapter or maamar, no memories or diaries. Which topics are turned down is as for playlists (`topicRules`). An estimated $0.02, not measured.
 
 - **The choice is kept among the answers** (`goal:<hash>`), so the same request costs nothing the next time, and it goes 30 days after it was last used. It holds neither the topic nor who asked. A report drops it and is emailed.
-- **Money** comes out of the same $20 and $1, and a person's 5 a day are counted apart.
+- **Money** comes out of the same $100 a month, and a person's 5 a day are counted apart.
 - **Why one class on a chapter or maamar**: on 2027-01-01, of 82 Hebrew recordings mostly about joy, some three quarters taught Tanya chapters 26, 31 and 33.
 - **English is thin**: 773 rated recordings against 4,820 in Hebrew, and none in Yiddish, whose notes aren't published. `outside` lets the app say that there are others of another level.
 - **Only what has notes with an outline can be found**, like in the search.

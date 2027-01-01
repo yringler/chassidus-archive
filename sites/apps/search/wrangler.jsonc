@@ -33,8 +33,9 @@
     // "on" lets answers be written; anything else, and the sites and the app say nothing of them and only search.
     "ANSWERS": "on",
     // Dollars. The Claude Console workspace of ANTHROPIC_API_KEY has a hard limit of its own: keep it a little above MONTH_USD (README.md).
-    "MONTH_USD": "20",
-    "DAY_USD": "1",
+    "MONTH_USD": "100",
+    // The same as the month: no limit for the day. To have one, put less here.
+    "DAY_USD": "100",
     // For each person, of answers, of new topics for playlists and of goals, each apart. All come out of the money above.
     "USER_DAY": "5",
     "USER_MONTH": "30"

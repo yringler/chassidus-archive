@@ -44,6 +44,14 @@ describe('ledger', () => {
     expect(l.reserve(Date.parse('2027-02-01T00:00:00Z'), L, 'a', ONE).ok).toBe(true);
   });
 
+  it('has no limit for the day when the day has as much as the month: all of it can go in one, and then the month is over', () => {
+    const open = { ...L, month: 100_000_000, day: 100_000_000 };
+    for (let k = 0; k < 99; k++) expect(l.reserve(T, open, `u${k}`, 1_000_000).ok).toBe(true);
+    expect(l.status(T, open, null, 1_000_000).why).toBeNull();
+    expect(l.reserve(T, open, 'a', 1_000_000).ok).toBe(true);
+    expect(l.reserve(T, open, 'b', 1)).toEqual({ ok: false, why: 'month' });
+  });
+
   it('corrects to what an answer did cost, gives back what was not spent, and keeps what is not known', () => {
     const day = { ...L, day: 100_000, userDay: 99 };
     const a = l.reserve(T, day, 'a', 90_000);
