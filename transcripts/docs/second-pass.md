@@ -50,3 +50,5 @@ In a cloud session the R2 keys may be in `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCES
 | `yt:6442` | Hebrew and Yiddish | English |
 | `rid:21780`, `rid:21815`, `rid:21892` (children's rallies) | Hebrew and Yiddish | English |
 | `rid:22562` | Hebrew and Yiddish | English |
+
+A corrected language moves a class between lists on the sites, so the check `outbound:mini` may ask for the mini-sites' link lists again: `npm run build:data`, `build:mini`, then `outbound:mini -- --site english` in `sites/` (without the class notes `yomi` looks stale too; leave it).
