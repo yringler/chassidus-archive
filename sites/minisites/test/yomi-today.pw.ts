@@ -139,6 +139,28 @@ ok((await front()) === '10002' && await page.isVisible('#card-hayomyom [data-pic
 await page.goto(`${base}/yomi/hayom-yom/`);
 await page.waitForSelector('.ms-today-hero [data-pick-on] .ms-row');
 await page.evaluate(() => localStorage.clear());
+// A row with every link it can have, in the narrow cards of a wide screen: the links go under the title, not over it or squeezing it.
+await page.goto(`${base}/yomi/d/04-22/`);
+await page.evaluate(() => {
+  for (const d of Array.from(document.querySelectorAll('details'))) d.open = true;
+  for (const r of Array.from(document.querySelectorAll('.ms-card .ms-row'))) { r.setAttribute('data-n', '9'); r.setAttribute('data-f', '/x/'); }
+});
+// Crossing the phone width makes the page add the links of the rows marked above.
+await page.setViewportSize({ width: 600, height: 900 });
+await page.setViewportSize({ width: 1280, height: 900 });
+await page.waitForFunction(() => document.querySelector('.ms-card .ms-row-links > .ms-row-in'));
+for (const ui of ['en', 'he']) {
+  const rows = await page.evaluate((ui) => {
+    document.documentElement.setAttribute('data-ui', ui);
+    document.documentElement.dir = ui === 'he' ? 'rtl' : 'ltr';
+    return Array.from(document.querySelectorAll('.ms-card .ms-row')).filter((r) => r.getClientRects().length).map((r) => {
+      const t = r.querySelector('.ms-row-main')!.getBoundingClientRect();
+      const l = r.querySelector('.ms-row-links')!.getBoundingClientRect();
+      return { w: t.width, clear: l.top >= t.bottom - 1 || l.left >= t.right - 1 || l.right <= t.left + 1 };
+    });
+  }, ui);
+  ok(rows.length > 0 && rows.every((r) => r.clear && r.w >= 110), `${ui}: titles keep their width beside AI notes and Follow in the text (${rows.length} rows, narrowest ${Math.round(Math.min(...rows.map((r) => r.w)))} px)`);
+}
 // Month page marks today's day.
 await page.goto(`${base}/yomi/tanya/04/`);
 const cell = await page.evaluate(() => document.querySelector('[data-grid] li[aria-current="date"]')?.getAttribute('data-d') ?? null);

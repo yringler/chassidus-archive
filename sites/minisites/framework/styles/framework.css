@@ -136,6 +136,17 @@
   :where(.ms-row-links) { grid-column: 2; flex-wrap: wrap; }
   :where(.ms-group > :not(summary)) { padding-inline: var(--wa-space-2xs); }
 }
+/* The same in a narrow list on a wide screen (a card in columns), by the list's own width: the links of a row with
+   "AI notes" or "Follow in the text" are about 24rem wide, of any other row about 11rem. */
+:where(.ms-list) { container: ms-list / inline-size; }
+@container ms-list (max-width: 38rem) {
+  :where(.ms-row:is([data-n], [data-f])) { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--wa-space-2xs); }
+  :where(.ms-row:is([data-n], [data-f]) > .ms-row-links) { grid-column: 2; flex-wrap: wrap; }
+}
+@container ms-list (max-width: 24rem) {
+  :where(.ms-row) { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--wa-space-2xs); }
+  :where(.ms-row-links) { grid-column: 2; flex-wrap: wrap; }
+}
 .ms-group > summary > .ms-group-t { font: inherit; margin: 0; }
 :where(.ms-group > summary) { padding-block: var(--wa-space-xs); }
 :where(.ms-group > summary .ms-n) { font-weight: 400; color: var(--wa-color-text-quiet); }

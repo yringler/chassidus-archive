@@ -30,7 +30,7 @@ One custom element for both, `<tlt-notes>` in `packages/ui/src/notes-element.ts`
 
 ## C. Rows
 
-A bordered button `AI notes` (no count: thirty different counts are noise), 32 px high with a 44 px touch area, at the end of the length/language line on a phone and first among the links on a desk. A row whose class can be followed also has a small `Follow in the text` link. Neither: nothing. A list where 10 or more, but not all, have notes gets a chip after the languages, `With AI notes 60`, showing exactly those.
+A bordered button `AI notes` (no count: thirty different counts are noise), 32 px high with a 44 px touch area, at the end of the length/language line on a phone and first among the links on a desk. In a list narrower than 38rem (a card in columns) the links stand under the title, by the list's own width (`framework.css`, `@container ms-list`), so that they never squeeze it. A row whose class can be followed also has a small `Follow in the text` link. Neither: nothing. A list where 10 or more, but not all, have notes gets a chip after the languages, `With AI notes 60`, showing exactly those.
 
 ## D. The setting
 
