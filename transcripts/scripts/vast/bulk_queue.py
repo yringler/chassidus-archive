@@ -3,7 +3,7 @@
     python -P transcripts/scripts/vast/bulk_queue.py stats              # hours, bytes, languages, by server
     python -P transcripts/scripts/vast/bulk_queue.py write OUT.jsonl [--first held,settle,priority,...] [--hours N]
                                                      [--not-host media.heichalapp.com]
-    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue: r1, hm, yk or new (controller.py)
+    python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue: r1, hm, yk, new or enhe (controller.py)
     python -P transcripts/scripts/vast/bulk_queue.py missing            # by source: recordings with no transcript in their language
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
@@ -149,15 +149,34 @@ def missing(langs=("he", "yi", "en")):
     return out
 
 
+def english_in_hebrew():
+    """The English classes that have their English transcript and none by the Hebrew model: each once, for that model. What it
+    writes is only for finding the text that is read or quoted (texts/docs/follow-english.md), never shown and never the
+    class's own transcript. Only classes whose language is settled as English (the applied one, else the catalog's): for any other the
+    readers take the newest transcript of whatever language (annotations/scripts/wanted.py `choose`), and this one would
+    take the English one's place."""
+    have = collections.defaultdict(set)
+    for f in sources.jsonl("transcripts/data/files/*/*.jsonl"):
+        if not f["partial"] and f["uploaded"]:
+            have[f["qid"]].add(f["lang"])
+    applied = {r["qid"]: r.get("applied_lang") for r in sources.jsonl("transcripts/data/lang/*.jsonl")}
+    settled = {t["qid"]: t["lang"] for t in sources.targets()}
+    return [{**r, "lang": "en", "models": ["he"]} for r in rows()
+            if (applied.get(r["qid"]) or settled.get(r["qid"])) == "en" and "en" in have[r["qid"]] and "he" not in have[r["qid"]]]
+
+
 def named(run, langs=("he", "yi", "en")):
     """The rows of a named bulk run: r1 is everything but HM, hm is HM, yk is R' Yoel Kahn's chazaras (yoelchazara/, a source
     that came after r1 had begun; a queue of r1 built today holds them too), new is whatever has no transcript yet
-    (`missing`), in `langs`."""
+    (`missing`), in `langs`; enhe is the English classes a second time, by the Hebrew model (`english_in_hebrew`)."""
     hm = "media.heichalapp.com"
-    if run not in ("r1", "hm", "yk", "new"):
-        raise SystemExit("the run is r1 (everything but HM), hm, yk (yoelchazara) or new (all that has no transcript yet)")
+    if run not in ("r1", "hm", "yk", "new", "enhe"):
+        raise SystemExit("the run is r1 (everything but HM), hm, yk (yoelchazara), new (all that has no transcript yet) or enhe "
+                         "(English classes by the Hebrew model)")
     if run == "new":
         rs = missing(langs)
+    elif run == "enhe":
+        rs = english_in_hebrew()
     elif run == "yk":
         rs = [r for r in rows() if r["src"] == "yk"]
     else:
@@ -174,7 +193,7 @@ def named(run, langs=("he", "yi", "en")):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["stats", "write", "named", "missing"])
-    ap.add_argument("--run", default="r1", help="named: r1, hm, yk or new")
+    ap.add_argument("--run", default="r1", help="named: r1, hm, yk, new or enhe")
     ap.add_argument("--langs", default="he,yi,en", help="named --run new, missing: the languages wanted")
     ap.add_argument("out", nargs="?")
     ap.add_argument("--first", help="comma list: only these reasons, in this order")

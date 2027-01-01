@@ -66,7 +66,7 @@ What is doubtful is mostly a line he translates and does not read: the model tur
 
 ## Rebuild
 
-A new English class needs a transcript by the Hebrew model first ([transcripts/docs/run-from-cloud.md](../../transcripts/docs/run-from-cloud.md)): a queue with `"models": ["he"]`, given to `cloud.py go --run <name> --queue <file>`. Then, for each sefer:
+A new English class needs a transcript by the Hebrew model first. That is a step of its own for every English class, after its English transcript is in the list: `cloud.py go --run enhe`, or under another name with the queue `bulk_queue.py named FILE --run enhe` writes ([transcripts/docs/run-from-cloud.md](../../transcripts/docs/run-from-cloud.md#english-classes-a-second-time)). Then, for each sefer:
 
 ```
 python3 texts/scripts/follow_build.py place --book rambam --cache DIR --spoken en

@@ -83,6 +83,8 @@ python -P transcripts/scripts/kaggle_full.py push Q.jsonl --run resync-YYYYMMDD 
 python -P transcripts/scripts/kaggle_full.py status                              # until COMPLETE: send_later, do not sit and poll
 python -P transcripts/scripts/kaggle_full.py collect Q.jsonl --run resync-YYYYMMDD --home ~/heard
 python -P transcripts/scripts/store.py pack --raw ~/heard && python -P transcripts/scripts/store.py upload --confirm
+# then the new English classes again, by the Hebrew model (listen.md, step 2): the same push, collect, pack and upload with this queue
+python -P transcripts/scripts/vast/bulk_queue.py named Q-HE.jsonl.gz --run enhe && gunzip Q-HE.jsonl.gz
 (cd sites && npm ci && npm run fetch:texts)                                      # the sefarim the classes are matched with
 python -P resync/scripts/listen.py read Q.jsonl resync/data/heard/YYYY-MM-DD.jsonl
 ```
