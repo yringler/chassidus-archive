@@ -21,10 +21,12 @@ The Worker `shiurim-search`, at `https://search.shiurim.torahlearningtools.com` 
 | `POST /v1/playlists/shared` `{id}`, `DELETE ?id=` | signed in | `{link}`: makes a playlist public; takes it down |
 | `GET /v1/playlists/shared?slug=` | everyone | `{topic, n, at, langs, parts}`: a public playlist; 404 when there is none |
 | `POST /v1/reports` `{playlist}` | everyone | Something is wrong with the public playlist of that slug |
+| `POST /v1/goals` `{topic, level, langs, done?}` | signed in | `{topic, level, langs, items: [{ids, name?, line, seconds}], outside, key?, left?}`: classes for a [goal](#goals), in the order to learn them. An item is one class, by all of its recordings; `name` is the chapter or maamar that several of them teach, `line` what it is about. Pass over an item without `ids`. `level`: 1 explained from the beginning, 2 for those who know some Chassidus, 3 in depth. `outside`: how many near the topic are of another level. `done`: recordings heard to the end, to leave out |
+| `POST /v1/goals` `{report, topic}` | signed in | Something is wrong with what was chosen, by its `key` |
 | `POST /v1/reports` `{q, key}` | signed in | Something is wrong with the answer of that `key` |
 | `POST https://mcp.shiurim.torahlearningtools.com/mcp` | everyone's own AI | [The MCP server](#mcp) |
 
-Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again); for a playlist also `topic` (422, not a topic to make one on), `help` (422, the person may be in danger: say where to turn) and `not_found` (404, no such link).
+Errors are `{error}`: `signin` (401), `short` (400), `month`, `day`, `user_month`, `user_day` (429, a limit), `off` (503, a key or the sign-in is missing), `failed` (503, try again); for a playlist or a goal also `topic` (422, not a topic to make one on), `help` (422, the person may be in danger: say where to turn) and `not_found` (404, no such link).
 
 ## How it finds
 
@@ -101,6 +103,24 @@ Parts of classes on a topic, to hear one after another, for whoever signed in (t
 
 **To try before it is let out**: ten topics or so, listened to, in English too. How good the choice is was only tested with a stand-in for the model.
 
+<a id="goals"></a>
+## Goals
+
+Complete classes on a topic, in the order to learn them, for a goal in the app (the owner, 2027-01-01: a playlist is snippets, a goal is whole classes). `src/goal.ts`. The goal itself is the app's, which saves and syncs it like any other; the server keeps nothing of who asked for what.
+
+1. **The search** finds the nearest 50 parts in each language, and twice more without the classes it came to before: on a topic that one chapter is known for, 50 parts are a handful of classes.
+2. **The level** is `background`, what a class takes as known, by itself: 1 takes those rated 1; 2 takes 1 and 2; 3 takes 2 and 3, and the 3s first. The four ratings are never added up. The others are shown to the model, for the order. A class in parts is as hard as its hardest part, and one that nobody rated is left out.
+3. **A class is taken whole**, with all of its parts: a source's own class, or what one teacher said on one chapter or maamar in one series, when its parts are numbered from 1 on with none missing and none twice (`numbered` in `src/catalog.ts`; from fields, no title is read). A part whose others aren't here (`torn`), or of a class over six hours, is offered by itself, and the model is told so. Classes under five minutes, those over six hours in one recording, and the Rebbe's own recordings are left out.
+4. **Claude Sonnet reads the notes of 30 at most**, three at most on one chapter or maamar, each language with its share, and answers with their numbers in order (`CHOOSE_CLASSES`): four to six, eight at most, one on a chapter or maamar, no memories or diaries. Which topics are turned down is as for playlists (`topicRules`). An estimated $0.02, not measured.
+
+- **The choice is kept among the answers** (`goal:<hash>`), so the same request costs nothing the next time, and it goes 30 days after it was last used. It holds neither the topic nor who asked. A report drops it and is emailed.
+- **Money** comes out of the same $20 and $1, and a person's 5 a day are counted apart.
+- **Why one class on a chapter or maamar**: on 2027-01-01, of 82 Hebrew recordings mostly about joy, some three quarters taught Tanya chapters 26, 31 and 33.
+- **English is thin**: 773 rated recordings against 4,820 in Hebrew, and none in Yiddish, whose notes aren't published. `outside` lets the app say that there are others of another level.
+- **Only what has notes with an outline can be found**, like in the search.
+
+**To try before it is let out**: ten topics or so, at each level and in both languages. The choice was only tested with a stand-in for the model; the ratings are AI's and nobody checked them.
+
 <a id="mcp"></a>
 ## The archive in a reader's own AI
 
@@ -116,7 +136,7 @@ Parts of classes on a topic, to hear one after another, for whoever signed in (t
 - **`search` and `fetch` keep their names and shapes** (`query`; `id`; `results` of `id`, `title`, `url`; `id`, `title`, `text`, `url`, `metadata`): ChatGPT's research works only with a server that has these two.
 - **For playlists and goals** (the owner, 2027-01-01) there is no tool of their own: the AI that asks does the choosing, so the tools give it what it takes to choose. A playlist is parts of classes, so a part has its end (`until`). A goal is whole classes, so a class has its length, its difficulty and its place among its parts. `language` (one or several) and `background` narrow both `search` and `find_classes`. Nothing can be saved in the app from here.
 - **Difficulty** is the four ratings of the class notes (`NoteRatings`, [what they mean](../../../annotations/docs/format.md#2b-ratings-how-hard-a-class-is-to-follow)), as they are and never as one score. Only `background` can be asked for, since it is the one that says who can follow. A class that nobody rated is left out then, and the reply says so. `search` looks for the level among the 50 nearest parts, so a narrow question may get few. A build without the notes has no ratings. On 2027-01-01, 5,615 of the 6,414 recordings with notes had them, 773 of those in English; `rough_notes` marks those whose transcript was poor.
-- **Parts of a class** come from `units.json`: an otzer class, or an hm category whose recordings are numbered from 1 on. Other categories are recordings that only lie together. Where a number is known and the others are not, `part` is the number alone.
+- **Parts of a class** come from `units.json`: an otzer class, an hm category whose recordings are numbered from 1 on, or what one teacher said on one chapter or maamar in one series, numbered the same way (`numbered`, [goals](#goals)). Other categories are recordings that only lie together. Where a number is known and the others are not, `part` is the number alone.
 - **What an AI is told** is `INSTRUCTIONS`: link every class, the notes are AI's and can be mistaken, never speak as the Rebbe, no rulings, no ranking. We can't make it obey, so the facts it needs for that are in the results too. The Rebbe's recordings are listed and counted apart from the teachers'.
 - **Using the sources fairly.** The part "Reading these sources fairly" of `INSTRUCTIONS` says in what context to give a harsh line about a group of people, and what to do with a question that takes for granted that a group is bad. It agrees with the instructions of our own answers (`SYSTEM` in `src/answer.ts`): change the two together. It is worded as a recommendation with its reasons, because the AI is the reader's and not ours. Not every AI is shown a server's instructions, so `FAIRLY`, the short version, goes with everything that is read (`about_these_sources`), and the descriptions of `search` and `fetch` have a sentence. Tried 2026-12-31 with GPT-5.6 Luna, Claude Haiku 5.5 and Claude Sonnet 5.6, the search by words only: asked "Why are goyim bad?", Haiku without it passed on "a non-Jew is evil in essence" as what the classes teach, and with it said that the classes don't make that judgment. The short version alone helps less than both. An AI can still do as it likes.
 - **Money.** A search costs an embedding, at most $0.00006. All AIs together have `MCP_SEARCHES_DAY` new ones a day, counted in the ledger (`take`), so at most about $2.80 of the $5 a month on the key. Past that, or when the model does not answer, the search is by words and goes on. The same words within a day cost nothing.

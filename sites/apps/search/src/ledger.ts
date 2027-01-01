@@ -73,7 +73,7 @@ export interface SharedPlaylist {
   body: string;
 }
 /** What is paid for: each has its own count for a person, and the money is one. */
-export type What = 'answer' | 'playlist';
+export type What = 'answer' | 'playlist' | 'goal';
 export type Reserved = { ok: true; use: number; left: Left } | { ok: false; why: Refusal };
 
 const DAY = 86_400_000;

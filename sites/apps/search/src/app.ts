@@ -10,6 +10,8 @@
  *   to all: a public answer. POST `/v1/reports` `{slug}`, open to all: something is wrong with it.
  * - `/v1/playlists` signed in: GET this person's playlists, POST `{topic, langs, heard?}` makes one, POST `{from}` saves one that
  *   somebody shared, POST `{report}` says that something is wrong with one, DELETE `?id=`, `?topic=` or `?all=1`. `/v1/playlists/shared` as `/v1/shared`; POST `/v1/reports` `{playlist}`.
+ * - `/v1/goals` signed in: POST `{topic, level, langs, done?}` chooses complete classes for a goal (goal.ts), POST `{report, topic}` says
+ *   that something is wrong with one.
  * - `/mcp` open to all: the same search and the catalog, as tools for a reader's own AI (mcp.ts).
  *
  * What it is given (`Env`, `Deps`) is as small as it uses, so that the tests can stand in for Cloudflare and Claude.
@@ -18,6 +20,7 @@ import { entriesOf } from '@tlt/data/notes-search';
 import { normalize } from '@tlt/data/normalize';
 import type { LangCode, RecordingNotes, TextPair } from '@tlt/data/types';
 import { cite, cost, mostCost, PASSAGES, prompt, MODEL as WRITER, SYSTEM, type Answer, type Passage, type Usage } from './answer';
+import { CHOOSE_CLASSES, classesPrompt, describe, keepTo, LEVELS, named, shortlist, suits, textsOf, wholeOf, type GoalItem, type Hit, type Level, type Path } from './goal';
 import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
 import type { Left, Limits, Playlist, Refusal, Reserved, Saved, Shared, SharedPlaylist, Topic, What } from './ledger';
@@ -26,7 +29,7 @@ import { classesOn, hasSubject, understand, whenOf, type Meant, type Place, type
 import { CANDIDATES, choosePrompt, CHOOSE, chosen, keyOf, LANGS, more, next, partOf, type Part, type Pool } from './playlist';
 
 export interface Env {
-  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang?: string | { $in: string[] }; rec?: { $in: string[] } } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
+  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang?: string | { $in: string[] }; rec?: { $in: string[] } | { $nin: string[] } } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
@@ -149,6 +152,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   if (url.pathname === '/v1/reports') return answers(req, env, deps, true);
   if (url.pathname === '/v1/saved') return saved(req, url, env, deps);
   if (url.pathname === '/v1/shared') return shared(req, url, env, deps);
+  if (url.pathname === '/v1/goals') return goals(req, env, deps);
   if (url.pathname === '/v1/playlists') return playlists(req, url, env, deps);
   if (url.pathname === '/v1/playlists/shared') return sharedPlaylists(req, url, env, deps);
   return json({ error: 'not_found' }, 404);
@@ -192,10 +196,10 @@ async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, langs?: r
   return Array.from({ length: Math.max(first.length, others.length) }, (_, i) => [first[i], others[i]]).flat().filter((x) => !!x).slice(0, topK);
 }
 
-/** `langs`: only parts of classes in these languages. `rec`: only of these classes. */
-async function nearestTo(v: number[], topK: number, env: Env, langs?: readonly LangCode[], rec?: string[]): Promise<Near[]> {
+/** `langs`: only parts of classes in these languages. `rec`: only of these classes. `not`: of others than these. */
+async function nearestTo(v: number[], topK: number, env: Env, langs?: readonly LangCode[], rec?: string[], not: string[] = []): Promise<Near[]> {
   // Without the values Vectorize only estimates the scores, far too low once the index is large (README.md#cutoff).
-  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(langs || rec ? { filter: { ...(langs ? { lang: langs.length === 1 ? langs[0]! : { $in: [...langs] } } : {}), ...(rec ? { rec: { $in: rec } } : {}) } } : {}) });
+  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(langs || rec || not.length ? { filter: { ...(langs ? { lang: langs.length === 1 ? langs[0]! : { $in: [...langs] } } : {}), ...(rec ? { rec: { $in: rec } } : not.length ? { rec: { $nin: not } } : {}) } } : {}) });
   // For the moment between a section's new text going in and the old one coming out, it is there twice.
   const seen = new Set<string>();
   return matches.flatMap((m) => {
@@ -680,6 +684,144 @@ async function candidates(topic: string, m: Meant | null, langs: LangCode[], env
   const rest = each.flatMap((x) => x.slice(share)).sort(best);
   const first = each.flatMap((x) => x.slice(0, share));
   return [...first, ...rest.slice(0, CANDIDATES - first.length)].sort(best).map(({ part, text, by }) => ({ part, text, by }));
+}
+
+/** What the app is given: `outside` is how many classes near the topic ask for more than the level allows (of the third, for less). */
+interface GoalTold { topic: string; level: Level; langs: LangCode[]; items: GoalItem[]; outside: number; key?: string; left?: Left }
+
+/** Chooses classes for a goal. The goal itself is the app's: nothing is kept here of who asked for what. */
+async function goals(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const { ours, cors } = from(req);
+  const no = (error: PlaylistError | 'method', status: number): Response => json({ error }, status, cors);
+  if (req.method === 'OPTIONS') return preflight(cors, 'POST');
+  if (req.method !== 'POST') return no('method', 405);
+  try {
+    const who = await whoAsks(req, ours, env);
+    if (!who) return no('signin', 401);
+    const body = ((await req.json().catch(() => null)) ?? {}) as { topic?: unknown; level?: unknown; langs?: unknown; done?: unknown; report?: unknown };
+    if (!(await allowed(req, env))) return no('failed', 429);
+    const typed = typeof body.topic === 'string' ? tidy(body.topic).slice(0, MOST_TOPIC).trim() : '';
+    if (typeof body.report === 'string') {
+      const told = body.report.startsWith('goal:') ? await deps.books.report(body.report, deps.now(), typed, who.id) : null;
+      if (told !== null) tellGoal(typed, JSON.parse(told) as Path, env, deps);
+      return json({ ok: true }, 200, cors);
+    }
+    const m = await meantBy(typed, req, deps);
+    const topic = m?.q ?? typed;
+    const asked = Array.isArray(body.langs) ? body.langs : [];
+    const langs = LANGS.filter((l) => asked.includes(l));
+    const level = LEVELS.find((l) => l === body.level);
+    if (same(topic).length < 2 || !langs.length || !level) return no('short', 400);
+    if (!mayWrite(env, who)) return no('off', 503);
+    const done = new Set(Array.isArray(body.done) ? body.done.slice(0, 20_000).filter((x): x is string => typeof x === 'string') : []);
+    const work = makeGoal(topic, m, level, langs, done, who.id, env, deps);
+    deps.waitUntil(work.catch(() => {}));
+    const r = await work;
+    return 'error' in r ? no(r.error, r.status) : json(r, 200, cors);
+  } catch (e) {
+    console.error('goals', e);
+    return no('failed', 503);
+  }
+}
+
+async function makeGoal(topic: string, m: Meant | null, level: Level, langs: LangCode[], done: ReadonlySet<string>, user: string, env: Env, deps: Deps): Promise<GoalTold | { error: PlaylistError; status: number }> {
+  const { found, outside } = await goalCandidates(topic, m, level, langs, done, env, deps);
+  const told = { topic, level, langs, outside };
+  if (!found.length) return { ...told, items: [] };
+  const text = classesPrompt(topic, level, found.map((c) => c.text));
+  const key = `goal:${await sha256(JSON.stringify([WRITER, CHOOSE_CLASSES, same(topic), level, found.map((c) => [c.ids, c.text])]))}`;
+  const body = await deps.books.answer(key, deps.now());
+  let path = body === null ? null : (JSON.parse(body) as Path);
+  let left: Left | undefined;
+  if (!path) {
+    const r = await deps.books.reserve(deps.now(), limitsOf(env), user, mostCost(CHOOSE_CLASSES.length + text.length), 'goal');
+    if (!r.ok) return { error: r.why, status: 429 };
+    left = r.left;
+    const w = await deps.write(CHOOSE_CLASSES, text);
+    if (!w.ok) {
+      console.error('claude', w.why);
+      if (w.unspent) await deps.books.release(r.use);
+      return w.limit ? { error: 'month', status: 429 } : { error: 'failed', status: 503 };
+    }
+    await deps.books.settle(r.use, cost(w.usage));
+    const picked = w.end === 'end_turn' ? chosen(w.text, found.length) : null;
+    if (picked === null) return { error: 'failed', status: 503 };
+    path = typeof picked === 'string' ? { no: picked, items: [] } : { items: keepTo(picked.map((k) => found[k]!)).map(({ text: _, texts: __, ...item }) => item) };
+    await deps.books.keep(key, deps.now(), JSON.stringify(path));
+  }
+  if (path.no) return { error: path.no, status: 422 };
+  return { ...told, items: path.items, key, ...(left ? { left } : {}) };
+}
+
+/** How often the index is asked for each language. Each time the classes that were found before are left out: a few chapters fill the first 50 places. */
+const ROUNDS = 3;
+/** A filter may have 2,048 characters. */
+const MOST_FILTER = 1800;
+
+/** The classes that may teach the topic at this level, the best first, and how many near it are of another level. */
+async function goalCandidates(topic: string, m: Meant | null, level: Level, langs: LangCode[], done: ReadonlySet<string>, env: Env, deps: Deps): Promise<{ found: (GoalItem & { text: string; texts: Set<number> })[]; outside: number }> {
+  const v = await deps.embed(topic.toLowerCase());
+  const f = await deps.finder();
+  const days = m ? classesOn(m, await deps.luach()) : [];
+  // With a subject of its own the day's classes go by how near they are, like the others.
+  const first = m !== null && !hasSubject(m);
+  const each = await Promise.all(langs.map(async (lang) => {
+    const on = (await Promise.all(days.map((ids) => nearestTo(v, FOUND, env, [lang], ids)))).flat();
+    const all: Near[] = [];
+    const seen: string[] = [];
+    for (let n = 0; n < ROUNDS; n++) {
+      const more = await nearestTo(v, FOUND, env, [lang], undefined, [...seen]);
+      all.push(...more);
+      for (const id of new Set(more.map((x) => x.id))) if (!seen.includes(id)) seen.push(id);
+      if (!more.length || JSON.stringify(seen).length > MOST_FILTER) break;
+    }
+    return [...on.map((x) => ({ ...x, on: first })), ...all.map((x) => ({ ...x, on: false }))];
+  }));
+  const hits = new Map<number, Hit>();
+  const outside = new Set<number>();
+  for (const x of each.flat()) {
+    const row = f.at(x.id);
+    const rows = row === undefined ? null : wholeOf(f, row, langs, done);
+    if (row === undefined || !rows) continue;
+    const ok = suits(f.c, rows, level);
+    if (!ok) {
+      if (ok === false) outside.add(rows[0]!);
+      continue;
+    }
+    const had = hits.get(rows[0]!) ?? { rows, score: 0, row, parts: [], on: false };
+    hits.set(rows[0]!, had);
+    had.on ||= x.on;
+    if (x.score > had.score) Object.assign(had, { score: x.score, row });
+    if (!had.parts.some((p) => p.row === row && p.i === x.i)) had.parts.push({ row, i: x.i, title: x.title });
+  }
+  const found = await Promise.all(shortlist(f.c, [...hits.values()], langs, level).map(async (h) => {
+    const n = await notesOf(f.c.id[h.row]!, { file: deps.file, notesBase: env.NOTES_BASE });
+    const line = n?.line ?? n?.title;
+    if (!n || n.map || !line?.some(Boolean)) return [];
+    const name = named(f.c, h.rows);
+    return [{
+      ids: h.rows.map((r) => f.c.id[r]!), ...(name ? { name } : {}), line, seconds: h.rows.reduce((a, r) => a + (f.c.seconds[r] ?? 0), 0),
+      text: describe(f.c, h, n), texts: textsOf(f.c, h.rows),
+    }];
+  }));
+  return { found: found.flat(), outside: outside.size };
+}
+
+/** A reported goal, emailed once. What was chosen for it is given to nobody again. */
+function tellGoal(topic: string, path: Path, env: Env, deps: Deps): void {
+  console.warn('goal reported', topic);
+  const mail = async (): Promise<void> => {
+    if (!(await deps.books.take('report_email', deps.now(), EMAILS_DAY))) return;
+    await env.ACCOUNTS.tellUs({
+      subject: `AI goal reported: ${topic}`,
+      text: [
+        'Somebody reported the classes that AI chose for a goal. They are not given to anyone again for the same request.',
+        `Topic: ${topic}`,
+        ...path.items.map((c, k) => `${k + 1}. ${c.line.filter(Boolean).join(' / ')} (${c.ids.join(', ')})`),
+      ].join('\n\n'),
+    });
+  };
+  deps.waitUntil(mail().catch((e: unknown) => console.error('report email', e)));
 }
 
 /** Public playlists, as `shared` has public answers: only one that was made here, by whoever it was made for. */

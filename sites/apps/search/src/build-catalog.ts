@@ -1,8 +1,8 @@
 /** Writes `dist/search/` (catalog.ts) from the data build: `npm run catalog --workspace @tlt/search`. */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import type { CalendarCounts, FollowChapter, Luach, Manifest, NotesRatings, RecordingIndex, RecordingNotes, Speaker, Subject, Unit } from '@tlt/data/types';
-import { makeCatalog, makeTexts } from './catalog';
+import type { CalendarCounts, FollowChapter, Luach, DetailChunk, Manifest, NotesRatings, RecordingIndex, RecordingNotes, Speaker, Subject, Unit } from '@tlt/data/types';
+import { makeCatalog, makeTexts, numbered, type InParts } from './catalog';
 import { makeLuach } from './when';
 
 const DIST = resolve(import.meta.dirname, '../../../dist');
@@ -18,7 +18,10 @@ const poor = new Set(x.id.filter((id, o) => {
   const f = join(notes, `${id}.json`);
   return x.tr[o] === 1 && existsSync(f) && (JSON.parse(readFileSync(f, 'utf8')) as RecordingNotes).rough;
 }));
-const c = makeCatalog(read<Manifest>('manifest.json').build, x, read<Speaker[]>('speakers.json'), subjects, read<Unit[]>('units.json'), ratings, poor);
+const units: InParts[] = read<Unit[]>('units.json');
+const detail = join(from, 'recordings/detail');
+const { wholes, torn } = numbered(x, existsSync(detail) ? readdirSync(detail).flatMap((f) => read<DetailChunk>(`recordings/detail/${f}`).rows) : [], units);
+const c = makeCatalog(read<Manifest>('manifest.json').build, x, read<Speaker[]>('speakers.json'), subjects, [...units, ...wholes], ratings, poor, torn);
 if (!c.id.length) throw new Error(`${from} has no recordings`);
 const follow = join(from, 'follow');
 const chapters = existsSync(follow) ? readdirSync(follow).map((f) => read<FollowChapter>(`follow/${f}`)) : [];
