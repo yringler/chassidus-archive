@@ -48,7 +48,7 @@ Two measurements, both on 2027-01-01 in a doubled week:
 | Run | The percentage | Recordings | Hours | Subagent tokens | Tokens an hour |
 |---|---|---|---|---|---|
 | Batches in order | 18% to 41% | 954 | 507 | 53.2 million | 105,000 |
-| Broad run (p00001 to p00032) | 46% to 85% | 1,268 | 709 | 86.8 million | 122,000 |
+| Broad run (most of `pick.py`'s lists p00001 to p00032) | 46% to 85% | 1,268 | 709 | 86.8 million | 122,000 |
 
 Two small features of the sites were built during the second run, so the reading alone cost slightly less than it shows.
 
@@ -57,6 +57,31 @@ Two small features of the sites were built during the second run, so the reading
 - **To size a run:** (the percentage to stop at − the percentage now) × the hours for one point = the hours to read. Divide by 25 for the batches, and share them between the sessions. Leave a few points for corrections and for the other work of the week.
 - **To measure again:** take the percentage from the usage page, run, let every session stop, then take it again. Agents that are still reading are not all counted yet. The page shows whole points, so each reading can be off by half a point: measure over 10 points or more. Note the recordings, the hours (the `dur` of the batch's rows) and the `subagent_tokens` each agent reports. Do it again when the instructions, the model or the plan changes, and replace the figures here.
 - **Ratings cost much less.** On 2026-12-31, rating 6,468 finished classes from their notes and the 754 texts took about 3 points of the same doubled week (13% to 16%), for about 15 million tokens. That is more tokens for a point than reading gives, so don't use the table above for ratings.
+
+## Transcripts with problems
+
+Readers find transcripts that are in the wrong language, unreadable, or end long before the audio. They are kept in one list, which is also the queue for transcribing again (owner, 2027-01-01):
+
+```bash
+python3 annotations/scripts/problems.py            # counts
+python3 annotations/scripts/problems.py --write    # problems/transcripts.jsonl in the private repository
+```
+
+Run it after each reading run and after new transcripts are in `transcripts/data/files/`, and commit the list. It is made from nothing each time, out of four sources (`method` says which): `grade` (skipped by `prepare`), `reading` (the current result), `excerpts` (`transcripts/data/lang_check.jsonl`, only for recordings nobody has read and that have no newer transcript), and `reported`.
+
+**To report one, or correct the list,** add a line to `overrides/problems.jsonl` there: `{"qid", "kind", "by", "at"}`, and where known `seems`, `spans`, `text_ends`, `note`. It goes over what the script finds. Kind `fine` takes a recording off the list, `listen` asks for a person's ear. Don't keep such findings in chat or notes.
+
+| `kind` | When | What a second transcription needs |
+|---|---|---|
+| `wrong_language` | skipped for it, or 60% of the recording lies in garbled stretches whose note names another language | the whole recording with the model for `seems` |
+| `unreadable` | loops or hardly any words, score 1, or no card could be written | find the cause first: another language, bad audio, singing |
+| `ends_early` | the outline ends before 70% of the audio | hear the end first: it may be blank tape |
+| `part_language` | 20 to 60% as above, mostly the Rebbe's words in Yiddish played in an English class | only `spans`, with the model for `seems` |
+| `garbled` | half of the recording is garbled, and nothing above fits | last: a better model |
+
+A recording has one line, under the first kind that fits; the rest are in `also`. `transcribed_as` is the language the model was told, `seems` the one that was heard (null: not known), `archive_lang` the catalog's. `transcript` and `new_transcript` are R2 keys. `todo` is `transcribe`, or `read_again` once there is a newer transcript (in the language of `seems`, where that is known): then `prepare --again` reads it. For `part_language` that is so once any whole transcript in that language is there.
+
+What it gets wrong: the language comes from a word in the reader's note ("Yiddish", "Ukrainian"), so a Hebrew class transcribed as English is found only by report; and a closing niggun can look like an early end. Nobody has listened to these. The list stays in the private repository.
 
 ## Ratings for finished recordings
 
@@ -111,6 +136,7 @@ Partial transcripts (the first 20 minutes) need `--partial`, and are for trying 
 python3 annotations/scripts/test_annotations.py
 python3 annotations/scripts/test_notes.py
 python3 annotations/scripts/test_check_repo.py
+python3 annotations/scripts/test_problems.py
 python3 annotations/scripts/test_rate.py
 python3 annotations/scripts/test_rate_text.py
 ```
