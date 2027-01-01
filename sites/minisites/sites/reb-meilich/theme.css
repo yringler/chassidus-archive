@@ -113,6 +113,14 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; lette
   .rm-gloss > .ms-row { grid-template-columns: 1.6em auto minmax(0, 1fr); }
   .rm-gloss > .ms-row > .ms-row-links { grid-column: 3; }
 }
+@container ms-list (max-width: 38rem) {
+  .rm-gloss > .ms-row:is([data-n], [data-f]) { grid-template-columns: 1.6em auto minmax(0, 1fr); }
+  .rm-gloss > .ms-row:is([data-n], [data-f]) > .ms-row-links { grid-column: 3; }
+}
+@container ms-list (max-width: 24rem) {
+  .rm-gloss > .ms-row { grid-template-columns: 1.6em auto minmax(0, 1fr); }
+  .rm-gloss > .ms-row > .ms-row-links { grid-column: 3; }
+}
 .ms-row.is-current { background: color-mix(in srgb, var(--ms-gloss) 14%, transparent); }
 
 /* Tanya: chapters × courses */
