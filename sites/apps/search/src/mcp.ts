@@ -317,10 +317,19 @@ const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true
 
 const DIFFICULTY = 'difficulty, where it was rated (1 to 3: for background, complexity and kabbalah 3 is the hardest, for explained 3 is the easiest)';
 const query = z.string().trim().min(2).max(300);
+// An AI may send what isn't a text as one: "2", '["en","yi"]'. Some do always, and any does that still has an older list of our tools.
+const loose = (v: unknown): unknown => {
+  if (typeof v !== 'string' || !/^\s*[[\d]/.test(v)) return v;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return v;
+  }
+};
 const spoken = z.enum(['en', 'he', 'yi']);
 // One by itself too: that is how it was before it took several, and AIs that connected then still send it so.
-const language = z.union([spoken, z.array(spoken).min(1).max(3)]).optional().describe('Only classes spoken in this language, or in any of these: en, he, yi (Yiddish), such as ["en", "yi"]. By far the most are in Hebrew, so to get enough of each language ask for one at a time');
-const background = z.number().int().min(1).max(2).optional().describe('Only classes rated to need no more background than this. 1: nothing beyond ordinary Jewish life. 2: the common words of Chassidus, or earlier classes on the same text. Classes with no rating are left out, so use it only when the person asks for easier classes');
+const language = z.preprocess(loose, z.union([spoken, z.array(spoken).min(1).max(3)]).optional()).describe('Only classes spoken in this language, or in any of these: en, he, yi (Yiddish), such as ["en", "yi"]. By far the most are in Hebrew, so to get enough of each language ask for one at a time');
+const background = z.preprocess(loose, z.number().int().min(1).max(2).optional()).describe('Only classes rated to need no more background than this. 1: nothing beyond ordinary Jewish life. 2: the common words of Chassidus, or earlier classes on the same text. Classes with no rating are left out, so use it only when the person asks for easier classes');
 
 function server(d: McpDeps): McpServer {
   const s = new McpServer(

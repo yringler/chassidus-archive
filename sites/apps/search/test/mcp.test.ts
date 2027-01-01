@@ -205,6 +205,19 @@ describe('/mcp', () => {
     expect((await call('find_classes', { query: 'cohen', language: [] })).error).toBeTruthy();
   });
 
+  it('takes a number or a list that is sent as a text, and still says what they are', async () => {
+    const { call, client } = await connect();
+    expect((await call('find_classes', { query: 'cohen', language: '["he","yi"]' })).body['classes'].total).toBe(2);
+    expect((await call('find_classes', { query: 'cohen', language: 'yi' })).body['classes'].total).toBe(1);
+    expect((await call('find_classes', { query: 'cohen', background: '1' })).body['classes'].total).toBe(1);
+    for (const bad of [{ language: '[' }, { language: 'xx' }, { background: '3' }, { background: 'easy' }]) expect((await call('find_classes', { query: 'cohen', ...bad })).error).toBeTruthy();
+    const { tools } = await client.listTools();
+    for (const t of tools.filter((x) => ['search', 'find_classes'].includes(x.name))) {
+      expect(t.inputSchema.properties).toMatchObject({ background: { type: 'integer', maximum: 2 }, language: { anyOf: [{ enum: ['en', 'he', 'yi'] }, { type: 'array' }] } });
+      expect(t.inputSchema.required ?? []).not.toContain('background');
+    }
+  });
+
   it('find_classes takes "this week’s parsha" by its name', async () => {
     const { call } = await connect();
     expect((await call('find_classes', { query: 'this week’s parsha' })).body).toMatchObject({ taken_as: expect.stringContaining('Shemos'), classes: { total: 0 } });
