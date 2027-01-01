@@ -20,6 +20,7 @@
   "scripts/check.py": "the checker",
   "scripts/results.py": "paths, versions, the current result, joining long recordings",
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
+  "scripts/pick.py": "a broad selection of the unread recordings for one run: many teachers, seforim and kinds",
   "scripts/job.py": "prepare, finish, push, status",
   "scripts/rate.py": "ratings (how hard a class is to follow) for results older than v1.2, from their saved notes: prepare, finish",
   "scripts/test_rate.py": "its tests",

@@ -24,6 +24,7 @@ import results as R       # noqa: E402
 import source_text as X   # noqa: E402
 import transcript as T    # noqa: E402
 import wanted as W        # noqa: E402
+import pick               # noqa: E402
 
 EN = "so {i} we learn that the soul number{i} comes down here in order to make a home and that is the reason{i} why"
 
@@ -503,6 +504,22 @@ class Wanted(unittest.TestCase):
         self.assertEqual(sum(map(len, jobs)), 67)
         self.assertEqual([len(j) for j in jobs[:3]], [6, 1, 1])
 
+    def test_a_picked_part_is_broad(self):
+        def rec(key, teacher, work=(), genre=(), part=None, hours=1):
+            t = {"speaker_id": teacher, "src": "cn", "series_id": f"s{teacher}", "work": list(work), "genre": list(genre), "part_no": part}
+            return t, {"qid": f"cn:{key}", "dur": hours * 3600, "variant": "text", "content_id": "x", "version": "v1", "value": 1}
+        tanya, torah_or = ["work:tanya/likkutei_amarim", "work:tanya"], ["work:torah_or"]
+        some = [rec(k, 1, tanya, part=9 - k) for k in range(1, 9)] + [rec(20, 2, tanya), rec(30, 3, torah_or), rec(40, 4, genre=["genre:farbrengen"])]
+        by, rows = {r["qid"]: t for t, r in some}, [r for _, r in some]
+        got = [r["qid"] for r in pick.pick(rows, by, [], 5)]
+        self.assertEqual(set(got[:4]) - {"cn:8"}, {"cn:20", "cn:30", "cn:40"})          # four teachers first, then more of one
+        self.assertEqual(got[4], "cn:7")                                                # and of a series its first parts
+        self.assertNotEqual(pick.pick(rows, by, [dict(rows[9], dur=900 * 3600)], 1)[0]["qid"], "cn:30")     # Torah Or was read a lot
+        shares = pick.deal([r for _, r in some], 3)
+        self.assertEqual(sorted(len(s) for s in shares), [3, 4, 4])
+        self.assertEqual(sum(len(job) for b in pick.cut([dict(r, dur=10 * 3600) for r in rows]) for job in b), len(rows))
+        self.assertEqual(len(pick.cut([dict(r, dur=10 * 3600) for r in rows])), 4)      # 30 h, 30 h, 30 h, 20 h
+
     def test_extra_series_go_to_the_later_list(self):
         rules = T.read_json(W.LATER)["teachers"]
         t = {"speaker_id": 58, "series_id": "sub:640:58", "work": ["work:tanya/shaar_hayichud"], "genre": []}
@@ -666,11 +683,11 @@ class WholeRun(unittest.TestCase):
         with open(rows, "w") as f:
             json.dump([[self.row(doc())], [self.row(doc(120, qid="yt:2"))], [self.row(rough)], [self.row(doc(qid="yt:4"))]], f)
         listed = [dict(self.row(doc(qid=q)), version="v1") for q in ("yt:9000001", "yt:9000002")]
-        for part, name, some in (("batches", "b00001", listed), ("later", "l00001", listed[1:])):
+        for part, name, some in (("batches", "b00001", listed), ("later", "l00001", listed[1:]), ("picked", "p00001", listed[:1])):
             os.makedirs(os.path.join(self.repo, "wanted", part))
             with open(os.path.join(self.repo, "wanted", part, name + ".json"), "w") as f:
                 json.dump([some], f)
-        for batch, want in (("b00001", ["yt-9000001"]), ("l00001", ["yt-9000002"])):       # what is on the later list waits there
+        for batch, want in (("b00001", ["yt-9000001"]), ("l00001", ["yt-9000002"]), ("p00001", ["yt-9000001"])):       # what is on the later list waits there
             self.run_job("prepare", "--batch", batch)
             self.assertEqual([os.path.basename(x) for t in T.read_json(os.path.join(self.work, "tasks.json")) for x in t["folders"]], want)
             shutil.rmtree(self.work)
