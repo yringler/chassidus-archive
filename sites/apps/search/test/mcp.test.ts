@@ -194,6 +194,17 @@ describe('/mcp', () => {
     expect((await call('search', { query: 'glad', background: 3 })).error).toBeTruthy();
   });
 
+  it('search says why there is little when it finds fewer than three parts', async () => {
+    const { call } = await connect();
+    const note = async (over: Record<string, unknown>): Promise<string | undefined> => (await call('search', { query: 'glad', ...over })).body['note'];
+    expect(await note({ language: 'en' })).toContain('Notes are still being made');
+    expect(await note({ language: 'en' })).not.toContain('nobody rated');
+    expect(await note({ language: 'en' })).toContain('try again with more languages, if they understand others, or a broader subject.');
+    expect(await note({ language: ['en', 'he', 'yi'], background: 1 })).toContain('try again with harder classes, or a broader subject.');
+    // One was asked for and one was found: that isn't little.
+    expect(await note({ limit: 1 })).toBeUndefined();
+  });
+
   it('asks the index for the language, and keeps each language’s results apart', async () => {
     const asked = vi.fn(async (..._: unknown[]) => ({ matches: [] }));
     const { call } = await connect(setup({ INDEX: { query: asked } as unknown as Env['INDEX'] }));
@@ -203,6 +214,19 @@ describe('/mcp', () => {
     expect(asked.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ lang: 'en' }, { lang: { $in: ['en', 'yi'] } }, undefined]);
     expect((await call('find_classes', { query: 'cohen', language: ['he', 'yi'] })).body['classes'].total).toBe(2);
     expect((await call('find_classes', { query: 'cohen', language: [] })).error).toBeTruthy();
+  });
+
+  it('takes a number or a list that is sent as a text, and still says what they are', async () => {
+    const { call, client } = await connect();
+    expect((await call('find_classes', { query: 'cohen', language: '["he","yi"]' })).body['classes'].total).toBe(2);
+    expect((await call('find_classes', { query: 'cohen', language: 'yi' })).body['classes'].total).toBe(1);
+    expect((await call('find_classes', { query: 'cohen', background: '1' })).body['classes'].total).toBe(1);
+    for (const bad of [{ language: '[' }, { language: 'xx' }, { background: '3' }, { background: 'easy' }]) expect((await call('find_classes', { query: 'cohen', ...bad })).error).toBeTruthy();
+    const { tools } = await client.listTools();
+    for (const t of tools.filter((x) => ['search', 'find_classes'].includes(x.name))) {
+      expect(t.inputSchema.properties).toMatchObject({ background: { type: 'integer', maximum: 2 }, language: { anyOf: [{ enum: ['en', 'he', 'yi'] }, { type: 'array' }] } });
+      expect(t.inputSchema.required ?? []).not.toContain('background');
+    }
   });
 
   it('find_classes takes "this week’s parsha" by its name', async () => {
