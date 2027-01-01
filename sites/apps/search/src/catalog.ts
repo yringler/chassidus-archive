@@ -5,7 +5,7 @@
  */
 import { matchLevel } from '@tlt/data-client';
 import { normalize, queryWords } from '@tlt/data/normalize';
-import type { FollowChapter, LangCode, NotesRatings, Rating, RecordingId, RecordingIndex, Speaker, Subject, TextPair, Unit } from '@tlt/data/types';
+import type { FollowChapter, LangCode, NotesRatings, Rating, RecordingId, RecordingDetail, RecordingIndex, Speaker, Subject, TextPair, Unit } from '@tlt/data/types';
 
 export interface Catalog {
   /** The data build. */
@@ -34,19 +34,53 @@ export interface Catalog {
   whole: (number | null)[];
   /** The places in these columns of all the parts of one class, in order. */
   wholes: number[][];
+  /** 1: a part of a class whose other parts aren't all here, or can't be told apart: not a class to learn by itself. */
+  torn: (0 | 1)[];
+}
+/** What makes one class of several recordings: a list of a source's, or `numbered`. */
+export interface InParts {
+  src: Unit['src'] | 'numbered';
+  r: number[];
 }
 
 /** A class of several recordings whose order is known. A category of hm is one only when its recordings are numbered from 1 on: others just lie together. */
-const inParts = (u: Pick<Unit, 'src' | 'r'>, x: Pick<RecordingIndex, 'p'>): boolean => u.r.length > 1 && (u.src === 'otzer' || u.r.every((o, k) => x.p[o] === k + 1));
+const inParts = (u: InParts, x: Pick<RecordingIndex, 'p'>): boolean => u.r.length > 1 && (u.src !== 'hm' || u.r.every((o, k) => x.p[o] === k + 1));
+
+/**
+ * The classes in parts that no source lists as one: what a teacher said on one chapter or maamar, in one round of it
+ * (`ClassRound`) or else in one series, when the parts are numbered from 1 on with none missing and none twice. `torn`: the
+ * parts of those that are not so. From fields alone: no title is read.
+ */
+export function numbered(x: RecordingIndex, details: Iterable<Pick<RecordingDetail, 'o' | 'speaker_id' | 'piece_sid' | 'section' | 'part_no' | 'series_id' | 'round'>>, units: readonly InParts[]): { wholes: InParts[]; torn: Set<number> } {
+  const told = new Set(units.filter((u) => inParts(u, x)).flatMap((u) => u.r));
+  const groups = new Map<string, { o: number; part: number | null }[]>();
+  for (const d of details) {
+    if (x.c[d.o] !== null || x.dup?.[d.o] || told.has(d.o) || d.speaker_id === null) continue;
+    const text = d.round?.about ?? d.piece_sid ?? (d.section.length === 1 ? d.section[0]! : null);
+    if (!text || text.startsWith('work:')) continue;
+    const key = JSON.stringify([d.speaker_id, text, d.round ? ['round', d.round.key] : d.series_id]);
+    groups.set(key, [...(groups.get(key) ?? []), { o: d.o, part: d.part_no }]);
+  }
+  const wholes: InParts[] = [];
+  const torn = new Set<number>();
+  for (const g of groups.values()) {
+    // Nobody numbered them: each is a class by itself.
+    if (g.every((d) => d.part === null) || (g.length === 1 && g[0]!.part === 1)) continue;
+    g.sort((a, b) => (a.part ?? 0) - (b.part ?? 0));
+    if (g.length > 1 && g.every((d, k) => d.part === k + 1)) wholes.push({ src: 'numbered', r: g.map((d) => d.o) });
+    else g.forEach((d) => torn.add(d.o));
+  }
+  return { wholes, torn };
+}
 
 /** Copies are left out, except one that is itself the recording with the notes. */
-export function makeCatalog(build: string, x: RecordingIndex, speakers: readonly Speaker[], subjects: readonly Subject[], units: readonly Pick<Unit, 'src' | 'r'>[] = [], ratings: NotesRatings['ratings'] = {}, rough: ReadonlySet<RecordingId> = new Set()): Catalog {
+export function makeCatalog(build: string, x: RecordingIndex, speakers: readonly Speaker[], subjects: readonly Subject[], units: readonly InParts[] = [], ratings: NotesRatings['ratings'] = {}, rough: ReadonlySet<RecordingId> = new Set(), torn: ReadonlySet<number> = new Set()): Catalog {
   const place = new Map(speakers.map((s, k) => [s.id, k]));
   const c: Catalog = {
     build,
     speakers: speakers.map((s) => ({ name: [s.name_en, s.name_he], ...(s.role === 'rebbe' || s.role === 'rebbe_collection' ? { rebbe: true as const } : {}) })),
     subjects: subjects.map((s) => ({ sid: s.sid, name: [s.label_en, s.label_he], up: s.parent, also: s.aliases })),
-    id: [], title: [], speaker: [], about: [], seconds: [], lang: [], notes: [], hard: [], rough: [], part: [], whole: [], wholes: [],
+    id: [], title: [], speaker: [], about: [], seconds: [], lang: [], notes: [], hard: [], rough: [], part: [], whole: [], wholes: [], torn: [],
   };
   const rows = new Map<number, number>();
   for (let o = 0; o < x.n; o++) {
@@ -66,6 +100,7 @@ export function makeCatalog(build: string, x: RecordingIndex, speakers: readonly
     c.rough.push(rough.has(x.id[o]!) ? 1 : 0);
     c.part.push(p !== null && p > 1 ? p : null);
     c.whole.push(null);
+    c.torn.push(torn.has(o) ? 1 : 0);
   }
   for (const u of units) {
     if (!inParts(u, x)) continue;
