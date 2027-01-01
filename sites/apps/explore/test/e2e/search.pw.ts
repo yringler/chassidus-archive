@@ -76,6 +76,10 @@ for (const [why, says] of [
     const help = box.getByRole('link', { name: 'Help pay for more' });
     if (why === 'day' || why === 'month') await expect(help).toHaveAttribute('href', /\/support$/);
     else await expect(help).toHaveCount(0);
+    // Who used up their own is asked instead whether they would pay for more.
+    const more = box.getByTestId('want-more').getByRole('link');
+    if (why === 'user_day' || why === 'user_month') await expect(more).toHaveAttribute('href', 'mailto:admin@torahlearningtools.com?subject=More%20AI');
+    else await expect(more).toHaveCount(0);
     await expect(page.locator('li.cls').first()).toBeVisible();
     if (process.env['SHOTS']) await box.screenshot({ path: `${process.env['SHOTS']}/out-${why}.png` });
     // The family app opens no AI's site, and asks for no money.

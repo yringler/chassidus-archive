@@ -181,6 +181,8 @@
         {#if page}<p><a href={q ? `/search?q=${encodeURIComponent(q)}` : '/search'}>{tr('Search inside the classes', 'חיפוש בתוך השיעורים')}</a></p>{/if}
         <p class="own-ai">{tr('You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.', 'אפשר גם לשאול ב-AI שלכם, כמו Claude או ChatGPT, והוא יחפש בשבילכם בתוך השיעורים.')} <a href={OWN_AI}>{tr('How to connect it', 'איך מחברים')}</a></p>
         {#if SITE.support_url && (out === 'day' || out === 'month')}<p class="support"><a href={SITE.support_url}>{tr('Help pay for more', 'עזרו לממן עוד')}</a></p>{/if}
+        <!-- What everyone shares, support pays for; it gives nobody more of their own. Who wants that is asked whether they would pay for it, as in the app: nothing is sold yet. -->
+        {#if out === 'user_day' || out === 'user_month'}<p class="support" data-testid="want-more"><strong>{tr('Want more?', 'רוצים עוד?')}</strong> {tr('We’re thinking of offering extra AI for a fee. It isn’t available yet, but if enough people want it, we’ll build it. Interested? Write to', 'אנו שוקלים להציע שימוש נוסף ב-AI בתשלום. זה עדיין לא קיים, אבל אם יהיו מספיק מעוניינים, נבנה את זה. מעוניינים? כתבו אל')} <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('More AI')}`} dir="ltr">{CONTACT}</a>.</p>{/if}
       </div>
     {:else if signedOut}
       {#if page}
