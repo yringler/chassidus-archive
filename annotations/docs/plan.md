@@ -187,7 +187,20 @@ Asked for by the owner, for recommending a whole class and ordering playlists by
 - 13 of the 30 were daily or text classes in English; the others were Hebrew and English classes, farbrengens and maamarim. No Yiddish.
 - `explained` was the weak one: the first wording did not say whether a plain story makes up for quotes left closed, or whether translating is explaining. Now it does. After the second round two more small points were settled the way both readers had already taken them (words of Chabad life are ordinary knowledge; the exile of the Shechinah counts as Kabbalah).
 - Four of the second 15 were then read in full with v1.2, through `job.py`. All four passed the checker the first time, and 15 of their 16 numbers were ones a rater had given.
+- **Finished recordings, from their notes.** 17 recordings that had been rated from their transcripts were rated again from their saved notes only. 61 of 68 numbers were ones a transcript reader had given, and none was two levels off. With only the first sentence of each section's gist the result was the same for about half the reading, so that is what `rate.py` shows. `explained` comes out a little high, because the notes are clearer than the class. The first 1,000 were rated the same day; groups of 50 read by 20 agents had nearly the same averages, so the agents did not drift apart.
 - **What this does not show:** both readers are the same model, so they can agree and be wrong. A person who knows the classes should look at a few. The mean for recordings over 90 minutes is tested in code only.
+
+### Ratings of the texts (2026-12-31)
+
+Asked for by the owner: rate the sefer itself from its raw text, as something worth having by itself. The four ratings and their levels are those of v1.2; [rate_text.md](../instructions/rate_text.md) says how to read them for a printed text (the language and the abbreviations never count; `explained` is what the text itself opens up).
+
+- **What there is to rate:** 754 texts of Chassidus whose words we have, 6.78 million characters without points: Tanya 119, Torah Or 153, Likkutei Torah 278, Derech Mitzvosecha 133, Derech Chaim 17, the Mitteler Rebbe's Shaar HaYichud 54. The Rambam and Tehillim are left out: they are not Chassidus, and `kabbalah` says nothing about them. Later maamarim (the Maharash to the Rebbe) and the sichos cannot be rated this way, because we have only links to them.
+- **First batch:** all of Tanya, and 8 from each of the other five, chosen by a fixed rule. 159 texts, 700,449 characters, 7 agents, 644,555 tokens.
+- **All of them (the same day):** the other 595, 6,080,915 characters, 61 agents, 5,672,677 tokens. All 754 are rated, and no answer had to be given again.
+- **A check on the hard end:** the owner named the mitzvah of Haamanas Elokus in Derech Mitzvosecha and Hemshech Ayin-Beis as the classic hard texts. Haamanas Elokus: 8 of its 12 chapters (4 to 9, 11, 12) have 3 for `background`, `complexity` and `kabbalah`; chapters 1, 2 and 10 are 2, 2, 2, and chapter 3 is 2, 3, 2. Ayin-Beis cannot be rated: we have links to its maamarim and not their text.
+- **The top is crowded:** 348 of the 754 have 3 in all three. Among those only `explained` tells one from another, so the ratings say "this is hard" and not "this is the hardest".
+- **Two readers:** 32 of them were read again by other agents who did not see the first ratings. 117 of 128 numbers were the same (`background` 28 of 32, `complexity` 30, `kabbalah` 31, `explained` 28), and none was two levels off.
+- **What this does not show:** both readers are the same model, so they can agree and be wrong. Nobody who knows the sefarim has checked them. In Tanya most chapters get 2 for `background` (93 of 119), so there the other three ratings tell chapters apart better.
 
 ### The chapter beside the transcript (2026-12-23)
 
@@ -325,6 +338,11 @@ Answered 2026-12-22: **as recommended**, all seven.
 | 6 | Unattended runs over Shabbos? | Yes (owner, 2026-12-23) |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
 | 8 | Switch the built features on before anyone has listened? (2026-12-23) | **Yes**, for Hebrew and English: "make it clear that this is a best effort AI on sometimes low quality transcripts. They are here in the hope that they are helpful, but expect mistakes. They are provided only to make it easier to listen to the shiur, and the spoken shiur is the authority". Private and disputed remarks and names are held as before |
+| 9 | One difficulty score for recommending classes, or several? (2026-12-31) | **Four ratings**: background, complexity, Kabbalah, explained. One number would hide whether a class is hard because of its subject or because little is explained, and a beginner needs to know which. The subject decides what fits a question; the ratings choose and order |
+| 10 | Rate the class or the text? (2026-12-31) | **Each by itself**, with the same four names. A class can make a hard maamar easy. Texts are a later job, from the printed words |
+| 11 | How good must something made by AI be before it is used? (2026-12-31) | **Good is good enough.** "Perfect is expensive, and impossible. Good has enough value, for something which would otherwise be impossible." So: a small test to catch what is badly off, then use it with the notice, and correct what people report |
+| 12 | Rate the recordings that were finished before v1.2? (2026-12-31) | **Yes, from their notes**, and publish the ratings for playlists and recommendations |
+| 13 | Rate the sefarim themselves? (2026-12-31) | **Yes, from the raw text**: worthwhile by itself, and kept apart from the ratings of classes. A first batch, then the owner looks at the usage before the rest |
 
 ## 10. Main risks
 
