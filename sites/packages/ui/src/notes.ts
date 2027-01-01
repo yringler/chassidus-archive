@@ -17,6 +17,8 @@ export const NOTES_WORDS = {
   about: ['About these notes', 'על הסיכומים'],
   aboutHead: ['About the AI notes', 'על הסיכומים שנכתבו בבינה מלאכותית'],
   /** The label of a line of these texts shown away from the notice, as read aloud; on screen it is "AI". */
+  /** The title and the line of a class's notes, on a day's card. */
+  brief: ['The class in brief', 'השיעור בקצרה'],
   ai: ['Written by AI', 'נכתב בידי בינה מלאכותית'],
   /** Over a short list of moments, a time and a title each, where `notice()` would be more than they are. */
   titles: ['AI wrote these titles and times, so some may be off.', 'הכותרות והזמנים נכתבו בידי AI, וייתכנו בהם אי־דיוקים.'],

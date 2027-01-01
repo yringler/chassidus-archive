@@ -29,6 +29,7 @@
   import Icon from '../../lib/Icon.svelte';
   import ContinueShelf from '../../lib/components/ContinueShelf.svelte';
   import Wheel from './Wheel.svelte';
+  import Brief from './Brief.svelte';
   import Stack from './Stack.svelte';
   import MonthGrid from './MonthGrid.svelte';
   import { place } from '../../lib/place.svelte';
@@ -433,6 +434,7 @@
                     {#if wf}<span class="td-q">{pt.chapters.some((x) => x.part !== 'whole')
                       ? tr('Part of the chapter: every class on the whole chapter is below.', 'חלק מהפרק: כל השיעורים על הפרק כולו למטה.')
                       : tr('The whole chapter: every class on it is below.', 'הפרק כולו: כל השיעורים עליו למטה.')}</span>{/if}
+                    <Brief ordinals={pt.r} />
                   {/snippet}
                   {#snippet empty()}
                     <p class="td-q">{tr('No daily classes on this portion in the archive yet.', 'אין עדיין שיעורים יומיים על קטע זה בארכיון.')}</p>

@@ -112,6 +112,7 @@
        ]
       },
       "match": "learning:tanya-portion",
+      "brief": true,
       "cycle": "match",
       "langs": [
        "yi",
@@ -245,6 +246,7 @@
        ]
       },
       "match": "learning:tanya-portion",
+      "brief": true,
       "cycle": "match",
       "langs": [
        "yi",

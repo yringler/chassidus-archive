@@ -9,6 +9,7 @@
  *                                  those of the page day's Tanya Yomi cycle, the luach's
  *                                  `learning.tanya.portion.cycle` (DayCopy.tanya_cycle; never the
  *                                  date's own leap year). No cycle known: every row stays)
+ *             brief?: true,       (the title and line of each class's AI notes, above the rows)
  *             chapters?: { href: { <work sid>: "/<site>/<path>/:n/" } } }]
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
  *   match "learning:tanya" = rows on the chapter(s) the day's Tanya portion covers (section ∈ sids:
@@ -31,15 +32,17 @@
  */
 import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, Sid } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
-import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { bi, esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
+import { NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { STRINGS } from '../../shared/i18n';
+import { AI_TAG } from '../aids';
 import { hours, num } from '../../shared/format';
 import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, todayBoxHtml, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { archiveSubjectUrl, chapterName, cycleHtml, partHtml, subjectCount, workOf } from '../tanya';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
-interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match'; chapters?: { href: Record<string, string> } }
+interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match'; brief?: boolean; chapters?: { href: Record<string, string> } }
 type Kind = 'day' | 'parsha' | 'occasion';
 const VAR: Record<Kind, string> = { day: ':cal', parsha: ':parsha', occasion: ':occ' };
 
@@ -151,6 +154,23 @@ function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilin
 /** Rows of a card's first language run shown open on a day page. */
 const OPEN_RUN = 2;
 
+/**
+ * The classes of a card with `brief: true` in a few lines: the title and the one line of each one's AI notes, under its
+ * teacher, with the notice. Both are fields of the notes (`RecordingNotes.title`, `line`); a class without them has none.
+ */
+function briefHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const notes = rows.flatMap((r) => {
+    const n = ctx.model.notes.has(r.id) ? ctx.model.note(r.id) : null;
+    return n?.title && n.line ? [{ r, title: n.title, line: n.line, rough: n.rough }] : [];
+  });
+  if (!notes.length) return '';
+  const one = ({ r, title, line }: (typeof notes)[number]): string =>
+    `<div data-ai-text><p class="ms-brief-t">${bi(...title)}</p><p>${bi(...line)}</p></div>`
+    + (r.speaker_id === null ? '' : `<p class="ms-brief-by">${ctx.speakerHtml(r.speaker_id)}</p>`);
+  return `<div class="ms-brief" data-ai-part><h3>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>${notes.map(one).join('')}`
+    + `<p class="ms-note">${bi(...notice({ map: false, rough: notes.some((n) => n.rough) }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p></div>`;
+}
+
 function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
   const { c, label } = pc;
   const cyc = ctx.env.cycle;
@@ -178,13 +198,14 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   }
   const missing = first ? pc.missing : [];
   const por = first && pc.portion ? portionHtml(ctx, c, pc.portion) : '';
+  const brief = first && c.brief ? briefHtml(ctx, pc.runs.flatMap((r) => r.rows)) : '';
   if (!body && !missing.length && !por) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
   const lab = (label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '') + (pc.at && !cont ? `<p class="ms-card-at">${pc.at}</p>` : '');
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
   const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
-  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${body}${miss}</section>`;
+  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${brief}${body}${miss}</section>`;
 }
 
 /**

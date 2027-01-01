@@ -88,6 +88,20 @@ describe('today: learning:tanya-portion', () => {
     expect(html).toContain(`href="https://${m.site.sites.archive.host}${s.path}" data-count="${n}"`);
   });
 
+  it('with `brief`, gives the title and line of each class that has them, with the notice', () => {
+    const note = (id: string) => ({ id, rough: false, title: id === 'ty2' ? ['An invented title', 'כותרת בדויה'] : null, line: ['An invented line.', 'שורה בדויה.'] });
+    const m2 = { ...m, notes: new Map([['ty0', 3], ['ty2', 4]]), note } as unknown as Model;
+    const c2 = new SiteCtx({ slug: 'yomi' } as never, m2, rows, env, deriveDays(m2, 5, { holidays: false }), [route], { contentDir: '.' });
+    const render = (brief: boolean): string => {
+      const r = { ...route, params: { cards: [{ ...card, brief }] } } as unknown as RouteConfig;
+      return today.render(today.pages(r, c2).find((p) => p.path === '/d/03-30/')!, r, c2);
+    };
+    const html = render(true);
+    expect(html.match(/An invented line\./g)).toHaveLength(1); // ty0 has no title, so it is left out
+    expect(html).toMatch(/<div class="ms-brief" data-ai-part>.*An invented title.*Written by AI; expect mistakes/);
+    expect(render(false)).not.toContain('ms-brief');
+  });
+
   it('falls back to the day’s rows (all cycles when none is known) without a portion', () => {
     const m2: Model = { ...m, luach: { ...m.luach, days: [day('2026-12-10', 5787, 'cal:03-30')] } };
     const c2 = new SiteCtx({ slug: 'yomi' } as never, m2, rows, env, deriveDays(m2, 5, { holidays: false }), [route], { contentDir: '.' });
