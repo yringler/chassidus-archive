@@ -21,6 +21,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { HDate, HebrewCalendar, Sedra } from '@hebcal/core';
+import { DATA_FILES, type Luach } from '@tlt/data/types';
 
 const ROOT = resolve(import.meta.dirname, '../..'); // sites/
 const DIST = join(ROOT, 'dist');
@@ -73,32 +74,39 @@ const hd = (iso: string) => new HDate(new Date(`${iso}T12:00:00`));
 const sedra = (h: HDate, il: boolean) => new Sedra(h.getFullYear(), il).lookup(h.onOrAfter(6));
 const holidays = (h: HDate) => (HebrewCalendar.getHolidaysOnDate(h, false) ?? []).map((e) => e.render('en'));
 
-/** First day from `from` on which `pred` holds (at most 400 days on). */
-function find(from: string, pred: (h: HDate) => boolean): string {
-  let h = hd(from);
-  for (let i = 0; i < 400; i++, h = h.next()) if (pred(h)) return civil(h);
-  throw new Error(`no date found from ${from}`);
+// The luach begins at the first of the month it is built in, so every date is looked for in it.
+const luachDays = (JSON.parse(readFileSync(join(DIST, 'data/v1', DATA_FILES.luach), 'utf8')) as Luach).days;
+const first = luachDays[0]!.d;
+const last = luachDays.at(-1)!.d;
+
+/** The luach's first day on which `pred` holds; null when it has none (an Adar I is up to three years off). */
+function find(pred: (h: HDate) => boolean): string | null {
+  for (let h = hd(first); civil(h) <= last; h = h.next()) if (pred(h)) return civil(h);
+  return null;
 }
-const year = hd('2026-12-10').getFullYear(); // 5787, a leap year
-const doubleShabbos = find('2026-12-10', (h) => h.getDay() === 6 && sedra(h, false).parsha.length === 2);
-const ilShabbos = find('2026-12-10', (h) => h.getDay() === 6 && sedra(h, false).parsha.join() !== sedra(h, true).parsha.join() && !sedra(h, false).chag);
+/** Its first `day` of `month`. */
+const on = (day: number, month: string) => find((h) => h.getDate() === day && h.getMonth() === new HDate(1, month, h.getFullYear()).getMonth() && (month !== 'Adar I' || h.isLeapYear()));
+/** From the fourth day on, so that the Wednesday before is in the luach too. */
+const shabbos = (pred: (h: HDate) => boolean) => find((h) => h.getDay() === 6 && minus(civil(h), 3) >= first && pred(h));
 const minus = (iso: string, n: number) => civil(hd(iso).subtract(n, "d"));
+const doubleShabbos = shabbos((h) => sedra(h, false).parsha.length === 2);
+const ilShabbos = shabbos((h) => sedra(h, false).parsha.join() !== sedra(h, true).parsha.join() && !sedra(h, false).chag);
 interface Case { label: string; date: string; hour?: number; il?: boolean[] }
-const CASES: Case[] = [
-  { label: 'inside Chanukah (6th day, Rosh Chodesh Teves)', date: '2026-12-10' },
-  { label: 'inside Chanukah (2nd day)', date: '2026-12-06' },
-  { label: 'Adar I (15 Adar I, Shushan Purim Katan)', date: civil(new HDate(15, 'Adar I', year)) },
-  { label: 'Purim (14 Adar II)', date: civil(new HDate(14, 'Adar II', year)) },
-  { label: `week of a double parsha (${sedra(hd(doubleShabbos), false).parsha.join('-')}, Wednesday before)`, date: minus(doubleShabbos, 3) },
-  { label: `Israel and the diaspora differ (diaspora ${sedra(hd(ilShabbos), false).parsha.join('-')}, Israel ${sedra(hd(ilShabbos), true).parsha.join('-')})`, date: minus(ilShabbos, 3), il: [false, true] },
-  { label: 'day after a yom tov (23 Nisan, after Acharon shel Pesach)', date: civil(new HDate(23, 'Nisan', year)) },
-  { label: 'day after a yom tov (8 Sivan, after Shavuos)', date: civil(new HDate(8, 'Sivan', year)) },
-  { label: 'Erev Pesach at 19:00 (rolls over to 15 Nisan)', date: civil(new HDate(14, 'Nisan', year)), hour: 19 },
-  { label: 'Yud Shvat', date: civil(new HDate(10, 'Shvat', year)) },
-  { label: 'Rosh Hashana 5788', date: civil(new HDate(1, 'Tishrei', year + 1)) },
-  { label: 'last day of the luach', date: '2029-11-30' },
-  { label: 'past the luach (falls back to the home page)', date: '2029-12-05' },
-];
+const CASES: Case[] = ([
+  { label: 'inside Chanukah (6th day, Rosh Chodesh Teves)', date: on(30, 'Kislev') },
+  { label: 'inside Chanukah (2nd day)', date: on(26, 'Kislev') },
+  { label: 'Adar I (15 Adar I, Shushan Purim Katan)', date: on(15, 'Adar I') },
+  { label: 'Purim (14 Adar, or Adar II)', date: find((h) => holidays(h).includes('Purim')) },
+  ...(doubleShabbos ? [{ label: `week of a double parsha (${sedra(hd(doubleShabbos), false).parsha.join('-')}, Wednesday before)`, date: minus(doubleShabbos, 3) }] : []),
+  ...(ilShabbos ? [{ label: `Israel and the diaspora differ (diaspora ${sedra(hd(ilShabbos), false).parsha.join('-')}, Israel ${sedra(hd(ilShabbos), true).parsha.join('-')})`, date: minus(ilShabbos, 3), il: [false, true] }] : []),
+  { label: 'day after a yom tov (23 Nisan, after Acharon shel Pesach)', date: on(23, 'Nisan') },
+  { label: 'day after a yom tov (8 Sivan, after Shavuos)', date: on(8, 'Sivan') },
+  { label: 'Erev Pesach at 19:00 (rolls over to 15 Nisan)', date: on(14, 'Nisan'), hour: 19 },
+  { label: 'Yud Shvat', date: on(10, 'Shvat') },
+  { label: 'Rosh Hashana', date: on(1, 'Tishrei') },
+  { label: 'last day of the luach', date: last },
+  { label: 'past the luach (falls back to the home page)', date: minus(last, -5) },
+] as (Omit<Case, 'date'> & { date: string | null })[]).flatMap((c) => (c.date ? [{ ...c, date: c.date }] : []));
 
 async function waitFor(url: string, ms: number): Promise<void> {
   const end = Date.now() + ms;
@@ -145,7 +153,7 @@ try {
         row.targets[s || '(root)'] = target;
         const st = await status(target);
         if (st !== 200) fail(`${path}${q} → ${target}: ${st}`);
-        if (c.date > '2029-11-30' && target !== `/${s || 'yomi'}/`) fail(`${path}${q} past the luach → ${target}, expected the home page`);
+        if (c.date > last && target !== `/${s || 'yomi'}/`) fail(`${path}${q} past the luach → ${target}, expected the home page`);
       }
       todayRows.push(row);
     }
@@ -157,7 +165,7 @@ try {
     if (s === 'parsha' && a === b) fail(`${s}: the Israel and diaspora targets are the same (${a}) in a week they differ`);
   }
   // Roll-over: 14 Nisan 19:00 must equal 15 Nisan noon.
-  const ro = await fetch(`${BASE}/moadim/today?date=${civil(new HDate(15, 'Nisan', year))}`, { redirect: 'manual' });
+  const ro = await fetch(`${BASE}/moadim/today?date=${minus(on(14, 'Nisan')!, -1)}`, { redirect: 'manual' });
   const roRow = todayRows.find((r) => r.case.startsWith('Erev Pesach'));
   if (roRow && new URL(ro.headers.get('location') ?? BASE).pathname !== roRow.targets['moadim']?.split('#')[0]) fail('18:00 roll-over: 14 Nisan 19:00 does not equal 15 Nisan');
   for (const r of todayRows) console.log(`  ${r.date}${r.il !== undefined ? (r.il ? ' IL' : ' diaspora') : ''} (${r.hebrew}; ${r.parsha}${r.holidays.length ? '; ' + r.holidays.join(', ') : ''}): ${Object.entries(r.targets).map(([k, v]) => `${k} ${v}`).join(', ')}`);

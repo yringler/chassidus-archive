@@ -22,7 +22,7 @@ import { NEAR, parseVectorId, sectionText, titleOf, type Kept } from './embed';
 import type { Finder, Taught, Texts } from './catalog';
 import type { Left, Limits, Playlist, Refusal, Reserved, Saved, Shared, SharedPlaylist, Topic, What } from './ledger';
 import { clock, notesOf, serveMcp } from './mcp';
-import { classesOn, understand, whenOf, type Meant, type Place, type SearchLuach } from './when';
+import { classesOn, hasSubject, understand, whenOf, type Meant, type Place, type SearchLuach } from './when';
 import { CANDIDATES, choosePrompt, CHOOSE, chosen, keyOf, LANGS, more, next, partOf, type Part, type Pool } from './playlist';
 
 export interface Env {
@@ -172,10 +172,13 @@ async function meantBy(q: string, req: Request, deps: Deps, place = (req as { cf
   }
 }
 
-/** Of a class that the catalog has under the very parsha or day, a part a little less near will do. A guess: not measured as `NEAR` was. */
+/** Of a class that the catalog has under the very parsha or day, a part a little less near will do (README.md#when). */
 const NEAR_ON = 0.6;
 
-/** The nearest parts of the classes on what is meant, then the nearest of all. */
+/**
+ * The nearest parts of the classes on what is meant, then the nearest of all. Of a question with a subject of its own
+ * the two take turns: there are so many classes on a parsha that they would leave no place for the subject.
+ */
 async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, langs?: readonly LangCode[]): Promise<Near[]> {
   const [v, l] = await Promise.all([deps.embed(m.q.toLowerCase()), deps.luach()]);
   const [on, all] = await Promise.all([
@@ -184,7 +187,9 @@ async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, langs?: r
   ]);
   const first = on.flat().sort((a, b) => b.score - a.score).slice(0, topK);
   const had = new Set(first.map((x) => `${x.id}:${x.i}`));
-  return [...first, ...all.filter((x) => !had.has(`${x.id}:${x.i}`))].slice(0, topK);
+  const others = all.filter((x) => !had.has(`${x.id}:${x.i}`));
+  if (!hasSubject(m)) return [...first, ...others].slice(0, topK);
+  return Array.from({ length: Math.max(first.length, others.length) }, (_, i) => [first[i], others[i]]).flat().filter((x) => !!x).slice(0, topK);
 }
 
 /** `langs`: only parts of classes in these languages. `rec`: only of these classes. */
@@ -205,7 +210,7 @@ async function nearestTo(v: number[], topK: number, env: Env, langs?: readonly L
 
 /** Where a search is kept, whichever way it was asked. A new number leaves behind what was kept before. */
 const placeOf = (q: string, m: Meant | null): string =>
-  `https://search.shiurim.torahlearningtools.com/v1/search?k=2&q=${encodeURIComponent(m ? m.q.toLowerCase() : q)}${m ? `&on=${encodeURIComponent(m.sids.join())}&il=${m.israel}` : ''}`;
+  `https://search.shiurim.torahlearningtools.com/v1/search?k=3&q=${encodeURIComponent(m ? m.q.toLowerCase() : q)}${m ? `&on=${encodeURIComponent(m.sids.join())}&il=${m.israel}` : ''}`;
 /** Nothing found is kept for minutes only: it may be the index that is not ready. */
 const found = (hits: Near[], m: Meant | null): Response =>
   json({ hits, ...(m ? { meant: m } : {}) }, 200, { 'access-control-allow-origin': '*', 'cache-control': hits.length ? 'public, max-age=3600, s-maxage=86400' : 'public, max-age=60, s-maxage=600' });
@@ -654,7 +659,9 @@ async function candidates(topic: string, m: Meant | null, langs: LangCode[], env
   const files = new Map<string, Promise<RecordingNotes | null>>();
   const each = await Promise.all(langs.map(async (lang) => {
     const [all, ...days] = await Promise.all([nearestTo(v, FOUND, env, [lang]), ...on.map((ids) => nearestTo(v, FOUND, env, [lang], ids))]);
-    const first = days.flat().map((x) => ({ ...x, on: true }));
+    // With a subject of its own, only half of a language's share is kept for the day's classes; the others go by how near they are.
+    const kept = m && hasSubject(m) ? Math.floor(CANDIDATES / langs.length / 2) : Infinity;
+    const first = days.flat().sort((a, b) => b.score - a.score).map((x, n) => ({ ...x, on: n < kept }));
     const had = new Set(first.map(keyOf));
     // No more than were asked for at first: each is a file to read.
     const near = [...first, ...all!.filter((x) => !had.has(keyOf(x))).map((x) => ({ ...x, on: false }))].sort(best).slice(0, FOUND);
