@@ -29,7 +29,7 @@ import { classesOn, hasSubject, understand, whenOf, type Meant, type Place, type
 import { CANDIDATES, choosePrompt, CHOOSE, chosen, keyOf, LANGS, more, next, partOf, type Part, type Pool } from './playlist';
 
 export interface Env {
-  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang?: string; rec?: { $in: string[] } | { $nin: string[] } } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
+  INDEX: { query(v: number[], o: { topK: number; returnValues: true; returnMetadata: 'all'; filter?: { lang?: string | { $in: string[] }; rec?: { $in: string[] } | { $nin: string[] } } }): Promise<{ matches: { id: string; score: number; metadata?: unknown }[] }> };
   RATE: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** The shared sign-in: null when nobody is signed in. */
   ACCOUNTS: {
@@ -162,8 +162,8 @@ async function allowed(req: Request, env: Env): Promise<boolean> {
   return (await env.RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success;
 }
 
-async function nearest(q: string, topK: number, env: Env, deps: Deps, lang?: LangCode): Promise<Near[]> {
-  return nearestTo(await deps.embed(q), topK, env, lang);
+async function nearest(q: string, topK: number, env: Env, deps: Deps, langs?: readonly LangCode[]): Promise<Near[]> {
+  return nearestTo(await deps.embed(q), topK, env, langs);
 }
 
 /** The question as it is meant now, where it depends on that (when.ts); null for every other question, and when the luach can't be had. */
@@ -183,11 +183,11 @@ const NEAR_ON = 0.6;
  * The nearest parts of the classes on what is meant, then the nearest of all. Of a question with a subject of its own
  * the two take turns: there are so many classes on a parsha that they would leave no place for the subject.
  */
-async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, lang?: LangCode): Promise<Near[]> {
+async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, langs?: readonly LangCode[]): Promise<Near[]> {
   const [v, l] = await Promise.all([deps.embed(m.q.toLowerCase()), deps.luach()]);
   const [on, all] = await Promise.all([
-    Promise.all(classesOn(m, l).map((ids) => nearestTo(v, topK, env, lang, ids))),
-    nearestTo(v, topK, env, lang),
+    Promise.all(classesOn(m, l).map((ids) => nearestTo(v, topK, env, langs, ids))),
+    nearestTo(v, topK, env, langs),
   ]);
   const first = on.flat().sort((a, b) => b.score - a.score).slice(0, topK);
   const had = new Set(first.map((x) => `${x.id}:${x.i}`));
@@ -196,10 +196,10 @@ async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, lang?: La
   return Array.from({ length: Math.max(first.length, others.length) }, (_, i) => [first[i], others[i]]).flat().filter((x) => !!x).slice(0, topK);
 }
 
-/** `lang`: only parts of classes in that language. `rec`: only of these classes. `not`: of others than these. */
-async function nearestTo(v: number[], topK: number, env: Env, lang?: LangCode, rec?: string[], not: string[] = []): Promise<Near[]> {
+/** `langs`: only parts of classes in these languages. `rec`: only of these classes. `not`: of others than these. */
+async function nearestTo(v: number[], topK: number, env: Env, langs?: readonly LangCode[], rec?: string[], not: string[] = []): Promise<Near[]> {
   // Without the values Vectorize only estimates the scores, far too low once the index is large (README.md#cutoff).
-  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(lang || rec || not.length ? { filter: { ...(lang ? { lang } : {}), ...(rec ? { rec: { $in: rec } } : not.length ? { rec: { $nin: not } } : {}) } } : {}) });
+  const { matches } = await env.INDEX.query(v, { topK, returnValues: true, returnMetadata: 'all', ...(langs || rec || not.length ? { filter: { ...(langs ? { lang: langs.length === 1 ? langs[0]! : { $in: [...langs] } } : {}), ...(rec ? { rec: { $in: rec } } : not.length ? { rec: { $nin: not } } : {}) } } : {}) });
   // For the moment between a section's new text going in and the old one coming out, it is there twice.
   const seen = new Set<string>();
   return matches.flatMap((m) => {
@@ -228,15 +228,15 @@ async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
   if (!(await env.MCP_RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success) return json({ error: 'slow_down' }, 429, { ...cors, 'retry-after': '60' });
   // The request comes from the AI's maker, not from the reader, so its place says nothing: New York's day, and the parsha outside Israel.
   const meant = (text: string): Promise<Meant | null> => meantBy(tidy(text), req, deps, {});
-  const near = async (text: string, m: Meant | null, lang?: LangCode): Promise<Near[] | null> => {
+  const near = async (text: string, m: Meant | null, langs?: readonly LangCode[]): Promise<Near[] | null> => {
     const q = tidy(text).toLowerCase();
     if (q.length < 2 || !env.OPENROUTER_API_KEY) return null;
-    const place = `${placeOf(q, m)}${lang ? `&lang=${lang}` : ''}`;
+    const place = `${placeOf(q, m)}${langs ? `&lang=${langs.join()}` : ''}`;
     try {
       const had = await deps.cache.get(place);
       if (had) return ((await had.json()) as { hits: Near[] }).hits;
       if (!(await deps.books.take('mcp', deps.now(), whole(env.MCP_SEARCHES_DAY)))) return null;
-      const hits = await (m ? nearestOn(m, FOUND, env, deps, lang) : nearest(q, FOUND, env, deps, lang));
+      const hits = await (m ? nearestOn(m, FOUND, env, deps, langs) : nearest(q, FOUND, env, deps, langs));
       deps.waitUntil(deps.cache.put(place, found(hits, m)));
       return hits;
     } catch (e) {
@@ -662,7 +662,7 @@ async function candidates(topic: string, m: Meant | null, langs: LangCode[], env
   const best = (a: { on: boolean; score: number }, b: { on: boolean; score: number }): number => Number(b.on) - Number(a.on) || b.score - a.score;
   const files = new Map<string, Promise<RecordingNotes | null>>();
   const each = await Promise.all(langs.map(async (lang) => {
-    const [all, ...days] = await Promise.all([nearestTo(v, FOUND, env, lang), ...on.map((ids) => nearestTo(v, FOUND, env, lang, ids))]);
+    const [all, ...days] = await Promise.all([nearestTo(v, FOUND, env, [lang]), ...on.map((ids) => nearestTo(v, FOUND, env, [lang], ids))]);
     // With a subject of its own, only half of a language's share is kept for the day's classes; the others go by how near they are.
     const kept = m && hasSubject(m) ? Math.floor(CANDIDATES / langs.length / 2) : Infinity;
     const first = days.flat().sort((a, b) => b.score - a.score).map((x, n) => ({ ...x, on: n < kept }));
@@ -766,11 +766,11 @@ async function goalCandidates(topic: string, m: Meant | null, level: Level, lang
   // With a subject of its own the day's classes go by how near they are, like the others.
   const first = m !== null && !hasSubject(m);
   const each = await Promise.all(langs.map(async (lang) => {
-    const on = (await Promise.all(days.map((ids) => nearestTo(v, FOUND, env, lang, ids)))).flat();
+    const on = (await Promise.all(days.map((ids) => nearestTo(v, FOUND, env, [lang], ids)))).flat();
     const all: Near[] = [];
     const seen: string[] = [];
     for (let n = 0; n < ROUNDS; n++) {
-      const more = await nearestTo(v, FOUND, env, lang, undefined, [...seen]);
+      const more = await nearestTo(v, FOUND, env, [lang], undefined, [...seen]);
       all.push(...more);
       for (const id of new Set(more.map((x) => x.id))) if (!seen.includes(id)) seen.push(id);
       if (!more.length || JSON.stringify(seen).length > MOST_FILTER) break;

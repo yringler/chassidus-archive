@@ -175,7 +175,8 @@ export function makeTexts(chapters: readonly FollowChapter[], c: Pick<Catalog, '
 
 export interface Lookup {
   query?: string | undefined;
-  lang?: string | undefined;
+  /** In any of these languages. */
+  langs?: readonly LangCode[] | undefined;
   /** Only classes rated to take no more than this as known (`NoteRatings.background`). One that nobody rated is left out. */
   background?: number | undefined;
   /** Only on one of these subjects, whose names are in the query: a parsha or a day (when.ts). */
@@ -230,14 +231,15 @@ export class Finder {
     return out;
   }
 
-  /** Whether it is in that language and takes no more as known than that. */
-  fits(row: number, { lang, background }: Pick<Lookup, 'lang' | 'background'>): boolean {
+  /** Whether it is in one of those languages and takes no more as known than that. */
+  fits(row: number, { langs, background }: Pick<Lookup, 'langs' | 'background'>): boolean {
     const hard = this.c.hard[row];
-    return (lang === undefined || this.c.lang[row] === lang) && (background === undefined || (!!hard && hard[0] <= background));
+    const lang = this.c.lang[row];
+    return (!langs || (!!lang && langs.includes(lang))) && (background === undefined || (!!hard && hard[0] <= background));
   }
 
   /** Every word is in the title, the speaker's name or the name of something it is about. */
-  find({ query = '', lang, background, on }: Lookup): Looked {
+  find({ query = '', langs, background, on }: Lookup): Looked {
     const { c } = this;
     const named = new Set(on ? queryWords(on.name.filter(Boolean).join(' ')) : []);
     const all = queryWords(query).filter((w) => !named.has(w));
@@ -253,7 +255,7 @@ export class Finder {
     const times = words.map(() => 0);
     let most = 0;
     for (let row = 0; row < c.id.length; row++) {
-      if (!this.fits(row, { lang, background })) continue;
+      if (!this.fits(row, { langs, background })) continue;
       const about = c.about[row]!;
       if (sids && !about.some((f) => sids.has(f))) continue;
       const sp = c.speaker[row];

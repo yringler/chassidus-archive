@@ -1,7 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildNotesSearch } from '@tlt/data/notes-search';
-import type { FollowChapter, RecordingIndex, RecordingNotes, Speaker, Subject, TextChapter } from '@tlt/data/types';
+import type { FollowChapter, LangCode, RecordingIndex, RecordingNotes, Speaker, Subject, TextChapter } from '@tlt/data/types';
 import { handle, type Deps, type Env } from '../src/app';
 import { Finder, makeCatalog, makeTexts, mayPass } from '../src/catalog';
 import { kept, sectionText, vectorId } from '../src/embed';
@@ -93,7 +93,7 @@ async function connect(s = setup()) {
 
 describe('the catalog', () => {
   const f = new Finder(catalog);
-  const ids = (query: string, lang?: string) => f.find({ query, lang }).rows.map((r) => catalog.id[r]);
+  const ids = (query: string, ...langs: LangCode[]) => f.find({ query, langs: langs.length ? langs : undefined }).rows.map((r) => catalog.id[r]);
 
   it('has every recording once, and a copy only when the notes are on it', () => {
     expect(catalog.id).toEqual(['a', 'b', 'r', 'copy-with-notes']);
@@ -103,6 +103,7 @@ describe('the catalog', () => {
     expect(ids('תניא פרק י')).toEqual(['b']);
     expect(ids('classes by Rabbi Cohen on Tanya')).toEqual(['a', 'b']);
     expect(ids('cohen', 'yi')).toEqual(['b']);
+    expect(ids('cohen', 'he', 'yi').sort()).toEqual(['a', 'b']);
   });
   it('gives the nearest when no class has every word, and says so', () => {
     expect(f.find({ query: 'Cohen Tanya nobody' })).toMatchObject({ partial: true, rows: [0, 1] });
@@ -197,8 +198,11 @@ describe('/mcp', () => {
     const asked = vi.fn(async (..._: unknown[]) => ({ matches: [] }));
     const { call } = await connect(setup({ INDEX: { query: asked } as unknown as Env['INDEX'] }));
     await call('search', { query: 'glad', language: 'en' });
+    await call('search', { query: 'glad', language: ['yi', 'en', 'yi'] });
     await call('search', { query: 'glad' });
-    expect(asked.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ lang: 'en' }, undefined]);
+    expect(asked.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ lang: 'en' }, { lang: { $in: ['en', 'yi'] } }, undefined]);
+    expect((await call('find_classes', { query: 'cohen', language: ['he', 'yi'] })).body['classes'].total).toBe(2);
+    expect((await call('find_classes', { query: 'cohen', language: [] })).error).toBeTruthy();
   });
 
   it('find_classes takes "this week’s parsha" by its name', async () => {

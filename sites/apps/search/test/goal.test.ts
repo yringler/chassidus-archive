@@ -125,7 +125,7 @@ function setup(recs: Rec[], over: { written?: Written | string; env?: Partial<En
     luach: async () => ({ from: '2027-01-15', days: [], names: {}, about: {} }),
     taught: async () => [], waitUntil: (p) => { waits.push(p); }, now: () => Date.parse('2027-01-15T12:00:00Z'),
   };
-  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string; rec?: { $in: string[] } | { $nin: string[] } } }) => {
+  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string | { $in: string[] }; rec?: { $in: string[] } | { $nin: string[] } } }) => {
     const not = o.filter?.rec && '$nin' in o.filter.rec ? o.filter.rec.$nin : [];
     return { matches: [...all.values()].filter((n) => n.lang === o.filter?.lang && !not.includes(n.id)).slice(0, over.page ?? 50).map((n, k) => ({ id: vectorId(n.id, 1, 0, 'x', n.lang), score: 0.9 - k / 100, metadata: kept(entriesOf(n)[1]!, n) })) };
   });

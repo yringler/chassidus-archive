@@ -16,8 +16,8 @@ import type { Meant } from './when';
 import type { Finder, Lookup, Taught, TextAt, Texts } from './catalog';
 
 export interface McpDeps {
-  /** By meaning, best first, in `lang` only when there is one. Null when that can't be had now: the search is by words then. */
-  near(q: string, meant: Meant | null, lang?: LangCode): Promise<Near[] | null>;
+  /** By meaning, best first, in `langs` only when there are any. Null when that can't be had now: the search is by words then. */
+  near(q: string, meant: Meant | null, langs?: readonly LangCode[]): Promise<Near[] | null>;
   /** What it means by "this week's parsha" and the like. */
   meant(q: string): Promise<Meant | null>;
   file(url: string): Promise<Response>;
@@ -124,7 +124,9 @@ export async function notesOf(id: RecordingId, d: Pick<McpDeps, 'file' | 'notesB
   throw new Error(`notes of ${id}: ${r.status}`);
 }
 
-type Only = Pick<Lookup, 'background'> & { lang?: LangCode | undefined };
+type Only = Pick<Lookup, 'langs' | 'background'>;
+/** In one order, so that the same languages are the same search. */
+const langsOf = (l: LangCode | readonly LangCode[] | undefined): LangCode[] | undefined => (l === undefined ? undefined : [...new Set([l].flat() as LangCode[])].sort());
 
 /** Parts of classes, by meaning and by words together as the sites' own search has them. */
 async function moments(query: string, meant: Meant | null, only: Only, most: number, f: Finder, d: McpDeps): Promise<{ id: RecordingId; e: NoteEntry; until: number | null }[]> {
@@ -133,10 +135,10 @@ async function moments(query: string, meant: Meant | null, only: Only, most: num
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return (await r.json()) as T;
   });
-  const [found, near, x] = await Promise.all([words.find(query), d.near(query, meant, only.lang), words.index()]);
+  const [found, near, x] = await Promise.all([words.find(query), d.near(query, meant, only.langs), words.index()]);
   const both = near ? blend(found, near, new Map(x.ids.map((id, k) => [id, x.n[k]!]))) : found;
   // Without meaning, places that have only some of the words are still better than nothing.
-  const any = only.lang === undefined && only.background === undefined;
+  const any = only.langs === undefined && only.background === undefined;
   const fits = (id: RecordingId): boolean => {
     const row = f.at(id);
     return any || (row !== undefined && f.fits(row, only));
@@ -278,7 +280,7 @@ async function readClass(id: RecordingId, at: number | null, l: Lang, d: McpDeps
 }
 
 async function findClasses(asked: string | undefined, only: Only, limit: number, skip: number, d: McpDeps): Promise<CallToolResult> {
-  if (!asked?.trim() && !only.lang) return refuse('Say what to look for: a speaker, a sefer, a chapter, a parsha, a title.');
+  if (!asked?.trim() && !only.langs) return refuse('Say what to look for: a speaker, a sefer, a chapter, a parsha, a title.');
   const [f, meant] = await Promise.all([d.finder(), asked ? d.meant(asked) : null]);
   const query = meant?.q ?? asked;
   const { rows, partial } = f.find({ query, ...only, on: meant ?? undefined });
@@ -315,7 +317,9 @@ const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true
 
 const DIFFICULTY = 'difficulty, where it was rated (1 to 3: for background, complexity and kabbalah 3 is the hardest, for explained 3 is the easiest)';
 const query = z.string().trim().min(2).max(300);
-const language = z.enum(['en', 'he', 'yi']).optional().describe('Only classes spoken in this language: en, he or yi (Yiddish)');
+const spoken = z.enum(['en', 'he', 'yi']);
+// One by itself too: that is how it was before it took several, and AIs that connected then still send it so.
+const language = z.union([spoken, z.array(spoken).min(1).max(3)]).optional().describe('Only classes spoken in this language, or in any of these: en, he, yi (Yiddish), such as ["en", "yi"]. By far the most are in Hebrew, so to get enough of each language ask for one at a time');
 const background = z.number().int().min(1).max(2).optional().describe('Only classes rated to need no more background than this. 1: nothing beyond ordinary Jewish life. 2: the common words of Chassidus, or earlier classes on the same text. Classes with no rating are left out, so use it only when the person asks for easier classes');
 
 function server(d: McpDeps): McpServer {
@@ -334,7 +338,7 @@ function server(d: McpDeps): McpServer {
     description: `Search inside recorded classes on Chassidus by meaning: finds the parts that speak about a question or an idea, each with a link that plays from there, where it ends, and the length of its class and its ${DIFFICULTY}. Also names classes and chapters of seforim whose names have every word. Ask in English, Hebrew or Yiddish, in a phrase or a question. To list a speaker’s classes or the classes on a chapter use find_classes. "This week’s parsha", "the upcoming Yom Tov" and the like are taken as of today, and for the parsha as it is read outside Israel; for any other time or place name the parsha or the day. The results are notes on parts of classes, so give them in context: a harsh line about a group of people, by itself, is not what the class teaches.`,
     inputSchema: z.object({ query: query.describe('A question or an idea, such as "how can a person be happy when things are hard"'), limit: z.number().int().min(1).max(20).default(10).describe('The most parts of classes to give'), language, background }),
     annotations: { title: 'Search the classes', ...READS },
-  }, ({ query, limit, language, background }) => safe('search', search(query, { lang: language, background }, limit, d)));
+  }, ({ query, limit, language, background }) => safe('search', search(query, { langs: langsOf(language), background }, limit, d)));
   s.registerTool('fetch', {
     title: 'Open a class or a text',
     description: 'Open something by the id that another tool gave. For a class: who teaches it, what it is on, and where there are notes, its summary, questions, and an outline with a link to each part and where it ends. Where a class was recorded in several parts, also the others, in order. For a text ("text:…"): the Hebrew text of a chapter by paragraph, and the classes that teach it, each with where it begins. Explain a passage in its context, not one hard line by itself.',
@@ -356,7 +360,7 @@ function server(d: McpDeps): McpServer {
       skip: z.number().int().min(0).max(100_000).default(0).describe('How many to pass over, to see the next ones'),
     }),
     annotations: { title: 'Find classes by name', ...READS },
-  }, ({ query, language, background, limit, skip }) => safe('find_classes', findClasses(query, { lang: language, background }, limit, skip, d)));
+  }, ({ query, language, background, limit, skip }) => safe('find_classes', findClasses(query, { langs: langsOf(language), background }, limit, skip, d)));
   s.registerTool('list_texts', {
     title: 'List the seforim',
     description: 'The seforim whose Hebrew text can be read here with fetch (Tanya, Torah Or, Likkutei Torah and others). With a book: its chapters or maamarim and their ids. With a query: the chapters whose names have every word.',
