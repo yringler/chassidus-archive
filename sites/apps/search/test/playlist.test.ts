@@ -67,11 +67,11 @@ describe('cutting playlists', () => {
 });
 
 /** The Worker with the real ledger. Eight classes in English and one in Hebrew, each by a teacher of its own. */
-function setup(over: { written?: Written | string; env?: Partial<Env> } = {}) {
+function setup(over: { written?: Written | string; env?: Partial<Env>; classes?: RecordingNotes[] } = {}) {
   const db = new DatabaseSync(':memory:');
   const ledger = new Ledger({ exec: (q, ...a) => db.prepare(q).all(...(a as SQLInputValue[])) });
   const books = new Proxy({}, { get: (_, k) => async (...a: unknown[]) => (ledger[k as keyof Ledger] as (...a: unknown[]) => unknown).apply(ledger, a) }) as Books;
-  const all = new Map([...Array.from({ length: 8 }, (_, k) => notes(`e${k}`, 'en', [{ s: 0, e: 400 }])), notes('h0', 'he', [{ s: 0, e: 400 }])].map((n) => [n.id, n]));
+  const all = new Map([...Array.from({ length: 8 }, (_, k) => notes(`e${k}`, 'en', [{ s: 0, e: 400 }])), notes('h0', 'he', [{ s: 0, e: 400 }]), ...(over.classes ?? [])].map((n) => [n.id, n]));
   const rows = [...all.keys(), 'rebbe'];
   const write = vi.fn(async (_s: string, _u: string): Promise<Written> =>
     typeof over.written === 'object' ? over.written : { ok: true, text: over.written ?? '1,2,3,4,5,6,7,8,9', usage: { input_tokens: 1000, output_tokens: 100 }, end: 'end_turn' });
@@ -125,6 +125,22 @@ describe('/v1/playlists', () => {
     expect(partsOf(r)).toEqual(['e7', 'e0', 'e1', 'e2', 'e3']);
     expect(write.mock.calls[0]![1]).toContain('Parshas Beshalach');
     expect((await make('Parshas Beshalach')).body.topic!.playlists).toHaveLength(2);
+  });
+  it('keeps half the places for the classes on it when the topic has a subject of its own', async () => {
+    const long = (id: string) => notes(id, 'en', Array.from({ length: 50 }, (_, k) => ({ s: k * 100, e: k * 100 + 100 })));
+    const classes = [long('e7'), long('e0')];
+    const given = async (topic: string) => {
+      const { make, query, write } = setup({ classes });
+      // Every part of the class on the parsha is less near than any of the other.
+      query.mockImplementation(async (_, o) => {
+        const [n, score] = o.filter?.rec ? [classes[0]!, 0.7] : [classes[1]!, 0.9];
+        return { matches: n.outline.map((_, k) => ({ id: vectorId(n.id, k + 1, 0, 'x', 'en'), score, metadata: kept(entriesOf(n)[k + 1]!, n) })) };
+      });
+      await make(topic);
+      return ['e7', 'e0'].map((id) => write.mock.calls[0]![1].split(`On joy ${id} `).length - 1);
+    };
+    expect(await given('next week’s parsha')).toEqual([50, 0]);
+    expect(await given('humility in next week’s parsha')).toEqual([30, 20]);
   });
   it('makes another from what was found, at no cost, and says when there is no more', async () => {
     const { make, write, mine } = setup();
