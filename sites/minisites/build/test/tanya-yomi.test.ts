@@ -99,6 +99,7 @@ describe('today: learning:tanya-portion', () => {
     const html = render(true);
     expect(html.match(/An invented line\./g)).toHaveLength(1); // ty0 has no title, so it is left out
     expect(html).toMatch(/<div class="ms-brief" data-ai-part>.*An invented title.*Written by AI; expect mistakes/);
+    expect(html).toMatch(/data-ms-seek="0" data-ms-for="ty2"/);
     expect(render(false)).not.toContain('ms-brief');
   });
 

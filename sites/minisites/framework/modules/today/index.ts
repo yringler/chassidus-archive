@@ -37,7 +37,7 @@ import { occasionSids, type DayCopy } from '../../../build/derive';
 import { NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { STRINGS } from '../../shared/i18n';
 import { AI_TAG } from '../aids';
-import { hours, num } from '../../shared/format';
+import { clock, hours, num } from '../../shared/format';
 import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, todayBoxHtml, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { archiveSubjectUrl, chapterName, cycleHtml, partHtml, subjectCount, workOf } from '../tanya';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
@@ -166,7 +166,9 @@ function briefHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
   if (!notes.length) return '';
   const one = ({ r, title, line }: (typeof notes)[number]): string =>
     `<div data-ai-text><p class="ms-brief-t">${bi(...title)}</p><p>${bi(...line)}</p></div>`
-    + (r.speaker_id === null ? '' : `<p class="ms-brief-by">${ctx.speakerHtml(r.speaker_id)}</p>`);
+    // Its own play link: the first row under the text is often another class.
+    + `<p><a href="${esc(ctx.archiveUrl(r.id))}" data-ms-seek="0" data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...NOTES_WORDS.hear)}</a> `
+    + `${r.speaker_id === null ? '' : `<span class="ms-sep" aria-hidden="true">·</span> ${ctx.speakerHtml(r.speaker_id)} `}<span class="ms-sep" aria-hidden="true">·</span> <bdi dir="ltr">${clock(r.duration_s)}</bdi></p>`;
   return `<div class="ms-brief" data-ai-part><h3>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>${notes.map(one).join('')}`
     + `<p class="ms-note">${bi(...notice({ map: false, rough: notes.some((n) => n.rough) }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p></div>`;
 }
