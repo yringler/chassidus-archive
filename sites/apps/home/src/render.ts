@@ -656,7 +656,8 @@ export function renderAi(m: PageModel, a: Assets): string {
     `<h2 id="ask">${t('What to ask', 'מה לשאול')}</h2><p>${t('Ask as you would ask a friend who knows the archive. If it answers without looking, tell it to search the archive.', 'שואלים כמו ששואלים חבר שמכיר את הארכיון. אם הוא עונה בלי לחפש, אומרים לו לחפש בארכיון.')}</p><ul class="ai-ask">` +
     ask('Why do foreign thoughts come during davening? Find me classes that explain it.', 'למה באות מחשבות זרות באמצע התפילה? מצא לי שיעורים שמסבירים את זה.') +
     ask('I’m learning Tanya chapter 32. Which classes in English teach it, and where do they reach the third paragraph?', 'אני לומד תניא פרק לב. אילו שיעורים בעברית מלמדים אותו, ואיפה הם מגיעים לפסקה השלישית?') +
-    ask('Make me a list of three classes on bitachon to hear this week, with what each one covers.', 'תכין לי רשימה של שלושה שיעורים על ביטחון לשמוע השבוע, ומה יש בכל אחד.') +
+    ask('Make me a half-hour playlist on bitachon from classes in English: short parts, with where each one begins and ends.', 'תכין לי פלייליסט של חצי שעה על ביטחון משיעורים בעברית: קטעים קצרים, ואיפה כל אחד מתחיל ונגמר.') +
+    ask('I’m new to Chassidus and have two hours a week. Plan a month of whole classes on davening for me, the easier ones first.', 'אני חדש בחסידות ויש לי שעתיים בשבוע. תכין לי תוכנית לחודש של שיעורים שלמים על תפילה, מהקל אל הקשה.') +
     ask('Open the notes on this class and tell me which part to hear if I have ten minutes.', 'פתח את הסיכום של השיעור הזה ותגיד לי איזה חלק לשמוע אם יש לי עשר דקות.') +
     `</ul></div><aside class="dl-aside" id="know" aria-label="Good to know">` +
     `<div class="dl-card"><h2>${t('Listen to the class', 'שומעים את השיעור')}</h2><p>${t(
