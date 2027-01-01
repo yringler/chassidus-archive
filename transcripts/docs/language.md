@@ -172,7 +172,9 @@ A talk keeps `genre:niggun` (it is about niggunim and stays on the niggunim mini
 
 **Labels corrected.** A row of `settled_hand.json` with `replace` corrects a label the detectors gave. Rabbi Deitch had 5 recordings labelled English: `cn:59` and `yt:6159` are spoken Hebrew by their transcripts, `cn:49` and `cn:15013` have no transcript and are taken as Hebrew, and `cn:10875`, a farbrengen its source calls English, is English. `yt:8003` is wordless singing. The recordings labelled English of 10 other teachers who rarely teach in it were read too, and are English.
 
-**He does teach in Yiddish**: about 700 of his classes are Yiddish by their own titles or their transcripts.
+**2027-01-01:** seven more, found by reading the transcripts closely: `yt:5207` and `yt:6028` are Hebrew (were English), `yt:6442`, `rid:21780`, `rid:21815`, `rid:21892` and `rid:22562` are English (were Yiddish). [second-pass.md](second-pass.md). A `replace` row now also wins over the two-model rule in `data/lang/` (`build.py` `verdicts_all`), as it already did in the projects' tables.
+
+**Rabbi Deitch does teach in Yiddish**: about 700 of his classes are Yiddish by their own titles or their transcripts.
 
 **Dubbed files.** Six videos had YouTube's machine dub in place of the teacher: `yt:11359` (Indonesian), `yt:11366` (Ukrainian), `yt:11367` and `yt:11370` (Malayalam), `yt:11369` (Japanese), `yt:11371` (Indonesian). They are filed `en`, the language taught. All have the original track since 2026-12-30; their transcripts were made from the dub and have to be made again. Sixteen of Rabbi Dalfin's were dubs too (15 Indonesian, `dr:259858985157` Japanese), replaced the same day; the detectors' answers for them in `data/lang/` are of the dub, so `settled_hand.json` files them `en` ([../../ytchassidus/docs/archive-ingest.md](../../ytchassidus/docs/archive-ingest.md#dubbed-tracks)).
 

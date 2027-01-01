@@ -20,6 +20,7 @@ Also to Google Drive, checking a backup, putting lost files back: [docs/storage.
 | [docs/vast.md](docs/vast.md) | Full transcripts on rented GPUs: measured speed and price per GPU, settings, quality, whether the word times are true, cost and time for the whole archive, spending ledger; the 102 held Yiddish/Hebrew rows settled |
 | [docs/run-from-cloud.md](docs/run-from-cloud.md) | **The bulk run**, from a Claude Code cloud session: the owner's steps and the prompt to paste, what the session does, its limits, how it survives sleeping, what the secret can do |
 | [docs/kaggle-full.md](docs/kaggle-full.md) | **A resync's new classes**, on Kaggle's free GPUs: the same transcripts as the bulk run's, without cost |
+| [docs/second-pass.md](docs/second-pass.md) | **Transcripts that are wrong or unreadable**: which a new run can fix (wrong language) and which it cannot (blank tape, poor sound), how to do it, and the larger models tried |
 | [docs/storage.md](docs/storage.md) | Full transcripts: in R2, publicly readable, not in git (owner, 2026-12-22); backing up, checking and restoring; layout and file format; the order of steps that keeps them safe; sizes and cost |
 | [data/files/README.md](data/files/README.md) | Columns of `data/files/`, the list of transcripts in R2 |
 | [data/README.md](data/README.md) | Columns of `data/lang/`, `data/held_language.jsonl`, `data/pair_language.jsonl`, `data/lang_check.jsonl`, `data/openings/`, the summaries |

@@ -534,7 +534,7 @@
 {"qid": "dr:402747167202", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:404549935125", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:408781961656", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
-{"qid": "dr:408803940476", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "teacher he:6 yi:117 en:1339"}
+{"qid": "dr:408803940476", "spoken_lang": "en", "method": "audio_and_teacher", "conf": "low", "note": "series he:1 en:36"}
 {"qid": "dr:420450784610", "spoken_lang": "he", "method": "transcript_words", "conf": "medium", "note": null}
 {"qid": "dr:424451612559", "spoken_lang": "yi", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "dr:428037439938", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
@@ -975,14 +975,14 @@
 {"qid": "rid:21597", "spoken_lang": "yi", "method": "teacher_language", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:21598", "spoken_lang": "yi", "method": "teacher_language", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:21599", "spoken_lang": "yi", "method": "teacher_language", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
-{"qid": "rid:21780", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
+{"qid": "rid:21780", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "high", "note": "a children's rally; the announcer speaks English, the children say their pesukim", "replace": true}
 {"qid": "rid:21805", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
-{"qid": "rid:21815", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
-{"qid": "rid:21892", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
+{"qid": "rid:21815", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "high", "note": "a children's rally; the announcer speaks English, the children say their pesukim", "replace": true}
+{"qid": "rid:21892", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "high", "note": "a children's rally; the announcer speaks English, the children say their pesukim", "replace": true}
 {"qid": "rid:22329", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:22358", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:22441", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
-{"qid": "rid:22562", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "low", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
+{"qid": "rid:22562", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "high", "note": "English throughout; its title says so too (אורחים - אנגלית)", "replace": true}
 {"qid": "rid:22587", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:22621", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
 {"qid": "rid:22674", "spoken_lang": "yi", "method": "audio_and_teacher", "conf": "medium", "note": "teacher in HM's yi library he:13 yi:5839 en:138"}
@@ -1108,6 +1108,7 @@
 {"qid": "yt:4988", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "medium", "note": ""}
 {"qid": "yt:5076", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "series he:63 yi:2"}
 {"qid": "yt:5077", "spoken_lang": "he", "method": "teacher_language", "conf": "medium", "note": "series he:63 yi:2"}
+{"qid": "yt:5207", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "high", "note": "the Hebrew model writes fluent Hebrew and is sure of it (-0.16); the English model wrote read-out Hebrew in English letters", "replace": true}
 {"qid": "yt:5221", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "yt:5396", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:5394"}
 {"qid": "yt:5458", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:5432"}
@@ -1118,8 +1119,10 @@
 {"qid": "yt:5977", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:5949"}
 {"qid": "yt:6011", "spoken_lang": "he", "method": "transcript_words", "conf": "high", "note": null}
 {"qid": "yt:6012", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:5998"}
+{"qid": "yt:6028", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "high", "note": "the Hebrew model writes fluent Hebrew and is sure of it (-0.17, against -0.69 for the English model)", "replace": true}
 {"qid": "yt:6031", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:13217"}
 {"qid": "yt:6159", "spoken_lang": "he", "method": "transcript_excerpts", "conf": "high", "note": "the Hebrew transcript is fluent spoken Hebrew, the English one is noise", "replace": true}
+{"qid": "yt:6442", "spoken_lang": "en", "method": "transcript_excerpts", "conf": "high", "note": "fluent English in every third that has speech; the Yiddish model wrote English words too", "replace": true}
 {"qid": "yt:6793", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:4827"}
 {"qid": "yt:6794", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:3314"}
 {"qid": "yt:6812", "spoken_lang": "yi", "method": "same_recording", "conf": "high", "note": "rid:3313"}

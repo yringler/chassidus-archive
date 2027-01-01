@@ -40,11 +40,13 @@ MODELS = {
     "he": ("ivrit-ai/whisper-large-v3-turbo-ct2", "he"),
     "yi": ("ivrit-ai/yi-whisper-large-v3-turbo-ct2", "yi"),
     "en": ("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "en"),
-    "he-large": ("ivrit-ai/whisper-large-v3-ct2", "he"),
+    "he-large": ("ivrit-ai/whisper-large-v3-ct2", "he"),      # the slower, fuller models: a second try (docs/second-pass.md)
+    "en-large": ("Systran/faster-whisper-large-v3", "en"),
 }
 # The model revisions everything was measured with: a run asks for exactly these
 REVISIONS = {"he": "72ad623a37947395efcc3933132353790e5a12f5", "yi": "31dd790a4f7aca71b4ed1933142306e094a77a6d",
-             "en": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"}
+             "en": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+             "he-large": "e9ed4a4a98d761b0f617d668303de2c514236c66", "en-large": "edaa852ec7e145841d8ffdb056a99866b5f0a478"}
 EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei Sichos, Hayom Yom, Alter Rebbe, "
              "Mitteler Rebbe, Tzemach Tzedek, Rebbe Maharash, Rebbe Rashab, Frierdiker Rebbe, Torah Ohr, "
              "Likkutei Torah, Hashem, Moshiach.")

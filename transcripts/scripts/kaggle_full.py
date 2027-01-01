@@ -35,6 +35,7 @@ FULL = {**W.DEFAULT_CFG, **CFG}
 RATE = {"media.heichalapp.com": 1.0, "us-east-1.linodeobjects.com": 2.0, "otzerhachassidus.com": 0.5,
         "chassidus.torahlearningtools.com": 10.0, "anchor.fm": 1.0, "audio.zichronos.app": 1.0}
 SPEED = 40                   # audio hours an hour and GPU, on the safe side (docs/bakeoff.md: 46-50 without word times)
+LARGE = 4                    # a -large model takes about this many times as long (an estimate until measured: docs/second-pass.md)
 LONGEST_H = 11
 
 KERNEL = '''"""Written by transcripts/scripts/kaggle_full.py."""
@@ -118,7 +119,12 @@ def rows_of(path):
 
 def need(rows):
     """Hours of a session with two GPUs, as the quota counts them."""
-    return sum((r["dur"] or 3600) * len(r["models"]) for r in rows) / 3600 / SPEED / 2 + 0.2
+    return sum((r["dur"] or 3600) * sum(LARGE if m.endswith("-large") else 1 for m in r["models"]) for r in rows) / 3600 / SPEED / 2 + 0.2
+
+
+def config(rows):
+    """The settings of a run. 16 chunks at a time with a -large model do not fit in a T4's memory."""
+    return {**CFG, "batch": 6} if any(m.endswith("-large") for r in rows for m in r["models"]) else CFG
 
 
 def kernel(rows, run, hours):
@@ -127,7 +133,7 @@ def kernel(rows, run, hours):
         code = f.read()
     given = {"run": run, "queue": rows, "worker": code, "pip": V.PIP, "seconds": int(hours * 3600),
              "repos": {m: [W.MODELS[m][0], W.REVISIONS[m]] for m in models},
-             "plan": {"mode": "bulk", "fetch_threads": 3, "ahead": 6, "configs": [CFG], "host_rate": RATE}}
+             "plan": {"mode": "bulk", "fetch_threads": 3, "ahead": 6, "configs": [config(rows)], "host_rate": RATE}}
     return KERNEL.replace("@@GIVEN@@", base64.b64encode(json.dumps(given).encode()).decode())
 
 
@@ -189,7 +195,7 @@ def collect(a):
             if "err" in r:
                 wrong.append(f"{r['qid']}: {r['err'][:150]}")
             elif (r["qid"], r["model"]) in want:
-                R.check(R.save(a.home, R.record(r, FULL, versions, urls)))
+                R.check(R.save(a.home, R.record(r, {**FULL, **config(rows)}, versions, urls)))
                 got.add((r["qid"], r["model"]))
                 audio += r["dur"]
     print(f"{len(got)} of {len(want)} transcripts, {audio / 3600:.1f} hours of audio in {said['wall_s'] / 3600:.2f} hours")
