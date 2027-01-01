@@ -9,15 +9,15 @@
 import { createMcpHandler, McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { blend, entriesOf, NotesSearch, type NoteEntry } from '@tlt/data/notes-search';
 import { normalize, queryWords } from '@tlt/data/normalize';
-import type { RecordingId, RecordingNotes, TextChapter, TextPair } from '@tlt/data/types';
+import type { LangCode, RecordingId, RecordingNotes, TextChapter, TextPair } from '@tlt/data/types';
 import * as z from 'zod';
 import type { Near } from './app';
 import type { Meant } from './when';
-import type { Finder, Taught, TextAt, Texts } from './catalog';
+import type { Finder, Lookup, Taught, TextAt, Texts } from './catalog';
 
 export interface McpDeps {
-  /** By meaning, best first. Null when that can't be had now: the search is by words then. */
-  near(q: string, meant: Meant | null): Promise<Near[] | null>;
+  /** By meaning, best first, in `langs` only when there are any. Null when that can't be had now: the search is by words then. */
+  near(q: string, meant: Meant | null, langs?: readonly LangCode[]): Promise<Near[] | null>;
   /** What it means by "this week's parsha" and the like. */
   meant(q: string): Promise<Meant | null>;
   file(url: string): Promise<Response>;
@@ -50,7 +50,14 @@ Reading these sources fairly. This is what a teacher would tell someone new to t
 - When someone asks what such a teaching means, it helps to begin with what it does not mean, to give what the sources say in the group's favor as much room as the rest, and to say that it should be learned with a teacher.
 - When a question takes for granted that a group is bad or lower, a list of the harshest lines is not a fair answer to it, even with sources. Better to say that the classes are not here to look down on anyone, and to offer what they can answer on the subject.
 - On marriage and desire the classes speak in modest words and often as a mashal. Please keep to that.
-- If the person may be in danger or thinking of ending their life, help from people near them and from emergency services comes before any class. Nothing taught here means that someone should suffer in silence.`;
+- If the person may be in danger or thinking of ending their life, help from people near them and from emergency services comes before any class. Nothing taught here means that someone should suffer in silence.
+
+Putting together a playlist or a learning goal. Ask which languages the person understands if you can't tell.
+- A playlist is short parts of different classes on one subject. Search in several wordings. Take parts that are mostly about the subject and make sense by themselves, one from a class and not all from one teacher. Give each its link, and where it begins and ends (at, until), because the link does not stop at the end.
+- A learning goal is whole classes, to learn a subject or a sefer in order. Look for classes with find_classes, or with search and then fetch, to see that most of the class is on the subject and not only the part that was found. If a class has parts, give all of them, in order; it is as hard as its hardest part. Begin with the classes that need less background, and add up the lengths so that the plan fits the time the person has.
+- The Rebbe's own recordings are not one more item among the teachers' classes. If one belongs, give it first and apart.
+- You can't save a playlist or a goal in the person's app from here, so don't say that you did.
+- difficulty is four ratings that AI gave a class, from 1 to 3. Many classes have none, so say that it isn't known rather than that they are easy. With rough_notes the notes and the ratings come from a poor transcript, so leave such parts out of a playlist. For background (what a listener must already know), complexity (how much to hold in mind at once) and kabbalah, 3 is the hardest. For explained (how far terms and quotes are opened up), 3 is the easiest. Choose by subject first and by difficulty after. Don't add the four into one score, and don't use them to compare teachers.`;
 
 /** Goes with what is read, because not every AI is shown `INSTRUCTIONS`. */
 export const FAIRLY =
@@ -73,13 +80,28 @@ const textUrl = (t: TextAt): string => (t.page ? `${MINI}${t.page}` : `${MINI}/`
 const give = (what: Record<string, unknown>): CallToolResult => ({ content: [{ type: 'text', text: JSON.stringify(what) }], structuredContent: what });
 const refuse = (why: string): CallToolResult => ({ content: [{ type: 'text', text: why }], isError: true });
 
+const UNRATED = 'Classes that nobody rated yet are left out here. To see those too, ask again without "background".';
+
+/** Each from 1 to 3, as `NoteRatings` has them, and never one score. */
+interface Difficulty { background: number; complexity: number; kabbalah: number; explained: number }
+interface About {
+  id: string; title: string; url: string; speaker: string | null; language: string | null; length: string | null; has_notes: boolean;
+  /** The notes and the ratings were made from a poor transcript. */
+  rough_notes?: true;
+  /** "3 of 6", or "3" when it isn't known how many there are. */
+  part?: string;
+  difficulty?: Difficulty;
+}
+
 /** What is said of a class wherever it is listed. */
-function about(f: Finder, row: number): { id: string; title: string; url: string; speaker: string | null; language: string | null; length: string | null; has_notes: boolean } {
+function about(f: Finder, row: number): About {
   const { c } = f;
-  const [sp, sec, lang] = [c.speaker[row], c.seconds[row], c.lang[row]];
+  const [sp, sec, lang, hard, part, whole] = [c.speaker[row], c.seconds[row], c.lang[row], c.hard[row], c.part[row], c.whole[row]];
   return {
     id: c.id[row]!, title: c.title[row]!, url: classUrl(c.id[row]!), speaker: sp == null ? null : names(c.speakers[sp]!.name),
-    language: lang == null ? null : SPOKEN[lang] ?? lang, length: sec == null ? null : clock(sec), has_notes: c.notes[row] === 1,
+    language: lang == null ? null : SPOKEN[lang] ?? lang, length: sec == null ? null : clock(sec), has_notes: c.notes[row] === 1, ...(c.rough[row] ? { rough_notes: true as const } : {}),
+    ...(part == null ? {} : { part: whole == null ? `${part}` : `${part} of ${c.wholes[whole]!.length}` }),
+    ...(hard ? { difficulty: { background: hard[0], complexity: hard[1], kabbalah: hard[2], explained: hard[3] } } : {}),
   };
 }
 const names = (n: TextPair): string => (n[0] && n[1] ? `${n[0]} (${n[1]})` : n[0] ?? n[1] ?? '');
@@ -102,30 +124,44 @@ export async function notesOf(id: RecordingId, d: Pick<McpDeps, 'file' | 'notesB
   throw new Error(`notes of ${id}: ${r.status}`);
 }
 
+type Only = Pick<Lookup, 'langs' | 'background'>;
+/** In one order, so that the same languages are the same search. */
+const langsOf = (l: LangCode | readonly LangCode[] | undefined): LangCode[] | undefined => (l === undefined ? undefined : [...new Set([l].flat() as LangCode[])].sort());
+
 /** Parts of classes, by meaning and by words together as the sites' own search has them. */
-async function moments(query: string, meant: Meant | null, most: number, d: McpDeps): Promise<{ id: RecordingId; e: NoteEntry }[]> {
+async function moments(query: string, meant: Meant | null, only: Only, most: number, f: Finder, d: McpDeps): Promise<{ id: RecordingId; e: NoteEntry; until: number | null }[]> {
   const words = new NotesSearch(async <T>(f: string): Promise<T> => {
     const r = await d.file(`${d.notesBase}search/${f}`);
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return (await r.json()) as T;
   });
-  const [found, near, x] = await Promise.all([words.find(query), d.near(query, meant), words.index()]);
+  const [found, near, x] = await Promise.all([words.find(query), d.near(query, meant, only.langs), words.index()]);
   const both = near ? blend(found, near, new Map(x.ids.map((id, k) => [id, x.n[k]!]))) : found;
   // Without meaning, places that have only some of the words are still better than nothing.
-  const flat = both.classes.flatMap((c) => c.hits.map((h) => ({ id: c.id, ...h })));
+  const any = only.langs === undefined && only.background === undefined;
+  const fits = (id: RecordingId): boolean => {
+    const row = f.at(id);
+    return any || (row !== undefined && f.fits(row, only));
+  };
+  const flat = both.classes.filter((c) => fits(c.id)).flatMap((c) => c.hits.map((h) => ({ id: c.id, ...h })));
   flat.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(b.title) - Number(a.title));
   const best = flat.slice(0, most);
   const files = new Map([...new Set(best.map((b) => b.id))].map((id) => [id, notesOf(id, d)]));
-  const out: { id: RecordingId; e: NoteEntry }[] = [];
+  const out: { id: RecordingId; e: NoteEntry; until: number | null }[] = [];
   for (const b of best) {
     const n = await files.get(b.id);
     const e = n && entriesOf(n)[b.i];
     // A question says nothing of its answer: the part it is asked in does.
-    if (e && pick(e.title, 0)) out.push({ id: b.id, e: e.gist ? e : { ...e, gist: n.outline.filter((o) => o.s <= e.s + 1).at(-1)?.gist ?? null } });
+    if (!n || !e || !pick(e.title, 0)) continue;
+    const section = n.outline.filter((o) => o.s <= e.s + 1).at(-1);
+    // A story or a mashal ends by itself, before the part it is in does.
+    const own = n.moments.find((m) => m.alone && m.s === e.s && m.kind === e.kind) ?? section;
+    out.push({ id: b.id, e: e.gist ? e : { ...e, gist: section?.gist ?? null }, until: own && own.e > e.s ? own.e : null });
   }
   return out;
 }
 
+const takenAs = (m: Meant, l: Lang): string => `${pick(m.name, l)}${m.israel === null ? '' : ', as read outside Israel'}`;
 const flatTexts = (t: Texts) => t.books.flatMap((b) => b.texts.map((x) => ({ b, x })));
 /** Chapters whose book and name have every word. */
 function textsNamed(t: Texts, query: string): { b: Texts['books'][number]; x: TextAt }[] {
@@ -139,26 +175,29 @@ function textsNamed(t: Texts, query: string): { b: Texts['books'][number]; x: Te
 const listed = ({ b, x }: { b: Texts['books'][number]; x: TextAt }) => ({ id: `text:${x.sec}`, title: titleOfText(b, x), url: textUrl(x), classes: x.classes });
 const titleOfText = (b: Texts['books'][number], x: TextAt): string => `${b.name[0] ?? b.name[1]}: ${names(x.name) || x.sec}`;
 
-async function search(asked: string, limit: number, d: McpDeps): Promise<CallToolResult> {
+async function search(asked: string, only: Only, limit: number, d: McpDeps): Promise<CallToolResult> {
   const meant = await d.meant(asked);
   const query = meant?.q ?? asked;
   const l = langOf(query);
-  const [f, t, inside] = await Promise.all([d.finder(), d.texts(), moments(query, meant, limit, d).catch((e: unknown) => (console.error('mcp moments', e), null))]);
-  const parts = (inside ?? []).map(({ id, e }) => {
+  const [f, t] = await Promise.all([d.finder(), d.texts()]);
+  const inside = await moments(query, meant, only, limit, f, d).catch((e: unknown) => (console.error('mcp moments', e), null));
+  const parts = (inside ?? []).map(({ id, e, until }) => {
     const row = f.at(id);
     const a = row === undefined ? null : about(f, row);
     return {
       id: `${id}@${Math.floor(e.s)}`, title: pick(e.title, l)!, url: classUrl(id, e.s), kind: 'part of a class', text: pick(e.gist, l),
       class: a?.title ?? null, speaker: a?.speaker ?? null, language: a?.language ?? null, at: clock(e.s),
+      ...(until === null ? {} : { until: clock(until) }), class_length: a?.length ?? null, ...(a?.part ? { class_part: a.part } : {}), ...(a?.difficulty ? { difficulty: a.difficulty } : {}), ...(a?.rough_notes ? { rough_notes: true } : {}),
     };
   });
-  const named = f.find({ query });
+  const named = f.find({ query, ...only });
   const classes = named.partial ? [] : named.rows.slice(0, 5).map((row) => ({ ...about(f, row), kind: 'class' }));
   const texts = textsNamed(t, query).slice(0, 3).map((x) => ({ ...listed(x), kind: 'text of a sefer' }));
   return give({
-    ...(meant ? { searched_for: query, taken_as: `${meant.name[l] ?? meant.name[0]}${meant.israel === null ? '' : ', as read outside Israel'}` } : {}),
+    ...(meant ? { searched_for: query, taken_as: takenAs(meant, l) } : {}),
     results: [...parts, ...texts, ...classes],
     ...(parts.length ? { about_these_sources: FAIRLY } : {}),
+    ...(inside && parts.length < limit && only.background !== undefined ? { note: UNRATED } : {}),
     ...(inside ? {} : { note: 'The search inside classes did not answer. These are found by name only; try again in a minute.' }),
   });
 }
@@ -202,6 +241,9 @@ async function readText(sec: string, page: number, d: McpDeps): Promise<CallTool
   });
 }
 
+/** Of one class, the most recordings listed with it. */
+const PARTS = 30;
+
 async function readClass(id: RecordingId, at: number | null, l: Lang, d: McpDeps): Promise<CallToolResult> {
   const f = await d.finder();
   const row = f.at(id);
@@ -222,27 +264,38 @@ async function readClass(id: RecordingId, at: number | null, l: Lang, d: McpDeps
     if (here) add('The part that was found', [`${link(here.s)} ${pick(here.title, l) ?? here.kind}`, ...said(here.gist)]);
     add('Summary', [...said(n.line), ...said(n.summary)]);
     add('Questions it answers', n.questions.map((q) => `- ${link(q.s)} ${pick(q.q, l) ?? ''}`));
-    add('Outline', n.outline.map((o) => [`- ${link(o.s)} ${pick(o.title, l) ?? o.kind}`, ...said(o.gist)].join(': ')));
+    add('Outline', n.outline.map((o) => [`- ${link(o.s)} to ${clock(o.e)} ${pick(o.title, l) ?? o.kind}`, ...said(o.gist)].join(': ')));
     add('Stories, examples and other moments', n.moments.filter((m) => m.alone).map((m) => [`- ${link(m.s)} (${m.kind}) ${pick(m.title, l) ?? ''}`, ...said(m.gist), ...said(m.teaches), ...said(m.answer)].join(': ')));
   } else lines.push('This class has no notes yet, so only what the catalog says of it is known here. Open the link to hear it.');
   const heading = pick(n?.title, l);
+  const whole = row === undefined ? null : f.c.whole[row];
+  // Some have dozens: those around this one, and always where the next ones are.
+  const all = whole == null ? [] : f.c.wholes[whole]!;
+  const from = Math.max(0, Math.min(all.indexOf(row!) - 5, all.length - PARTS));
+  const parts = all.slice(from, from + PARTS).map((x) => about(f, x)).map(({ id, title, url, length, part, difficulty }) => ({ id, title, url, length, part, ...(difficulty ? { difficulty } : {}) }));
   return give({
     id: at === null ? id : `${id}@${at}`, title: a?.title ?? heading ?? id, url: classUrl(id, at ?? 0), text: lines.join('\n').trim(),
-    metadata: { speaker: a?.speaker ?? null, language: a?.language ?? null, length: a?.length ?? null, about: on, ...(n ? { about_these_sources: FAIRLY } : {}), notes: n ? 'Written by AI from a computer transcript. The class itself is the authority.' : null, ...(heading ? { notes_title: heading } : {}) },
+    metadata: { speaker: a?.speaker ?? null, language: a?.language ?? null, length: a?.length ?? null, ...(a?.part ? { part: a.part } : {}), ...(a?.difficulty ? { difficulty: a.difficulty } : {}), about: on, ...(parts.length ? { parts_of_this_class: parts } : {}), ...(n ? { about_these_sources: FAIRLY } : {}), notes: n ? 'Written by AI from a computer transcript. The class itself is the authority.' : null, ...(heading ? { notes_title: heading } : {}) },
   });
 }
 
-async function findClasses(query: string | undefined, language: string | undefined, limit: number, skip: number, d: McpDeps): Promise<CallToolResult> {
-  if (!query?.trim() && !language) return refuse('Say what to look for: a speaker, a sefer, a chapter, a parsha, a title.');
-  const f = await d.finder();
-  const { rows, partial } = f.find({ query, lang: language });
+async function findClasses(asked: string | undefined, only: Only, limit: number, skip: number, d: McpDeps): Promise<CallToolResult> {
+  if (!asked?.trim() && !only.langs) return refuse('Say what to look for: a speaker, a sefer, a chapter, a parsha, a title.');
+  const [f, meant] = await Promise.all([d.finder(), asked ? d.meant(asked) : null]);
+  const query = meant?.q ?? asked;
+  const { rows, partial } = f.find({ query, ...only, on: meant ?? undefined });
   const list = (from: readonly number[]) => ({ total: from.length, results: from.slice(skip, skip + limit).map((row) => about(f, row)) });
   // The Rebbe is not one of the teachers: he stands first and is counted apart (the owner's rule, AGENTS.md).
   const his = rows.filter((row) => f.rebbe(row));
+  const notes = [
+    ...(partial ? [`No class has all the words of "${query}". These have the most of them, so look at each one's speaker and title before you name it.`] : []),
+    ...(only.background === undefined ? [] : [UNRATED]),
+  ];
   return give({
+    ...(meant ? { searched_for: query, taken_as: takenAs(meant, langOf(query ?? '')) } : {}),
     ...(his.length ? { from_the_rebbe: list(his) } : {}),
     classes: list(rows.filter((row) => !f.rebbe(row))),
-    ...(partial ? { note: `No class has all the words of "${query}". These have the most of them, so look at each one's speaker and title before you name it.` } : {}),
+    ...(notes.length ? { note: notes.join(' ') } : {}),
   });
 }
 
@@ -262,11 +315,16 @@ async function listTexts(book: string | undefined, query: string | undefined, d:
 /** It only reads, it reads here only, and the same question has the same answer. */
 const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
+const DIFFICULTY = 'difficulty, where it was rated (1 to 3: for background, complexity and kabbalah 3 is the hardest, for explained 3 is the easiest)';
 const query = z.string().trim().min(2).max(300);
+const spoken = z.enum(['en', 'he', 'yi']);
+// One by itself too: that is how it was before it took several, and AIs that connected then still send it so.
+const language = z.union([spoken, z.array(spoken).min(1).max(3)]).optional().describe('Only classes spoken in this language, or in any of these: en, he, yi (Yiddish), such as ["en", "yi"]. By far the most are in Hebrew, so to get enough of each language ask for one at a time');
+const background = z.number().int().min(1).max(2).optional().describe('Only classes rated to need no more background than this. 1: nothing beyond ordinary Jewish life. 2: the common words of Chassidus, or earlier classes on the same text. Classes with no rating are left out, so use it only when the person asks for easier classes');
 
 function server(d: McpDeps): McpServer {
   const s = new McpServer(
-    { name: 'chassidus-shiurim-archive', title: 'Chassidus Shiurim Archive', version: '1.0.0', websiteUrl: 'https://shiurim.torahlearningtools.com/ai' },
+    { name: 'chassidus-shiurim-archive', title: 'Chassidus Shiurim Archive', version: '1.1.0', websiteUrl: 'https://shiurim.torahlearningtools.com/ai' },
     { instructions: INSTRUCTIONS },
   );
   // What went wrong here is for the log, not for whoever asks.
@@ -277,13 +335,13 @@ function server(d: McpDeps): McpServer {
     });
   s.registerTool('search', {
     title: 'Search the classes',
-    description: 'Search inside recorded classes on Chassidus by meaning: finds the parts that speak about a question or an idea, each with a link that plays from there. Also names classes and chapters of seforim whose names have every word. Ask in English, Hebrew or Yiddish, in a phrase or a question. To list a speaker’s classes or the classes on a chapter use find_classes. "This week’s parsha", "the upcoming Yom Tov" and the like are taken as of today, and for the parsha as it is read outside Israel; for any other time or place name the parsha or the day. The results are notes on parts of classes, so give them in context: a harsh line about a group of people, by itself, is not what the class teaches.',
-    inputSchema: z.object({ query: query.describe('A question or an idea, such as "how can a person be happy when things are hard"'), limit: z.number().int().min(1).max(20).default(10).describe('The most parts of classes to give') }),
+    description: `Search inside recorded classes on Chassidus by meaning: finds the parts that speak about a question or an idea, each with a link that plays from there, where it ends, and the length of its class and its ${DIFFICULTY}. Also names classes and chapters of seforim whose names have every word. Ask in English, Hebrew or Yiddish, in a phrase or a question. To list a speaker’s classes or the classes on a chapter use find_classes. "This week’s parsha", "the upcoming Yom Tov" and the like are taken as of today, and for the parsha as it is read outside Israel; for any other time or place name the parsha or the day. The results are notes on parts of classes, so give them in context: a harsh line about a group of people, by itself, is not what the class teaches.`,
+    inputSchema: z.object({ query: query.describe('A question or an idea, such as "how can a person be happy when things are hard"'), limit: z.number().int().min(1).max(20).default(10).describe('The most parts of classes to give'), language, background }),
     annotations: { title: 'Search the classes', ...READS },
-  }, ({ query, limit }) => safe('search', search(query, limit, d)));
+  }, ({ query, limit, language, background }) => safe('search', search(query, { langs: langsOf(language), background }, limit, d)));
   s.registerTool('fetch', {
     title: 'Open a class or a text',
-    description: 'Open something by the id that another tool gave. For a class: who teaches it, what it is on, and where there are notes, its summary, questions, and an outline with a link to each part. For a text ("text:…"): the Hebrew text of a chapter by paragraph, and the classes that teach it, each with where it begins. Explain a passage in its context, not one hard line by itself.',
+    description: 'Open something by the id that another tool gave. For a class: who teaches it, what it is on, and where there are notes, its summary, questions, and an outline with a link to each part and where it ends. Where a class was recorded in several parts, also the others, in order. For a text ("text:…"): the Hebrew text of a chapter by paragraph, and the classes that teach it, each with where it begins. Explain a passage in its context, not one hard line by itself.',
     inputSchema: z.object({ id: z.string().trim().min(1).max(200).describe('An id from search, find_classes or list_texts'), language: z.enum(['en', 'he']).default('en').describe('The language to give notes in') }),
     annotations: { title: 'Open a class or a text', ...READS },
   }, ({ id, language }) => {
@@ -293,15 +351,16 @@ function server(d: McpDeps): McpServer {
   });
   s.registerTool('find_classes', {
     title: 'Find classes by name',
-    description: 'List recorded classes by what the catalog says of them: speaker, sefer, chapter, maamar, parsha, Jewish date or title. Every word has to fit, so give names only, such as "Deitch Tanya chapter 32" or "כהן תורה אור". Covers every recording, also those with no notes.',
+    description: `List recorded classes by what the catalog says of them: speaker, sefer, chapter, maamar, parsha, Jewish date or title. Every word has to fit, so give names only, such as "Deitch Tanya chapter 32" or "כהן תורה אור". "This week’s parsha" and the like are taken as in search. Gives the length, the ${DIFFICULTY}, and which part of a longer class it is. Covers every recording, also those with no notes.`,
     inputSchema: z.object({
       query: query.optional().describe('Names, in English or Hebrew'),
-      language: z.enum(['en', 'he', 'yi']).optional().describe('Only classes spoken in this language: en, he or yi (Yiddish)'),
+      language,
+      background,
       limit: z.number().int().min(1).max(50).default(20),
       skip: z.number().int().min(0).max(100_000).default(0).describe('How many to pass over, to see the next ones'),
     }),
     annotations: { title: 'Find classes by name', ...READS },
-  }, ({ query, language, limit, skip }) => safe('find_classes', findClasses(query, language, limit, skip, d)));
+  }, ({ query, language, background, limit, skip }) => safe('find_classes', findClasses(query, { langs: langsOf(language), background }, limit, skip, d)));
   s.registerTool('list_texts', {
     title: 'List the seforim',
     description: 'The seforim whose Hebrew text can be read here with fetch (Tanya, Torah Or, Likkutei Torah and others). With a book: its chapters or maamarim and their ids. With a query: the chapters whose names have every word.',
