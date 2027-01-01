@@ -57,6 +57,7 @@ Putting together a playlist or a learning goal. Ask which languages the person u
 - A learning goal is whole classes, to learn a subject or a sefer in order. Look for classes with find_classes, or with search and then fetch, to see that most of the class is on the subject and not only the part that was found. If a class has parts, give all of them, in order; it is as hard as its hardest part. Begin with the classes that need less background, and add up the lengths so that the plan fits the time the person has.
 - The Rebbe's own recordings are not one more item among the teachers' classes. If one belongs, give it first and apart.
 - You can't save a playlist or a goal in the person's app from here, so don't say that you did.
+- If you find fewer than 3 good ones, say so and say why, give the ones that are good, and don't fill up with classes that don't fit. If find_classes has many on the subject but few with has_notes or difficulty, the notes are still being made and there will be more to work with later. If it has few too, the archive may not have much on this subject. Then offer what could find more: harder classes, another language they understand, or a broader subject.
 - difficulty is four ratings that AI gave a class, from 1 to 3. Many classes have none, so say that it isn't known rather than that they are easy. With rough_notes the notes and the ratings come from a poor transcript, so leave such parts out of a playlist. For background (what a listener must already know), complexity (how much to hold in mind at once) and kabbalah, 3 is the hardest. For explained (how far terms and quotes are opened up), 3 is the easiest. Choose by subject first and by difficulty after. Don't add the four into one score, and don't use them to compare teachers.`;
 
 /** Goes with what is read, because not every AI is shown `INSTRUCTIONS`. */
@@ -81,6 +82,13 @@ const give = (what: Record<string, unknown>): CallToolResult => ({ content: [{ t
 const refuse = (why: string): CallToolResult => ({ content: [{ type: 'text', text: why }], isError: true });
 
 const UNRATED = 'Classes that nobody rated yet are left out here. To see those too, ask again without "background".';
+
+/** Fewer than this is too few for a playlist or a goal, and the person should hear why (the owner's rule). */
+const FEW = 3;
+const SPARSE = 'Little was found. Tell the person so, and why, and don’t fill up with what doesn’t fit. Notes are still being made from the transcripts, so many classes can’t be searched inside yet; or the archive may not have much on this. find_classes shows which: it covers every class, and has_notes says whether one has notes yet.';
+/** What the person could allow, to have more: only what this search left out. */
+const widen = (only: Only): string =>
+  `Offer to try again with ${[...(only.background === undefined ? [] : ['harder classes']), ...(only.langs && only.langs.length < 3 ? ['more languages, if they understand others'] : []), 'a broader subject'].join(', or ')}.`;
 
 /** Each from 1 to 3, as `NoteRatings` has them, and never one score. */
 interface Difficulty { background: number; complexity: number; kabbalah: number; explained: number }
@@ -192,12 +200,15 @@ async function search(asked: string, only: Only, limit: number, d: McpDeps): Pro
   });
   const named = f.find({ query, ...only });
   const classes = named.partial ? [] : named.rows.slice(0, 5).map((row) => ({ ...about(f, row), kind: 'class' }));
+  const notes = inside
+    ? [...(parts.length < Math.min(FEW, limit) ? [SPARSE, widen(only)] : []), ...(parts.length < limit && only.background !== undefined ? [UNRATED] : [])]
+    : [];
   const texts = textsNamed(t, query).slice(0, 3).map((x) => ({ ...listed(x), kind: 'text of a sefer' }));
   return give({
     ...(meant ? { searched_for: query, taken_as: takenAs(meant, l) } : {}),
     results: [...parts, ...texts, ...classes],
     ...(parts.length ? { about_these_sources: FAIRLY } : {}),
-    ...(inside && parts.length < limit && only.background !== undefined ? { note: UNRATED } : {}),
+    ...(notes.length ? { note: notes.join(' ') } : {}),
     ...(inside ? {} : { note: 'The search inside classes did not answer. These are found by name only; try again in a minute.' }),
   });
 }

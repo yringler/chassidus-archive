@@ -194,6 +194,17 @@ describe('/mcp', () => {
     expect((await call('search', { query: 'glad', background: 3 })).error).toBeTruthy();
   });
 
+  it('search says why there is little when it finds fewer than three parts', async () => {
+    const { call } = await connect();
+    const note = async (over: Record<string, unknown>): Promise<string | undefined> => (await call('search', { query: 'glad', ...over })).body['note'];
+    expect(await note({ language: 'en' })).toContain('Notes are still being made');
+    expect(await note({ language: 'en' })).not.toContain('nobody rated');
+    expect(await note({ language: 'en' })).toContain('try again with more languages, if they understand others, or a broader subject.');
+    expect(await note({ language: ['en', 'he', 'yi'], background: 1 })).toContain('try again with harder classes, or a broader subject.');
+    // One was asked for and one was found: that isn't little.
+    expect(await note({ limit: 1 })).toBeUndefined();
+  });
+
   it('asks the index for the language, and keeps each language’s results apart', async () => {
     const asked = vi.fn(async (..._: unknown[]) => ({ matches: [] }));
     const { call } = await connect(setup({ INDEX: { query: asked } as unknown as Env['INDEX'] }));
