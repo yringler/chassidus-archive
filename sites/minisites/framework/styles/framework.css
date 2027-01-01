@@ -257,6 +257,10 @@
 :where(.ms-card-sub) { margin: 0.2em 0 var(--wa-space-s); color: var(--wa-color-text-quiet); }
 :where(.ms-card-part) { margin: 0 0 var(--wa-space-2xs); }
 :where(.ms-card-whole) { margin: 0 0 var(--wa-space-s); }
+.ms-aid-ai { display: inline-block; margin-inline-start: 0.5em; padding: 0 0.4em; border: 1px solid currentColor; border-radius: 4px; font-size: 0.72em; font-weight: 600; line-height: 1.5; vertical-align: 0.1em; }
+:where(.ms-brief) { margin-block: 0 var(--wa-space-m); padding-inline-start: var(--wa-space-s); border-inline-start: 3px solid var(--wa-color-brand-border-normal); }
+:where(.ms-brief h3, .ms-brief p) { margin: 0 0 var(--wa-space-2xs); font-size: var(--wa-font-size-s); }
+:where(.ms-brief .ms-brief-t) { font-weight: bold; font-size: var(--wa-font-size-m); }
 :where(.ms-portion) { margin-block-end: var(--wa-space-s); }
 :where(.ms-portion-h) { font-size: var(--wa-font-size-m); margin: var(--wa-space-xs) 0; }
 

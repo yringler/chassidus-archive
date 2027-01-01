@@ -34,7 +34,7 @@ The words are in `notice()` in `packages/ui/src/notes.ts`, English and Hebrew. N
 | Search at the right second | **built**: 3 best moments on `/search`, then a link to all of them | **built, its home**: `/search?q=` ([below](#search)) | no |
 | Stories | on the recording page only | **built**: `/stories/told`, one story at a time ([below](#stories)) | link on sippurim's home and on `/study-aids/` |
 | Teachers side by side on one passage | link on the maamar's page | link from the player | **built**: maamarim, `/m/<key>/passages/` ([below](#teachers-side-by-side)); later a chapter of Tanya |
-| Today's Tanya in three lines | no | later: Today | later: yomi |
+| Today's Tanya in three lines. In English, the day's English class; in Hebrew, a Hebrew class on the same portion ([portion.he](data-layer.md#tanya-yomi)) | no | Today, on the day's portion (`views/today/Brief.svelte`) | yomi, on the Tanya card of each day (`today` module, `brief`) |
 | English notes on Yiddish classes | link under the card | link from the player | home: `/reb-yoel/notes/` |
 | Follow along with the text | link on the chapter's page and on the recording's | link from the player | **built**, home: `/tanya/<part>/<chapter>/text/`, `?with=<id>` for one class |
 | Study guides | **built**: link on the maamar's page and on the recording's | link from the player | **built**, home: the teacher's own site, `/<site>/guides/<series>/`; else the series' site |

@@ -335,9 +335,10 @@ export const SearchEntityC = union(
   obj({ k: lit('series'), id: str, ...entityBase }),
 );
 
+const tanyaClass = obj({ o: int, s: int, e: int });
 const reading = nul(obj({
   label: bilingual, sids: arr(str), halachos: arr(obj({ he: str, en: str, chapters: arr(int), label_he: str })), brief: bilingual,
-  portion: obj({ cycle: lit('regular', 'leap'), cycle_year: int, tyid: int, cal: arr(str), chapters: arr(tanyaChapter), r: arr(int) }),
+  portion: obj({ cycle: lit('regular', 'leap'), cycle_year: int, tyid: int, cal: arr(str), chapters: arr(tanyaChapter), r: arr(int), he: tanyaClass }, ['he']),
 }, ['halachos', 'brief', 'portion']));
 const luachEvent = obj({
   desc: str, he: str, cat: str, chag: bool, erev: bool, day: nul(int), only: nul(lit('diaspora', 'israel')), sid: nul(str),
@@ -353,8 +354,8 @@ export const LuachC = obj({
 
 export const TanyaYomiC = obj({
   portions: arr(obj({
-    tyid: int, cycle: lit('regular', 'leap'), ord: int, cal: arr(str), from: str, until: nul(str), chapters: arr(tanyaChapter), r: arr(int),
-  })),
+    tyid: int, cycle: lit('regular', 'leap'), ord: int, cal: arr(str), from: str, until: nul(str), chapters: arr(tanyaChapter), r: arr(int), he: tanyaClass,
+  }, ['he'])),
   by_sid: rec(arr(int)),
 });
 

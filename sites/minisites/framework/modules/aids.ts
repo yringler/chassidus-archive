@@ -36,7 +36,6 @@ const CSS = '.ms-aids{list-style:none;margin:0 0 var(--wa-space-s);padding:0;max
   + '.ms-aids a::after{content:"›";grid-area:1/2/span 2;font-size:1.4em;line-height:1;color:var(--wa-color-text-quiet)}[dir=rtl] .ms-aids a::after{scale:-1 1}'
   + '.ms-aid-n{grid-column:1;font-weight:700;color:var(--wa-color-text-link)}.ms-aids a:hover .ms-aid-n{text-decoration:underline}'
   + '.ms-aid-l{grid-column:1;font-size:var(--wa-font-size-s);line-height:1.35;color:var(--wa-color-text-quiet)}'
-  + '.ms-aid-ai{display:inline-block;margin-inline-start:.5em;padding:0 .4em;border:1px solid currentColor;border-radius:4px;font-size:.72em;font-weight:600;line-height:1.5;vertical-align:.1em}'
   + '@media(max-width:40rem){.ms-aid-w{display:none}}';
 
 /** An aid and, on a page of many subjects, the name of the one it is for. */

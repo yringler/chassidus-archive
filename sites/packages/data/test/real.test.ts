@@ -196,6 +196,8 @@ describe.skipIf(!haveData)('the real build', () => {
     const ty = j<TanyaYomi>(DATA_FILES.tanyaYomi);
     expect(ty.portions.length).toBe(744);
     expect(ty.portions.every((p) => p.r.length > 0)).toBe(true);
+    // a Hebrew class on every portion whose text is in the data; the eight others are the title page, the Approbation and the Foreword
+    expect(ty.portions.filter((p) => !p.he).every((p) => /Title Page|Approbation|Foreword/.test(p.from))).toBe(true);
     const luach = j<Luach>(DATA_FILES.luach);
     const day = (d: string) => luach.days.find((x) => x.d === d)?.learning.tanya;
     // 30 Kislev 5787: the cycle begun 19 Kislev 5787, a leap year; LA 4:2 -> 4:5

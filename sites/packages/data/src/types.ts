@@ -1638,6 +1638,9 @@ export interface TanyaYomi {
   by_sid: Record<Sid, number[]>;
 }
 
+/** A class on a day's portion, and the seconds from which to which it is on it. */
+export interface TanyaYomiClass { o: Ordinal; s: number; e: number }
+
 export interface TanyaYomiPortion {
   /** 1000 × cycle number (1 regular, 2 leap) + `ord`; + 500 + `ord` of the 29th for a 29+30 portion. */
   tyid: number;
@@ -1653,6 +1656,8 @@ export interface TanyaYomiPortion {
   chapters: TanyaChapter[];
   /** The daily-Tanya recordings of the portion (both languages), ordinals ascending. */
   r: Ordinal[];
+  /** For a Hebrew reader: a Hebrew class that reads the portion, since the daily series has none (`tanya-class.ts`). Absent when there is none. */
+  he?: TanyaYomiClass;
 }
 
 /** `DailyReading.portion` (Tanya only): the day's Tanya Yomi portion in the data's terms. */
@@ -1673,6 +1678,8 @@ export interface LuachTanyaPortion {
   chapters: TanyaChapter[];
   /** The day's own daily-Tanya recordings (ordinals): `TanyaYomiPortion.r`. */
   r: Ordinal[];
+  /** `TanyaYomiPortion.he`. */
+  he?: TanyaYomiClass;
 }
 
 /** `RecordingDetail.hm_event`: unified `recordings.hm_event` as is (`../unified/data/README.md`). */

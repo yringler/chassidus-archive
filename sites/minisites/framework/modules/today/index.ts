@@ -9,6 +9,7 @@
  *                                  those of the page day's Tanya Yomi cycle, the luach's
  *                                  `learning.tanya.portion.cycle` (DayCopy.tanya_cycle; never the
  *                                  date's own leap year). No cycle known: every row stays)
+ *             brief?: true,       (the title and line of each class's AI notes, above the rows)
  *             chapters?: { href: { <work sid>: "/<site>/<path>/:n/" } } }]
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
  *   match "learning:tanya" = rows on the chapter(s) the day's Tanya portion covers (section ∈ sids:
@@ -29,17 +30,19 @@
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
-import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, Sid } from '@tlt/data/types';
+import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, RecordingNotes, Sid, TextPair } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
-import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { bi, esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
+import { briefOf, NOTES_WORDS, notice } from '@tlt/ui/notes';
 import { STRINGS } from '../../shared/i18n';
-import { hours, num } from '../../shared/format';
+import { AI_TAG } from '../aids';
+import { clock, hours, num } from '../../shared/format';
 import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, todayBoxHtml, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { archiveSubjectUrl, chapterName, cycleHtml, partHtml, subjectCount, workOf } from '../tanya';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
-interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match'; chapters?: { href: Record<string, string> } }
+interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match'; brief?: boolean; chapters?: { href: Record<string, string> } }
 type Kind = 'day' | 'parsha' | 'occasion';
 const VAR: Record<Kind, string> = { day: ':cal', parsha: ':parsha', occasion: ':occ' };
 
@@ -151,6 +154,42 @@ function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilin
 /** Rows of a card's first language run shown open on a day page. */
 const OPEN_RUN = 2;
 
+/**
+ * The classes of a card with `brief: true` in a few lines: the title and the one line of each one's AI notes, its teacher and a
+ * link that plays it, with the notice. All are fields of the notes (`briefOf`); a class without them has none. A reader in Hebrew
+ * gets a Hebrew class instead, when the portion has one (`portion.he`), from where it comes to the portion; until its notes are
+ * there, the class without the lines. Never another language's class as if it were Hebrew.
+ */
+function briefHtml(ctx: SiteCtx, rows: RecordingDetail[], portion: LuachTanyaPortion | null | undefined): string {
+  const notesOf = (r: RecordingDetail): RecordingNotes | null => (ctx.model.notes.has(r.id) ? ctx.model.note(r.id) : null);
+  const text = (b: { title: TextPair; line: TextPair }): string => `<div data-ai-text data-ai-part><p class="ms-brief-t">${bi(...b.title)}</p><p>${bi(...b.line)}</p></div>`;
+  const head = `<h3 data-ai-part>${bi(...NOTES_WORDS.brief)} ${AI_TAG}</h3>`;
+  const said = (rough: boolean): string => `<p class="ms-note" data-ai-part>${bi(...notice({ map: false, rough }).short)} <a href="https://${esc(ctx.model.site.sites.archive.host)}/about#ai-notes">${bi(...NOTES_WORDS.about)}</a></p>`;
+  const play = (r: RecordingDetail, s: number, words: readonly [string, string]): string =>
+    `<a href="${esc(ctx.archiveUrl(r.id))}?t=${s}" data-ms-seek="${s}" data-ms-for="${esc(r.id)}"><span aria-hidden="true">▶</span> ${bi(...words)}</a>`;
+  const sep = '<span class="ms-sep" aria-hidden="true">·</span>';
+
+  const daily = rows.flatMap((r) => {
+    const n = notesOf(r);
+    const b = n && briefOf(n);
+    return n && b ? [{ r, b, rough: n.rough }] : [];
+  });
+  // Its own play link: the first row under the text is often another class.
+  const one = ({ r, b }: (typeof daily)[number]): string =>
+    `${text(b)}<p>${play(r, 0, NOTES_WORDS.hear)} ${r.speaker_id === null ? '' : `${sep} ${ctx.speakerHtml(r.speaker_id)} `}${sep} <bdi dir="ltr">${clock(r.duration_s)}</bdi></p>`;
+  const en = daily.length ? `<div class="ms-brief ui-en" data-ai-part>${head}${daily.map(one).join('')}${said(daily.some((x) => x.rough))}</div>` : '';
+
+  const at = portion?.he;
+  const r = at && ctx.model.rows[at.o];
+  if (!at || !r) return en;
+  const n = notesOf(r);
+  const b = n && briefOf(n, at, r.duration_s);
+  // The class is not one of the day's own, so "Play all" passes it by (`data-ms-aside`); its row is here to be played.
+  return `${en}<div class="ms-brief ui-he" lang="he" dir="rtl" data-ms-aside>${n && b ? `${head}${text(b)}` : `<h3>${bi(...NOTES_WORDS.hebrew)}</h3>`}`
+    // The row plays it from its start; the link is for a portion that comes later in it.
+    + `${at.s ? `<p>${play(r, at.s, NOTES_WORDS.hearPortion)}</p>` : ''}${ctx.list([r], { toolbar: false })}${n && b ? said(n.rough) : ''}</div>`;
+}
+
 function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
   const { c, label } = pc;
   const cyc = ctx.env.cycle;
@@ -178,13 +217,14 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   }
   const missing = first ? pc.missing : [];
   const por = first && pc.portion ? portionHtml(ctx, c, pc.portion) : '';
+  const brief = first && c.brief ? briefHtml(ctx, pc.runs.flatMap((r) => r.rows), pc.portion) : '';
   if (!body && !missing.length && !por) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
   const lab = (label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '') + (pc.at && !cont ? `<p class="ms-card-at">${pc.at}</p>` : '');
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
   const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
-  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${body}${miss}</section>`;
+  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${brief}${body}${miss}</section>`;
 }
 
 /**

@@ -17,6 +17,7 @@ import {
   type Luach,
   type Manifest,
   type NotesIndex,
+  type RecordingNotes,
   type PassagesFile,
   type PiecePassages,
   type Piece,
@@ -62,6 +63,8 @@ export interface Model {
   policy: AudioPolicy;
   /** Recordings with class notes, and the parts in each outline (`dist/notes/v1/index.json`); empty while none are published. */
   notes: ReadonlyMap<string, number>;
+  /** One class's notes (`dist/notes/v1/<id>.json`), read when asked for; null when it has none. */
+  note: (id: string) => RecordingNotes | null;
   /** The maamarim with a list of passages, by the key in their page's address (`dist/notes/v1/passages.json`). */
   passages: ReadonlyMap<string, PiecePassages>;
 }
@@ -113,6 +116,10 @@ export function loadModel(dir: string): Model {
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
     // The notes lie beside the data they were built with: dist/notes/v1 for dist/data/v1.
     notes: existsSync(notes) ? new Map(Object.entries(json<NotesIndex>(notes).parts)) : new Map<string, number>(),
+    note: (id) => {
+      const f = join(dir, '../../notes/v1', `${id}.json`);
+      return existsSync(f) ? json<RecordingNotes>(f) : null;
+    },
     passages: new Map((existsSync(passages) ? json<PassagesFile>(passages) : []).map((p) => [p.piece, p])),
     policy: json<AudioPolicy>(join(CONFIG_DIR, 'audio-policy.json')),
   };
