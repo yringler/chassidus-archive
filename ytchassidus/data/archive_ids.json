@@ -193,7 +193,7 @@
  "spoken_lang_method":{
   "archive_match":237,
   "audio_and_teacher":2,
-  "audio_lid":7200,
+  "audio_lid":7199,
   "audio_lid_v3":76,
   "audio_tiebreak":1282,
   "chasidut_match":1086,
@@ -201,29 +201,29 @@
   "playlist_map":17,
   "same_recording":39,
   "series_majority":43,
-  "speaker_majority":87,
+  "speaker_majority":86,
   "teacher_language":17,
   "text_language_word":1676,
-  "transcript_excerpts":30,
-  "transcript_he_yi":152,
+  "transcript_excerpts":33,
+  "transcript_he_yi":151,
   "transcript_read":47,
   "transcript_words":21,
   "youtube_de_nl":706,
   "youtube_en_latin_title":64
  },
  "spoken_lang":{
-  "en":2022,
-  "he":4020,
+  "en":2021,
+  "he":4022,
   "none":10,
-  "yi":6740
+  "yi":6739
  },
  "spoken_lang_audio":{
-  "audio_new":2733,
+  "audio_new":2732,
   "audio_override":267,
-  "audio_same":5805,
+  "audio_same":5804,
   "niggun":10,
-  "open":3916,
-  "settled":61
+  "open":3915,
+  "settled":64
  },
  "lang_check_text_vs_youtube":{
   "yi:nl":403,

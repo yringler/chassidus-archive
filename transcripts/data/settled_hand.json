@@ -144,6 +144,13 @@
   {"qid": "yt:11604", "lang": null, "conf": "high", "note": "a song"},
   {"qid": "yt:12206", "lang": null, "conf": "high", "note": "a song"},
   {"qid": "yt:12238", "lang": null, "conf": "high", "note": "a song"},
-  {"qid": "dr:462270390789", "lang": null, "conf": "high", "note": "a song"}
+  {"qid": "dr:462270390789", "lang": null, "conf": "high", "note": "a song"},
+  {"qid": "rid:21780", "lang": "en", "conf": "high", "replace": true, "note": "a children's rally; the announcer speaks English, the children say their pesukim"},
+  {"qid": "rid:21815", "lang": "en", "conf": "high", "replace": true, "note": "a children's rally; the announcer speaks English, the children say their pesukim"},
+  {"qid": "rid:21892", "lang": "en", "conf": "high", "replace": true, "note": "a children's rally; the announcer speaks English, the children say their pesukim"},
+  {"qid": "rid:22562", "lang": "en", "conf": "high", "replace": true, "note": "English throughout; its title says so too (אורחים - אנגלית)"},
+  {"qid": "yt:5207", "lang": "he", "conf": "high", "replace": true, "note": "the Hebrew model writes fluent Hebrew and is sure of it (-0.16); the English model wrote read-out Hebrew in English letters"},
+  {"qid": "yt:6442", "lang": "en", "conf": "high", "replace": true, "note": "fluent English in every third that has speech; the Yiddish model wrote English words too"},
+  {"qid": "yt:6028", "lang": "he", "conf": "high", "replace": true, "note": "the Hebrew model writes fluent Hebrew and is sure of it (-0.17, against -0.69 for the English model)"}
  ]
 }

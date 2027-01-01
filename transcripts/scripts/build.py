@@ -100,7 +100,7 @@ def checked_verdicts():
                 for r in map(json.loads, f) if r["verdict"] in ("yi", "mix")}
 
 
-def settled_verdicts():
+def settled_verdicts(only_replace=False):
     """{qid: verdict} settle_open.py read from a transcript (data/settled_language.jsonl). Its estimates are not here: they
     are no reading of the recording, and lang_apply.py takes them only where nothing else speaks."""
     p = lang_apply.SETTLED_FILE
@@ -108,12 +108,14 @@ def settled_verdicts():
         return {}
     with open(p, encoding="utf-8") as f:
         return {r["qid"]: {"spoken_lang": r["spoken_lang"], "spoken_lang_method": r["method"], "spoken_lang_conf": r["conf"]}
-                for r in map(json.loads, f) if r["method"] in lang_apply.SETTLED - lang_apply.ESTIMATES}
+                for r in map(json.loads, f) if r["method"] in lang_apply.SETTLED - lang_apply.ESTIMATES
+                and (r.get("replace") or not only_replace)}
 
 
 def verdicts_all():
-    """Both models' full transcripts over a read of one, over the rules for what was left."""
-    return {**settled_verdicts(), **checked_verdicts(), **held_verdicts()}
+    """Both models' full transcripts over a read of one, over the rules for what was left; a correction by hand (`replace` in
+    settled_hand.json) over them all, as in lang_apply.py."""
+    return {**settled_verdicts(), **checked_verdicts(), **held_verdicts(), **settled_verdicts(only_replace=True)}
 
 
 def transcript_cols(v):
