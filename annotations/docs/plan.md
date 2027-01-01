@@ -41,7 +41,7 @@ Saving, sharing and printing a moment needs no model and can come with the first
 
 Three English classes from another project, about two hours, with clean transcripts. None of that project's unpublished text is here.
 
-**Usage [P]:** about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text and the second language cost more: the [fourth trial](#the-fourth-trial-hebrew-beside-the-english-and-the-printed-chapter) makes it about 4.6 billion. The usage allowance is the limit, not time.
+**Usage:** measured in the real run on 2027-01-01, about 105,000 tokens for an hour of audio; what that is of a week's usage, and how to size a run, is in the [runbook](runbook.md#what-reading-costs-and-how-to-size-a-run). The first estimate, from the trials **[P]**: about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text and the second language cost more: the [fourth trial](#the-fourth-trial-hebrew-beside-the-english-and-the-printed-chapter) makes it about 4.6 billion. The usage allowance is the limit, not time.
 
 **Accuracy [P]:** two other agents checked every item against the transcripts, and against the printed text where there was one. Nobody listened to the audio.
 

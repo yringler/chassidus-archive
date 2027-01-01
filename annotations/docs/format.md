@@ -153,4 +153,4 @@ Input: the current results of every recording on one maamar, chapter, story or i
 - ~~One push to the private repository from a cloud session.~~ Done 2026-12-22.
 - `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` set in the cloud environment itself; count how many agents really run (a cloud session has 4 CPUs).
 - An hour of Hebrew script may pass the default size of one file read, so the work list gives page ranges and the last-5% check catches a miss.
-- Usage page before and after.
+- ~~Usage page before and after.~~ Done 2027-01-01: [runbook](runbook.md#what-reading-costs-and-how-to-size-a-run).
