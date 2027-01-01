@@ -55,8 +55,8 @@ class List(unittest.TestCase):
 
     def test_new_transcript(self):
         self.save(core([(0, 900, "Yiddish")]))
-        self.assertEqual(self.build([transcript("a")])[0]["todo"], "transcribe")
-        self.assertEqual(self.build([transcript("a"), transcript("b", "he", "2027-01-02")])[0]["todo"], "transcribe")     # Hebrew again is no help
+        self.assertEqual(self.build([transcript("a")])[0]["todo"], "wait_yiddish")
+        self.assertEqual(self.build([transcript("a"), transcript("b", "he", "2027-01-02")])[0]["todo"], "wait_yiddish")     # Hebrew again is no help
         r = self.build([transcript("a"), transcript("b", "yi")])[0]
         self.assertEqual((r["todo"], r["new_transcript"]), ("read_again", "yt:1/yi-b"))
 
@@ -72,11 +72,20 @@ class List(unittest.TestCase):
         self.save(core())
         self.assertEqual(self.build([transcript("a")], [row]), [])
 
+    def test_fine_of_its_only_kind(self):
+        self.save(core(end=600))
+        self.assertEqual(self.build([transcript("a")])[0]["todo"], "transcribe")
+        self.hand(kind="fine", of="ends_early")
+        self.assertEqual(self.build([transcript("a")]), [])
+
     def test_by_hand(self):
         self.save(core(end=600))
         self.hand(kind="wrong_language", seems="yi")
         r = self.build([transcript("a")])[0]
         self.assertEqual((r["kind"], r["also"], r["seems"], r["text_ends"], r["score"]), ("wrong_language", ["ends_early"], "yi", 600, 3))
+        self.hand(kind="fine", of="ends_early")
+        r = self.build([transcript("a")])[0]
+        self.assertEqual((r["kind"], r["also"], r["seems"]), ("wrong_language", [], "yi"))
         self.hand(kind="fine")
         self.assertEqual(self.build([transcript("a")]), [])
         self.hand(kind="nonsense")

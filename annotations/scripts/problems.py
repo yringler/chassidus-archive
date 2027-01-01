@@ -80,7 +80,8 @@ def entry(qid, found, old, files, method, date, langs, score=None, grade=None):
     newer = [f for f in files if not f.get("partial") and f["content_id"] != old["content_id"]
              and (f["lang"] == seems if seems in ("he", "yi", "en") else f["made"] > old["made"])]
     new = max(newer, key=lambda f: f["made"]) if newer else None
-    row = {"qid": qid, "kind": kinds[0], "also": kinds[1:], "todo": "read_again" if new else "listen" if kinds[0] == "listen" else "transcribe",
+    todo = "read_again" if new else "listen" if kinds[0] == "listen" else "wait_yiddish" if (seems or langs.get(qid)) == "yi" else "transcribe"
+    row = {"qid": qid, "kind": kinds[0], "also": kinds[1:], "todo": todo,
            "transcribed_as": old["lang"], "seems": seems, "archive_lang": langs.get(qid), "dur_s": round(old["audio_s"]),
            "score": score, "grade": grade, "method": method, "found": date[:10], "transcript": old["r2_key"], "new_transcript": new and new["r2_key"]}
     for k in kinds:
@@ -124,7 +125,7 @@ def build(repo, files, checked, langs):
                 out[r["qid"]] = row
     for r in by_hand(repo):
         qid = r["qid"]
-        if r["kind"] == "fine":
+        if r["kind"] == "fine" and not r.get("of"):
             out.pop(qid, None)
             continue
         old = next((f for f in have[qid] if f["r2_key"] == (r.get("transcript") or out.get(qid, {}).get("transcript"))), None) or \
@@ -136,6 +137,13 @@ def build(repo, files, checked, langs):
         found = {k: {x: was[x] for x in ("spans", "text_ends") if x in was} for k in [was.get("kind"), *was.get("also", [])] if k}
         if was.get("seems"):
             found[was["kind"]]["seems"] = was["seems"]
+        if r["kind"] == "fine":         # only one kind is settled; what else was found stays
+            found.pop(r["of"], None)
+            if found:
+                out[qid] = entry(qid, found, old, have[qid], was["method"], was["found"], langs, was["score"], was["grade"])
+            else:
+                out.pop(qid, None)
+            continue
         facts = {x: r[x] for x in ("seems", "spans", "text_ends", "note") if r.get(x) is not None}
         found = {r["kind"]: {**found.pop(r["kind"], {}), **facts}, **found}
         row = entry(qid, found, old, have[qid], "reported", r["at"], langs, was.get("score"), was.get("grade"))
@@ -149,7 +157,7 @@ def by_hand(repo):
     p = os.path.join(repo, "overrides", "problems.jsonl")
     rows = [json.loads(x) for x in T.read(p).splitlines()] if os.path.exists(p) else []
     for r in rows:
-        if r.get("kind") not in HAND or not r.get("qid") or not r.get("at"):
+        if r.get("kind") not in HAND or r.get("of", KINDS[0]) not in KINDS or not r.get("qid") or not r.get("at"):
             raise ValueError(f"overrides/problems.jsonl: needs qid, at, and a kind of {', '.join(HAND)}: {r}")
     return rows
 

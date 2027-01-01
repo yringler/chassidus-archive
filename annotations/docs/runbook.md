@@ -69,17 +69,17 @@ python3 annotations/scripts/problems.py --write    # problems/transcripts.jsonl 
 
 Run it after each reading run and after new transcripts are in `transcripts/data/files/`, and commit the list. It is made from nothing each time, out of four sources (`method` says which): `grade` (skipped by `prepare`), `reading` (the current result), `excerpts` (`transcripts/data/lang_check.jsonl`, only for recordings nobody has read and that have no newer transcript), and `reported`.
 
-**To report one, or correct the list,** add a line to `overrides/problems.jsonl` there: `{"qid", "kind", "by", "at"}`, and where known `seems`, `spans`, `text_ends`, `note`. It goes over what the script finds. Kind `fine` takes a recording off the list, `listen` asks for a person's ear. Don't keep such findings in chat or notes.
+**To report one, or correct the list,** add a line to `overrides/problems.jsonl` there: `{"qid", "kind", "by", "at"}`, and where known `seems`, `spans`, `text_ends`, `note`. It goes over what the script finds. Kind `fine` takes a recording off the list (with `"of": "ends_early"`, only that finding), `listen` asks for a person's ear. Don't keep such findings in chat or notes.
 
 | `kind` | When | What a second transcription needs |
 |---|---|---|
 | `wrong_language` | skipped for it, or 60% of the recording lies in garbled stretches whose note names another language | the whole recording with the model for `seems` |
 | `unreadable` | loops or hardly any words, score 1, or no card could be written | find the cause first: another language, bad audio, singing |
-| `ends_early` | the outline ends before 70% of the audio | hear the end first: it may be blank tape |
+| `ends_early` | the outline ends before 70% of the audio | measure the loudness of the end first. All 41 on the first list were blank tape, with complete transcripts, and were marked `fine` |
 | `part_language` | 20 to 60% as above, mostly the Rebbe's words in Yiddish played in an English class | only `spans`, with the model for `seems` |
 | `garbled` | half of the recording is garbled, and nothing above fits | last: a better model |
 
-A recording has one line, under the first kind that fits; the rest are in `also`. `transcribed_as` is the language the model was told, `seems` the one that was heard (null: not known), `archive_lang` the catalog's. `transcript` and `new_transcript` are R2 keys. `todo` is `transcribe`, or `read_again` once there is a newer transcript (in the language of `seems`, where that is known): then `prepare --again` reads it. For `part_language` that is so once any whole transcript in that language is there.
+A recording has one line, under the first kind that fits; the rest are in `also`. `transcribed_as` is the language the model was told, `seems` the one that was heard (null: not known), `archive_lang` the catalog's. `transcript` and `new_transcript` are R2 keys. `todo` is `transcribe`, or `read_again` once there is a newer transcript (in the language of `seems`, where that is known): then `prepare --again` reads it. `wait_yiddish` is a recording that needs the Yiddish model: none are made again until the better one is ready (owner, 2027-01-01). When it is, change that one line in `problems.py`. For `part_language` that is so once any whole transcript in that language is there.
 
 What it gets wrong: the language comes from a word in the reader's note ("Yiddish", "Ukrainian"), so a Hebrew class transcribed as English is found only by report; and a closing niggun can look like an early end. Nobody has listened to these. The list stays in the private repository.
 
