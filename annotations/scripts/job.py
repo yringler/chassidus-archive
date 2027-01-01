@@ -122,10 +122,9 @@ def silent():
 
 def prepare(a):
     repo, v = R.home(a.repo), version()
-    put_off = a.batch and a.batch.startswith("l")       # a batch of the later list (wanted.py)
-    part = {"l": "later", "p": "picked"}.get((a.batch or "b")[0], "batches")        # p: a broad selection (pick.py)
+    part = {"l": "later", "p": "picked"}.get((a.batch or "b")[0], "batches")        # the later list (wanted.py); a selection for one run (pick.py)
     jobs = T.read_json(a.rows or os.path.join(repo, "wanted", part, f"{a.batch}.json"))
-    aside = {} if a.rows or put_off else W.listed(repo, "later")
+    aside = W.listed(repo, "later") if part == "batches" and not a.rows else {}
     status = R.statuses(repo)
     work = os.path.abspath(a.work)
     os.makedirs(work, exist_ok=True)

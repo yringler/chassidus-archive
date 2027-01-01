@@ -8,7 +8,8 @@ is read of a series is its beginning. So the list is broad from its start, and a
 
 The picks are dealt to the shares one by one. Each share has batches of its own in wanted/picked/: share 1 of 4 reads
 p00001, p00005 and so on, with `job.py prepare --batch p00001`. They stay in the normal batches too, where `prepare` leaves
-out what is done. Yiddish, the later list and what a picked batch already has are never picked. Without --write it counts.
+out what is done. --list FILE gives out a JSON list of recordings (qids) instead, in its order, also from the later list: for
+ones the owner asked for by name. Yiddish, the later list and what a picked batch already has are never picked otherwise. Without --write it counts.
 """
 import argparse
 import collections
@@ -100,7 +101,8 @@ def cut(rows):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo")
-    ap.add_argument("--hours", type=float, required=True)
+    ap.add_argument("--hours", type=float, default=0)
+    ap.add_argument("--list")
     ap.add_argument("--shares", type=int, default=4)
     ap.add_argument("--langs", default="he,en")
     ap.add_argument("--leave", default="", help="batches another session is working on")
@@ -114,7 +116,12 @@ def main(argv=None):
     had = {r["qid"] for r in read}
     rows = [r for k, (b, r) in listed.items() if k not in no and k not in status and b not in leave and r["lang"] in langs
             and r["qid"] in by and by[r["qid"]].get("copy_of") not in had]
-    chosen = pick(rows, by, read, a.hours)
+    if a.list:
+        picked = W.listed(repo, "picked")
+        at = {r["qid"]: r for k, (_, r) in {**listed, **W.listed(repo, "later")}.items() if k not in status and k not in picked and r["qid"] in by}
+        chosen = [at[q] for q in dict.fromkeys(T.read_json(a.list)) if q in at]
+    else:
+        chosen = pick(rows, by, read, a.hours)
     print(f"{len(rows)} unread, {sum(r['dur'] for r in rows) / 3600:.0f} h. Picked {len(chosen)}, {sum(r['dur'] for r in chosen) / 3600:.0f} h")
     shares = [cut(s) for s in deal(chosen, a.shares)]
     names = [int(os.path.basename(p)[1:-5]) for p in glob.glob(os.path.join(repo, "wanted", "picked", "*.json"))]
