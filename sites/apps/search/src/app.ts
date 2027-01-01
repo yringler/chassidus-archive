@@ -158,8 +158,8 @@ async function allowed(req: Request, env: Env): Promise<boolean> {
   return (await env.RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success;
 }
 
-async function nearest(q: string, topK: number, env: Env, deps: Deps): Promise<Near[]> {
-  return nearestTo(await deps.embed(q), topK, env);
+async function nearest(q: string, topK: number, env: Env, deps: Deps, lang?: LangCode): Promise<Near[]> {
+  return nearestTo(await deps.embed(q), topK, env, lang);
 }
 
 /** The question as it is meant now, where it depends on that (when.ts); null for every other question, and when the luach can't be had. */
@@ -179,11 +179,11 @@ const NEAR_ON = 0.6;
  * The nearest parts of the classes on what is meant, then the nearest of all. Of a question with a subject of its own
  * the two take turns: there are so many classes on a parsha that they would leave no place for the subject.
  */
-async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps): Promise<Near[]> {
+async function nearestOn(m: Meant, topK: number, env: Env, deps: Deps, lang?: LangCode): Promise<Near[]> {
   const [v, l] = await Promise.all([deps.embed(m.q.toLowerCase()), deps.luach()]);
   const [on, all] = await Promise.all([
-    Promise.all(classesOn(m, l).map((ids) => nearestTo(v, topK, env, undefined, ids))),
-    nearestTo(v, topK, env),
+    Promise.all(classesOn(m, l).map((ids) => nearestTo(v, topK, env, lang, ids))),
+    nearestTo(v, topK, env, lang),
   ]);
   const first = on.flat().sort((a, b) => b.score - a.score).slice(0, topK);
   const had = new Set(first.map((x) => `${x.id}:${x.i}`));
@@ -224,15 +224,16 @@ async function mcp(req: Request, env: Env, deps: Deps): Promise<Response> {
   if (!(await env.MCP_RATE.limit({ key: req.headers.get('cf-connecting-ip') ?? 'none' })).success) return json({ error: 'slow_down' }, 429, { ...cors, 'retry-after': '60' });
   // The request comes from the AI's maker, not from the reader, so its place says nothing: New York's day, and the parsha outside Israel.
   const meant = (text: string): Promise<Meant | null> => meantBy(tidy(text), req, deps, {});
-  const near = async (text: string, m: Meant | null): Promise<Near[] | null> => {
+  const near = async (text: string, m: Meant | null, lang?: LangCode): Promise<Near[] | null> => {
     const q = tidy(text).toLowerCase();
     if (q.length < 2 || !env.OPENROUTER_API_KEY) return null;
+    const place = `${placeOf(q, m)}${lang ? `&lang=${lang}` : ''}`;
     try {
-      const had = await deps.cache.get(placeOf(q, m));
+      const had = await deps.cache.get(place);
       if (had) return ((await had.json()) as { hits: Near[] }).hits;
       if (!(await deps.books.take('mcp', deps.now(), whole(env.MCP_SEARCHES_DAY)))) return null;
-      const hits = await (m ? nearestOn(m, FOUND, env, deps) : nearest(q, FOUND, env, deps));
-      deps.waitUntil(deps.cache.put(placeOf(q, m), found(hits, m)));
+      const hits = await (m ? nearestOn(m, FOUND, env, deps, lang) : nearest(q, FOUND, env, deps, lang));
+      deps.waitUntil(deps.cache.put(place, found(hits, m)));
       return hits;
     } catch (e) {
       // The search goes on by words.

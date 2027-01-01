@@ -8,8 +8,8 @@
  * They are written to `--notes-out`, by default `dist/notes/v1/`.
  *
  * `--audio` overrides policy modes for one run (the link-mode acceptance check) without
- * editing config/audio-policy.json. The luach starts on the first day of the current UTC
- * month unless `--luach-from` is given, so builds within one month are byte-identical.
+ * editing config/audio-policy.json. The luach starts on the first day of the month it was a day
+ * ago in UTC unless `--luach-from` is given, so builds within such a month are byte-identical.
  */
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -34,7 +34,8 @@ if (command === 'build' && args.includes('--fixture')) {
   cpSync(fixture, defaultOut, { recursive: true });
   console.log(`fixture copied to ${defaultOut}`);
 } else if (command === 'build') {
-  const now = new Date();
+  // In America it is still the last month's last day for hours after the month begins in UTC.
+  const now = new Date(Date.now() - 86_400_000);
   const luachFrom = opt('--luach-from') ?? `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
   if (!/^\d{4}-\d\d-\d\d$/.test(luachFrom)) throw new Error('--luach-from must be YYYY-MM-DD');
   const modeOverride: Partial<Record<AudioSource, AudioMode>> = {};
