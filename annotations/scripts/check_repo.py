@@ -116,6 +116,8 @@ def others(repo, whole, err):
             err += [f"{path}:{i}: {x}" for x in wrong]
             if not wrong and (r["qid"], r["result"]) not in whole:
                 err.append(f"{path}:{i}: no result {r['result']} of {r['qid']}")
+    for path in files(repo, "problems/*.jsonl"):
+        err += [f"{path}:{i}: qid, kind or todo missing" for i, r in lines(repo, path, err) if not all(r.get(k) for k in ("qid", "kind", "todo"))]
     for part in ("overrides", "wanted", "config", "notes", "guides"):
         for path in files(repo, f"{part}/**/*.json"):
             doc = read(repo, path, err)
