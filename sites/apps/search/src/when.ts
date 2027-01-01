@@ -275,6 +275,30 @@ export function understand(q: string, w: When, l: SearchLuach): Meant | null {
   return { q: text, name: [join(0), join(1)], sids: [...new Set(all.flatMap((f) => f.sids))], israel: all.find((f) => f.israel !== undefined)?.israel ?? null };
 }
 
+/** Words that ask about a day or a parsha as a whole, and name nothing in it. Without vowel signs or marks, in lower case. */
+const ASKING = new Set(
+  `a an the of in on at to for from with about and or is are was were be been do does did can could should would will what whats which who how why when where
+  me my i we us our you your it its this that these those there here have has had any some all more most give tell show find let know learn learned learning study
+  say says said saying teach teaches taught teaching talk talks talking speak speaks speaking spoke spoken explain explains explained explanation mean means meaning happen happens happened happening
+  going go goes get please main idea ideas theme themes message messages lesson lessons point points topic topics summary summarize overview story stories special significance significant important unique
+  class classes shiur shiurim lecture lectures recording recordings chassidus chasidus chassidut chasidut chassidic torah rebbe rabbi rabbis parsha parshas parshah portion week weeks weekly shabbos shabbat
+  day days date holiday yom tov celebrate celebrated celebrating
+  מה מהו מהי מי איך למה מתי איפה יש על של את זה זו זאת הוא היא אני לי לנו אנו כל עוד או גם אפשר קורה קרה היה כתוב מדובר מדברים אומר אומרת אומרים נאמר מלמד מלמדת מלמדים לומדים ללמוד לימוד
+  רעיון הרעיון רעיונות עניין ענין העניין הענין משמעות המשמעות מסר המסר לקח תוכן התוכן סיכום נושא הנושא מיוחד המיוחד חשוב סיפור הסיפור שיעור שיעורים השיעורים חסידות תורה הרבי רבי פרשה הפרשה פרשת שבוע השבוע שבת יום חג תסביר הסבר ספר לי חוגגים
+  וואס ווי ווער פארוואס ווען איז זענען זיינען די דער דעם דאס א אן אין פון פאר אויף מיט וועגן און אדער טוט זיך זאגט זאגן שטייט לערנט לערנען לערנט מען ווערט רעדט רעדן גערעדט געזאגט קען מיר מיך אונז איך עס גייט מיינט באדייט געדאנק ענין סדרה וואך ספעציעל באזונדער שיעורים רבי רבין`.split(/\s+/),
+);
+const wordsOf = (t: string): string[] => plain(t).toLowerCase().replace(/[\p{M}'’‘"״׳]/gu, '').match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/**
+ * Whether the question is about something besides the parsha or the day: "what does Parshas Shemos teach about humility".
+ * A word that is not known here counts as a subject; then the classes on the day share the places, and nothing is lost.
+ */
+export function hasSubject(m: Meant): boolean {
+  const names = new Set(m.name.flatMap((n) => wordsOf(n ?? '')));
+  const known = (w: string): boolean => names.has(w) || ASKING.has(w);
+  return wordsOf(m.q).some((w) => !known(w) && !known(w.replace(/^[ושכ]?[בלמה]?(?=\p{Script=Hebrew}{2})/u, '')));
+}
+
 /** The classes on what is meant, for `rec` filters (embed.ts `FILTERS`): Vectorize takes less than 2,048 bytes in one. */
 export function classesOn(m: Meant, l: SearchLuach): RecordingId[][] {
   const out: RecordingId[][] = [];

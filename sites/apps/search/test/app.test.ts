@@ -393,6 +393,14 @@ describe('a question that depends on the day', () => {
     expect(s.query.mock.calls.map((c) => (c[1] as { filter?: unknown }).filter)).toEqual([{ rec: { $in: ['r1'] } }, undefined]);
     expect(r.headers.get('cache-control')).toBe('private, max-age=300');
   });
+  it('shares the places with the nearest of all when it has a subject of its own', async () => {
+    const s = dated();
+    const part = (id: string, score: number) => ({ id: `${id}:1:00000000`, score, metadata: { s: 1, en: id } });
+    s.query.mockImplementation((async (_: number[], o: { filter?: unknown }) => ({ matches: o.filter ? [part('p1', 0.7), part('p2', 0.65)] : [part('h1', 0.9), part('p1', 0.7), part('h2', 0.68)] })) as never);
+    const ids = async (q: string) => ((await s.call(`/v1/search?q=${encodeURIComponent(q)}`)).body['hits'] as { id: string }[]).map((h) => h.id);
+    expect(await ids("What does this week's parsha teach about humility?")).toEqual(['p1', 'h1', 'p2', 'h2']);
+    expect(await ids(Q)).toEqual(['p1', 'p2', 'h1', 'h2']);
+  });
   it('is not answered from what was kept a week before', async () => {
     const s = dated();
     const ask = async () => (await s.call(`/v1/search?q=${encodeURIComponent(Q)}`)).body['meant'] as { name: string[] };

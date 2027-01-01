@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildLuach } from '@tlt/data/luach';
 import type { RecordingIndex, Subject } from '@tlt/data/types';
-import { classesOn, makeLuach, understand, whenOf } from '../src/when';
+import { classesOn, hasSubject, makeLuach, understand, whenOf } from '../src/when';
 
 const vocab = (f: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, `../../../../unified/data/vocab/${f}.json`), 'utf8'));
 const { parshiyos } = vocab('parshiyos') as { parshiyos: { id: string; he: string; en: string }[] };
@@ -115,4 +115,10 @@ describe('the classes on it', () => {
     expect(all.flat()).toEqual(many);
     for (const ids of all) expect(JSON.stringify({ rec: { $in: ids } }).length).toBeLessThan(2048);
   });
+});
+
+describe('a subject of its own', () => {
+  const has = (q: string) => hasSubject(understand(q, on('2026-12-31'), luach)!);
+  it.each(["What's going on in this week's parsha?", 'this week’s parsha', 'what is the upcoming holiday about', 'What does the Rebbe say about the weekly parsha?', 'the main idea of this Shabbos', 'מה הרעיון של פרשת השבוע', 'מה קורה בפרשת השבוע?', 'וואס טוט זיך אין די וואכעדיגע פרשה'])('is not in: %s', (q) => expect(has(q)).toBe(false));
+  it.each(["what does this week's parsha teach about humility", 'Moshe in this week’s parsha', 'joy and the upcoming holiday', 'מה פרשת השבוע מלמדת על ענוה', 'וואס זאגט די וואכעדיגע פרשה וועגן שמחה'])('is in: %s', (q) => expect(has(q)).toBe(true));
 });
