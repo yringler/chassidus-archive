@@ -31,6 +31,22 @@ python3 annotations/scripts/job.py push --session s1
 - **The later list** (owner, 2026-12-24): some teachers taught the whole Tanya many times. `config/later.json` names them, the series that are read in the normal order, and why. The unread recordings of the others are in `wanted/later/` (batches `l00001` and on): `prepare` leaves them out of their first batch, and `prepare --batch l00001` reads them, only when the owner asks. `wanted.py --write` puts new transcripts of those series there by itself.
 - `job.py status` counts what is done, skipped and failed. `--again` redoes jobs that are marked done, skipped or failed.
 
+## What reading costs, and how to size a run
+
+Measured 2027-01-01, in four sessions at once with instructions v1.2 and Opus: **954 recordings, 507 hours and 53.2 million subagent tokens took the week's usage from 18% to 41%.** It was a week of doubled usage, and nothing else of any size was running.
+
+| For one point (1%) of the week's usage | Doubled week (measured) | Normal week (half of it) |
+|---|---|---|
+| Subagent tokens | 2.3 million | 1.15 million |
+| Hours of audio | 22 | 11 |
+| Batches of 25 hours | a little under 1 | a little under half |
+
+- **Count hours, not recordings.** Cost follows the length of the audio: about 105,000 tokens an hour. Batches are cut at about 25 hours, so one is 2.6 million tokens: a little over 1 point of a doubled week, a little over 2 of a normal one. It can be 13 long classes or 130 short ones.
+- **Batches differ.** In one of the four sessions, five batches ran from about 96,000 to 132,000 tokens an hour. The dearest had 64 daily classes of 20 to 29 minutes, each too long to share an agent; 130 shorter ones, read several to an agent, were the cheapest. Long farbrengens were in between: they are read in windows and need a card afterwards.
+- **To size a run:** (the percentage to stop at − the percentage now) × the hours for one point = the hours to read. Divide by 25 for the batches, and share them between the sessions. Leave a few points for corrections and for the other work of the week.
+- **To measure again:** take the percentage from the usage page, run, let every session stop, then take it again. Agents that are still reading are not all counted yet. The page shows whole points, so each reading can be off by half a point: measure over 10 points or more. Note the recordings, the hours (the `dur` of the batch's rows) and the `subagent_tokens` each agent reports. Do it again when the instructions, the model or the plan changes, and replace the figures here.
+- **Ratings cost much less.** On 2026-12-31, rating 6,468 finished classes from their notes and the 754 texts took about 3 points of the same doubled week (13% to 16%), for about 15 million tokens. That is more tokens for a point than reading gives, so don't use the table above for ratings.
+
 ## Ratings for finished recordings
 
 A result of instructions v1.2 or later holds its ratings. Older ones are rated from their saved notes, which costs a small part of a new reading:
