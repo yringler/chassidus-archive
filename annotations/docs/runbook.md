@@ -38,11 +38,21 @@ Measured 2027-01-01, in four sessions at once with instructions v1.2 and Opus: *
 
 | For one point (1%) of the week's usage | Doubled week (measured) | Normal week (half of it) |
 |---|---|---|
-| Subagent tokens | 2.3 million | 1.15 million |
-| Hours of audio | 22 | 11 |
-| Batches of 25 hours | a little under 1 | a little under half |
+| Subagent tokens | 2.2 to 2.3 million | 1.1 to 1.15 million |
+| Hours of audio, batches in order | 22 | 11 |
+| Hours of audio, a broad run (`pick.py`) | 18 | 9 |
+| Batches of 25 hours | 0.7 to 0.9 | 0.35 to 0.45 |
 
-- **Count hours, not recordings.** Cost follows the length of the audio: about 105,000 tokens an hour. A broad run (`pick.py`) costs more, about 121,000 (measured 2027-01-01, share 1: 294 recordings, 192 hours, 23.2 million), because more of its classes are short and every reader carries the same instructions. Batches are cut at about 25 hours, so one is 2.6 million tokens: a little over 1 point of a doubled week, a little over 2 of a normal one. It can be 13 long classes or 130 short ones.
+Two measurements, both on 2027-01-01 in a doubled week:
+
+| Run | The percentage | Recordings | Hours | Subagent tokens | Tokens an hour |
+|---|---|---|---|---|---|
+| Batches in order | 18% to 41% | 954 | 507 | 53.2 million | 105,000 |
+| Broad run (p00001 to p00032) | 46% to 85% | 1,268 | 709 | 86.8 million | 122,000 |
+
+Two small features of the sites were built during the second run, so the reading alone cost slightly less than it shows.
+
+- **Count hours, not recordings.** Cost follows the length of the audio: about 105,000 tokens an hour. A broad run (`pick.py`) costs more, about 122,000, because more of its classes are short and every reader carries the same instructions. Batches are cut at about 25 hours, so one is 2.6 to 3.1 million tokens: 1.1 to 1.4 points of a doubled week, twice that of a normal one. It can be 13 long classes or 130 short ones.
 - **Batches differ.** In one of the four sessions, five batches ran from about 96,000 to 132,000 tokens an hour. The dearest had 64 daily classes of 20 to 29 minutes, each too long to share an agent; 130 shorter ones, read several to an agent, were the cheapest. Long farbrengens were in between: they are read in windows and need a card afterwards.
 - **To size a run:** (the percentage to stop at − the percentage now) × the hours for one point = the hours to read. Divide by 25 for the batches, and share them between the sessions. Leave a few points for corrections and for the other work of the week.
 - **To measure again:** take the percentage from the usage page, run, let every session stop, then take it again. Agents that are still reading are not all counted yet. The page shows whole points, so each reading can be off by half a point: measure over 10 points or more. Note the recordings, the hours (the `dur` of the batch's rows) and the `subagent_tokens` each agent reports. Do it again when the instructions, the model or the plan changes, and replace the figures here.
