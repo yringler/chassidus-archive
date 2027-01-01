@@ -88,7 +88,7 @@ function setup(over: { written?: Written | string; env?: Partial<Env> } = {}) {
     waitUntil: () => {},
     now: () => Date.parse('2027-01-15T12:00:00Z'),
   };
-  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string; rec?: { $in: string[] } } }) => ({
+  const query = vi.fn(async (_: number[], o: { filter?: { lang?: string | { $in: string[] }; rec?: { $in: string[] } } }) => ({
     matches: [...all.values()].filter((n) => n.lang === o.filter?.lang && (o.filter.rec?.$in.includes(n.id) ?? true)).map((n, k) => ({ id: vectorId(n.id, 1, 0, 'x', n.lang), score: 0.9 - k / 100, metadata: kept(entriesOf(n)[1]!, n) })),
   }));
   const tellUs = vi.fn(async (_: { subject: string; text: string }) => {});
