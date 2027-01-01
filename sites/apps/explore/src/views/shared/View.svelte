@@ -36,6 +36,14 @@
   });
 </script>
 
+<!-- Over the answer, where whoever was sent the link sees it, and again after the classes. Over it, it is one row also on a phone. -->
+{#snippet next(top: boolean)}
+  <nav class={['next', top && 'top']} aria-label={top ? tr('Ask or browse', 'לשאול או לעיין') : tr('Where to go next', 'להמשיך מכאן')}>
+    <a class="main" href="/ask">{tr('Ask your own question', 'לשאול שאלה משלכם')}</a>
+    <a href="/browse">{top ? tr('Browse classes', 'עיון בשיעורים') : tr('Browse the classes', 'עיון בשיעורים')}</a>
+  </nav>
+{/snippet}
+
 <div class="shared" data-testid="shared">
   {#if off}
     <p>{tr('This page is an answer written by AI, and AI notes are off.', 'בעמוד הזה תשובה שנכתבה בידי AI, וסיכומי ה-AI כבויים.')} <button class="plain" onclick={() => setNotesMode('line', SITE.ui)}>{tr(...SETTING_WORDS.turnOn)}</button></p>
@@ -47,6 +55,7 @@
   {:else if answer}
     <p class="quiet">{tr('A question asked of the recorded classes', 'שאלה שנשאלה על השיעורים המוקלטים')}</p>
     <h1 class="asked" dir="auto">{answer.q}</h1>
+    {@render next(true)}
     <p class="notice" role="note">{tr('Written by AI from the AI notes on the classes below. It can be mistaken: the class itself is the authority. Tap a number to hear it. For a question of practice, ask a rav.', 'נכתב בידי AI לפי סיכומי ה-AI של השיעורים שלמטה. ייתכנו טעויות: השיעור עצמו הוא המקור. לחצו על מספר כדי לשמוע אותו. בשאלה למעשה, שאלו רב.')}</p>
     <Cited paragraphs={answer.paragraphs} sources={answer.sources} cards />
   {:else}
@@ -54,10 +63,7 @@
   {/if}
 
   {#if off || answer !== undefined}
-    <nav class="next" aria-label={tr('Where to go next', 'להמשיך מכאן')}>
-      <a class="main" href="/ask">{tr('Ask your own question', 'לשאול שאלה משלכם')}</a>
-      <a href="/browse">{tr('Browse the classes', 'עיון בשיעורים')}</a>
-    </nav>
+    {@render next(false)}
   {/if}
   {#if answer && !off}
     <p class="quiet">
@@ -114,6 +120,21 @@
     color: var(--wa-color-brand-on-loud);
     background: var(--wa-color-brand-fill-loud);
     border-color: transparent;
+  }
+  .top {
+    /* Just fits one row at 360 px in English. */
+    gap: 0.5rem;
+    margin-block: var(--wa-space-s);
+  }
+  .top a {
+    padding-inline: 0.625rem;
+    font-size: var(--wa-font-size-s);
+  }
+  .top a:not(.main) {
+    padding-inline: 0;
+    color: var(--wa-color-text-link);
+    text-decoration: underline;
+    border: 0;
   }
   .plain {
     width: auto;

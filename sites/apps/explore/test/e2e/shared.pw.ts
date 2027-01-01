@@ -26,7 +26,7 @@ async function open(page: Page, r: { status: number; json: object }): Promise<ob
 }
 
 test('the link opens the answer for anyone, plays its classes, and can be reported', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 360, height: 844 });
   const reports = await open(page, { status: 200, json: await answer(page) });
   // The Worker's script answers for these pages, and only for these.
   expect((await page.request.get('/a/abcdefgh2345')).headers()['x-robots-tag']).toBe('noindex');
@@ -41,7 +41,13 @@ test('the link opens the answer for anyone, plays its classes, and can be report
   await expect(hear).toHaveCount(1);
   await hear.click();
   await expect(page.getByTestId('bar-title')).toBeVisible();
-  await expect(box.getByRole('link', { name: 'Ask your own question' })).toHaveAttribute('href', '/ask');
+  // At the top, in one row, over what AI wrote; and again after the classes.
+  const own = box.getByRole('link', { name: 'Ask your own question' });
+  await expect(own).toHaveCount(2);
+  for (const k of [0, 1]) await expect(own.nth(k)).toHaveAttribute('href', '/ask');
+  const [ask, browse, note] = await Promise.all([own.first(), box.getByRole('link', { name: 'Browse classes' }), box.getByRole('note')].map(async (x) => (await x.boundingBox())!));
+  expect(browse!.y).toBe(ask!.y);
+  expect(ask!.y).toBeLessThan(note!.y);
   await box.getByRole('button', { name: 'Report this answer' }).click();
   await expect(box.getByText('Reported. Thank you.')).toBeVisible();
   expect(reports).toEqual([{ slug: 'abcdefgh2345' }]);
