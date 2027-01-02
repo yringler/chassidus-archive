@@ -13,6 +13,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | `data/derech_chaim-*.jsonl`, `data/follow_derech_chaim/` | the same for the Mitteler Rebbe's Derech Chaim, whose text comes from a scan and not from Sefaria: [docs/follow-derech-chaim.md](docs/follow-derech-chaim.md) |
 | `data/shaar_hayichud_mitteler-chapters.jsonl` | the chapters of the Mitteler Rebbe's Shaar HaYichud. Its text (Neirot, 2023, through Sefaria, which states no license) and the places in it come from a linked source: [../shaarhayichud/docs/ingest.md](../shaarhayichud/docs/ingest.md) |
 | [docs/follow-roles.md](docs/follow-roles.md) | which chapters a class is on, and which it only refers to, on every sefer; matches too weak to keep; classes refiled by their transcripts |
+| [docs/quoted.md](docs/quoted.md), `data/quoted/`, `scripts/quoted.py` | what every English class reads or quotes from the sefarim here, whatever it is filed under: how, how sure, and how to add a sefer |
 | [docs/follow-english.md](docs/follow-english.md) | how English classes are matched on every sefer here: a second transcript by the Hebrew model; what it cost and how accurate it is |
 | `data/ratings/` | how hard each text is to learn, rated by AI from its words: all 754 texts of Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim and the Mitteler Rebbe's Shaar HaYichud. [How](../annotations/docs/runbook.md#ratings-for-texts) |
 | `data/links/` | where each chapter, maamar and sicha is on chabad.org and chabadlibrary.org: ids and links, no text |

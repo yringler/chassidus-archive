@@ -226,6 +226,22 @@ class BulkQueue(unittest.TestCase):
         self.assertEqual([r["qid"] for r in self.rows if r["qid"] not in have and r["qid"] not in got], [])
         self.assertEqual({r["qid"] for r in some}, {r["qid"] for r in new if r["models"] != ["yi"]})
 
+    def test_english_in_hebrew(self):
+        """The run `enhe`: for the Hebrew model only, classes settled as English that have an English transcript and no Hebrew one."""
+        have = {}
+        for f in self.B.sources.jsonl("transcripts/data/files/*/*.jsonl"):
+            if not f["partial"] and f["uploaded"]:
+                have.setdefault(f["qid"], set()).add(f["lang"])
+        settled = {t["qid"]: t["lang"] for t in self.B.sources.targets() if t["lang"]}
+        settled |= {r["qid"]: r["applied_lang"] for r in self.B.sources.jsonl("transcripts/data/lang/*.jsonl") if r.get("applied_lang")}
+        with redirect_stdout(io.StringIO()):
+            rs = self.B.named("enhe")
+        self.assertEqual(len({r["qid"] for r in rs}), len(rs))
+        for r in rs:
+            self.assertEqual((r["models"], settled.get(r["qid"])), (["he"], "en"))
+            self.assertIn("en", have[r["qid"]])
+            self.assertNotIn("he", have[r["qid"]])
+
     def test_yk_is_published_and_adopted(self):
         """A yk recording's way after the queue: the kept file, its R2 key, the manifest row, adopt's test of that row."""
         import raw_reader

@@ -17,7 +17,13 @@ Of the 5,412, 4,853 are from the seven copied Drives and channels, 189 are `yk`,
 
 **What happened (2026-12-30, 11:19 AM to 9:14 PM New York time).** Run `new`: 5,628 transcripts of 4,856 hours for $5.34 ($1.10 per 1,000 hours: the session slept between check-ins, and five short-lived computers each paid for their start). Set aside, "no text": `cn:49`, `cn:84`, `cn:12911` (the audio files are stubs of 4 to 109 KB; `cn:12911`'s audio was then made from the source's video, `chasidut/docs/r2.md`, and transcribed on 2026-12-31 in run `deitch`, $0.01), `dr:202302533278` (1 s), `dr:373343173888` (11 s) and `dr:755773532858` (67 minutes, and the two minutes checked are digital silence). The files run `r1` could not decode are done. Run `dub`: 22 videos whose machine dub was replaced, English, $0.02; `new` had already heard 15 of them as the dub, and those 29 transcripts are in R2 but not in `data/files/`. Run `rest`: 28 recordings whose language the new transcripts changed.
 
-The owner allowed the credentials to be made in the cloud session itself, from the environment's `VAST_API_KEY` and R2 keys.
+The owner allowed the credentials to be made in the cloud session itself, from the environment's `VAST_API_KEY` and R2 keys. How: write `~/vast.env` (`VAST_API_KEY=`) and `~/r2.env` (`R2_ENDPOINT=`, and as `AWS_ACCESS_KEY_ID=` and `AWS_SECRET_ACCESS_KEY=` the values of the environment's `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`; its own `AWS_*` variables are stand-ins that R2 refuses with `InvalidArgument`), run `bundle.py --out ~/bundle.txt --days 4`, and give each command `TRANSCRIPTS_RUN="$(cat ~/bundle.txt)"`. Delete the three files after the run.
+
+### English classes a second time
+
+**`enhe`** (owner, 2027-01-01: "go ahead and run that"): every English class that has its English transcript and none by the Hebrew model, given to the Hebrew model. What comes out is for finding the text that is read or quoted, never for showing or reading: [texts/docs/follow-english.md](../../texts/docs/follow-english.md). `python3 -P transcripts/scripts/vast/bulk_queue.py named FILE.jsonl.gz --run enhe` writes the queue and prints the hours; for a later round use the run name `enhe2` and so on with `--queue FILE.jsonl.gz`. Only classes settled as English are in it. Another 39 are possible copies of other recordings, with no settled language: for those a newer Hebrew transcript could be taken for the class's own, so they are left out.
+
+What happened: 6,201 classes, 3,870 hours, none set aside, $4.84 ($1.25 per 1,000 hours), in 12 hours with the session awake for a few minutes every hour or so. 490 have the flag `loops`; the annotations' readers never take any of them for the class's own transcript (checked with `wanted.choose`). A queue given with `--queue` must be gzipped; the controller fails on plain lines, and the run name is then spoiled, so take another.
 
 ## For the owner
 

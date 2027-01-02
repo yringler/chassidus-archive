@@ -14,6 +14,9 @@ Both are in the list ([transcripts/data/files/](../../transcripts/data/files/REA
 |---|---|---|---|
 | `rs1`: Reb Shloime Schwartzberg on the Rambam | 1,018 | 324 | $0.44 |
 | `en1`: the others | 2,647, and 1 that failed | 1,130 | $1.31 |
+| `enhe` and its trial `enhepilot` (2027-01-01 and 02): every other English class with an English transcript, whatever it is on | 6,201 | 3,870 | $4.84 |
+
+After `enhe`, 9,905 of the 9,922 English classes with an English transcript have the Hebrew one too. **The matching below has not been run again with them**, so the counts on this page are without `enhe`. What they read or quote in any of the seven sefarim is in [quoted.md](quoted.md).
 
 ## The result (2026-12-25)
 
@@ -66,7 +69,7 @@ What is doubtful is mostly a line he translates and does not read: the model tur
 
 ## Rebuild
 
-A new English class needs a transcript by the Hebrew model first ([transcripts/docs/run-from-cloud.md](../../transcripts/docs/run-from-cloud.md)): a queue with `"models": ["he"]`, given to `cloud.py go --run <name> --queue <file>`. Then, for each sefer:
+A new English class needs a transcript by the Hebrew model first. That is a step of its own for every English class, after its English transcript is in the list: `cloud.py go --run enhe`, or under another name with the queue `bulk_queue.py named FILE --run enhe` writes ([transcripts/docs/run-from-cloud.md](../../transcripts/docs/run-from-cloud.md#english-classes-a-second-time)). Then, for each sefer:
 
 ```
 python3 texts/scripts/follow_build.py place --book rambam --cache DIR --spoken en

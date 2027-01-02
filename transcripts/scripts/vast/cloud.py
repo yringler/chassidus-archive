@@ -105,7 +105,7 @@ def show(s):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("status", "check", "go", "stop", "cleanup"))
-    ap.add_argument("--run", default="r1", help="r1: everything but HM (the default); hm: HM; yk: yoelchazara; new: all without a transcript")
+    ap.add_argument("--run", default="r1", help="r1: everything but HM (the default); hm: HM; yk: yoelchazara; new: all without a transcript; enhe: English classes by the Hebrew model")
     ap.add_argument("--langs", default="he,yi,en", help="go --run new, the first time: the languages wanted")
     ap.add_argument("--minutes", type=float, default=95, help="go: how long this session controls the run")
     ap.add_argument("--boxes", type=int, default=6, help="computers at once, never over 6")
