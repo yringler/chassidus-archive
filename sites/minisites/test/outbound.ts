@@ -25,7 +25,7 @@ const SITES = join(ROOT, 'minisites/sites');
 const SITE = JSON.parse(readFileSync(join(ROOT, 'config/site.json'), 'utf8')) as SiteConfig;
 /** An address of the study guides (annotations/docs/guides.md, "Publishing"). */
 const GUIDE = /^\/[^/]+\/guides\//;
-/** What is learned on each day of the year. Which chapter that is goes by the luach, which begins anew each month (`--luach-from`): the committed file would be stale on the first. */
+/** What is learned on each day of the year. Which chapter that is goes by the luach, which begins anew each month (`--luach-from`): the committed file would be stale on the first. Which classes a page gives goes by the day it is built, so their rows are not counted either. */
 const BY_DAY = /^\/yomi\/d\/\d\d-\d\d\/$/;
 /** The page that gathers the study aids, a maamar's passages side by side, the stories told inside classes: a build without the class notes has none. */
 const FROM_NOTES = /^\/study-aids\/|^\/maamarim\/m\/[^/]+\/passages\/|\/stories\/told$/;
@@ -64,7 +64,7 @@ function outbound(slug: string): Outbound {
   const sources = new Map<string, Set<string>>();
   for (const f of htmlFiles(join(DIST, slug))) {
     const from = '/' + f.slice(DIST.length + 1).replace(/\\/g, '/').replace(/index\.html$/, '');   // posix paths on Windows too
-    if (GUIDE.test(from)) continue;
+    if (GUIDE.test(from) || BY_DAY.test(from)) continue;
     const html = readFileSync(f, 'utf8');
     // Made from the class notes, which are not in git: the committed file would differ with every new result.
     if (html.includes(' data-from-notes')) continue;
@@ -86,7 +86,7 @@ function outbound(slug: string): Outbound {
         const path = href.split(/[?#]/)[0]!;
         leaves = !path.startsWith('/_shared/') && (!path.startsWith(own) || /^\/[^/]+\/today\/?$/.test(path));
       }
-      if (!leaves || BY_DAY.test(from) || GUIDE.test(href) || FROM_NOTES.test(href)) continue;
+      if (!leaves || GUIDE.test(href) || FROM_NOTES.test(href)) continue;
       const s = links.get(href) ?? new Set<string>();
       s.add(from);
       links.set(href, s);
