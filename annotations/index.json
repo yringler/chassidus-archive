@@ -22,6 +22,8 @@
   "scripts/wanted.py": "the list of results wanted, in fixed batches",
   "scripts/pick.py": "a broad selection of the unread recordings for one run: many teachers, seforim and kinds",
   "scripts/job.py": "prepare, finish, push, status",
+  "scripts/problems.py": "the list of transcripts that need another look (wrong language, unreadable, stopping early), written to the private repository",
+  "scripts/test_problems.py": "its tests",
   "scripts/rate.py": "ratings (how hard a class is to follow) for results older than v1.2, from their saved notes: prepare, finish",
   "scripts/test_rate.py": "its tests",
   "scripts/rate_text.py": "ratings of the printed texts themselves, from their words, saved to ../texts/data/ratings/: count, prepare, finish, compare",

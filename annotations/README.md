@@ -15,6 +15,7 @@ What we make from the transcripts of the archive's classes: summaries, timed out
 | `scripts/` | Grading, the checker, the wanted list, a broad selection from it (`pick.py`), the job runner, tests |
 | `scripts/rate.py` | Rates how hard finished recordings are to follow, from their notes ([how](docs/runbook.md#ratings-for-finished-recordings)) |
 | `scripts/rate_text.py` | Rates how hard the printed texts themselves are ([how](docs/runbook.md#ratings-for-texts)); the ratings are in `texts/data/ratings/` |
+| `scripts/problems.py` | The list of transcripts that are in the wrong language, unreadable or stop early ([how](docs/runbook.md#transcripts-with-problems)); the list is in the private repository |
 | `scripts/public.py` | The public build: what may leave the private results. `config/release.json` (the languages the owner has switched on) and `config/rights.json` (off switches) decide |
 | [index.json](index.json) | Machine-readable map |
 
