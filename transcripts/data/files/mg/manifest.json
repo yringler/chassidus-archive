@@ -4,14 +4,14 @@
  "format":"jsonl",
  "sorted_by":"n",
  "shard_rows":500,
- "rows":10,
- "bytes":7111,
+ "rows":20,
+ "bytes":14144,
  "fields":[
   "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
   "flags","uploaded"
  ],
  "built_by":"transcripts/scripts/store.py",
  "shards":[
-  {"file":"ids-000001-000010.jsonl","rows":10,"key_min":1,"key_max":10,"bytes":7111,"sha256":"1908d2cf6aab354d8678b7947dc8a90cf3767d78533ee5c8455af742df89e920"}
+  {"file":"ids-000001-000020.jsonl","rows":20,"key_min":1,"key_max":20,"bytes":14144,"sha256":"c1839b5743a42310d31f64f7fd22ebb4c317b84e2c480f8316fae07e97d0371c"}
  ]
 }

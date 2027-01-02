@@ -23,6 +23,8 @@ The owner allowed the credentials to be made in the cloud session itself, from t
 
 **`enhe`** (owner, 2027-01-01: "go ahead and run that"): every English class that has its English transcript and none by the Hebrew model, given to the Hebrew model. What comes out is for finding the text that is read or quoted, never for showing or reading: [texts/docs/follow-english.md](../../texts/docs/follow-english.md). `python3 -P transcripts/scripts/vast/bulk_queue.py named FILE.jsonl.gz --run enhe` writes the queue and prints the hours; for a later round use the run name `enhe2` and so on with `--queue FILE.jsonl.gz`. Only classes settled as English are in it. Another 39 are possible copies of other recordings, with no settled language: for those a newer Hebrew transcript could be taken for the class's own, so they are left out.
 
+What happened: 6,201 classes, 3,870 hours, none set aside, $4.84 ($1.25 per 1,000 hours), in 12 hours with the session awake for a few minutes every hour or so. 490 have the flag `loops`; the annotations' readers never take any of them for the class's own transcript (checked with `wanted.choose`). A queue given with `--queue` must be gzipped; the controller fails on plain lines, and the run name is then spoiled, so take another.
+
 ## For the owner
 
 You do this once, about 5 minutes. You need your PC only for step 1.

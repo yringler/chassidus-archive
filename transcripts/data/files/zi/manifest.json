@@ -4,8 +4,8 @@
  "format":"jsonl",
  "sorted_by":"n",
  "shard_rows":500,
- "rows":495,
- "bytes":348494,
+ "rows":947,
+ "bytes":663090,
  "fields":[
   "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
   "flags","uploaded"
@@ -13,6 +13,7 @@
  "built_by":"transcripts/scripts/store.py",
  "shards":[
   {"file":"ids-000001-000372.jsonl","rows":372,"key_min":1,"key_max":372,"bytes":261823,"sha256":"a6800717203dcac5c07d0d5fd3b26fa9bb9a4e6748b0fbd023e8efd0fefed7f2"},
-  {"file":"ids-000373-000495.jsonl","rows":123,"key_min":373,"key_max":495,"bytes":86671,"sha256":"561b027cacff8ecb98d7d8c4c8123622b543d5e4e14605cf82fea29cd86eb6e3"}
+  {"file":"ids-000373-000747.jsonl","rows":375,"key_min":373,"key_max":747,"bytes":262100,"sha256":"bcd2de190b9a2abd5e8f6abae381c75bb585a9bd6708cca79b55b7e3f48dde83"},
+  {"file":"ids-000748-000947.jsonl","rows":200,"key_min":748,"key_max":947,"bytes":139167,"sha256":"6c3a4ea8724bdf572946df77b23eb5ced093d4029135ebd4480b5604f1259d8e"}
  ]
 }

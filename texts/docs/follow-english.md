@@ -14,6 +14,9 @@ Both are in the list ([transcripts/data/files/](../../transcripts/data/files/REA
 |---|---|---|---|
 | `rs1`: Reb Shloime Schwartzberg on the Rambam | 1,018 | 324 | $0.44 |
 | `en1`: the others | 2,647, and 1 that failed | 1,130 | $1.31 |
+| `enhe` and its trial `enhepilot` (2027-01-01 and 02): every other English class with an English transcript, whatever it is on | 6,201 | 3,870 | $4.84 |
+
+After `enhe`, 9,905 of the 9,922 English classes with an English transcript have the Hebrew one too. **The matching below has not been run again with them**, so the counts on this page are without `enhe`. Of a random 39 of the trial's 40 classes, 14 had a sure place in one of the seven sefarim, 5 of them a strong one (a score of 80 or more).
 
 ## The result (2026-12-25)
 
