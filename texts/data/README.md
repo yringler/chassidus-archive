@@ -112,4 +112,17 @@
 
 `follow/model-he.json`, `follow/model-yi.json`: how each printed letter comes out in the transcripts, and how often common words are said. Used for the other books too.
 
+`quoted/`: what the English classes read or quote, in every sefer here ([../docs/quoted.md](../docs/quoted.md)). `manifest.json` has the counts, the version of each text, and the files. `places-*.jsonl`, one row a place, in the order of the class:
+
+| Field | Meaning |
+|---|---|
+| `qid` | the class |
+| `book`, `sec`, `p` | the sefer (`scripts/books.py`), its chapter and paragraph, as in `follow*/` |
+| `s`, `e` | seconds of the recording, from the first word read there to the last |
+| `score` | how far beyond chance. From 80 nearly all are real; 50 to 79 are often a verse or a phrase that the sefer shares with another source |
+| `also` | other chapters that have the words said there, with a lower score |
+| `reads` | `[from, to, first character, last character]`: seconds of the recording, and the words in the paragraph's `text` |
+
+`classes-*.jsonl`, one row for every class that was searched, found or not: `places` and `strong` (score 80 or more) are counts, `books` the sefarim with a strong place, `unusable` a transcript that could not be used.
+
 Not included: the title page, the approbations and the compiler's foreword.

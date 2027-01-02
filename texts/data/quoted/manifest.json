@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "books": {
+  "tanya": "12331e0aaff4b692",
+  "torah_or": "65d3c1059e6d398e",
+  "likkutei_torah": "d155f8b4c73859f5",
+  "derech_mitzvosecha": "aad4ab236924160b",
+  "rambam": "c834e1b2ebf7c483",
+  "tehillim": "7e518ac55650c69f",
+  "derech_chaim": "08c0136d5e8dab4d"
+ },
+ "keep": 50,
+ "counts": {
+  "classes": 9766,
+  "unusable": 1,
+  "with_a_place": 4813,
+  "with_a_strong_place": 4016,
+  "places": 34862,
+  "strong_places": 28554,
+  "classes_by_book": {
+   "derech_mitzvosecha": 111,
+   "likkutei_torah": 103,
+   "rambam": 2197,
+   "tanya": 1581,
+   "tehillim": 11,
+   "torah_or": 85
+  }
+ },
+ "files": {
+  "classes": [
+   {
+    "file": "classes-001.jsonl",
+    "rows": 1895
+   },
+   {
+    "file": "classes-002.jsonl",
+    "rows": 1932
+   },
+   {
+    "file": "classes-003.jsonl",
+    "rows": 1895
+   },
+   {
+    "file": "classes-004.jsonl",
+    "rows": 1974
+   },
+   {
+    "file": "classes-005.jsonl",
+    "rows": 2008
+   },
+   {
+    "file": "classes-006.jsonl",
+    "rows": 62
+   }
+  ],
+  "places": [
+   {
+    "file": "places-001.jsonl",
+    "rows": 1236
+   },
+   {
+    "file": "places-002.jsonl",
+    "rows": 1241
+   },
+   {
+    "file": "places-003.jsonl",
+    "rows": 1277
+   },
+   {
+    "file": "places-004.jsonl",
+    "rows": 1344
+   },
+   {
+    "file": "places-005.jsonl",
+    "rows": 1227
+   },
+   {
+    "file": "places-006.jsonl",
+    "rows": 1352
+   },
+   {
+    "file": "places-007.jsonl",
+    "rows": 1312
+   },
+   {
+    "file": "places-008.jsonl",
+    "rows": 1273
+   },
+   {
+    "file": "places-009.jsonl",
+    "rows": 1364
+   },
+   {
+    "file": "places-010.jsonl",
+    "rows": 1371
+   },
+   {
+    "file": "places-011.jsonl",
+    "rows": 1291
+   },
+   {
+    "file": "places-012.jsonl",
+    "rows": 1222
+   },
+   {
+    "file": "places-013.jsonl",
+    "rows": 1318
+   },
+   {
+    "file": "places-014.jsonl",
+    "rows": 1213
+   },
+   {
+    "file": "places-015.jsonl",
+    "rows": 1294
+   },
+   {
+    "file": "places-016.jsonl",
+    "rows": 1281
+   },
+   {
+    "file": "places-017.jsonl",
+    "rows": 1366
+   },
+   {
+    "file": "places-018.jsonl",
+    "rows": 1380
+   },
+   {
+    "file": "places-019.jsonl",
+    "rows": 1408
+   },
+   {
+    "file": "places-020.jsonl",
+    "rows": 1367
+   },
+   {
+    "file": "places-021.jsonl",
+    "rows": 1420
+   },
+   {
+    "file": "places-022.jsonl",
+    "rows": 1384
+   },
+   {
+    "file": "places-023.jsonl",
+    "rows": 1402
+   },
+   {
+    "file": "places-024.jsonl",
+    "rows": 1385
+   },
+   {
+    "file": "places-025.jsonl",
+    "rows": 1170
+   },
+   {
+    "file": "places-026.jsonl",
+    "rows": 1182
+   },
+   {
+    "file": "places-027.jsonl",
+    "rows": 782
+   }
+  ]
+ }
+}

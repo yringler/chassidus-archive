@@ -217,7 +217,7 @@ A phrase now counts only if no other chapter of Tanya has it. The readers' own `
 
 Nine classes that learn Tanya lose the page. Six of them are real Tanya classes, most of which move between two chapters or say few of the words clearly; the other three read some Tanya inside a class on something else.
 
-### What an English class quotes, found by the Hebrew model (designed 2027-01-01, not built and not tried)
+### What an English class quotes, found by the Hebrew model (designed 2027-01-01; the matching is built, the list and its test are not)
 
 **The question (owner, 2027-01-01):** English classes now also have a transcript by the Hebrew model ([follow-english.md](../../texts/docs/follow-english.md)). It has the Hebrew that the English one spells badly or drops, so it can say which source is quoted. Should the reader of a class get it, and how?
 
@@ -240,15 +240,15 @@ Basis: 3,708 English classes that have both (1,483 hours) have 7,850 words an ho
 - **At most 20 lines for an hour**, the surest first, then put in order of time. Stays on one paragraph are one line.
 - **No list** when nothing is sure. An empty file would only invite a guess.
 
-**How the script finds them.** The matching of [follow.md](../../texts/docs/follow.md), with two changes. It looks in every text of `texts/data/`, not only in the sefer the class is filed under; and it looks window by window (about 3 minutes, overlapping), because a quotation lasts a few seconds and the choice of chapters is now made once for a whole class. Kept is a match that is `sure`, has 24 letters or more, scores as high as a place that nothing else speaks for (80, `ELSEWHERE` in `follow_build.py`), and whose words are in no second place. Words that are in several places (a verse that Tanya quotes) are given the earliest source, or left out if the texts can't say which that is.
+**How the script finds them** (built 2027-01-02): [texts/docs/quoted.md](../../texts/docs/quoted.md). The places are in `texts/data/quoted/`, so making the list is only reading them: the rows of the class with a `score` of 80 or more.
 
-**What it can't find.** The texts here are Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, Shaar HaYichud, the Rambam and Tehillim. Most of what a teacher quotes is a verse or a line of Gemara or Midrash, and apart from Tehillim none of those is here. So **the first step is to add Tanach to `texts/data/`**, which also settles which quoted words are a verse. How thin it is without that: of 39 English classes taken at random from those not on a sefer with follow-along (2027-01-01), the code that looks for a sefer being read (`sefer` in `resync/scripts/listen.py`) finds a sure place in 14, but only 5 of them have one that scores 80 or more. The low ones are partly words that many texts share, such as the order of the prayers. Short verses and two-word allusions stay out of reach: under 24 letters a match is as likely chance.
+**What it can't find.** The texts here are Tanya, Torah Or, Likkutei Torah, Derech Mitzvosecha, Derech Chaim, the Rambam and Tehillim. Most of what a teacher quotes is a verse or a line of Gemara or Midrash, and apart from Tehillim none of those is here. So **the first step is to add Tanach to `texts/data/`**, which also settles which quoted words are a verse. How thin it is without that: of the 6,063 English classes that are new to this, 894 have a place that scores 80 or more, one in seven. Short verses and two-word allusions stay out of reach: under 24 letters a match is as likely chance.
 
 **What the reader is told** (one paragraph in `text.md`): the list is made by code from another transcript and can be wrong. Read the class first. Then use the list for `citations[].guess` and to understand a misheard word. `quote` and `heard` are still copied from the English transcript. A line that doesn't fit what is being said there is ignored, and nothing enters the notes only because it is in the list.
 
 **The test, before the reading run of Monday, January 11.** In this order, and it stops at the first step that fails:
 
-1. **The list alone, no reading.** Make it for 40 English classes. An agent compares 50 random lines with the Hebrew transcript at that second: 48 must be the same words. Then match the same classes against texts they can't be quoting from (the same number of chapters with the words of each paragraph in reverse order): at most 1 false line in 10 hours. Count the lines an hour; if the middle class has fewer than 2, the list is not worth a test and more texts come first.
+1. **The list alone, no reading.** Mostly done for the sefarim that are here: 24 of 24 random strong places are the printed words, and chance gave none in 67 hours. After Tanach is added, do the same again for it, with 50 places (48 must be right). If the middle class still has fewer than 2 lines an hour, the list is for the classes that have them, and not worth a step for all.
 2. **12 classes, each read twice** with the same instructions and Opus: **A** as today, **B** with `sources.txt`. Four on a text that is here, four on a maamar or a sicha, four others; 20 to 40 minutes each, none of them read before or used in step 1. About 6 hours of audio twice, 1.3 million tokens **[E]**.
 3. **One judge, who doesn't know which is which**, gets both results, both transcripts and the printed places, and counts for each: sources named right, named wrong, and missed; things in the card, outline or moments that only the list has; sections fully right. 0.2 million tokens **[E]**.
 
